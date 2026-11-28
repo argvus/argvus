@@ -735,3 +735,5 @@ O **Firewall** mantém as alterações de configuração e regras em um rascunho
 Clique com o botão direito no fundo da Dock para abrir as configurações. Escolha a borda, o alinhamento e o tema. Sempre visível reserva a dimensão normal dos ícones, o preenchimento e a margem externa. A ampliação usa uma área adicional da superfície. A ocultação automática e as políticas de sobreposição reservam zero. Restaurar as preferências preserva os aplicativos fixados e sua ordem.
 
 `argvus control-center appearance dock`
+
+Selecione **ARGVUS Dark** ou **ARGVUS Light** em Configurações da Dock → Aparência. A base contínua cobre os 28% inferiores dos ícones em repouso. Os indicadores ficam sobre a base. Sticky usa cantos retos e Spaced usa cantos arredondados.

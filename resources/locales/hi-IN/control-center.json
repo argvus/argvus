@@ -1,4 +1,6 @@
 {
+  "control_center.dock_theme_argvus-dark": "ARGVUS Dark",
+  "control_center.dock_theme_argvus-light": "ARGVUS Light",
   "control_center.dock_launch_animation": "लॉन्च ऐनिमेशन",
   "control_center.dock_bounce_animation": "उछाल ऐनिमेशन",
   "control_center.dock_bounce_height": "उछाल की ऊँचाई",

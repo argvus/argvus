@@ -626,3 +626,5 @@ Quickshell: `launcher/Theme.qml`
 右键点击程序坞背景即可打开设置，选择屏幕边缘、对齐方式和主题。始终显示模式为图标正常尺寸和内外边距预留空间。放大动画使用额外的表面区域。自动隐藏和重叠隐藏模式不预留空间。重置偏好设置会保留固定应用及其顺序。
 
 `argvus control-center appearance dock`
+
+在程序坞设置的外观中选择 **ARGVUS Dark** 或 **ARGVUS Light**。连续底座遮住静止图标下部的 28%，指示器显示在底座上。

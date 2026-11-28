@@ -1,4 +1,6 @@
 {
+  "control_center.dock_theme_argvus-dark": "ARGVUS Dark",
+  "control_center.dock_theme_argvus-light": "ARGVUS Light",
   "control_center.dock_launch_animation": "실행 애니메이션",
   "control_center.dock_bounce_animation": "튀어 오르기 애니메이션",
   "control_center.dock_bounce_height": "튀어 오르는 높이",

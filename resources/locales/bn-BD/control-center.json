@@ -1,4 +1,6 @@
 {
+  "control_center.dock_theme_argvus-dark": "ARGVUS Dark",
+  "control_center.dock_theme_argvus-light": "ARGVUS Light",
   "control_center.dock_launch_animation": "চালুর অ্যানিমেশন",
   "control_center.dock_bounce_animation": "লাফের অ্যানিমেশন",
   "control_center.dock_bounce_height": "লাফের উচ্চতা",

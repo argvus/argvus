@@ -1,4 +1,6 @@
 {
+  "control_center.dock_theme_argvus-dark": "ARGVUS Dark",
+  "control_center.dock_theme_argvus-light": "ARGVUS Light",
   "control_center.dock_launch_animation": "Animación de lanzamiento",
   "control_center.dock_bounce_animation": "Animación de rebote",
   "control_center.dock_bounce_height": "Altura del rebote",

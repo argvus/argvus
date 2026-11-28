@@ -1,4 +1,6 @@
 {
+  "control_center.dock_theme_argvus-dark": "ARGVUS Dark",
+  "control_center.dock_theme_argvus-light": "ARGVUS Light",
   "control_center.dock_launch_animation": "Hiệu ứng khởi chạy",
   "control_center.dock_bounce_animation": "Hiệu ứng nảy",
   "control_center.dock_bounce_height": "Độ cao nảy",

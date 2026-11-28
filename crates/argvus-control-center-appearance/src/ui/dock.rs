@@ -19,6 +19,8 @@ const SETTINGS: &[Setting] = &[
     label: "theme",
     values: &[
       "native",
+      "argvus-dark",
+      "argvus-light",
       "macos-glass",
       "macos-dark",
       "frosted-glass",

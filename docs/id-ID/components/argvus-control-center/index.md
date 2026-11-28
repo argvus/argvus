@@ -694,3 +694,5 @@ Posisi, Visibilitas, Ukuran ikon, Pembesaran, Indikator aplikasi berjalan, Pemil
 Klik kanan latar Dock untuk membuka pengaturan. Pilih tepi layar, perataan, dan tema. Mode selalu terlihat menyediakan ruang untuk ukuran ikon normal beserta bantalan dan margin luar. Pembesaran memakai area tambahan. Sembunyi otomatis dan kebijakan tumpang tindih tidak mencadangkan ruang. Mengatur ulang preferensi mempertahankan aplikasi tersemat dan urutannya.
 
 `argvus control-center appearance dock`
+
+Pilih **ARGVUS Dark** atau **ARGVUS Light** di Pengaturan Dock → Tampilan. Alas menutupi 28% bagian bawah ikon saat diam. Indikator berada di atas alas.

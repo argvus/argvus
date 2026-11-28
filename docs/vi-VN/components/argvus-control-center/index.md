@@ -694,3 +694,5 @@ Vị trí, Hiển thị, Kích thước biểu tượng, Phóng to, Chỉ báo �
 Nhấp chuột phải vào nền Dock để mở cài đặt. Chọn cạnh màn hình, căn chỉnh và giao diện. Chế độ luôn hiện dành chỗ cho kích thước biểu tượng thông thường, khoảng đệm và lề ngoài. Hiệu ứng phóng đại dùng vùng bổ sung. Chế độ tự ẩn và ẩn khi chồng lấp không dành chỗ. Đặt lại tùy chọn vẫn giữ các ứng dụng đã ghim và thứ tự.
 
 `argvus control-center appearance dock`
+
+Chọn **ARGVUS Dark** hoặc **ARGVUS Light** trong Cài đặt Dock → Giao diện. Đế liền che 28% phần dưới của biểu tượng khi đứng yên. Chỉ báo nằm trên đế.

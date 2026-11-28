@@ -740,3 +740,5 @@ Clipboard is enabled by default. Open it from the taskbar utility group. To stop
 Right-click the Dock background to open Dock Settings. Choose an edge, alignment and theme. Always Visible reserves the normal icon depth with padding and outer margin. Magnification expands into a separate surface area. Auto Hide and overlap policies reserve zero. Resetting preferences keeps the pins in their original order.
 
 `argvus control-center appearance dock`
+
+Choose **ARGVUS Dark** or **ARGVUS Light** under Dock Settings → Appearance. Both use a continuous shelf that covers the lower 28% of icons at rest. Indicators sit on top of the shelf. Sticky uses square corners; Spaced uses rounded corners.

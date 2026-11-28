@@ -629,3 +629,5 @@ Posición, Visibilidad, Tamaño de iconos, Ampliación, Indicadores de ejecució
 Haga clic derecho en el fondo del Dock para abrir sus ajustes. Elija borde, alineación y tema. Siempre visible reserva el tamaño normal de los iconos con relleno y margen exterior. La ampliación usa una zona adicional. La ocultación automática y las políticas de solapamiento reservan cero. Restablecer las preferencias conserva las aplicaciones fijadas y su orden.
 
 `argvus control-center appearance dock`
+
+Elige **ARGVUS Dark** o **ARGVUS Light** en Ajustes del Dock → Apariencia. La base continua cubre el 28 % inferior de los iconos en reposo. Los indicadores quedan sobre la base.

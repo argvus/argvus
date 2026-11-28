@@ -643,3 +643,5 @@ Position, Sichtbarkeit, Symbolgröße, Vergrößerung, Aktivitätsanzeigen, Moni
 Ein Rechtsklick auf den Dock-Hintergrund öffnet die Einstellungen. Wählen Sie Bildschirmkante, Ausrichtung und Thema. Immer sichtbar reserviert die normale Symbolgröße einschließlich Innen- und Außenabstand. Die Vergrößerung nutzt einen zusätzlichen Bereich. Automatisches Ausblenden und Überlappungsregeln reservieren keinen Platz. Beim Zurücksetzen bleiben angeheftete Anwendungen und ihre Reihenfolge erhalten.
 
 `argvus control-center appearance dock`
+
+Wählen Sie **ARGVUS Dark** oder **ARGVUS Light** unter Dock-Einstellungen → Erscheinungsbild. Die durchgehende Leiste überdeckt im Ruhezustand die unteren 28 % der Symbole. Die Anzeigen liegen auf der Leiste.

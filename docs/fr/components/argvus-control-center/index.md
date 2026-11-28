@@ -631,3 +631,5 @@ Position, Visibilité, Taille des icônes, Agrandissement, Indicateurs d’activ
 Un clic droit sur le fond du Dock ouvre ses paramètres. Choisissez le bord, l’alignement et le thème. Toujours visible réserve la taille normale des icônes avec les marges intérieures et extérieures. Le zoom utilise une zone supplémentaire. Le masquage automatique et les règles de chevauchement ne réservent aucun espace. La réinitialisation conserve les applications épinglées et leur ordre.
 
 `argvus control-center appearance dock`
+
+Choisissez **ARGVUS Dark** ou **ARGVUS Light** dans Paramètres du Dock → Apparence. La base continue recouvre les 28 % inférieurs des icônes au repos. Les indicateurs sont affichés sur la base.

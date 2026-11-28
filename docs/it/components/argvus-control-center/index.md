@@ -629,3 +629,5 @@ Posizione, Visibilità, Dimensione delle icone, Ingrandimento, Indicatori di att
 Fare clic destro sullo sfondo del Dock per aprire le impostazioni. Scegliere bordo, allineamento e tema. Sempre visibile riserva la dimensione normale delle icone con spaziatura interna e margine esterno. Lo zoom usa un’area aggiuntiva. Le modalità di scomparsa automatica e sovrapposizione non riservano spazio. Il ripristino conserva le applicazioni fissate e il loro ordine.
 
 `argvus control-center appearance dock`
+
+Scegli **ARGVUS Dark** o **ARGVUS Light** in Impostazioni Dock → Aspetto. La base continua copre il 28% inferiore delle icone a riposo. Gli indicatori si trovano sopra la base.

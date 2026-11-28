@@ -687,3 +687,5 @@ Pozisyon pozisyonu, Görünürlük, Simge boyutu, Büyütme, Çalışma gösterg
 Ayarları açmak için Dock arka planına sağ tıklayın. Kenarı, hizalamayı ve temayı seçin. Her zaman görünür modu normal simge boyutuyla birlikte iç ve dış boşluğu ayırır. Büyütme ek bir alan kullanır. Otomatik gizleme ve çakışma ilkeleri yer ayırmaz. Ayarları sıfırlamak sabitlenen uygulamaları ve sıralarını korur.
 
 `argvus control-center appearance dock`
+
+Dock Ayarları → Görünüm bölümünde **ARGVUS Dark** veya **ARGVUS Light** seçin. Kesintisiz taban, simgeler dururken alt %28’ini örter. Göstergeler tabanın üzerindedir.

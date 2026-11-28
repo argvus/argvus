@@ -743,3 +743,5 @@ Posição, Visibilidade, Tamanho dos ícones, Ampliação, Indicadores de execu�
 Clique com o botão direito no fundo da Dock para abrir as definições. Escolha a extremidade, o alinhamento e o tema. Sempre visível reserva a dimensão normal dos ícones, o espaço interior e a margem exterior. A ampliação utiliza uma área adicional da superfície. A ocultação automática e as políticas de sobreposição reservam zero. Repor as preferências mantém as aplicações afixadas e a sua ordem.
 
 `argvus control-center appearance dock`
+
+Escolha **ARGVUS Dark** ou **ARGVUS Light** em Definições da Dock → Aparência. A base contínua cobre os 28% inferiores dos ícones em repouso. Os indicadores ficam sobre a base. Sticky usa cantos retos e Spaced usa cantos arredondados.
