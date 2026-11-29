@@ -695,4 +695,7 @@ Nhấp chuột phải vào nền Dock để mở cài đặt. Chọn cạnh màn
 
 `argvus control-center appearance dock`
 
-Chọn **ARGVUS Dark** hoặc **ARGVUS Light** trong Cài đặt Dock → Giao diện. Đế liền che 28% phần dưới của biểu tượng khi đứng yên. Chỉ báo nằm trên đế.
+Chọn **ARGVUS Dark** hoặc **ARGVUS Light** trong Cài đặt Dock → Giao diện. Đế liền nằm phía sau và mở rộng theo hàng biểu tượng khi phóng to, giữ các biểu tượng hai bên trên đế. Biểu tượng luôn hiện đầy đủ ở lớp trước. Chỉ báo nằm trên đế.
+
+- **Phạm vi không gian làm việc** · Mọi không gian làm việc / Chỉ không gian làm việc hiện tại
+- **Kích hoạt giữa các không gian làm việc** · Chuyển đến không gian làm việc của ứng dụng / Di chuyển cửa sổ đến không gian làm việc hiện tại / Mở cửa sổ mới trong không gian làm việc hiện tại

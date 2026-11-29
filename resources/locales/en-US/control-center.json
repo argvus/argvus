@@ -1,4 +1,11 @@
 {
+  "control_center.dock_new_window_unavailable": "No New Window action. Choose an existing window.",
+  "control_center.dock_workspace_scope": "Workspace Scope",
+  "control_center.dock_current_workspace_only": "Current Workspace Only",
+  "control_center.dock_cross_workspace_activation": "Cross-workspace Activation",
+  "control_center.dock_workspace_activation_switch": "Switch to application's workspace",
+  "control_center.dock_workspace_activation_move": "Move window to current workspace",
+  "control_center.dock_workspace_activation_new_window": "Open new window in current workspace",
   "control_center.dock_theme_argvus-dark": "ARGVUS Dark",
   "control_center.dock_theme_argvus-light": "ARGVUS Light",
   "control_center.dock_launch_animation": "Launch animation",

@@ -57,11 +57,23 @@ pub(crate) fn connect() -> ConfigResult<UnixStream> {
 }
 
 pub fn request(action: &str, target: Option<&str>) -> ConfigResult<Value> {
+  request_on_output(action, target, None)
+}
+
+fn request_on_output(
+  action: &str,
+  target: Option<&str>,
+  output: Option<&str>,
+) -> ConfigResult<Value> {
   if let Some(target) = target {
     address(target)?;
   }
   let mut stream = connect()?;
-  writeln!(stream, "{}", json!({"action":action,"address":target}))?;
+  writeln!(
+    stream,
+    "{}",
+    json!({"action":action,"address":target,"output":output})
+  )?;
   let mut reply = String::new();
   BufReader::new(stream)
     .take(4 * 1024 * 1024)
@@ -115,6 +127,9 @@ pub fn run(args: &[String]) -> ExitCode {
           std::io::stdout().flush()?;
         }
       }
+      ["move-here", target, output] => {
+        request_on_output("move-here", Some(target), Some(output))?;
+      }
       ["list", "--json"] => println!("{}", request("list", None)?),
       [
         action @ ("toggle" | "minimize" | "restore" | "activate" | "maximize" | "close"),
@@ -140,7 +155,7 @@ pub fn run(args: &[String]) -> ExitCode {
       if args.first().is_some_and(|action| {
         matches!(
           action.as_str(),
-          "toggle" | "minimize" | "restore" | "activate" | "maximize" | "close"
+          "move-here" | "toggle" | "minimize" | "restore" | "activate" | "maximize" | "close"
         )
       }) && let Ok(i18n) = argvus_i18n::I18n::new("taskbar")
       {

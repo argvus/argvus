@@ -9,6 +9,18 @@ struct Setting {
 
 const SETTINGS: &[Setting] = &[
   Setting {
+    key: "all_workspaces",
+    label: "dock_workspace_scope",
+    values: &["true", "false"],
+    default: 0,
+  },
+  Setting {
+    key: "cross_workspace_activation",
+    label: "dock_cross_workspace_activation",
+    values: &["switch", "move", "new_window"],
+    default: 0,
+  },
+  Setting {
     key: "position",
     label: "position",
     values: &["bottom", "top", "left", "right"],
@@ -143,6 +155,19 @@ impl AppearanceApp {
       };
       let detail = if setting.key == "theme" {
         tr(self.lang, &format!("control_center.dock_theme_{value}")).to_owned()
+      } else if setting.key == "all_workspaces" {
+        let key = if value == "true" {
+          "all_workspaces"
+        } else {
+          "current_workspace_only"
+        };
+        tr(self.lang, &format!("control_center.dock_{key}")).to_owned()
+      } else if setting.key == "cross_workspace_activation" {
+        tr(
+          self.lang,
+          &format!("control_center.dock_workspace_activation_{value}"),
+        )
+        .to_owned()
       } else if setting.key == "alignment" {
         tr(self.lang, &format!("control_center.dock_align_{value}")).to_owned()
       } else if value_key

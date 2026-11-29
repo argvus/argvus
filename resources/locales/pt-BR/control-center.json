@@ -1,4 +1,11 @@
 {
+  "control_center.dock_new_window_unavailable": "Sem ação de nova janela. Escolha uma janela existente.",
+  "control_center.dock_workspace_scope": "Escopo de workspaces",
+  "control_center.dock_current_workspace_only": "Somente o workspace atual",
+  "control_center.dock_cross_workspace_activation": "Ativação entre workspaces",
+  "control_center.dock_workspace_activation_switch": "Ir para o workspace do aplicativo",
+  "control_center.dock_workspace_activation_move": "Mover janela para o workspace atual",
+  "control_center.dock_workspace_activation_new_window": "Abrir nova janela no workspace atual",
   "control_center.dock_theme_argvus-dark": "ARGVUS Dark",
   "control_center.dock_theme_argvus-light": "ARGVUS Light",
   "control_center.dock_launch_animation": "Animação de lançamento",

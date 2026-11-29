@@ -1,4 +1,11 @@
 {
+  "control_center.dock_new_window_unavailable": "Keine Aktion für ein neues Fenster verfügbar. Wählen Sie ein vorhandenes Fenster.",
+  "control_center.dock_workspace_scope": "Arbeitsflächenbereich",
+  "control_center.dock_current_workspace_only": "Nur aktuelle Arbeitsfläche",
+  "control_center.dock_cross_workspace_activation": "Aktivierung über Arbeitsflächen hinweg",
+  "control_center.dock_workspace_activation_switch": "Zur Arbeitsfläche der Anwendung wechseln",
+  "control_center.dock_workspace_activation_move": "Fenster auf die aktuelle Arbeitsfläche verschieben",
+  "control_center.dock_workspace_activation_new_window": "Neues Fenster auf der aktuellen Arbeitsfläche öffnen",
   "control_center.dock_theme_argvus-dark": "ARGVUS Dark",
   "control_center.dock_theme_argvus-light": "ARGVUS Light",
   "control_center.dock_launch_animation": "Startanimation",

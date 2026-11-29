@@ -1,4 +1,11 @@
 {
+  "control_center.dock_new_window_unavailable": "Không có thao tác mở cửa sổ mới. Hãy chọn một cửa sổ hiện có.",
+  "control_center.dock_workspace_scope": "Phạm vi không gian làm việc",
+  "control_center.dock_current_workspace_only": "Chỉ không gian làm việc hiện tại",
+  "control_center.dock_cross_workspace_activation": "Kích hoạt giữa các không gian làm việc",
+  "control_center.dock_workspace_activation_switch": "Chuyển đến không gian làm việc của ứng dụng",
+  "control_center.dock_workspace_activation_move": "Di chuyển cửa sổ đến không gian làm việc hiện tại",
+  "control_center.dock_workspace_activation_new_window": "Mở cửa sổ mới trong không gian làm việc hiện tại",
   "control_center.dock_theme_argvus-dark": "ARGVUS Dark",
   "control_center.dock_theme_argvus-light": "ARGVUS Light",
   "control_center.dock_launch_animation": "Hiệu ứng khởi chạy",

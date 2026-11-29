@@ -181,6 +181,7 @@ impl Service {
     }
     let active = query("activewindow")?["address"].clone();
     let mut all_entries = Vec::new();
+    let mut global_entries = Vec::new();
     let all_workspaces = document.get("/dock/all_workspaces") == Some(&Value::Bool(true));
     let entries: Vec<_> = windows
       .iter()
@@ -207,16 +208,14 @@ impl Service {
           });
         let monitor = outputs.iter().find(|monitor| monitor["name"] == output)?;
         let listed = model::listed(window, origin, monitor);
-        if !listed
-          && (!all_workspaces
-            || (window["hidden"] == true && origin.is_none())
-            || window["grouped"]
-              .as_array()
-              .and_then(|group| group.first())
-              .is_some_and(|first| origin.is_some() && first != &window["address"]))
-        {
+        if !listed && window["hidden"] == true && origin.is_none() {
           return None;
         }
+        let secondary_parked_member = origin.is_some()
+          && window["grouped"]
+            .as_array()
+            .and_then(|group| group.first())
+            .is_some_and(|first| first != &window["address"]);
         let entry = window_entry(
           window,
           target,
@@ -225,7 +224,15 @@ impl Service {
           &active,
           self.maximized.contains_key(target),
         );
-        if all_workspaces {
+        let mut global = entry.clone();
+        global["current_workspace"] = json!(
+          origin
+            .map(|origin| origin.workspace.clone())
+            .unwrap_or_else(|| model::workspace(window))
+            == monitor["activeWorkspace"]["name"].as_str().unwrap_or("")
+        );
+        global_entries.push(global);
+        if all_workspaces && !secondary_parked_member {
           all_entries.push(entry.clone());
         }
         listed.then_some(entry)
@@ -248,7 +255,7 @@ impl Service {
       .and_then(Value::as_str)
       .unwrap_or("top");
     Ok(
-      json!({"ready":self.ready.is_some_and(|ready|ready.elapsed()<Duration::from_secs(5)) && bar_mapped()?,"labels":self.labels,"floating":mode_applied(),"recovering":!self.registry.is_empty(),"position":position,"windows":entries,"all_windows":if all_workspaces {Some(all_entries)} else {None},"primary_monitor":document.get("/displays/primary_monitor"),"minimized_workspaces":minimized_workspaces}),
+      json!({"ready":self.ready.is_some_and(|ready|ready.elapsed()<Duration::from_secs(5)) && bar_mapped()?,"labels":self.labels,"floating":mode_applied(),"recovering":!self.registry.is_empty(),"position":position,"windows":entries,"all_windows":if all_workspaces {Some(&all_entries)} else {None},"global_windows":global_entries,"primary_monitor":document.get("/displays/primary_monitor"),"minimized_workspaces":minimized_workspaces}),
     )
   }
 
@@ -453,7 +460,11 @@ impl Service {
   }
 
   fn restore_one(&mut self, target: &str) -> ConfigResult<()> {
-    let Some(origin) = self.registry.get(target).cloned() else {
+    self.restore_to(target, None)
+  }
+
+  fn restore_to(&mut self, target: &str, destination: Option<(&str, &str)>) -> ConfigResult<()> {
+    let Some(mut origin) = self.registry.get(target).cloned() else {
       return Ok(());
     };
     let windows = self.reconcile()?;
@@ -462,6 +473,10 @@ impl Service {
     };
     if !model::same_window(&origin, window) {
       return Err(invalid("window identity changed"));
+    }
+    if let Some((monitor, workspace)) = destination {
+      origin.monitor = monitor.into();
+      origin.workspace = workspace.into();
     }
     let outputs = monitors()?;
     let output = outputs
@@ -495,10 +510,11 @@ impl Service {
       ),
     )?;
     let after = clients()?;
-    if after
-      .iter()
-      .any(|window| window["address"] == target && model::workspace(window) == PARKING)
-    {
+    if !after.iter().any(|window| {
+      window["address"] == target
+        && model::workspace(window) != PARKING
+        && destination.is_none_or(|(_, workspace)| model::workspace(window) == workspace)
+    }) {
       return Err(invalid(
         "window restoration failed; recovery record retained",
       ));
@@ -558,6 +574,37 @@ impl Service {
     Ok(())
   }
 
+  fn move_here(&mut self, target: &str, output: &str) -> ConfigResult<Value> {
+    let target = address(target)?;
+    self.reconcile()?;
+    let outputs = monitors()?;
+    let workspace = outputs
+      .iter()
+      .find(|monitor| monitor["name"] == output)
+      .and_then(|monitor| monitor["activeWorkspace"]["name"].as_str())
+      .filter(|name| !name.is_empty() && *name != PARKING)
+      .ok_or_else(|| invalid("destination workspace unavailable"))?;
+    if self.registry.contains_key(target) {
+      self.restore_to(target, Some((output, workspace)))?;
+    } else {
+      on_window(
+        target,
+        &format!(
+          "hl.dispatch(hl.dsp.window.move({{workspace={},follow=false,window=w}}))",
+          quote(&model::workspace_selector(workspace))
+        ),
+      )?;
+    }
+    if !clients()?
+      .iter()
+      .any(|window| window["address"] == target && model::workspace(window) == workspace)
+    {
+      return Err(invalid("window did not reach destination workspace"));
+    }
+    on_window(target, "hl.dispatch(hl.dsp.focus({window=w}))")?;
+    Ok(json!({"ok":true}))
+  }
+
   fn action(&mut self, action: &str, target: Option<&str>) -> ConfigResult<Value> {
     // Resolve a taskbar click against live compositor state, not the snapshot
     // displayed by the frontend, which may predate a focus or minimize change.
@@ -601,6 +648,7 @@ impl Service {
       "minimize" => self.minimize(address(target.ok_or_else(|| invalid("missing address"))?)?)?,
       "restore" | "activate" | "maximize" | "close" => {
         let target = address(target.ok_or_else(|| invalid("missing address"))?)?;
+        let original_workspace = self.registry.get(target).map(|origin| origin.workspace.clone());
         if action != "close" {
           // Restore every member of a minimized group before focusing it.
           let group = clients()?
@@ -614,7 +662,15 @@ impl Service {
           self.restore_one(target)?;
         }
         match action {
-          "activate" | "restore" => on_window(target, "hl.dispatch(hl.dsp.focus({window=w}))")?,
+          "activate" | "restore" => {
+            if let Some(workspace) = original_workspace.filter(|name| !name.is_empty() && name != PARKING) {
+              hyprland_ipc::eval(&format!(
+                "hl.dispatch(hl.dsp.focus({{workspace={}}}))",
+                quote(&model::workspace_selector(&workspace))
+              ))?;
+            }
+            on_window(target, "hl.dispatch(hl.dsp.focus({window=w}))")?;
+          }
           "maximize" => self.maximize(target)?,
           "close" => on_window(target, "hl.dispatch(hl.dsp.window.close({window=w}))")?,
           _ => {}
@@ -739,7 +795,14 @@ pub(super) fn run() -> ConfigResult<()> {
           if action == "watch" {
             return service.snapshot();
           }
-          service.action(action, request["address"].as_str())
+          if action == "move-here" {
+            service.move_here(
+              request["address"].as_str().unwrap_or(""),
+              request["output"].as_str().unwrap_or(""),
+            )
+          } else {
+            service.action(action, request["address"].as_str())
+          }
         })();
         let watching =
           serde_json::from_str::<Value>(&line).is_ok_and(|request| request["action"] == "watch");
@@ -864,6 +927,7 @@ fn labels() -> ConfigResult<Value> {
     "fullscreen_hide",
     "window_count",
     "all_workspaces",
+    "cross_workspace_activation",
     "group_windows",
     "specific",
     "desktop",

@@ -1,4 +1,11 @@
 {
+  "control_center.dock_new_window_unavailable": "Действие открытия нового окна недоступно. Выберите существующее окно.",
+  "control_center.dock_workspace_scope": "Область рабочих пространств",
+  "control_center.dock_current_workspace_only": "Только текущее рабочее пространство",
+  "control_center.dock_cross_workspace_activation": "Активация между рабочими пространствами",
+  "control_center.dock_workspace_activation_switch": "Перейти в рабочее пространство приложения",
+  "control_center.dock_workspace_activation_move": "Переместить окно в текущее рабочее пространство",
+  "control_center.dock_workspace_activation_new_window": "Открыть новое окно в текущем рабочем пространстве",
   "control_center.dock_theme_argvus-dark": "ARGVUS Dark",
   "control_center.dock_theme_argvus-light": "ARGVUS Light",
   "control_center.dock_launch_animation": "Анимация запуска",

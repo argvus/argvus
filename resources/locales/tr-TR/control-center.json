@@ -1,4 +1,11 @@
 {
+  "control_center.dock_new_window_unavailable": "Yeni pencere açma eylemi yok. Mevcut bir pencere seçin.",
+  "control_center.dock_workspace_scope": "Çalışma alanı kapsamı",
+  "control_center.dock_current_workspace_only": "Yalnızca mevcut çalışma alanı",
+  "control_center.dock_cross_workspace_activation": "Çalışma alanları arasında etkinleştirme",
+  "control_center.dock_workspace_activation_switch": "Uygulamanın çalışma alanına geç",
+  "control_center.dock_workspace_activation_move": "Pencereyi mevcut çalışma alanına taşı",
+  "control_center.dock_workspace_activation_new_window": "Mevcut çalışma alanında yeni pencere aç",
   "control_center.dock_theme_argvus-dark": "ARGVUS Dark",
   "control_center.dock_theme_argvus-light": "ARGVUS Light",
   "control_center.dock_launch_animation": "Başlatma animasyonu",

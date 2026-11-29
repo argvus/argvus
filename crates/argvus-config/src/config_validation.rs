@@ -806,6 +806,9 @@ pub(super) fn validate_dock(document: &ConfigDocument) -> ConfigResult<()> {
         "monitor_name" => value
           .as_str()
           .is_some_and(|name| name.len() <= 128 && !name.chars().any(char::is_control)),
+        "cross_workspace_activation" => {
+          matches!(value.as_str(), Some("switch" | "move" | "new_window"))
+        }
         "reveal_delay" => value.as_u64().is_some_and(|n| n <= 3000),
         "current_monitor" | "keyboard_reveal" | "drag_visible" | "menu_visible"
         | "fullscreen_hide" | "window_count" | "all_workspaces" | "group_windows"

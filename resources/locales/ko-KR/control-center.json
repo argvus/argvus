@@ -1,4 +1,11 @@
 {
+  "control_center.dock_new_window_unavailable": "새 창을 여는 동작이 없습니다. 기존 창을 선택하세요.",
+  "control_center.dock_workspace_scope": "작업 공간 범위",
+  "control_center.dock_current_workspace_only": "현재 작업 공간만",
+  "control_center.dock_cross_workspace_activation": "작업 공간 간 활성화",
+  "control_center.dock_workspace_activation_switch": "앱의 작업 공간으로 전환",
+  "control_center.dock_workspace_activation_move": "창을 현재 작업 공간으로 이동",
+  "control_center.dock_workspace_activation_new_window": "현재 작업 공간에서 새 창 열기",
   "control_center.dock_theme_argvus-dark": "ARGVUS Dark",
   "control_center.dock_theme_argvus-light": "ARGVUS Light",
   "control_center.dock_launch_animation": "실행 애니메이션",

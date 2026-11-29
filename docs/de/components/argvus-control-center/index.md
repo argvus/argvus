@@ -644,4 +644,8 @@ Ein Rechtsklick auf den Dock-Hintergrund öffnet die Einstellungen. Wählen Sie 
 
 `argvus control-center appearance dock`
 
-Wählen Sie **ARGVUS Dark** oder **ARGVUS Light** unter Dock-Einstellungen → Erscheinungsbild. Die durchgehende Leiste überdeckt im Ruhezustand die unteren 28 % der Symbole. Die Anzeigen liegen auf der Leiste.
+Wählen Sie **ARGVUS Dark** oder **ARGVUS Light** unter Dock-Einstellungen → Erscheinungsbild. Die durchgehende Leiste liegt unter den Symbolen und wächst bei der Vergrößerung mit der Symbolreihe. Die Symbole bleiben im Vordergrund vollständig sichtbar; die Anzeigen liegen auf der Leiste.
+
+
+- **Arbeitsflächenbereich** · Alle Arbeitsflächen / Nur aktuelle Arbeitsfläche
+- **Aktivierung über Arbeitsflächen hinweg** · Zur Arbeitsfläche der Anwendung wechseln / Fenster auf die aktuelle Arbeitsfläche verschieben / Neues Fenster auf der aktuellen Arbeitsfläche öffnen

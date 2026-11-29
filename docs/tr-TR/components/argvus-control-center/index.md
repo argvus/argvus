@@ -688,4 +688,7 @@ Ayarları açmak için Dock arka planına sağ tıklayın. Kenarı, hizalamayı 
 
 `argvus control-center appearance dock`
 
-Dock Ayarları → Görünüm bölümünde **ARGVUS Dark** veya **ARGVUS Light** seçin. Kesintisiz taban, simgeler dururken alt %28’ini örter. Göstergeler tabanın üzerindedir.
+Dock Ayarları → Görünüm bölümünde **ARGVUS Dark** veya **ARGVUS Light** seçin. Kesintisiz taban simgelerin arkasında kalır ve büyütme sırasında simge sırasıyla genişleyerek yan simgeleri de tabanın üzerinde tutar. Simgeler önde tamamen görünür. Göstergeler tabanın üzerindedir.
+
+- **Çalışma alanı kapsamı** · Tüm çalışma alanları / Yalnızca mevcut çalışma alanı
+- **Çalışma alanları arasında etkinleştirme** · Uygulamanın çalışma alanına geç / Pencereyi mevcut çalışma alanına taşı / Mevcut çalışma alanında yeni pencere aç

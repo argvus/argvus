@@ -627,4 +627,8 @@ Quickshell: `launcher/Theme.qml`
 
 `argvus control-center appearance dock`
 
-在程序坞设置的外观中选择 **ARGVUS Dark** 或 **ARGVUS Light**。连续底座遮住静止图标下部的 28%，指示器显示在底座上。
+在程序坞设置的外观中选择 **ARGVUS Dark** 或 **ARGVUS Light**。连续底座位于图标后方，并在放大时随图标行扩展，让两侧图标仍位于底座上。图标完整显示在前景中，指示器显示在底座上。
+
+
+- **工作区范围** · 所有工作区 / 仅当前工作区
+- **跨工作区激活** · 切换到应用所在的工作区 / 将窗口移动到当前工作区 / 在当前工作区打开新窗口

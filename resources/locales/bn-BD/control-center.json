@@ -1,4 +1,11 @@
 {
+  "control_center.dock_new_window_unavailable": "নতুন উইন্ডো খোলার ব্যবস্থা নেই। বিদ্যমান উইন্ডো বেছে নিন।",
+  "control_center.dock_workspace_scope": "ওয়ার্কস্পেসের পরিসর",
+  "control_center.dock_current_workspace_only": "শুধু বর্তমান ওয়ার্কস্পেস",
+  "control_center.dock_cross_workspace_activation": "ওয়ার্কস্পেসের মধ্যে সক্রিয়করণ",
+  "control_center.dock_workspace_activation_switch": "অ্যাপের ওয়ার্কস্পেসে যান",
+  "control_center.dock_workspace_activation_move": "উইন্ডো বর্তমান ওয়ার্কস্পেসে সরান",
+  "control_center.dock_workspace_activation_new_window": "বর্তমান ওয়ার্কস্পেসে নতুন উইন্ডো খুলুন",
   "control_center.dock_theme_argvus-dark": "ARGVUS Dark",
   "control_center.dock_theme_argvus-light": "ARGVUS Light",
   "control_center.dock_launch_animation": "চালুর অ্যানিমেশন",

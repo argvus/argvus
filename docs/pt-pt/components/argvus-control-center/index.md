@@ -744,4 +744,8 @@ Clique com o botão direito no fundo da Dock para abrir as definições. Escolha
 
 `argvus control-center appearance dock`
 
-Escolha **ARGVUS Dark** ou **ARGVUS Light** em Definições da Dock → Aparência. A base contínua cobre os 28% inferiores dos ícones em repouso. Os indicadores ficam sobre a base. Sticky usa cantos retos e Spaced usa cantos arredondados.
+Escolha **ARGVUS Dark** ou **ARGVUS Light** em Definições da Dock → Aparência. A base contínua fica atrás dos ícones e acompanha a largura da fila durante a ampliação, mantendo os ícones laterais sobre ela. Os ícones permanecem totalmente visíveis em primeiro plano. Os indicadores ficam sobre a base. Sticky usa cantos retos e Spaced usa cantos arredondados.
+
+
+- **Escopo de workspaces** · Todas as áreas de trabalho / Somente o workspace atual
+- **Ativação entre workspaces** · Ir para o workspace do aplicativo / Mover janela para o workspace atual / Abrir nova janela no workspace atual

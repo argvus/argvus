@@ -1,4 +1,11 @@
 {
+  "control_center.dock_new_window_unavailable": "没有可用的新建窗口操作。请选择已有窗口。",
+  "control_center.dock_workspace_scope": "工作区范围",
+  "control_center.dock_current_workspace_only": "仅当前工作区",
+  "control_center.dock_cross_workspace_activation": "跨工作区激活",
+  "control_center.dock_workspace_activation_switch": "切换到应用所在的工作区",
+  "control_center.dock_workspace_activation_move": "将窗口移动到当前工作区",
+  "control_center.dock_workspace_activation_new_window": "在当前工作区打开新窗口",
   "control_center.dock_theme_argvus-dark": "ARGVUS Dark",
   "control_center.dock_theme_argvus-light": "ARGVUS Light",
   "control_center.dock_launch_animation": "启动动画",

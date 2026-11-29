@@ -741,4 +741,8 @@ Right-click the Dock background to open Dock Settings. Choose an edge, alignment
 
 `argvus control-center appearance dock`
 
-Choose **ARGVUS Dark** or **ARGVUS Light** under Dock Settings → Appearance. Both use a continuous shelf that covers the lower 28% of icons at rest. Indicators sit on top of the shelf. Sticky uses square corners; Spaced uses rounded corners.
+Choose **ARGVUS Dark** or **ARGVUS Light** under Dock Settings → Appearance. Both use a continuous shelf behind the icons. The shelf grows with the icon row during magnification so side icons stay on it. Icons remain fully visible in the foreground, and indicators sit on top of the shelf. Sticky uses square corners; Spaced uses rounded corners.
+
+
+- **Workspace Scope** · All workspaces / Current Workspace Only
+- **Cross-workspace Activation** · Switch to application's workspace / Move window to current workspace / Open new window in current workspace

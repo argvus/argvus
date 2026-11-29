@@ -632,4 +632,8 @@ Un clic droit sur le fond du Dock ouvre ses paramètres. Choisissez le bord, l�
 
 `argvus control-center appearance dock`
 
-Choisissez **ARGVUS Dark** ou **ARGVUS Light** dans Paramètres du Dock → Apparence. La base continue recouvre les 28 % inférieurs des icônes au repos. Les indicateurs sont affichés sur la base.
+Choisissez **ARGVUS Dark** ou **ARGVUS Light** dans Paramètres du Dock → Apparence. La base continue reste derrière les icônes et s’élargit avec la rangée pendant l’agrandissement, afin que les icônes latérales restent dessus. Les icônes restent entièrement visibles au premier plan et les indicateurs sont affichés sur la base.
+
+
+- **Périmètre des espaces de travail** · Tous les espaces de travail / Espace de travail actuel uniquement
+- **Activation entre espaces de travail** · Basculer vers l’espace de travail de l’application / Déplacer la fenêtre vers l’espace de travail actuel / Ouvrir une nouvelle fenêtre dans l’espace de travail actuel

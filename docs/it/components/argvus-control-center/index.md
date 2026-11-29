@@ -630,4 +630,8 @@ Fare clic destro sullo sfondo del Dock per aprire le impostazioni. Scegliere bor
 
 `argvus control-center appearance dock`
 
-Scegli **ARGVUS Dark** o **ARGVUS Light** in Impostazioni Dock → Aspetto. La base continua copre il 28% inferiore delle icone a riposo. Gli indicatori si trovano sopra la base.
+Scegli **ARGVUS Dark** o **ARGVUS Light** in Impostazioni Dock → Aspetto. La base continua resta dietro le icone e si allarga seguendo la fila durante l’ingrandimento, così le icone laterali restano sulla base. Le icone rimangono interamente visibili in primo piano. Gli indicatori si trovano sopra la base.
+
+
+- **Ambito degli spazi di lavoro** · Tutti gli spazi di lavoro / Solo lo spazio di lavoro corrente
+- **Attivazione tra spazi di lavoro** · Passa allo spazio di lavoro dell’applicazione / Sposta la finestra nello spazio di lavoro corrente / Apri una nuova finestra nello spazio di lavoro corrente

@@ -38,6 +38,7 @@
         "menu_visible": { "type": "boolean" },
         "fullscreen_hide": { "type": "boolean" },
         "window_count": { "type": "boolean" },
+        "cross_workspace_activation": { "enum": ["switch", "move", "new_window"] },
         "all_workspaces": { "type": "boolean" },
         "group_windows": { "type": "boolean" },
         "reveal_delay": { "type":"integer", "minimum":0, "maximum":3000 },

@@ -123,7 +123,13 @@ _functions_file="${startdir:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 . "$_functions_file"
 
 prepare() {
-	arch_normalize_source_tree
+	arch_normalize_source_tree || return 1
+
+	# The tarball preserves source mtimes, but the local build reuses Cargo's
+	# target directory. An old timestamp can make Cargo reuse a stale test
+	# binary after the source tree is replaced. Refresh the extracted files
+	# so Cargo checks the workspace again while retaining cached dependencies.
+	find "$(arch_source_root)" -type f -exec touch -m -- {} +
 }
 
 build() {

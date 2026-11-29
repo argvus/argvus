@@ -1,4 +1,11 @@
 {
+  "control_center.dock_new_window_unavailable": "नई विंडो खोलने की क्रिया उपलब्ध नहीं है। मौजूदा विंडो चुनें।",
+  "control_center.dock_workspace_scope": "कार्यस्थान का दायरा",
+  "control_center.dock_current_workspace_only": "केवल वर्तमान कार्यस्थान",
+  "control_center.dock_cross_workspace_activation": "कार्यस्थानों के बीच सक्रियण",
+  "control_center.dock_workspace_activation_switch": "ऐप के कार्यस्थान पर जाएँ",
+  "control_center.dock_workspace_activation_move": "विंडो को वर्तमान कार्यस्थान में ले जाएँ",
+  "control_center.dock_workspace_activation_new_window": "वर्तमान कार्यस्थान में नई विंडो खोलें",
   "control_center.dock_theme_argvus-dark": "ARGVUS Dark",
   "control_center.dock_theme_argvus-light": "ARGVUS Light",
   "control_center.dock_launch_animation": "लॉन्च ऐनिमेशन",

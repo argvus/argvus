@@ -1,4 +1,11 @@
 {
+  "control_center.dock_new_window_unavailable": "Tindakan jendela baru tidak tersedia. Pilih jendela yang sudah terbuka.",
+  "control_center.dock_workspace_scope": "Cakupan ruang kerja",
+  "control_center.dock_current_workspace_only": "Hanya ruang kerja saat ini",
+  "control_center.dock_cross_workspace_activation": "Aktivasi lintas ruang kerja",
+  "control_center.dock_workspace_activation_switch": "Beralih ke ruang kerja aplikasi",
+  "control_center.dock_workspace_activation_move": "Pindahkan jendela ke ruang kerja saat ini",
+  "control_center.dock_workspace_activation_new_window": "Buka jendela baru di ruang kerja saat ini",
   "control_center.dock_theme_argvus-dark": "ARGVUS Dark",
   "control_center.dock_theme_argvus-light": "ARGVUS Light",
   "control_center.dock_launch_animation": "Animasi peluncuran",

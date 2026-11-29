@@ -1,4 +1,11 @@
 {
+  "control_center.dock_new_window_unavailable": "لا يوجد إجراء لفتح نافذة جديدة. اختر نافذة موجودة.",
+  "control_center.dock_workspace_scope": "نطاق مساحات العمل",
+  "control_center.dock_current_workspace_only": "مساحة العمل الحالية فقط",
+  "control_center.dock_cross_workspace_activation": "التنشيط بين مساحات العمل",
+  "control_center.dock_workspace_activation_switch": "الانتقال إلى مساحة عمل التطبيق",
+  "control_center.dock_workspace_activation_move": "نقل النافذة إلى مساحة العمل الحالية",
+  "control_center.dock_workspace_activation_new_window": "فتح نافذة جديدة في مساحة العمل الحالية",
   "control_center.dock_theme_argvus-dark": "ARGVUS Dark",
   "control_center.dock_theme_argvus-light": "ARGVUS Light",
   "control_center.dock_launch_animation": "حركة التشغيل",

@@ -1,4 +1,11 @@
 {
+  "control_center.dock_new_window_unavailable": "新しいウィンドウを開く操作はありません。既存のウィンドウを選択してください。",
+  "control_center.dock_workspace_scope": "ワークスペースの範囲",
+  "control_center.dock_current_workspace_only": "現在のワークスペースのみ",
+  "control_center.dock_cross_workspace_activation": "ワークスペースをまたぐアクティブ化",
+  "control_center.dock_workspace_activation_switch": "アプリのワークスペースに切り替える",
+  "control_center.dock_workspace_activation_move": "ウィンドウを現在のワークスペースへ移動する",
+  "control_center.dock_workspace_activation_new_window": "現在のワークスペースで新しいウィンドウを開く",
   "control_center.dock_theme_argvus-dark": "ARGVUS Dark",
   "control_center.dock_theme_argvus-light": "ARGVUS Light",
   "control_center.dock_launch_animation": "起動アニメーション",

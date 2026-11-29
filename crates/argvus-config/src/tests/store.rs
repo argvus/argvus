@@ -628,10 +628,36 @@ fn dock_pins_restore_in_order_and_reject_invalid_updates() {
       .update("/dock/pins", serde_json::json!(["../browser"]))
       .is_err()
   );
+  store
+    .update("/dock/all_workspaces", serde_json::json!(false))
+    .unwrap();
+  store
+    .update(
+      "/dock/cross_workspace_activation",
+      serde_json::json!("move"),
+    )
+    .unwrap();
+  assert!(
+    store
+      .update(
+        "/dock/cross_workspace_activation",
+        serde_json::json!("invalid")
+      )
+      .is_err()
+  );
   let reopened = ConfigStore::at(&directory);
   assert_eq!(
     reopened.load_effective().unwrap().get("/dock/pins"),
     Some(&pins)
+  );
+  let effective = reopened.load_effective().unwrap();
+  assert_eq!(
+    effective.get("/dock/all_workspaces"),
+    Some(&serde_json::json!(false))
+  );
+  assert_eq!(
+    effective.get("/dock/cross_workspace_activation"),
+    Some(&serde_json::json!("move"))
   );
   fs::remove_dir_all(directory).unwrap();
 }

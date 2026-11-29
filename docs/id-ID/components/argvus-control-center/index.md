@@ -695,4 +695,7 @@ Klik kanan latar Dock untuk membuka pengaturan. Pilih tepi layar, perataan, dan 
 
 `argvus control-center appearance dock`
 
-Pilih **ARGVUS Dark** atau **ARGVUS Light** di Pengaturan Dock → Tampilan. Alas menutupi 28% bagian bawah ikon saat diam. Indikator berada di atas alas.
+Pilih **ARGVUS Dark** atau **ARGVUS Light** di Pengaturan Dock → Tampilan. Alas berada di belakang ikon dan melebar mengikuti baris saat diperbesar agar ikon di sisi tetap berada di atas alas. Ikon tetap terlihat utuh di latar depan. Indikator berada di atas alas.
+
+- **Cakupan ruang kerja** · Semua ruang kerja / Hanya ruang kerja saat ini
+- **Aktivasi lintas ruang kerja** · Beralih ke ruang kerja aplikasi / Pindahkan jendela ke ruang kerja saat ini / Buka jendela baru di ruang kerja saat ini
