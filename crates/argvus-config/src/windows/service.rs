@@ -75,6 +75,19 @@ fn on_window(target: &str, statements: &str) -> ConfigResult<()> {
   Ok(())
 }
 
+fn activation_workspace(target: &str, windows: &[Value], registry: &Registry) -> Option<String> {
+  let workspace = registry
+    .get(target)
+    .map(|origin| origin.workspace.clone())
+    .or_else(|| {
+      windows
+        .iter()
+        .find(|window| window["address"] == target)
+        .map(model::workspace)
+    })?;
+  (!workspace.is_empty() && workspace != PARKING).then_some(workspace)
+}
+
 fn window_entry(
   window: &Value,
   address: &str,
@@ -648,7 +661,11 @@ impl Service {
       "minimize" => self.minimize(address(target.ok_or_else(|| invalid("missing address"))?)?)?,
       "restore" | "activate" | "maximize" | "close" => {
         let target = address(target.ok_or_else(|| invalid("missing address"))?)?;
-        let original_workspace = self.registry.get(target).map(|origin| origin.workspace.clone());
+        let activation_workspace = if action == "activate" || action == "restore" {
+          activation_workspace(target, &clients()?, &self.registry)
+        } else {
+          None
+        };
         if action != "close" {
           // Restore every member of a minimized group before focusing it.
           let group = clients()?
@@ -663,13 +680,18 @@ impl Service {
         }
         match action {
           "activate" | "restore" => {
-            if let Some(workspace) = original_workspace.filter(|name| !name.is_empty() && name != PARKING) {
-              hyprland_ipc::eval(&format!(
-                "hl.dispatch(hl.dsp.focus({{workspace={}}}))",
-                quote(&model::workspace_selector(&workspace))
-              ))?;
-            }
-            on_window(target, "hl.dispatch(hl.dsp.focus({window=w}))")?;
+            let focus_workspace = activation_workspace
+              .map(|workspace| {
+                format!(
+                  "hl.dispatch(hl.dsp.focus({{workspace={}}})); ",
+                  quote(&model::workspace_selector(&workspace))
+                )
+              })
+              .unwrap_or_default();
+            on_window(
+              target,
+              &format!("{focus_workspace}hl.dispatch(hl.dsp.focus({{window=w}}))"),
+            )?;
           }
           "maximize" => self.maximize(target)?,
           "close" => on_window(target, "hl.dispatch(hl.dsp.window.close({window=w}))")?,
@@ -960,6 +982,49 @@ fn labels() -> ConfigResult<Value> {
 #[cfg(test)]
 mod tests {
   use super::*;
+
+  #[test]
+  fn activation_workspace_uses_live_window_for_non_minimized_remote_apps() {
+    let windows = vec![json!({"address":"0x1", "workspace":{"name":"3"}})];
+    assert_eq!(
+      activation_workspace("0x1", &windows, &Registry::new()),
+      Some("3".into())
+    );
+  }
+
+  #[test]
+  fn activation_workspace_uses_saved_origin_for_minimized_apps() {
+    let mut registry = Registry::new();
+    registry.insert(
+      "0x1".into(),
+      model::Origin {
+        pid: 1,
+        class: "app".into(),
+        workspace: "3".into(),
+        monitor: "DP-1".into(),
+        monitor_at: [0, 0],
+        at: [0, 0],
+        size: [800, 600],
+        fullscreen: 0,
+        fullscreen_client: 0,
+        pinned: false,
+      },
+    );
+    let parked = vec![json!({"address":"0x1", "workspace":{"name":"special:argvus-minimized"}})];
+    assert_eq!(
+      activation_workspace("0x1", &parked, &registry),
+      Some("3".into())
+    );
+  }
+
+  #[test]
+  fn activation_workspace_ignores_internal_parking_workspace() {
+    let windows = vec![json!({"address":"0x1", "workspace":{"name":"special:argvus-minimized"}})];
+    assert_eq!(
+      activation_workspace("0x1", &windows, &Registry::new()),
+      None
+    );
+  }
 
   #[test]
   fn snapshot_keeps_current_app_id_and_exports_initial_class() {
