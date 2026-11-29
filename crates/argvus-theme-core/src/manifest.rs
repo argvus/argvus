@@ -10,6 +10,7 @@
 //! name = "Sunset"
 //! category = "dark"
 //! wallpaper = "wallpapers/sunset-abstract-dark.jxl"
+//! wallpapers = ["wallpapers/sunset-landscape.jxl"]
 //!
 //! [palette]
 //! bg = "#0F0F0F"
@@ -67,6 +68,8 @@ struct RawManifest {
   name: String,
   category: Category,
   wallpaper: Option<String>,
+  #[serde(default)]
+  wallpapers: Vec<String>,
   preview: Option<String>,
   #[serde(default)]
   name_i18n: BTreeMap<String, String>,
@@ -94,6 +97,8 @@ pub struct ThemeManifest {
   pub name: String,
   pub category: Category,
   pub wallpaper: Option<PathBuf>,
+  /// Additional wallpapers declared by the theme, in manifest order.
+  pub wallpapers: Vec<PathBuf>,
   pub preview: Option<PathBuf>,
   pub name_i18n: BTreeMap<String, String>,
   pub gtk_scheme: String,
@@ -110,6 +115,24 @@ pub struct ResolvedPalette {
 }
 
 impl ThemeManifest {
+  /// Returns the declared wallpapers, with the default first and duplicates removed.
+  /// Missing files are omitted; callers may additionally validate image decoding.
+  pub fn wallpaper_collection(&self) -> Vec<PathBuf> {
+    let mut result = Vec::new();
+    let mut seen = std::collections::HashSet::new();
+    let mut additional = self.wallpapers.clone();
+    additional.sort();
+    for path in self.wallpaper.iter().chain(additional.iter()) {
+      if let Ok(identity) = path.canonicalize()
+        && identity.is_file()
+        && seen.insert(identity)
+      {
+        result.push(path.clone());
+      }
+    }
+    result
+  }
+
   /// Loads `<dir>/theme.toml`.
   pub fn load(dir: &Path) -> Result<Self, ThemeError> {
     let path = dir.join(MANIFEST_FILE);
@@ -146,6 +169,13 @@ impl ThemeManifest {
         .transpose()
     };
     let wallpaper = file("wallpaper", raw.wallpaper)?;
+    let wallpapers = raw
+      .wallpapers
+      .into_iter()
+      .map(|value| {
+        theme_path(dir, &value).map_err(|message| invalid(format!("wallpapers: {message}")))
+      })
+      .collect::<Result<Vec<_>, _>>()?;
     let preview = file("preview", raw.preview)?;
     let overrides = raw
       .overrides
@@ -173,6 +203,7 @@ impl ThemeManifest {
       name: raw.name,
       category: raw.category,
       wallpaper,
+      wallpapers,
       preview,
       name_i18n: raw.name_i18n,
       gtk_scheme,
@@ -418,6 +449,43 @@ color4 = "@accent"
       Some(Path::new("/themes/sunset/wallpapers/sunset.jxl"))
     );
     assert_eq!(theme.name_i18n["pt-BR"], "Pôr do Sol");
+    assert!(theme.wallpapers.is_empty());
+  }
+
+  #[test]
+  fn additional_wallpapers_resolve_like_the_default() {
+    let text = MINIMAL.replace(
+      "wallpaper = \"wallpapers/sunset.jxl\"",
+      "wallpaper = \"wallpapers/sunset.jxl\"\nwallpapers = [\"wallpapers/second.png\", \"/usr/share/backgrounds/third.jxl\"]",
+    );
+    let theme = manifest(&text).unwrap();
+    assert_eq!(
+      theme.wallpapers,
+      [
+        PathBuf::from("/themes/sunset/wallpapers/second.png"),
+        PathBuf::from("/usr/share/backgrounds/third.jxl")
+      ]
+    );
+    assert!(manifest(&text.replace("wallpapers/second.png", "../escape.png")).is_err());
+  }
+
+  #[test]
+  fn wallpaper_collection_keeps_default_first_and_deduplicates() {
+    std::fs::create_dir_all("/tmp/argvus").unwrap();
+    let temp = tempfile::tempdir_in("/tmp/argvus").unwrap();
+    let default = temp.path().join("z.png");
+    let extra = temp.path().join("a.png");
+    std::fs::write(&default, b"default").unwrap();
+    std::fs::write(&extra, b"extra").unwrap();
+    let mut theme = manifest(MINIMAL).unwrap();
+    theme.wallpaper = Some(default.clone());
+    theme.wallpapers = vec![
+      extra.clone(),
+      default.clone(),
+      extra.clone(),
+      temp.path().join("missing"),
+    ];
+    assert_eq!(theme.wallpaper_collection(), vec![default, extra]);
   }
 
   #[test]

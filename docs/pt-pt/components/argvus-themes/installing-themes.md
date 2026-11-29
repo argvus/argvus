@@ -177,3 +177,16 @@ argvus theme uninstall NAME
 O tema aparece em **Custom themes**; `r` atualiza a página aberta. Aplique outro tema antes de remover o ativo no CLI ou Control Center. Volte a aplicar o tema após o substituir.
 
 É necessário um único tema schema 2 em `src/usr/share/argvus/themes/<id>/`, com ID correspondente. Inclua as imagens no tema ou em `src/usr/share/`. Os scripts não são executados. Submódulos e Git LFS não são suportados. Instale `git` e `openssh` para SSH. Destino: `$XDG_DATA_HOME/argvus/themes/<id>`. Os pacotes oficiais usam pacman.
+
+## Fundos de ecrã
+
+```sh
+argvus wallpapers
+```
+
+Escreva para pesquisar assim que o seletor abrir. Prima `Esc` para focar o cartão selecionado e navegue com as setas.
+
+```toml
+wallpaper = "wallpapers/default.jxl"
+wallpapers = ["wallpapers/alternate.jxl"]
+```

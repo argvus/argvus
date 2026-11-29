@@ -157,3 +157,16 @@ argvus theme uninstall NAME
 主题显示在 **Custom themes** 中；按 `r` 刷新页面。通过 CLI 或 Control Center 删除当前主题前，先应用其他主题。替换后需重新应用。
 
 仓库必须在 `src/usr/share/argvus/themes/<id>/` 中包含且仅包含一个 schema 2 主题，ID 与目录一致。图片必须提交到主题目录或 `src/usr/share/` 中。不执行脚本，不支持子模块或 Git LFS。需要 `git`，SSH 还需要 `openssh`。目标目录为 `$XDG_DATA_HOME/argvus/themes/<id>`。官方软件包仍由 pacman 管理。
+
+## 壁纸
+
+```sh
+argvus wallpapers
+```
+
+选择器打开后即可输入搜索。按 `Esc` 将焦点移到选中的卡片，然后用方向键浏览。
+
+```toml
+wallpaper = "wallpapers/default.jxl"
+wallpapers = ["wallpapers/alternate.jxl"]
+```

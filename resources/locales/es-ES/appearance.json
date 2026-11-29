@@ -88,5 +88,14 @@
   "layout_mode.saved": "Guardado",
   "layout_mode.pending": "Preferencia guardada. Esperando a que la sesión aplique el diseño.",
   "layout_mode.failed": "No se pudo aplicar el diseño. Comprueba el estado actual y vuelve a intentarlo.",
-  "layout_mode.selection": "Selección cambiada. Pulsa Aplicar para guardar y activar el diseño."
+  "layout_mode.selection": "Selección cambiada. Pulsa Aplicar para guardar y activar el diseño.",
+  "wallpapers.title": "Fondos de pantalla",
+  "wallpapers.choose": "Elegir",
+  "wallpapers.default": "Predeterminado",
+  "wallpapers.search": "Buscar fondos de pantalla",
+  "wallpapers.empty": "No se encontraron fondos de pantalla.",
+  "wallpapers.back": "Volver",
+  "wallpapers.invalid": "Fondo de pantalla no válido.",
+  "wallpapers.apply_error": "No se pudo aplicar el fondo de pantalla.",
+  "wallpapers.open_error": "No se pudo abrir el selector de archivos."
 }

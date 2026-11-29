@@ -995,6 +995,19 @@ name = "argvus-tui-terminal-core"
 version = "0.1.0"
 
 [[package]]
+name = "argvus-wallpapers"
+version = "0.1.0"
+dependencies = [
+ "argvus-config",
+ "argvus-control-center-appearance",
+ "argvus-control-center-core",
+ "argvus-i18n-core",
+ "argvus-theme-selector",
+ "gtk4",
+ "serde_json",
+]
+
+[[package]]
 name = "argvus-welcome"
 version = "0.1.0"
 dependencies = [

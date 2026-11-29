@@ -88,5 +88,14 @@
   "layout_mode.saved": "सहेजा गया",
   "layout_mode.pending": "पसंद सहेजी गई। सत्र में लेआउट लागू होने की प्रतीक्षा है।",
   "layout_mode.failed": "लेआउट लागू नहीं हो सका। वर्तमान स्थिति जाँचें और फिर कोशिश करें।",
-  "layout_mode.selection": "चयन बदल गया। लेआउट सहेजने और सक्रिय करने के लिए लागू करें।"
+  "layout_mode.selection": "चयन बदल गया। लेआउट सहेजने और सक्रिय करने के लिए लागू करें।",
+  "wallpapers.title": "वॉलपेपर",
+  "wallpapers.choose": "चुनें",
+  "wallpapers.default": "डिफ़ॉल्ट",
+  "wallpapers.search": "वॉलपेपर खोजें",
+  "wallpapers.empty": "कोई वॉलपेपर नहीं मिला।",
+  "wallpapers.back": "वापस",
+  "wallpapers.invalid": "अमान्य वॉलपेपर।",
+  "wallpapers.apply_error": "वॉलपेपर लागू नहीं हो सका।",
+  "wallpapers.open_error": "फ़ाइल चयनकर्ता नहीं खुल सका।"
 }

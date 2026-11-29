@@ -88,5 +88,14 @@
   "layout_mode.saved": "Gespeichert",
   "layout_mode.pending": "Einstellung gespeichert. Die Anwendung durch die Sitzung steht noch aus.",
   "layout_mode.failed": "Das Layout konnte nicht angewendet werden. Prüfe den aktuellen Zustand und versuche es erneut.",
-  "layout_mode.selection": "Auswahl geändert. Mit Anwenden das Layout speichern und aktivieren."
+  "layout_mode.selection": "Auswahl geändert. Mit Anwenden das Layout speichern und aktivieren.",
+  "wallpapers.title": "Hintergrundbilder",
+  "wallpapers.choose": "Auswählen",
+  "wallpapers.default": "Standard",
+  "wallpapers.search": "Hintergrundbilder suchen",
+  "wallpapers.empty": "Keine Hintergrundbilder gefunden.",
+  "wallpapers.back": "Zurück",
+  "wallpapers.invalid": "Ungültiges Hintergrundbild.",
+  "wallpapers.apply_error": "Hintergrundbild konnte nicht angewendet werden.",
+  "wallpapers.open_error": "Dateiauswahl konnte nicht geöffnet werden."
 }

@@ -88,5 +88,14 @@
   "layout_mode.saved": "Guardado",
   "layout_mode.pending": "Preferência guardada. A aguardar que a sessão aplique este layout.",
   "layout_mode.failed": "Não foi possível aplicar o layout. Verifique o estado atual e tente novamente.",
-  "layout_mode.selection": "Seleção alterada. Prima Aplicar para guardar e ativar o esquema."
+  "layout_mode.selection": "Seleção alterada. Prima Aplicar para guardar e ativar o esquema.",
+  "wallpapers.title": "Fundos de ecrã",
+  "wallpapers.choose": "Escolher",
+  "wallpapers.default": "Predefinido",
+  "wallpapers.search": "Pesquisar fundos de ecrã",
+  "wallpapers.empty": "Não foram encontrados fundos de ecrã.",
+  "wallpapers.back": "Voltar",
+  "wallpapers.invalid": "Fundo de ecrã inválido.",
+  "wallpapers.apply_error": "Não foi possível aplicar o fundo de ecrã.",
+  "wallpapers.open_error": "Não foi possível abrir o seletor de ficheiros."
 }

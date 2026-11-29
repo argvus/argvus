@@ -19,6 +19,7 @@ ARGVUS_GTK_COMMANDS=(
 	taskbar-calendar
 	window-mode-menu
 	theme-selector
+	wallpapers
 	layout-mode-selector
 	keybindings
 	ai-agents
@@ -73,6 +74,7 @@ arch_build_argvus_workspace() {
 		-p argvus-ai-agents \
 		-p argvus-emoji \
 		-p argvus-theme-selector \
+		-p argvus-wallpapers \
 		-p argvus-accounts \
 		-p argvus-du \
 		-p argvus-focus \

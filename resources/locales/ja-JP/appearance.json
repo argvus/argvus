@@ -88,5 +88,14 @@
   "layout_mode.saved": "保存済み",
   "layout_mode.pending": "設定を保存しました。セッションでの適用を待っています。",
   "layout_mode.failed": "レイアウトを適用できませんでした。現在の状態を確認して再試行してください。",
-  "layout_mode.selection": "選択を変更しました。適用を押してレイアウトを保存し有効にします。"
+  "layout_mode.selection": "選択を変更しました。適用を押してレイアウトを保存し有効にします。",
+  "wallpapers.title": "壁紙",
+  "wallpapers.choose": "選択",
+  "wallpapers.default": "既定",
+  "wallpapers.search": "壁紙を検索",
+  "wallpapers.empty": "壁紙が見つかりません。",
+  "wallpapers.back": "戻る",
+  "wallpapers.invalid": "無効な壁紙です。",
+  "wallpapers.apply_error": "壁紙を適用できません。",
+  "wallpapers.open_error": "ファイル選択画面を開けません。"
 }

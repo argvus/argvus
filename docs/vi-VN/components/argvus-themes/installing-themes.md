@@ -175,3 +175,16 @@ argvus theme uninstall NAME
 Giao diện xuất hiện trong **Custom themes**; nhấn `r` để làm mới. Áp dụng giao diện khác trước khi xóa giao diện đang dùng qua CLI hoặc Control Center. Áp dụng lại sau khi thay thế.
 
 Cần đúng một giao diện schema 2 trong `src/usr/share/argvus/themes/<id>/` với ID khớp thư mục. Lưu ảnh trong giao diện hoặc `src/usr/share/`. Không chạy tập lệnh. Không hỗ trợ mô-đun con hay Git LFS. Cần `git` và `openssh` cho SSH. Đích: `$XDG_DATA_HOME/argvus/themes/<id>`. Gói chính thức vẫn do pacman quản lý.
+
+## Hình nền
+
+```sh
+argvus wallpapers
+```
+
+Gõ để tìm kiếm ngay khi bộ chọn mở. Nhấn `Esc` để chuyển tiêu điểm sang thẻ đang chọn, rồi dùng các phím mũi tên.
+
+```toml
+wallpaper = "wallpapers/default.jxl"
+wallpapers = ["wallpapers/alternate.jxl"]
+```

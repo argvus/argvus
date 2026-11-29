@@ -175,3 +175,16 @@ argvus theme uninstall NAME
 থিম **Custom themes**-এ দেখা যাবে; `r` দিয়ে হালনাগাদ করুন। CLI বা Control Center-এ সক্রিয় থিম মুছতে আগে অন্য থিম প্রয়োগ করুন। প্রতিস্থাপনের পর আবার প্রয়োগ করুন।
 
 `src/usr/share/argvus/themes/<id>/`-এ মিলযুক্ত ID সহ একটি schema 2 থিম থাকতে হবে। ছবি থিমে বা `src/usr/share/`-এ রাখুন। স্ক্রিপ্ট চলে না; সাবমডিউল ও Git LFS সমর্থিত নয়। `git` এবং SSH-এর জন্য `openssh` প্রয়োজন। গন্তব্য `$XDG_DATA_HOME/argvus/themes/<id>`। সরকারি প্যাকেজ pacman দিয়ে পরিচালিত হয়।
+
+## ওয়ালপেপার
+
+```sh
+argvus wallpapers
+```
+
+নির্বাচক খুললেই খুঁজতে টাইপ করুন। নির্বাচিত কার্ডে ফোকাস নিতে `Esc` চাপুন, তারপর তীর চিহ্নের কী দিয়ে ঘুরে দেখুন।
+
+```toml
+wallpaper = "wallpapers/default.jxl"
+wallpapers = ["wallpapers/alternate.jxl"]
+```

@@ -88,5 +88,14 @@
   "layout_mode.saved": "Salvo",
   "layout_mode.pending": "Preferência salva. Aguardando a sessão aplicar este layout.",
   "layout_mode.failed": "Não foi possível aplicar o layout. Confira o estado atual e tente novamente.",
-  "layout_mode.selection": "Seleção alterada. Use Aplicar para salvar e ativar o layout."
+  "layout_mode.selection": "Seleção alterada. Use Aplicar para salvar e ativar o layout.",
+  "wallpapers.title": "Papéis de parede",
+  "wallpapers.choose": "Escolher",
+  "wallpapers.default": "Padrão",
+  "wallpapers.search": "Buscar papéis de parede",
+  "wallpapers.empty": "Nenhum papel de parede encontrado.",
+  "wallpapers.back": "Voltar",
+  "wallpapers.invalid": "Papel de parede inválido.",
+  "wallpapers.apply_error": "Não foi possível aplicar o papel de parede.",
+  "wallpapers.open_error": "Não foi possível abrir o seletor de arquivos."
 }

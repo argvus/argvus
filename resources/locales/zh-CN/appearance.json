@@ -88,5 +88,14 @@
   "layout_mode.saved": "已保存",
   "layout_mode.pending": "偏好已保存，等待会话应用此布局。",
   "layout_mode.failed": "无法应用布局。请检查当前状态后重试。",
-  "layout_mode.selection": "选择已更改。按“应用”保存并启用布局。"
+  "layout_mode.selection": "选择已更改。按“应用”保存并启用布局。",
+  "wallpapers.title": "壁纸",
+  "wallpapers.choose": "选择",
+  "wallpapers.default": "默认",
+  "wallpapers.search": "搜索壁纸",
+  "wallpapers.empty": "未找到壁纸。",
+  "wallpapers.back": "返回",
+  "wallpapers.invalid": "壁纸无效。",
+  "wallpapers.apply_error": "无法应用壁纸。",
+  "wallpapers.open_error": "无法打开文件选择器。"
 }

@@ -62,6 +62,7 @@ private_commands! {
   AiAgents => "ai-agents" => "ai-agents",
   EmojiPicker => "emoji-picker" => "emoji-picker",
   ThemeSelector => "theme-selector" => "theme-selector",
+  Wallpapers => "wallpapers" => "wallpapers",
   WindowModeMenu => "window-mode-menu" => "window-mode-menu",
   RemovableDevices => "removable-devices" => "removable-devices",
   Focus => "focus" => "focus",

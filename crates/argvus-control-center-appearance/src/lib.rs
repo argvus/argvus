@@ -21,6 +21,8 @@ pub use model::{
 };
 pub use ui::AppearanceApp;
 
+pub use backend::persist_wallpaper_canonical;
+
 #[cfg(test)]
 mod test_support {
   use std::sync::{Mutex, MutexGuard, PoisonError};

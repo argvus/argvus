@@ -88,5 +88,14 @@
   "layout_mode.saved": "저장됨",
   "layout_mode.pending": "설정이 저장되었습니다. 세션에서 레이아웃 적용을 기다리는 중입니다.",
   "layout_mode.failed": "레이아웃을 적용할 수 없습니다. 현재 상태를 확인하고 다시 시도하세요.",
-  "layout_mode.selection": "선택이 변경되었습니다. 적용을 눌러 레이아웃을 저장하고 활성화하세요."
+  "layout_mode.selection": "선택이 변경되었습니다. 적용을 눌러 레이아웃을 저장하고 활성화하세요.",
+  "wallpapers.title": "배경화면",
+  "wallpapers.choose": "선택",
+  "wallpapers.default": "기본값",
+  "wallpapers.search": "배경화면 검색",
+  "wallpapers.empty": "배경화면을 찾을 수 없습니다.",
+  "wallpapers.back": "뒤로",
+  "wallpapers.invalid": "유효하지 않은 배경화면입니다.",
+  "wallpapers.apply_error": "배경화면을 적용할 수 없습니다.",
+  "wallpapers.open_error": "파일 선택기를 열 수 없습니다."
 }

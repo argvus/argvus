@@ -187,3 +187,16 @@ press `r` to refresh an already open page. Existing custom IDs require `--replac
 official installed IDs cannot be replaced. Reapply an active theme after replacing
 it to see changes. Apply another theme before uninstalling the active one, including
 when deleting through the Control Center. Official packages remain managed by pacman.
+
+## Wallpapers
+
+```sh
+argvus wallpapers
+```
+
+Type to search as soon as the selector opens. Press `Esc` to focus the selected card, then use the arrow keys to browse.
+
+```toml
+wallpaper = "wallpapers/default.jxl"
+wallpapers = ["wallpapers/alternate.jxl"]
+```

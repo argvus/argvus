@@ -88,5 +88,14 @@
   "layout_mode.saved": "Tersimpan",
   "layout_mode.pending": "Preferensi disimpan. Menunggu sesi menerapkan tata letak ini.",
   "layout_mode.failed": "Tata letak tidak dapat diterapkan. Periksa keadaan saat ini dan coba lagi.",
-  "layout_mode.selection": "Pilihan berubah. Terapkan untuk menyimpan dan mengaktifkan tata letak."
+  "layout_mode.selection": "Pilihan berubah. Terapkan untuk menyimpan dan mengaktifkan tata letak.",
+  "wallpapers.title": "Wallpaper",
+  "wallpapers.choose": "Pilih",
+  "wallpapers.default": "Bawaan",
+  "wallpapers.search": "Cari wallpaper",
+  "wallpapers.empty": "Tidak ada wallpaper yang ditemukan.",
+  "wallpapers.back": "Kembali",
+  "wallpapers.invalid": "Wallpaper tidak valid.",
+  "wallpapers.apply_error": "Wallpaper tidak dapat diterapkan.",
+  "wallpapers.open_error": "Pemilih berkas tidak dapat dibuka."
 }

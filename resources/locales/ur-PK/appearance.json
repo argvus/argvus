@@ -88,5 +88,14 @@
   "layout_mode.saved": "محفوظ",
   "layout_mode.pending": "ترجیح محفوظ ہے۔ سیشن میں لے آؤٹ لاگو ہونے کا انتظار ہے۔",
   "layout_mode.failed": "لے آؤٹ لاگو نہیں ہو سکا۔ موجودہ حالت دیکھ کر دوبارہ کوشش کریں۔",
-  "layout_mode.selection": "انتخاب تبدیل ہو گیا۔ لے آؤٹ محفوظ اور فعال کرنے کے لیے لاگو کریں۔"
+  "layout_mode.selection": "انتخاب تبدیل ہو گیا۔ لے آؤٹ محفوظ اور فعال کرنے کے لیے لاگو کریں۔",
+  "wallpapers.title": "وال پیپر",
+  "wallpapers.choose": "منتخب کریں",
+  "wallpapers.default": "طے شدہ",
+  "wallpapers.search": "وال پیپر تلاش کریں",
+  "wallpapers.empty": "کوئی وال پیپر نہیں ملا۔",
+  "wallpapers.back": "واپس",
+  "wallpapers.invalid": "غلط وال پیپر۔",
+  "wallpapers.apply_error": "وال پیپر لاگو نہیں ہو سکا۔",
+  "wallpapers.open_error": "فائل کا انتخاب نہیں کھل سکا۔"
 }

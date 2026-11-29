@@ -594,3 +594,12 @@ fn lock_and_legacy_lock_use_the_same_packaged_helper() {
     assert_eq!(result.stdout, b"stdin=lock-helper\n");
   }
 }
+
+#[test]
+fn wallpapers_routes_to_the_private_binary() {
+  let sandbox = Sandbox::new("wallpapers");
+  sandbox.fake(&sandbox.commands(), "wallpapers");
+  let output = sandbox.run(&sandbox.tools_path(), &["wallpapers", "--help"], "");
+  assert!(output.status.success());
+  assert_eq!(text(&output.stdout), "[--help]\nstdin=");
+}

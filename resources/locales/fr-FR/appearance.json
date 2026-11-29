@@ -88,5 +88,14 @@
   "layout_mode.saved": "Enregistré",
   "layout_mode.pending": "Préférence enregistrée. En attente de l’application par la session.",
   "layout_mode.failed": "Impossible d’appliquer la disposition. Vérifiez l’état actuel et réessayez.",
-  "layout_mode.selection": "Sélection modifiée. Appuyez sur Appliquer pour enregistrer et activer la disposition."
+  "layout_mode.selection": "Sélection modifiée. Appuyez sur Appliquer pour enregistrer et activer la disposition.",
+  "wallpapers.title": "Fonds d’écran",
+  "wallpapers.choose": "Choisir",
+  "wallpapers.default": "Par défaut",
+  "wallpapers.search": "Rechercher des fonds d’écran",
+  "wallpapers.empty": "Aucun fond d’écran trouvé.",
+  "wallpapers.back": "Retour",
+  "wallpapers.invalid": "Fond d’écran invalide.",
+  "wallpapers.apply_error": "Impossible d’appliquer le fond d’écran.",
+  "wallpapers.open_error": "Impossible d’ouvrir le sélecteur de fichiers."
 }

@@ -231,6 +231,9 @@ fn apply_theme(window: &gtk::Window, locale: &str) {
      .argvus-picker .weather-tabs row:selected {{ background: alpha({accent}, .21); border-color: transparent; }}
      .argvus-picker .clipboard-picker button {{ border-radius: {radius}px; }}
      .argvus-picker .clipboard-picker button:focus-visible {{ outline: 2px solid {accent}; outline-offset: 1px; }}
+     .argvus-picker .wallpaper-grid flowboxchild {{ border: 1px solid alpha({fg}, .22); border-radius: {radius}px; padding: 5px; }}
+     .argvus-picker .wallpaper-grid flowboxchild:selected {{ background: alpha({accent}, .23); border-color: {accent}; }}
+     .argvus-picker .wallpaper-grid flowboxchild:focus-visible {{ outline: 1px solid {accent}; outline-offset: -2px; }}
      .argvus-picker scrollbar slider {{ border-radius: {radius}px; }}
      {search_style}"
   ));

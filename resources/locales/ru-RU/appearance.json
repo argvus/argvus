@@ -88,5 +88,14 @@
   "layout_mode.saved": "Сохранено",
   "layout_mode.pending": "Настройка сохранена. Ожидание применения расположения в сеансе.",
   "layout_mode.failed": "Не удалось применить расположение. Проверьте текущее состояние и повторите попытку.",
-  "layout_mode.selection": "Выбор изменён. Нажмите «Применить», чтобы сохранить и активировать раскладку."
+  "layout_mode.selection": "Выбор изменён. Нажмите «Применить», чтобы сохранить и активировать раскладку.",
+  "wallpapers.title": "Обои",
+  "wallpapers.choose": "Выбрать",
+  "wallpapers.default": "По умолчанию",
+  "wallpapers.search": "Поиск обоев",
+  "wallpapers.empty": "Обои не найдены.",
+  "wallpapers.back": "Назад",
+  "wallpapers.invalid": "Недопустимые обои.",
+  "wallpapers.apply_error": "Не удалось применить обои.",
+  "wallpapers.open_error": "Не удалось открыть окно выбора файла."
 }

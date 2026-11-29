@@ -88,5 +88,14 @@
   "layout_mode.saved": "Salvato",
   "layout_mode.pending": "Preferenza salvata. In attesa che la sessione applichi il layout.",
   "layout_mode.failed": "Impossibile applicare il layout. Controlla lo stato attuale e riprova.",
-  "layout_mode.selection": "Selezione modificata. Premi Applica per salvare e attivare il layout."
+  "layout_mode.selection": "Selezione modificata. Premi Applica per salvare e attivare il layout.",
+  "wallpapers.title": "Sfondi",
+  "wallpapers.choose": "Scegli",
+  "wallpapers.default": "Predefinito",
+  "wallpapers.search": "Cerca sfondi",
+  "wallpapers.empty": "Nessuno sfondo trovato.",
+  "wallpapers.back": "Indietro",
+  "wallpapers.invalid": "Sfondo non valido.",
+  "wallpapers.apply_error": "Impossibile applicare lo sfondo.",
+  "wallpapers.open_error": "Impossibile aprire il selettore dei file."
 }

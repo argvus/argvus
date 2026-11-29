@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=ARGVUS Wallpapers
+Exec=argvus wallpapers
+Icon=preferences-desktop-wallpaper
+Categories=Settings;DesktopSettings;
+Terminal=false

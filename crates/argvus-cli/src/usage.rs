@@ -47,7 +47,7 @@ Hyprland script commands (used by the Hyprland configuration):
   argvus windows minimize | restore | activate | maximize | close ADDRESS
   argvus spaces-switch | emoji-picker | toggle-sidebar
   argvus notification-action-picker < OPTIONS
-  argvus keybindings | theme-selector | theme-switch | layout-mode-menu | brightness-switch | toggle-mode
+  argvus keybindings | wallpapers | theme-selector | theme-switch | layout-mode-menu | brightness-switch | toggle-mode
   argvus keep-awake | lock | effects-toggle
 
 Aliases:

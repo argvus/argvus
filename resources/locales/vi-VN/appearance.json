@@ -88,5 +88,14 @@
   "layout_mode.saved": "Đã lưu",
   "layout_mode.pending": "Đã lưu tùy chọn. Đang chờ phiên áp dụng bố cục này.",
   "layout_mode.failed": "Không thể áp dụng bố cục. Hãy kiểm tra trạng thái hiện tại và thử lại.",
-  "layout_mode.selection": "Đã đổi lựa chọn. Nhấn Áp dụng để lưu và kích hoạt bố cục."
+  "layout_mode.selection": "Đã đổi lựa chọn. Nhấn Áp dụng để lưu và kích hoạt bố cục.",
+  "wallpapers.title": "Hình nền",
+  "wallpapers.choose": "Chọn",
+  "wallpapers.default": "Mặc định",
+  "wallpapers.search": "Tìm hình nền",
+  "wallpapers.empty": "Không tìm thấy hình nền.",
+  "wallpapers.back": "Quay lại",
+  "wallpapers.invalid": "Hình nền không hợp lệ.",
+  "wallpapers.apply_error": "Không thể áp dụng hình nền.",
+  "wallpapers.open_error": "Không thể mở trình chọn tệp."
 }

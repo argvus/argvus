@@ -175,3 +175,16 @@ argvus theme uninstall NAME
 تظهر السمة في **Custom themes**؛ اضغط `r` للتحديث. طبّق سمة أخرى قبل حذف السمة النشطة من CLI أو Control Center. أعد تطبيق السمة بعد استبدالها.
 
 يلزم وجود سمة schema 2 واحدة في `src/usr/share/argvus/themes/<id>/` بمعرّف مطابق. احفظ الصور داخل السمة أو `src/usr/share/`. لا تُنفّذ البرامج النصية ولا تُدعم الوحدات الفرعية أو Git LFS. يلزم `git` و`openssh` لاتصال SSH. الوجهة `$XDG_DATA_HOME/argvus/themes/<id>`. تُدار الحزم الرسمية بواسطة pacman.
+
+## خلفيات
+
+```sh
+argvus wallpapers
+```
+
+اكتب للبحث فور فتح أداة الاختيار. اضغط على `Esc` لنقل التركيز إلى البطاقة المحددة، ثم تنقّل بمفاتيح الأسهم.
+
+```toml
+wallpaper = "wallpapers/default.jxl"
+wallpapers = ["wallpapers/alternate.jxl"]
+```

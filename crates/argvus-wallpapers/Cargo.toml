@@ -1,0 +1,15 @@
+[package]
+name = "argvus-wallpapers"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+argvus-config.workspace = true
+argvus-i18n.workspace = true
+argvus-control-center-core = { path = "../argvus-control-center-core" }
+argvus-control-center-appearance = { path = "../argvus-control-center-appearance" }
+argvus-theme-selector = { path = "../argvus-theme-selector" }
+gtk.workspace = true
+serde_json.workspace = true

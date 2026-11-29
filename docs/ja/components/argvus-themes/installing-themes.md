@@ -156,3 +156,16 @@ argvus theme uninstall NAME
 テーマは **Custom themes** に表示されます。`r` で更新します。CLI や Control Center で使用中のテーマを削除する前に、別のテーマを適用してください。置換後は再適用が必要です。
 
 `src/usr/share/argvus/themes/<id>/` に ID が一致する schema 2 テーマが一つ必要です。画像はテーマ内か `src/usr/share/` にコミットしてください。スクリプトは実行されません。サブモジュールと Git LFS は非対応です。`git` と SSH 用の `openssh` が必要です。保存先は `$XDG_DATA_HOME/argvus/themes/<id>`。公式パッケージは pacman で管理します。
+
+## 壁紙
+
+```sh
+argvus wallpapers
+```
+
+セレクターを開いたらすぐに入力して検索できます。`Esc` で選択中のカードにフォーカスを移し、矢印キーで移動します。
+
+```toml
+wallpaper = "wallpapers/default.jxl"
+wallpapers = ["wallpapers/alternate.jxl"]
+```

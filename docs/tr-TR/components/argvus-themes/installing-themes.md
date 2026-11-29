@@ -175,3 +175,16 @@ argvus theme uninstall NAME
 Tema **Custom themes** içinde görünür; `r` yeniler. CLI veya Control Center üzerinden etkin temayı kaldırmadan önce başka bir tema uygulayın. Değiştirdikten sonra yeniden uygulayın.
 
 `src/usr/share/argvus/themes/<id>/` içinde kimliği eşleşen tek bir schema 2 teması gerekir. Görseller temada veya `src/usr/share/` altında sürümlenmelidir. Betikler çalıştırılmaz. Alt modüller ve Git LFS desteklenmez. `git` ve SSH için `openssh` gerekir. Hedef: `$XDG_DATA_HOME/argvus/themes/<id>`. Resmi paketleri pacman yönetir.
+
+## Duvar kâğıtları
+
+```sh
+argvus wallpapers
+```
+
+Seçici açılır açılmaz yazarak arayın. Seçili karta odaklanmak için `Esc` tuşuna basın, ardından ok tuşlarıyla gezinin.
+
+```toml
+wallpaper = "wallpapers/default.jxl"
+wallpapers = ["wallpapers/alternate.jxl"]
+```

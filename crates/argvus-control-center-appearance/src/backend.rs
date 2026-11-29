@@ -66,7 +66,9 @@ pub use telemetry::apply_widget_telemetry;
 use telemetry::{TelemetryReading, read_telemetry, telemetry_blocks, telemetry_order};
 use themes::{accent_file, active_theme_file, discovered_default_accent, refresh_official_themes};
 pub use themes::{set_accent, set_theme};
-pub use wallpapers::{active_wallpaper, choose_wallpaper, list_wallpapers, set_wallpaper};
+pub use wallpapers::{
+  active_wallpaper, choose_wallpaper, list_wallpapers, persist_wallpaper_canonical, set_wallpaper,
+};
 
 const WALLPAPERS_DIR: &str = "/usr/share/backgrounds/argvus";
 const DEFAULT_THEME: &str = "argvus-dark";

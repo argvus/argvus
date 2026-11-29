@@ -175,3 +175,16 @@ argvus theme uninstall NAME
 Tema muncul di **Custom themes**; tekan `r` untuk memperbarui. Terapkan tema lain sebelum menghapus tema aktif melalui CLI atau Control Center. Terapkan kembali setelah menggantinya.
 
 Harus ada satu tema schema 2 di `src/usr/share/argvus/themes/<id>/` dengan ID sesuai. Simpan gambar dalam tema atau `src/usr/share/`. Skrip tidak dijalankan. Submodul dan Git LFS tidak didukung. Diperlukan `git` dan `openssh` untuk SSH. Tujuan: `$XDG_DATA_HOME/argvus/themes/<id>`. Paket resmi tetap dikelola pacman.
+
+## Wallpaper
+
+```sh
+argvus wallpapers
+```
+
+Ketik untuk mencari saat pemilih terbuka. Tekan `Esc` untuk memfokuskan kartu terpilih, lalu gunakan tombol panah.
+
+```toml
+wallpaper = "wallpapers/default.jxl"
+wallpapers = ["wallpapers/alternate.jxl"]
+```

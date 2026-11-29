@@ -88,5 +88,14 @@
   "layout_mode.saved": "Saved",
   "layout_mode.pending": "Preference saved. Waiting for the session to apply this layout.",
   "layout_mode.failed": "Could not apply the layout. Check the current state and retry.",
-  "layout_mode.selection": "Selection changed. Apply to save and activate the layout."
+  "layout_mode.selection": "Selection changed. Apply to save and activate the layout.",
+  "wallpapers.title": "Wallpapers",
+  "wallpapers.choose": "Choose",
+  "wallpapers.default": "Default",
+  "wallpapers.search": "Search wallpapers",
+  "wallpapers.empty": "No wallpapers found.",
+  "wallpapers.back": "Back",
+  "wallpapers.invalid": "Invalid wallpaper.",
+  "wallpapers.apply_error": "Unable to apply wallpaper.",
+  "wallpapers.open_error": "Unable to open file chooser."
 }

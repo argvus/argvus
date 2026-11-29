@@ -88,5 +88,14 @@
   "layout_mode.saved": "Kaydedildi",
   "layout_mode.pending": "Tercih kaydedildi. Oturumun düzeni uygulaması bekleniyor.",
   "layout_mode.failed": "Düzen uygulanamadı. Geçerli durumu kontrol edip yeniden deneyin.",
-  "layout_mode.selection": "Seçim değişti. Düzeni kaydedip etkinleştirmek için Uygula’ya basın."
+  "layout_mode.selection": "Seçim değişti. Düzeni kaydedip etkinleştirmek için Uygula’ya basın.",
+  "wallpapers.title": "Duvar kâğıtları",
+  "wallpapers.choose": "Seç",
+  "wallpapers.default": "Varsayılan",
+  "wallpapers.search": "Duvar kâğıdı ara",
+  "wallpapers.empty": "Duvar kâğıdı bulunamadı.",
+  "wallpapers.back": "Geri",
+  "wallpapers.invalid": "Geçersiz duvar kâğıdı.",
+  "wallpapers.apply_error": "Duvar kâğıdı uygulanamadı.",
+  "wallpapers.open_error": "Dosya seçici açılamadı."
 }

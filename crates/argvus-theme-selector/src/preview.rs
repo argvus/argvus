@@ -15,6 +15,18 @@ pub struct Image {
   pub illustrative: bool,
 }
 
+/// Loads a wallpaper thumbnail through the shared disk cache.
+pub fn wallpaper_png(path: &Path) -> Option<Vec<u8>> {
+  wallpaper_png_if(path, || true)
+}
+
+/// Skips queued thumbnail work after its requesting view has been removed.
+pub fn wallpaper_png_if(path: &Path, still_needed: impl FnOnce() -> bool) -> Option<Vec<u8>> {
+  static DECODER: std::sync::Mutex<()> = std::sync::Mutex::new(());
+  let _decoder = DECODER.lock().ok()?;
+  still_needed().then(|| read_image_at_size(path, &cache_root()?, (320, 180)))?
+}
+
 pub fn image(theme: &ThemeManifest) -> Option<Image> {
   let root = cache_root()?;
   image_at(theme, &root)
@@ -50,7 +62,7 @@ fn image_at(theme: &ThemeManifest, root: &Path) -> Option<Image> {
   None
 }
 
-fn thumbnail(bytes: &[u8]) -> Option<Vec<u8>> {
+fn thumbnail(bytes: &[u8], size: (u32, u32)) -> Option<Vec<u8>> {
   let mut reader = image::ImageReader::new(std::io::Cursor::new(bytes))
     .with_guessed_format()
     .ok()?;
@@ -59,7 +71,7 @@ fn thumbnail(bytes: &[u8]) -> Option<Vec<u8>> {
   limits.max_image_height = Some(16384);
   limits.max_alloc = Some(256 * 1024 * 1024);
   reader.limits(limits);
-  let decoded = reader.decode().ok()?.thumbnail(960, 540);
+  let decoded = reader.decode().ok()?.thumbnail(size.0, size.1);
   let mut output = std::io::Cursor::new(Vec::new());
   decoded
     .write_to(&mut output, image::ImageFormat::Png)
@@ -68,6 +80,10 @@ fn thumbnail(bytes: &[u8]) -> Option<Vec<u8>> {
 }
 
 fn read_image(path: &Path, root: &Path) -> Option<Vec<u8>> {
+  read_image_at_size(path, root, (960, 540))
+}
+
+fn read_image_at_size(path: &Path, root: &Path, size: (u32, u32)) -> Option<Vec<u8>> {
   let metadata = fs::metadata(path).ok()?;
   if metadata.len() > 64 * 1024 * 1024 {
     return None;
@@ -75,11 +91,12 @@ fn read_image(path: &Path, root: &Path) -> Option<Vec<u8>> {
   fs::create_dir_all(root).ok()?;
   let mut hash = DefaultHasher::new();
   path.hash(&mut hash);
+  size.hash(&mut hash);
   metadata.len().hash(&mut hash);
   metadata.modified().ok()?.hash(&mut hash);
   let cached = root.join(format!("{:016x}.png", hash.finish()));
   if let Ok(bytes) = fs::read(&cached)
-    && let Some(png) = thumbnail(&bytes)
+    && let Some(png) = thumbnail(&bytes, size)
   {
     return Some(png);
   }
@@ -118,9 +135,17 @@ fn read_image(path: &Path, root: &Path) -> Option<Vec<u8>> {
         }
       }
     }
-    thumbnail(&fs::read(temporary.path()).ok()?)?
+    thumbnail(&fs::read(temporary.path()).ok()?, size)?
+  } else if path
+    .extension()
+    .is_some_and(|extension| extension.eq_ignore_ascii_case("svg"))
+  {
+    gtk::gdk_pixbuf::Pixbuf::from_file_at_scale(path, size.0 as i32, size.1 as i32, true)
+      .ok()?
+      .save_to_bufferv("png", &[])
+      .ok()?
   } else {
-    thumbnail(&fs::read(path).ok()?)?
+    thumbnail(&fs::read(path).ok()?, size)?
   };
   fs::write(temporary.path(), &bytes).ok()?;
   if let Err(error) = temporary.persist(&cached) {

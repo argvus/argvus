@@ -104,6 +104,8 @@ argvus --setup --copy <app>   # copy packaged defaults for explicit customizatio
 
 ## Themes
 
+`argvus wallpapers` opens the installed theme wallpaper catalog. Open a theme to browse its wallpapers, or use **Choose** to select a local image. Applying a wallpaper preserves the active theme.
+
 `argvus theme-selector` (also `SUPER + Shift + T` or `argvus theme-switch` without an ID) opens **ARGVUS Theme Selector** with the search field focused. Press `/` to focus or unfocus search; typing filters themes while the search field is focused. The search field supports accents from the active keyboard layout. Left and Right browse the filtered results while search has focus. Filters include all themes, system Dark/Light themes and user-installed Custom themes. Sticky uses square corners and Spaced uses rounded corners. Browsing does not apply a theme; Enter or **Apply theme** confirms.
 
 Twenty-three theme families, each available in the Sticky and Spaced layouts,

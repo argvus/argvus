@@ -64,7 +64,7 @@ pub(super) fn hyprpaper_config_path() -> PathBuf {
   argvus_data_home().join("hypr").join("hyprpaper.conf")
 }
 
-pub(super) fn persist_wallpaper_canonical(wallpaper: &Path) -> Result<(), String> {
+pub fn persist_wallpaper_canonical(wallpaper: &Path) -> Result<(), String> {
   let patch = serde_json::json!({
     "/appearance/wallpaper": wallpaper.to_string_lossy(),
     "/appearance/wallpaper_custom": true,

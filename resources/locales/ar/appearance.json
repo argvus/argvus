@@ -88,5 +88,14 @@
   "layout_mode.saved": "محفوظ",
   "layout_mode.pending": "حُفظ التفضيل. في انتظار تطبيق التخطيط في الجلسة.",
   "layout_mode.failed": "تعذر تطبيق التخطيط. تحقق من الحالة الحالية وأعد المحاولة.",
-  "layout_mode.selection": "تم تغيير الاختيار. اضغط تطبيق لحفظ التخطيط وتفعيله."
+  "layout_mode.selection": "تم تغيير الاختيار. اضغط تطبيق لحفظ التخطيط وتفعيله.",
+  "wallpapers.title": "خلفيات",
+  "wallpapers.choose": "اختيار",
+  "wallpapers.default": "افتراضي",
+  "wallpapers.search": "البحث عن خلفيات",
+  "wallpapers.empty": "لم يتم العثور على خلفيات.",
+  "wallpapers.back": "رجوع",
+  "wallpapers.invalid": "الخلفية غير صالحة.",
+  "wallpapers.apply_error": "تعذر تطبيق الخلفية.",
+  "wallpapers.open_error": "تعذر فتح منتقي الملفات."
 }
