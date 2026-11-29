@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=ARGVUS Clipboard
+Exec=argvus clipboard
+Icon=argvus-clipboard
+Terminal=false
+Categories=Utility;

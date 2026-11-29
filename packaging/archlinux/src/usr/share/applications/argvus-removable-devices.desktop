@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=ARGVUS Removable Devices
+Exec=argvus removable-devices
+Icon=argvus-removable-devices
+Terminal=false
+Categories=Utility;
