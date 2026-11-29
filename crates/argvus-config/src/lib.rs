@@ -802,7 +802,7 @@ impl ConfigStore {
   }
 
   /// Apply a theme profile while optionally retaining the selected mode's
-  /// window and taskbar geometry.
+  /// window and taskbar geometry and the current wallpaper selection.
   pub fn apply_theme_with_profile_and_mode_geometry(
     &self,
     theme: &str,
@@ -831,6 +831,17 @@ impl ConfigStore {
       let mode_position = preserve_mode_geometry
         .then(|| document.get("/layout/taskbar/position").cloned())
         .flatten();
+      let (wallpaper, wallpaper_custom) = if preserve_mode_geometry {
+        (
+          document.get(json_pointers::APPEARANCE_WALLPAPER).cloned(),
+          document.get("/appearance/wallpaper_custom").cloned(),
+        )
+      } else {
+        (
+          Some(Value::String(wallpaper.unwrap_or_default().to_owned())),
+          Some(Value::Bool(false)),
+        )
+      };
       let mut defaults = ConfigDocument::default();
       apply_packaged_defaults(&mut defaults)?;
       apply_defaults(&mut defaults)?;
@@ -875,7 +886,9 @@ impl ConfigStore {
         Value::String(current_variant.clone()),
       )?;
       document.set(json_pointers::APPEARANCE_ACCENT_CUSTOM, Value::Bool(false))?;
-      document.set("/appearance/wallpaper_custom", Value::Bool(false))?;
+      if let Some(wallpaper_custom) = wallpaper_custom {
+        document.set("/appearance/wallpaper_custom", wallpaper_custom)?;
+      }
       if let Some(accent) = accent {
         document.set(
           json_pointers::APPEARANCE_ACCENT,
@@ -888,10 +901,9 @@ impl ConfigStore {
           Value::String(mode.to_owned()),
         )?;
       }
-      document.set(
-        json_pointers::APPEARANCE_WALLPAPER,
-        Value::String(wallpaper.unwrap_or_default().to_owned()),
-      )?;
+      if let Some(wallpaper) = wallpaper {
+        document.set(json_pointers::APPEARANCE_WALLPAPER, wallpaper)?;
+      }
       Ok(())
     })
   }

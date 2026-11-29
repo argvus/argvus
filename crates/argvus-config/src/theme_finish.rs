@@ -17,8 +17,8 @@ use std::process::{Command, Stdio};
 
 /// What the finishing steps need from the theme switch.
 pub struct Finish<'a> {
-  /// The theme's wallpaper, or empty when it has none.
-  pub wallpaper: &'a str,
+  /// A theme selection resets the wallpaper preference. A mode switch keeps it.
+  pub wallpaper: Option<&'a str>,
   pub runtime: bool,
 }
 
@@ -38,11 +38,13 @@ pub fn run(paths: &SessionPaths, finish: &Finish) -> Result<(), &'static str> {
       run_hypr_geometry(paths, projecting)
     })?;
   }
-  if !projecting {
-    clear_custom_wallpaper(paths);
-  }
-  if let Some(file) = user_copy::config_path(paths, "appearance/config/hypr/hyprpaper.conf") {
-    appearance_runtime::apply_wallpaper(&file, finish.wallpaper, finish.runtime);
+  if let Some(wallpaper) = finish.wallpaper {
+    if !projecting {
+      clear_custom_wallpaper(paths);
+    }
+    if let Some(file) = user_copy::config_path(paths, "appearance/config/hypr/hyprpaper.conf") {
+      appearance_runtime::apply_wallpaper(&file, wallpaper, finish.runtime);
+    }
   }
   crate::session_timing::timed("theme.finish.effects", || {
     effects::run(&["apply".to_string()])

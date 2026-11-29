@@ -16,7 +16,7 @@ The coordinator `layout_preset::apply` holds its own cross-process preset lock,
 then prepares geometry and the final taskbar edge before rendering once, followed
 by window-mode application. An unchanged variant skips theme reapplication; a
 position-only change uses the taskbar backend. A failed render is retried even
-if the canonical variant was already saved.
+if the canonical variant was already saved. The mode transaction retains the canonical wallpaper path and custom selection and skips applying a wallpaper to the session.
 The existing per-domain locks remain in place; the outer coordinator never holds
 the theme lock while launching a theme transaction. The shell geometry backend
 now propagates a failed theme transaction instead of writing a success marker.

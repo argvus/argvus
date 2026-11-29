@@ -28,7 +28,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
 /// Runs the body and returns the exit status.
-pub fn run(paths: &SessionPaths, theme: &str, runtime: bool, live: bool) -> i32 {
+pub fn run(paths: &SessionPaths, theme: &str, runtime: bool, live: bool, mode_switch: bool) -> i32 {
   let theme_paths = theme_build::theme_paths(paths);
   if theme_resolve::manifest(&theme_paths, theme).is_none() {
     message("theme.not_installed", &[format!("theme={theme}")]);
@@ -43,7 +43,8 @@ pub fn run(paths: &SessionPaths, theme: &str, runtime: bool, live: bool) -> i32 
   let previous_theme = theme_build::displayed_theme(paths);
   let layout_changed = (previous_theme.ends_with("-spaced") || previous_theme.ends_with("-float"))
     != (theme.ends_with("-spaced") || theme.ends_with("-float"));
-  let wallpaper = find_theme_wallpaper(&theme_paths, theme).unwrap_or_default();
+  let wallpaper =
+    (!mode_switch).then(|| find_theme_wallpaper(&theme_paths, theme).unwrap_or_default());
   let theme_directory = theme_resolve::manifest(&theme_paths, theme).map(|manifest| manifest.dir);
   let profile = theme_directory
     .as_ref()
@@ -62,7 +63,12 @@ pub fn run(paths: &SessionPaths, theme: &str, runtime: bool, live: bool) -> i32 
     );
     return 1;
   }
-  if !apply_canonical_theme(theme, &wallpaper, profile.as_deref()) {
+  if !apply_canonical_theme(
+    theme,
+    wallpaper.as_deref().unwrap_or_default(),
+    profile.as_deref(),
+    mode_switch,
+  ) {
     theme_build::restore(paths, previous_build.as_deref());
     return 1;
   }
@@ -80,8 +86,8 @@ pub fn run(paths: &SessionPaths, theme: &str, runtime: bool, live: bool) -> i32 
   }
   // The consumers that read the build directly change now; the files the
   // others read are written below and reloaded when the switch ends.
-  if live && !wallpaper.is_empty() {
-    crate::theme_runtime::show_wallpaper(paths, &wallpaper);
+  if live && let Some(wallpaper) = wallpaper.as_deref().filter(|path| !path.is_empty()) {
+    crate::theme_runtime::show_wallpaper(paths, wallpaper);
   }
   let _ = theme_surfaces::publish_greeter_theme(
     &theme_paths.system_themes(),
@@ -117,7 +123,7 @@ pub fn run(paths: &SessionPaths, theme: &str, runtime: bool, live: bool) -> i32 
   });
 
   let finish = Finish {
-    wallpaper: &wallpaper,
+    wallpaper: wallpaper.as_deref(),
     runtime,
   };
   if let Err(key) = timed("theme.finish", || theme_finish::run(paths, &finish)) {
@@ -191,7 +197,12 @@ fn apply_geometry_helper(script: &Path) -> bool {
 /// Applies the theme through the canonical configuration, unless a projection
 /// is running (that projection already did it).
 /// Returns `false` when the canonical commit failed, which the caller reports.
-fn apply_canonical_theme(theme: &str, wallpaper: &str, profile: Option<&Path>) -> bool {
+fn apply_canonical_theme(
+  theme: &str,
+  wallpaper: &str,
+  profile: Option<&Path>,
+  mode_switch: bool,
+) -> bool {
   // A projection already holds the canonical choice; explicit theme and mode
   // switches always commit the selected theme's profile or packaged defaults.
   let skip_commit = env::var("ARGVUS_PROJECTING").as_deref() == Ok("1");
@@ -210,7 +221,7 @@ fn apply_canonical_theme(theme: &str, wallpaper: &str, profile: Option<&Path>) -
   if env::var("ARGVUS_ACCENT_OFFICIAL").as_deref() == Ok("1") {
     arguments.push("--reset-accent".to_string());
   }
-  if env::var("ARGVUS_MODE_SWITCH").as_deref() == Ok("1") {
+  if mode_switch {
     arguments.push("--preserve-mode-geometry".to_string());
   }
   if !wallpaper.is_empty() {

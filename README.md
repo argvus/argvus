@@ -231,4 +231,4 @@ Licensed under [GPL-3.0](./LICENSE)
 
 </div>
 
-`argvus layout-mode-menu` (SUPER + Shift + M) opens the layout selector over the active wallpaper. Choose Sticky or Spaced, then select one of four window and taskbar arrangements. Tab switches between the mode control and the cards. The selector’s corners follow the active window rounding setting. Arrows select within the focused group, Enter applies and Escape closes. Progress, pending state and retry messages appear in the selector.
+`argvus layout-mode-menu` (SUPER + Shift + M) opens the layout selector over the active wallpaper. Choose Sticky or Spaced, then select one of four window and taskbar arrangements. Tab switches between the mode control and the cards. The selector’s corners follow the active window rounding setting. Arrows select within the focused group, Enter applies and Escape closes. Progress, pending state and retry messages appear in the selector. Applying a layout keeps the current wallpaper.

@@ -583,6 +583,13 @@ fn apply_theme_restores_exported_profile_but_keeps_the_active_mode() {
 fn mode_geometry_and_final_edge_survive_theme_reapplication() {
   let directory = env::temp_dir().join(format!("argvus-preset-edge-{}", std::process::id()));
   let store = ConfigStore::at(&directory);
+  let wallpaper = "/custom/current-wallpaper.png";
+  store
+    .update("/appearance/wallpaper", wallpaper.into())
+    .unwrap();
+  store
+    .update("/appearance/wallpaper_custom", true.into())
+    .unwrap();
   for variant in ["sticky", "spaced"] {
     for position in ["top", "bottom"] {
       let selected = store
@@ -595,7 +602,14 @@ fn mode_geometry_and_final_edge_survive_theme_reapplication() {
         Some(position)
       );
       let applied = store
-        .apply_theme_with_profile_and_mode_geometry("argvus-dark", None, None, None, None, true)
+        .apply_theme_with_profile_and_mode_geometry(
+          "argvus-dark",
+          None,
+          None,
+          Some("/theme/default.png"),
+          None,
+          true,
+        )
         .unwrap();
       assert_eq!(
         applied
@@ -606,6 +620,16 @@ fn mode_geometry_and_final_edge_survive_theme_reapplication() {
       assert_eq!(
         applied.get("/layout/variant").and_then(Value::as_str),
         Some(variant)
+      );
+      assert_eq!(
+        applied.get("/appearance/wallpaper").and_then(Value::as_str),
+        Some(wallpaper)
+      );
+      assert_eq!(
+        applied
+          .get("/appearance/wallpaper_custom")
+          .and_then(Value::as_bool),
+        Some(true)
       );
     }
   }

@@ -73,7 +73,7 @@ impl Before {
 
 /// Applies the switch to `theme` (`<id>` or `<id>-spaced`) on the running
 /// desktop. Failures are reported and do not stop the other consumers.
-pub fn apply(paths: &SessionPaths, before: &Before, theme: &str) {
+pub fn apply(paths: &SessionPaths, before: &Before, theme: &str, mode_switch: bool) {
   let consumers = registered_consumers(paths);
   let registered = |id: &str| consumers.iter().any(|consumer| consumer.id == id);
   let layout_changed = (before.theme.ends_with("-spaced") || before.theme.ends_with("-float"))
@@ -83,7 +83,7 @@ pub fn apply(paths: &SessionPaths, before: &Before, theme: &str) {
     .filter(|(id, _)| !registered(id))
     .map(|(_, unit)| *unit)
     .collect();
-  if consumers.is_empty() {
+  if consumers.is_empty() && !mode_switch {
     restart.push(WALLPAPER_UNIT);
   }
   if layout_changed {

@@ -89,7 +89,7 @@ pub fn run(paths: &SessionPaths, theme_argument: &str, layout_variant: &str) -> 
   let live = runtime && !projecting && !config_service;
   let before = theme_runtime::Before::capture(paths);
   let mut status = crate::session_timing::timed("theme.prepare", || {
-    theme_body::run(paths, &theme, runtime, live)
+    theme_body::run(paths, &theme, runtime, live, mode_switch)
   });
   if live && status == 0 {
     // Project first so sessionctl can execute the changed-section reload plan.
@@ -132,7 +132,7 @@ pub fn run(paths: &SessionPaths, theme_argument: &str, layout_variant: &str) -> 
         } else {
           // There is no live compositor to reload; still refresh theme-aware
           // consumers for callers that run the transaction outside a session.
-          theme_runtime::apply(paths, &before, &theme);
+          theme_runtime::apply(paths, &before, &theme, mode_switch);
         }
       }
       Ok(result) => status = exit_code(result),
