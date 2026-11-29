@@ -148,6 +148,8 @@ argvus setup --copy <app> --dry-run
 
 `argvus launcher-engine serve`: JSON Lines. `argvus control-center --search-catalog`: JSON. `argvus control-center --search-id ID`. `argvus projects list --resolved`.
 
+افتح من مشغّل التطبيقات: **ARGVUS Theme Selector** · **ARGVUS Layout Mode**.
+
 **ARGVUS Layout Mode** (`argvus layout-mode-menu`) (SUPER + Shift + M). اختر وضع التخطيط وترتيب النوافذ وموضع شريط المهام. **Tab**: Sticky / Spaced ⇄ Tile / Floating · Top / Bottom. **↑ / ↓ / ← / →**: اختيار. **Enter**: تطبيق. **Esc**: إغلاق. يحافظ تطبيق تخطيط جديد على خلفية الشاشة الحالية.
 
 تعرض محددات السمات والأوضاع التقدم داخل نافذتها دون شاشة تحميل الجلسة. تُجهز مواضع شريط المهام النهائية قبل إعادة التحميل، وتُجمع عمليات إعادة التشغيل اللازمة في معاملة systemd واحدة.

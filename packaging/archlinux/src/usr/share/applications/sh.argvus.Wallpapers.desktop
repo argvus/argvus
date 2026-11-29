@@ -2,6 +2,6 @@
 Type=Application
 Name=ARGVUS Wallpapers
 Exec=argvus wallpapers
-Icon=preferences-desktop-wallpaper
+Icon=argvus-wallpapers
 Categories=Settings;DesktopSettings;
 Terminal=false

@@ -147,6 +147,8 @@ Suche konfigurieren: Favoriten, Zuletzt verwendete Dateien anzeigen, Dateinamen 
 
 `argvus launcher-engine serve`: JSON Lines. `argvus control-center --search-catalog`: JSON. `argvus control-center --search-id ID`. `argvus projects list --resolved`.
 
+Über den Anwendungsstarter öffnen: **ARGVUS Theme Selector** · **ARGVUS Layout Mode**.
+
 **ARGVUS Layout Mode** (`argvus layout-mode-menu`) (SUPER + Shift + M). Wählen Sie Layoutmodus, Fensteranordnung und Position der Taskleiste. **Tab**: Sticky / Spaced ⇄ Tile / Floating · Top / Bottom. **↑ / ↓ / ← / →**: Auswählen. **Enter**: Anwenden. **Esc**: Schließen. Beim Anwenden eines Layouts bleibt das aktuelle Hintergrundbild erhalten.
 
 Nicht ausgewählte Karten haben 40 % Deckkraft; Untermodusvorschauen sind 75 % so groß wie die Hauptvorschauen.

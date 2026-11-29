@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=ARGVUS Theme Selector
+Name[pt_BR]=Seletor de Temas ARGVUS
+Exec=argvus theme-selector
+Icon=argvus-theme-selector
+Terminal=false
+Categories=Settings;DesktopSettings;

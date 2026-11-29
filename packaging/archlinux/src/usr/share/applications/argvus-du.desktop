@@ -5,6 +5,6 @@ Name[pt_BR]=ARGVUS Analisador de Uso de Disco
 Comment=Analyze disk usage interactively
 Comment[pt_BR]=Analise o uso de disco interativamente
 Exec=argvus du
-Icon=drive-harddisk
+Icon=argvus-du
 Terminal=false
 Categories=System;Filesystem;

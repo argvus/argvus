@@ -147,6 +147,8 @@ Configura ricerca: Preferiti, Mostra file recenti, Indicizza nomi dei file, Cart
 
 `argvus launcher-engine serve`: JSON Lines. `argvus control-center --search-catalog`: JSON. `argvus control-center --search-id ID`. `argvus projects list --resolved`.
 
+Apri dal lanciatore di applicazioni: **ARGVUS Theme Selector** · **ARGVUS Layout Mode**.
+
 **ARGVUS Layout Mode** (`argvus layout-mode-menu`) (SUPER + Shift + M). Scegli la modalità, la disposizione delle finestre e la posizione della barra delle applicazioni. **Tab**: Sticky / Spaced ⇄ Tile / Floating · Top / Bottom. **↑ / ↓ / ← / →**: Seleziona. **Enter**: Applica. **Esc**: Chiudi. L’applicazione di un layout mantiene lo sfondo attuale.
 
 Le applicazioni avviate dai selettori mostrano il progresso nel selettore, senza schermata di caricamento della sessione. I modi preparano la posizione finale della barra prima del ricaricamento; i riavvii necessari sono raggruppati in una transazione systemd.

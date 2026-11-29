@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=ARGVUS Layout Mode
+Name[pt_BR]=Modo de Layout ARGVUS
+Exec=argvus layout-mode-menu
+Icon=argvus-layout-mode
+Terminal=false
+Categories=Settings;DesktopSettings;
