@@ -125,7 +125,7 @@ perguntar**.
 | Prompts (exportar/importar, espaços, bordas) | Campo numérico/texto | Enter confirma (imediato), Esc volta | Value (edição inline/popup) | `0-9`, `Enter`, `Esc` | migrado |
 | Modo | Sticky / Spaced (· atual) | Troca modo (imediato) | Choice | `Enter` | migrado |
 | Wallpapers | Escolher imagem da home | Abre seletor de arquivo | Action | `Enter` | migrado |
-| Wallpapers | Coleções › | Abre modos | Submenu | `Enter` | migrado |
+| Wallpapers | Coleções › | Abre os modos de Abstrato, Paisagem ou Arte | Submenu | `Enter` | migrado |
 | Modos de wallpaper | Modo › | Abre itens | Submenu | `Enter` | migrado |
 | Itens de wallpaper | Arquivo (· atual) | Aplica wallpaper (imediato) | Choice | `Enter` | migrado |
 | Destaques | Editar cor: `#hex` | Abre AccentEdit (hex; Enter aplica, imediato) | Value | `Enter` | migrado |

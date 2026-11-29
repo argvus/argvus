@@ -104,37 +104,20 @@ fn prepare(
   let mut document: toml::Table = toml::from_str(&text).map_err(|error| error.to_string())?;
   for key in ["wallpaper", "preview"] {
     if let Some(value) = document.get(key).and_then(toml::Value::as_str) {
-      let asset = if Path::new(value).is_absolute() {
-        if !value.starts_with("/usr/share/") {
-          return Err("asset must be shipped in src/usr/share".into());
-        }
-        tree
-          .join("src")
-          .join(relative_inside(value.trim_start_matches('/'))?)
-      } else {
-        source.join(relative_inside(value)?)
-      };
-      if !asset.is_file() {
-        return Err(format!("missing {key}"));
-      }
-      use std::io::Read;
-      let mut prefix = [0u8; 128];
-      let count = fs::File::open(&asset)
-        .and_then(|mut file| file.read(&mut prefix))
-        .map_err(|error| error.to_string())?;
-      if prefix[..count].starts_with(b"version https://git-lfs.github.com/spec/") {
-        return Err("Git LFS assets are unsupported; commit the image directly".into());
-      }
-      let extension = asset
-        .extension()
-        .and_then(|value| value.to_str())
-        .unwrap_or("img");
-      let name = format!("installed-{key}.{extension}");
-      if asset != source.join(&name) {
-        fs::copy(&asset, source.join(&name)).map_err(|error| error.to_string())?;
-      }
+      let name = stage_asset(&tree, &source, key, value)?;
       document.insert(key.into(), toml::Value::String(name));
     }
+  }
+  if let Some(wallpapers) = document.get("wallpapers").and_then(toml::Value::as_array) {
+    let staged = wallpapers
+      .iter()
+      .enumerate()
+      .map(|(index, value)| {
+        let value = value.as_str().ok_or("wallpapers must contain paths")?;
+        stage_asset(&tree, &source, &format!("wallpapers-{index}"), value).map(toml::Value::String)
+      })
+      .collect::<Result<Vec<_>, _>>()?;
+    document.insert("wallpapers".into(), toml::Value::Array(staged));
   }
   fs::write(
     source.join("theme.toml"),
@@ -145,6 +128,39 @@ fn prepare(
     return Err("theme id must match its directory".into());
   }
   package::install_user_theme(paths, &source, replace)
+}
+
+fn stage_asset(tree: &Path, source: &Path, key: &str, value: &str) -> Result<String, String> {
+  let asset = if Path::new(value).is_absolute() {
+    if !value.starts_with("/usr/share/") {
+      return Err("asset must be shipped in src/usr/share".into());
+    }
+    tree
+      .join("src")
+      .join(relative_inside(value.trim_start_matches('/'))?)
+  } else {
+    source.join(relative_inside(value)?)
+  };
+  if !asset.is_file() {
+    return Err(format!("missing asset {value}"));
+  }
+  use std::io::Read;
+  let mut prefix = [0u8; 128];
+  let count = fs::File::open(&asset)
+    .and_then(|mut file| file.read(&mut prefix))
+    .map_err(|error| error.to_string())?;
+  if prefix[..count].starts_with(b"version https://git-lfs.github.com/spec/") {
+    return Err("Git LFS assets are unsupported; commit the image directly".into());
+  }
+  let extension = asset
+    .extension()
+    .and_then(|value| value.to_str())
+    .unwrap_or("img");
+  let name = format!("installed-{key}.{extension}");
+  if asset != source.join(&name) {
+    fs::copy(&asset, source.join(&name)).map_err(|error| error.to_string())?;
+  }
+  Ok(name)
 }
 
 #[cfg(test)]
@@ -247,9 +263,14 @@ mod tests {
     let contents = archive(&[
       (
         "src/usr/share/argvus/themes/ocean/theme.toml",
-        "schema = 2\nid = \"ocean\"\nname = \"Ocean\"\ncategory = \"dark\"\nwallpaper = \"/usr/share/backgrounds/ocean.png\"\n[palette]\nbg = \"#000000\"\nfg = \"#ffffff\"\naccent = \"#123456\"\n",
+        "schema = 2\nid = \"ocean\"\nname = \"Ocean\"\ncategory = \"dark\"\nwallpaper = \"/usr/share/backgrounds/ocean.png\"\nwallpapers = [\"/usr/share/backgrounds/alternative.png\", \"wallpapers/alternative.png\"]\n[palette]\nbg = \"#000000\"\nfg = \"#ffffff\"\naccent = \"#123456\"\n",
       ),
       ("src/usr/share/backgrounds/ocean.png", "wallpaper"),
+      ("src/usr/share/backgrounds/alternative.png", "packaged"),
+      (
+        "src/usr/share/argvus/themes/ocean/wallpapers/alternative.png",
+        "relative",
+      ),
     ]);
     let stage = temporary.path().join("stage");
     fs::create_dir(&stage).unwrap();
@@ -258,6 +279,14 @@ mod tests {
     assert_eq!(
       fs::read_to_string(manifest.wallpaper.unwrap()).unwrap(),
       "wallpaper"
+    );
+    assert_eq!(
+      manifest
+        .wallpapers
+        .iter()
+        .map(|path| fs::read_to_string(path).unwrap())
+        .collect::<Vec<_>>(),
+      ["packaged", "relative"]
     );
     fs::remove_dir_all(stage.join("tree")).unwrap();
     assert!(prepare(&paths, &contents, &stage, false).is_err());

@@ -46,6 +46,7 @@ Untuk beralih mode, buka **Pusat Kontrol → Tampilan → Mode** dan pilih **Sti
 | Monokai Gelap | `argvus-theme-monokai-dark` | `#78DCE8` |
 | Nyonya Kabut | `argvus-theme-lady-mist` | `#354B78` |
 | Amélie Dark | `argvus-theme-amelie-dark` | `#FAA2CA` |
+| Doctor Doom Dark | `argvus-theme-doctor-doom-dark` | `#4ADE80` |
 
 ## Tema ringan
 

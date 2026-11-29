@@ -58,7 +58,7 @@ fn official_theme_rows_expose_both_categories() {
 #[test]
 fn wallpaper_rows_use_nerd_font_icon_and_nested_categories() {
   let rows = app(AppearancePage::Wallpapers).rows();
-  assert_eq!(rows.len(), 3);
+  assert_eq!(rows.len(), 4);
   assert!(rows[0].label().contains("Choose image from HOME"));
   assert_eq!(rows[0].kind(), RowKind::Action);
   assert_eq!(rows[0].icon_glyph(), Some(icons::FOLDER));
@@ -70,6 +70,19 @@ fn wallpaper_rows_use_nerd_font_icon_and_nested_categories() {
   assert_eq!(
     rows[2].id(),
     Some(&Item::Collection(WallpaperCollection::Landscape))
+  );
+
+  assert_eq!(
+    rows[3].id(),
+    Some(&Item::Collection(WallpaperCollection::Art))
+  );
+  assert!(
+    app(AppearancePage::Wallpapers)
+      .breadcrumb_of(AppearancePage::WallpaperItems {
+        collection: WallpaperCollection::Art,
+        mode: WallpaperMode::Dark,
+      })
+      .ends_with("> Wallpapers > Art > Dark")
   );
 
   let modes = app(AppearancePage::WallpaperModes {

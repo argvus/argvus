@@ -4,15 +4,17 @@
 pub enum WallpaperCollection {
   Abstract,
   Landscape,
+  Art,
 }
 
 impl WallpaperCollection {
-  pub const ALL: [Self; 2] = [Self::Abstract, Self::Landscape];
+  pub const ALL: [Self; 3] = [Self::Abstract, Self::Landscape, Self::Art];
 
   pub fn label_key(self) -> &'static str {
     match self {
       Self::Abstract => "control_center.wallpaper_category_abstract",
       Self::Landscape => "control_center.wallpaper_category_landscape",
+      Self::Art => "control_center.wallpaper_category_art",
     }
   }
 }

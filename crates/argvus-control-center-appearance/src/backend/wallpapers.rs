@@ -15,6 +15,7 @@ pub(super) fn classify_wallpaper(relative: &Path) -> Option<(WallpaperCollection
       let collection = match *collection {
         "abstract" => WallpaperCollection::Abstract,
         "landscape" => WallpaperCollection::Landscape,
+        "art" => WallpaperCollection::Art,
         _ => return None,
       };
       let mode = match *mode {

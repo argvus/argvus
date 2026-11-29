@@ -3,6 +3,8 @@ title: Trung tâm điều khiển
 description: Định cấu hình các phần liên tục của màn hình ARGVUS của bạn.
 ---
 
+Hình nền Doctor Doom Dark nằm trong **Hình nền → Nghệ thuật → Tối**. Khi đổi giao diện, ảnh khai báo trong tệp kê khai của giao diện sẽ được dùng.
+
 Trung tâm điều khiển là ứng dụng cài đặt bàn phím đầu tiên của ARGVUS. Sử dụng nó khi bạn muốn định cấu hình máy tính để bàn thay vì thực hiện hành động một lần.
 
 Nhấn `/` để tìm kiếm trong Control Center trừ trang Giới thiệu và ARGVUS Welcome. Dùng ↑ và ↓ để chọn kết quả rồi nhấn Enter để mở. Chân trang hiển thị `/ Tìm kiếm`. Trên trang có bộ lọc cục bộ, Ctrl+F mở bộ lọc và `/` mở tìm kiếm toàn cục.

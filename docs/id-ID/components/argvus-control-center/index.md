@@ -3,6 +3,8 @@ title: Pusat Kontrol
 description: Konfigurasikan bagian persisten desktop ARGVUS Anda.
 ---
 
+Wallpaper Doctor Doom Dark tersedia di **Wallpaper → Seni → Gelap**. Peralihan tema menggunakan gambar yang ditetapkan dalam manifes tema.
+
 Pusat Kontrol adalah aplikasi pengaturan keyboard pertama ARGVUS. Gunakan saat Anda ingin mengonfigurasi desktop daripada melakukan tindakan satu kali saja.
 
 Tekan `/` untuk mencari di Control Center kecuali halaman Tentang dan ARGVUS Welcome. Pilih tujuan dengan ↑ dan ↓ lalu tekan Enter. Bagian bawah menampilkan `/ Cari`. Pada halaman dengan filter lokal, Ctrl+F membuka filter dan `/` membuka pencarian global.

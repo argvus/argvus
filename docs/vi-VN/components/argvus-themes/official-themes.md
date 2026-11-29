@@ -46,6 +46,7 @@ Mỗi chủ đề hoạt động ở hai chế độ. Chế độ này độc l�
 | Monokai bóng tối | `argvus-theme-monokai-dark` | `#78DCE8` |
 | Cô Sương | `argvus-theme-lady-mist` | `#354B78` |
 | Amélie Dark | `argvus-theme-amelie-dark` | `#FAA2CA` |
+| Doctor Doom Dark | `argvus-theme-doctor-doom-dark` | `#4ADE80` |
 
 ## Chủ đề nhẹ nhàng
 

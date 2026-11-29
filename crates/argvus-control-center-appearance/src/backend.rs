@@ -326,6 +326,10 @@ mod tests {
       classify_wallpaper(Path::new("landscape/light/gruvbox-landscape-light.jxl")),
       Some((WallpaperCollection::Landscape, WallpaperMode::Light))
     );
+    assert_eq!(
+      classify_wallpaper(Path::new("art/dark/doctor-doom-0-dark.jxl")),
+      Some((WallpaperCollection::Art, WallpaperMode::Dark))
+    );
     assert_eq!(classify_wallpaper(Path::new("dark/wallpaper.jxl")), None);
     assert_eq!(
       classify_wallpaper(Path::new("abstract/dark/readme.png")),

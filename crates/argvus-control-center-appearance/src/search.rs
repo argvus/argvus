@@ -120,6 +120,26 @@ pub const SEARCH_PAGES: &[(&str, AppearancePage)] = &[
     },
   ),
   (
+    "appearance/wallpapers-art",
+    AppearancePage::WallpaperModes {
+      collection: WallpaperCollection::Art,
+    },
+  ),
+  (
+    "appearance/wallpapers-art-dark",
+    AppearancePage::WallpaperItems {
+      collection: WallpaperCollection::Art,
+      mode: WallpaperMode::Dark,
+    },
+  ),
+  (
+    "appearance/wallpapers-art-light",
+    AppearancePage::WallpaperItems {
+      collection: WallpaperCollection::Art,
+      mode: WallpaperMode::Light,
+    },
+  ),
+  (
     "appearance/themes-dark",
     AppearancePage::ThemeFamilies {
       category: ThemeCategory::Dark,

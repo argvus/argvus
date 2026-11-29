@@ -45,6 +45,7 @@ description: 공식 ARGVUS 테마 카탈로그, 기본 하이라이트 색상, �
 | 모노카이 다크 | `argvus-theme-monokai-dark` | `#78DCE8` |
 | 레이디 미스트 | `argvus-theme-lady-mist` | `#354B78` |
 | Amélie Dark | `argvus-theme-amelie-dark` | `#FAA2CA` |
+| Doctor Doom Dark | `argvus-theme-doctor-doom-dark` | `#4ADE80` |
 
 ## 라이트 테마
 

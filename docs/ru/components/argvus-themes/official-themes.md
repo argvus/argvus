@@ -45,6 +45,7 @@ description: Официальный каталог тем ARGVUS, цвета в�
 | Монокай Темный | `argvus-theme-monokai-dark` | `#78DCE8` |
 | Леди Мист | `argvus-theme-lady-mist` | `#354B78` |
 | Amélie Dark | `argvus-theme-amelie-dark` | `#FAA2CA` |
+| Doctor Doom Dark | `argvus-theme-doctor-doom-dark` | `#4ADE80` |
 
 ## Светлые темы
 

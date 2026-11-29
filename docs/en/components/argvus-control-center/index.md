@@ -3,6 +3,8 @@ title: Control Center
 description: Configure the persistent parts of your ARGVUS desktop.
 ---
 
+Find the Doctor Doom Dark wallpapers under **Wallpapers → Art → Dark**. Theme switching uses the wallpaper declared in the theme manifest.
+
 The Control Center is ARGVUS's keyboard-first settings application. Use it when you want to configure the desktop rather than perform a one-time action.
 
 Press `/` to search throughout Control Center except About and ARGVUS Welcome. Use ↑ and ↓ to select a destination and Enter to open it. The footer shows `/ Search`. On pages with a local filter, Ctrl+F opens that filter and `/` opens global search.
