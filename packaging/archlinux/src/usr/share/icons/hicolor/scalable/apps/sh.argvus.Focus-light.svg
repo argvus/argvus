@@ -1,7 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-  <!-- ARGVUS Focus: a progress ring around a focus dot. Original artwork, GPL-3.0-only. -->
-  <rect x="8" y="8" width="112" height="112" rx="26" fill="#edf1f5"/>
-  <circle cx="64" cy="64" r="36" fill="none" stroke="#cad5df" stroke-width="10"/>
-  <path d="M64 28 A36 36 0 1 1 28.6 70.3" fill="none" stroke="#216c96" stroke-width="10" stroke-linecap="round"/>
-  <circle cx="64" cy="64" r="11" fill="#216c96"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><circle cx="64" cy="64" r="52" fill="#ff7800"/><circle cx="64" cy="64" r="42" fill="#f6f5f4"/><circle cx="64" cy="64" r="27" fill="#f8e45c"/><circle cx="64" cy="64" r="10" fill="#e66100"/><path d="M64 12v14M64 102v14M12 64h14M102 64h14" stroke="#fff" stroke-width="6"/></svg>
