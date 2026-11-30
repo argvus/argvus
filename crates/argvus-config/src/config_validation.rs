@@ -860,3 +860,37 @@ pub(super) fn validate_dock(document: &ConfigDocument) -> ConfigResult<()> {
   }
   Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  #[test]
+  fn packaged_dock_defaults_pin_bundled_apps_and_enable_docklets() {
+    let settings: Value =
+      serde_json::from_str(include_str!("usr/share/argvus/config/dock.json")).unwrap();
+    let mut document = ConfigDocument::default();
+    document.sections.insert("dock".into(), settings.clone());
+    validate_dock(&document).unwrap();
+
+    assert_eq!(
+      settings["pins"],
+      serde_json::json!([
+        "argvus-system-monitor",
+        "argvus-launcher",
+        "argvus-control-center",
+        "argvus-calculator",
+        "sh.argvus.Wallpapers",
+        "sh.argvus.Clock",
+        "sh.argvus.Focus",
+        "argvus-du",
+        "argvus-theme-selector",
+        "argvus-layout-mode"
+      ])
+    );
+    assert_eq!(
+      settings["docklets"],
+      serde_json::json!(["devices", "clipboard"])
+    );
+  }
+}
