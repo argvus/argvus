@@ -86,7 +86,7 @@
   "keybindings.action.clipboard": "Clipboard History",
   "keybindings.action.dpms": "Turn monitor off/on (not suspend system)",
   "keybindings.action.sidebar": "Open/Close notification sidebar",
-  "keybindings.action.taskbar_toggle": "Show or hide the taskbar",
+  "keybindings.action.taskbar_toggle": "Show or hide the taskbar and, in Floating Windows, the ARGVUS Dock",
   "keybindings.action.weather": "Configure weather location",
   "keybindings.action.taskbar_top": "Move the main bar to the top",
   "keybindings.action.taskbar_bottom": "Move the main bar to the bottom",

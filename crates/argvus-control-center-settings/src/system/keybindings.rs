@@ -119,7 +119,10 @@ pub fn binding_description(lang: Lang, binding: &Binding) -> Option<String> {
       "Open/Close notification sidebar",
       "Abre/Fecha sidebar de notificações",
     ),
-    "widget.taskbar_toggle" => ("Toggle Taskbar top", "Oculta/Mostra Taskbar top"),
+    "widget.taskbar_toggle" => (
+      "Toggle taskbar and Dock (Floating Windows)",
+      "Oculta/Mostra taskbar e Dock (Floating Windows)",
+    ),
     "appearance.wallpaper" => (
       "Open Control Center wallpapers",
       "Abre os wallpapers do Control Center",

@@ -86,7 +86,7 @@
   "keybindings.action.clipboard": "تاريخ الحافظة",
   "keybindings.action.dpms": "إيقاف تشغيل/تشغيل الشاشة (وليس تعليق النظام)",
   "keybindings.action.sidebar": "فتح/إغلاق الشريط الجانبي للإشعارات",
-  "keybindings.action.taskbar_toggle": "إظهار شريط المهام أو إخفاؤه",
+  "keybindings.action.taskbar_toggle": "إظهار شريط المهام أو إخفاؤه، وفي وضع Floating Windows أيضًا ARGVUS Dock",
   "keybindings.action.weather": "تكوين موقع الطقس",
   "keybindings.action.taskbar_top": "حرك الشريط الرئيسي إلى الأعلى",
   "keybindings.action.taskbar_bottom": "حرك الشريط الرئيسي إلى الأسفل",

@@ -86,7 +86,7 @@
   "keybindings.action.clipboard": "Histórico no Clipboard",
   "keybindings.action.dpms": "Desligar/Ligar monitor (não é suspender)",
   "keybindings.action.sidebar": "Abre/Fecha sidebar de notificações",
-  "keybindings.action.taskbar_toggle": "Mostrar ou ocultar a barra de tarefas",
+  "keybindings.action.taskbar_toggle": "Mostrar ou ocultar a barra de tarefas e, no modo Floating Windows, a ARGVUS Dock",
   "keybindings.action.weather": "Configura a localização do clima",
   "keybindings.action.taskbar_top": "Mova a barra principal para o topo",
   "keybindings.action.taskbar_bottom": "Mova a barra principal para baixo",

@@ -86,7 +86,7 @@
   "keybindings.action.clipboard": "剪贴板历史记录",
   "keybindings.action.dpms": "关闭/打开显示器（不暂停系统）",
   "keybindings.action.sidebar": "打开/关闭通知侧边栏",
-  "keybindings.action.taskbar_toggle": "显示或隐藏任务栏",
+  "keybindings.action.taskbar_toggle": "显示或隐藏任务栏，在 Floating Windows 模式下同时显示或隐藏 ARGVUS Dock",
   "keybindings.action.weather": "配置天气位置",
   "keybindings.action.taskbar_top": "将主栏移至顶部",
   "keybindings.action.taskbar_bottom": "将主栏移动到底部",

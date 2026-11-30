@@ -86,7 +86,7 @@
   "keybindings.action.clipboard": "Historial del portapapeles",
   "keybindings.action.dpms": "Apagar/encender el monitor (no suspender el sistema)",
   "keybindings.action.sidebar": "Abrir/Cerrar barra lateral de notificaciones",
-  "keybindings.action.taskbar_toggle": "Mostrar u ocultar la barra de tareas",
+  "keybindings.action.taskbar_toggle": "Mostrar u ocultar la barra de tareas y, en Floating Windows, el ARGVUS Dock",
   "keybindings.action.weather": "Configurar la ubicación del clima",
   "keybindings.action.taskbar_top": "Mover la barra principal a la parte superior",
   "keybindings.action.taskbar_bottom": "Mover la barra principal hacia la parte inferior",

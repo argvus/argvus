@@ -86,7 +86,7 @@
   "keybindings.action.clipboard": "История буфера обмена",
   "keybindings.action.dpms": "Включение и выключение монитора (не приостанавливать работу системы)",
   "keybindings.action.sidebar": "Открытие/закрытие боковой панели уведомлений.",
-  "keybindings.action.taskbar_toggle": "Показать или скрыть панель задач",
+  "keybindings.action.taskbar_toggle": "Показать или скрыть панель задач и, в режиме Floating Windows, ARGVUS Dock",
   "keybindings.action.weather": "Настройка местоположения погоды",
   "keybindings.action.taskbar_top": "Переместите основную панель вверх.",
   "keybindings.action.taskbar_bottom": "Переместите основную панель вниз.",
