@@ -192,6 +192,8 @@ Use **Limpar histórico** ou pressione **Delete** na lista e confirme. A limpeza
 - **Palavras** · 3–20 partes · Começar por maiúscula · Usar palavras completas
 - **PIN** · 3–12
 
-**Copiar palavra-passe** · **Atualizar palavra-passe** · `Esc`
+`↑` `↓` / `Tab` Navegar · `←` `→` Escolha o tipo de palavra-passe / Caracteres / Partes · `Enter` / `Space` Alternar
+
+`C` **Copiar palavra-passe** · `R` **Atualizar palavra-passe** · `Esc` Fechar
 
 A cópia marca a seleção da área de transferência como sensível para que fique fora do histórico do ARGVUS Clipboard. A palavra-passe pode ser colada até a seleção ser substituída.

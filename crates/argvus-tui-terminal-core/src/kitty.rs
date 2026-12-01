@@ -47,6 +47,11 @@ pub fn close_override(class: &str) -> Option<&'static str> {
   (class == "argvus-control-center").then_some("confirm_os_window_close=0")
 }
 
+/// Keep generated secrets out of terminal history and Kitty clipboard shortcuts.
+pub fn password_generator_policy() -> &'static str {
+  "\n# ARGVUS Password Generator\nscrollback_lines 0\nscrollback_pager_history_size 0\nallow_remote_control no\nlisten_on none\nstartup_session none\ntab_bar_style hidden\nclear_all_shortcuts yes\nclear_all_mouse_actions yes\n"
+}
+
 /// A single agent window: discard inherited shortcuts that could create tabs
 /// or split the terminal, and retain clipboard operations for agent prompts.
 pub fn ai_agents_policy() -> &'static str {

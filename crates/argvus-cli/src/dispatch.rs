@@ -43,6 +43,7 @@ pub fn run(arguments: &[OsString]) -> Outcome {
       Ok(argvus_system_monitor::run_command(owned_arguments(rest)?))
     }
     "--control-center" | "control-center" => control_center::run(rest.to_vec()),
+    "password-generator" => crate::password_generator::open(rest),
     "lock" if rest.is_empty() => script::run(ScriptRoute::Lock, rest),
     "lock" => Err(Failure::new("usage: argvus lock")),
     "hypr-power-menu" => legacy_power(rest),

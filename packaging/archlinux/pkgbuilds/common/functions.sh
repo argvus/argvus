@@ -22,7 +22,6 @@ ARGVUS_GTK_COMMANDS=(
 	wallpapers
 	layout-mode-selector
 	keybindings
-	password-generator
 	ai-agents
 	emoji-picker
 )
@@ -160,6 +159,9 @@ arch_package_argvus() {
 		"${pkgdir}/usr/lib/argvus/commands/accounts"
 	install -Dm755 "$(arch_cargo_target_dir)/release/argvus-du" \
 		"${pkgdir}/usr/lib/argvus/commands/argvus-du"
+
+	install -Dm755 "$(arch_cargo_target_dir)/release/argvus-password-generator" \
+		"${pkgdir}/usr/lib/argvus/commands/password-generator" || return 1
 
 	install -Dm644 "${source_root}/LICENSE" "${pkgdir}/usr/share/licenses/argvus/LICENSE"
 	install -Dm644 "${source_root}/crates/argvus-emoji/data/LICENSE" "${pkgdir}/usr/share/licenses/argvus/UNICODE-LICENSE"

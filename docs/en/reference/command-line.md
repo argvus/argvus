@@ -192,6 +192,8 @@ Use **Clear history** or press **Delete** in the list, then confirm. Clearing th
 - **Words** · 3–20 parts · Start with a capital letter · Use full words
 - **PIN** · 3–12
 
-**Copy password** · **Refresh password** · `Esc`
+`↑` `↓` / `Tab` Navigate · `←` `→` Choose the password type / Characters / Parts · `Enter` / `Space` Toggle
+
+`C` **Copy password** · `R` **Refresh password** · `Esc` Close
 
 Copy marks the current clipboard selection as sensitive so ARGVUS Clipboard history skips it. The selection remains available to paste until it is replaced.

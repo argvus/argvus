@@ -764,9 +764,11 @@ name = "argvus-password-generator"
 version = "0.1.0"
 dependencies = [
  "argvus-i18n-core",
- "argvus-theme-selector",
+ "argvus-theme",
+ "argvus-tui",
+ "crossterm",
  "getrandom 0.4.3",
- "gtk4",
+ "ratatui",
 ]
 
 [[package]]

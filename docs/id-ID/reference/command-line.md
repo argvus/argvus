@@ -186,4 +186,6 @@ Sudut panel mengikuti pengaturan pembulatan di Pusat Kontrol atau pemilih mode.
 - **Kata** · 3–20 bagian · Mulai dengan huruf kapital · Gunakan kata lengkap
 - **PIN** · 3–12
 
-**Salin kata sandi** · **Buat kata sandi baru** · `Esc`
+`↑` `↓` / `Tab` Navigasi · `←` `→` Pilih jenis kata sandi / Karakter / Bagian · `Enter` / `Space` Jungkitkan
+
+`C` **Salin kata sandi** · `R` **Buat kata sandi baru** · `Esc` Tutup

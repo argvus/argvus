@@ -185,4 +185,6 @@ Las esquinas del panel siguen el redondeo configurado en el Centro de control o 
 - **Palabras** · 3–20 partes · Empezar con mayúscula · Usar palabras completas
 - **PIN** · 3–12
 
-**Copiar contraseña** · **Generar otra contraseña** · `Esc`
+`↑` `↓` / `Tab` Navegar · `←` `→` Elige el tipo de contraseña / Caracteres / Partes · `Enter` / `Space` Palanca
+
+`C` **Copiar contraseña** · `R` **Generar otra contraseña** · `Esc` Cerrar

@@ -192,6 +192,8 @@ Use **Limpar histórico** ou pressione **Delete** na lista e confirme. A limpeza
 - **Palavras** · 3–20 partes · Iniciar com maiúscula · Usar palavras completas
 - **PIN** · 3–12
 
-**Copiar senha** · **Atualizar senha** · `Esc`
+`↑` `↓` / `Tab` Navegar · `←` `→` Escolha o tipo de senha / Caracteres / Partes · `Enter` / `Space` Alternar
+
+`C` **Copiar senha** · `R` **Atualizar senha** · `Esc` Fechar
 
 A cópia marca a seleção da área de transferência como sensível para que ela fique fora do histórico do ARGVUS Clipboard. A senha pode ser colada até a seleção ser substituída.

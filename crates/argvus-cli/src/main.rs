@@ -17,6 +17,7 @@ mod focus_status;
 mod launcher_picker;
 mod lock_timeout;
 mod notifications_taskbar;
+mod password_generator;
 mod paths;
 mod recording_taskbar;
 mod script;

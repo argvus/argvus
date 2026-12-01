@@ -1,275 +1,266 @@
-//! GTK layer-shell password generator.
+//! Keyboard-first password generator.
+mod clipboard;
 mod generator;
+mod view;
 
-use argvus_i18n::{Lang, TextDirection};
-use argvus_theme_selector::picker;
+use argvus_i18n::Lang;
+use argvus_theme::Theme;
+use argvus_tui::terminal::{TerminalGuard, install_panic_hook};
+use crossterm::event::{self, Event, KeyCode, KeyEventKind, KeyModifiers};
 use generator::Mode;
-use gtk::{gdk, gio, glib, prelude::*};
 use std::{
-  cell::RefCell,
-  io::Write,
-  process::{Command, Stdio},
-  rc::Rc,
+  io::{self, IsTerminal},
+  process::ExitCode,
+  thread::{self, JoinHandle},
+  time::Duration,
 };
 
-fn main() -> glib::ExitCode {
-  match std::env::args_os().skip(1).collect::<Vec<_>>().as_slice() {
-    [] => {}
-    [arg] if arg == "--help" || arg == "-h" => {
-      println!("usage: argvus password-generator");
-      return glib::ExitCode::SUCCESS;
-    }
-    _ => {
-      eprintln!("usage: argvus password-generator");
-      return glib::ExitCode::FAILURE;
-    }
-  }
-  let app = gtk::Application::builder()
-    .application_id("sh.argvus.PasswordGenerator")
-    .build();
-  app.connect_activate(|app| {
-    if let Some(window) = app.active_window() {
-      window.present();
-    } else {
-      open(app);
-    }
-  });
-  app.run_with_args::<&str>(&[])
+const MODES: [&str; 3] = ["random", "words", "pin"];
+
+struct Generator {
+  tab: usize,
+  focus: usize,
+  lengths: [usize; 3],
+  options: [[bool; 2]; 2],
+  value: Option<String>,
+  status: &'static str,
+  copy: Option<JoinHandle<io::Result<()>>>,
 }
 
-fn open(app: &gtk::Application) {
-  let locale = argvus_i18n::user_locale();
-  let lang = Lang::for_domain(&locale, "password-generator");
-  gtk::Widget::set_default_direction(match lang.direction() {
-    TextDirection::LeftToRight => gtk::TextDirection::Ltr,
-    TextDirection::RightToLeft => gtk::TextDirection::Rtl,
-  });
-  let title = lang.tr("title");
-  let window = picker::window(
-    "argvus-password-generator",
-    &format!("ARGVUS {title}"),
-    &locale,
-  );
-  window.set_default_size(520, 420);
-  window.set_application(Some(app));
-  let panel = picker::panel(&window, &title);
-  let modes = gtk::Stack::new();
-  let tabs = gtk::StackSwitcher::builder().stack(&modes).build();
-  panel.append(&heading(&lang.tr("type")));
-  panel.append(&tabs);
-  panel.append(&heading(&lang.tr("customize")));
-  panel.append(&modes);
+impl Generator {
+  fn new() -> Self {
+    let mut state = Self {
+      tab: 0,
+      focus: 0,
+      lengths: [20, 8, 6],
+      options: [[false; 2]; 2],
+      value: None,
+      status: "",
+      copy: None,
+    };
+    state.generate();
+    state
+  }
 
-  let value = gtk::Label::builder()
-    .wrap(true)
-    .wrap_mode(gtk::pango::WrapMode::WordChar)
-    .justify(gtk::Justification::Center)
-    .build();
-  value.set_direction(gtk::TextDirection::Ltr);
-  value.add_css_class("monospace");
-  let result = gtk::Frame::builder()
-    .child(&value)
-    .height_request(72)
-    .build();
-  let status = heading("");
-  let copy = gtk::Button::with_label(&lang.tr("copy"));
-  copy.add_css_class("suggested-action");
-  let refresh = gtk::Button::with_label(&lang.tr("refresh"));
-  let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 10);
-  buttons.set_homogeneous(true);
-  buttons.append(&copy);
-  buttons.append(&refresh);
-  panel.append(&heading(&lang.tr("result")));
-  panel.append(&result);
-  panel.append(&status);
-  panel.append(&buttons);
-
-  let current = Rc::new(RefCell::new(None::<String>));
-  let busy = Rc::new(std::cell::Cell::new(false));
-  let generators = Rc::new(RefCell::new(Vec::<Box<dyn Fn() -> Option<String>>>::new()));
-  let regenerate = {
-    let modes = modes.downgrade();
-    let (value, status, copy, current, busy, generators) = (
-      value.clone(),
-      status.clone(),
-      copy.clone(),
-      current.clone(),
-      busy.clone(),
-      generators.clone(),
-    );
-    Rc::new(move || {
-      let Some(modes) = modes.upgrade() else { return };
-      let Some(index) = modes
-        .visible_child_name()
-        .and_then(|name| name.parse::<usize>().ok())
-      else {
-        return;
-      };
-      let next = generators
-        .borrow()
-        .get(index)
-        .and_then(|generate| generate());
-      value.set_label(next.as_deref().unwrap_or(""));
-      let message = if next.is_some() {
-        String::new()
-      } else {
-        lang.tr("generation_error")
-      };
-      status.set_label(&message);
-      copy.set_sensitive(next.is_some() && !busy.get());
-      current.replace(next);
-    })
-  };
-
-  for (index, (key, length, options)) in [
-    ("random", 20, Some(("numbers", "symbols"))),
-    ("words", 8, Some(("capitalize", "full"))),
-    ("pin", 6, None),
-  ]
-  .into_iter()
-  .enumerate()
-  {
-    let mode = move |first, second| match index {
+  fn mode(&self) -> Mode {
+    match self.tab {
       0 => Mode::Random {
-        numbers: first,
-        symbols: second,
+        numbers: self.options[0][0],
+        symbols: self.options[0][1],
       },
       1 => Mode::Words {
-        capitalize: first,
-        full: second,
+        capitalize: self.options[1][0],
+        full: self.options[1][1],
       },
       _ => Mode::Pin,
-    };
-    let (min, max) = mode(false, false).limits();
-    let page = gtk::Box::new(gtk::Orientation::Vertical, 8);
-    let row = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-    let label = heading(&lang.tr(if index == 1 { "parts" } else { "characters" }));
-    let scale = gtk::Scale::with_range(gtk::Orientation::Horizontal, min as f64, max as f64, 1.0);
-    scale.set_hexpand(true);
-    scale.set_draw_value(false);
-    scale.set_value(length as f64);
-    scale.update_relation(&[gtk::accessible::Relation::LabelledBy(&[label.upcast_ref()])]);
-    let count = gtk::Label::new(Some(&length.to_string()));
-    count.set_width_chars(3);
-    row.append(&label);
-    row.append(&scale);
-    row.append(&count);
-    page.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
-    page.append(&row);
-    let toggles = options.map(|(first, second)| {
-      let row = gtk::Box::new(gtk::Orientation::Horizontal, 16);
-      row.set_homogeneous(true);
-      let first = append_switch(&row, &lang.tr(first));
-      let second = append_switch(&row, &lang.tr(second));
-      page.append(&row);
-      for button in [&first, &second] {
-        let regenerate = regenerate.clone();
-        button.connect_active_notify(move |_| regenerate());
-      }
-      (first, second)
-    });
-    let scale_ref = scale.downgrade();
-    let toggle_refs = toggles.map(|(first, second)| (first.downgrade(), second.downgrade()));
-    generators.borrow_mut().push(Box::new(move || {
-      let (first, second) = toggle_refs
-        .as_ref()
-        .map_or((false, false), |(first, second)| {
-          (
-            first.upgrade().is_some_and(|button| button.is_active()),
-            second.upgrade().is_some_and(|button| button.is_active()),
-          )
-        });
-      mode(first, second).generate(scale_ref.upgrade()?.value() as usize)
-    }));
-    let regenerate = regenerate.clone();
-    scale.connect_value_changed(move |scale| {
-      count.set_label(&(scale.value() as usize).to_string());
-      regenerate();
-    });
-    modes.add_titled(&page, Some(&index.to_string()), &lang.tr(key));
+    }
   }
 
-  let on_tab = regenerate.clone();
-  modes.connect_visible_child_notify(move |_| on_tab());
-  let on_refresh = regenerate.clone();
-  refresh.connect_clicked(move |_| on_refresh());
-  copy.connect_clicked(move |button| {
-    let Some(secret) = current.borrow().clone() else {
-      return;
+  fn generate(&mut self) {
+    self.value = self.mode().generate(self.lengths[self.tab]);
+    self.status = if self.value.is_some() {
+      ""
+    } else {
+      "generation_error"
     };
-    busy.set(true);
-    button.set_sensitive(false);
-    let (button, status, current, busy) = (
-      button.downgrade(),
-      status.downgrade(),
-      current.clone(),
-      busy.clone(),
-    );
-    glib::spawn_future_local(async move {
-      let copied = matches!(
-        gio::spawn_blocking(move || copy_sensitive(&secret)).await,
-        Ok(Ok(()))
-      );
-      busy.set(false);
-      if let (Some(button), Some(status)) = (button.upgrade(), status.upgrade()) {
-        button.set_sensitive(current.borrow().is_some());
-        status.set_label(&lang.tr(if copied { "copied" } else { "copy_error" }));
+  }
+
+  fn last_row(&self) -> usize {
+    if self.tab == 2 { 1 } else { 3 }
+  }
+
+  fn select(&mut self, delta: isize) {
+    self.focus = self.focus.saturating_add_signed(delta).min(self.last_row());
+  }
+
+  fn adjust(&mut self, delta: isize) {
+    match self.focus {
+      0 => self.tab = (self.tab as isize + delta).rem_euclid(MODES.len() as isize) as usize,
+      1 => {
+        let (min, max) = self.mode().limits();
+        let length = &mut self.lengths[self.tab];
+        let next = length.saturating_add_signed(delta).clamp(min, max);
+        if next == *length {
+          return;
+        }
+        *length = next;
       }
-    });
-  });
-  let keys = gtk::EventControllerKey::new();
-  let weak_window = window.downgrade();
-  keys.connect_key_pressed(move |_, key, _, _| {
-    if key == gdk::Key::Escape {
-      if let Some(window) = weak_window.upgrade() {
-        window.close();
-      }
-      return glib::Propagation::Stop;
+      _ => return,
     }
-    glib::Propagation::Proceed
-  });
-  window.add_controller(keys);
-  regenerate();
-  window.present();
+    self.generate();
+  }
+
+  fn copy_password(&mut self) {
+    if self.copy.is_none()
+      && let Some(value) = self.value.clone()
+    {
+      self.copy = thread::Builder::new()
+        .spawn(move || clipboard::copy_sensitive(&value))
+        .ok();
+      self.status = if self.copy.is_some() {
+        ""
+      } else {
+        "copy_error"
+      };
+    }
+  }
+
+  fn update_copy(&mut self) {
+    if self.copy.as_ref().is_some_and(JoinHandle::is_finished)
+      && let Some(copy) = self.copy.take()
+    {
+      self.status = if matches!(copy.join(), Ok(Ok(()))) {
+        "copied"
+      } else {
+        "copy_error"
+      };
+    }
+  }
+
+  fn handle(&mut self, key: KeyCode) {
+    match key {
+      KeyCode::Up | KeyCode::Char('k') => self.select(-1),
+      KeyCode::Down | KeyCode::Char('j') => self.select(1),
+      KeyCode::Tab => self.focus = (self.focus + 1) % (self.last_row() + 1),
+      KeyCode::BackTab => self.focus = (self.focus + self.last_row()) % (self.last_row() + 1),
+      KeyCode::Left => self.adjust(-1),
+      KeyCode::Right => self.adjust(1),
+      KeyCode::Enter | KeyCode::Char(' ') if self.focus >= 2 => {
+        let option = &mut self.options[self.tab][self.focus - 2];
+        *option = !*option;
+        self.generate();
+      }
+      KeyCode::Char('r' | 'R') => self.generate(),
+      KeyCode::Char('c' | 'C') => self.copy_password(),
+      _ => {}
+    }
+  }
 }
 
-fn append_switch(parent: &gtk::Box, text: &str) -> gtk::Switch {
-  let row = gtk::Box::new(gtk::Orientation::Horizontal, 6);
-  let label = heading(text);
-  label.set_hexpand(true);
-  let toggle = gtk::Switch::builder().valign(gtk::Align::Center).build();
-  toggle.update_relation(&[gtk::accessible::Relation::LabelledBy(&[label.upcast_ref()])]);
-  row.append(&label);
-  row.append(&toggle);
-  parent.append(&row);
-  toggle
+fn main() -> ExitCode {
+  if !io::stdin().is_terminal() || !io::stdout().is_terminal() {
+    eprintln!("usage: argvus password-generator");
+    return ExitCode::FAILURE;
+  }
+  if let Err(error) = run() {
+    eprintln!("argvus password-generator: {error}");
+    return ExitCode::FAILURE;
+  }
+  ExitCode::SUCCESS
 }
 
-fn heading(text: &str) -> gtk::Label {
-  gtk::Label::builder()
-    .label(text)
-    .xalign(0.0)
-    .wrap(true)
-    .build()
+fn run() -> io::Result<()> {
+  let locale = argvus_i18n::user_locale();
+  let lang = Lang::for_domain(&locale, "password-generator");
+  let hints = Lang::for_domain(&locale, "clipboard");
+  let settings = Lang::for_domain(&locale, "control-center");
+  install_panic_hook();
+  let mut terminal = TerminalGuard::new()?;
+  let mut generator = Generator::new();
+  let theme = Theme::load();
+  let mut dirty = true;
+  loop {
+    if dirty {
+      terminal
+        .terminal_mut()
+        .draw(|frame| generator.render(frame, &theme, lang, hints, settings))?;
+      dirty = false;
+    }
+    if generator.copy.as_ref().is_some_and(JoinHandle::is_finished) {
+      generator.update_copy();
+      dirty = true;
+    }
+    if event::poll(Duration::from_millis(100))? {
+      match event::read()? {
+        Event::Key(key) if key.kind != KeyEventKind::Release => {
+          if key.code == KeyCode::Esc
+            || (key.code == KeyCode::Char('c') && key.modifiers.contains(KeyModifiers::CONTROL))
+          {
+            return Ok(());
+          }
+          if !key
+            .modifiers
+            .intersects(KeyModifiers::CONTROL | KeyModifiers::ALT | KeyModifiers::SUPER)
+          {
+            generator.handle(key.code);
+            dirty = true;
+          }
+        }
+        Event::Resize(_, _) => dirty = true,
+        _ => {}
+      }
+    }
+  }
 }
 
-fn copy_sensitive(secret: &str) -> std::io::Result<()> {
-  let mut child = Command::new("wl-copy")
-    .args(["--sensitive", "--type", "text/plain;charset=utf-8"])
-    .stdin(Stdio::piped())
-    .stdout(Stdio::null())
-    .stderr(Stdio::null())
-    .spawn()?;
-  let written = child
-    .stdin
-    .take()
-    .ok_or_else(|| std::io::Error::other("clipboard input unavailable"))
-    .and_then(|mut input| input.write_all(secret.as_bytes()));
-  let status = child.wait()?;
-  written?;
-  if status.success() {
-    Ok(())
-  } else {
-    Err(std::io::Error::other("clipboard copy failed"))
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  #[test]
+  fn keyboard_navigation_retains_settings_and_limits() {
+    let mut state = Generator::new();
+    state.handle(KeyCode::Down);
+    for _ in 0..100 {
+      state.handle(KeyCode::Right);
+    }
+    assert_eq!(state.lengths[0], 100);
+    assert_eq!(state.value.as_ref().unwrap().len(), 100);
+    state.handle(KeyCode::Down);
+    state.handle(KeyCode::Char(' '));
+    assert!(state.options[0][0]);
+    state.handle(KeyCode::BackTab);
+    state.handle(KeyCode::BackTab);
+    state.handle(KeyCode::Left);
+    assert_eq!(state.tab, 2);
+    state.handle(KeyCode::Down);
+    state.handle(KeyCode::Down);
+    assert_eq!(state.focus, 1);
+    assert_eq!(state.value.as_ref().unwrap().len(), 6);
+    state.handle(KeyCode::BackTab);
+    state.handle(KeyCode::Right);
+    assert_eq!(state.lengths[0], 100);
+    assert!(state.options[0][0]);
+  }
+
+  #[test]
+  fn header_and_controls_follow_the_active_palette() {
+    let state = Generator::new();
+    let lang = Lang::for_domain("en-US", "password-generator");
+    let hints = Lang::for_domain("en-US", "clipboard");
+    let settings = Lang::for_domain("en-US", "control-center");
+    let mut terminal = ratatui::Terminal::new(ratatui::backend::TestBackend::new(80, 24)).unwrap();
+
+    for (name, accent) in [("argvus-dark", "#3070c0"), ("argvus-light", "#763020")] {
+      let theme = Theme::load_for_theme_name_and_accent(name, Some(accent));
+      terminal
+        .draw(|frame| state.render(frame, &theme, lang, hints, settings))
+        .unwrap();
+      let buffer = terminal.backend().buffer();
+      assert_eq!(buffer[(3, 1)].symbol(), "A");
+      assert_eq!(buffer[(3, 1)].bg, theme.accent);
+      assert_eq!(buffer[(3, 1)].fg, theme.selected_foreground);
+      assert_eq!(buffer[(12, 1)].symbol(), "P");
+      assert_eq!(buffer[(12, 1)].fg, theme.accent);
+      assert_eq!(buffer[(2, 2)].fg, theme.border);
+      assert_eq!(buffer[(3, 4)].bg, theme.selected_background);
+      assert_eq!(buffer[(4, 6)].fg, theme.accent);
+    }
+  }
+
+  #[test]
+  fn draws_at_compact_sizes() {
+    let state = Generator::new();
+    let lang = Lang::for_domain("en-US", "password-generator");
+    let hints = Lang::for_domain("en-US", "clipboard");
+    let settings = Lang::for_domain("en-US", "control-center");
+    let theme = Theme::load();
+    for (width, height) in [(20, 6), (32, 18), (80, 24)] {
+      let backend = ratatui::backend::TestBackend::new(width, height);
+      let mut terminal = ratatui::Terminal::new(backend).unwrap();
+      terminal
+        .draw(|frame| state.render(frame, &theme, lang, hints, settings))
+        .unwrap();
+    }
   }
 }

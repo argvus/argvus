@@ -56,7 +56,7 @@ pub fn run(arguments: Vec<OsString>) -> Outcome {
 
   // Another invocation holds the lock while it starts the window. Do not wait
   // for it: the window is already on its way.
-  let Some(lock_file) = try_lock()? else {
+  let Some(lock_file) = try_lock(LOCK_FILE_NAME)? else {
     return Ok(ExitCode::SUCCESS);
   };
   // Recheck under the lock: another invocation may have started the window
@@ -70,7 +70,7 @@ pub fn run(arguments: Vec<OsString>) -> Outcome {
   let mut child = spawn_terminal(&argvus, &control_center, &arguments)?;
   // The window is registered before the lock is released. This closes the race
   // without holding the lock for the lifetime of the application.
-  let exit_status = wait_for_registration(&mut child)?;
+  let exit_status = wait_for_registration(&mut child, find_window_address)?;
   // Dropping the file releases the lock. The child does not inherit it because the
   // descriptor is close-on-exec.
   drop(lock_file);
@@ -125,6 +125,10 @@ fn is_control_center_window(client: &Value) -> bool {
 /// The Hyprland address of the first Control Center window, if one is open.
 /// Without `hyprctl` there is no window to find.
 fn find_window_address() -> Option<String> {
+  find_client_address(is_control_center_window)
+}
+
+pub(crate) fn find_client_address(matches_window: impl Fn(&Value) -> bool) -> Option<String> {
   find_on_path("hyprctl")?;
   let output = Command::new("hyprctl")
     .args(["clients", "-j"])
@@ -135,12 +139,12 @@ fn find_window_address() -> Option<String> {
   let window = clients
     .as_array()?
     .iter()
-    .find(|client| is_control_center_window(client))?;
+    .find(|client| matches_window(client))?;
   window["address"].as_str().map(str::to_owned)
 }
 
 /// Focuses the window at `address`. Hyprland also switches to its workspace.
-fn focus_window(address: &str) {
+pub(crate) fn focus_window(address: &str) {
   let focus = format!("hl.dispatch(hl.dsp.focus({{ window = \"address:{address}\" }}))");
   // Focusing is best effort: a failed focus must not block opening the window.
   let _ = Command::new("hyprctl")
@@ -152,11 +156,11 @@ fn focus_window(address: &str) {
 }
 
 /// Takes the non-blocking lock. `Ok(None)` means another invocation holds it.
-fn try_lock() -> Result<Option<File>, Failure> {
+pub(crate) fn try_lock(file_name: &str) -> Result<Option<File>, Failure> {
   let runtime_dir = env_nonempty("XDG_RUNTIME_DIR")
     .map(PathBuf::from)
     .unwrap_or_else(|| PathBuf::from(DEFAULT_RUNTIME_DIR));
-  let lock_path = runtime_dir.join(LOCK_FILE_NAME);
+  let lock_path = runtime_dir.join(file_name);
   let lock_file = OpenOptions::new()
     .create(true)
     .write(true)
@@ -195,10 +199,13 @@ fn spawn_terminal(
 
 /// Waits until the window registers or the terminal exits, polling every
 /// `REGISTRATION_INTERVAL`. Returns the exit status when the terminal has exited.
-fn wait_for_registration(child: &mut Child) -> Result<Option<ExitStatus>, Failure> {
+pub(crate) fn wait_for_registration(
+  child: &mut Child,
+  find_window: impl Fn() -> Option<String>,
+) -> Result<Option<ExitStatus>, Failure> {
   if find_on_path("hyprctl").is_some() {
     for _ in 0..REGISTRATION_ATTEMPTS {
-      if find_window_address().is_some() {
+      if find_window().is_some() {
         break;
       }
       if child
@@ -218,7 +225,7 @@ fn wait_for_registration(child: &mut Child) -> Result<Option<ExitStatus>, Failur
 
 /// The exit status of a child as a dispatcher status. A signal yields `128 + n`,
 /// the shell convention.
-fn status_code(status: ExitStatus) -> u8 {
+pub(crate) fn status_code(status: ExitStatus) -> u8 {
   status
     .code()
     .or_else(|| status.signal().map(|signal| 128 + signal))

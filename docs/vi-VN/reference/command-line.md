@@ -186,4 +186,6 @@ Các góc của bảng dùng độ bo góc được đặt trong Trung tâm đi�
 - **Từ** · 3–20 phần · Bắt đầu bằng chữ hoa · Dùng từ đầy đủ
 - **PIN** · 3–12
 
-**Sao chép mật khẩu** · **Tạo mật khẩu mới** · `Esc`
+`↑` `↓` / `Tab` Điều hướng · `←` `→` Chọn kiểu mật khẩu / Ký tự / Phần · `Enter` / `Space` Bật/ tắt
+
+`C` **Sao chép mật khẩu** · `R` **Tạo mật khẩu mới** · `Esc` Đóng

@@ -187,4 +187,6 @@ Les coins du panneau suivent l’arrondi défini dans le centre de contrôle ou 
 - **Mots** · 3–20 parties · Commencer par une majuscule · Utiliser des mots entiers
 - **Code PIN** · 3–12
 
-**Copier le mot de passe** · **Générer un autre mot de passe** · `Esc`
+`↑` `↓` / `Tab` Naviguer · `←` `→` Choisir le type de mot de passe / Caractères / Parties · `Enter` / `Space` Basculer
+
+`C` **Copier le mot de passe** · `R` **Générer un autre mot de passe** · `Esc` Fermer

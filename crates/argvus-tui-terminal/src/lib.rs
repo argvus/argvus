@@ -265,7 +265,7 @@ fn runtime_kitty_config(options: &Options, selection: Selection) -> Result<PathB
   let cache = cache_home();
 
   let source = match options.profile.as_str() {
-    "greeter" | "control-center" | "ai-agents" if argvus_on_path() => {
+    "greeter" | "control-center" | "ai-agents" | "password-generator" if argvus_on_path() => {
       let output = Command::new("argvus")
         .args(["terminal", "--print-tui-config"])
         .stderr(Stdio::inherit())
@@ -291,6 +291,7 @@ fn runtime_kitty_config(options: &Options, selection: Selection) -> Result<PathB
   };
 
   let destination = match options.profile.as_str() {
+    "password-generator" => cache.join("kitty-tui/kitty-password-generator.conf"),
     "ai-agents" => cache.join("kitty-tui/kitty-ai-agents.conf"),
     "greeter" => cache.join("kitty-tui/kitty-greeter.conf"),
     "control-center" => cache.join("kitty-tui/kitty-control-center.conf"),
@@ -311,6 +312,7 @@ fn runtime_kitty_config(options: &Options, selection: Selection) -> Result<PathB
   };
   let mut output = kitty::rewrite_fonts(&text, &family, &size);
   match options.profile.as_str() {
+    "password-generator" => output.push_str(kitty::password_generator_policy()),
     "ai-agents" => output.push_str(kitty::ai_agents_policy()),
     "greeter" => output.push_str(kitty::greeter_policy()),
     "control-center" => output.push_str(&kitty::control_center_policy(&control_center_opacity())),

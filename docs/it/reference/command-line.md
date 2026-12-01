@@ -185,4 +185,6 @@ Gli angoli del pannello seguono l’arrotondamento impostato nel Centro di contr
 - **Parole** · 3–20 parti · Inizia con una maiuscola · Usa parole intere
 - **PIN** · 3–12
 
-**Copia password** · **Genera un’altra password** · `Esc`
+`↑` `↓` / `Tab` Naviga · `←` `→` Scegli il tipo di password / Caratteri / Parti · `Enter` / `Space` Attiva/disattiva
+
+`C` **Copia password** · `R` **Genera un’altra password** · `Esc` Chiudi

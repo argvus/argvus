@@ -188,4 +188,6 @@ Panel köşeleri, Denetim Merkezi veya mod seçicide ayarlanan yuvarlaklığı k
 - **Kelimeler** · 3–20 parçalar · Büyük harfle başla · Tam kelimeler kullan
 - **PIN** · 3–12
 
-**Parolayı kopyala** · **Yeni parola üret** · `Esc`
+`↑` `↓` / `Tab` Gezin · `←` `→` Parola türünü seçin / Karakterler / Parçalar · `Enter` / `Space` Toggle
+
+`C` **Parolayı kopyala** · `R` **Yeni parola üret** · `Esc` Kapat

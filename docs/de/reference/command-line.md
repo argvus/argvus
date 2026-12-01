@@ -187,4 +187,6 @@ Die Ecken übernehmen die Rundung aus dem Control Center oder der Modusauswahl.
 - **Wörter** · 3–20 teile · Mit einem Großbuchstaben beginnen · Ganze Wörter verwenden
 - **PIN** · 3–12
 
-**Passwort kopieren** · **Neues Passwort generieren** · `Esc`
+`↑` `↓` / `Tab` Navigieren · `←` `→` Passworttyp wählen / Zeichen / Teile · `Enter` / `Space` Umschalten
+
+`C` **Passwort kopieren** · `R` **Neues Passwort generieren** · `Esc` Schließen
