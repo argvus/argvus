@@ -186,7 +186,7 @@ Use **Clear history** or press **Delete** in the list, then confirm. Clearing th
 
 ## ARGVUS Password Generator
 
-**ARGVUS Password Generator** · `argvus password-generator` · `Super + Shift + P`
+**ARGVUS Password Generator** · `argvus password-generator` · `Super + Shift + P` · Launcher → **ARGVUS Password Generator**
 
 Control Center → Application Style → Password Generator · TUI (Default) / GTK
 

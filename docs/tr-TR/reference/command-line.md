@@ -182,7 +182,7 @@ Panel köşeleri, Denetim Merkezi veya mod seçicide ayarlanan yuvarlaklığı k
 
 ## ARGVUS Parola Üretici
 
-**ARGVUS Parola Üretici** · `argvus password-generator` · `Super + Shift + P`
+**ARGVUS Parola Üretici** · `argvus password-generator` · `Super + Shift + P` · Launcher → **ARGVUS Password Generator**
 
 Control Center → Uygulama Style → Parola Üretici · TUI (Varsayılan olarak) / GTK
 

@@ -180,7 +180,7 @@ Các góc của bảng dùng độ bo góc được đặt trong Trung tâm đi�
 
 ## ARGVUS Trình tạo mật khẩu
 
-**ARGVUS Trình tạo mật khẩu** · `argvus password-generator` · `Super + Shift + P`
+**ARGVUS Trình tạo mật khẩu** · `argvus password-generator` · `Super + Shift + P` · Phóng → **ARGVUS Password Generator**
 
 Control Center → Kiểu ứng dụng → Trình tạo mật khẩu · TUI (Mặc định) / GTK
 

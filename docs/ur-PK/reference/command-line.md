@@ -167,7 +167,7 @@ Lifecycle کھلا ہو تو تمام مانیٹروں پر ڈیسک ٹاپ کے
 
 ## ARGVUS پاس ورڈ جنریٹر
 
-**ARGVUS پاس ورڈ جنریٹر** · `argvus password-generator` · `Super + Shift + P`
+**ARGVUS پاس ورڈ جنریٹر** · `argvus password-generator` · `Super + Shift + P` · لانچ → **ARGVUS Password Generator**
 
 Control Center → جگہ → پاس ورڈ جنریٹر · TUI (طے شدہ) / GTK
 

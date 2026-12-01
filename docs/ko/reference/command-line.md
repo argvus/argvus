@@ -179,7 +179,7 @@ Lifecycle이 열려 있는 동안 모든 모니터에서 바탕 화면 클릭과
 
 ## ARGVUS 비밀번호 생성기
 
-**ARGVUS 비밀번호 생성기** · `argvus password-generator` · `Super + Shift + P`
+**ARGVUS 비밀번호 생성기** · `argvus password-generator` · `Super + Shift + P` · 발사통 → **ARGVUS Password Generator**
 
 Control Center → 신청 스타일 → 비밀번호 생성기 · TUI (기본값) / GTK
 

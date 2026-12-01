@@ -175,7 +175,7 @@ Lifecycle खुला रहने पर सभी मॉनिटर पर �
 
 ## ARGVUS पासवर्ड जनरेटर
 
-**ARGVUS पासवर्ड जनरेटर** · `argvus password-generator` · `Super + Shift + P`
+**ARGVUS पासवर्ड जनरेटर** · `argvus password-generator` · `Super + Shift + P` · लॉन्चर → **ARGVUS Password Generator**
 
 Control Center → आवेदन शैली → पासवर्ड जनरेटर · TUI (डिफ़ॉल्ट) / GTK
 

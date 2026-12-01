@@ -179,7 +179,7 @@ ARGVUS Lifecycle использует действующий радиус скр
 
 ## ARGVUS Генератор паролей
 
-**ARGVUS Генератор паролей** · `argvus password-generator` · `Super + Shift + P`
+**ARGVUS Генератор паролей** · `argvus password-generator` · `Super + Shift + P` · пусковая установка → **ARGVUS Password Generator**
 
 Control Center → Стиль приложения → Генератор паролей · TUI (По умолчанию) / GTK
 

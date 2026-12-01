@@ -181,7 +181,7 @@ Les coins du panneau suivent l’arrondi défini dans le centre de contrôle ou 
 
 ## ARGVUS Générateur de mots de passe
 
-**ARGVUS Générateur de mots de passe** · `argvus password-generator` · `Super + Shift + P`
+**ARGVUS Générateur de mots de passe** · `argvus password-generator` · `Super + Shift + P` · Lanceur → **ARGVUS Password Generator**
 
 Control Center → Style d'application → Générateur de mots de passe · TUI (Par défaut) / GTK
 

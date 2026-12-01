@@ -179,7 +179,7 @@ Gli angoli del pannello seguono l’arrotondamento impostato nel Centro di contr
 
 ## ARGVUS Generatore di password
 
-**ARGVUS Generatore di password** · `argvus password-generator` · `Super + Shift + P`
+**ARGVUS Generatore di password** · `argvus password-generator` · `Super + Shift + P` · Lanciatore → **ARGVUS Password Generator**
 
 Control Center → Stile dell'applicazione → Generatore di password · TUI (Predefinito) / GTK
 

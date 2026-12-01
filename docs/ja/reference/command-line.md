@@ -179,7 +179,7 @@ Lifecycle を開いている間は、すべてのモニターでデスクトッ�
 
 ## ARGVUS パスワード生成
 
-**ARGVUS パスワード生成** · `argvus password-generator` · `Super + Shift + P`
+**ARGVUS パスワード生成** · `argvus password-generator` · `Super + Shift + P` · ランチャー → **ARGVUS Password Generator**
 
 Control Center → 申請スタイル → パスワード生成 · TUI (既定) / GTK
 

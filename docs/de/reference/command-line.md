@@ -181,7 +181,7 @@ Die Ecken übernehmen die Rundung aus dem Control Center oder der Modusauswahl.
 
 ## ARGVUS Passwortgenerator
 
-**ARGVUS Passwortgenerator** · `argvus password-generator` · `Super + Shift + P`
+**ARGVUS Passwortgenerator** · `argvus password-generator` · `Super + Shift + P` · Launcher → **ARGVUS Password Generator**
 
 Control Center → Anwendungsstil → Passwortgenerator · TUI (Standard) / GTK
 

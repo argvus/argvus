@@ -165,7 +165,7 @@ Lifecycle খোলা থাকলে সব মনিটরে ডেস্ক
 
 ## ARGVUS পাসওয়ার্ড জেনারেটর
 
-**ARGVUS পাসওয়ার্ড জেনারেটর** · `argvus password-generator` · `Super + Shift + P`
+**ARGVUS পাসওয়ার্ড জেনারেটর** · `argvus password-generator` · `Super + Shift + P` · লঞ্চার → **ARGVUS Password Generator**
 
 Control Center → অ্যাপ্লিকেশনের বিন্যাস → পাসওয়ার্ড জেনারেটর · TUI (ডিফল্ট) / GTK
 

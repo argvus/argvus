@@ -180,7 +180,7 @@ argvus setup --copy <app> --dry-run
 
 ## ARGVUS مولّد كلمات المرور
 
-**ARGVUS مولّد كلمات المرور** · `argvus password-generator` · `Super + Shift + P`
+**ARGVUS مولّد كلمات المرور** · `argvus password-generator` · `Super + Shift + P` · قاذفة → **ARGVUS Password Generator**
 
 Control Center → نموذج التطبيق → مولّد كلمات المرور · TUI (التقصير) / GTK
 

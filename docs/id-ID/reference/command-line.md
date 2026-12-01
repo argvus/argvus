@@ -180,7 +180,7 @@ Sudut panel mengikuti pengaturan pembulatan di Pusat Kontrol atau pemilih mode.
 
 ## ARGVUS Pembuat Kata Sandi
 
-**ARGVUS Pembuat Kata Sandi** · `argvus password-generator` · `Super + Shift + P`
+**ARGVUS Pembuat Kata Sandi** · `argvus password-generator` · `Super + Shift + P` · Peluncur → **ARGVUS Password Generator**
 
 Control Center → Gaya Aplikasi → Pembuat Kata Sandi · TUI (Baku) / GTK
 

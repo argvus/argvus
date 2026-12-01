@@ -179,7 +179,7 @@ Las esquinas del panel siguen el redondeo configurado en el Centro de control o 
 
 ## ARGVUS Generador de contraseñas
 
-**ARGVUS Generador de contraseñas** · `argvus password-generator` · `Super + Shift + P`
+**ARGVUS Generador de contraseñas** · `argvus password-generator` · `Super + Shift + P` · Lanzacohetes → **ARGVUS Password Generator**
 
 Control Center → Estilo de aplicación → Generador de contraseñas · TUI (Predeterminado) / GTK
 

@@ -186,7 +186,7 @@ Use **Limpar histórico** ou pressione **Delete** na lista e confirme. A limpeza
 
 ## ARGVUS Gerador de Palavras-passe
 
-**ARGVUS Gerador de Palavras-passe** · `argvus password-generator` · `Super + Shift + P`
+**ARGVUS Gerador de Palavras-passe** · `argvus password-generator` · `Super + Shift + P` · Lançador → **ARGVUS Password Generator**
 
 Control Center → Estilo de Aplicação → Gerador de Palavras-passe · TUI (Padrão) / GTK
 

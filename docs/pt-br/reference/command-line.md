@@ -186,7 +186,7 @@ Use **Limpar histórico** ou pressione **Delete** na lista e confirme. A limpeza
 
 ## ARGVUS Gerador de Senhas
 
-**ARGVUS Gerador de Senhas** · `argvus password-generator` · `Super + Shift + P`
+**ARGVUS Gerador de Senhas** · `argvus password-generator` · `Super + Shift + P` · Lançador → **ARGVUS Password Generator**
 
 Control Center → Estilo dos aplicativos → Gerador de Senhas · TUI (Padrão) / GTK
 

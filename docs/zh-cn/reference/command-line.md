@@ -179,7 +179,7 @@ Lifecycle 打开时，会阻止所有显示器上的桌面点击和滚动，并�
 
 ## ARGVUS 密码生成器
 
-**ARGVUS 密码生成器** · `argvus password-generator` · `Super + Shift + P`
+**ARGVUS 密码生成器** · `argvus password-generator` · `Super + Shift + P` · 启动器 → **ARGVUS Password Generator**
 
 Control Center → 应用风格 → 密码生成器 · TUI (默认) / GTK
 
