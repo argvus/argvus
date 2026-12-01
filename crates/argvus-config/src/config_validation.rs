@@ -735,6 +735,9 @@ pub(super) fn validate_launcher(document: &ConfigDocument) -> ConfigResult<()> {
       "application_sort" => value
         .as_str()
         .is_some_and(|sort| matches!(sort, "alphabetical" | "recent")),
+      "display_mode" => value
+        .as_str()
+        .is_some_and(|mode| matches!(mode, "classic" | "windowed_grid" | "fullscreen_grid")),
       "show_icons" | "show_open_now" => value.is_boolean(),
       "recent_files" | "index_enabled" | "index_paused" | "include_hidden" | "reduced_motion" => {
         value.is_boolean()

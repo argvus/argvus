@@ -292,6 +292,8 @@ Suivant/précédent parcourt uniquement les espaces existants de l’écran acti
 
 `argvus config get /launcher --effective`
 
+Mode d'affichage : `/launcher/display_mode` accepte `classic`, `windowed_grid` (par défaut) ou `fullscreen_grid`.
+
 Configurer la recherche: Favoris, Afficher les fichiers récents, Indexer les noms de fichiers, Dossier indexé, Dossier exclu, Suspendre l’indexation, Inclure les fichiers cachés, Réduire les animations.
 
 `argvus launcher-engine serve`: JSON Lines. `argvus control-center --search-catalog`: JSON. `argvus control-center --search-id ID`. `argvus projects list --resolved`.

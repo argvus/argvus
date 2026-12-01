@@ -11,7 +11,7 @@
   ],
   "favorites": [],
   "recent_files": true,
-  "index_enabled": false,
+  "index_enabled": true,
   "index_paused": false,
   "include_hidden": false,
   "roots": [],
@@ -20,5 +20,6 @@
   "show_icons": true,
   "show_open_now": false,
   "application_sort": "recent",
-  "selected_category": ""
+  "selected_category": "",
+  "display_mode": "windowed_grid"
 }

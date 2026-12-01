@@ -137,5 +137,7 @@
   "universal.ssh": "SSH",
   "universal.shortcuts": "Raccourcis clavier et aide contextuelle",
   "universal.cli_help": "argvus launcher — Lanceur et recherche",
-  "universal.argument_unsupported": "Argument du lanceur non pris en charge. Consultez argvus launcher --help"
+  "universal.argument_unsupported": "Argument du lanceur non pris en charge. Consultez argvus launcher --help",
+  "universal.grid_title": "Launcher",
+  "universal.grid_hints": "↑↓←→ Naviguer · Entrée Ouvrir · Échap Fermer · Tapez pour rechercher"
 }

@@ -2329,5 +2329,10 @@
   "control_center.launcher_clear_usage": "Limpar histórico de uso dos aplicativos",
   "control_center.launcher_application_order": "Ordem dos aplicativos",
   "control_center.launcher_sort_alphabetical": "A–Z",
-  "control_center.launcher_sort_recent": "Abertos recentemente"
+  "control_center.launcher_sort_recent": "Abertos recentemente",
+  "control_center.launcher_display_mode": "Modo de exibição do lançador",
+  "control_center.launcher_display_mode_classic": "Clássico — Lançador atual",
+  "control_center.launcher_display_mode_windowed_grid": "Grade em janela — Lançador de aplicativos flutuante com layout em grade",
+  "control_center.launcher_display_mode_fullscreen_grid": "Grade em tela cheia — Grade de aplicativos em tela cheia inspirada no GNOME",
+  "control_center.launcher_sources": "Fontes de pesquisa"
 }

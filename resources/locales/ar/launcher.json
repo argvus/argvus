@@ -137,5 +137,7 @@
   "universal.ssh": "SSH",
   "universal.shortcuts": "اختصارات لوحة المفاتيح والمساعدة السياقية",
   "universal.cli_help": "argvus launcher — المشغّل والبحث",
-  "universal.argument_unsupported": "وسيط غير مدعوم. راجع argvus launcher --help"
+  "universal.argument_unsupported": "وسيط غير مدعوم. راجع argvus launcher --help",
+  "universal.grid_title": "Launcher",
+  "universal.grid_hints": "↑↓←→ تنقّل · Enter فتح · Esc إغلاق · اكتب للبحث"
 }

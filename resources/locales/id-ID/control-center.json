@@ -2329,5 +2329,10 @@
   "control_center.launcher_clear_usage": "Hapus riwayat penggunaan aplikasi",
   "control_center.launcher_application_order": "Urutan aplikasi",
   "control_center.launcher_sort_alphabetical": "Alfabetis (A–Z)",
-  "control_center.launcher_sort_recent": "Baru dibuka"
+  "control_center.launcher_sort_recent": "Baru dibuka",
+  "control_center.launcher_display_mode": "Mode Tampilan Peluncur",
+  "control_center.launcher_display_mode_classic": "Klasik — Peluncur saat ini",
+  "control_center.launcher_display_mode_windowed_grid": "Kisi Jendela — Peluncur aplikasi mengambang dengan tata letak kisi",
+  "control_center.launcher_display_mode_fullscreen_grid": "Kisi Layar Penuh — Kisi aplikasi layar penuh yang terinspirasi GNOME",
+  "control_center.launcher_sources": "Sumber pencarian"
 }

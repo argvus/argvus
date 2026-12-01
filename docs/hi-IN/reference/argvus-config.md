@@ -443,6 +443,8 @@ argvus config window-mode toggle
 
 `argvus config get /launcher --effective`
 
+प्रदर्शन मोड: `/launcher/display_mode` `classic`, `windowed_grid` (डिफ़ॉल्ट) या `fullscreen_grid` स्वीकार करता है।
+
 खोज सेट करें: पसंदीदा, हाल की फ़ाइलें दिखाएँ, फ़ाइल नाम अनुक्रमित करें, अनुक्रमित फ़ोल्डर, बाहर रखा फ़ोल्डर, अनुक्रमण रोकें, छिपी फ़ाइलें शामिल करें, एनिमेशन कम करें.
 
 `argvus launcher-engine serve`: JSON Lines. `argvus control-center --search-catalog`: JSON. `argvus control-center --search-id ID`. `argvus projects list --resolved`.

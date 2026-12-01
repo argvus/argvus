@@ -137,5 +137,7 @@
   "universal.ssh": "SSH",
   "universal.shortcuts": "Klavye kısayolları ve bağlamsal yardım",
   "universal.cli_help": "argvus launcher — Başlatıcı ve Arama",
-  "universal.argument_unsupported": "Desteklenmeyen başlatıcı argümanı. Bkz. argvus launcher --help"
+  "universal.argument_unsupported": "Desteklenmeyen başlatıcı argümanı. Bkz. argvus launcher --help",
+  "universal.grid_title": "Launcher",
+  "universal.grid_hints": "↑↓←→ Gezin · Enter Aç · Esc Kapat · Aramak için yazın"
 }

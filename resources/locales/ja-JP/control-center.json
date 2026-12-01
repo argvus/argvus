@@ -2329,5 +2329,10 @@
   "control_center.launcher_clear_usage": "アプリの使用履歴を消去",
   "control_center.launcher_application_order": "アプリの並び順",
   "control_center.launcher_sort_alphabetical": "アルファベット順 (A–Z)",
-  "control_center.launcher_sort_recent": "最近開いた順"
+  "control_center.launcher_sort_recent": "最近開いた順",
+  "control_center.launcher_display_mode": "ランチャーの表示モード",
+  "control_center.launcher_display_mode_classic": "クラシック — 現在のランチャー",
+  "control_center.launcher_display_mode_windowed_grid": "ウィンドウグリッド — グリッドレイアウトのフローティングアプリケーションランチャー",
+  "control_center.launcher_display_mode_fullscreen_grid": "フルスクリーングリッド — GNOME に着想を得たフルスクリーンのアプリケーショングリッド",
+  "control_center.launcher_sources": "検索ソース"
 }

@@ -2329,5 +2329,10 @@
   "control_center.launcher_clear_usage": "مسح سجل استخدام التطبيقات",
   "control_center.launcher_application_order": "ترتيب التطبيقات",
   "control_center.launcher_sort_alphabetical": "أبجديًا (A–Z)",
-  "control_center.launcher_sort_recent": "المفتوحة مؤخرًا"
+  "control_center.launcher_sort_recent": "المفتوحة مؤخرًا",
+  "control_center.launcher_display_mode": "وضع عرض المشغّل",
+  "control_center.launcher_display_mode_classic": "كلاسيكي — المشغّل الحالي",
+  "control_center.launcher_display_mode_windowed_grid": "شبكة في نافذة — مشغّل تطبيقات عائم بتخطيط شبكي",
+  "control_center.launcher_display_mode_fullscreen_grid": "شبكة بملء الشاشة — شبكة تطبيقات بملء الشاشة مستوحاة من GNOME",
+  "control_center.launcher_sources": "مصادر البحث"
 }

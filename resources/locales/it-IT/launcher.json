@@ -137,5 +137,7 @@
   "universal.ssh": "SSH",
   "universal.shortcuts": "Scorciatoie da tastiera e aiuto contestuale",
   "universal.cli_help": "argvus launcher — Lanciatore e ricerca",
-  "universal.argument_unsupported": "Argomento del lanciatore non supportato. Consulta argvus launcher --help"
+  "universal.argument_unsupported": "Argomento del lanciatore non supportato. Consulta argvus launcher --help",
+  "universal.grid_title": "Launcher",
+  "universal.grid_hints": "↑↓←→ Naviga · Invio Apri · Esc Chiudi · Digita per cercare"
 }

@@ -2329,5 +2329,10 @@
   "control_center.launcher_clear_usage": "앱 사용 기록 지우기",
   "control_center.launcher_application_order": "앱 정렬 순서",
   "control_center.launcher_sort_alphabetical": "가나다순 (A–Z)",
-  "control_center.launcher_sort_recent": "최근 열림"
+  "control_center.launcher_sort_recent": "최근 열림",
+  "control_center.launcher_display_mode": "런처 표시 모드",
+  "control_center.launcher_display_mode_classic": "클래식 — 현재 런처",
+  "control_center.launcher_display_mode_windowed_grid": "창 그리드 — 그리드 레이아웃의 떠 있는 애플리케이션 런처",
+  "control_center.launcher_display_mode_fullscreen_grid": "전체 화면 그리드 — GNOME에서 영감을 받은 전체 화면 애플리케이션 그리드",
+  "control_center.launcher_sources": "검색 소스"
 }

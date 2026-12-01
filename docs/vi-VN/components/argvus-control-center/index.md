@@ -657,6 +657,8 @@ Control Center lưu cơ sở dữ liệu kiểm tra tại `$XDG_CACHE_HOME/argvu
 
 Trình khởi chạy chính dùng Quickshell/QML và công cụ Rust cục bộ để tìm ứng dụng, cửa sổ, cài đặt, thao tác, dự án, máy chủ SSH, tệp và phím tắt. Lập chỉ mục ban đầu bị tắt; cần chọn thư mục rõ ràng. Chỉ tên và đường dẫn được lập chỉ mục, không đọc nội dung tài liệu. Tệp gần đây dựa vào bản ghi XDG. Tệp ẩn bị loại trừ mặc định và không đi theo liên kết tượng trưng của thư mục. Trong Launcher and Search, chọn thứ tự A–Z hoặc Mở gần đây; Mở gần đây là mặc định. **Đang mở** mặc định bị tắt. Bật tùy chọn này trong Control Center > Preferences > Launcher and Search để hiển thị các cửa sổ hiện tại khi ô tìm kiếm trống. Bạn cũng có thể xóa lịch sử sử dụng ứng dụng tại trang đó.
 
+**Chế độ hiển thị trình khởi chạy** trên cùng trang cung cấp ba cách trình bày dùng chung công cụ tìm kiếm và kết quả: **Cổ điển** (trình khởi chạy hiện tại), **Lưới cửa sổ** (lưới nổi, mặc định cho cài đặt mới) và **Lưới toàn màn hình** (lưới toàn màn hình lấy cảm hứng từ GNOME). Lựa chọn được lưu trong `$XDG_CONFIG_HOME/argvus/config/launcher.json` và áp dụng ngay cho trình khởi chạy đang mở. Các nguồn tìm kiếm được chọn trong Trung tâm Điều khiển được áp dụng cho cả ba chế độ: ứng dụng, cửa sổ, cài đặt, hành động, dự án, SSH, tệp và trợ giúp. Tắt một nguồn sẽ loại bỏ nó khỏi mọi chế độ. Khi nguồn files được bật, tính năng tìm tệp tự động quét thư mục HOME của người dùng và loại trừ các thư mục hệ thống như .config và .cache. Nguồn files và tùy Lập chỉ số tên tệp được đồng bộ: bật một trong hai sẽ tìm kiếm trong HOME, tắt một trong hai sẽ dừng tìm kiếm tệp.
+
 `argvus launcher` · `argvus control-center launcher`
 
 ↑↓ Di chuyển · Enter Mở · Esc Quay lại · Ctrl+F Yêu thích

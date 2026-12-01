@@ -137,5 +137,7 @@
   "universal.ssh": "SSH",
   "universal.shortcuts": "キーボードショートカットと状況別ヘルプ",
   "universal.cli_help": "argvus launcher — ランチャーと検索",
-  "universal.argument_unsupported": "未対応の引数です。参照: argvus launcher --help"
+  "universal.argument_unsupported": "未対応の引数です。参照: argvus launcher --help",
+  "universal.grid_title": "Launcher",
+  "universal.grid_hints": "↑↓←→ 移動 · Enter 開く · Esc 閉じる · 入力して検索"
 }

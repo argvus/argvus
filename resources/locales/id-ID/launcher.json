@@ -137,5 +137,7 @@
   "universal.ssh": "SSH",
   "universal.shortcuts": "Pintasan papan ketik dan bantuan kontekstual",
   "universal.cli_help": "argvus launcher — Peluncur dan Pencarian",
-  "universal.argument_unsupported": "Argumen peluncur tidak didukung. Lihat argvus launcher --help"
+  "universal.argument_unsupported": "Argumen peluncur tidak didukung. Lihat argvus launcher --help",
+  "universal.grid_title": "Launcher",
+  "universal.grid_hints": "↑↓←→ Navigasi · Enter Buka · Esc Tutup · Ketik untuk mencari"
 }

@@ -1,6 +1,6 @@
 //! Launcher preferences: asynchronous canonical persistence and explicit file roots.
 use argvus_i18n::{Lang, tr};
-use argvus_launcher_core::settings::{ApplicationSort, SOURCES, Settings};
+use argvus_launcher_core::settings::{ApplicationSort, DisplayMode, SOURCES, Settings};
 use argvus_theme::Theme;
 use argvus_tui::page::{list, shell};
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
@@ -13,6 +13,9 @@ use std::sync::mpsc::{self, Receiver};
 
 #[derive(Clone)]
 enum Row {
+  DisplayHeading,
+  DisplayMode(DisplayMode),
+  SourcesHeading,
   AppearanceHeading,
   Source(String),
   ApplicationOrder,
@@ -54,6 +57,28 @@ pub struct LauncherPage {
 }
 
 impl LauncherPage {
+  /// Label for one display mode, marking the persisted choice with `(*)`.
+  fn display_mode_label(lang: Lang, current: DisplayMode, mode: DisplayMode) -> String {
+    let key = match mode {
+      DisplayMode::Classic => "control_center.launcher_display_mode_classic",
+      DisplayMode::WindowedGrid => "control_center.launcher_display_mode_windowed_grid",
+      DisplayMode::FullscreenGrid => "control_center.launcher_display_mode_fullscreen_grid",
+    };
+    format!(
+      "({}) {}",
+      if current == mode { "*" } else { " " },
+      tr(lang, key)
+    )
+  }
+
+  /// Section headings are rendered but never selectable.
+  fn is_heading(row: &Row) -> bool {
+    matches!(
+      row,
+      Row::DisplayHeading | Row::SourcesHeading | Row::AppearanceHeading
+    )
+  }
+
   pub fn open(&mut self) {
     self.selected = 0;
     self.editing = None;
@@ -135,23 +160,34 @@ impl LauncherPage {
       return Vec::new();
     };
     let text = |key: &str| tr(lang, key).to_string();
+    let mut rows = vec![(
+      Row::DisplayHeading,
+      tr(lang, "control_center.launcher_display_mode").into(),
+    )];
+    for mode in DisplayMode::ALL {
+      rows.push((
+        Row::DisplayMode(mode),
+        Self::display_mode_label(lang, settings.display_mode, mode),
+      ));
+    }
+    rows.push((
+      Row::SourcesHeading,
+      tr(lang, "control_center.launcher_sources").into(),
+    ));
     let mut ordered = settings.sources.clone();
     for source in SOURCES {
       if !ordered.iter().any(|s| s == source) {
         ordered.push(source.into());
       }
     }
-    let mut rows: Vec<_> = ordered
-      .into_iter()
-      .map(|source| {
-        let title = format!(
-          "[{}] {}",
-          if settings.enabled(&source) { "x" } else { " " },
-          tr(lang, &format!("control_center.launcher_source_{source}"))
-        );
-        (Row::Source(source), title)
-      })
-      .collect();
+    rows.extend(ordered.into_iter().map(|source| {
+      let title = format!(
+        "[{}] {}",
+        if settings.enabled(&source) { "x" } else { " " },
+        tr(lang, &format!("control_center.launcher_source_{source}"))
+      );
+      (Row::Source(source), title)
+    }));
     let application_sort = match settings.application_sort {
       ApplicationSort::Alphabetical => "control_center.launcher_sort_alphabetical",
       ApplicationSort::Recent => "control_center.launcher_sort_recent",
@@ -228,6 +264,32 @@ impl LauncherPage {
     rows.push((Row::ClearUsage, text("control_center.launcher_clear_usage")));
     rows
   }
+  /// The files source and the index flag are two views of the same capability:
+  /// enabling either one searches HOME, disabling either one stops file search.
+  fn set_file_indexing(settings: &mut Settings, enabled: bool) {
+    if enabled && !settings.enabled("files") {
+      settings.sources.push("files".into());
+    }
+    if !enabled {
+      settings.sources.retain(|source| source != "files");
+    }
+    settings.index_enabled = enabled;
+  }
+
+  fn toggle_source(settings: &mut Settings, source: &str) {
+    if settings.enabled(source) {
+      settings.sources.retain(|enabled| enabled != source);
+      if source == "files" {
+        Self::set_file_indexing(settings, false);
+      }
+    } else {
+      settings.sources.push(source.to_owned());
+      if source == "files" {
+        Self::set_file_indexing(settings, true);
+      }
+    }
+  }
+
   pub fn handle(&mut self, key: KeyEvent, lang: Lang) -> bool {
     if let Some((exclude, input)) = &mut self.editing {
       match key.code {
@@ -271,7 +333,7 @@ impl LauncherPage {
     let rows: Vec<_> = self
       .rows(lang)
       .into_iter()
-      .filter(|(row, _)| !matches!(row, Row::AppearanceHeading))
+      .filter(|(row, _)| !Self::is_heading(row))
       .collect();
     let Some((row, _)) = rows.get(self.selected).cloned() else {
       if key.code == KeyCode::Enter {
@@ -304,15 +366,13 @@ impl LauncherPage {
       KeyCode::Down => self.selected = (self.selected + 1).min(rows.len().saturating_sub(1)),
       KeyCode::Enter | KeyCode::Char(' ') => {
         match row {
-          Row::Source(source) => {
-            if settings.enabled(&source) {
-              settings.sources.retain(|s| s != &source);
-            } else {
-              settings.sources.push(source);
-            }
-          }
+          Row::DisplayMode(mode) => settings.display_mode = mode,
+          Row::Source(source) => Self::toggle_source(&mut settings, &source),
           Row::Recent => settings.recent_files = !settings.recent_files,
-          Row::Index => settings.index_enabled = !settings.index_enabled,
+          Row::Index => {
+            let enable = !settings.index_enabled;
+            Self::set_file_indexing(&mut settings, enable);
+          }
           Row::Pause => settings.index_paused = !settings.index_paused,
           Row::Hidden => settings.include_hidden = !settings.include_hidden,
           Row::Motion => settings.reduced_motion = !settings.reduced_motion,
@@ -398,7 +458,7 @@ impl LauncherPage {
     let visual_selected = model
       .iter()
       .enumerate()
-      .filter(|(_, (row, _))| !matches!(row, Row::AppearanceHeading))
+      .filter(|(_, (row, _))| !Self::is_heading(row))
       .nth(self.selected)
       .map_or(0, |(index, _)| index);
     let rows: Vec<_> = model.into_iter().map(|(_, title)| title).collect();
@@ -497,5 +557,83 @@ mod tests {
     assert!(rows.iter().any(|(row, label)| {
       matches!(row, Row::ApplicationOrder) && label.contains("Recently opened")
     }));
+  }
+
+  #[test]
+  fn display_mode_rows_list_exactly_three_modes_and_mark_the_current_one() {
+    let settings = Settings {
+      display_mode: DisplayMode::FullscreenGrid,
+      ..Settings::default()
+    };
+    let page = LauncherPage {
+      settings: Some(settings),
+      ..LauncherPage::default()
+    };
+    let rows = page.rows(Lang::for_locale("en-US"));
+    let modes: Vec<_> = rows
+      .iter()
+      .filter_map(|(row, label)| match row {
+        Row::DisplayMode(mode) => Some((*mode, label.clone())),
+        _ => None,
+      })
+      .collect();
+    assert_eq!(modes.len(), 3);
+    assert_eq!(
+      modes.iter().map(|(mode, _)| *mode).collect::<Vec<_>>(),
+      DisplayMode::ALL.to_vec()
+    );
+    assert!(modes[0].1.starts_with("( )"));
+    assert!(modes[2].1.starts_with("(*)"));
+    assert!(
+      rows
+        .iter()
+        .any(|(row, label)| matches!(row, Row::DisplayHeading) && label == "Launcher Display Mode")
+    );
+  }
+
+  #[test]
+  fn section_headings_are_not_selectable() {
+    for row in [
+      Row::DisplayHeading,
+      Row::SourcesHeading,
+      Row::AppearanceHeading,
+    ] {
+      assert!(LauncherPage::is_heading(&row));
+    }
+    assert!(!LauncherPage::is_heading(&Row::DisplayMode(
+      DisplayMode::Classic
+    )));
+  }
+
+  #[test]
+  fn files_source_toggle_controls_file_index() {
+    let mut settings = Settings {
+      sources: Vec::new(),
+      index_enabled: false,
+      ..Settings::default()
+    };
+    LauncherPage::toggle_source(&mut settings, "files");
+    assert!(settings.enabled("files"));
+    assert!(settings.index_enabled);
+
+    LauncherPage::toggle_source(&mut settings, "files");
+    assert!(!settings.enabled("files"));
+    assert!(!settings.index_enabled);
+  }
+
+  #[test]
+  fn index_toggle_controls_files_source() {
+    let mut settings = Settings {
+      sources: Vec::new(),
+      index_enabled: false,
+      ..Settings::default()
+    };
+    LauncherPage::set_file_indexing(&mut settings, true);
+    assert!(settings.enabled("files"));
+    assert!(settings.index_enabled);
+
+    LauncherPage::set_file_indexing(&mut settings, false);
+    assert!(!settings.enabled("files"));
+    assert!(!settings.index_enabled);
   }
 }

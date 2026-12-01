@@ -290,6 +290,8 @@ argvus config window-mode toggle
 
 `argvus config get /launcher --effective`
 
+표시 모드: `/launcher/display_mode`는 `classic`, `windowed_grid` (기본값) 또는 `fullscreen_grid`를 허용합니다.
+
 검색 설정: 즐겨찾기, 최근 파일 표시, 파일 이름 색인, 색인 폴더, 제외 폴더, 색인 일시 중지, 숨김 파일 포함, 애니메이션 줄이기.
 
 `argvus launcher-engine serve`: JSON Lines. `argvus control-center --search-catalog`: JSON. `argvus control-center --search-id ID`. `argvus projects list --resolved`.

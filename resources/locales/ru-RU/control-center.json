@@ -2329,5 +2329,10 @@
   "control_center.launcher_clear_usage": "Очистить историю использования приложений",
   "control_center.launcher_application_order": "Порядок приложений",
   "control_center.launcher_sort_alphabetical": "По алфавиту (А–Я)",
-  "control_center.launcher_sort_recent": "Недавно открытые"
+  "control_center.launcher_sort_recent": "Недавно открытые",
+  "control_center.launcher_display_mode": "Режим отображения средства запуска",
+  "control_center.launcher_display_mode_classic": "Классический — Текущее средство запуска",
+  "control_center.launcher_display_mode_windowed_grid": "Сетка в окне — Плавающее средство запуска приложений с сеточным макетом",
+  "control_center.launcher_display_mode_fullscreen_grid": "Сетка на весь экран — Полноэкранная сетка приложений в стиле GNOME",
+  "control_center.launcher_sources": "Источники поиска"
 }

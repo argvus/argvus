@@ -422,6 +422,8 @@ Trước/sau chỉ duyệt vòng các không gian hiện có trên màn hình đ
 
 `argvus config get /launcher --effective`
 
+Chế độ hiển thị: `/launcher/display_mode` chấp nhận `classic`, `windowed_grid` (mặc định) hoặc `fullscreen_grid`.
+
 Cấu hình tìm kiếm: Yêu thích, Hiển thị tệp gần đây, Lập chỉ mục tên tệp, Thư mục được lập chỉ mục, Thư mục bị loại trừ, Tạm dừng lập chỉ mục, Bao gồm tệp ẩn, Giảm hoạt ảnh.
 
 `argvus launcher-engine serve`: JSON Lines. `argvus control-center --search-catalog`: JSON. `argvus control-center --search-id ID`. `argvus projects list --resolved`.

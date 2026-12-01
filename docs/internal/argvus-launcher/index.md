@@ -14,6 +14,42 @@ Once the replacement exists, the engine exits and Quickshell starts the new
 binary automatically, then resends the current search.
 No additional Rust executable is installed.
 
+## Display modes
+
+`/launcher/display_mode` is a typed `DisplayMode` in
+`crates/argvus-launcher-core/src/settings.rs` with three stable identifiers:
+`classic`, `windowed_grid` and `fullscreen_grid`. Fresh installations ship
+`windowed_grid` through the packaged defaults; configurations written before the
+setting existed keep their current layout because a missing value loads as
+`classic`.
+
+All three modes consume the same engine, `results`, ranking, actions and
+`selectedIndex`; QML never reimplements search. `shell.qml` keeps ownership of the
+engine, IPC, theme and state. The classic panel remains in `shell.qml` unchanged,
+while `GridMode.qml` implements both grid variants and `AppGrid.qml` renders the
+shared icon grid. `GridMode.qml` is instantiated twice with `fullscreen: false`
+and `fullscreen: true`.
+
+The overlay is a single `PanelWindow` anchored to every edge with
+`WlrLayerShell` `Overlay` layer, `Exclusive` keyboard focus and
+`ExclusionMode.Ignore`. The fullscreen variant paints an opaque surface over that
+native layer-shell surface, so it is a genuine fullscreen surface rather than a
+maximized window. The windowed variant draws a floating panel inside the same
+overlay.
+
+`GridView` supplies the spatial selection and scrolling. Arrow keys call
+`navigateGrid(columns, dx, dy)`, which delegates to the pure `grid.js`
+`navigate()` helper; the live column count comes from the grid width, so
+resizing keeps navigation consistent. `tests/qml/tst_grid_navigation.qml` covers
+horizontal, vertical and boundary moves with different column counts. Enter
+activates the current cell, Esc closes, and typing filters through the same
+debounced engine query. The
+Control Center writes `display_mode` through the existing field-patch
+`save_changes`; the QML `FileView` watching
+`$XDG_CONFIG_HOME/argvus/config/launcher.json` sends `refresh`, the engine emits
+`ready`, and the open launcher switches mode immediately without a session
+restart or a second process.
+
 ## Sources of truth
 
 - `argvus config`: `/launcher`, `/projects`, keyboard shortcuts and default apps.
@@ -56,9 +92,13 @@ canonical preferences under that lock before writing, so a paused or removed
 index cannot be recreated by an older scan. Preferences are saved as field
 patches, preserving independent edits from the other interface.
 
-Indexing is opt-in; explicit absolute roots and exclusions are required. Hidden
-children are omitted unless enabled. Symlink traversal is disabled, removed
-roots are filtered on refresh, and missing files disappear from results.
+The files source and Index file names toggle are linked: enabling either one
+searches HOME, disabling either one stops file search. With no explicit roots,
+indexing scans the user's HOME. System folders such as
+.config, .cache and .local are excluded even when hidden files are enabled;
+explicit roots and exclusions refine the scan. Other hidden children are omitted
+unless enabled. Symlink traversal is disabled, removed roots are filtered on
+refresh, and missing files disappear from results.
 XDG `recently-used.xbel` supplies local recent-file paths; applications that do
 not register their usage will not appear in that source.
 
@@ -74,7 +114,9 @@ legacy Rofi arguments with exit status 2.
 Control Center lists Launcher and Search under Preferences. The page supports
 source toggles and Ctrl+Up/Down ordering, favorite removal, explicit root and
 exclusion entry, hidden files, recent files, reduced motion, pause, cache removal
-and rebuild. Settings I/O runs off the render loop; F5 refreshes index status.
+and rebuild. It also exposes Launcher Display Mode as three choice rows (Classic,
+Windowed Grid, Fullscreen Grid) and persists the selection through the same
+field-patch save. Settings I/O runs off the render loop; F5 refreshes index status.
 The new consumer renders `launcher/Theme.qml`; Rofi continues using
 `launcher/theme.rasi`.
 

@@ -291,6 +291,8 @@ argvus config window-mode toggle
 
 `argvus config get /launcher --effective`
 
+表示モード: `/launcher/display_mode` は `classic`、`windowed_grid`（既定）、`fullscreen_grid` を受け付けます。
+
 検索を設定: お気に入り, 最近のファイルを表示, ファイル名を索引化, 索引対象フォルダー, 除外フォルダー, 索引化を一時停止, 隠しファイルを含める, アニメーションを減らす.
 
 `argvus launcher-engine serve`: JSON Lines. `argvus control-center --search-catalog`: JSON. `argvus control-center --search-id ID`. `argvus projects list --resolved`.

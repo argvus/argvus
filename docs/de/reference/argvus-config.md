@@ -288,6 +288,8 @@ Vorwärts/rückwärts durchläuft nur vorhandene Arbeitsbereiche des fokussierte
 
 `argvus config get /launcher --effective`
 
+Anzeigemodus: `/launcher/display_mode` akzeptiert `classic`, `windowed_grid` (Standard) oder `fullscreen_grid`.
+
 Suche konfigurieren: Favoriten, Zuletzt verwendete Dateien anzeigen, Dateinamen indizieren, Indizierter Ordner, Ausgeschlossener Ordner, Indizierung pausieren, Versteckte Dateien einschließen, Animationen reduzieren.
 
 `argvus launcher-engine serve`: JSON Lines. `argvus control-center --search-catalog`: JSON. `argvus control-center --search-id ID`. `argvus projects list --resolved`.

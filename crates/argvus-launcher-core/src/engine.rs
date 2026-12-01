@@ -97,7 +97,7 @@ fn refresh(
     }
     if !stop.load(Ordering::Relaxed) {
       let mut index = files::load();
-      if settings.index_enabled && !settings.index_paused {
+      if settings.enabled("files") && settings.index_enabled && !settings.index_paused {
         let next = files::scan(&settings, &stop);
         if !stop.load(Ordering::Relaxed) {
           // Periodic reconciliation updates the cache only when names change.

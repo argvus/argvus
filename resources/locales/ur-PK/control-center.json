@@ -2329,5 +2329,10 @@
   "control_center.launcher_clear_usage": "ایپ کے استعمال کی تاریخ صاف کریں",
   "control_center.launcher_application_order": "ایپس کی ترتیب",
   "control_center.launcher_sort_alphabetical": "حروفِ تہجی کے مطابق (A–Z)",
-  "control_center.launcher_sort_recent": "حال ہی میں کھولی گئی"
+  "control_center.launcher_sort_recent": "حال ہی میں کھولی گئی",
+  "control_center.launcher_display_mode": "لانچر ڈسپلے موڈ",
+  "control_center.launcher_display_mode_classic": "کلاسک — موجودہ لانچر",
+  "control_center.launcher_display_mode_windowed_grid": "ونڈو گرڈ — گرڈ ترتیب کے ساتھ تیرتا ایپلیکیشن لانچر",
+  "control_center.launcher_display_mode_fullscreen_grid": "فل اسکرین گرڈ — GNOME سے متاثر فل اسکرین ایپلیکیشن گرڈ",
+  "control_center.launcher_sources": "تلاش کے ذرائع"
 }

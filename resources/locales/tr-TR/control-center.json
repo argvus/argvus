@@ -2329,5 +2329,10 @@
   "control_center.launcher_clear_usage": "Uygulama kullanım geçmişini temizle",
   "control_center.launcher_application_order": "Uygulama sıralaması",
   "control_center.launcher_sort_alphabetical": "Alfabetik (A–Z)",
-  "control_center.launcher_sort_recent": "Son açılanlar"
+  "control_center.launcher_sort_recent": "Son açılanlar",
+  "control_center.launcher_display_mode": "Başlatıcı Görüntüleme Modu",
+  "control_center.launcher_display_mode_classic": "Klasik — Geçerli başlatıcı",
+  "control_center.launcher_display_mode_windowed_grid": "Pencere Izgarası — Izgara düzenli yüzen uygulama başlatıcı",
+  "control_center.launcher_display_mode_fullscreen_grid": "Tam Ekran Izgarası — GNOME'dan esinlenen tam ekran uygulama ızgarası",
+  "control_center.launcher_sources": "Arama kaynakları"
 }

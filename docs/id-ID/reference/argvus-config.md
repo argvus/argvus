@@ -424,6 +424,8 @@ Berikutnya/sebelumnya berputar hanya pada ruang kerja yang ada di monitor terfok
 
 `argvus config get /launcher --effective`
 
+Mode tampilan: `/launcher/display_mode` menerima `classic`, `windowed_grid` (bawaan) atau `fullscreen_grid`.
+
 Atur pencarian: Favorit, Tampilkan berkas terbaru, Indeks nama berkas, Folder terindeks, Folder dikecualikan, Jeda pengindeksan, Sertakan berkas tersembunyi, Kurangi animasi.
 
 `argvus launcher-engine serve`: JSON Lines. `argvus control-center --search-catalog`: JSON. `argvus control-center --search-id ID`. `argvus projects list --resolved`.

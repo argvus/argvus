@@ -2329,5 +2329,10 @@
   "control_center.launcher_clear_usage": "Clear application usage history",
   "control_center.launcher_application_order": "Application order",
   "control_center.launcher_sort_alphabetical": "A–Z",
-  "control_center.launcher_sort_recent": "Recently opened"
+  "control_center.launcher_sort_recent": "Recently opened",
+  "control_center.launcher_display_mode": "Launcher Display Mode",
+  "control_center.launcher_display_mode_classic": "Classic — Current launcher",
+  "control_center.launcher_display_mode_windowed_grid": "Windowed Grid — Floating application launcher with grid layout",
+  "control_center.launcher_display_mode_fullscreen_grid": "Fullscreen Grid — Fullscreen application grid inspired by GNOME",
+  "control_center.launcher_sources": "Search sources"
 }

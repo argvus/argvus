@@ -398,6 +398,8 @@ argvus config window-mode toggle
 
 `argvus config get /launcher --effective`
 
+প্রদর্শন মোড: `/launcher/display_mode` গ্রহণ করে `classic`, `windowed_grid` (ডিফল্ট) বা `fullscreen_grid`।
+
 অনুসন্ধান সেট করুন: প্রিয়, সাম্প্রতিক ফাইল দেখান, ফাইলের নাম সূচিবদ্ধ করুন, সূচিবদ্ধ ফোল্ডার, বাদ দেওয়া ফোল্ডার, সূচিকরণ থামান, লুকানো ফাইল অন্তর্ভুক্ত করুন, অ্যানিমেশন কমান.
 
 `argvus launcher-engine serve`: JSON Lines. `argvus control-center --search-catalog`: JSON. `argvus control-center --search-id ID`. `argvus projects list --resolved`.

@@ -290,6 +290,8 @@ argvus config window-mode toggle
 
 `argvus config get /launcher --effective`
 
+显示模式：`/launcher/display_mode` 接受 `classic`、`windowed_grid`（默认） 或 `fullscreen_grid`。
+
 配置搜索: 收藏, 显示最近文件, 索引文件名, 索引文件夹, 排除文件夹, 暂停索引, 包含隐藏文件, 减少动画.
 
 `argvus launcher-engine serve`: JSON Lines. `argvus control-center --search-catalog`: JSON. `argvus control-center --search-id ID`. `argvus projects list --resolved`.

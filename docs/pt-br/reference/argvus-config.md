@@ -442,6 +442,8 @@ Próximo/anterior percorre os workspaces existentes somente no monitor em foco: 
 
 `argvus config get /launcher --effective`
 
+Modo de exibição: `/launcher/display_mode` aceita `classic`, `windowed_grid` (padrão) ou `fullscreen_grid`.
+
 Configurar pesquisa: Favoritos, Mostrar arquivos recentes, Indexar nomes de arquivos, Pasta indexada, Pasta excluída, Pausar indexação, Incluir arquivos ocultos, Reduzir animações.
 
 `argvus launcher-engine serve`: JSON Lines. `argvus control-center --search-catalog`: JSON. `argvus control-center --search-id ID`. `argvus projects list --resolved`.

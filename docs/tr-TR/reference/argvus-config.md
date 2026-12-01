@@ -424,6 +424,8 @@ Sonraki/önceki yalnızca odaklanılan monitördeki mevcut çalışma alanların
 
 `argvus config get /launcher --effective`
 
+Görüntüleme modu: `/launcher/display_mode` `classic`, `windowed_grid` (varsayılan) veya `fullscreen_grid` değerlerini kabul eder.
+
 Aramayı yapılandır: Favoriler, Son dosyaları göster, Dosya adlarını dizine ekle, Dizinlenen klasör, Hariç tutulan klasör, Dizinlemeyi duraklat, Gizli dosyaları dahil et, Animasyonları azalt.
 
 `argvus launcher-engine serve`: JSON Lines. `argvus control-center --search-catalog`: JSON. `argvus control-center --search-id ID`. `argvus projects list --resolved`.

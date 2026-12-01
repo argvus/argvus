@@ -2329,5 +2329,10 @@
   "control_center.launcher_clear_usage": "Effacer l’historique d’utilisation des applications",
   "control_center.launcher_application_order": "Ordre des applications",
   "control_center.launcher_sort_alphabetical": "Alphabétique (A–Z)",
-  "control_center.launcher_sort_recent": "Ouvertes récemment"
+  "control_center.launcher_sort_recent": "Ouvertes récemment",
+  "control_center.launcher_display_mode": "Mode d'affichage du lanceur",
+  "control_center.launcher_display_mode_classic": "Classique — Lanceur actuel",
+  "control_center.launcher_display_mode_windowed_grid": "Grille en fenêtre — Lanceur d'applications flottant avec disposition en grille",
+  "control_center.launcher_display_mode_fullscreen_grid": "Grille plein écran — Grille d'applications plein écran inspirée de GNOME",
+  "control_center.launcher_sources": "Sources de recherche"
 }

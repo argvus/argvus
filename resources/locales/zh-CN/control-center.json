@@ -2329,5 +2329,10 @@
   "control_center.launcher_clear_usage": "清除应用使用记录",
   "control_center.launcher_application_order": "应用排序方式",
   "control_center.launcher_sort_alphabetical": "按字母顺序 (A–Z)",
-  "control_center.launcher_sort_recent": "最近打开"
+  "control_center.launcher_sort_recent": "最近打开",
+  "control_center.launcher_display_mode": "启动器显示模式",
+  "control_center.launcher_display_mode_classic": "经典 — 当前启动器",
+  "control_center.launcher_display_mode_windowed_grid": "窗口网格 — 网格布局的浮动应用程序启动器",
+  "control_center.launcher_display_mode_fullscreen_grid": "全屏网格 — 灵感来自 GNOME 的全屏应用程序网格",
+  "control_center.launcher_sources": "搜索来源"
 }

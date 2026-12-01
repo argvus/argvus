@@ -137,5 +137,7 @@
   "universal.ssh": "SSH",
   "universal.shortcuts": "键盘快捷键和上下文帮助",
   "universal.cli_help": "argvus launcher — 启动器与搜索",
-  "universal.argument_unsupported": "不支持此启动器参数。请参阅 argvus launcher --help"
+  "universal.argument_unsupported": "不支持此启动器参数。请参阅 argvus launcher --help",
+  "universal.grid_title": "Launcher",
+  "universal.grid_hints": "↑↓←→ 导航 · Enter 打开 · Esc 关闭 · 输入以搜索"
 }

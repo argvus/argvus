@@ -436,6 +436,8 @@ Next/previous cycles existing numeric workspaces, then named workspaces and proj
 
 `argvus config get /launcher --effective`
 
+Display mode: `/launcher/display_mode` accepts `classic`, `windowed_grid` (default) or `fullscreen_grid`.
+
 Configure search: Favorites, Show recent files, Index file names, Indexed folder, Excluded folder, Pause indexing, Include hidden files, Reduce animations.
 
 `argvus launcher-engine serve`: JSON Lines. `argvus control-center --search-catalog`: JSON. `argvus control-center --search-id ID`. `argvus projects list --resolved`.

@@ -137,5 +137,7 @@
   "universal.ssh": "SSH",
   "universal.shortcuts": "Phím tắt và trợ giúp theo ngữ cảnh",
   "universal.cli_help": "argvus launcher — Trình khởi chạy và tìm kiếm",
-  "universal.argument_unsupported": "Đối số không được hỗ trợ. Xem argvus launcher --help"
+  "universal.argument_unsupported": "Đối số không được hỗ trợ. Xem argvus launcher --help",
+  "universal.grid_title": "Launcher",
+  "universal.grid_hints": "↑↓←→ Điều hướng · Enter Mở · Esc Đóng · Nhập để tìm kiếm"
 }

@@ -419,6 +419,8 @@ argvus config window-mode toggle
 
 `argvus config get /launcher --effective`
 
+وضع العرض: يقبل `/launcher/display_mode` القيم `classic` أو `windowed_grid` (افتراضي) أو `fullscreen_grid`.
+
 إعداد البحث: المفضلة, إظهار الملفات الحديثة, فهرسة أسماء الملفات, مجلد مفهرس, مجلد مستبعد, إيقاف الفهرسة مؤقتًا, تضمين الملفات المخفية, تقليل الرسوم المتحركة.
 
 `argvus launcher-engine serve`: JSON Lines. `argvus control-center --search-catalog`: JSON. `argvus control-center --search-id ID`. `argvus projects list --resolved`.

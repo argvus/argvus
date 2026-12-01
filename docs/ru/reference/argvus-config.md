@@ -286,6 +286,8 @@ argvus config window-mode toggle
 
 `argvus config get /launcher --effective`
 
+Режим отображения: `/launcher/display_mode` принимает `classic`, `windowed_grid` (по умолчанию) или `fullscreen_grid`.
+
 Настроить поиск: Избранное, Показывать недавние файлы, Индексировать имена файлов, Индексируемая папка, Исключённая папка, Приостановить индексацию, Включать скрытые файлы, Уменьшить анимацию.
 
 `argvus launcher-engine serve`: JSON Lines. `argvus control-center --search-catalog`: JSON. `argvus control-center --search-id ID`. `argvus projects list --resolved`.

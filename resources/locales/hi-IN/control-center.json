@@ -2329,5 +2329,10 @@
   "control_center.launcher_clear_usage": "ऐप उपयोग इतिहास मिटाएँ",
   "control_center.launcher_application_order": "ऐप क्रम",
   "control_center.launcher_sort_alphabetical": "वर्णानुक्रम (A–Z)",
-  "control_center.launcher_sort_recent": "हाल ही में खोले गए"
+  "control_center.launcher_sort_recent": "हाल ही में खोले गए",
+  "control_center.launcher_display_mode": "लॉन्चर प्रदर्शन मोड",
+  "control_center.launcher_display_mode_classic": "क्लासिक — वर्तमान लॉन्चर",
+  "control_center.launcher_display_mode_windowed_grid": "विंडो ग्रिड — ग्रिड लेआउट के साथ फ़्लोटिंग एप्लिकेशन लॉन्चर",
+  "control_center.launcher_display_mode_fullscreen_grid": "फ़ुलस्क्रीन ग्रिड — GNOME से प्रेरित फ़ुलस्क्रीन एप्लिकेशन ग्रिड",
+  "control_center.launcher_sources": "खोज स्रोत"
 }

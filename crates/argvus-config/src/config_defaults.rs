@@ -64,6 +64,7 @@ pub(super) fn apply_defaults(document: &mut ConfigDocument) -> ConfigResult<()> 
   }
   default_power(document);
   default_audio(document);
+  default_launcher(document);
   Ok(())
 }
 
@@ -474,6 +475,20 @@ fn default_audio(document: &mut ConfigDocument) {
   audio
     .entry("output_muted")
     .or_insert_with(|| Value::Bool(false));
+}
+
+/// Launcher presentation fallback. New installations get `windowed_grid` from
+/// the packaged defaults; only existing configurations that lack the key are
+/// filled with `classic`, so they keep their current layout.
+fn default_launcher(document: &mut ConfigDocument) {
+  let launcher = document
+    .sections
+    .entry("launcher".into())
+    .or_insert_with(|| Value::Object(Map::new()));
+  let launcher = launcher.as_object_mut().expect("launcher is object");
+  launcher
+    .entry("display_mode")
+    .or_insert_with(|| Value::String("classic".into()));
 }
 
 pub(super) fn apply_packaged_defaults(document: &mut ConfigDocument) -> ConfigResult<()> {

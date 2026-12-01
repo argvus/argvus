@@ -2329,5 +2329,10 @@
   "control_center.launcher_clear_usage": "অ্যাপ ব্যবহারের ইতিহাস মুছুন",
   "control_center.launcher_application_order": "অ্যাপ সাজানোর ক্রম",
   "control_center.launcher_sort_alphabetical": "বর্ণানুক্রমে (A–Z)",
-  "control_center.launcher_sort_recent": "সম্প্রতি খোলা"
+  "control_center.launcher_sort_recent": "সম্প্রতি খোলা",
+  "control_center.launcher_display_mode": "লঞ্চার প্রদর্শন মোড",
+  "control_center.launcher_display_mode_classic": "ক্লাসিক — বর্তমান লঞ্চার",
+  "control_center.launcher_display_mode_windowed_grid": "উইন্ডো গ্রিড — গ্রিড লেআউটসহ ভাসমান অ্যাপ্লিকেশন লঞ্চার",
+  "control_center.launcher_display_mode_fullscreen_grid": "ফুলস্ক্রিন গ্রিড — GNOME অনুপ্রাণিত ফুলস্ক্রিন অ্যাপ্লিকেশন গ্রিড",
+  "control_center.launcher_sources": "অনুসন্ধান উৎস"
 }

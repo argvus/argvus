@@ -398,6 +398,8 @@ argvus config window-mode toggle
 
 `argvus config get /launcher --effective`
 
+ڈسپلے موڈ: `/launcher/display_mode` `classic`، `windowed_grid` (ڈیفالٹ) یا `fullscreen_grid` قبول کرتا ہے۔
+
 تلاش ترتیب دیں: پسندیدہ, حالیہ فائلیں دکھائیں, فائل ناموں کی اشاریہ سازی, اشاریہ شدہ فولڈر, خارج شدہ فولڈر, اشاریہ سازی روکیں, پوشیدہ فائلیں شامل کریں, حرکت پذیری کم کریں.
 
 `argvus launcher-engine serve`: JSON Lines. `argvus control-center --search-catalog`: JSON. `argvus control-center --search-id ID`. `argvus projects list --resolved`.

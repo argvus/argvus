@@ -398,3 +398,53 @@ fn launcher_rejects_unknown_sources_duplicate_order_and_relative_paths() {
     assert!(document.set("/launcher", value).is_err());
   }
 }
+
+#[test]
+fn launcher_accepts_exactly_the_three_display_modes() {
+  for mode in ["classic", "windowed_grid", "fullscreen_grid"] {
+    let mut document = ConfigDocument::default();
+    document
+      .set("/launcher", serde_json::json!({"display_mode": mode}))
+      .unwrap();
+    document.validate().unwrap();
+  }
+  for value in [
+    serde_json::json!({"display_mode": "windowed_list"}),
+    serde_json::json!({"display_mode": ""}),
+    serde_json::json!({"display_mode": 1}),
+  ] {
+    let mut document = ConfigDocument::default();
+    assert!(document.set("/launcher", value).is_err());
+  }
+}
+
+#[test]
+fn missing_display_mode_defaults_to_classic() {
+  let mut document = ConfigDocument::default();
+  apply_defaults(&mut document).unwrap();
+  assert_eq!(
+    document.get("/launcher/display_mode"),
+    Some(&Value::from("classic"))
+  );
+}
+
+#[test]
+fn fresh_installation_display_mode_comes_from_packaged_defaults() {
+  let packaged: Value =
+    serde_json::from_str(include_str!("../usr/share/argvus/config/launcher.json")).unwrap();
+  assert_eq!(
+    packaged.get("display_mode"),
+    Some(&Value::from("windowed_grid"))
+  );
+}
+
+#[test]
+fn fresh_installation_indexes_home_files_by_default() {
+  let packaged: Value =
+    serde_json::from_str(include_str!("../usr/share/argvus/config/launcher.json")).unwrap();
+  assert_eq!(packaged.get("index_enabled"), Some(&Value::from(true)));
+  assert_eq!(
+    packaged.get("roots"),
+    Some(&Value::from(Vec::<String>::new()))
+  );
+}

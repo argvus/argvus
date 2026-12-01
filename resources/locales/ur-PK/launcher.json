@@ -137,5 +137,7 @@
   "universal.ssh": "SSH",
   "universal.shortcuts": "کی بورڈ شارٹ کٹس اور متعلقہ مدد",
   "universal.cli_help": "argvus launcher — لانچر اور تلاش",
-  "universal.argument_unsupported": "لانچر کا غیر معاون آرگومنٹ۔ دیکھیں argvus launcher --help"
+  "universal.argument_unsupported": "لانچر کا غیر معاون آرگومنٹ۔ دیکھیں argvus launcher --help",
+  "universal.grid_title": "Launcher",
+  "universal.grid_hints": "↑↓←→ نیویگیٹ · Enter کھولیں · Esc بند کریں · تلاش کے لیے ٹائپ کریں"
 }

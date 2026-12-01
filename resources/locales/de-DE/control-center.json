@@ -2329,5 +2329,10 @@
   "control_center.launcher_clear_usage": "App-Nutzungsverlauf löschen",
   "control_center.launcher_application_order": "App-Reihenfolge",
   "control_center.launcher_sort_alphabetical": "Alphabetisch (A–Z)",
-  "control_center.launcher_sort_recent": "Zuletzt geöffnet"
+  "control_center.launcher_sort_recent": "Zuletzt geöffnet",
+  "control_center.launcher_display_mode": "Anzeigemodus des Starters",
+  "control_center.launcher_display_mode_classic": "Klassisch — Aktueller Starter",
+  "control_center.launcher_display_mode_windowed_grid": "Fenstergitter — Schwebender Anwendungsstarter mit Rasterlayout",
+  "control_center.launcher_display_mode_fullscreen_grid": "Vollbildgitter — Vollbild-Anwendungsraster im GNOME-Stil",
+  "control_center.launcher_sources": "Suchquellen"
 }

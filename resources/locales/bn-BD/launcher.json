@@ -137,5 +137,7 @@
   "universal.ssh": "SSH",
   "universal.shortcuts": "কীবোর্ড শর্টকাট ও প্রাসঙ্গিক সহায়তা",
   "universal.cli_help": "argvus launcher — লঞ্চার ও অনুসন্ধান",
-  "universal.argument_unsupported": "লঞ্চারের আর্গুমেন্ট সমর্থিত নয়। দেখুন argvus launcher --help"
+  "universal.argument_unsupported": "লঞ্চারের আর্গুমেন্ট সমর্থিত নয়। দেখুন argvus launcher --help",
+  "universal.grid_title": "Launcher",
+  "universal.grid_hints": "↑↓←→ নেভিগেট · Enter খুলুন · Esc বন্ধ · অনুসন্ধান করতে টাইপ করুন"
 }

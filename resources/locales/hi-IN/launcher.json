@@ -137,5 +137,7 @@
   "universal.ssh": "SSH",
   "universal.shortcuts": "कीबोर्ड शॉर्टकट और प्रासंगिक सहायता",
   "universal.cli_help": "argvus launcher — लॉन्चर और खोज",
-  "universal.argument_unsupported": "असमर्थित लॉन्चर तर्क। देखें argvus launcher --help"
+  "universal.argument_unsupported": "असमर्थित लॉन्चर तर्क। देखें argvus launcher --help",
+  "universal.grid_title": "Launcher",
+  "universal.grid_hints": "↑↓←→ नेविगेट · Enter खोलें · Esc बंद करें · खोजने के लिए टाइप करें"
 }

@@ -396,6 +396,43 @@ mod tests {
   }
 
   #[test]
+  fn every_enabled_search_source_contributes_results() {
+    let sources = [
+      "applications",
+      "windows",
+      "settings",
+      "actions",
+      "projects",
+      "ssh",
+      "files",
+      "help",
+    ];
+    let entries: Vec<_> = sources
+      .iter()
+      .map(|source| {
+        let mut item = entry(source, "Demo");
+        item.category = (*source).into();
+        item.keywords = vec!["demo".into()];
+        item
+      })
+      .collect();
+
+    let results = rank(&entries, "demo", "", &Settings::default());
+    let present: Vec<_> = results.iter().map(|item| item.category.as_str()).collect();
+    for source in sources {
+      assert!(present.contains(&source), "{source} must be searchable");
+    }
+
+    let narrowed = Settings {
+      sources: vec!["applications".into(), "projects".into()],
+      ..Settings::default()
+    };
+    let results = rank(&entries, "demo", "", &narrowed);
+    let present: Vec<_> = results.iter().map(|item| item.category.as_str()).collect();
+    assert_eq!(present, ["applications", "projects"]);
+  }
+
+  #[test]
   fn all_search_includes_windows_and_keeps_category_order_stable() {
     let mut window = entry("window:1", "Editor window");
     window.category = "windows".into();
