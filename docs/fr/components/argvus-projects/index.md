@@ -22,7 +22,9 @@ La configuration est lue et écrite via `argvus config`, donc le Centre de Contr
 
 ## Workspaces de projet et la barre des tâches
 
-Les projets utilisent des espaces de travail Hyprland ordinaires nommés, et non des espaces de travail spéciaux. `SUPER + O` montre le numéro du projet, le répertoire et le raccourci direct `SUPER + CTRL + N`. Les deux points d'entrée se concentrent sur le même espace de travail. Seuls les espaces de travail ouverts apparaissent dans la barre des tâches, avec une étiquette `Project: name`, un état actif et une info-bulle contenant le chemin complet et le raccourci. Cliquez sur le bouton de l'espace de travail pour y revenir. La barre des tâches suit le moniteur de l'espace de travail.
+Open project workspaces appear in the workspace row. The active project shows its friendly label, path and shortcut in the tooltip. Inactive project workspaces stay hidden; the suitcase icon continues to list open projects across monitors.
+
+Survolez le dossier Projets, à côté des Agents IA dans les utilitaires, pour voir les projets ouverts sur tous les moniteurs. Cliquez sur un projet pour activer son espace de travail.
 
 Le chemin du répertoire canonique détermine l'identité stable d'un espace de travail ; changer l'ordre de la liste modifie le raccourci, pas l'espace de travail. Les projets ayant le même nom de répertoire restent séparés, et les liens symboliques vers le même répertoire sont dédupliqués. Le lancement du terminal et de l'éditeur cible explicitement l'espace de travail du projet. Les éditeurs qui réutilisent un processus/fenêtre existant peuvent conserver le comportement de l'espace de travail propre à cette application.
 

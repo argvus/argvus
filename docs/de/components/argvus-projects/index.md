@@ -22,7 +22,9 @@ Die Konfiguration wird über `argvus config` gelesen und geschrieben, sodass das
 
 ## Projektarbeitsbereiche und die Taskleiste
 
-Projekte verwenden gewöhnliche benannte Hyprland-Arbeitsbereiche, keine speziellen Arbeitsbereiche. `SUPER + O` zeigt die Projektnummer, das Verzeichnis und die direkte `SUPER + CTRL + N`-Verknüpfung. Beide Einstiegspunkte fokussieren denselben Arbeitsbereich. Nur geöffnete Arbeitsbereiche erscheinen in der Taskleiste, mit einem `Project: name`-Label, Aktivzustand und einem Tooltip, der den vollständigen Pfad und die Verknüpfung enthält. Klicken Sie auf die Arbeitsbereichstaste, um zu ihm zurückzukehren. Die Taskleiste folgt dem Monitor des Arbeitsbereichs.
+Open project workspaces appear in the workspace row. The active project shows its friendly label, path and shortcut in the tooltip. Inactive project workspaces stay hidden; the suitcase icon continues to list open projects across monitors.
+
+Zeigen Sie auf den Ordner Projekte neben KI-Agenten in den Dienstprogrammen, um offene Projekte aller Monitore zu sehen. Ein Klick fokussiert den Arbeitsbereich des Projekts.
 
 Der kanonische Verzeichnispfad bestimmt eine stabile Arbeitsbereichsidentität; das Ändern der Listenreihenfolge ändert die Verknüpfung, nicht den Arbeitsbereich. Projekte mit demselben Verzeichnisnamen bleiben getrennt, und symbolische Links auf dasselbe Verzeichnis werden dedupliziert. Terminal- und Editor-Starts richten sich explizit nach dem Arbeitsbereich des Projekts. Editor-Anwendungen, die einen bestehenden Prozess/Fenster wiederverwenden, können das eigene Arbeitsbereichsverhalten dieser Anwendung beibehalten.
 

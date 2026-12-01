@@ -29,7 +29,7 @@ shell see the same list.
 
 ## Project workspaces and the taskbar
 
-Projects use ordinary named Hyprland workspaces, not special workspaces. `SUPER + O` shows the project number, directory and direct `SUPER + CTRL + N` shortcut. Both entry points focus the same workspace. Only open workspaces appear in the taskbar, with a `Project: name` label, active state, and a tooltip containing the full path and shortcut. Click the workspace button to return to it. The taskbar follows the workspace's monitor.
+Projects use ordinary named Hyprland workspaces. `SUPER + O` opens the full catalog. Open project workspaces appear in the workspace row. The active project shows its friendly label, path and shortcut in the tooltip. Inactive project workspaces stay hidden; the suitcase icon continues to list open projects across monitors.
 
 The canonical directory path determines a stable workspace identity; changing the list order changes the shortcut, not the workspace. Projects with the same directory name remain separate, and symbolic links to the same directory are deduplicated. Terminal and editor launches explicitly target the project's workspace. Editors that reuse an existing process/window may retain that application's own workspace behavior.
 

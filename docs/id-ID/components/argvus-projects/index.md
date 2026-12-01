@@ -29,7 +29,9 @@ dia akan melihat daftar yang sama.
 
 ## Proyek ruang kerja dan bilah tugas
 
-Proyek menggunakan ruang kerja biasa bernama Hyprland, bukan ruang kerja khusus. `SUPER + O` menunjukkan nomor proyek, direktori dan pintasan `SUPER + CTRL + N` langsung. Kedua titik masuk memfokuskan ruang kerja yang sama. Hanya ruang kerja terbuka yang muncul di bilah tugas, dengan label `Project: name`, status aktif, dan keterangan alat yang berisi jalur lengkap dan pintasan. Klik tombol ruang kerja untuk kembali ke sana. Bilah tugas mengikuti monitor ruang kerja.
+Open project workspaces appear in the workspace row. The active project shows its friendly label, path and shortcut in the tooltip. Inactive project workspaces stay hidden; the suitcase icon continues to list open projects across monitors.
+
+Arahkan penunjuk ke folder Proyek di sebelah Agen AI dalam Utilitas untuk melihat proyek yang terbuka di semua monitor. Klik proyek untuk beralih ke ruang kerjanya.
 
 Jalur direktori kanonik menentukan identitas ruang kerja yang stabil; mengubah urutan daftar akan mengubah pintasan, bukan ruang kerja. Proyek dengan nama direktori yang sama tetap terpisah, dan tautan simbolis ke direktori yang sama akan dihapus duplikatnya. Peluncuran terminal dan editor secara eksplisit menargetkan ruang kerja proyek. Editor yang menggunakan kembali proses/jendela yang ada dapat mempertahankan perilaku ruang kerja aplikasi itu sendiri.
 

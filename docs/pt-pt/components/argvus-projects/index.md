@@ -30,7 +30,9 @@ lista.
 
 ## Workspaces de projetos e taskbar
 
-Projetos usam workspaces nomeados comuns do Hyprland, não workspaces especiais. `SUPER + O` mostra o número, diretório e atalho direto `SUPER + CTRL + N`. As duas entradas focam o mesmo workspace. Apenas workspaces abertos aparecem na taskbar, com rótulo `Projeto: nome`, destaque do ativo e tooltip com caminho completo e atalho. Clique no botão do workspace para retornar a ele. A taskbar acompanha o monitor do workspace.
+Os workspaces de projetos abertos aparecem na fila de workspaces. O projeto ativo mostra o nome, caminho e atalho na dica. Os workspaces dos projetos inativos ficam ocultos; o ícone de mala continua a listar os projetos abertos em todos os monitores.
+
+Passe o cursor sobre a pasta Projetos, junto a Agentes de IA em Utilitários, para ver os projetos abertos em todos os monitores. Clique num projeto para focar o respetivo espaço de trabalho.
 
 O caminho canônico do diretório determina uma identidade estável: alterar a ordem da lista altera o atalho, mas não o workspace. Projetos com nomes de diretório iguais ficam separados; links simbólicos para o mesmo diretório são deduplicados. Terminal e editor recebem explicitamente o workspace de destino. Editores que reutilizam um processo/janela existente podem manter o comportamento de workspace do próprio aplicação.
 

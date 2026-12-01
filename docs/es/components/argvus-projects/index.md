@@ -26,7 +26,9 @@ shell ven la misma lista.
 
 ## Espacios de trabajo del proyecto y la barra de tareas
 
-Los proyectos usan espacios de trabajo de Hyprland con nombres ordinarios, no espacios de trabajo especiales. `SUPER + O` muestra el número del proyecto, el directorio y el acceso directo directo `SUPER + CTRL + N`. Ambos puntos de entrada enfocan el mismo espacio de trabajo. Solo los espacios de trabajo abiertos aparecen en la barra de tareas, con una etiqueta `Project: name`, estado activo y una información sobre herramientas que contiene la ruta completa y el acceso directo. Haga clic en el botón del espacio de trabajo para regresar a él. La barra de tareas sigue al monitor del espacio de trabajo.
+Open project workspaces appear in the workspace row. The active project shows its friendly label, path and shortcut in the tooltip. Inactive project workspaces stay hidden; the suitcase icon continues to list open projects across monitors.
+
+Pasa el cursor por la carpeta Proyectos, junto a Agentes de IA en Utilidades, para ver los proyectos abiertos en todos los monitores. Haz clic en un proyecto para enfocar su espacio de trabajo.
 
 La ruta de directorio canónica determina una identidad estable del espacio de trabajo; cambiar el orden de la lista cambia el acceso directo, no el espacio de trabajo. Los proyectos con el mismo nombre de directorio permanecen separados, y los enlaces simbólicos al mismo directorio se deduplican. Los lanzamientos del terminal y del editor apuntan explícitamente al espacio de trabajo del proyecto. Los editores que reutilizan un proceso/ventana existente pueden mantener el comportamiento propio del espacio de trabajo de esa aplicación.
 

@@ -29,7 +29,9 @@ shell xem danh sách tương tự.
 
 ## Không gian làm việc của dự án và thanh tác vụ
 
-Các dự án sử dụng không gian làm việc Hyprland có tên thông thường, không phải không gian làm việc đặc biệt. `SUPER + O` hiển thị số dự án, thư mục và phím tắt `SUPER + CTRL + N` trực tiếp. Cả hai điểm vào đều tập trung vào cùng một không gian làm việc. Chỉ các không gian làm việc mở mới xuất hiện trên thanh tác vụ, có nhãn `Project: name`, trạng thái hoạt động và chú giải công cụ chứa đường dẫn và phím tắt đầy đủ. Nhấp vào nút không gian làm việc để quay lại nó. Thanh tác vụ đi theo màn hình của không gian làm việc.
+Open project workspaces appear in the workspace row. The active project shows its friendly label, path and shortcut in the tooltip. Inactive project workspaces stay hidden; the suitcase icon continues to list open projects across monitors.
+
+Di chuột lên thư mục Dự án cạnh Tác nhân AI trong Tiện ích để xem dự án đang mở trên mọi màn hình. Nhấp vào một dự án để chuyển đến không gian làm việc của dự án đó.
 
 Đường dẫn thư mục chuẩn xác định danh tính không gian làm việc ổn định; thay đổi thứ tự danh sách sẽ thay đổi phím tắt chứ không phải không gian làm việc. Các dự án có cùng tên thư mục vẫn tách biệt và các liên kết tượng trưng đến cùng một thư mục sẽ được loại bỏ trùng lặp. Việc khởi chạy thiết bị đầu cuối và trình soạn thảo nhắm mục tiêu rõ ràng đến không gian làm việc của dự án. Những người chỉnh sửa sử dụng lại quy trình/cửa sổ hiện có có thể giữ lại hành vi không gian làm việc của chính ứng dụng đó.
 

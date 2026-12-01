@@ -22,7 +22,9 @@ argvus projects pick [PROMPT]      print the path picked from the list, for othe
 
 ## プロジェクトワークスペースとタスクバー
 
-プロジェクトは特別なワークスペースではなく、通常の名前付きHyprlandワークスペースを使用します。`SUPER + O`はプロジェクト番号、ディレクトリ、および直接の`SUPER + CTRL + N`ショートカットを示します。両方のエントリーポイントは同じワークスペースにフォーカスします。タスクバーには開いているワークスペースのみが表示され、`Project: name`ラベル、アクティブ状態、およびフルパスとショートカットを含むツールチップが付きます。ワークスペースボタンをクリックするとそこに戻れます。タスクバーはワークスペースのモニターに従います。
+Open project workspaces appear in the workspace row. The active project shows its friendly label, path and shortcut in the tooltip. Inactive project workspaces stay hidden; the suitcase icon continues to list open projects across monitors.
+
+ユーティリティにある AI エージェントの隣の「プロジェクト」フォルダーにポインターを合わせると、すべてのモニターで開いているプロジェクトが表示されます。プロジェクトをクリックすると、そのワークスペースに切り替わります。
 
 正規ディレクトリパスは安定したワークスペースの識別子を決定します。リストの順序を変更してもワークスペースではなくショートカットが変更されます。同じディレクトリ名のプロジェクトは別々のままであり、同じディレクトリへのシンボリックリンクは重複が排除されます。ターミナルやエディタの起動は明示的にプロジェクトのワークスペースをターゲットにします。既存のプロセス/ウィンドウを再利用するエディタは、そのアプリケーション自身のワークスペース動作を保持する場合があります。
 

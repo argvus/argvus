@@ -22,7 +22,9 @@ argvus projects pick [PROMPT]      print the path picked from the list, for othe
 
 ## 项目工作区与任务栏
 
-项目使用普通命名的 Hyprland 工作区，而不是特殊工作区。`SUPER + O` 显示项目编号、目录和直接 `SUPER + CTRL + N` 快捷方式。两个入口点都聚焦相同的工作区。只有打开的工作区会出现在任务栏上，带有 `Project: name` 标签、激活状态，以及包含完整路径和快捷方式的工具提示。点击工作区按钮以返回该工作区。任务栏遵循工作区所在的显示器。
+Open project workspaces appear in the workspace row. The active project shows its friendly label, path and shortcut in the tooltip. Inactive project workspaces stay hidden; the suitcase icon continues to list open projects across monitors.
+
+将鼠标悬停在实用工具中 AI 代理旁边的「项目」文件夹上，即可查看所有显示器上打开的项目。点击项目即可切换到对应的工作区。
 
 规范目录路径决定稳定的工作区身份；更改列表顺序会更改快捷方式，而不是工作区。具有相同目录名称的项目保持独立，对指向同一目录的符号链接会去重。终端和编辑器的启动明确针对项目的工作区。重复使用现有进程/窗口的编辑器可能会保留该应用程序自身的工作区行为。
 

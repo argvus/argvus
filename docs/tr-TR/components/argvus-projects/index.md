@@ -29,7 +29,9 @@ aynı listeye bakın.
 
 ## Proje çalışma alanları ve görev çubuğu
 
-Projeler özel çalışma alanlarını değil, sıradan adlandırılmış Hyprland çalışma alanlarını kullanır. `SUPER + O` proje numarasını, dizini ve doğrudan `SUPER + CTRL + N` kısayolunu gösterir. Her iki giriş noktası da aynı çalışma alanına odaklanır. Görev çubuğunda yalnızca `Project: name` etiketi, etkin durum ve tam yol ile kısayolu içeren bir araç ipucuyla açık çalışma alanları görünür. Geri dönmek için çalışma alanı düğmesini tıklayın. Görev çubuğu çalışma alanının monitörünü takip eder.
+Open project workspaces appear in the workspace row. The active project shows its friendly label, path and shortcut in the tooltip. Inactive project workspaces stay hidden; the suitcase icon continues to list open projects across monitors.
+
+Tüm monitörlerde açık projeleri görmek için Yardımcı Araçlar bölümünde AI Agents yanındaki Projeler klasörünün üzerine gelin. Çalışma alanına geçmek için projeye tıklayın.
 
 Kurallı dizin yolu, kararlı bir çalışma alanı kimliğini belirler; liste sırasını değiştirmek çalışma alanını değil kısayolu değiştirir. Aynı dizin adına sahip projeler ayrı kalır ve aynı dizine olan sembolik bağlantılar tekilleştirilir. Terminal ve düzenleyici başlatmaları açıkça projenin çalışma alanını hedefler. Mevcut bir süreci/pencereyi yeniden kullanan düzenleyiciler, o uygulamanın kendi çalışma alanı davranışını koruyabilir.
 

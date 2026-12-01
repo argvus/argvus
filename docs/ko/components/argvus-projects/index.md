@@ -22,7 +22,9 @@ argvus projects pick [PROMPT]      print the path picked from the list, for othe
 
 ## 프로젝트 작업 공간과 작업 표시줄
 
-프로젝트는 특수 워크스페이스가 아닌 일반적으로 명명된 Hyprland 워크스페이스를 사용합니다. `SUPER + O`는 프로젝트 번호, 디렉터리 및 직접 `SUPER + CTRL + N` 바로가기를 보여줍니다. 두 진입점은 동일한 워크스페이스에 초점을 맞춥니다. 열린 워크스페이스만 작업 표시줄에 나타나며, `Project: name` 레이블, 활성 상태 및 전체 경로와 바로가기가 포함된 툴팁이 표시됩니다. 워크스페이스 버튼을 클릭하면 해당 워크스페이스로 돌아갈 수 있습니다. 작업 표시줄은 워크스페이스의 모니터를 따릅니다.
+Open project workspaces appear in the workspace row. The active project shows its friendly label, path and shortcut in the tooltip. Inactive project workspaces stay hidden; the suitcase icon continues to list open projects across monitors.
+
+유틸리티에서 AI 에이전트 옆의 프로젝트 폴더에 마우스를 올리면 모든 모니터에서 열린 프로젝트가 표시됩니다. 프로젝트를 클릭하면 해당 작업 공간으로 전환됩니다.
 
 정식 디렉터리 경로는 안정적인 워크스페이스 정체성을 결정합니다. 목록 순서를 변경하면 워크스페이스가 아니라 바로가기가 변경됩니다. 동일한 디렉터리 이름을 가진 프로젝트는 별도로 유지되며, 동일한 디렉터리에 대한 심볼릭 링크는 중복 제거됩니다. 터미널 및 편집기 실행은 명시적으로 프로젝트의 워크스페이스를 대상으로 합니다. 기존 프로세스/창을 재사용하는 편집기는 해당 애플리케이션의 자체 워크스페이스 동작을 유지할 수 있습니다.
 

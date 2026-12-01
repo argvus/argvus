@@ -22,7 +22,9 @@ La configurazione viene letta e scritta tramite `argvus config`, quindi il Centr
 
 ## Spazi di lavoro del progetto e la barra delle applicazioni
 
-I progetti utilizzano normali spazi di lavoro Hyprland, non spazi di lavoro speciali. `SUPER + O` mostra il numero del progetto, la directory e il collegamento diretto `SUPER + CTRL + N`. Entrambi i punti di accesso si concentrano sullo stesso spazio di lavoro. Solo gli spazi di lavoro aperti appaiono nella barra delle applicazioni, con un'etichetta `Project: name`, stato attivo e un tooltip contenente il percorso completo e il collegamento. Clicca sul pulsante dello spazio di lavoro per tornarvi. La barra delle applicazioni segue il monitor dello spazio di lavoro.
+Open project workspaces appear in the workspace row. The active project shows its friendly label, path and shortcut in the tooltip. Inactive project workspaces stay hidden; the suitcase icon continues to list open projects across monitors.
+
+Passa il puntatore sulla cartella Progetti accanto ad Agenti IA nelle Utilità per vedere i progetti aperti su tutti i monitor. Fai clic su un progetto per passare alla sua area di lavoro.
 
 Il percorso della directory canonica determina un'identità stabile dello spazio di lavoro; cambiare l'ordine della lista cambia il collegamento, non lo spazio di lavoro. I progetti con lo stesso nome di directory restano separati e i collegamenti simbolici alla stessa directory vengono deduplicati. Il lancio di terminali e editor punta esplicitamente allo spazio di lavoro del progetto. Gli editor che riutilizzano un processo/finestra esistente possono mantenere il comportamento dello spazio di lavoro proprio di quell'applicazione.
 
