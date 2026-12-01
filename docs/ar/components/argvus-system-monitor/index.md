@@ -35,3 +35,7 @@ argvus --system-monitor
   التكوين.
 - يقوم `--panel [--cpu|--mem|--gpu]` بتضمين btop في غلاف ARGVUS TUI. يتم استخدام هذا الوضع بواسطة شريط المهام؛
   بدون `--panel`، تستمر الشاشة في استبدال نفسها بـ btop.
+
+- `argvus system-monitor --panel --mem` → `ARGVUS Memory Monitor`
+- `argvus system-monitor --panel --cpu` → `ARGVUS Processor Monitor`
+- `argvus system-monitor --panel --gpu` → `ARGVUS GPU Monitor`

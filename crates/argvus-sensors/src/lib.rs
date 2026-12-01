@@ -28,20 +28,27 @@ use std::{
 const POLL_INTERVAL: Duration = Duration::from_secs(2);
 
 #[derive(Clone)]
-struct Catalog(Option<I18n>);
+struct Catalog {
+  translations: Option<I18n>,
+  heading: String,
+}
 
 impl Catalog {
   fn load() -> Self {
-    Self(
-      I18n::new("sensors")
+    Self {
+      translations: I18n::new("sensors")
         .inspect_err(|error| log::error!("cannot load sensors translations: {error}"))
         .ok(),
-    )
+      heading: argvus_tui::chrome::monitor_header_title(
+        "monitor.temperature.window_title",
+        "Temperature Monitor",
+      ),
+    }
   }
 
   fn tr(&self, key: &str) -> String {
     self
-      .0
+      .translations
       .as_ref()
       .map_or_else(|| key.to_owned(), |catalog| catalog.tr(key))
   }
@@ -248,7 +255,7 @@ fn draw(frame: &mut ratatui::Frame<'_>, state: &SensorsState, catalog: &Catalog,
     frame,
     chunks[0],
     theme,
-    &catalog.tr("sensors.title"),
+    &catalog.heading,
     Some(&catalog.tr("sensors.live")),
   );
   match state {

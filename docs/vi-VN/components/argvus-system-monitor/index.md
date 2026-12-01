@@ -35,3 +35,7 @@ cam kết; nó không phải là một phần của cây được tạo ra.
   cấu hình.
 - `--panel [--cpu|--mem|--gpu]` nhúng btop vào vỏ ARGVUS TUI. Chế độ này được sử dụng bởi thanh tác vụ;
   không có `--panel`, màn hình tiếp tục tự thay thế bằng btop.
+
+- `argvus system-monitor --panel --mem` → `ARGVUS Memory Monitor`
+- `argvus system-monitor --panel --cpu` → `ARGVUS Processor Monitor`
+- `argvus system-monitor --panel --gpu` → `ARGVUS GPU Monitor`

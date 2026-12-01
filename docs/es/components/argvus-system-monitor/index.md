@@ -22,3 +22,7 @@ El monitor lee primero el tema y el acento seleccionados desde `$XDG_CONFIG_HOME
 - Los valores predeterminados se instalan bajo `/usr/share/argvus-system-monitor/btop`. 
 - Los atajos de módulo (`--mem`, `--cpu`, `--net`, `--proc`) solo se leen como el primer argumento. Pasar los propios `-c`/`--config` o `--themes-dir` de btop ejecuta btop con esas rutas y no escribe ninguna configuración. 
 - `--panel [--cpu|--mem|--gpu]` integra btop en la consola TUI de ARGVUS. Este modo es utilizado por la barra de tareas; sin `--panel`, el monitor continúa reemplazándose a sí mismo con btop.
+
+- `argvus system-monitor --panel --mem` → `ARGVUS Memory Monitor`
+- `argvus system-monitor --panel --cpu` → `ARGVUS Processor Monitor`
+- `argvus system-monitor --panel --gpu` → `ARGVUS GPU Monitor`

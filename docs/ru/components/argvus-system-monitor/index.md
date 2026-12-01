@@ -22,3 +22,7 @@ argvus --system-monitor
 - Значения по умолчанию установлены в `/usr/share/argvus-system-monitor/btop`.
 - Быстрые клавиши модулей (`--mem`, `--cpu`, `--net`, `--proc`) читаются только как первый аргумент. Передача собственных `-c`/`--config` или `--themes-dir` запускает btop с этими путями и не записывает конфигурацию.
 - `--panel [--cpu|--mem|--gpu]` встраивает btop в TUI-оболочку ARGVUS. Этот режим используется панелью задач; без `--panel` монитор продолжает заменять сам себя на btop.
+
+- `argvus system-monitor --panel --mem` → `ARGVUS Memory Monitor`
+- `argvus system-monitor --panel --cpu` → `ARGVUS Processor Monitor`
+- `argvus system-monitor --panel --gpu` → `ARGVUS GPU Monitor`

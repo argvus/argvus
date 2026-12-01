@@ -61,3 +61,5 @@ When `LANG` is absent from the launcher environment, `argvus terminal` supplies 
 Empty LC_ALL and LC_CTYPE inherited from session initialization are removed from the Kitty child environment. Otherwise Kitty treats an empty locale as explicit and cannot load its compose table, even with a valid LANG. Nonempty overrides are preserved. This also applies to new profiles and requires reopening Kitty after updating the launcher.
 
 The dedicated Control Center window (`argvus-control-center`) receives the per-launch Kitty override `confirm_os_window_close=0`, so the compositor close action does not ask for confirmation. The override is not written into the shared terminal profile; other TUIs and regular terminals keep their existing policy.
+
+Kitty app windows opened by ARGVUS with the default or taskbar monitor profile use at most 10% background transparency to keep text readable over bright or dark content. This includes System Monitor and standalone Superfile and Yazi windows. Blur follows the existing settings. Reopen the window to apply the limit.

@@ -55,5 +55,9 @@
   "windows.maximize": "میک‌مس‌مَن / مُضر",
   "windows.close": "بندکرو",
   "windows.workspace": "کام کی جگہ",
-  "windows.failed": "کھڑکی بدل نہیں سکتی۔ اس کی بحالی کی معلومات برقرار رہیں؛ دوبارہ کوشش کریں۔."
+  "windows.failed": "کھڑکی بدل نہیں سکتی۔ اس کی بحالی کی معلومات برقرار رہیں؛ دوبارہ کوشش کریں۔.",
+  "monitor.memory.window_title": "ARGVUS Memory Monitor",
+  "monitor.cpu.window_title": "ARGVUS Processor Monitor",
+  "monitor.gpu.window_title": "ARGVUS GPU Monitor",
+  "monitor.temperature.window_title": "ARGVUS Temperature Monitor"
 }

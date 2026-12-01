@@ -31,3 +31,7 @@ compatibilidade. Como o btop mantém seu próprio ficheiro de tema, o monitor é
   caminhos e não grava configuração.
 - `--panel [--cpu|--mem|--gpu]` embute o btop na moldura TUI do ARGVUS. A taskbar usa esse modo; sem
   `--panel`, o monitor continua substituindo o processo diretamente pelo btop.
+
+- `argvus system-monitor --panel --mem` → `ARGVUS Memory Monitor`
+- `argvus system-monitor --panel --cpu` → `ARGVUS Processor Monitor`
+- `argvus system-monitor --panel --gpu` → `ARGVUS GPU Monitor`

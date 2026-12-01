@@ -22,3 +22,7 @@ GPUパネルは、インストールされているbtopビルドの機能とシ�
 - デフォルトは `/usr/share/argvus-system-monitor/btop` にインストールされています。
 - モジュールショートカット (`--mem`、`--cpu`、`--net`、`--proc`) は最初の引数として読み取り専用です。btop 自身の `-c`/`--config` または `--themes-dir` を渡すと、それらのパスで btop が実行され、設定は書き込まれません。
 - `--panel [--cpu|--mem|--gpu]` は btop を ARGVUS TUI シェルに埋め込みます。このモードはタスクバーで使用されます; `--panel` がない場合、モニターは引き続き btop に置き換わります。
+
+- `argvus system-monitor --panel --mem` → `ARGVUS Memory Monitor`
+- `argvus system-monitor --panel --cpu` → `ARGVUS Processor Monitor`
+- `argvus system-monitor --panel --gpu` → `ARGVUS GPU Monitor`

@@ -154,13 +154,23 @@ fn run(arguments: &[String]) -> Result<ExitCode, String> {
       shown_boxes,
       arguments,
     } => {
+      let header = match shown_boxes {
+        "cpu" => ("monitor.cpu.window_title", "Processor Monitor"),
+        "mem" => ("monitor.memory.window_title", "Memory Monitor"),
+        GPU_BOXES => ("monitor.gpu.window_title", "GPU Monitor"),
+        _ => ("", "System Monitor"),
+      };
       let shown_boxes = if shown_boxes == GPU_BOXES {
         let Some(shown_boxes) = gpu_slots::shown_boxes(supported_gpu_count()) else {
           let catalog = panel::Catalog::load();
           if use_panel {
             let _ = env_logger::try_init();
-            return panel::run_unavailable(catalog.tr("system-monitor.title.gpu"), catalog)
-              .map_err(|error| error.to_string());
+            return panel::run_unavailable(
+              argvus_tui::chrome::monitor_header_title(header.0, header.1),
+              catalog.tr("system-monitor.title.gpu"),
+              catalog,
+            )
+            .map_err(|error| error.to_string());
           }
           return Err(catalog.tr("system-monitor.gpu.unavailable"));
         };
@@ -190,11 +200,18 @@ fn run(arguments: &[String]) -> Result<ExitCode, String> {
           value if value.starts_with("gpu") => catalog.tr("system-monitor.title.gpu"),
           _ => String::new(),
         };
-        if shown_boxes.starts_with("gpu") {
-          panel::run_gpu(&btop_arguments, subtitle, catalog)
+        let header = if header.0.is_empty() {
+          header.1.to_owned()
         } else {
-          panel::run(&btop_arguments, subtitle, catalog)
-        }
+          argvus_tui::chrome::monitor_header_title(header.0, header.1)
+        };
+        panel::run(
+          &btop_arguments,
+          shown_boxes.starts_with("gpu"),
+          header,
+          subtitle,
+          catalog,
+        )
       } else {
         exec_btop(&btop_arguments)
       }

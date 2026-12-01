@@ -55,5 +55,9 @@
   "windows.maximize": "最大化/恢复",
   "windows.close": "关闭",
   "windows.workspace": "工作空间",
-  "windows.failed": "无法更改窗口。其恢复信息已被保留；再试一次。"
+  "windows.failed": "无法更改窗口。其恢复信息已被保留；再试一次。",
+  "monitor.memory.window_title": "ARGVUS Memory Monitor",
+  "monitor.cpu.window_title": "ARGVUS Processor Monitor",
+  "monitor.gpu.window_title": "ARGVUS GPU Monitor",
+  "monitor.temperature.window_title": "ARGVUS Temperature Monitor"
 }

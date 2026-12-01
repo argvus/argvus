@@ -61,3 +61,5 @@ Khi LANG không có trong môi trường trình khởi chạy, `argvus terminal`
 LC_ALL và LC_CTYPE trống được kế thừa từ quá trình khởi tạo phiên sẽ bị xóa khỏi môi trường con Kitty. Nếu không, Kitty coi ngôn ngữ trống là rõ ràng và không thể tải bảng soạn thảo của nó, ngay cả với LANG hợp lệ. Ghi đè không trống được giữ nguyên. Điều này cũng áp dụng cho các cấu hình mới và yêu cầu mở lại Kitty sau khi cập nhật trình khởi chạy.
 
 Cửa sổ Trung tâm điều khiển chuyên dụng (`argvus-control-center`) nhận được ghi đè Kitty `confirm_os_window_close=0` mỗi lần khởi chạy, do đó, hành động đóng bộ tổng hợp không yêu cầu xác nhận. Việc ghi đè không được ghi vào hồ sơ thiết bị đầu cuối dùng chung; các TUI khác và thiết bị đầu cuối thông thường vẫn giữ chính sách hiện có của họ.
+
+Các cửa sổ do ARGVUS mở trong Kitty với hồ sơ mặc định hoặc hồ sơ giám sát của thanh tác vụ có độ trong suốt nền tối đa 10% để chữ dễ đọc trên nội dung sáng hoặc tối. Giới hạn này áp dụng cho System Monitor và các cửa sổ riêng của Superfile và Yazi. Hiệu ứng làm mờ tuân theo cài đặt hiện có. Hãy mở lại cửa sổ để áp dụng giới hạn.

@@ -35,3 +35,7 @@ GPU প্যানেল ইনস্টল করা btop বিল্ড এ�
   কনফিগারেশন
 - `--panel [--cpu|--mem|--gpu]` ARGVUS TUI শেলে btop এম্বেড করে। এই মোড টাস্কবার দ্বারা ব্যবহৃত হয়;
   `--panel` ছাড়া, মনিটরটি নিজেকে btop দিয়ে প্রতিস্থাপন করতে থাকে।
+
+- `argvus system-monitor --panel --mem` → `ARGVUS Memory Monitor`
+- `argvus system-monitor --panel --cpu` → `ARGVUS Processor Monitor`
+- `argvus system-monitor --panel --gpu` → `ARGVUS GPU Monitor`

@@ -33,6 +33,14 @@ pub struct Header<'a> {
   pub version_label: &'a str,
 }
 
+/// Returns the monitor title without the ARGVUS badge drawn by the header.
+pub fn monitor_header_title(key: &str, fallback: &str) -> String {
+  argvus_i18n::I18n::new("taskbar")
+    .ok()
+    .and_then(|catalog| catalog.tr(key).strip_prefix("ARGVUS ").map(str::to_owned))
+    .unwrap_or_else(|| fallback.to_owned())
+}
+
 /// Draws the compact ARGVUS header used by live monitor panels.
 pub fn draw_live_header(
   frame: &mut Frame,

@@ -55,5 +55,9 @@
   "windows.maximize": "Maxsure / Restore",
   "windows.close": "Close",
   "windows.workspace": "Workspace",
-  "windows.failed": "Pencereyi değiştirebilir. Kurtarma bilgileri tutulur; tekrar deneyin."
+  "windows.failed": "Pencereyi değiştirebilir. Kurtarma bilgileri tutulur; tekrar deneyin.",
+  "monitor.memory.window_title": "ARGVUS Memory Monitor",
+  "monitor.cpu.window_title": "ARGVUS Processor Monitor",
+  "monitor.gpu.window_title": "ARGVUS GPU Monitor",
+  "monitor.temperature.window_title": "ARGVUS Temperature Monitor"
 }

@@ -8,3 +8,5 @@ description: Live temperature overview backed by lm_sensors JSON.
 Readings use Celsius. The panel shows `max`, `crit`, and alarm state when lm_sensors provides them. A gauge is shown only when a positive limit is available. Missing `lm_sensors`, command failures, invalid JSON, and empty readings remain visible as recoverable states; polling retries on the next cycle.
 
 Press `q` or `Esc` to close. The taskbar opens the panel in Kitty through `argvus tui-terminal`; its localized bottom tab title shows the close hint. This command owns CPU temperature details; the GPU temperature icon opens the GPU-only btop monitor. The taskbar package already depends on `lm_sensors`, so no separate package or dependency is needed.
+
+- `argvus sensors` → `ARGVUS Temperature Monitor`

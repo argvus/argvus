@@ -8,3 +8,5 @@ description: Lm_sensors JSON tarafından desteklenen canlı sıcaklığa genel b
 Okumalar Celsius'u kullanır. Panel, `max`, `crit` ve lm_sensors bunları sağladığında alarm durumunu gösterir. Bir gösterge yalnızca pozitif bir limit mevcut olduğunda gösterilir. Eksik `lm_sensors`, komut hataları, geçersiz JSON ve boş okumalar kurtarılabilir durumlar olarak görünür durumda kalır; bir sonraki döngüde yoklama yeniden denenir.
 
 Kapatmak için `q` veya `Esc` tuşuna basın. Görev çubuğu Kitty'deki paneli `argvus tui-terminal` aracılığıyla açar; yerelleştirilmiş alt sekme başlığı yakın ipucunu gösterir. Bu komut CPU sıcaklığı ayrıntılarına sahiptir; GPU sıcaklığı simgesi yalnızca GPU'ya ait btop monitörünü açar. Görev çubuğu paketi zaten `lm_sensors`'ya bağlıdır, dolayısıyla ayrı bir pakete veya bağımlılığa gerek yoktur.
+
+- `argvus sensors` → `ARGVUS Temperature Monitor`

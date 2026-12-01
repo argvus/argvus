@@ -55,5 +55,9 @@
   "windows.maximize": "最大化/復元",
   "windows.close": "閉じる",
   "windows.workspace": "ワークスペース",
-  "windows.failed": "ウィンドウを変更できませんでした。その回復情報は保存されています。もう一度やり直してください。"
+  "windows.failed": "ウィンドウを変更できませんでした。その回復情報は保存されています。もう一度やり直してください。",
+  "monitor.memory.window_title": "ARGVUS Memory Monitor",
+  "monitor.cpu.window_title": "ARGVUS Processor Monitor",
+  "monitor.gpu.window_title": "ARGVUS GPU Monitor",
+  "monitor.temperature.window_title": "ARGVUS Temperature Monitor"
 }

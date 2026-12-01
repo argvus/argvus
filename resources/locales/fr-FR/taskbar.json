@@ -55,5 +55,9 @@
   "windows.maximize": "Maximiser / Restaurer",
   "windows.close": "Fermer",
   "windows.workspace": "Espace de travail",
-  "windows.failed": "Impossible de changer la fenêtre. Ses informations de récupération ont été conservées ; essayer à nouveau."
+  "windows.failed": "Impossible de changer la fenêtre. Ses informations de récupération ont été conservées ; essayer à nouveau.",
+  "monitor.memory.window_title": "ARGVUS Memory Monitor",
+  "monitor.cpu.window_title": "ARGVUS Processor Monitor",
+  "monitor.gpu.window_title": "ARGVUS GPU Monitor",
+  "monitor.temperature.window_title": "ARGVUS Temperature Monitor"
 }

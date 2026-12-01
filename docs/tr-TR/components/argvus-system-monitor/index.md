@@ -35,3 +35,7 @@ kararlı; oluşturulan ağacın bir parçası değildir.
   konfigürasyon.
 - `--panel [--cpu|--mem|--gpu]`, btop'u ARGVUS TUI kabuğuna yerleştirir. Bu mod görev çubuğu tarafından kullanılır;
   `--panel` olmadan monitör kendini btop ile değiştirmeye devam ediyor.
+
+- `argvus system-monitor --panel --mem` → `ARGVUS Memory Monitor`
+- `argvus system-monitor --panel --cpu` → `ARGVUS Processor Monitor`
+- `argvus system-monitor --panel --gpu` → `ARGVUS GPU Monitor`

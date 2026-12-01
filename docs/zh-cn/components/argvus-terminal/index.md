@@ -39,3 +39,5 @@ ARGVUS 控制中心和任务栏 TUI 弹出窗口使用 `argvus tui-terminal`，�
 会话初始化继承的空 LC_ALL 和 LC_CTYPE 会从 Kitty 子环境中移除。否则，即使有有效的 LANG，Kitty 也会将空的区域设置视为明确指定，从而无法加载其组合表。非空的覆盖会被保留。这同样适用于新配置文件，并需要在更新启动器后重新打开 Kitty。
 
 专用的控制中心窗口（`argvus-control-center`）接收每次启动的 Kitty 覆盖 `confirm_os_window_close=0`，因此合成器关闭操作不会要求确认。该覆盖不会写入共享终端配置文件；其他 TUI 和常规终端保持其现有策略。
+
+ARGVUS 使用默认配置或任务栏监视器配置在 Kitty 中打开窗口时，背景透明度最高为 10%，以确保文字在明暗内容上都清晰可读。这适用于 System Monitor 及 Superfile 和 Yazi 的独立窗口。模糊效果沿用现有设置。重新打开窗口即可应用此限制。

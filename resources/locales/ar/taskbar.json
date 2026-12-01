@@ -55,5 +55,9 @@
   "windows.maximize": "الحد الأقصى/الريعة",
   "windows.close": "اقترب",
   "windows.workspace": "مكان العمل",
-  "windows.failed": "لم أستطع تغيير النافذة وقد أُبقيت معلومات استردادها؛ وحاول مرة أخرى."
+  "windows.failed": "لم أستطع تغيير النافذة وقد أُبقيت معلومات استردادها؛ وحاول مرة أخرى.",
+  "monitor.memory.window_title": "ARGVUS Memory Monitor",
+  "monitor.cpu.window_title": "ARGVUS Processor Monitor",
+  "monitor.gpu.window_title": "ARGVUS GPU Monitor",
+  "monitor.temperature.window_title": "ARGVUS Temperature Monitor"
 }

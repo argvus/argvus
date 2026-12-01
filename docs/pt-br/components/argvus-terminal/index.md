@@ -58,3 +58,5 @@ Quando LANG está ausente no ambiente do launcher, `argvus terminal` fornece o l
 LC_ALL e LC_CTYPE vazios, herdados da inicialização da sessão, são removidos do ambiente do processo Kitty. Caso contrário, o Kitty trata o locale vazio como explícito e não carrega sua tabela de composição, mesmo com LANG válido. Valores não vazios são preservados. Isso também atende perfis novos e exige reabrir o Kitty após atualizar o launcher.
 
 A janela dedicada do Control Center (`argvus-control-center`) recebe a opção Kitty `confirm_os_window_close=0` apenas na inicialização, para que fechar pelo compositor não peça confirmação. A opção não é gravada no perfil compartilhado; outros TUIs e terminais comuns mantêm sua política existente.
+
+Janelas de aplicativos abertas pelo ARGVUS no Kitty com o perfil padrão ou de monitor da Taskbar usam no máximo 10% de transparência no fundo para manter o texto legível sobre conteúdo claro ou escuro. Isso inclui o System Monitor e as janelas próprias do Superfile e do Yazi. O blur segue as configurações existentes. Reabra a janela para aplicar o limite.

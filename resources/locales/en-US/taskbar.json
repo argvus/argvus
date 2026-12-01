@@ -55,5 +55,9 @@
   "windows.maximize": "Maximize / Restore",
   "windows.close": "Close",
   "windows.workspace": "Workspace",
-  "windows.failed": "Could not change the window. Its recovery information has been kept; try again."
+  "windows.failed": "Could not change the window. Its recovery information has been kept; try again.",
+  "monitor.memory.window_title": "ARGVUS Memory Monitor",
+  "monitor.cpu.window_title": "ARGVUS Processor Monitor",
+  "monitor.gpu.window_title": "ARGVUS GPU Monitor",
+  "monitor.temperature.window_title": "ARGVUS Temperature Monitor"
 }

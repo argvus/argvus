@@ -22,9 +22,43 @@ pub fn background_opacity(
   format!("{:.2}", 1.0 - f64::from(value) / 100.0)
 }
 
+/// Limits managed app backgrounds to ten percent transparency.
+pub fn managed_app_background_opacity(enabled: &str, value: &str) -> String {
+  const MAX_TRANSPARENCY: u32 = 10;
+
+  if enabled == "false" {
+    return "1.00".to_owned();
+  }
+  let transparency = value
+    .parse::<u32>()
+    .ok()
+    .filter(|value| *value <= 100)
+    .unwrap_or(MAX_TRANSPARENCY)
+    .min(MAX_TRANSPARENCY);
+  format!("{:.2}", 1.0 - f64::from(transparency) / 100.0)
+}
+
 #[cfg(test)]
 mod tests {
-  use super::background_opacity;
+  use super::{background_opacity, managed_app_background_opacity};
+
+  #[test]
+  fn managed_apps_limit_transparency_and_respect_opaque_settings() {
+    assert_eq!(managed_app_background_opacity("false", "50"), "1.00");
+    for (value, expected) in [
+      ("0", "1.00"),
+      ("5", "0.95"),
+      ("10", "0.90"),
+      ("50", "0.90"),
+      ("100", "0.90"),
+      ("", "0.90"),
+      ("invalid", "0.90"),
+      ("101", "0.90"),
+    ] {
+      assert_eq!(managed_app_background_opacity("true", value), expected);
+    }
+    assert_eq!(managed_app_background_opacity("", ""), "0.90");
+  }
 
   #[test]
   fn transparency_needs_both_effects() {

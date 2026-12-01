@@ -61,3 +61,5 @@ Başlatıcı ortamında LANG olmadığında, Kitty klavye kompozisyonunu başlat
 Oturumun başlatılmasından devralınan boş LC_ALL ve LC_CTYPE, Kitty alt ortamından kaldırılır. Aksi takdirde Kitty boş bir yerel ayarı açık olarak değerlendirir ve geçerli bir LANG ile bile oluşturma tablosunu yükleyemez. Boş olmayan geçersiz kılmalar korunur. Bu aynı zamanda yeni profiller için de geçerlidir ve başlatıcıyı güncelledikten sonra Kitty'nin yeniden açılmasını gerektirir.
 
 Özel Kontrol Merkezi penceresi (`argvus-control-center`), başlatma başına Kitty geçersiz kılma `confirm_os_window_close=0`'yu alır, böylece besteci kapatma eylemi onay istemez. Geçersiz kılma, paylaşılan terminal profiline yazılmaz; diğer TUI'ler ve normal terminaller mevcut politikalarını korur.
+
+ARGVUS tarafından Kitty’de varsayılan veya görev çubuğu izleyici profiliyle açılan pencerelerde, metnin açık ve koyu içerikler üzerinde okunabilmesi için arka plan saydamlığı en fazla %10 olur. Buna System Monitor ve ayrı Superfile ile Yazi pencereleri dahildir. Bulanıklık mevcut ayarlara uyar. Sınırı uygulamak için pencereyi yeniden açın.

@@ -61,3 +61,5 @@ Ketika LANG tidak ada di lingkungan peluncur, `argvus terminal` menyediakan loka
 LC_ALL dan LC_CTYPE kosong yang diwarisi dari inisialisasi sesi akan dihapus dari lingkungan anak Kitty. Jika tidak, Kitty akan memperlakukan lokal kosong sebagai eksplisit dan tidak dapat memuat tabel penulisannya, bahkan dengan LANG yang valid. Penggantian yang tidak kosong dipertahankan. Ini juga berlaku untuk profil baru dan memerlukan pembukaan kembali Kitty setelah memperbarui peluncur.
 
 Jendela Pusat Kontrol khusus (`argvus-control-center`) menerima penggantian Kitty per peluncuran `confirm_os_window_close=0`, sehingga tindakan penutupan kompositor tidak meminta konfirmasi. Penggantian tidak ditulis ke dalam profil terminal bersama; TUI lain dan terminal reguler tetap mempertahankan kebijakan yang ada.
+
+Jendela yang dibuka ARGVUS di Kitty dengan profil bawaan atau profil monitor bilah tugas membatasi transparansi latar belakang hingga 10% agar teks tetap terbaca di atas konten terang maupun gelap. Ini mencakup System Monitor dan jendela terpisah Superfile dan Yazi. Efek buram mengikuti pengaturan yang ada. Buka ulang jendela untuk menerapkan batas ini.

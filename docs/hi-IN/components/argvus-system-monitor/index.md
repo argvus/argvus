@@ -35,3 +35,7 @@ GPU पैनल स्थापित btop बिल्ड और सिस्�
   विन्यास.
 - `--panel [--cpu|--mem|--gpu]` ARGVUS TUI शेल में btop एम्बेड करता है। इस मोड का उपयोग टास्कबार द्वारा किया जाता है;
   `--panel` के बिना, मॉनिटर स्वयं को btop से प्रतिस्थापित करता रहता है।
+
+- `argvus system-monitor --panel --mem` → `ARGVUS Memory Monitor`
+- `argvus system-monitor --panel --cpu` → `ARGVUS Processor Monitor`
+- `argvus system-monitor --panel --gpu` → `ARGVUS GPU Monitor`

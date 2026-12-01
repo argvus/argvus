@@ -55,5 +55,9 @@
   "windows.maximize": "Massimizza/Ripristina",
   "windows.close": "Chiudi",
   "windows.workspace": "Spazio di lavoro",
-  "windows.failed": "Impossibile cambiare la finestra. Le relative informazioni di ripristino sono state conservate; riprova."
+  "windows.failed": "Impossibile cambiare la finestra. Le relative informazioni di ripristino sono state conservate; riprova.",
+  "monitor.memory.window_title": "ARGVUS Memory Monitor",
+  "monitor.cpu.window_title": "ARGVUS Processor Monitor",
+  "monitor.gpu.window_title": "ARGVUS GPU Monitor",
+  "monitor.temperature.window_title": "ARGVUS Temperature Monitor"
 }

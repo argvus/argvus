@@ -23,3 +23,7 @@ GPU 패널은 설치된 btop 빌드의 기능과 시스템의 장치 제공업�
 - 모듈 단축키(`--mem`, `--cpu`, `--net`, `--proc`)는 첫 번째 인수로 읽기 전용입니다.  
   btop의 자체 `-c`/`--config` 또는 `--themes-dir`를 전달하면 해당 경로로 btop이 실행되며 구성은 작성되지 않습니다.  
 - `--panel [--cpu|--mem|--gpu]`는 ARGVUS TUI 셸에 btop을 포함시킵니다. 이 모드는 작업 표시줄에서 사용됩니다; `--panel`가 없으면 모니터는 계속해서 btop으로 자신을 대체합니다.
+
+- `argvus system-monitor --panel --mem` → `ARGVUS Memory Monitor`
+- `argvus system-monitor --panel --cpu` → `ARGVUS Processor Monitor`
+- `argvus system-monitor --panel --gpu` → `ARGVUS GPU Monitor`

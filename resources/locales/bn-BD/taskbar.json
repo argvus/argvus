@@ -55,5 +55,9 @@
   "windows.maximize": "বড় করে প্রদর্শন ( I)",
   "windows.close": "বন্ধ",
   "windows.workspace": "কর্মক্ষেত্র",
-  "windows.failed": "উইন্ডো পরিবর্তন করা যায়নি। এটি পুনরুদ্ধার করা হয়েছে; পুনরায় চেষ্টা করুন।."
+  "windows.failed": "উইন্ডো পরিবর্তন করা যায়নি। এটি পুনরুদ্ধার করা হয়েছে; পুনরায় চেষ্টা করুন।.",
+  "monitor.memory.window_title": "ARGVUS Memory Monitor",
+  "monitor.cpu.window_title": "ARGVUS Processor Monitor",
+  "monitor.gpu.window_title": "ARGVUS GPU Monitor",
+  "monitor.temperature.window_title": "ARGVUS Temperature Monitor"
 }

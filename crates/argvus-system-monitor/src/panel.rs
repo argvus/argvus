@@ -133,22 +133,28 @@ impl Drop for RunningBtop {
   }
 }
 
-pub fn run(arguments: &[String], title: String, catalog: Catalog) -> Result<ExitCode, String> {
-  run_panel(Some(arguments), false, title, catalog)
-}
-
-/// Runs btop while checking that it actually rendered a GPU box.
-pub fn run_gpu(arguments: &[String], title: String, catalog: Catalog) -> Result<ExitCode, String> {
-  run_panel(Some(arguments), true, title, catalog)
+pub fn run(
+  arguments: &[String],
+  expect_gpu: bool,
+  heading: String,
+  title: String,
+  catalog: Catalog,
+) -> Result<ExitCode, String> {
+  run_panel(Some(arguments), expect_gpu, heading, title, catalog)
 }
 
 /// Shows a branded, closable message when no usable GPU panel can be selected.
-pub fn run_unavailable(title: String, catalog: Catalog) -> Result<ExitCode, String> {
-  run_panel(None, false, title, catalog)
+pub fn run_unavailable(
+  heading: String,
+  title: String,
+  catalog: Catalog,
+) -> Result<ExitCode, String> {
+  run_panel(None, false, heading, title, catalog)
 }
 
 struct PanelOptions<'a> {
   expect_gpu: bool,
+  heading: &'a str,
   title: &'a str,
   catalog: &'a Catalog,
   theme: &'a Theme,
@@ -157,6 +163,7 @@ struct PanelOptions<'a> {
 fn run_panel(
   arguments: Option<&[String]>,
   expect_gpu: bool,
+  heading: String,
   title: String,
   catalog: Catalog,
 ) -> Result<ExitCode, String> {
@@ -179,6 +186,7 @@ fn run_panel(
     &mut view,
     PanelOptions {
       expect_gpu,
+      heading: &heading,
       title: &title,
       catalog: &catalog,
       theme: &theme,
@@ -236,16 +244,7 @@ fn event_loop(
       *state = PanelState::MetricsUnavailable;
     }
     terminal
-      .draw(|frame| {
-        draw(
-          frame,
-          view,
-          options.title,
-          options.catalog,
-          options.theme,
-          state,
-        )
-      })
+      .draw(|frame| draw(frame, view, &options, state))
       .map_err(|error| format!("cannot render btop panel: {error}"))?;
     if event::poll(EVENT_POLL).map_err(|error| format!("cannot read TUI events: {error}"))? {
       match event::read().map_err(|error| format!("cannot read TUI event: {error}"))? {
@@ -293,14 +292,14 @@ fn gpu_box_is_visible(view: &TerminalView) -> bool {
   view.contains_text(GPU_BOX_MARKER)
 }
 
-fn draw(
-  frame: &mut Frame,
-  view: &TerminalView,
-  title: &str,
-  catalog: &Catalog,
-  theme: &Theme,
-  state: &PanelState,
-) {
+fn draw(frame: &mut Frame, view: &TerminalView, options: &PanelOptions<'_>, state: &PanelState) {
+  let PanelOptions {
+    heading,
+    title,
+    catalog,
+    theme,
+    ..
+  } = *options;
   let areas = Layout::vertical([
     Constraint::Length(3),
     Constraint::Min(1),
@@ -310,13 +309,7 @@ fn draw(
   let live_status = matches!(state, PanelState::Running).then(|| catalog.tr("system-monitor.live"));
   let header = areas[0];
   let title_area = Rect::new(header.x, header.y, header.width, header.height.min(2));
-  draw_live_header(
-    frame,
-    title_area,
-    theme,
-    "System Monitor",
-    live_status.as_deref(),
-  );
+  draw_live_header(frame, title_area, theme, heading, live_status.as_deref());
   if !title.is_empty() && header.height > 2 {
     frame.render_widget(
       Paragraph::new(title).style(Style::new().fg(theme.muted)),

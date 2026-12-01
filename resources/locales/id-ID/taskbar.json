@@ -55,5 +55,9 @@
   "windows.maximize": "Maksimalkan / Pulihkan",
   "windows.close": "Tutup",
   "windows.workspace": "Area Kerja",
-  "windows.failed": "Tidak dapat mengubah jendela. Informasi pemulihannya telah disimpan; coba lagi."
+  "windows.failed": "Tidak dapat mengubah jendela. Informasi pemulihannya telah disimpan; coba lagi.",
+  "monitor.memory.window_title": "ARGVUS Memory Monitor",
+  "monitor.cpu.window_title": "ARGVUS Processor Monitor",
+  "monitor.gpu.window_title": "ARGVUS GPU Monitor",
+  "monitor.temperature.window_title": "ARGVUS Temperature Monitor"
 }

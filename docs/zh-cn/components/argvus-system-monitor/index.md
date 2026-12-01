@@ -24,3 +24,7 @@ GPU 面板取决于已安装的 btop 构建版本的功能以及系统的设备�
   传入 btop 自带的 `-c`/`--config` 或 `--themes-dir` 会使用这些路径运行 btop，但不会写入任何配置。
 - `--panel [--cpu|--mem|--gpu]` 将 btop 嵌入 ARGVUS TUI 外壳。此模式由任务栏使用；
   如果没有 `--panel`，监视器会继续用 btop 替换自身。
+
+- `argvus system-monitor --panel --mem` → `ARGVUS Memory Monitor`
+- `argvus system-monitor --panel --cpu` → `ARGVUS Processor Monitor`
+- `argvus system-monitor --panel --gpu` → `ARGVUS GPU Monitor`

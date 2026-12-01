@@ -55,5 +55,9 @@
   "windows.maximize": "अधिकतम / पुनर्स्थापित करें",
   "windows.close": "बंद",
   "windows.workspace": "वर्कस्पेस",
-  "windows.failed": "खिड़की नहीं बदल सकता। इसकी वसूली जानकारी रखी गई है; फिर से प्रयास करें।."
+  "windows.failed": "खिड़की नहीं बदल सकता। इसकी वसूली जानकारी रखी गई है; फिर से प्रयास करें।.",
+  "monitor.memory.window_title": "ARGVUS Memory Monitor",
+  "monitor.cpu.window_title": "ARGVUS Processor Monitor",
+  "monitor.gpu.window_title": "ARGVUS GPU Monitor",
+  "monitor.temperature.window_title": "ARGVUS Temperature Monitor"
 }

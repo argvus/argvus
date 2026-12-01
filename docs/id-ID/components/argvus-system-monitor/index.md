@@ -35,3 +35,7 @@ berkomitmen; itu bukan bagian dari pohon yang dihasilkan.
   konfigurasi.
 - `--panel [--cpu|--mem|--gpu]` menyematkan btop di shell ARGVUS TUI. Mode ini digunakan oleh bilah tugas;
   tanpa `--panel`, monitor terus tergantikan dengan btop.
+
+- `argvus system-monitor --panel --mem` → `ARGVUS Memory Monitor`
+- `argvus system-monitor --panel --cpu` → `ARGVUS Processor Monitor`
+- `argvus system-monitor --panel --gpu` → `ARGVUS GPU Monitor`

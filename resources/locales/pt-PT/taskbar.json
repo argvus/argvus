@@ -55,5 +55,9 @@
   "windows.maximize": "Maximizar / Restaurar",
   "windows.close": "Fechar",
   "windows.workspace": "Espaço de trabalho",
-  "windows.failed": "Não foi possível alterar a janela. Sua informação de recuperação foi mantida; tente novamente."
+  "windows.failed": "Não foi possível alterar a janela. Sua informação de recuperação foi mantida; tente novamente.",
+  "monitor.memory.window_title": "ARGVUS Memory Monitor",
+  "monitor.cpu.window_title": "ARGVUS Processor Monitor",
+  "monitor.gpu.window_title": "ARGVUS GPU Monitor",
+  "monitor.temperature.window_title": "ARGVUS Temperature Monitor"
 }

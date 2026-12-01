@@ -35,3 +35,7 @@ GPU پینل انسٹال شدہ btop بلڈ اور سسٹم کے ڈیوائس �
   ترتیب
 - `--panel [--cpu|--mem|--gpu]` ARGVUS TUI شیل میں btop کو سرایت کرتا ہے۔ یہ موڈ ٹاسک بار کے ذریعے استعمال کیا جاتا ہے؛
   `--panel` کے بغیر، مانیٹر خود کو btop سے بدلتا رہتا ہے۔
+
+- `argvus system-monitor --panel --mem` → `ARGVUS Memory Monitor`
+- `argvus system-monitor --panel --cpu` → `ARGVUS Processor Monitor`
+- `argvus system-monitor --panel --gpu` → `ARGVUS GPU Monitor`

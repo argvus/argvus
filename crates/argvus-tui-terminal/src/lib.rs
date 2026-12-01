@@ -2,14 +2,14 @@
 //! profile. The window runs in the terminal backend (`--term`): Kitty by
 //! default, or `argvus-terminal`, Alacritty, or any command that takes `-e`.
 //!
-//! Usage: argvus-tui-terminal [--class C] [--term T] [--profile P] [--title TITLE] [--materialize-kitty] [--] COMMAND...
+//! Usage: argvus-tui-terminal [--class C] [--term T] [--profile P] [--title TITLE] [--tab-title TITLE] [--materialize-kitty] [--] COMMAND...
 
 mod messages;
 mod panel;
 
 use argvus_tui_terminal_core::font::FontState;
 use argvus_tui_terminal_core::kitty;
-use argvus_tui_terminal_core::opacity::background_opacity;
+use argvus_tui_terminal_core::opacity::{background_opacity, managed_app_background_opacity};
 use argvus_tui_terminal_core::profile::{self, Selection};
 use std::env;
 use std::fs;
@@ -23,6 +23,7 @@ struct Options {
   term: Option<String>,
   profile: String,
   title: Option<String>,
+  tab_title: Option<String>,
   materialize: bool,
   command: Vec<String>,
 }
@@ -116,6 +117,7 @@ fn parse(arguments: &[String]) -> Result<Options, ExitCode> {
     term: None,
     profile: "default".to_string(),
     title: None,
+    tab_title: None,
     materialize: false,
     command: Vec::new(),
   };
@@ -127,7 +129,7 @@ fn parse(arguments: &[String]) -> Result<Options, ExitCode> {
         options.materialize = true;
         index += 1;
       }
-      "--class" | "--term" | "--terminal" | "--profile" | "--title" => {
+      "--class" | "--term" | "--terminal" | "--profile" | "--title" | "--tab-title" => {
         let Some(value) = arguments.get(index + 1) else {
           if argument == "--class" {
             messages::error("launcher.class_requires_value", &[]);
@@ -143,6 +145,7 @@ fn parse(arguments: &[String]) -> Result<Options, ExitCode> {
           "--class" => options.class = value.clone(),
           "--profile" => options.profile = value.clone(),
           "--title" => options.title = Some(value.clone()),
+          "--tab-title" => options.tab_title = Some(value.clone()),
           _ => options.term = Some(value.clone()),
         }
         index += 2;
@@ -161,6 +164,8 @@ fn parse(arguments: &[String]) -> Result<Options, ExitCode> {
           options.term = Some(value.to_string());
         } else if let Some(value) = argument.strip_prefix("--title=") {
           options.title = Some(value.to_string());
+        } else if let Some(value) = argument.strip_prefix("--tab-title=") {
+          options.tab_title = Some(value.to_string());
         } else if let Some(value) = argument.strip_prefix("--profile=") {
           options.profile = value.to_string();
         } else {
@@ -317,9 +322,20 @@ fn runtime_kitty_config(options: &Options, selection: Selection) -> Result<PathB
     "greeter" => output.push_str(kitty::greeter_policy()),
     "control-center" => output.push_str(&kitty::control_center_policy(&control_center_opacity())),
     "taskbar-monitor" => output.push_str(&kitty::taskbar_monitor_policy(
-      options.title.as_deref().unwrap_or("System monitor"),
+      options
+        .tab_title
+        .as_deref()
+        .or(options.title.as_deref())
+        .unwrap_or("System monitor"),
     )),
     _ => {}
+  }
+  if matches!(options.profile.as_str(), "default" | "taskbar-monitor") {
+    let opacity = managed_app_background_opacity(
+      &config_value("/effects/transparency_terminal_enabled"),
+      &config_value("/effects/transparency_terminal_value"),
+    );
+    output.push_str(&format!("background_opacity {opacity}\n"));
   }
   write_file(&destination, &output)?;
   Ok(destination)
@@ -351,6 +367,8 @@ mod tests {
   fn parses_title_and_keeps_command_arguments_after_separator() {
     let options = parse(&arguments(&[
       "--title",
+      "ARGVUS Memory Monitor",
+      "--tab-title",
       "Press q to close",
       "--profile",
       "taskbar-monitor",
@@ -361,7 +379,8 @@ mod tests {
     ]))
     .expect("valid launcher arguments");
 
-    assert_eq!(options.title.as_deref(), Some("Press q to close"));
+    assert_eq!(options.title.as_deref(), Some("ARGVUS Memory Monitor"));
+    assert_eq!(options.tab_title.as_deref(), Some("Press q to close"));
     assert_eq!(options.profile, "taskbar-monitor");
     assert_eq!(
       options.command,

@@ -55,5 +55,9 @@
   "windows.maximize": "최대화/복원",
   "windows.close": "닫기",
   "windows.workspace": "작업공간",
-  "windows.failed": "창을 변경할 수 없습니다. 복구 정보가 보관되었습니다. 다시 시도해 보세요."
+  "windows.failed": "창을 변경할 수 없습니다. 복구 정보가 보관되었습니다. 다시 시도해 보세요.",
+  "monitor.memory.window_title": "ARGVUS Memory Monitor",
+  "monitor.cpu.window_title": "ARGVUS Processor Monitor",
+  "monitor.gpu.window_title": "ARGVUS GPU Monitor",
+  "monitor.temperature.window_title": "ARGVUS Temperature Monitor"
 }

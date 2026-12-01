@@ -55,5 +55,9 @@
   "windows.maximize": "Maximieren/Wiederherstellen",
   "windows.close": "Schließen",
   "windows.workspace": "Arbeitsplatz",
-  "windows.failed": "Das Fenster konnte nicht geändert werden. Die Wiederherstellungsinformationen wurden aufbewahrt. versuchen Sie es erneut."
+  "windows.failed": "Das Fenster konnte nicht geändert werden. Die Wiederherstellungsinformationen wurden aufbewahrt. versuchen Sie es erneut.",
+  "monitor.memory.window_title": "ARGVUS Memory Monitor",
+  "monitor.cpu.window_title": "ARGVUS Processor Monitor",
+  "monitor.gpu.window_title": "ARGVUS GPU Monitor",
+  "monitor.temperature.window_title": "ARGVUS Temperature Monitor"
 }

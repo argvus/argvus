@@ -35,3 +35,7 @@ committed; it is not part of the generated tree.
   configuration.
 - `--panel [--cpu|--mem|--gpu]` embeds btop in the ARGVUS TUI shell. This mode is used by the taskbar;
   without `--panel`, the monitor continues to replace itself with btop.
+
+- `argvus system-monitor --panel --mem` → `ARGVUS Memory Monitor`
+- `argvus system-monitor --panel --cpu` → `ARGVUS Processor Monitor`
+- `argvus system-monitor --panel --gpu` → `ARGVUS GPU Monitor`

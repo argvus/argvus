@@ -55,5 +55,9 @@
   "windows.maximize": "Phóng to / phục hồi",
   "windows.close": "Đóng",
   "windows.workspace": "Miền làm việc",
-  "windows.failed": "Không thể thay đổi cửa sổ. Thông tin phục hồi đã được lưu giữ; hãy thử lại."
+  "windows.failed": "Không thể thay đổi cửa sổ. Thông tin phục hồi đã được lưu giữ; hãy thử lại.",
+  "monitor.memory.window_title": "ARGVUS Memory Monitor",
+  "monitor.cpu.window_title": "ARGVUS Processor Monitor",
+  "monitor.gpu.window_title": "ARGVUS GPU Monitor",
+  "monitor.temperature.window_title": "ARGVUS Temperature Monitor"
 }
