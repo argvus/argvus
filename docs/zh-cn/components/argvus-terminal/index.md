@@ -41,3 +41,5 @@ ARGVUS 控制中心和任务栏 TUI 弹出窗口使用 `argvus tui-terminal`，�
 专用的控制中心窗口（`argvus-control-center`）接收每次启动的 Kitty 覆盖 `confirm_os_window_close=0`，因此合成器关闭操作不会要求确认。该覆盖不会写入共享终端配置文件；其他 TUI 和常规终端保持其现有策略。
 
 ARGVUS 使用默认配置或任务栏监视器配置在 Kitty 中打开窗口时，背景透明度最高为 10%，以确保文字在明暗内容上都清晰可读。这适用于 System Monitor 及 Superfile 和 Yazi 的独立窗口。模糊效果沿用现有设置。重新打开窗口即可应用此限制。
+
+在 Floating Windows 模式下，点击 ARGVUS 标题栏的 × 会立即关闭仅包含空闲 shell 或已识别 ARGVUS 应用的受管 Kitty 窗口。如果 AI 代理、软件包管理器或其他未知命令仍在运行，包括在其他标签页、分屏或后台运行，Kitty 会要求确认。更新后请重新打开 Kitty。如果无法识别窗口，Kitty 会采用常规关闭策略。

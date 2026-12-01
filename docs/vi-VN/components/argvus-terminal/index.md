@@ -63,3 +63,5 @@ LC_ALL và LC_CTYPE trống được kế thừa từ quá trình khởi tạo p
 Cửa sổ Trung tâm điều khiển chuyên dụng (`argvus-control-center`) nhận được ghi đè Kitty `confirm_os_window_close=0` mỗi lần khởi chạy, do đó, hành động đóng bộ tổng hợp không yêu cầu xác nhận. Việc ghi đè không được ghi vào hồ sơ thiết bị đầu cuối dùng chung; các TUI khác và thiết bị đầu cuối thông thường vẫn giữ chính sách hiện có của họ.
 
 Các cửa sổ do ARGVUS mở trong Kitty với hồ sơ mặc định hoặc hồ sơ giám sát của thanh tác vụ có độ trong suốt nền tối đa 10% để chữ dễ đọc trên nội dung sáng hoặc tối. Giới hạn này áp dụng cho System Monitor và các cửa sổ riêng của Superfile và Yazi. Hiệu ứng làm mờ tuân theo cài đặt hiện có. Hãy mở lại cửa sổ để áp dụng giới hạn.
+
+Trong chế độ Floating Windows, nút × trên thanh tiêu đề ARGVUS đóng ngay cửa sổ Kitty được quản lý nếu cửa sổ chỉ có shell đang chờ hoặc ứng dụng ARGVUS được nhận diện. Kitty yêu cầu xác nhận nếu có tác nhân AI, trình quản lý gói hoặc lệnh chưa nhận diện đang chạy, kể cả ở thẻ, ngăn khác hoặc trong nền. Hãy mở lại Kitty sau khi cập nhật. Nếu không xác định được cửa sổ, Kitty áp dụng quy tắc đóng thông thường.

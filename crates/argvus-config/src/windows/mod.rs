@@ -1,5 +1,6 @@
 //! Session window actions and the recoverable minimization registry.
 mod bar;
+mod kitty_close;
 mod layout;
 mod model;
 mod service;
@@ -131,6 +132,7 @@ pub fn run(args: &[String]) -> ExitCode {
         request_on_output("move-here", Some(target), Some(output))?;
       }
       ["list", "--json"] => println!("{}", request("list", None)?),
+      ["close-titlebar", target] => service::close_titlebar(target)?,
       [
         action @ ("toggle" | "minimize" | "restore" | "activate" | "maximize" | "close"),
         target,
@@ -155,7 +157,14 @@ pub fn run(args: &[String]) -> ExitCode {
       if args.first().is_some_and(|action| {
         matches!(
           action.as_str(),
-          "move-here" | "toggle" | "minimize" | "restore" | "activate" | "maximize" | "close"
+          "move-here"
+            | "toggle"
+            | "minimize"
+            | "restore"
+            | "activate"
+            | "maximize"
+            | "close"
+            | "close-titlebar"
         )
       }) && let Ok(i18n) = argvus_i18n::I18n::new("taskbar")
       {

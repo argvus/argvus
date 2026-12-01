@@ -63,3 +63,5 @@ Empty LC_ALL and LC_CTYPE inherited from session initialization are removed from
 The dedicated Control Center window (`argvus-control-center`) receives the per-launch Kitty override `confirm_os_window_close=0`, so the compositor close action does not ask for confirmation. The override is not written into the shared terminal profile; other TUIs and regular terminals keep their existing policy.
 
 Kitty app windows opened by ARGVUS with the default or taskbar monitor profile use at most 10% background transparency to keep text readable over bright or dark content. This includes System Monitor and standalone Superfile and Yazi windows. Blur follows the existing settings. Reopen the window to apply the limit.
+
+In Floating Windows, the ARGVUS title-bar × closes managed Kitty windows immediately when they contain only idle shells or recognized ARGVUS apps. Kitty asks for confirmation when an AI agent, package manager or other unrecognized job is active, including in another tab, split or the background. Reopen Kitty after updating. If the integration cannot identify the window, Kitty uses its usual close policy.

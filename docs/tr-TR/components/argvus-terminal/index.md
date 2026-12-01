@@ -63,3 +63,5 @@ Oturumun başlatılmasından devralınan boş LC_ALL ve LC_CTYPE, Kitty alt orta
 Özel Kontrol Merkezi penceresi (`argvus-control-center`), başlatma başına Kitty geçersiz kılma `confirm_os_window_close=0`'yu alır, böylece besteci kapatma eylemi onay istemez. Geçersiz kılma, paylaşılan terminal profiline yazılmaz; diğer TUI'ler ve normal terminaller mevcut politikalarını korur.
 
 ARGVUS tarafından Kitty’de varsayılan veya görev çubuğu izleyici profiliyle açılan pencerelerde, metnin açık ve koyu içerikler üzerinde okunabilmesi için arka plan saydamlığı en fazla %10 olur. Buna System Monitor ve ayrı Superfile ile Yazi pencereleri dahildir. Bulanıklık mevcut ayarlara uyar. Sınırı uygulamak için pencereyi yeniden açın.
+
+Floating Windows modunda ARGVUS başlık çubuğundaki ×, yalnızca boşta kabuklar veya tanınan ARGVUS uygulamaları içeren yönetilen Kitty pencerelerini hemen kapatır. Başka bir sekmede, bölmede veya arka planda olsa bile bir yapay zekâ aracısı, paket yöneticisi veya bilinmeyen komut çalışıyorsa Kitty onay ister. Güncellemeden sonra Kitty’yi yeniden açın. Pencere belirlenemezse Kitty her zamanki kapatma kuralını uygular.

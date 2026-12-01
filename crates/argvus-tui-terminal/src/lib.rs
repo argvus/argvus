@@ -84,6 +84,14 @@ pub fn run_command(arguments: Vec<String>) -> ExitCode {
       if let Some(title) = &options.title {
         command.args(["--title", title]);
       }
+      let close_watcher = std::path::Path::new("/usr/share/argvus/terminal/close-watcher.py");
+      if options.profile != "greeter" && close_watcher.is_file() {
+        // A previously generated profile may predate the watcher.
+        command.args([
+          "--override",
+          &format!("watcher={}", close_watcher.display()),
+        ]);
+      }
       // A per-launch override avoids changing the shared profile file when
       // another TUI (for example System Monitor) uses the same font profile.
       if let Some(value) = kitty::close_override(&options.class) {

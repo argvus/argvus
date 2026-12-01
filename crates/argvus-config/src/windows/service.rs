@@ -75,6 +75,28 @@ fn on_window(target: &str, statements: &str) -> ConfigResult<()> {
   Ok(())
 }
 
+// Closing a title-bar target has no registry dependency. Keep it in the
+// invoking process so it also works while an older service is still running.
+pub(super) fn close_titlebar(target: &str) -> ConfigResult<()> {
+  let target = address(target)?;
+  let windows = clients()?;
+  if let Some(window) = windows.iter().find(|window| window["address"] == target)
+    && !(mode_applied() && kitty_close::request(window, &windows))
+  {
+    let stable_id = window["stableId"].as_str().unwrap_or_default();
+    let guard = if stable_id.is_empty() {
+      String::new()
+    } else {
+      format!("if w.stable_id ~= {} then return end; ", quote(stable_id))
+    };
+    on_window(
+      target,
+      &format!("{guard}hl.dispatch(hl.dsp.window.close({{window=w}}))"),
+    )?;
+  }
+  Ok(())
+}
+
 fn activation_workspace(target: &str, windows: &[Value], registry: &Registry) -> Option<String> {
   let workspace = registry
     .get(target)
