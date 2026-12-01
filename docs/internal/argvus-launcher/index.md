@@ -27,8 +27,8 @@ All three modes consume the same engine, `results`, ranking, actions and
 `selectedIndex`; QML never reimplements search. `shell.qml` keeps ownership of the
 engine, IPC, theme and state. The classic panel remains in `shell.qml` unchanged,
 while `GridMode.qml` implements both grid variants and `AppGrid.qml` renders the
-shared icon grid. `GridMode.qml` is instantiated twice with `fullscreen: false`
-and `fullscreen: true`.
+shared icon grid. A Loader instantiates only the visible layout. The shared
+category picker selects All or an enabled source in every mode.
 
 The overlay is a single `PanelWindow` anchored to every edge with
 `WlrLayerShell` `Overlay` layer, `Exclusive` keyboard focus and
@@ -68,39 +68,38 @@ restart or a second process.
 The QML process keeps the engine's stdin open and exchanges one JSON object per
 line. Requests contain `op` and, for queries, a monotonic `sequence`, `query` and
 optional `category`. `clients` supplies application/window metadata, including
-whether a window is active. `activate` accepts a visible result ID; it cannot
+whether a window is active. `ready.suspend` advertises support for retiring the
+engine after the panel closes. `activate` accepts a visible result ID; it cannot
 execute arbitrary shell text. `favorite`, `refresh`, `back`, `configure`,
 `rebuild` and `clear_index` are control operations.
 
 Events are `ready` (effective preferences), `results` (sequence and entries),
-`submenu`, `activate` (frontend action), `index_status`, `error` and `close`.
+`submenu`, `activate` (frontend action), `error` and `close`.
 QML discards stale sequences and preserves the selected stable ID on refresh.
 Result actions are serde-tagged enums. Provider failures are logged separately
 and leave other sources usable.
 
-Input and provider collection run on separate workers. Provider snapshots arrive
-progressively; one refresh runs at a time. Name traversal checks cancellation.
-The engine checks preferences every two seconds and reconciles provider/file
-snapshots every thirty seconds, including while hidden. It writes the cached
-name list only when names change or a rebuild is requested. This is periodic
-name reconciliation, not a content index or filesystem event watcher.
+The panel starts the engine when opened. The `suspend` operation cancels searches
+and retires the process after any index build already in progress. Application
+and window model changes are coalesced before sending a new snapshot. File
+searches run on a single cancellable worker and use the same ranking as the
+other sources. File candidates come from normalized title keys and trigram
+matches, with a streaming fallback for approximate matches.
 
-The cache is `$XDG_CACHE_HOME/argvus/launcher/index.json` (falling back to
-`~/.cache`). It is atomically replaced with mode 0600 and can be deleted safely.
-Cache writes and deletion share an advisory file lock. A worker rechecks the
-canonical preferences under that lock before writing, so a paused or removed
-index cannot be recreated by an older scan. Preferences are saved as field
-patches, preserving independent edits from the other interface.
+The SQLite cache is `$XDG_CACHE_HOME/argvus/launcher/index.sqlite3` (falling
+back to `~/.cache`). A missing or 15-minute-old snapshot is renewed when a file
+query needs it. Builds stream eligible names and paths into a private staging
+database with a bounded page cache. Publication is atomic and checks both the
+current file policy and the clear generation. Older JSON caches are replaced
+when a compatible SQLite snapshot is published.
 
-The files source and Index file names toggle are linked: enabling either one
-searches HOME, disabling either one stops file search. With no explicit roots,
-indexing scans the user's HOME. System folders such as
-.config, .cache and .local are excluded even when hidden files are enabled;
-explicit roots and exclusions refine the scan. Other hidden children are omitted
-unless enabled. Symlink traversal is disabled, removed roots are filtered on
-refresh, and missing files disappear from results.
-XDG `recently-used.xbel` supplies local recent-file paths; applications that do
-not register their usage will not appear in that source.
+Without explicit roots, the index covers HOME. XDG state directories and
+automatic build and dependency directories are skipped. A build or dependency
+directory can be searched when configured explicitly as a root. Exclusions
+and the hidden-file setting apply to the configured scope, including XDG recent
+files. Symlinked entries are skipped and paths are rechecked before opening.
+Pausing retains the current snapshot. Clearing removes the snapshot and
+pauses rebuilding.
 
 ## Entry points and compatibility
 

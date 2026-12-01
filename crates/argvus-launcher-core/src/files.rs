@@ -1,22 +1,36 @@
 //! Rebuildable name-only index and XDG recent-file reader.
 use crate::{
-  search::{Action, Entry},
+  search::{self, Action, Entry},
   settings::Settings,
 };
-use serde::{Deserialize, Serialize};
+use rusqlite::{Connection, OptionalExtension};
 use std::{
   env, fs,
-  io::Write,
-  os::unix::fs::OpenOptionsExt,
+  os::unix::{
+    ffi::OsStrExt,
+    fs::{MetadataExt, OpenOptionsExt},
+  },
   path::{Path, PathBuf},
   sync::atomic::{AtomicBool, Ordering},
 };
 
-#[derive(Default, Serialize, Deserialize)]
-pub struct Index {
-  pub files: Vec<PathBuf>,
-  pub scanned: u64,
-  pub skipped: u64,
+const INDEX_TTL_SECS: i64 = 15 * 60;
+const GENERATED_DIRECTORIES: [&str; 8] = [
+  "node_modules",
+  "target",
+  "vendor",
+  "dist",
+  "build",
+  "__pycache__",
+  ".venv",
+  "venv",
+];
+
+fn now_secs() -> i64 {
+  std::time::SystemTime::now()
+    .duration_since(std::time::UNIX_EPOCH)
+    .unwrap_or_default()
+    .as_secs() as i64
 }
 
 /// XDG state directories are never searched, even when hidden files are enabled.
@@ -54,6 +68,14 @@ fn roots(settings: &Settings, home: Option<&Path>) -> Vec<PathBuf> {
   }
 }
 
+fn is_generated_directory(path: &Path) -> bool {
+  path.file_name().is_some_and(|name| {
+    GENERATED_DIRECTORIES
+      .iter()
+      .any(|skip| name.to_string_lossy().eq_ignore_ascii_case(skip))
+  })
+}
+
 fn allowed_with(path: &Path, settings: &Settings, roots: &[PathBuf], system: &[PathBuf]) -> bool {
   let relative = roots
     .iter()
@@ -76,15 +98,7 @@ pub fn cache_path() -> Result<PathBuf, String> {
     .map(PathBuf::from)
     .or_else(|| env::var_os("HOME").map(|home| PathBuf::from(home).join(".cache")))
     .ok_or("HOME is unavailable")?;
-  Ok(base.join("argvus/launcher/index.json"))
-}
-
-pub fn load() -> Index {
-  cache_path()
-    .ok()
-    .and_then(|path| fs::read(path).ok())
-    .and_then(|data| serde_json::from_slice(&data).ok())
-    .unwrap_or_default()
+  Ok(base.join("argvus/launcher/index.sqlite3"))
 }
 
 /// Serializes cache writes and clearing across the engine and Control Center.
@@ -103,110 +117,283 @@ fn cache_lock() -> Result<fs::File, String> {
   Ok(lock)
 }
 
+fn file_policy(settings: &Settings) -> Result<String, String> {
+  let home = home_directory();
+  serde_json::to_string(&(
+    roots(settings, home.as_deref()),
+    &settings.exclusions,
+    settings.include_hidden,
+    system_directories(home.as_deref()),
+  ))
+  .map_err(|error| error.to_string())
+}
+
+fn open_index(path: &Path) -> rusqlite::Result<Connection> {
+  let db = Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+  db.execute_batch("PRAGMA cache_size=-4096; PRAGMA mmap_size=0;")?;
+  Ok(db)
+}
+
+pub fn identity() -> Option<(u64, u64)> {
+  let metadata = fs::metadata(cache_path().ok()?).ok()?;
+  Some((metadata.dev(), metadata.ino()))
+}
+
+pub fn status() -> (usize, u64) {
+  cache_path()
+    .ok()
+    .and_then(|path| {
+      open_index(&path)
+        .ok()?
+        .query_row("SELECT file_count, scanned FROM snapshot", [], |row| {
+          Ok((row.get::<_, i64>(0)? as usize, row.get::<_, i64>(1)? as u64))
+        })
+        .ok()
+    })
+    .unwrap_or_default()
+}
+
+fn invalidate_locked(path: &Path) -> Result<(), String> {
+  let epoch_path = path.with_extension("epoch");
+  let next = epoch(path).wrapping_add(1);
+  fs::write(epoch_path, next.to_string()).map_err(|error| error.to_string())?;
+  for expired in [path.to_path_buf(), path.with_file_name("index.json")] {
+    match fs::remove_file(expired) {
+      Ok(()) => {}
+      Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+      Err(error) => return Err(error.to_string()),
+    }
+  }
+  Ok(())
+}
+
+fn epoch(path: &Path) -> u64 {
+  fs::read_to_string(path.with_extension("epoch"))
+    .ok()
+    .and_then(|text| text.parse().ok())
+    .unwrap_or(0)
+}
+
 pub fn clear() -> Result<(), String> {
   let _lock = cache_lock()?;
-  let path = cache_path()?;
-  match fs::remove_file(path) {
-    Ok(()) => Ok(()),
-    Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
-    Err(e) => Err(e.to_string()),
-  }
+  invalidate_locked(&cache_path()?)
 }
 
-pub fn scan(settings: &Settings, stop: &AtomicBool) -> Index {
-  scan_with(settings, stop, home_directory().as_deref())
+pub fn search_policy_changed(before: &Settings, after: &Settings) -> bool {
+  before.enabled("files") != after.enabled("files")
+    || before.index_enabled != after.index_enabled
+    || before.index_paused != after.index_paused
+    || before.recent_files != after.recent_files
+    || before.include_hidden != after.include_hidden
+    || before.roots != after.roots
+    || before.exclusions != after.exclusions
 }
 
-fn scan_with(settings: &Settings, stop: &AtomicBool, home: Option<&Path>) -> Index {
-  let mut index = Index::default();
-  if !settings.index_enabled || settings.index_paused {
-    return index;
-  }
-  let system = system_directories(home);
-  let mut pending: Vec<PathBuf> = roots(settings, home)
-    .into_iter()
-    .filter_map(|root| fs::canonicalize(root).ok())
-    .collect();
-  let allowed_roots = pending.clone();
-  let mut seen = std::collections::HashSet::new();
-  while let Some(path) = pending.pop() {
-    if stop.load(Ordering::Relaxed) {
-      break;
-    }
-    if !allowed_with(&path, settings, &allowed_roots, &system) || !seen.insert(path.clone()) {
-      continue;
-    }
-    let Ok(entries) = fs::read_dir(&path) else {
-      index.skipped += 1;
-      continue;
-    };
-    for entry in entries {
-      if stop.load(Ordering::Relaxed) {
-        break;
-      }
-      let Ok(entry) = entry else {
-        index.skipped += 1;
-        continue;
-      };
-      let child = entry.path();
-      if !allowed_with(&child, settings, &allowed_roots, &system) {
-        continue;
-      }
-      let Ok(kind) = entry.file_type() else {
-        index.skipped += 1;
-        continue;
-      };
-      // Never follow symlinks: traversal stays under the derived or configured roots.
-      if kind.is_dir() {
-        pending.push(child);
-      } else if kind.is_file() {
-        index.files.push(child);
-      }
-    }
-  }
-  index.files.sort();
-  index.files.dedup();
-  index.scanned = std::time::SystemTime::now()
-    .duration_since(std::time::UNIX_EPOCH)
-    .unwrap_or_default()
-    .as_secs();
-  index
+pub fn eligible(settings: &Settings) -> bool {
+  settings.enabled("files") && settings.index_enabled && !settings.index_paused
 }
 
-pub fn save(index: &Index, expected: &Settings) -> Result<(), String> {
-  let _lock = cache_lock()?;
-  // A clear operation persists pause before taking this lock. An older worker
-  // must not recreate data after the user has removed or excluded its roots.
-  if Settings::load()? != *expected {
+pub fn stale(settings: &Settings) -> bool {
+  let compatible_timestamp = || {
+    let db = open_index(&cache_path().ok()?).ok()?;
+    db.query_row(
+      "SELECT scanned FROM snapshot WHERE policy = ?1",
+      [file_policy(settings).ok()?],
+      |row| row.get::<_, i64>(0),
+    )
+    .ok()
+  };
+  compatible_timestamp().is_none_or(|scanned| now_secs().saturating_sub(scanned) >= INDEX_TTL_SECS)
+}
+
+pub fn rebuild(settings: &Settings, force: bool, stop: &AtomicBool) -> Result<(), String> {
+  if !eligible(settings) {
     return Ok(());
   }
   let path = cache_path()?;
-  let parent = path.parent().ok_or("invalid cache path")?;
-  fs::create_dir_all(parent).map_err(|e| e.to_string())?;
-  let temporary = path.with_extension(format!("{}.tmp", std::process::id()));
+  let started_epoch = {
+    let _lock = cache_lock()?;
+    epoch(&path)
+  };
+  let build_lock = fs::OpenOptions::new()
+    .create(true)
+    .truncate(false)
+    .write(true)
+    .mode(0o600)
+    .open(path.with_extension("build.lock"))
+    .map_err(string_error)?;
+  if force {
+    build_lock.lock().map_err(string_error)?;
+  } else if build_lock.try_lock().is_err() {
+    return Ok(());
+  }
+  if !force && !stale(settings) {
+    return Ok(());
+  }
+  let temporary = path.with_extension("staging");
+  match fs::remove_file(&temporary) {
+    Ok(()) => {}
+    Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+    Err(error) => return Err(error.to_string()),
+  }
   let result = (|| {
-    let mut file = fs::OpenOptions::new()
-      .create(true)
-      .truncate(true)
+    fs::OpenOptions::new()
+      .create_new(true)
       .write(true)
       .mode(0o600)
       .open(&temporary)
-      .map_err(|e| e.to_string())?;
-    file
-      .write_all(&serde_json::to_vec(index).map_err(|e| e.to_string())?)
-      .map_err(|e| e.to_string())?;
-    file.sync_all().map_err(|e| e.to_string())?;
-    fs::rename(&temporary, &path).map_err(|e| e.to_string())
+      .map_err(string_error)?;
+    let policy = file_policy(settings)?;
+    build_snapshot(&temporary, settings, &policy, stop).map_err(string_error)?;
+    let _lock = cache_lock()?;
+    let effective = Settings::load()?;
+    if !stop.load(Ordering::Relaxed)
+      && eligible(&effective)
+      && file_policy(&effective)? == policy
+      && epoch(&path) == started_epoch
+    {
+      fs::rename(&temporary, &path).map_err(string_error)?;
+      let _ = fs::remove_file(path.with_file_name("index.json"));
+    }
+    Ok(())
   })();
-  if result.is_err() {
-    let _ = fs::remove_file(temporary);
-  }
+  let _ = fs::remove_file(&temporary);
   result
 }
 
+fn string_error(error: impl std::fmt::Display) -> String {
+  error.to_string()
+}
+
+fn build_snapshot(
+  path: &Path,
+  settings: &Settings,
+  policy: &str,
+  stop: &AtomicBool,
+) -> rusqlite::Result<()> {
+  let mut db = Connection::open(path)?;
+  db.execute_batch(
+    "PRAGMA cache_size=-8192; PRAGMA temp_store=FILE; PRAGMA journal_mode=OFF;
+     CREATE TABLE snapshot(policy TEXT NOT NULL, scanned INTEGER NOT NULL, file_count INTEGER NOT NULL);
+     CREATE TABLE files(path BLOB NOT NULL UNIQUE, title TEXT NOT NULL, description TEXT NOT NULL);
+     CREATE TABLE directories(path BLOB PRIMARY KEY, visited INTEGER NOT NULL DEFAULT 0) WITHOUT ROWID;
+     CREATE INDEX pending_dirs ON directories(path) WHERE visited=0;",
+  )?;
+  let transaction = db.transaction()?;
+  let home = home_directory();
+  let configured = canonical_roots(settings, home.as_deref());
+  let system = system_directories(home.as_deref());
+  {
+    let mut enqueue = transaction.prepare("INSERT OR IGNORE INTO directories(path) VALUES (?1)")?;
+    for root in &configured {
+      enqueue.execute([root.as_os_str().as_bytes()])?;
+    }
+    let mut pending =
+      transaction.prepare("SELECT path FROM directories WHERE visited=0 LIMIT 1")?;
+    let mut visited = transaction.prepare("UPDATE directories SET visited=1 WHERE path=?1")?;
+    let mut insert = transaction
+      .prepare("INSERT OR IGNORE INTO files(path,title,description) VALUES (?1,?2,?3)")?;
+    while !stop.load(Ordering::Relaxed) {
+      let Some(directory) = pending
+        .query_row([], |row| row.get::<_, Vec<u8>>(0))
+        .optional()?
+      else {
+        break;
+      };
+      visited.execute([&directory])?;
+      let directory = Path::new(std::ffi::OsStr::from_bytes(&directory));
+      if !allowed_with(directory, settings, &configured, &system)
+        || !fs::canonicalize(directory).is_ok_and(|resolved| resolved == directory)
+      {
+        continue;
+      }
+      let Ok(children) = fs::read_dir(directory) else {
+        continue;
+      };
+      for child in children.flatten() {
+        if stop.load(Ordering::Relaxed) {
+          return Ok(());
+        }
+        let path = child.path();
+        if !allowed_with(&path, settings, &configured, &system) {
+          continue;
+        }
+        let Ok(kind) = child.file_type() else {
+          continue;
+        };
+        if kind.is_dir() && !is_generated_directory(&path) {
+          enqueue.execute([path.as_os_str().as_bytes()])?;
+        } else if kind.is_file() {
+          insert.execute(rusqlite::params![
+            path.as_os_str().as_bytes(),
+            search::normalize(&child.file_name().to_string_lossy()),
+            search::normalize(&path.to_string_lossy()),
+          ])?;
+        }
+      }
+    }
+  }
+  if stop.load(Ordering::Relaxed) {
+    return Ok(());
+  }
+  transaction.execute_batch(
+    "DROP TABLE directories;
+     CREATE INDEX by_title ON files(title,path);
+     CREATE VIRTUAL TABLE file_terms USING fts5(title,description,content='files',tokenize='trigram case_sensitive 1');
+     INSERT INTO file_terms(file_terms) VALUES ('rebuild');",
+  )?;
+  transaction.execute(
+    "INSERT INTO snapshot SELECT ?1, ?2, count(*) FROM files",
+    rusqlite::params![policy, now_secs()],
+  )?;
+  transaction.commit()
+}
+
+fn canonical_roots(settings: &Settings, home: Option<&Path>) -> Vec<PathBuf> {
+  roots(settings, home)
+    .iter()
+    .filter_map(|root| fs::canonicalize(root).ok())
+    .collect()
+}
+
+fn valid_path(path: &Path, settings: &Settings, roots: &[PathBuf], system: &[PathBuf]) -> bool {
+  roots.iter().any(|root| path.starts_with(root))
+    && allowed_with(path, settings, roots, system)
+    && fs::canonicalize(path).is_ok_and(|resolved| resolved == path)
+    && path.is_file()
+}
+
+pub fn validate_activation(action: &str, settings: &Settings) -> Option<PathBuf> {
+  if !settings.enabled("files") {
+    return None;
+  }
+  let path = if action.starts_with("file:") {
+    url::Url::parse(action).ok()?.to_file_path().ok()?
+  } else {
+    PathBuf::from(action)
+  };
+  let home = home_directory();
+  valid_path(
+    &path,
+    settings,
+    &canonical_roots(settings, home.as_deref()),
+    &system_directories(home.as_deref()),
+  )
+  .then_some(path)
+}
+
 fn file_entry(path: PathBuf) -> Entry {
+  let action = path
+    .to_str()
+    .map(str::to_owned)
+    .or_else(|| {
+      url::Url::from_file_path(&path)
+        .ok()
+        .map(|url| url.to_string())
+    })
+    .unwrap_or_else(|| path.to_string_lossy().into_owned());
   Entry {
-    id: format!("file:{}", path.display()),
+    id: format!("file:{action}"),
     title: path
       .file_name()
       .unwrap_or_default()
@@ -218,50 +405,277 @@ fn file_entry(path: PathBuf) -> Entry {
     keywords: Vec::new(),
     is_active: false,
     usage_id: String::new(),
-    action: Action::File(path.to_string_lossy().into_owned()),
+    action: Action::File(action),
   }
 }
 
-pub fn entries(index: &Index, settings: &Settings) -> Vec<Entry> {
-  if !settings.enabled("files") {
-    return Vec::new();
+pub fn search_files(
+  settings: &Settings,
+  query: &str,
+  category: &str,
+  stop: &AtomicBool,
+) -> Result<Vec<Entry>, String> {
+  if !settings.enabled("files") || (!category.is_empty() && category != "files") {
+    return Ok(Vec::new());
   }
-  entries_with(index, settings, home_directory().as_deref())
-}
-
-fn entries_with(index: &Index, settings: &Settings, home: Option<&Path>) -> Vec<Entry> {
-  let home = home.map(Path::to_path_buf);
-  let configured_roots: Vec<PathBuf> = roots(settings, home.as_deref())
-    .into_iter()
-    .filter_map(|root| fs::canonicalize(root).ok())
-    .collect();
+  let home = home_directory();
+  let configured = canonical_roots(settings, home.as_deref());
   let system = system_directories(home.as_deref());
-  let mut paths = Vec::new();
-  if settings.index_enabled {
-    paths.extend(
-      index
-        .files
-        .iter()
-        .filter(|path| {
-          configured_roots.iter().any(|root| path.starts_with(root))
-            && allowed_with(path, settings, &configured_roots, &system)
-            && fs::canonicalize(path).is_ok_and(|canonical| canonical == **path)
-            && path.is_file()
-        })
-        .cloned(),
+  let mut best = Vec::new();
+  if settings.recent_files {
+    let recents = recent_with(settings, home.as_deref(), &configured, &system);
+    best = search::rank(
+      &recents.into_iter().map(file_entry).collect::<Vec<_>>(),
+      query,
+      category,
+      settings,
     );
   }
-  if settings.recent_files {
-    paths.extend(recent_with(
-      settings,
-      home.as_deref(),
-      &configured_roots,
-      &system,
-    ));
+  if !settings.index_enabled {
+    return Ok(best);
   }
-  paths.sort();
-  paths.dedup();
-  paths.into_iter().map(file_entry).collect()
+  let Ok(db) = open_index(&cache_path()?) else {
+    return Ok(best);
+  };
+  let compatible = db
+    .query_row("SELECT policy FROM snapshot", [], |row| {
+      row.get::<_, String>(0)
+    })
+    .map_err(string_error)?;
+  if compatible != file_policy(settings)? {
+    return Ok(best);
+  }
+  let normalized = search::normalize(query);
+  if normalized.is_empty() && category.is_empty() {
+    for id in &settings.favorites {
+      let Some(action) = id.strip_prefix("file:") else {
+        continue;
+      };
+      let Some(path) = validate_activation(action, settings) else {
+        continue;
+      };
+      let indexed = db
+        .query_row(
+          "SELECT 1 FROM files WHERE path=?1",
+          [path.as_os_str().as_bytes()],
+          |_| Ok(()),
+        )
+        .optional()
+        .map_err(string_error)?;
+      if indexed.is_some() {
+        best.push(file_entry(path));
+      }
+    }
+    return Ok(search::rank(&best, query, category, settings));
+  }
+
+  let terms = normalized
+    .split_whitespace()
+    .filter(|term| term.chars().count() >= 3)
+    .map(|term| format!(r#""{}""#, term.replace('"', r#""""#)))
+    .collect::<Vec<_>>()
+    .join(" AND ");
+  let has_file_favorites = settings.favorites.iter().any(|id| id.starts_with("file:"));
+  let mut batch = Vec::with_capacity(100);
+  let mut collect = |best: &mut Vec<Entry>,
+                     sql: &str,
+                     parameters: &[&dyn rusqlite::ToSql],
+                     fuzzy_only: bool,
+                     alphabetical: bool|
+   -> rusqlite::Result<()> {
+    let mut statement = db.prepare(sql)?;
+    let mut rows = statement.query(parameters)?;
+    let mut weakest = weakest_result(best, settings, &normalized);
+    while let Some(row) = rows.next()? {
+      if stop.load(Ordering::Relaxed) {
+        break;
+      }
+      let title: &str = row.get_ref(1)?.as_str().map_err(|error| {
+        rusqlite::Error::FromSqlConversionFailure(1, rusqlite::types::Type::Text, Box::new(error))
+      })?;
+      let score = if fuzzy_only {
+        if !search::fuzzy_match(title, &normalized) {
+          continue;
+        }
+        6
+      } else {
+        let description = row.get_ref(2)?.as_str().map_err(|error| {
+          rusqlite::Error::FromSqlConversionFailure(2, rusqlite::types::Type::Text, Box::new(error))
+        })?;
+        let Some(score) = search::score_normalized(title, description, &[], &normalized) else {
+          continue;
+        };
+        score
+      };
+      if !has_file_favorites
+        && weakest
+          .as_ref()
+          .is_some_and(|(weak_score, _, weak_title, _)| {
+            (score, title) > (*weak_score, weak_title.as_str())
+          })
+      {
+        if alphabetical {
+          break;
+        }
+        continue;
+      }
+      let bytes = row.get_ref(0)?.as_blob().map_err(|error| {
+        rusqlite::Error::FromSqlConversionFailure(0, rusqlite::types::Type::Blob, Box::new(error))
+      })?;
+      let path = Path::new(std::ffi::OsStr::from_bytes(bytes));
+      let entry = file_entry(path.to_path_buf());
+      let key = (
+        score,
+        !settings.favorites.contains(&entry.id),
+        title,
+        entry.id.as_str(),
+      );
+      if weakest
+        .as_ref()
+        .is_some_and(|(score, non_favorite, title, id)| {
+          key >= (*score, *non_favorite, title.as_str(), id.as_str())
+        })
+      {
+        continue;
+      }
+      if valid_path(path, settings, &configured, &system) {
+        batch.push(entry);
+      }
+      if batch.len() == 100 {
+        best.append(&mut batch);
+        *best = search::rank(best, query, category, settings);
+        weakest = weakest_result(best, settings, &normalized);
+      }
+    }
+    best.append(&mut batch);
+    *best = search::rank(best, query, category, settings);
+    Ok(())
+  };
+  if normalized.is_empty() && settings.favorites.is_empty() {
+    collect(
+      &mut best,
+      "SELECT path,title,description FROM files ORDER BY title,path",
+      &[],
+      false,
+      true,
+    )
+    .map_err(string_error)?;
+    return Ok(best);
+  }
+  if !has_file_favorites && let Some(end) = prefix_end(&normalized) {
+    collect(
+      &mut best,
+      "SELECT path,title,description FROM files WHERE title >= ?1 AND title < ?2 ORDER BY title,path",
+      &[&normalized, &end], false, true,
+    ).map_err(string_error)?;
+    if best.len() == 100
+      && best
+        .last()
+        .is_some_and(|entry| search::score(entry, &normalized).is_some_and(|score| score <= 1))
+    {
+      return Ok(best);
+    }
+  }
+  let can_have_many_title_matches = || -> rusqlite::Result<bool> {
+    if terms.is_empty() {
+      return Ok(true);
+    }
+    db.query_row(
+      "SELECT count(*) FROM (SELECT rowid FROM file_terms WHERE file_terms MATCH ?1 LIMIT 100)",
+      [&terms],
+      |row| Ok(row.get::<_, i64>(0)? == 100),
+    )
+  };
+  if !has_file_favorites
+    && !normalized.is_empty()
+    && !normalized.contains(' ')
+    && can_have_many_title_matches().map_err(string_error)?
+  {
+    // A common word can occur in nearly every trigram hit. Read the best
+    // title matches in alphabetical order before considering weaker hits.
+    for (sql, maximum_score) in [
+      (
+        "SELECT path,title,description FROM files
+        WHERE instr(' ' || title || ' ', ' ' || ?1 || ' ') > 0 ORDER BY title,path",
+        2,
+      ),
+      (
+        "SELECT path,title,description FROM files
+        WHERE instr(title, ?1) > 0 ORDER BY title,path",
+        3,
+      ),
+    ] {
+      collect(&mut best, sql, &[&normalized], false, true).map_err(string_error)?;
+      if best.len() == 100
+        && best.last().is_some_and(|entry| {
+          search::score(entry, &normalized).is_some_and(|score| score <= maximum_score)
+        })
+      {
+        return Ok(best);
+      }
+    }
+  }
+  if !terms.is_empty() {
+    collect(&mut best, "SELECT path,files.title,files.description FROM file_terms JOIN files ON files.rowid=file_terms.rowid WHERE file_terms MATCH ?1", &[&terms], false, false).map_err(string_error)?;
+  }
+  if terms.is_empty() {
+    collect(
+      &mut best,
+      "SELECT path,title,description FROM files",
+      &[],
+      false,
+      false,
+    )
+    .map_err(string_error)?;
+  } else if best.len() < 100
+    || best
+      .last()
+      .is_some_and(|entry| search::score(entry, &normalized) == Some(6))
+  {
+    // The trigram pass already considered every stronger match.
+    let sql = if has_file_favorites {
+      "SELECT path,title FROM files"
+    } else {
+      "SELECT path,title FROM files ORDER BY title,path"
+    };
+    collect(&mut best, sql, &[], true, !has_file_favorites).map_err(string_error)?;
+  }
+
+  Ok(best)
+}
+
+fn prefix_end(value: &str) -> Option<String> {
+  for (offset, character) in value.char_indices().rev() {
+    let codepoint = u32::from(character);
+    let successor = if codepoint == 0xD7FF {
+      0xE000
+    } else {
+      codepoint + 1
+    };
+    if let Some(next) = char::from_u32(successor) {
+      let mut upper = value[..offset].to_owned();
+      upper.push(next);
+      return Some(upper);
+    }
+  }
+  None
+}
+
+fn weakest_result(
+  best: &[Entry],
+  settings: &Settings,
+  query: &str,
+) -> Option<(u8, bool, String, String)> {
+  if best.len() < 100 {
+    return None;
+  }
+  let entry = best.last()?;
+  Some((
+    search::score(entry, query)?,
+    !settings.favorites.contains(&entry.id),
+    search::normalize(&entry.title),
+    entry.id.clone(),
+  ))
 }
 
 fn recent_with(
@@ -294,8 +708,7 @@ fn recent_with(
             .decoded_and_normalized_value(quick_xml::XmlVersion::default(), reader.decoder())
             && let Ok(url) = url::Url::parse(&value)
             && let Ok(path) = url.to_file_path()
-            && allowed_with(&path, settings, roots, system)
-            && path.is_file()
+            && valid_path(&path, settings, roots, system)
           {
             paths.push(path);
           }
@@ -311,66 +724,41 @@ fn recent_with(
 #[cfg(test)]
 mod tests {
   use super::*;
-  #[test]
-  fn traversal_respects_hidden_exclusions_removals_and_symlinks() {
-    let root = tempfile::tempdir().unwrap();
-    fs::write(root.path().join("visible.txt"), "").unwrap();
-    fs::write(root.path().join(".secret"), "").unwrap();
-    fs::create_dir(root.path().join("excluded")).unwrap();
-    fs::write(root.path().join("excluded/private"), "").unwrap();
-    std::os::unix::fs::symlink("/etc", root.path().join("outside")).unwrap();
-    let mut settings = Settings {
-      index_enabled: true,
-      recent_files: false,
-      roots: vec![root.path().into()],
-      exclusions: vec![root.path().join("excluded")],
-      ..Settings::default()
-    };
-    let index = scan(&settings, &AtomicBool::new(false));
-    assert_eq!(index.files.len(), 1);
-    assert_eq!(entries(&index, &settings).len(), 1);
-    settings.roots.clear();
-    assert!(entries(&index, &settings).is_empty());
-    settings.roots.push(root.path().into());
-    fs::remove_file(&index.files[0]).unwrap();
-    assert!(entries(&index, &settings).is_empty());
-  }
 
   #[test]
-  fn disabled_files_source_hides_indexed_and_recent_files() {
-    let root = tempfile::tempdir().unwrap();
-    let document = root.path().join("note.txt");
-    fs::write(&document, "").unwrap();
-    let mut settings = Settings {
-      index_enabled: true,
-      recent_files: true,
-      roots: vec![root.path().into()],
-      ..Settings::default()
-    };
-    settings.sources.retain(|source| source != "files");
-    let index = scan(&settings, &AtomicBool::new(false));
-    assert!(entries(&index, &settings).is_empty());
-  }
-
-  #[test]
-  fn empty_roots_scan_home_without_system_directories() {
-    let home = tempfile::tempdir().unwrap();
-    let document = home.path().join("Documents/note.txt");
-    fs::create_dir_all(document.parent().unwrap()).unwrap();
-    fs::write(&document, "").unwrap();
-    for name in SYSTEM_HOME_DIRECTORIES {
-      let directory = home.path().join(name);
-      fs::create_dir_all(&directory).unwrap();
-      fs::write(directory.join("private.txt"), "").unwrap();
+  fn snapshot_covers_more_than_ten_thousand_paths() {
+    let temporary = tempfile::tempdir().unwrap();
+    let root = temporary.path().join("documents");
+    fs::create_dir(&root).unwrap();
+    for index in 0..10_010 {
+      fs::write(root.join(format!("document-{index:05}.txt")), "").unwrap();
     }
+    for directory in ["node_modules", ".hidden", "excluded"] {
+      fs::create_dir(root.join(directory)).unwrap();
+      fs::write(root.join(directory).join("ignored.txt"), "").unwrap();
+    }
+    std::os::unix::fs::symlink(root.join("document-00000.txt"), root.join("link.txt")).unwrap();
     let settings = Settings {
-      index_enabled: true,
-      recent_files: false,
-      include_hidden: true,
+      roots: vec![root.clone()],
+      exclusions: vec![root.join("excluded")],
       ..Settings::default()
     };
-    let index = scan_with(&settings, &AtomicBool::new(false), Some(home.path()));
-    assert_eq!(index.files, [document]);
-    assert_eq!(entries_with(&index, &settings, Some(home.path())).len(), 1);
+    let path = temporary.path().join("index.sqlite3");
+    build_snapshot(&path, &settings, "fixture", &AtomicBool::new(false)).unwrap();
+    let db = open_index(&path).unwrap();
+    let count = db
+      .query_row("SELECT file_count FROM snapshot", [], |row| {
+        row.get::<_, i64>(0)
+      })
+      .unwrap();
+    assert_eq!(count, 10_010);
+    let matches = db
+      .query_row(
+        "SELECT count(*) FROM file_terms WHERE file_terms MATCH '10009'",
+        [],
+        |row| row.get::<_, i64>(0),
+      )
+      .unwrap();
+    assert_eq!(matches, 1);
   }
 }

@@ -19,7 +19,10 @@ use std::{
   time::{Duration, Instant},
 };
 
-#[derive(Default, Deserialize)]
+const CHECK_INTERVAL: Duration = Duration::from_secs(2);
+const REFRESH_INTERVAL: Duration = Duration::from_secs(30);
+
+#[derive(Clone, Default, Deserialize)]
 #[serde(default)]
 struct Request {
   op: String,
@@ -34,6 +37,8 @@ enum Message {
   Provider(String, Vec<Entry>),
   Failure(String, String),
   Done,
+  IndexDone(Result<(), String>),
+  FileResults(u64, Result<Vec<Entry>, String>),
   Activated(Result<(), String>),
   End,
 }
@@ -49,6 +54,7 @@ fn response(sequence: u64, entries: &[Entry], error: Option<String>) {
 fn ready(settings: &Settings, language: argvus_i18n::Lang) {
   emit(json!({
     "event": "ready",
+    "suspend": true,
     "settings": settings,
     "locale": language.locale(),
     "rtl": language.direction() == argvus_i18n::TextDirection::RightToLeft,
@@ -66,12 +72,7 @@ fn refresh_builtin(sources: &mut BTreeMap<String, Vec<Entry>>, language: argvus_
   }
 }
 
-fn refresh(
-  sender: mpsc::Sender<Message>,
-  settings: Settings,
-  stop: Arc<AtomicBool>,
-  rebuild: bool,
-) {
+fn refresh(sender: mpsc::Sender<Message>, settings: Settings, stop: Arc<AtomicBool>) {
   std::thread::spawn(move || {
     for source in ["settings", "projects", "ssh"] {
       if stop.load(Ordering::Relaxed) {
@@ -93,29 +94,6 @@ fn refresh(
       };
       if sender.send(message).is_err() {
         return;
-      }
-    }
-    if !stop.load(Ordering::Relaxed) {
-      let mut index = files::load();
-      if settings.enabled("files") && settings.index_enabled && !settings.index_paused {
-        let next = files::scan(&settings, &stop);
-        if !stop.load(Ordering::Relaxed) {
-          // Periodic reconciliation updates the cache only when names change.
-          if (rebuild
-            || files::cache_path().is_ok_and(|path| !path.exists())
-            || index.files != next.files)
-            && let Err(error) = files::save(&next, &settings)
-          {
-            let _ = sender.send(Message::Failure("files".into(), error));
-          }
-          index = next;
-        }
-      }
-      if !stop.load(Ordering::Relaxed) {
-        let _ = sender.send(Message::Provider(
-          "files".into(),
-          files::entries(&index, &settings),
-        ));
       }
     }
     let _ = sender.send(Message::Done);
@@ -169,15 +147,27 @@ fn serve() -> Result<(), String> {
   let mut active_stop = Arc::new(AtomicBool::new(false));
   let mut busy = false;
   let mut pending = true;
-  let mut rebuild = false;
+  let mut suspended = false;
+  let mut index_busy = false;
+  let mut index_stop = Arc::new(AtomicBool::new(false));
+  let mut force_index = false;
+  let mut index_checked = None::<Instant>;
+  let mut index_identity = files::identity();
+  let mut search_busy = false;
+  let mut search_pending = false;
+  let mut search_generation = 0;
+  let mut search_stop = Arc::new(AtomicBool::new(false));
+  let mut file_results = Vec::new();
+  let mut recent_order = crate::usage::recent_order().unwrap_or_default();
   let mut last = Instant::now();
   let mut checked = Instant::now();
   let mut current = Request::default();
   let mut devices: Option<Vec<Entry>> = None;
   let mut visible: Vec<Entry> = Vec::new();
+  let mut reported_sequence = None;
   ready(&settings, language);
   loop {
-    if checked.elapsed() > Duration::from_secs(2) {
+    if !suspended && checked.elapsed() > CHECK_INTERVAL {
       // Pacman replaces the executable while the old process is still running.
       // Wait for the replacement to exist before asking Quickshell to restart us.
       if let (Some(path), Some(running)) = (&executable_path, &running_executable)
@@ -187,11 +177,12 @@ fn serve() -> Result<(), String> {
         active_stop.store(true, Ordering::Relaxed);
         break;
       }
-      if settings.index_enabled
-        && !settings.index_paused
-        && files::cache_path().is_ok_and(|path| !path.exists())
-      {
-        pending = true;
+      if !suspended && index_identity != files::identity() {
+        index_identity = files::identity();
+        index_checked = None;
+        search_generation += 1;
+        search_stop.store(true, Ordering::Relaxed);
+        search_pending = true;
       }
       checked = Instant::now();
       let next_language = providers::language();
@@ -204,49 +195,102 @@ fn serve() -> Result<(), String> {
         refresh_builtin(&mut sources, language);
         ready(&settings, language);
       }
-      match Settings::load() {
-        Ok(next) if next != settings => {
-          settings = next;
-          active_stop.store(true, Ordering::Relaxed);
-          pending = true;
-          sources.remove("files");
-          devices = None;
-          ready(&settings, language);
-        }
-        Err(error) => eprintln!("launcher preferences: {error}"),
-        _ => {}
-      }
     }
-    if !busy && (pending || last.elapsed() > Duration::from_secs(30)) {
+    if suspended && !index_busy {
+      break;
+    }
+    if !suspended && !busy && (pending || last.elapsed() > REFRESH_INTERVAL) {
       active_stop = Arc::new(AtomicBool::new(false));
-      refresh(
-        sender.clone(),
-        settings.clone(),
-        Arc::clone(&active_stop),
-        rebuild,
-      );
+      refresh(sender.clone(), settings.clone(), Arc::clone(&active_stop));
       pending = false;
-      rebuild = false;
       busy = true;
       last = Instant::now();
+    }
+    let needs_files = !suspended
+      && devices.is_none()
+      && current.op == "query"
+      && settings.enabled("files")
+      && (current.category == "files"
+        || (current.category.is_empty()
+          && (!current.query.trim().is_empty()
+            || settings.favorites.iter().any(|id| id.starts_with("file:")))));
+    if !index_busy
+      && files::eligible(&settings)
+      && (force_index
+        || needs_files
+          && index_checked.is_none_or(|checked| checked.elapsed() >= Duration::from_secs(900)))
+    {
+      index_checked = Some(Instant::now());
+      if force_index || files::stale(&settings) {
+        let worker_settings = settings.clone();
+        let tx = sender.clone();
+        let force = std::mem::take(&mut force_index);
+        index_busy = true;
+        index_stop = Arc::new(AtomicBool::new(false));
+        let stop = Arc::clone(&index_stop);
+        std::thread::spawn(move || {
+          let result = files::rebuild(&worker_settings, force, &stop);
+          let _ = tx.send(Message::IndexDone(result));
+        });
+      }
+    }
+    if !search_busy && search_pending {
+      search_pending = false;
+      if needs_files {
+        search_busy = true;
+        search_stop = Arc::new(AtomicBool::new(false));
+        let stop = Arc::clone(&search_stop);
+        let worker_settings = settings.clone();
+        let request = current.clone();
+        let tx = sender.clone();
+        let generation = search_generation;
+        std::thread::spawn(move || {
+          let results =
+            files::search_files(&worker_settings, &request.query, &request.category, &stop);
+          let _ = tx.send(Message::FileResults(generation, results));
+        });
+      }
     }
     let message = match receiver.recv_timeout(Duration::from_millis(100)) {
       Ok(message) => message,
       Err(mpsc::RecvTimeoutError::Timeout) => continue,
       Err(_) => break,
     };
-    let mut redraw = true;
+    let mut redraw = current.op == "query" && !suspended;
     match message {
       Message::End => {
+        index_stop.store(true, Ordering::Relaxed);
         active_stop.store(true, Ordering::Relaxed);
         break;
       }
       Message::Done => {
         busy = false;
         redraw = false;
-        emit(
-          json!({"event":"index_status","count":sources.get("files").map_or(0,Vec::len),"paused":settings.index_paused}),
-        );
+      }
+      Message::IndexDone(result) => {
+        index_busy = false;
+        index_identity = files::identity();
+        if index_stop.load(Ordering::Relaxed) {
+          index_checked = None;
+        }
+        if let Err(error) = result {
+          eprintln!("launcher file index: {error}");
+        }
+        search_generation += 1;
+        search_stop.store(true, Ordering::Relaxed);
+        search_pending = needs_files;
+        redraw = false;
+      }
+      Message::FileResults(generation, result) => {
+        search_busy = false;
+        if generation == search_generation && needs_files {
+          match result {
+            Ok(entries) => file_results = entries,
+            Err(error) => eprintln!("launcher file search: {error}"),
+          }
+        } else {
+          redraw = false;
+        }
       }
       Message::Failure(source, error) => {
         eprintln!("launcher provider {source}: {error}");
@@ -259,7 +303,12 @@ fn serve() -> Result<(), String> {
       }
       Message::Provider(source, entries) => {
         if !active_stop.load(Ordering::Relaxed) {
+          if sources.get(&source) == Some(&entries) {
+            redraw = false;
+          }
           sources.insert(source, entries);
+        } else {
+          redraw = false;
         }
       }
       Message::Activated(result) => {
@@ -292,11 +341,30 @@ fn serve() -> Result<(), String> {
           }
         }
         "query" => {
+          suspended = false;
+          redraw = true;
           current = request;
+          file_results.clear();
+          search_stop.store(true, Ordering::Relaxed);
+          search_generation += 1;
+          search_pending = true;
+        }
+        "suspend" => {
+          suspended = true;
+          reported_sequence = None;
+          current = Request::default();
+          active_stop.store(true, Ordering::Relaxed);
+          search_stop.store(true, Ordering::Relaxed);
+          search_generation += 1;
+          file_results.clear();
+          visible.clear();
+          devices = None;
+          redraw = false;
         }
         "clients" => {
+          let mut changed = false;
           for source in ["applications", "windows"] {
-            let entries = request
+            let entries: Vec<_> = request
               .entries
               .iter()
               .filter(|entry| {
@@ -309,31 +377,52 @@ fn serve() -> Result<(), String> {
               .take(20000)
               .cloned()
               .collect();
-            sources.insert(source.into(), entries);
+            if sources.get(source) != Some(&entries) {
+              sources.insert(source.into(), entries);
+              changed = true;
+            }
           }
+          redraw &= changed;
         }
         "refresh" => {
+          let previous = settings;
           settings = Settings::load()?;
-          active_stop.store(true, Ordering::Relaxed);
-          pending = true;
-          // Hide old file results immediately after a policy change.
-          sources.remove("files");
-          devices = None;
-          ready(&settings, language);
+          let new_order = crate::usage::recent_order().unwrap_or_default();
+          let changed = previous != settings || new_order != recent_order;
+          recent_order = new_order;
+          if files::search_policy_changed(&previous, &settings) {
+            index_stop.store(true, Ordering::Relaxed);
+            reported_sequence = None;
+            file_results.clear();
+            visible.retain(|entry| entry.category != "files");
+            index_checked = None;
+            search_generation += 1;
+            search_stop.store(true, Ordering::Relaxed);
+            search_pending = true;
+          }
+          if previous.sources != settings.sources {
+            active_stop.store(true, Ordering::Relaxed);
+            pending = true;
+          }
+          if previous != settings {
+            ready(&settings, language);
+          }
+          redraw &= changed;
         }
         "rebuild" => {
-          active_stop.store(true, Ordering::Relaxed);
-          pending = true;
-          rebuild = true;
+          force_index = true;
+          redraw = false;
         }
         "clear_index" => {
-          let previous = settings.clone();
-          settings.index_paused = true;
-          settings.save_changes(&previous)?;
-          files::clear()?;
-          sources.remove("files");
-          active_stop.store(true, Ordering::Relaxed);
-          pending = true;
+          index_stop.store(true, Ordering::Relaxed);
+          reported_sequence = None;
+          crate::clear_index()?;
+          settings = Settings::load()?;
+          file_results.clear();
+          visible.retain(|entry| entry.category != "files");
+          search_generation += 1;
+          search_stop.store(true, Ordering::Relaxed);
+          search_pending = true;
           ready(&settings, language);
         }
         "back" => {
@@ -355,6 +444,9 @@ fn serve() -> Result<(), String> {
             settings.favorites.push(request.id);
           }
           settings.save_changes(&previous)?;
+          search_generation += 1;
+          search_stop.store(true, Ordering::Relaxed);
+          search_pending = true;
           ready(&settings, language);
         }
         "activate" => {
@@ -400,6 +492,19 @@ fn serve() -> Result<(), String> {
                 });
                 redraw = false;
               }
+              Action::File(path) => {
+                let tx = sender.clone();
+                let path = path.clone();
+                std::thread::spawn(move || {
+                  let result = Settings::load().and_then(|effective| {
+                    let path = files::validate_activation(&path, &effective)
+                      .ok_or("file no longer available in the selected roots")?;
+                    providers::open_file(&path)
+                  });
+                  let _ = tx.send(Message::Activated(result));
+                });
+                redraw = false;
+              }
               action => {
                 let action = action.clone();
                 let tx = sender.clone();
@@ -417,6 +522,7 @@ fn serve() -> Result<(), String> {
       },
     }
     if redraw {
+      let previous = std::mem::take(&mut visible);
       if let Some(entries) = &devices {
         let mut device_settings = settings.clone();
         device_settings.sources = SOURCES.iter().map(|s| (*s).into()).collect();
@@ -426,20 +532,19 @@ fn serve() -> Result<(), String> {
           search::rank(entries, &current.query, "actions", &device_settings)
         };
       } else {
-        let entries: Vec<_> = sources.values().flatten().cloned().collect();
-        let recent_order = crate::usage::recent_order().unwrap_or_else(|error| {
-          eprintln!("launcher usage history: {error}");
-          Vec::new()
-        });
+        let entries = sources.values().flatten().chain(file_results.iter());
         visible = search::rank_with_recent_order(
-          &entries,
+          entries,
           &current.query,
           &current.category,
           &settings,
           &recent_order,
         );
       }
-      response(current.sequence, &visible, None);
+      if reported_sequence != Some(current.sequence) || visible != previous {
+        response(current.sequence, &visible, None);
+        reported_sequence = Some(current.sequence);
+      }
     }
   }
   Ok(())

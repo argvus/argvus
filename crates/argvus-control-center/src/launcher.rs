@@ -39,6 +39,7 @@ enum Row {
 enum Operation {
   Save,
   RebuildIndex,
+  ClearIndex,
   ClearUsage,
 }
 enum Work {
@@ -104,6 +105,7 @@ impl LauncherPage {
         match operation {
           Operation::Save => {}
           Operation::RebuildIndex => argvus_launcher_core::rebuild_index()?,
+          Operation::ClearIndex => argvus_launcher_core::clear_index()?,
           Operation::ClearUsage => argvus_launcher_core::clear_usage_history()?,
         }
         Ok::<_, String>((Settings::load()?, argvus_launcher_core::index_status()))
@@ -356,7 +358,7 @@ impl LauncherPage {
           (index + 1).min(settings.sources.len() - 1)
         };
         settings.sources.swap(index, next);
-        self.selected = next;
+        self.selected = DisplayMode::ALL.len() + next;
         self.start(Some(settings), Operation::Save);
       }
       return false;
@@ -393,14 +395,13 @@ impl LauncherPage {
             return false;
           }
           Row::Rebuild => {
-            settings.index_enabled = true;
+            Self::set_file_indexing(&mut settings, true);
             settings.index_paused = false;
             self.start(Some(settings), Operation::RebuildIndex);
             return false;
           }
           Row::Clear => {
-            settings.index_paused = true;
-            self.start(Some(settings), Operation::RebuildIndex);
+            self.start(None, Operation::ClearIndex);
             return false;
           }
           Row::ClearUsage => {

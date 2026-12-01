@@ -17,7 +17,7 @@ pub enum Action {
   Help,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Entry {
   pub id: String,
   pub title: String,
@@ -54,8 +54,26 @@ pub fn normalize(text: &str) -> String {
     .join(" ")
 }
 
-fn score(entry: &Entry, query: &str) -> Option<u8> {
+pub(crate) fn score(entry: &Entry, query: &str) -> Option<u8> {
   let title = normalize(&entry.title);
+  let description = normalize(&entry.description);
+  let keywords = entry
+    .keywords
+    .iter()
+    .map(|word| normalize(word))
+    .collect::<Vec<_>>();
+  score_normalized(&title, &description, &keywords, query)
+}
+
+pub(crate) fn score_normalized(
+  title: &str,
+  description: &str,
+  keywords: &[String],
+  query: &str,
+) -> Option<u8> {
+  if query.is_empty() {
+    return Some(0);
+  }
   if title == query {
     return Some(0);
   }
@@ -68,37 +86,32 @@ fn score(entry: &Entry, query: &str) -> Option<u8> {
   if title.contains(query) {
     return Some(3);
   }
-  let keywords = entry
-    .keywords
-    .iter()
-    .map(|word| normalize(word))
-    .collect::<Vec<_>>();
   if keywords.iter().any(|word| word == query) {
     return Some(4);
   }
-  let text = format!(
-    "{} {} {}",
-    title,
-    normalize(&entry.description),
-    keywords.join(" ")
-  );
-  if query.split_whitespace().all(|word| text.contains(word)) {
+  if query.split_whitespace().all(|word| {
+    title.contains(word)
+      || description.contains(word)
+      || keywords.iter().any(|keyword| keyword.contains(word))
+  }) {
     return Some(5);
   }
-  // Subsequence matching is deliberately last: exact intent aliases win.
+  fuzzy_match(title, query).then_some(6)
+}
+
+pub(crate) fn fuzzy_match(title: &str, query: &str) -> bool {
   let mut chars = title.chars();
   query
     .chars()
     .all(|needle| chars.by_ref().any(|ch| ch == needle))
-    .then_some(6)
 }
 
 pub fn rank(entries: &[Entry], query: &str, category: &str, settings: &Settings) -> Vec<Entry> {
-  rank_with_recent_order(entries, query, category, settings, &[])
+  rank_with_recent_order(entries.iter(), query, category, settings, &[])
 }
 
-pub(crate) fn rank_with_recent_order(
-  entries: &[Entry],
+pub(crate) fn rank_with_recent_order<'a>(
+  entries: impl IntoIterator<Item = &'a Entry>,
   query: &str,
   category: &str,
   settings: &Settings,
@@ -108,7 +121,7 @@ pub(crate) fn rank_with_recent_order(
   let is_initial_query = query.is_empty();
   let mut seen = std::collections::HashSet::new();
   let mut matches: Vec<_> = entries
-    .iter()
+    .into_iter()
     .filter(|entry| {
       // Open now suggestions ignore the saved category only when explicitly enabled.
       let is_open_window = is_initial_query

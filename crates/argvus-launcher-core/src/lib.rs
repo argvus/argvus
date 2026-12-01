@@ -19,13 +19,13 @@ pub fn clear_index() -> Result<(), String> {
 
 /// Count and timestamp from the rebuildable cache, for the settings page.
 pub fn index_status() -> (usize, u64) {
-  let index = files::load();
-  (index.files.len(), index.scanned)
+  files::status()
 }
 
-/// Invalidates the name cache. Current preferences decide whether it is rebuilt.
+/// Rebuilds the name cache on the caller's background worker.
 pub fn rebuild_index() -> Result<(), String> {
-  files::clear()
+  let settings = settings::Settings::load()?;
+  files::rebuild(&settings, true, &std::sync::atomic::AtomicBool::new(false))
 }
 
 /// Removes the local application usage history used by search ranking.

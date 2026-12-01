@@ -28,6 +28,7 @@ pub fn settings() -> Result<Vec<Entry>, String> {
     serde_json::from_str(&output(&["control-center", "--search-catalog"])?)
       .map_err(|e| e.to_string())?;
   let lang = language();
+  let interface_language = Lang::detect();
   Ok(
     values
       .into_iter()
@@ -56,7 +57,7 @@ pub fn settings() -> Result<Vec<Entry>, String> {
               "control_center.{}",
               value["category"].as_str().unwrap_or("settings")
             );
-            let title = argvus_i18n::tr(Lang::detect(), &key);
+            let title = argvus_i18n::tr(interface_language, &key);
             if title == key {
               String::new()
             } else {
@@ -201,10 +202,7 @@ pub fn activate(action: &Action) -> Result<(), String> {
     Action::Ssh(host) => {
       command.args(["ssh", "open", host]);
     }
-    Action::File(path) => {
-      command = Command::new("xdg-open");
-      command.arg(path);
-    }
+    Action::File(_) => return Err("file activation requires launcher preferences".into()),
     Action::Configure => {
       command.args(["control-center", "launcher"]);
     }
@@ -235,5 +233,20 @@ pub fn activate(action: &Action) -> Result<(), String> {
     Ok(())
   } else {
     Err(format!("action exited with {status}"))
+  }
+}
+
+pub fn open_file(path: &std::path::Path) -> Result<(), String> {
+  let status = Command::new("xdg-open")
+    .arg(path)
+    .stdin(std::process::Stdio::null())
+    .stdout(std::process::Stdio::null())
+    .stderr(std::process::Stdio::null())
+    .status()
+    .map_err(|error| error.to_string())?;
+  if status.success() {
+    Ok(())
+  } else {
+    Err(format!("xdg-open exited with {status}"))
   }
 }

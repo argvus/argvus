@@ -709,6 +709,7 @@ dependencies = [
  "argvus-control-center-core",
  "argvus-i18n-core",
  "quick-xml",
+ "rusqlite",
  "serde",
  "serde_json",
  "tempfile",

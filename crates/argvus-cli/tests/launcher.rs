@@ -26,9 +26,12 @@ fn universal_session_isolates_failed_providers_and_keeps_query_sequences() {
   // ARGVUS_CONFIG_BIN. Only enable the providers exercised by this test.
   fs::write(
     modules.join("launcher.json"),
-    json!({"sources":["settings","ssh"],"recent_files":false,"index_enabled":false}).to_string(),
+    json!({"sources":["settings","ssh","files"],"recent_files":false,"index_enabled":true})
+      .to_string(),
   )
   .unwrap();
+  let document = root.join("Relatório de férias.txt");
+  fs::write(&document, "").unwrap();
   let commands = root.join("commands");
   fs::create_dir(&commands).unwrap();
   executable(
@@ -37,6 +40,10 @@ fn universal_session_isolates_failed_providers_and_keeps_query_sequences() {
   );
   // A provider failure must not prevent other sources from answering queries.
   executable(&commands.join("ssh"), "#!/bin/sh\nexit 1\n");
+  executable(
+    &commands.join("xdg-open"),
+    "#!/bin/sh\nprintf '%s' \"$1\" > \"$HOME/opened\"\n",
+  );
   let catalogs = Path::new("../../resources/locales");
   let diagnostics = root.join("launcher.stderr");
   let mut child = Command::new(env!("CARGO_BIN_EXE_argvus"))
@@ -119,6 +126,91 @@ fn universal_session_isolates_failed_providers_and_keeps_query_sequences() {
           return Err("stale results survived latest query".into());
         }
         break;
+      }
+    }
+    writeln!(
+      input,
+      "{}",
+      json!({"op":"query","sequence":12,"query":"relatorio de ferias","category":"files"})
+    )
+    .unwrap();
+    loop {
+      let value = receiver
+        .recv_timeout(Duration::from_secs(5))
+        .map_err(|error| error.to_string())?;
+      if value["sequence"] == 12
+        && value["entries"].as_array().is_some_and(|entries| {
+          entries.iter().any(|entry| {
+            entry["title"] == "Relatório de férias.txt" && entry["action"]["kind"] == "file"
+          })
+        })
+      {
+        break;
+      }
+    }
+    writeln!(
+      input,
+      "{}",
+      json!({"op":"query","sequence":13,"query":"relatorio","category":"applications"})
+    )
+    .unwrap();
+    loop {
+      let value = receiver
+        .recv_timeout(Duration::from_secs(5))
+        .map_err(|error| error.to_string())?;
+      if value["sequence"] == 13 {
+        assert_eq!(value["entries"], json!([]));
+        break;
+      }
+    }
+    writeln!(
+      input,
+      "{}",
+      json!({"op":"query","sequence":14,"query":"relatorio","category":""})
+    )
+    .unwrap();
+    let file_id = loop {
+      let value = receiver
+        .recv_timeout(Duration::from_secs(5))
+        .map_err(|error| error.to_string())?;
+      if value["sequence"] == 14
+        && let Some(entries) = value["entries"].as_array()
+        && let Some(file) = entries
+          .iter()
+          .find(|entry| entry["action"]["kind"] == "file")
+      {
+        break file["id"].clone();
+      }
+    };
+    writeln!(input, "{}", json!({"op":"activate","id":file_id})).unwrap();
+    loop {
+      let value = receiver
+        .recv_timeout(Duration::from_secs(5))
+        .map_err(|error| error.to_string())?;
+      if value["event"] == "close" {
+        break;
+      }
+    }
+    assert_eq!(
+      fs::read_to_string(root.join("opened")).unwrap(),
+      document.to_string_lossy()
+    );
+    writeln!(input, "{}", json!({"op":"clear_index"})).unwrap();
+    loop {
+      let value = receiver
+        .recv_timeout(Duration::from_secs(5))
+        .map_err(|error| error.to_string())?;
+      if value["event"] == "ready" && value["settings"]["index_paused"] == true {
+        break;
+      }
+    }
+    assert!(!root.join("cache/argvus/launcher/index.sqlite3").exists());
+    writeln!(input, "{}", json!({"op":"suspend"})).unwrap();
+    loop {
+      match receiver.recv_timeout(Duration::from_secs(5)) {
+        Ok(_) => {}
+        Err(mpsc::RecvTimeoutError::Disconnected) => break,
+        Err(error) => return Err(format!("launcher did not exit on suspend: {error}")),
       }
     }
     Ok::<_, String>(())
