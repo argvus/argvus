@@ -685,3 +685,29 @@ fn dock_pins_restore_in_order_and_reject_invalid_updates() {
   );
   fs::remove_dir_all(directory).unwrap();
 }
+
+#[test]
+fn calendar_database_does_not_hide_legacy_config() {
+  let root = env::temp_dir().join(format!("argvus-config-calendar-{}", std::process::id()));
+  let store = ConfigStore::at(&root);
+  fs::create_dir_all(&store.path).unwrap();
+  fs::write(store.path.join("calendar-events.db"), b"calendar data").unwrap();
+  fs::write(
+    root.join("argvus/config.json"),
+    serde_json::json!({
+      "schema_version": CURRENT_SCHEMA_VERSION,
+      "layout": {"variant": "spaced"}
+    })
+    .to_string(),
+  )
+  .unwrap();
+  assert_eq!(
+    store
+      .load()
+      .unwrap()
+      .get("/layout/variant")
+      .and_then(Value::as_str),
+    Some("spaced")
+  );
+  fs::remove_dir_all(root).unwrap();
+}

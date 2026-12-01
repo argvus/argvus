@@ -54,9 +54,10 @@ argvus taskbar-calendar service
 
 - Конфигурация: `/etc/argvus/taskbar/calendar/config.toml` (системная; по умолчанию поставляется с пакетом).
 - Стили: `/etc/argvus/taskbar/calendar/style.css` и `theme.css`; цвета активной темы ARGVUS берутся из темы, построенной через кеш ниже.
-- Данные: `$XDG_DATA_HOME/argvus-taskbar-calendar/` (или `~/.local/share/argvus-taskbar-calendar/`).
 - Состояние: `$XDG_STATE_HOME/argvus/taskbar/calendar/` (или `~/.local/state/...`); переключение событий хранится там.
 - Кеш: `$XDG_CACHE_HOME/argvus-taskbar-calendar/` (или `~/.cache/argvus-taskbar-calendar/`).
+
+События хранятся в `$XDG_CONFIG_HOME/argvus/config/calendar-events.db` (`~/.config/argvus/config/calendar-events.db`). Если файла нет, календарь автоматически перенесёт старую базу. Копируйте и восстанавливайте всю папку `argvus/config/` при закрытом календаре и остановленной службе напоминаний. После восстановления в новой системе снова включите события в настройках календаря. При обычной очистке из этого файла также удаляются завершившиеся локальные события без повторения.
 
 Цвет подсветки считывается из `~/.config/argvus/data/.accent-color` и применяется во время выполнения поверх цветов темы.
 

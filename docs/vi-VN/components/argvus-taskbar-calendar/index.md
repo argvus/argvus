@@ -71,9 +71,10 @@ trong vòng 30 giây. `sync` chỉ báo cáo các lịch từ xa đã được �
 
 - Cấu hình: `/etc/argvus/taskbar/calendar/config.toml` (toàn hệ thống; mặc định đi kèm gói).
 - Kiểu dáng: `/etc/argvus/taskbar/calendar/style.css` và `theme.css`; màu sắc của chủ đề ARGVUS đang hoạt động đến từ bản dựng chủ đề thông qua bộ đệm bên dưới.
-- Dữ liệu: `$XDG_DATA_HOME/argvus-taskbar-calendar/` (hoặc `~/.local/share/argvus-taskbar-calendar/`).
 - Trạng thái: `$XDG_STATE_HOME/argvus/taskbar/calendar/` (hoặc `~/.local/state/...`); sự kiện chuyển đổi được giữ ở đó.
 - Bộ đệm: `$XDG_CACHE_HOME/argvus-taskbar-calendar/` (hoặc `~/.cache/argvus-taskbar-calendar/`).
+
+Sự kiện được lưu trong `$XDG_CONFIG_HOME/argvus/config/calendar-events.db` (`~/.config/argvus/config/calendar-events.db`). Nếu tệp này chưa tồn tại, Lịch tự động di chuyển cơ sở dữ liệu cũ. Hãy đóng cửa sổ và dừng dịch vụ nhắc việc trước khi sao lưu hoặc khôi phục toàn bộ thư mục `argvus/config/`. Sau khi khôi phục trên bản cài đặt mới, hãy bật lại Sự kiện trong cài đặt Lịch. Quá trình dọn dẹp cũng xóa khỏi tệp này các sự kiện cục bộ đã kết thúc và không lặp lại.
 
 Màu đánh dấu được đọc từ `~/.config/argvus/data/.accent-color` và được áp dụng khi chạy
 bên trên màu sắc của chủ đề.

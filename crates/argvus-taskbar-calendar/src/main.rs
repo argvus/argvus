@@ -147,14 +147,22 @@ fn main() -> Result<()> {
       config::Settings::default()
     }
   };
-  if cli.morphing_session {
-    return morphing::run(paths, settings);
-  }
   if let Some(picker) = cli.morphing_file {
     return picker.run(&settings);
   }
-  if matches!(cli.command, Some(Command::Tooltip)) {
-    if config::load_events_enabled(&paths, &settings) && paths.database.is_file() {
+  let tooltip = matches!(cli.command, Some(Command::Tooltip));
+  if tooltip && !config::load_events_enabled(&paths, &settings) {
+    return Ok(());
+  }
+  let legacy_database = paths.data_dir.join("calendar.db");
+  if !tooltip || (!paths.database.try_exists()? && legacy_database.try_exists()?) {
+    storage::prepare_database(&paths.database, &legacy_database, chrono::Utc::now())?;
+  }
+  if cli.morphing_session {
+    return morphing::run(paths, settings);
+  }
+  if tooltip {
+    if paths.database.is_file() {
       let now = chrono::Local::now();
       let db = storage::Database::open(&paths.database)?;
       for event in db.events_for_day(&chrono::Local, now.date_naive())? {

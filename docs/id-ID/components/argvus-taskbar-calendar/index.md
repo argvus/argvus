@@ -71,9 +71,10 @@ belum diimplementasikan.
 
 - Konfigurasi: `/etc/argvus/taskbar/calendar/config.toml` (seluruh sistem; default dikirimkan bersama paket).
 - Gaya: `/etc/argvus/taskbar/calendar/style.css` dan `theme.css`; warna tema ARGVUS yang aktif berasal dari tema yang dibangun melalui cache di bawah.
-- Data: `$XDG_DATA_HOME/argvus-taskbar-calendar/` (atau `~/.local/share/argvus-taskbar-calendar/`).
 - Negara: `$XDG_STATE_HOME/argvus/taskbar/calendar/` (atau `~/.local/state/...`); tombol acara disimpan di sana.
 - Tembolok: `$XDG_CACHE_HOME/argvus-taskbar-calendar/` (atau `~/.cache/argvus-taskbar-calendar/`).
+
+Acara disimpan di `$XDG_CONFIG_HOME/argvus/config/calendar-events.db` (`~/.config/argvus/config/calendar-events.db`). Jika berkas ini belum ada, Kalender otomatis memigrasikan basis data lama. Cadangkan dan pulihkan seluruh folder `argvus/config/` saat jendela ditutup dan layanan pengingat dihentikan. Setelah pemulihan pada instalasi baru, aktifkan kembali Acara di pengaturan Kalender. Pembersihan rutin juga menghapus acara lokal tanpa pengulangan yang telah berakhir dari berkas ini.
 
 Warna highlight dibaca dari `~/.config/argvus/data/.accent-color` dan diterapkan saat runtime
 di atas warna tema.

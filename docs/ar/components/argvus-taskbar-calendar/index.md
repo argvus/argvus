@@ -71,9 +71,10 @@ argvus taskbar-calendar service
 
 - التكوين: `/etc/argvus/taskbar/calendar/config.toml` (على مستوى النظام؛ يتم الشحن الافتراضي مع الحزمة).
 - الأنماط: `/etc/argvus/taskbar/calendar/style.css` و`theme.css`؛ تأتي ألوان سمة ARGVUS النشطة من تصميم السمة من خلال ذاكرة التخزين المؤقت أدناه.
-- البيانات: `$XDG_DATA_HOME/argvus-taskbar-calendar/` (أو `~/.local/share/argvus-taskbar-calendar/`).
 - الحالة: `$XDG_STATE_HOME/argvus/taskbar/calendar/` (أو `~/.local/state/...`)؛ يتم الاحتفاظ بتبديل الأحداث هناك.
 - ذاكرة التخزين المؤقت: `$XDG_CACHE_HOME/argvus-taskbar-calendar/` (أو `~/.cache/argvus-taskbar-calendar/`).
+
+تُحفظ الأحداث في `$XDG_CONFIG_HOME/argvus/config/calendar-events.db` (`~/.config/argvus/config/calendar-events.db`). إذا لم يكن الملف موجودًا، ينقل التقويم قاعدة البيانات القديمة تلقائيًا. انسخ مجلد `argvus/config/` بالكامل واستعده بعد إغلاق نافذة التقويم وإيقاف خدمة التذكيرات. بعد الاستعادة على تثبيت جديد، فعّل الأحداث مجددًا في إعدادات التقويم. تحذف عملية التنظيف المعتادة من هذا الملف أيضًا الأحداث المحلية غير المتكررة التي انتهت.
 
 تتم قراءة لون التمييز من `~/.config/argvus/data/.accent-color` ويتم تطبيقه في وقت التشغيل
 فوق ألوان الموضوع.

@@ -51,9 +51,10 @@ argvus taskbar-calendar service
 
 - 設定: `/etc/argvus/taskbar/calendar/config.toml`（システム全体; パッケージにデフォルトで付属）。
 - スタイル: `/etc/argvus/taskbar/calendar/style.css` および `theme.css`; アクティブな ARGVUS テーマの色は、以下のキャッシュを通じてビルドされたテーマから取得されます。
-- データ: `$XDG_DATA_HOME/argvus-taskbar-calendar/`（または `~/.local/share/argvus-taskbar-calendar/`）。
 - 状態: `$XDG_STATE_HOME/argvus/taskbar/calendar/`（または `~/.local/state/...`）；イベントトグルはそこに保持されます。
 - キャッシュ: `$XDG_CACHE_HOME/argvus-taskbar-calendar/`（または `~/.cache/argvus-taskbar-calendar/`）。
+
+予定は `$XDG_CONFIG_HOME/argvus/config/calendar-events.db` (`~/.config/argvus/config/calendar-events.db`) に保存されます。このファイルがない場合、カレンダーは旧データベースを自動で移行します。ポップアップを閉じ、リマインダーサービスを停止してから、`argvus/config/` フォルダー全体をバックアップおよび復元してください。新規インストール先で復元した後は、カレンダー設定で予定を再度有効にしてください。通常のクリーンアップでは、終了した繰り返しのないローカル予定もこのファイルから削除されます。
 
 ハイライト色は `~/.config/argvus/data/.accent-color` から読み取られ、テーマの色の上にランタイムで適用されます。
 

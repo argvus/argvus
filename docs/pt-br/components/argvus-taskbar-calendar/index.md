@@ -67,9 +67,10 @@ informa os calendários remotos configurados; a sincronização CalDAV ainda nã
 
 - Configuração: `/etc/argvus/taskbar/calendar/config.toml` (válida para o sistema; um padrão é instalado pelo pacote).
 - Estilos: `style.css` e `theme.css` no mesmo diretório; as cores do tema ativo do ARGVUS vêm do build do tema, pelo cache abaixo.
-- Dados: `$XDG_DATA_HOME/argvus-taskbar-calendar/` (ou `~/.local/share/argvus-taskbar-calendar/`).
 - Estado: `$XDG_STATE_HOME/argvus/taskbar/calendar/` (ou `~/.local/state/...`); a chave de eventos fica ali.
 - Cache: `$XDG_CACHE_HOME/argvus-taskbar-calendar/` (ou `~/.cache/argvus-taskbar-calendar/`).
+
+Os eventos ficam em `$XDG_CONFIG_HOME/argvus/config/calendar-events.db` (`~/.config/argvus/config/calendar-events.db`). O Calendar migra automaticamente a base antiga se esse arquivo não existir. Copie e restaure toda a pasta `argvus/config/` com o popup fechado e o serviço de lembretes parado. Numa instalação nova, reative Eventos nas configurações do Calendar. A limpeza habitual também remove desse arquivo os eventos locais vencidos sem recorrência.
 
 A cor de destaque é lida de `~/.config/argvus/data/.accent-color` e aplicada em tempo de execução,
 por cima das cores do tema.

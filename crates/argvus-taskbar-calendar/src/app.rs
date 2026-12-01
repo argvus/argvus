@@ -82,7 +82,6 @@ pub fn status_report(paths: &Paths) -> Result<String> {
         "Events/reminders: {events} ({})",
         paths.events_enabled_file.display()
       ),
-      format!("Data: {}", paths.data_dir.display()),
       format!("State: {}", paths.state_dir.display()),
       format!("Cache: {}", paths.cache_dir.display()),
       format!("Calendars: {}", db.calendars()?.len()),

@@ -72,9 +72,10 @@ implemented yet.
 
 - Configuration: `/etc/argvus/taskbar/calendar/config.toml` (system-wide; a default ships with the package).
 - Styles: `/etc/argvus/taskbar/calendar/style.css` and `theme.css`; the colours of the active ARGVUS theme come from the theme build through the cache below.
-- Data: `$XDG_DATA_HOME/argvus-taskbar-calendar/` (or `~/.local/share/argvus-taskbar-calendar/`).
 - State: `$XDG_STATE_HOME/argvus/taskbar/calendar/` (or `~/.local/state/...`); the events toggle is kept there.
 - Cache: `$XDG_CACHE_HOME/argvus-taskbar-calendar/` (or `~/.cache/argvus-taskbar-calendar/`).
+
+Events are stored in `$XDG_CONFIG_HOME/argvus/config/calendar-events.db` (`~/.config/argvus/config/calendar-events.db`). The Calendar automatically migrates the old database if this file is absent. Back up and restore the whole `argvus/config/` folder with the popup closed and the reminder service stopped. After restoring on a fresh installation, enable Events again in Calendar Settings. The usual cleanup removes expired local events without recurrence from this file too.
 
 The highlight color is read from `~/.config/argvus/data/.accent-color` and applied at runtime
 on top of the theme's colours.

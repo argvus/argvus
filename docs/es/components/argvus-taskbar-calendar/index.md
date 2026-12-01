@@ -50,9 +50,10 @@ Los archivos importados `.ics` conservan sus fechas, zonas horarias (`TZID`) y a
 
 - Configuración: `/etc/argvus/taskbar/calendar/config.toml` (a nivel del sistema; un valor predeterminado se incluye con el paquete).
 - Estilos: `/etc/argvus/taskbar/calendar/style.css` y `theme.css`; los colores del tema activo ARGVUS provienen del tema construido a través de la caché a continuación.
-- Datos: `$XDG_DATA_HOME/argvus-taskbar-calendar/` (o `~/.local/share/argvus-taskbar-calendar/`).
 - Estado: `$XDG_STATE_HOME/argvus/taskbar/calendar/` (o `~/.local/state/...`); el interruptor de eventos se mantiene allí.
 - Caché: `$XDG_CACHE_HOME/argvus-taskbar-calendar/` (o `~/.cache/argvus-taskbar-calendar/`).
+
+Los eventos se guardan en `$XDG_CONFIG_HOME/argvus/config/calendar-events.db` (`~/.config/argvus/config/calendar-events.db`). Si el archivo no existe, el calendario migra la base de datos anterior automáticamente. Copia y restaura toda la carpeta `argvus/config/` con la ventana cerrada y el servicio de recordatorios detenido. Tras restaurar en una instalación nueva, vuelve a activar Eventos en los ajustes. La limpieza habitual también elimina de este archivo los eventos locales vencidos sin recurrencia.
 
 El color de resaltado se lee de `~/.config/argvus/data/.accent-color` y se aplica en tiempo de ejecución
 encima de los colores del tema.

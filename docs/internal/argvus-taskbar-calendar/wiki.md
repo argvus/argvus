@@ -115,7 +115,7 @@ Single-instance control over a UNIX socket in the cache dir.
 
 ## Storage — `src/storage/database.rs`
 
-SQLite persistence (rusqlite). `Database::open(path)` runs migrations on open.
+SQLite persistence (rusqlite). The active database is `argvus/config/calendar-events.db` under the ARGVUS configuration home. On first use the Calendar stages a SQLite snapshot of the legacy data directory database, purges expired local events and publishes the snapshot without replacing an existing database. `Database::open(path)` runs schema migrations on open.
 
 - `open(path)` — opens the database and migrates the schema.
 - `migrate()` — applies pending migrations.

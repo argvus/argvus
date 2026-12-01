@@ -71,9 +71,10 @@ argvus taskbar-calendar service
 
 - कॉन्फ़िगरेशन: `/etc/argvus/taskbar/calendar/config.toml` (सिस्टम-व्यापी; पैकेज के साथ एक डिफ़ॉल्ट जहाज)।
 - शैलियाँ: `/etc/argvus/taskbar/calendar/style.css` और `theme.css`; सक्रिय ARGVUS थीम के रंग नीचे दिए गए कैश के माध्यम से थीम बिल्ड से आते हैं।
-- डेटा: `$XDG_DATA_HOME/argvus-taskbar-calendar/` (या `~/.local/share/argvus-taskbar-calendar/`)।
 - स्थिति: `$XDG_STATE_HOME/argvus/taskbar/calendar/` (या `~/.local/state/...`); इवेंट टॉगल वहां रखा जाता है।
 - कैश: `$XDG_CACHE_HOME/argvus-taskbar-calendar/` (या `~/.cache/argvus-taskbar-calendar/`)।
+
+इवेंट `$XDG_CONFIG_HOME/argvus/config/calendar-events.db` (`~/.config/argvus/config/calendar-events.db`) में सहेजे जाते हैं। यह फ़ाइल मौजूद न हो तो कैलेंडर पुराने डेटाबेस को अपने आप स्थानांतरित करता है। पॉपअप बंद करके और रिमाइंडर सेवा रोककर पूरे `argvus/config/` फ़ोल्डर का बैकअप लें और उसे पुनर्स्थापित करें। नई स्थापना पर फ़ोल्डर लौटाने के बाद कैलेंडर सेटिंग्स में इवेंट फिर से चालू करें। नियमित सफ़ाई इस फ़ाइल से समाप्त हो चुके गैर-आवर्ती स्थानीय इवेंट भी हटाती है।
 
 हाइलाइट रंग `~/.config/argvus/data/.accent-color` से पढ़ा जाता है और रनटाइम पर लागू किया जाता है
 थीम के रंगों के शीर्ष पर।

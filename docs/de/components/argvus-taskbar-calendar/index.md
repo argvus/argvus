@@ -54,9 +54,10 @@ innerhalb von 30 Sekunden. `sync` meldet nur die konfigurierten entfernten Kalen
 
 - Konfiguration: `/etc/argvus/taskbar/calendar/config.toml` (systemweit; ein Standard wird mit dem Paket geliefert).
 - Stile: `/etc/argvus/taskbar/calendar/style.css` und `theme.css`; die Farben des aktiven ARGVUS-Themes stammen aus dem Theme, das über den untenstehenden Cache aufgebaut wird.
-- Daten: `$XDG_DATA_HOME/argvus-taskbar-calendar/` (oder `~/.local/share/argvus-taskbar-calendar/`).
 - Zustand: `$XDG_STATE_HOME/argvus/taskbar/calendar/` (oder `~/.local/state/...`); die Ereignisumschaltung wird dort gespeichert.
 - Cache: `$XDG_CACHE_HOME/argvus-taskbar-calendar/` (oder `~/.cache/argvus-taskbar-calendar/`).
+
+Termine werden in `$XDG_CONFIG_HOME/argvus/config/calendar-events.db` (`~/.config/argvus/config/calendar-events.db`) gespeichert. Fehlt die Datei, übernimmt der Kalender automatisch die alte Datenbank. Sichern und restaurieren Sie den ganzen Ordner `argvus/config/` bei geschlossenem Kalenderfenster und gestopptem Erinnerungsdienst. Aktivieren Sie nach der Wiederherstellung auf einer Neuinstallation die Termine erneut in den Kalendereinstellungen. Die automatische Bereinigung entfernt auch aus dieser Datei abgelaufene lokale Einzeltermine.
 
 Die Highlight-Farbe wird aus `~/.config/argvus/data/.accent-color` gelesen und zur Laufzeit
 über den Farben des Themes angewendet.

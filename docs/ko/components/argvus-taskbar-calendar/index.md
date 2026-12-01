@@ -50,9 +50,10 @@ argvus taskbar-calendar service
 
 - 구성: `/etc/argvus/taskbar/calendar/config.toml` (시스템 전체; 기본값은 패키지와 함께 제공됩니다).
 - 스타일: `/etc/argvus/taskbar/calendar/style.css` 및 `theme.css`; 활성 ARGVUS 테마의 색상은 아래 캐시를 통해 빌드된 테마에서 가져옵니다.
-- 데이터: `$XDG_DATA_HOME/argvus-taskbar-calendar/` (또는 `~/.local/share/argvus-taskbar-calendar/`).
 - 상태: `$XDG_STATE_HOME/argvus/taskbar/calendar/` (또는 `~/.local/state/...`); 이벤트 토글이 여기에 저장됩니다.
 - 캐시: `$XDG_CACHE_HOME/argvus-taskbar-calendar/` (또는 `~/.cache/argvus-taskbar-calendar/`).
+
+일정은 `$XDG_CONFIG_HOME/argvus/config/calendar-events.db` (`~/.config/argvus/config/calendar-events.db`)에 저장됩니다. 파일이 없으면 캘린더가 이전 데이터베이스를 자동으로 이전합니다. 팝업을 닫고 알림 서비스를 중지한 뒤 `argvus/config/` 폴더 전체를 백업하고 복원하세요. 새 설치에서 복원한 후에는 캘린더 설정에서 일정을 다시 활성화하세요. 기존 정리 기능은 종료된 반복 없는 로컬 일정도 이 파일에서 삭제합니다.
 
 하이라이트 색상은 `~/.config/argvus/data/.accent-color`에서 읽어 테마 색상 위에 실행 시 적용됩니다.
 

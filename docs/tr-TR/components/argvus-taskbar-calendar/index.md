@@ -71,9 +71,10 @@ henüz uygulanmadı.
 
 - Yapılandırma: `/etc/argvus/taskbar/calendar/config.toml` (sistem genelinde; varsayılan, paketle birlikte gönderilir).
 - Stiller: `/etc/argvus/taskbar/calendar/style.css` ve `theme.css`; Aktif ARGVUS temasının renkleri aşağıdaki önbellek aracılığıyla tema yapısından gelir.
-- Veri: `$XDG_DATA_HOME/argvus-taskbar-calendar/` (veya `~/.local/share/argvus-taskbar-calendar/`).
 - Durum: `$XDG_STATE_HOME/argvus/taskbar/calendar/` (veya `~/.local/state/...`); olaylar geçişi orada tutulur.
 - Önbellek: `$XDG_CACHE_HOME/argvus-taskbar-calendar/` (veya `~/.cache/argvus-taskbar-calendar/`).
+
+Etkinlikler `$XDG_CONFIG_HOME/argvus/config/calendar-events.db` (`~/.config/argvus/config/calendar-events.db`) dosyasında saklanır. Dosya yoksa Takvim eski veritabanını otomatik olarak taşır. Pencere kapalı ve anımsatıcı hizmeti durdurulmuşken `argvus/config/` klasörünün tamamını yedekleyin ve geri yükleyin. Yeni bir kurulumda geri yükledikten sonra Takvim ayarlarında Etkinlikler’i yeniden açın. Olağan temizleme, sona eren ve yinelenmeyen yerel etkinlikleri bu dosyadan da siler.
 
 Vurgu rengi `~/.config/argvus/data/.accent-color`'dan okunur ve çalışma zamanında uygulanır
 Temanın renklerinin üstünde.

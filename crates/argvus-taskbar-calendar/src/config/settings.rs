@@ -257,8 +257,7 @@ pub fn effective_config_file(paths: &Paths) -> PathBuf {
 
 pub fn resolve_paths() -> Result<Paths> {
   let config_dir = PathBuf::from("/etc/argvus/taskbar/calendar");
-  let data_dir =
-    ensure(xdg_home("XDG_DATA_HOME", ".local/share")?.join("argvus-taskbar-calendar"))?;
+  let data_dir = xdg_home("XDG_DATA_HOME", ".local/share")?.join("argvus-taskbar-calendar");
   let state_dir = ensure(
     xdg_home("XDG_STATE_HOME", ".local/state")?
       .join("argvus")
@@ -268,8 +267,17 @@ pub fn resolve_paths() -> Result<Paths> {
   let cache_dir = ensure(xdg_home("XDG_CACHE_HOME", ".cache")?.join("argvus-taskbar-calendar"))?;
   let config_home = xdg_home("XDG_CONFIG_HOME", ".config")?;
   let argvus_config_dir = config_home.join("argvus");
+  let backup_home = std::env::var_os("ARGVUS_CONFIG_HOME")
+    .filter(|path| !path.is_empty())
+    .map(PathBuf::from)
+    .unwrap_or(config_home.clone());
+  if !backup_home.is_absolute() {
+    return Err(ArgvusError::Configuration(
+      "Calendar configuration home must be absolute".into(),
+    ));
+  }
   Ok(Paths {
-    database: data_dir.join("calendar.db"),
+    database: backup_home.join("argvus/config/calendar-events.db"),
     config_file: config_dir.join("config.toml"),
     legacy_settings_file: config_dir.join("settings.toml"),
     user_config_file: config_home
@@ -355,7 +363,7 @@ fn ensure(path: PathBuf) -> Result<PathBuf> {
 }
 
 fn xdg_home(var: &str, fallback: &str) -> Result<PathBuf> {
-  if let Some(path) = std::env::var_os(var) {
+  if let Some(path) = std::env::var_os(var).filter(|path| !path.is_empty()) {
     return Ok(PathBuf::from(path));
   }
   let home = std::env::var_os("HOME")

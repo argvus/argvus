@@ -55,9 +55,10 @@ argvus taskbar-calendar service
 
 - 配置：`/etc/argvus/taskbar/calendar/config.toml`（系统范围；软件包自带默认配置）。
 - 样式：`/etc/argvus/taskbar/calendar/style.css` 和 `theme.css`；活动 ARGVUS 主题的颜色来自通过以下缓存构建的主题。
-- 数据：`$XDG_DATA_HOME/argvus-taskbar-calendar/`（或 `~/.local/share/argvus-taskbar-calendar/`）。
 - 状态：`$XDG_STATE_HOME/argvus/taskbar/calendar/`（或 `~/.local/state/...`）；事件切换保存在这里。
 - 缓存：`$XDG_CACHE_HOME/argvus-taskbar-calendar/`（或 `~/.cache/argvus-taskbar-calendar/`）。
+
+事件保存在 `$XDG_CONFIG_HOME/argvus/config/calendar-events.db` (`~/.config/argvus/config/calendar-events.db`)。如果该文件不存在，日历会自动迁移旧数据库。请在关闭日历弹窗并停止提醒服务后备份和恢复整个 `argvus/config/` 文件夹。在新系统中恢复后，请在日历设置中重新启用事件。常规清理也会从该文件中删除已过期的本地非重复事件。
 
 高亮颜色从 `~/.config/argvus/data/.accent-color` 读取，并在运行时应用于主题颜色之上。
 

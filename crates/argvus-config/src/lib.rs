@@ -483,6 +483,22 @@ impl ConfigDocument {
   }
 }
 
+fn has_json_modules(directory: &Path) -> io::Result<bool> {
+  if !directory.is_dir() {
+    return Ok(false);
+  }
+  for entry in fs::read_dir(directory)? {
+    if entry?
+      .path()
+      .extension()
+      .is_some_and(|extension| extension == "json")
+    {
+      return Ok(true);
+    }
+  }
+  Ok(false)
+}
+
 #[derive(Debug, Clone)]
 pub struct ConfigStore {
   pub path: PathBuf,
@@ -633,7 +649,7 @@ impl ConfigStore {
 
   fn load_legacy_or_modules(&self, root: &Path) -> ConfigResult<ConfigDocument> {
     let directory = self.module_directory();
-    if directory.is_dir() && fs::read_dir(&directory)?.next().is_some() {
+    if has_json_modules(&directory)? {
       return self.load_modular(false);
     }
     let legacy = root.join("config.json");
@@ -692,7 +708,7 @@ impl ConfigStore {
       .create(&directory)?;
     let legacy = root.join("config.json");
     let backup = root.join(BACKUP_FILE);
-    if directory.is_dir() && fs::read_dir(&directory)?.next().is_some() {
+    if has_json_modules(&directory)? {
       let previous = self.load_modular(false)?;
       let contents = format!(
         "{}\n",
