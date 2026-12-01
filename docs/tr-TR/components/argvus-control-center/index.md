@@ -703,3 +703,4 @@ Dock Ayarları → Görünüm bölümünde **ARGVUS Dark** veya **ARGVUS Light**
 
 - Control Center → Masaüstü & Access → Finger Shortcuts → all_shortcuts
 - Control Center → Görünüm görünümü → Taskbar → Icons → taskbar_optional_modules → Parola Üretici · `/taskbar/icons/password_generator_enabled` = `true`
+- Control Center → Uygulama Style → Parola Üretici · TUI (Varsayılan olarak) / GTK

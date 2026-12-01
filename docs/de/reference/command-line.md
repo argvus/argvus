@@ -183,6 +183,8 @@ Die Ecken übernehmen die Rundung aus dem Control Center oder der Modusauswahl.
 
 **ARGVUS Passwortgenerator** · `argvus password-generator` · `Super + Shift + P`
 
+Control Center → Anwendungsstil → Passwortgenerator · TUI (Standard) / GTK
+
 - **Zufällig** · 8–100 zeichen · Ziffern · Sonderzeichen
 - **Wörter** · 3–20 teile · Mit einem Großbuchstaben beginnen · Ganze Wörter verwenden
 - **PIN** · 3–12

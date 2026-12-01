@@ -1,6 +1,7 @@
 //! Keyboard-first password generator.
 mod clipboard;
 mod generator;
+mod gtk_view;
 mod view;
 
 use argvus_i18n::Lang;
@@ -138,6 +139,14 @@ impl Generator {
 }
 
 fn main() -> ExitCode {
+  match std::env::args_os().nth(1).as_deref() {
+    Some(argument) if argument == "--gtk" => return ExitCode::from(gtk_view::run().get()),
+    None => {}
+    _ => {
+      eprintln!("usage: argvus password-generator");
+      return ExitCode::FAILURE;
+    }
+  }
   if !io::stdin().is_terminal() || !io::stdout().is_terminal() {
     eprintln!("usage: argvus password-generator");
     return ExitCode::FAILURE;

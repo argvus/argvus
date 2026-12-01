@@ -48,6 +48,16 @@ pub(super) fn validate_appearance(document: &ConfigDocument) -> ConfigResult<()>
       "appearance.gtk_mode is invalid".into(),
     ));
   }
+  if let Some(value) = document.get(password_generator::INTERFACE_POINTER)
+    && value
+      .as_str()
+      .and_then(password_generator::Interface::parse)
+      .is_none()
+  {
+    return Err(ConfigError::Invalid(
+      "appearance.password_generator_interface must be tui or gtk".into(),
+    ));
+  }
   if let Some(icon_theme) = object.get("icon_theme") {
     let valid = icon_theme.as_str().is_some_and(|value| {
       value.len() <= 128 && value != "." && value != ".." && !value.contains(['/', '\0'])

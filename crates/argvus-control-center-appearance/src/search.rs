@@ -11,6 +11,10 @@ pub const SEARCH_PAGES: &[(&str, AppearancePage)] = &[
     "appearance/application_style",
     AppearancePage::ApplicationStyle,
   ),
+  (
+    "appearance/password-generator",
+    AppearancePage::PasswordGenerator,
+  ),
   ("appearance/summary", AppearancePage::Home),
   ("appearance/themes", AppearancePage::Themes),
   ("appearance/wallpapers", AppearancePage::Wallpapers),

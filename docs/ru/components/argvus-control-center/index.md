@@ -643,3 +643,4 @@ Quickshell: `launcher/Theme.qml`
 
 - Control Center → Рабочий стол и ввод → Сочетания клавиш → Все ярлыки
 - Control Center → Внешний вид → Панель задач → Иконки → Дополнительные модули → Генератор паролей · `/taskbar/icons/password_generator_enabled` = `true`
+- Control Center → Стиль приложения → Генератор паролей · TUI (По умолчанию) / GTK

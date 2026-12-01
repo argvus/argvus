@@ -710,3 +710,4 @@ Chọn **ARGVUS Dark** hoặc **ARGVUS Light** trong Cài đặt Dock → Giao d
 
 - Control Center → Nhập & vào màn hình nền → Phím tắt → all_shortcuts
 - Control Center → Diện mạo → Thanh tác vụ → Biểu tượng → taskbar_optional_modules → Trình tạo mật khẩu · `/taskbar/icons/password_generator_enabled` = `true`
+- Control Center → Kiểu ứng dụng → Trình tạo mật khẩu · TUI (Mặc định) / GTK

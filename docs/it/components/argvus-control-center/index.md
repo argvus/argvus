@@ -646,3 +646,4 @@ Scegli **ARGVUS Dark** o **ARGVUS Light** in Impostazioni Dock → Aspetto. La b
 
 - Control Center → Desktop e input → Scorciatoie da tastiera → Tutte le scorciatoie
 - Control Center → Aspetto → Barra delle applicazioni → Icone → Moduli opzionali → Generatore di password · `/taskbar/icons/password_generator_enabled` = `true`
+- Control Center → Stile dell'applicazione → Generatore di password · TUI (Predefinito) / GTK

@@ -2252,6 +2252,7 @@
   "control_center.taskbar_update_error": "Error en la comprobación de actualización",
   "control_center.taskbar_update_no_helper": "AUR helper paru o yay no está instalado",
   "control_center.taskbar_password_generator": "Generador de contraseñas",
+  "control_center.password_generator": "Generador de contraseñas",
   "control_center.taskbar_ai_agents": "Agentes de IA",
   "control_center.snapshot.output_limit": "La salida superó el límite admitido.",
   "control_center.snapshot.comparison_truncated": "Mostrando las primeras rutas modificadas:",

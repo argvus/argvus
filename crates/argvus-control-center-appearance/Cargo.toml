@@ -6,6 +6,7 @@ license.workspace = true
 rust-version.workspace = true
 
 [dependencies]
+argvus-config.workspace = true
 argvus-control-center-core = { workspace = true }
 argvus-i18n.workspace = true
 argvus-theme.workspace = true

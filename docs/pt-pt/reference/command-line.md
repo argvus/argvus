@@ -188,6 +188,8 @@ Use **Limpar histórico** ou pressione **Delete** na lista e confirme. A limpeza
 
 **ARGVUS Gerador de Palavras-passe** · `argvus password-generator` · `Super + Shift + P`
 
+Control Center → Estilo de Aplicação → Gerador de Palavras-passe · TUI (Padrão) / GTK
+
 - **Aleatória** · 8–100 caracteres · Números · Símbolos
 - **Palavras** · 3–20 partes · Começar por maiúscula · Usar palavras completas
 - **PIN** · 3–12

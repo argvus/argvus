@@ -3,7 +3,8 @@ use crate::commands::{PrivateCommand, required_executable};
 use crate::control_center::{
   find_client_address, focus_window, status_code, try_lock, wait_for_registration,
 };
-use crate::exec::{Failure, Outcome};
+use crate::exec::{Failure, Outcome, replace_process};
+use argvus_config_core::{ConfigStore, password_generator::Interface};
 use std::{
   ffi::OsString,
   process::{Command, ExitCode},
@@ -22,6 +23,13 @@ pub fn open(arguments: &[OsString]) -> Outcome {
     _ => return Err(Failure::new("usage: argvus password-generator")),
   }
   let executable = required_executable(PrivateCommand::PasswordGenerator.executable_name())?;
+  let config = ConfigStore::from_environment()
+    .and_then(|store| store.load_effective())
+    .map_err(Failure::new)?;
+  if Interface::from_document(&config) == Interface::Gtk {
+    return Err(replace_process(Command::new(executable).arg("--gtk")));
+  }
+
   let find_window = || {
     find_client_address(|client| {
       client["class"].as_str() == Some(CLASS) || client["initialClass"].as_str() == Some(CLASS)

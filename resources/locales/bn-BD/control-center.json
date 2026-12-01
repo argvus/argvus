@@ -2252,6 +2252,7 @@
   "control_center.taskbar_update_error": "আপডেট বিফল হয়েছে",
   "control_center.taskbar_update_no_helper": "ঠিক আছে",
   "control_center.taskbar_password_generator": "পাসওয়ার্ড জেনারেটর",
+  "control_center.password_generator": "পাসওয়ার্ড জেনারেটর",
   "control_center.taskbar_ai_agents": "এজেন্টরা",
   "control_center.snapshot.output_limit": "নির্ধারিত সীমা অতিক্রান্ত হয়েছে।.",
   "control_center.snapshot.comparison_truncated": "প্রথম পরিবর্তন দেখানো:",

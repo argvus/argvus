@@ -16,6 +16,7 @@ use crate::model::{
 };
 use crate::shadow::ShadowField;
 use crate::wobble::WobbleField;
+use argvus_config_core::password_generator::Interface;
 use argvus_i18n::tr;
 use argvus_theme::discovery::ThemeCategory;
 use argvus_tui::{
@@ -36,6 +37,8 @@ pub(super) enum Item {
   DockReset,
   DockSettings,
   ApplicationStyle,
+  PasswordGenerator,
+  PasswordGeneratorInterface(Interface),
   Themes,
   Accent,
   Wallpaper,
@@ -170,6 +173,9 @@ impl Item {
       Self::Desktop => icons::WALLPAPER,
       Self::Fonts => icons::FONTS,
       Self::ApplicationStyle => icons::TERMINAL,
+      Self::PasswordGenerator => icons::KEY_GENERATE,
+      Self::PasswordGeneratorInterface(Interface::Tui) => icons::TERMINAL,
+      Self::PasswordGeneratorInterface(Interface::Gtk) => icons::APPS,
       Self::Themes => icons::PALETTE,
       Self::Accent => icons::ACCENT,
       Self::Wallpaper => icons::WALLPAPER,
@@ -382,6 +388,16 @@ impl AppearanceApp {
       AppearancePage::Home => self.home_rows(),
       AppearancePage::Desktop => self.desktop_rows(),
       AppearancePage::ApplicationStyle => self.application_style_rows(),
+      AppearancePage::PasswordGenerator => Interface::ALL
+        .into_iter()
+        .map(|interface| {
+          self.choice_row(
+            Item::PasswordGeneratorInterface(interface),
+            interface.label(),
+            self.state.password_generator_interface == interface,
+          )
+        })
+        .collect(),
       AppearancePage::Themes => self.themes_page_rows(),
       AppearancePage::OfficialThemes => self.official_themes_page_rows(),
       AppearancePage::ThemeFamilies { category } => {
@@ -1107,11 +1123,12 @@ impl AppearanceApp {
     rows
   }
 
-  /// Appearance > Application Style: terminal and launcher transparency.
+  /// Appearance > Application Style.
   fn application_style_rows(&self) -> Vec<Row<Item>> {
     vec![
       self.submenu(Item::Terminal, "control_center.terminal"),
       self.submenu(Item::Launcher, "control_center.launcher"),
+      self.submenu(Item::PasswordGenerator, "control_center.password_generator"),
     ]
   }
 

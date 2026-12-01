@@ -2252,6 +2252,7 @@
   "control_center.taskbar_update_error": "La vérification de la mise à jour a échoué",
   "control_center.taskbar_update_no_helper": "AUR helper paru ou yay n'est pas installé",
   "control_center.taskbar_password_generator": "Générateur de mots de passe",
+  "control_center.password_generator": "Générateur de mots de passe",
   "control_center.taskbar_ai_agents": "Agents IA",
   "control_center.snapshot.output_limit": "La sortie a dépassé la limite prise en charge.",
   "control_center.snapshot.comparison_truncated": "Affichage des premiers chemins modifiés :",

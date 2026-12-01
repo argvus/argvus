@@ -132,6 +132,7 @@ pub enum AppearancePage {
   Desktop,
   /// Appearance > Application Style: Terminal and Launcher transparency.
   ApplicationStyle,
+  PasswordGenerator,
   Themes,
   OfficialThemes,
   ThemeFamilies {
@@ -450,6 +451,7 @@ pub const TASKBAR_BORDER_THICKNESSES: [u32; 3] = [1, 2, 3];
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct AppearanceState {
+  pub password_generator_interface: argvus_config_core::password_generator::Interface,
   pub theme: String,
   pub accent: String,
   pub wallpapers: Vec<WallpaperEntry>,
@@ -535,6 +537,7 @@ pub struct CustomTheme {
 impl Default for AppearanceState {
   fn default() -> Self {
     Self {
+      password_generator_interface: Default::default(),
       theme: "argvus-dark".into(),
       accent: "#3590bd".into(),
       wallpapers: Vec::new(),

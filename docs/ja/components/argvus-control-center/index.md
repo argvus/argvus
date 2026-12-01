@@ -651,3 +651,4 @@ Dock 設定の外観で **ARGVUS Dark** または **ARGVUS Light** を選びま�
 
 - Control Center → デスクトップと入力 → キーボードショートカット → すべてのショートカット
 - Control Center → 外観 → タスクバー → アイコン → オプションモジュール → パスワード生成 · `/taskbar/icons/password_generator_enabled` = `true`
+- Control Center → 申請スタイル → パスワード生成 · TUI (既定) / GTK

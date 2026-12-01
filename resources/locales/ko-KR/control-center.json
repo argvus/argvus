@@ -2252,6 +2252,7 @@
   "control_center.taskbar_update_error": "업데이트 확인 실패",
   "control_center.taskbar_update_no_helper": "AUR 도우미 paru 또는 yay가 설치되지 않았습니다.",
   "control_center.taskbar_password_generator": "비밀번호 생성기",
+  "control_center.password_generator": "비밀번호 생성기",
   "control_center.taskbar_ai_agents": "AI 에이전트",
   "control_center.snapshot.output_limit": "출력이 지원되는 제한을 초과했습니다.",
   "control_center.snapshot.comparison_truncated": "첫 번째 변경된 경로 표시:",

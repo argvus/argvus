@@ -181,6 +181,8 @@ Lifecycle を開いている間は、すべてのモニターでデスクトッ�
 
 **ARGVUS パスワード生成** · `argvus password-generator` · `Super + Shift + P`
 
+Control Center → 申請スタイル → パスワード生成 · TUI (既定) / GTK
+
 - **ランダム** · 8–100 文字数 · 数字 · 記号
 - **単語** · 3–20 区切り数 · 先頭を大文字にする · 単語を省略しない
 - **PIN** · 3–12

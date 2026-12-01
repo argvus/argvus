@@ -188,6 +188,8 @@ Use **Limpar histórico** ou pressione **Delete** na lista e confirme. A limpeza
 
 **ARGVUS Gerador de Senhas** · `argvus password-generator` · `Super + Shift + P`
 
+Control Center → Estilo dos aplicativos → Gerador de Senhas · TUI (Padrão) / GTK
+
 - **Aleatória** · 8–100 caracteres · Números · Símbolos
 - **Palavras** · 3–20 partes · Iniciar com maiúscula · Usar palavras completas
 - **PIN** · 3–12

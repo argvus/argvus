@@ -2252,6 +2252,7 @@
   "control_center.taskbar_update_error": "Die Aktualisierungsprüfung ist fehlgeschlagen",
   "control_center.taskbar_update_no_helper": "AUR-Helfer paru oder yay ist nicht installiert",
   "control_center.taskbar_password_generator": "Passwortgenerator",
+  "control_center.password_generator": "Passwortgenerator",
   "control_center.taskbar_ai_agents": "KI-Agenten",
   "control_center.snapshot.output_limit": "Die Ausgabe hat den unterstützten Grenzwert überschritten.",
   "control_center.snapshot.comparison_truncated": "Zeigt die ersten geänderten Pfade:",

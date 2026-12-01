@@ -188,6 +188,8 @@ Use **Clear history** or press **Delete** in the list, then confirm. Clearing th
 
 **ARGVUS Password Generator** · `argvus password-generator` · `Super + Shift + P`
 
+Control Center → Application Style → Password Generator · TUI (Default) / GTK
+
 - **Random** · 8–100 characters · Numbers · Symbols
 - **Words** · 3–20 parts · Start with a capital letter · Use full words
 - **PIN** · 3–12

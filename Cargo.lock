@@ -315,6 +315,7 @@ dependencies = [
 name = "argvus-control-center-appearance"
 version = "0.1.0"
 dependencies = [
+ "argvus-config",
  "argvus-control-center-core",
  "argvus-i18n-core",
  "argvus-theme",
@@ -765,9 +766,11 @@ version = "0.1.0"
 dependencies = [
  "argvus-i18n-core",
  "argvus-theme",
+ "argvus-theme-selector",
  "argvus-tui",
  "crossterm",
  "getrandom 0.4.3",
+ "gtk4",
  "ratatui",
 ]
 

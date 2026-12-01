@@ -181,6 +181,8 @@ Las esquinas del panel siguen el redondeo configurado en el Centro de control o 
 
 **ARGVUS Generador de contraseñas** · `argvus password-generator` · `Super + Shift + P`
 
+Control Center → Estilo de aplicación → Generador de contraseñas · TUI (Predeterminado) / GTK
+
 - **Aleatoria** · 8–100 caracteres · Números · Símbolos
 - **Palabras** · 3–20 partes · Empezar con mayúscula · Usar palabras completas
 - **PIN** · 3–12

@@ -648,3 +648,4 @@ Quickshell: `launcher/Theme.qml`
 
 - Control Center → نقل و حمل اور اندراج → فوری ردِعمل → تمام مختصر
 - Control Center → غیر متصل → دستیاب → نام → پُراسرار اجزا → پاس ورڈ جنریٹر · `/taskbar/icons/password_generator_enabled` = `true`
+- Control Center → جگہ → پاس ورڈ جنریٹر · TUI (طے شدہ) / GTK

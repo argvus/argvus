@@ -603,3 +603,36 @@ fn wallpapers_routes_to_the_private_binary() {
   assert!(output.status.success());
   assert_eq!(text(&output.stdout), "[--help]\nstdin=");
 }
+
+#[test]
+fn password_generator_dispatches_to_gtk_when_selected() {
+  let sandbox = Sandbox::new("password-generator-gtk");
+  sandbox.fake(&sandbox.commands(), "password-generator");
+
+  let saved = sandbox.run(
+    &sandbox.tools_path(),
+    &[
+      "config",
+      "set",
+      "/appearance/password_generator_interface",
+      "gtk",
+    ],
+    "",
+  );
+  assert!(
+    saved.status.success(),
+    "{}",
+    String::from_utf8_lossy(&saved.stderr)
+  );
+
+  let launched = sandbox.run(&sandbox.tools_path(), &["password-generator"], "");
+  assert!(
+    launched.status.success(),
+    "{}",
+    String::from_utf8_lossy(&launched.stderr)
+  );
+  assert_eq!(
+    String::from_utf8_lossy(&launched.stdout),
+    "[--gtk]\nstdin=\n"
+  );
+}

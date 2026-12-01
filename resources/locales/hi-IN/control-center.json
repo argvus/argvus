@@ -2252,6 +2252,7 @@
   "control_center.taskbar_update_error": "अद्यतन जाँच विफल",
   "control_center.taskbar_update_no_helper": "AUR सहायक पारू या yay स्थापित नहीं है",
   "control_center.taskbar_password_generator": "पासवर्ड जनरेटर",
+  "control_center.password_generator": "पासवर्ड जनरेटर",
   "control_center.taskbar_ai_agents": "AI एजेंट",
   "control_center.snapshot.output_limit": "आउटपुट समर्थित सीमा से अधिक है।.",
   "control_center.snapshot.comparison_truncated": "पहला बदलाव पथ दिखा रहा है:",

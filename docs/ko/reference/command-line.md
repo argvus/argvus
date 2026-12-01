@@ -181,6 +181,8 @@ Lifecycle이 열려 있는 동안 모든 모니터에서 바탕 화면 클릭과
 
 **ARGVUS 비밀번호 생성기** · `argvus password-generator` · `Super + Shift + P`
 
+Control Center → 신청 스타일 → 비밀번호 생성기 · TUI (기본값) / GTK
+
 - **무작위** · 8–100 문자 수 · 숫자 · 기호
 - **단어** · 3–20 부분 수 · 대문자로 시작 · 전체 단어 사용
 - **PIN** · 3–12

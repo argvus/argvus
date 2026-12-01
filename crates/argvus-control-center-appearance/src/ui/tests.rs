@@ -90,7 +90,7 @@ fn home_has_categories_and_spacing_is_nested() {
   // Telemetry are entered from the Desktop Shell card, not from here.
   assert_eq!(app(AppearancePage::Home).page_rows().len(), 2);
   assert_eq!(app(AppearancePage::Desktop).page_rows().len(), 7);
-  assert_eq!(app(AppearancePage::ApplicationStyle).page_rows().len(), 2);
+  assert_eq!(app(AppearancePage::ApplicationStyle).page_rows().len(), 3);
   // Position/Spaces (moved from the removed "Spaces, Borders & Position"
   // hub) now live inside Taskbar, between Transparency and Icons. Height and
   // Border sit after Spaces.
@@ -548,4 +548,20 @@ fn dock_has_its_preferences_and_returns_to_desktop_style() {
   assert_eq!(rows.last().unwrap().id(), Some(&Item::DockReset));
   assert!(!application.navigate_back());
   assert_eq!(application.page, AppearancePage::Desktop);
+}
+
+#[test]
+fn password_generator_opens_from_application_style() {
+  let mut application = app(AppearancePage::ApplicationStyle);
+  select(&mut application, Item::PasswordGenerator);
+  application.handle(KeyCode::Enter);
+  assert_eq!(application.page, AppearancePage::PasswordGenerator);
+  assert_eq!(labels(&application), ["TUI", "GTK"]);
+  assert!(
+    application
+      .breadcrumb()
+      .ends_with("Application Style > Password Generator")
+  );
+  assert!(!application.navigate_back());
+  assert_eq!(application.page, AppearancePage::ApplicationStyle);
 }

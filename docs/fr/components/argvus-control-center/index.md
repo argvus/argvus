@@ -648,3 +648,4 @@ Choisissez **ARGVUS Dark** ou **ARGVUS Light** dans Paramètres du Dock → Appa
 
 - Control Center → Bureau et saisie → Raccourcis clavier → Tous les raccourcis
 - Control Center → Apparence → Barre des tâches → Icônes → Modules optionnels → Générateur de mots de passe · `/taskbar/icons/password_generator_enabled` = `true`
+- Control Center → Style d'application → Générateur de mots de passe · TUI (Par défaut) / GTK

@@ -94,6 +94,9 @@ fn default_appearance(document: &mut ConfigDocument) -> String {
   object
     .entry("gtk_mode")
     .or_insert_with(|| Value::String("dark".into()));
+  object
+    .entry("password_generator_interface")
+    .or_insert_with(|| password_generator::Interface::default().value().into());
   // Empty means "use the ARGVUS default icon theme" (see `argvus-icons`).
   object
     .entry("icon_theme")

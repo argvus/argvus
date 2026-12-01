@@ -182,6 +182,8 @@ Các góc của bảng dùng độ bo góc được đặt trong Trung tâm đi�
 
 **ARGVUS Trình tạo mật khẩu** · `argvus password-generator` · `Super + Shift + P`
 
+Control Center → Kiểu ứng dụng → Trình tạo mật khẩu · TUI (Mặc định) / GTK
+
 - **Ngẫu nhiên** · 8–100 ký tự · Chữ số · Ký hiệu
 - **Từ** · 3–20 phần · Bắt đầu bằng chữ hoa · Dùng từ đầy đủ
 - **PIN** · 3–12

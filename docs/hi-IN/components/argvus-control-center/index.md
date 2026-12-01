@@ -707,3 +707,4 @@ Quickshell: `launcher/Theme.qml`
 
 - Control Center → डेस्कटॉप और इनपुट → कीबोर्ड शॉर्टकट → सभी शॉर्टकट
 - Control Center → दिखावट → टास्कबार → प्रतीक → वैकल्पिक मॉड्यूल → पासवर्ड जनरेटर · `/taskbar/icons/password_generator_enabled` = `true`
+- Control Center → आवेदन शैली → पासवर्ड जनरेटर · TUI (डिफ़ॉल्ट) / GTK

@@ -653,3 +653,4 @@ Quickshell: `launcher/Theme.qml`
 
 - Control Center → ডেস্কটপ & ইনপুট → কি-বোর্ড শর্টকাট → সমস্ত শর্টকাট
 - Control Center → চেহারা → টাস্কবার → আইকন → ঐচ্ছিক মডিউল → পাসওয়ার্ড জেনারেটর · `/taskbar/icons/password_generator_enabled` = `true`
+- Control Center → অ্যাপ্লিকেশনের বিন্যাস → পাসওয়ার্ড জেনারেটর · TUI (ডিফল্ট) / GTK

@@ -710,3 +710,4 @@ Pilih **ARGVUS Dark** atau **ARGVUS Light** di Pengaturan Dock → Tampilan. Ala
 
 - Control Center → & Masukan Desktop → Jalan Pintas Papan Ketik → Semua Jalan Pintas
 - Control Center → Penampilan → Taskbar → Ikon → Modul opsional → Pembuat Kata Sandi · `/taskbar/icons/password_generator_enabled` = `true`
+- Control Center → Gaya Aplikasi → Pembuat Kata Sandi · TUI (Baku) / GTK

@@ -2252,6 +2252,7 @@
   "control_center.taskbar_update_error": "Güncelleme kontrolü başarısız oldu",
   "control_center.taskbar_update_no_helper": "AUR yardımcı paru veya yay kurulu değildir",
   "control_center.taskbar_password_generator": "Parola Üretici",
+  "control_center.password_generator": "Parola Üretici",
   "control_center.taskbar_ai_agents": "AI Agents",
   "control_center.snapshot.output_limit": "Çıktılar desteklenen sınırı aştı.",
   "control_center.snapshot.comparison_truncated": "İlk değişen yolları göstermek:",

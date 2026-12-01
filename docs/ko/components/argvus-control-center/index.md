@@ -642,3 +642,4 @@ Quickshell: `launcher/Theme.qml`
 
 - Control Center → 데스크탑 및 입력 → 키보드 단축키 → 모든 단축키
 - Control Center → 모양 → 작업 표시줄 → 아이콘 → 선택적 모듈 → 비밀번호 생성기 · `/taskbar/icons/password_generator_enabled` = `true`
+- Control Center → 신청 스타일 → 비밀번호 생성기 · TUI (기본값) / GTK

@@ -182,6 +182,8 @@ Sudut panel mengikuti pengaturan pembulatan di Pusat Kontrol atau pemilih mode.
 
 **ARGVUS Pembuat Kata Sandi** · `argvus password-generator` · `Super + Shift + P`
 
+Control Center → Gaya Aplikasi → Pembuat Kata Sandi · TUI (Baku) / GTK
+
 - **Acak** · 8–100 karakter · Angka · Simbol
 - **Kata** · 3–20 bagian · Mulai dengan huruf kapital · Gunakan kata lengkap
 - **PIN** · 3–12

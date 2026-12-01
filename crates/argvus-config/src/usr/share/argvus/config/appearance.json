@@ -3,6 +3,7 @@
   "accent_custom": false,
   "gtk_mode": "dark",
   "icon_theme": "",
+  "password_generator_interface": "tui",
   "theme": "argvus-dark",
   "wallpaper": "/usr/share/backgrounds/argvus/argvus-dark.jxl",
   "wallpaper_custom": false

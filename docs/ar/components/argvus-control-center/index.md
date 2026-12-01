@@ -719,3 +719,4 @@ Quickshell: `launcher/Theme.qml`
 
 - Control Center → Desktop " Input → مختصرات لوحة المفاتيح → جميع الطرق القصيرة
 - Control Center → الإفادات → Taskbar → Icons → الوحدات الاختيارية → مولّد كلمات المرور · `/taskbar/icons/password_generator_enabled` = `true`
+- Control Center → نموذج التطبيق → مولّد كلمات المرور · TUI (التقصير) / GTK

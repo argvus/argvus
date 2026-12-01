@@ -752,3 +752,4 @@ Selecione **ARGVUS Dark** ou **ARGVUS Light** em Configurações da Dock → Apa
 
 - Control Center → Desktop e entrada → Atalhos de Teclado → Todos os atalhos
 - Control Center → Aparência → Barra de tarefas → Ícones → Módulos opcionais → Gerador de Senhas · `/taskbar/icons/password_generator_enabled` = `true`
+- Control Center → Estilo dos aplicativos → Gerador de Senhas · TUI (Padrão) / GTK

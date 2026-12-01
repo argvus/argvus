@@ -41,7 +41,10 @@ impl AppearanceApp {
     if self.page == AppearancePage::ControlPanel && page != AppearancePage::ControlPanel {
       self.control_panel_draft = None;
     }
-    if page == AppearancePage::CustomThemes {
+    if matches!(
+      page,
+      AppearancePage::CustomThemes | AppearancePage::PasswordGenerator
+    ) {
       self.refreshed.retain(|(old, _)| *old != page);
     }
     self.page = page;
@@ -135,7 +138,9 @@ impl AppearanceApp {
         self.go(AppearancePage::Desktop);
       }
       AppearancePage::Dock => self.go(AppearancePage::Desktop),
-      AppearancePage::Terminal => self.go(AppearancePage::ApplicationStyle),
+      AppearancePage::Terminal | AppearancePage::PasswordGenerator => {
+        self.go(AppearancePage::ApplicationStyle);
+      }
       AppearancePage::OfficialThemes => self.go(AppearancePage::Themes),
       AppearancePage::ThemeFamilies { .. } => {
         self.go(AppearancePage::OfficialThemes);
@@ -293,6 +298,10 @@ impl AppearanceApp {
       AppearancePage::Home => root.into(),
       AppearancePage::Desktop => desktop_root,
       AppearancePage::ApplicationStyle => style_root,
+      AppearancePage::PasswordGenerator => format!(
+        "{style_root} > {}",
+        tr(self.lang, "control_center.password_generator")
+      ),
       AppearancePage::Themes => {
         format!("{desktop_root} > {}", tr(self.lang, "control_center.theme"))
       }

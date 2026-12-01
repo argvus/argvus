@@ -183,6 +183,8 @@ Les coins du panneau suivent l’arrondi défini dans le centre de contrôle ou 
 
 **ARGVUS Générateur de mots de passe** · `argvus password-generator` · `Super + Shift + P`
 
+Control Center → Style d'application → Générateur de mots de passe · TUI (Par défaut) / GTK
+
 - **Aléatoire** · 8–100 caractères · Chiffres · Symboles
 - **Mots** · 3–20 parties · Commencer par une majuscule · Utiliser des mots entiers
 - **Code PIN** · 3–12

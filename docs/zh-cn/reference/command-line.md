@@ -181,6 +181,8 @@ Lifecycle 打开时，会阻止所有显示器上的桌面点击和滚动，并�
 
 **ARGVUS 密码生成器** · `argvus password-generator` · `Super + Shift + P`
 
+Control Center → 应用风格 → 密码生成器 · TUI (默认) / GTK
+
 - **随机** · 8–100 字符数 · 数字 · 符号
 - **单词** · 3–20 段数 · 首字母大写 · 使用完整单词
 - **PIN** · 3–12

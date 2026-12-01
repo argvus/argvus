@@ -184,6 +184,8 @@ Panel köşeleri, Denetim Merkezi veya mod seçicide ayarlanan yuvarlaklığı k
 
 **ARGVUS Parola Üretici** · `argvus password-generator` · `Super + Shift + P`
 
+Control Center → Uygulama Style → Parola Üretici · TUI (Varsayılan olarak) / GTK
+
 - **Rastgele** · 8–100 karakterler · Sayılar · Simgeler
 - **Kelimeler** · 3–20 parçalar · Büyük harfle başla · Tam kelimeler kullan
 - **PIN** · 3–12

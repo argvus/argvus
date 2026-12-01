@@ -104,6 +104,15 @@ pub fn load_page(
   mut state: AppearanceState,
 ) -> AppearanceState {
   use crate::model::AppearancePage;
+  if page == AppearancePage::PasswordGenerator {
+    if let Ok(config) =
+      argvus_config_core::ConfigStore::from_environment().and_then(|store| store.load_effective())
+    {
+      state.password_generator_interface =
+        argvus_config_core::password_generator::Interface::from_document(&config);
+    }
+    return state;
+  }
   if page == AppearancePage::Dock {
     state.dock =
       commands::run_argvus_route_output("config", &["get", "/dock", "--effective", "--raw"])

@@ -14,6 +14,7 @@ use crate::{
   },
   shadow::{ShadowColor, ShadowField, ShadowSettings},
 };
+use argvus_config_core::password_generator::INTERFACE_POINTER;
 use argvus_control_center_core::navigation::HomeCardId;
 use argvus_theme::discovery::ThemeCategory;
 use rows::Item;

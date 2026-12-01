@@ -448,3 +448,25 @@ fn fresh_installation_indexes_home_files_by_default() {
     Some(&Value::from(Vec::<String>::new()))
   );
 }
+
+#[test]
+fn password_generator_interface_defaults_and_validates_choices() {
+  use crate::password_generator::{INTERFACE_POINTER, Interface};
+
+  let mut document = ConfigDocument::default();
+  assert_eq!(Interface::from_document(&document), Interface::Tui);
+  apply_defaults(&mut document).unwrap();
+  assert_eq!(
+    document.get(INTERFACE_POINTER).and_then(Value::as_str),
+    Some("tui")
+  );
+
+  document.set(INTERFACE_POINTER, "gtk".into()).unwrap();
+  document.validate().unwrap();
+  assert_eq!(Interface::from_document(&document), Interface::Gtk);
+
+  let error = document
+    .set(INTERFACE_POINTER, "invalid".into())
+    .unwrap_err();
+  assert!(error.to_string().contains("password_generator_interface"));
+}
