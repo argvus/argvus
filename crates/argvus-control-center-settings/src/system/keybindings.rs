@@ -24,7 +24,7 @@ fn defaults() -> Vec<Binding> {
 pub fn binding_description(lang: Lang, binding: &Binding) -> Option<String> {
   if matches!(
     binding.id.as_str(),
-    "appearance.accent" | "system.clipboard"
+    "appearance.accent" | "system.clipboard" | "app.password_generator"
   ) {
     let shortcuts = Lang::for_domain(&lang.locale(), "keybindings");
     return Some(shortcuts.tr(&binding.description_key));

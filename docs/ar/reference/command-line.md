@@ -177,3 +177,13 @@ argvus setup --copy <app> --dry-run
 **ARGVUS الطقس** · `argvus weather-location` · `Super + Shift + W` · `Tab` · `↑` `↓` · `Enter` · `/` بحث · `A` Automatic (by IP) · `Delete` مسح المواقع الأخيرة · `Esc` إغلاق
 
 **الإجراءات** → **وحدة درجة الحرارة** · `Enter` · °C ↔ °F
+
+## ARGVUS مولّد كلمات المرور
+
+**ARGVUS مولّد كلمات المرور** · `argvus password-generator` · `Super + Shift + P`
+
+- **عشوائي** · 8–100 المحارف · الأرقام · الرموز
+- **كلمات** · 3–20 المقاطع · البدء بحرف كبير · استخدام كلمات كاملة
+- **رمز PIN** · 3–12
+
+**نسخ كلمة المرور** · **توليد كلمة مرور جديدة** · `Esc`

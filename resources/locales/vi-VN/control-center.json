@@ -2251,6 +2251,7 @@
   "control_center.taskbar_update_official": "Kho chính thức",
   "control_center.taskbar_update_error": "Việc cập nhật kiểm tra bị lỗi",
   "control_center.taskbar_update_no_helper": "chưa cài đặt trợ giúp paru hay yey",
+  "control_center.taskbar_password_generator": "Trình tạo mật khẩu",
   "control_center.taskbar_ai_agents": "Đặc vụ",
   "control_center.snapshot.output_limit": "Kết xuất vượt quá giới hạn được hỗ trợ.",
   "control_center.snapshot.comparison_truncated": "Hiện đường dẫn đầu tiên:",

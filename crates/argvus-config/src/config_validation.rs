@@ -349,6 +349,7 @@ pub(super) fn validate_taskbar(document: &ConfigDocument) -> ConfigResult<()> {
     "network",
     "update_status",
     "clipboard",
+    "password_generator",
     "update_aur",
     "power_profile",
     "keyboard_layout",

@@ -183,3 +183,15 @@ Use **Clear history** or press **Delete** in the list, then confirm. Clearing th
 **ARGVUS Weather** · `argvus weather-location` · `Super + Shift + W` · `Tab` · `↑` `↓` · `Enter` · `/` Search · `A` Automatic (by IP) · `Delete` Clear recent · `Esc` Close
 
 **Actions** → **Temperature unit** · `Enter` · °C ↔ °F
+
+## ARGVUS Password Generator
+
+**ARGVUS Password Generator** · `argvus password-generator` · `Super + Shift + P`
+
+- **Random** · 8–100 characters · Numbers · Symbols
+- **Words** · 3–20 parts · Start with a capital letter · Use full words
+- **PIN** · 3–12
+
+**Copy password** · **Refresh password** · `Esc`
+
+Copy marks the current clipboard selection as sensitive so ARGVUS Clipboard history skips it. The selection remains available to paste until it is replaced.

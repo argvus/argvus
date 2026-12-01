@@ -176,3 +176,13 @@ Gli angoli del pannello seguono l’arrotondamento impostato nel Centro di contr
 **ARGVUS Tempo atmosferico** · `argvus weather-location` · `Super + Shift + W` · `Tab` · `↑` `↓` · `Enter` · `/` Cerca · `A` Automatico (tramite IP) · `Delete` Cancella recenti · `Esc` Chiudi
 
 **Azioni** → **Unità di temperatura** · `Enter` · °C ↔ °F
+
+## ARGVUS Generatore di password
+
+**ARGVUS Generatore di password** · `argvus password-generator` · `Super + Shift + P`
+
+- **Casuale** · 8–100 caratteri · Numeri · Simboli
+- **Parole** · 3–20 parti · Inizia con una maiuscola · Usa parole intere
+- **PIN** · 3–12
+
+**Copia password** · **Genera un’altra password** · `Esc`

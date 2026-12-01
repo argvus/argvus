@@ -703,3 +703,10 @@ Chọn **ARGVUS Dark** hoặc **ARGVUS Light** trong Cài đặt Dock → Giao d
 
 - **Phạm vi không gian làm việc** · Mọi không gian làm việc / Chỉ không gian làm việc hiện tại
 - **Kích hoạt giữa các không gian làm việc** · Chuyển đến không gian làm việc của ứng dụng / Di chuyển cửa sổ đến không gian làm việc hiện tại / Mở cửa sổ mới trong không gian làm việc hiện tại
+
+## ARGVUS Trình tạo mật khẩu
+
+**ARGVUS Trình tạo mật khẩu** · `argvus password-generator` · `Super + Shift + P`
+
+- Control Center → Nhập & vào màn hình nền → Phím tắt → all_shortcuts
+- Control Center → Diện mạo → Thanh tác vụ → Biểu tượng → taskbar_optional_modules → Trình tạo mật khẩu · `/taskbar/icons/password_generator_enabled` = `true`

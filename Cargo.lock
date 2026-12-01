@@ -760,6 +760,16 @@ name = "argvus-network-core"
 version = "0.1.0"
 
 [[package]]
+name = "argvus-password-generator"
+version = "0.1.0"
+dependencies = [
+ "argvus-i18n-core",
+ "argvus-theme-selector",
+ "getrandom 0.4.3",
+ "gtk4",
+]
+
+[[package]]
 name = "argvus-projects"
 version = "0.1.0"
 dependencies = [

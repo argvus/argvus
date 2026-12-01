@@ -750,3 +750,10 @@ Choose **ARGVUS Dark** or **ARGVUS Light** under Dock Settings → Appearance. B
 
 - **Workspace Scope** · All workspaces / Current Workspace Only
 - **Cross-workspace Activation** · Switch to application's workspace / Move window to current workspace / Open new window in current workspace
+
+## ARGVUS Password Generator
+
+**ARGVUS Password Generator** · `argvus password-generator` · `Super + Shift + P`
+
+- Control Center → Desktop & Input → Keyboard Shortcuts → All Shortcuts
+- Control Center → Appearance → Taskbar → Icons → Optional modules → Password Generator · `/taskbar/icons/password_generator_enabled` = `true`

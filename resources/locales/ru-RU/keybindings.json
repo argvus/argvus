@@ -83,6 +83,7 @@
   "keybindings.action.control_center": "Открыть Центр управления",
   "keybindings.action.color_picker": "Выбор цвета",
   "keybindings.action.emoji_picker": "ARGVUS Emoji",
+  "keybindings.action.password_generator": "Генератор паролей",
   "keybindings.action.clipboard": "История буфера обмена",
   "keybindings.action.dpms": "Включение и выключение монитора (не приостанавливать работу системы)",
   "keybindings.action.sidebar": "Открытие/закрытие боковой панели уведомлений.",

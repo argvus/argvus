@@ -9,14 +9,14 @@ pkgrel=1
 pkgdesc="ARGVUS desktop: command, data, settings helpers and the login greeter."
 arch=('x86_64')
 url="https://github.com/argvus/argvus"
-license=('GPL-3.0-only')
+license=('GPL-3.0-only' 'CC-BY-4.0')
 makedepends=('cargo' 'pkgconf' 'gtk4' 'gtk4-layer-shell')
 options=('!debug' '!lto')
 
 depends=(
 	'gtk4'
 	'gtk4-layer-shell'
-	'wl-clipboard'
+	'wl-clipboard>=1:2.3.0'
 	'wtype'
 	'libjxl'
 	'base-devel'

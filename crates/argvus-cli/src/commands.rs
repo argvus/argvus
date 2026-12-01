@@ -59,6 +59,7 @@ private_commands! {
   TaskbarCalendar => "taskbar-calendar" => "taskbar-calendar",
   LayoutModeMenu => "layout-mode-menu" => "layout-mode-selector",
   Keybindings => "keybindings" => "keybindings",
+  PasswordGenerator => "password-generator" => "password-generator",
   AiAgents => "ai-agents" => "ai-agents",
   EmojiPicker => "emoji-picker" => "emoji-picker",
   ThemeSelector => "theme-selector" => "theme-selector",

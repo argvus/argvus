@@ -176,3 +176,13 @@ Lifecycle 打开时，会阻止所有显示器上的桌面点击和滚动，并�
 **ARGVUS 天气** · `argvus weather-location` · `Super + Shift + W` · `Tab` · `↑` `↓` · `Enter` · `/` 搜索 · `A` 自动（通过 IP） · `Delete` 清除最近位置 · `Esc` 关闭
 
 **操作** → **温度单位** · `Enter` · °C ↔ °F
+
+## ARGVUS 密码生成器
+
+**ARGVUS 密码生成器** · `argvus password-generator` · `Super + Shift + P`
+
+- **随机** · 8–100 字符数 · 数字 · 符号
+- **单词** · 3–20 段数 · 首字母大写 · 使用完整单词
+- **PIN** · 3–12
+
+**复制密码** · **重新生成密码** · `Esc`

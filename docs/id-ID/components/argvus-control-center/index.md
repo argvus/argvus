@@ -703,3 +703,10 @@ Pilih **ARGVUS Dark** atau **ARGVUS Light** di Pengaturan Dock → Tampilan. Ala
 
 - **Cakupan ruang kerja** · Semua ruang kerja / Hanya ruang kerja saat ini
 - **Aktivasi lintas ruang kerja** · Beralih ke ruang kerja aplikasi / Pindahkan jendela ke ruang kerja saat ini / Buka jendela baru di ruang kerja saat ini
+
+## ARGVUS Pembuat Kata Sandi
+
+**ARGVUS Pembuat Kata Sandi** · `argvus password-generator` · `Super + Shift + P`
+
+- Control Center → & Masukan Desktop → Jalan Pintas Papan Ketik → Semua Jalan Pintas
+- Control Center → Penampilan → Taskbar → Ikon → Modul opsional → Pembuat Kata Sandi · `/taskbar/icons/password_generator_enabled` = `true`

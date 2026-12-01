@@ -176,3 +176,13 @@ Lifecycle이 열려 있는 동안 모든 모니터에서 바탕 화면 클릭과
 **ARGVUS 날씨** · `argvus weather-location` · `Super + Shift + W` · `Tab` · `↑` `↓` · `Enter` · `/` 검색 · `A` 자동(IP별) · `Delete` 최근 기록 지우기 · `Esc` 닫기
 
 **작업** → **온도 단위** · `Enter` · °C ↔ °F
+
+## ARGVUS 비밀번호 생성기
+
+**ARGVUS 비밀번호 생성기** · `argvus password-generator` · `Super + Shift + P`
+
+- **무작위** · 8–100 문자 수 · 숫자 · 기호
+- **단어** · 3–20 부분 수 · 대문자로 시작 · 전체 단어 사용
+- **PIN** · 3–12
+
+**비밀번호 복사** · **비밀번호 다시 생성** · `Esc`

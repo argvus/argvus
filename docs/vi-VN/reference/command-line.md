@@ -177,3 +177,13 @@ Các góc của bảng dùng độ bo góc được đặt trong Trung tâm đi�
 **ARGVUS Comment** · `argvus weather-location` · `Super + Shift + W` · `Tab` · `↑` `↓` · `Enter` · `/` Tìm kiếm · `A` Tự động · `Delete` Xóa vị trí gần đây · `Esc` Đóng
 
 **Thao tác** → **Đơn vị nhiệt độ** · `Enter` · °C ↔ °F
+
+## ARGVUS Trình tạo mật khẩu
+
+**ARGVUS Trình tạo mật khẩu** · `argvus password-generator` · `Super + Shift + P`
+
+- **Ngẫu nhiên** · 8–100 ký tự · Chữ số · Ký hiệu
+- **Từ** · 3–20 phần · Bắt đầu bằng chữ hoa · Dùng từ đầy đủ
+- **PIN** · 3–12
+
+**Sao chép mật khẩu** · **Tạo mật khẩu mới** · `Esc`

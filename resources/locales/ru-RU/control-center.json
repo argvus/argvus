@@ -2251,6 +2251,7 @@
   "control_center.taskbar_update_official": "Официальные репозитории",
   "control_center.taskbar_update_error": "Проверка обновлений не удалась",
   "control_center.taskbar_update_no_helper": "AUR helper paru или yay не установлен",
+  "control_center.taskbar_password_generator": "Генератор паролей",
   "control_center.taskbar_ai_agents": "ИИ-агенты",
   "control_center.snapshot.output_limit": "Вывод превысил поддерживаемый предел.",
   "control_center.snapshot.comparison_truncated": "Показаны первые измененные пути:",

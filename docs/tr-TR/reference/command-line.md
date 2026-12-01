@@ -179,3 +179,13 @@ Panel köşeleri, Denetim Merkezi veya mod seçicide ayarlanan yuvarlaklığı k
 **ARGVUS Hava** · `argvus weather-location` · `Super + Shift + W` · `Tab` · `↑` `↓` · `Enter` · `/` Ara · `A` Otomatik (by IP) · `Delete` Son konumları temizle · `Esc` Kapat
 
 **Eylemler** → **Sıcaklık birimi** · `Enter` · °C ↔ °F
+
+## ARGVUS Parola Üretici
+
+**ARGVUS Parola Üretici** · `argvus password-generator` · `Super + Shift + P`
+
+- **Rastgele** · 8–100 karakterler · Sayılar · Simgeler
+- **Kelimeler** · 3–20 parçalar · Büyük harfle başla · Tam kelimeler kullan
+- **PIN** · 3–12
+
+**Parolayı kopyala** · **Yeni parola üret** · `Esc`

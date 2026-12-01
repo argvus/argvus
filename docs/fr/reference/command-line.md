@@ -178,3 +178,13 @@ Les coins du panneau suivent l’arrondi défini dans le centre de contrôle ou 
 **ARGVUS Météo** · `argvus weather-location` · `Super + Shift + W` · `Tab` · `↑` `↓` · `Enter` · `/` Rechercher · `A` Automatique (par IP) · `Delete` Effacer les lieux récents · `Esc` Fermer
 
 **Actions** → **Unité de température** · `Enter` · °C ↔ °F
+
+## ARGVUS Générateur de mots de passe
+
+**ARGVUS Générateur de mots de passe** · `argvus password-generator` · `Super + Shift + P`
+
+- **Aléatoire** · 8–100 caractères · Chiffres · Symboles
+- **Mots** · 3–20 parties · Commencer par une majuscule · Utiliser des mots entiers
+- **Code PIN** · 3–12
+
+**Copier le mot de passe** · **Générer un autre mot de passe** · `Esc`

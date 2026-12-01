@@ -635,3 +635,10 @@ Quickshell: `launcher/Theme.qml`
 
 - **작업 공간 범위** · 모든 작업 공간 / 현재 작업 공간만
 - **작업 공간 간 활성화** · 앱의 작업 공간으로 전환 / 창을 현재 작업 공간으로 이동 / 현재 작업 공간에서 새 창 열기
+
+## ARGVUS 비밀번호 생성기
+
+**ARGVUS 비밀번호 생성기** · `argvus password-generator` · `Super + Shift + P`
+
+- Control Center → 데스크탑 및 입력 → 키보드 단축키 → 모든 단축키
+- Control Center → 모양 → 작업 표시줄 → 아이콘 → 선택적 모듈 → 비밀번호 생성기 · `/taskbar/icons/password_generator_enabled` = `true`

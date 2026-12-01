@@ -753,3 +753,10 @@ Escolha **ARGVUS Dark** ou **ARGVUS Light** em Definições da Dock → Aparênc
 
 - **Escopo de workspaces** · Todas as áreas de trabalho / Somente o workspace atual
 - **Ativação entre workspaces** · Ir para o workspace do aplicativo / Mover janela para o workspace atual / Abrir nova janela no workspace atual
+
+## ARGVUS Gerador de Palavras-passe
+
+**ARGVUS Gerador de Palavras-passe** · `argvus password-generator` · `Super + Shift + P`
+
+- Control Center → & Entrada na área de trabalho → Atalhos do Teclado → Todos os Atalhos
+- Control Center → Aparência → Barra de tarefas → Ícones → Módulos opcionais → Gerador de Palavras-passe · `/taskbar/icons/password_generator_enabled` = `true`

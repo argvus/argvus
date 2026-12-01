@@ -183,3 +183,15 @@ Use **Limpar histórico** ou pressione **Delete** na lista e confirme. A limpeza
 **ARGVUS Clima** · `argvus weather-location` · `Super + Shift + W` · `Tab` · `↑` `↓` · `Enter` · `/` Buscar · `A` Automático (por IP) · `Delete` Limpar recentes · `Esc` Fechar
 
 **Ações** → **Unidade de temperatura** · `Enter` · °C ↔ °F
+
+## ARGVUS Gerador de Senhas
+
+**ARGVUS Gerador de Senhas** · `argvus password-generator` · `Super + Shift + P`
+
+- **Aleatória** · 8–100 caracteres · Números · Símbolos
+- **Palavras** · 3–20 partes · Iniciar com maiúscula · Usar palavras completas
+- **PIN** · 3–12
+
+**Copiar senha** · **Atualizar senha** · `Esc`
+
+A cópia marca a seleção da área de transferência como sensível para que ela fique fora do histórico do ARGVUS Clipboard. A senha pode ser colada até a seleção ser substituída.

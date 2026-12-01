@@ -2251,6 +2251,7 @@
   "control_center.taskbar_update_official": "公式リポジトリ",
   "control_center.taskbar_update_error": "更新チェックに失敗しました",
   "control_center.taskbar_update_no_helper": "AUR ヘルパー paru または yay がインストールされていません",
+  "control_center.taskbar_password_generator": "パスワード生成",
   "control_center.taskbar_ai_agents": "AIエージェント",
   "control_center.snapshot.output_limit": "出力がサポートされている制限を超えました。",
   "control_center.snapshot.comparison_truncated": "最初に変更されたパスを表示します。",

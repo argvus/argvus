@@ -178,3 +178,13 @@ Die Ecken übernehmen die Rundung aus dem Control Center oder der Modusauswahl.
 **ARGVUS Wetter** · `argvus weather-location` · `Super + Shift + W` · `Tab` · `↑` `↓` · `Enter` · `/` Suchen · `A` Automatisch (nach IP) · `Delete` Letzte Orte löschen · `Esc` Schließen
 
 **Aktionen** → **Temperatureinheit** · `Enter` · °C ↔ °F
+
+## ARGVUS Passwortgenerator
+
+**ARGVUS Passwortgenerator** · `argvus password-generator` · `Super + Shift + P`
+
+- **Zufällig** · 8–100 zeichen · Ziffern · Sonderzeichen
+- **Wörter** · 3–20 teile · Mit einem Großbuchstaben beginnen · Ganze Wörter verwenden
+- **PIN** · 3–12
+
+**Passwort kopieren** · **Neues Passwort generieren** · `Esc`

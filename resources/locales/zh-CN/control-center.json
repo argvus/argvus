@@ -2251,6 +2251,7 @@
   "control_center.taskbar_update_official": "官方软件仓库",
   "control_center.taskbar_update_error": "更新检查失败",
   "control_center.taskbar_update_no_helper": "未安装 AUR 助手 paru 或 yay",
+  "control_center.taskbar_password_generator": "密码生成器",
   "control_center.taskbar_ai_agents": "AI 代理",
   "control_center.snapshot.output_limit": "输出超过支持的上限。",
   "control_center.snapshot.comparison_truncated": "显示最前面的更改路径：",

@@ -83,6 +83,7 @@
   "keybindings.action.control_center": "Apri Centro di controllo",
   "keybindings.action.color_picker": "Selettore colore",
   "keybindings.action.emoji_picker": "ARGVUS Emoji",
+  "keybindings.action.password_generator": "Generatore di password",
   "keybindings.action.clipboard": "Cronologia degli appunti",
   "keybindings.action.dpms": "Spegne/accende il monitor (non sospende il sistema)",
   "keybindings.action.sidebar": "Apri/Chiudi la barra laterale delle notifiche",

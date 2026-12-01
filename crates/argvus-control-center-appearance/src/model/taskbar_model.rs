@@ -67,6 +67,7 @@ pub enum TaskbarModule {
   Battery,
   Tray,
   AiAgents,
+  PasswordGenerator,
   Notifications,
   RemovableDevices,
   Clipboard,
@@ -78,7 +79,7 @@ pub enum TaskbarModule {
 }
 
 impl TaskbarModule {
-  pub const ALL: [Self; 26] = [
+  pub const ALL: [Self; 27] = [
     Self::AudioPlayer,
     Self::WindowMode,
     Self::Focus,
@@ -97,6 +98,7 @@ impl TaskbarModule {
     Self::Battery,
     Self::Tray,
     Self::AiAgents,
+    Self::PasswordGenerator,
     Self::Notifications,
     Self::RemovableDevices,
     Self::Clipboard,
@@ -128,6 +130,7 @@ impl TaskbarModule {
       Self::Battery => "battery",
       Self::Tray => "tray",
       Self::AiAgents => "ai_agents",
+      Self::PasswordGenerator => "password_generator",
       Self::Notifications => "notifications",
       Self::RemovableDevices => "removable_devices",
       Self::Clipboard => "clipboard",
@@ -160,6 +163,7 @@ impl TaskbarModule {
       Self::Battery => "control_center.taskbar_battery",
       Self::Tray => "control_center.taskbar_tray",
       Self::AiAgents => "control_center.taskbar_ai_agents",
+      Self::PasswordGenerator => "control_center.taskbar_password_generator",
       Self::Notifications => "control_center.notifications",
       Self::RemovableDevices => "control_center.taskbar_removable_devices",
       Self::Clipboard => "control_center.taskbar_clipboard",
@@ -195,6 +199,7 @@ pub struct TaskbarModules {
   pub battery: bool,
   pub tray: bool,
   pub ai_agents: bool,
+  pub password_generator: bool,
   pub notifications: bool,
   pub removable_devices: bool,
   pub clipboard: bool,
@@ -228,6 +233,7 @@ impl Default for TaskbarModules {
       battery: true,
       tray: true,
       ai_agents: true,
+      password_generator: true,
       notifications: true,
       removable_devices: true,
       clipboard: true,
@@ -261,6 +267,7 @@ impl TaskbarModules {
       TaskbarModule::Battery => self.battery,
       TaskbarModule::Tray => self.tray,
       TaskbarModule::AiAgents => self.ai_agents,
+      TaskbarModule::PasswordGenerator => self.password_generator,
       TaskbarModule::Notifications => self.notifications,
       TaskbarModule::RemovableDevices => self.removable_devices,
       TaskbarModule::Clipboard => self.clipboard,
@@ -292,6 +299,7 @@ impl TaskbarModules {
       TaskbarModule::Battery => self.battery = enabled,
       TaskbarModule::Tray => self.tray = enabled,
       TaskbarModule::AiAgents => self.ai_agents = enabled,
+      TaskbarModule::PasswordGenerator => self.password_generator = enabled,
       TaskbarModule::Notifications => self.notifications = enabled,
       TaskbarModule::RemovableDevices => self.removable_devices = enabled,
       TaskbarModule::Clipboard => self.clipboard = enabled,

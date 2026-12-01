@@ -22,6 +22,7 @@ ARGVUS_GTK_COMMANDS=(
 	wallpapers
 	layout-mode-selector
 	keybindings
+	password-generator
 	ai-agents
 	emoji-picker
 )
@@ -71,6 +72,7 @@ arch_build_argvus_workspace() {
 		-p argvus-taskbar-calendar \
 		-p argvus-window-mode-menu \
 		-p argvus-keybindings \
+		-p argvus-password-generator \
 		-p argvus-ai-agents \
 		-p argvus-emoji \
 		-p argvus-theme-selector \
@@ -161,6 +163,7 @@ arch_package_argvus() {
 
 	install -Dm644 "${source_root}/LICENSE" "${pkgdir}/usr/share/licenses/argvus/LICENSE"
 	install -Dm644 "${source_root}/crates/argvus-emoji/data/LICENSE" "${pkgdir}/usr/share/licenses/argvus/UNICODE-LICENSE"
+	install -Dm644 "${source_root}/crates/argvus-password-generator/data/ATTRIBUTION" "${pkgdir}/usr/share/licenses/argvus/EFF-WORDLISTS"
 }
 
 arch_package_argvus_gtk() {

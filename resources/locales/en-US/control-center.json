@@ -2251,6 +2251,7 @@
   "control_center.taskbar_update_official": "Official repositories",
   "control_center.taskbar_update_error": "Update check failed",
   "control_center.taskbar_update_no_helper": "AUR helper paru or yay is not installed",
+  "control_center.taskbar_password_generator": "Password Generator",
   "control_center.taskbar_ai_agents": "AI Agents",
   "control_center.snapshot.output_limit": "Output exceeded the supported limit.",
   "control_center.snapshot.comparison_truncated": "Showing the first changed paths:",

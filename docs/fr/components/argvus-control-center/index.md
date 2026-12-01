@@ -641,3 +641,10 @@ Choisissez **ARGVUS Dark** ou **ARGVUS Light** dans Paramètres du Dock → Appa
 
 - **Périmètre des espaces de travail** · Tous les espaces de travail / Espace de travail actuel uniquement
 - **Activation entre espaces de travail** · Basculer vers l’espace de travail de l’application / Déplacer la fenêtre vers l’espace de travail actuel / Ouvrir une nouvelle fenêtre dans l’espace de travail actuel
+
+## ARGVUS Générateur de mots de passe
+
+**ARGVUS Générateur de mots de passe** · `argvus password-generator` · `Super + Shift + P`
+
+- Control Center → Bureau et saisie → Raccourcis clavier → Tous les raccourcis
+- Control Center → Apparence → Barre des tâches → Icônes → Modules optionnels → Générateur de mots de passe · `/taskbar/icons/password_generator_enabled` = `true`

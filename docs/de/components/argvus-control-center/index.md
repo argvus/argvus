@@ -653,3 +653,10 @@ Wählen Sie **ARGVUS Dark** oder **ARGVUS Light** unter Dock-Einstellungen → E
 
 - **Arbeitsflächenbereich** · Alle Arbeitsflächen / Nur aktuelle Arbeitsfläche
 - **Aktivierung über Arbeitsflächen hinweg** · Zur Arbeitsfläche der Anwendung wechseln / Fenster auf die aktuelle Arbeitsfläche verschieben / Neues Fenster auf der aktuellen Arbeitsfläche öffnen
+
+## ARGVUS Passwortgenerator
+
+**ARGVUS Passwortgenerator** · `argvus password-generator` · `Super + Shift + P`
+
+- Control Center → Desktop & Eingabe → Tastaturkürzel → Alle Verknüpfungen
+- Control Center → Erscheinungsbild → Taskleiste → Symbole → Optionale Module → Passwortgenerator · `/taskbar/icons/password_generator_enabled` = `true`

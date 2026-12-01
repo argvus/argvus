@@ -177,3 +177,13 @@ Sudut panel mengikuti pengaturan pembulatan di Pusat Kontrol atau pemilih mode.
 **ARGVUS Cuaca** · `argvus weather-location` · `Super + Shift + W` · `Tab` · `↑` `↓` · `Enter` · `/` Cari · `A` Otomatis (oleh IP) · `Delete` Hapus lokasi terbaru · `Esc` Tutup
 
 **Tindakan** → **Satuan suhu** · `Enter` · °C ↔ °F
+
+## ARGVUS Pembuat Kata Sandi
+
+**ARGVUS Pembuat Kata Sandi** · `argvus password-generator` · `Super + Shift + P`
+
+- **Acak** · 8–100 karakter · Angka · Simbol
+- **Kata** · 3–20 bagian · Mulai dengan huruf kapital · Gunakan kata lengkap
+- **PIN** · 3–12
+
+**Salin kata sandi** · **Buat kata sandi baru** · `Esc`

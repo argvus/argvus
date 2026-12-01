@@ -2251,6 +2251,7 @@
   "control_center.taskbar_update_official": "Repository ufficiali",
   "control_center.taskbar_update_error": "Il controllo dell'aggiornamento non è riuscito",
   "control_center.taskbar_update_no_helper": "L'helper AUR paru o yay non è installato",
+  "control_center.taskbar_password_generator": "Generatore di password",
   "control_center.taskbar_ai_agents": "Agenti dell'intelligenza artificiale",
   "control_center.snapshot.output_limit": "L'output ha superato il limite supportato.",
   "control_center.snapshot.comparison_truncated": "Mostrando i primi percorsi modificati:",

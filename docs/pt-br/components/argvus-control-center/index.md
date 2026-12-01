@@ -745,3 +745,10 @@ Selecione **ARGVUS Dark** ou **ARGVUS Light** em Configurações da Dock → Apa
 
 - **Escopo de workspaces** · Todos os espaços de trabalho / Somente o workspace atual
 - **Ativação entre workspaces** · Ir para o workspace do aplicativo / Mover janela para o workspace atual / Abrir nova janela no workspace atual
+
+## ARGVUS Gerador de Senhas
+
+**ARGVUS Gerador de Senhas** · `argvus password-generator` · `Super + Shift + P`
+
+- Control Center → Desktop e entrada → Atalhos de Teclado → Todos os atalhos
+- Control Center → Aparência → Barra de tarefas → Ícones → Módulos opcionais → Gerador de Senhas · `/taskbar/icons/password_generator_enabled` = `true`

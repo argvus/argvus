@@ -696,3 +696,10 @@ Dock Ayarları → Görünüm bölümünde **ARGVUS Dark** veya **ARGVUS Light**
 
 - **Çalışma alanı kapsamı** · Tüm çalışma alanları / Yalnızca mevcut çalışma alanı
 - **Çalışma alanları arasında etkinleştirme** · Uygulamanın çalışma alanına geç / Pencereyi mevcut çalışma alanına taşı / Mevcut çalışma alanında yeni pencere aç
+
+## ARGVUS Parola Üretici
+
+**ARGVUS Parola Üretici** · `argvus password-generator` · `Super + Shift + P`
+
+- Control Center → Masaüstü & Access → Finger Shortcuts → all_shortcuts
+- Control Center → Görünüm görünümü → Taskbar → Icons → taskbar_optional_modules → Parola Üretici · `/taskbar/icons/password_generator_enabled` = `true`

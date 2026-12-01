@@ -176,3 +176,13 @@ Las esquinas del panel siguen el redondeo configurado en el Centro de control o 
 **ARGVUS Clima** · `argvus weather-location` · `Super + Shift + W` · `Tab` · `↑` `↓` · `Enter` · `/` Buscar · `A` Automático (por IP) · `Delete` Borrar recientes · `Esc` Cerrar
 
 **Acciones** → **Unidad de temperatura** · `Enter` · °C ↔ °F
+
+## ARGVUS Generador de contraseñas
+
+**ARGVUS Generador de contraseñas** · `argvus password-generator` · `Super + Shift + P`
+
+- **Aleatoria** · 8–100 caracteres · Números · Símbolos
+- **Palabras** · 3–20 partes · Empezar con mayúscula · Usar palabras completas
+- **PIN** · 3–12
+
+**Copiar contraseña** · **Generar otra contraseña** · `Esc`

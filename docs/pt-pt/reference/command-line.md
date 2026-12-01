@@ -183,3 +183,15 @@ Use **Limpar histórico** ou pressione **Delete** na lista e confirme. A limpeza
 **ARGVUS Tempo** · `argvus weather-location` · `Super + Shift + W` · `Tab` · `↑` `↓` · `Enter` · `/` Pesquisar · `A` Automático (por IP) · `Delete` Limpar recentes · `Esc` Fechar
 
 **Ações** → **Unidade de temperatura** · `Enter` · °C ↔ °F
+
+## ARGVUS Gerador de Palavras-passe
+
+**ARGVUS Gerador de Palavras-passe** · `argvus password-generator` · `Super + Shift + P`
+
+- **Aleatória** · 8–100 caracteres · Números · Símbolos
+- **Palavras** · 3–20 partes · Começar por maiúscula · Usar palavras completas
+- **PIN** · 3–12
+
+**Copiar palavra-passe** · **Atualizar palavra-passe** · `Esc`
+
+A cópia marca a seleção da área de transferência como sensível para que fique fora do histórico do ARGVUS Clipboard. A palavra-passe pode ser colada até a seleção ser substituída.

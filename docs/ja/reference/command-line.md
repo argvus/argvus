@@ -176,3 +176,13 @@ Lifecycle を開いている間は、すべてのモニターでデスクトッ�
 **ARGVUS 天気** · `argvus weather-location` · `Super + Shift + W` · `Tab` · `↑` `↓` · `Enter` · `/` 検索 · `A` 自動（IPによる） · `Delete` 履歴を消去 · `Esc` 閉じる
 
 **操作** → **温度の単位** · `Enter` · °C ↔ °F
+
+## ARGVUS パスワード生成
+
+**ARGVUS パスワード生成** · `argvus password-generator` · `Super + Shift + P`
+
+- **ランダム** · 8–100 文字数 · 数字 · 記号
+- **単語** · 3–20 区切り数 · 先頭を大文字にする · 単語を省略しない
+- **PIN** · 3–12
+
+**パスワードをコピー** · **パスワードを再生成** · `Esc`

@@ -83,6 +83,7 @@
   "keybindings.action.control_center": "কন্ট্রোল সেন্টার খুলুন",
   "keybindings.action.color_picker": "কালার পিকার",
   "keybindings.action.emoji_picker": "ARGVUS Emoji",
+  "keybindings.action.password_generator": "পাসওয়ার্ড জেনারেটর",
   "keybindings.action.clipboard": "ক্লিপবোর্ড ইতিহাস",
   "keybindings.action.dpms": "মনিটর বন্ধ/অন করুন (সিস্টেম সাসপেন্ড না)",
   "keybindings.action.sidebar": "বিজ্ঞপ্তি সাইডবার খুলুন/বন্ধ করুন",

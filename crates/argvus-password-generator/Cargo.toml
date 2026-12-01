@@ -1,0 +1,12 @@
+[package]
+name = "argvus-password-generator"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+argvus-i18n.workspace = true
+argvus-theme-selector = { path = "../argvus-theme-selector" }
+getrandom = "0.4"
+gtk.workspace = true

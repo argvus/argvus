@@ -268,6 +268,44 @@ fn ai_agents_module_is_localized_and_edits_only_the_taskbar_draft() {
 }
 
 #[test]
+fn password_generator_module_is_localized_and_edits_only_the_taskbar_draft() {
+  let mut application = draft_app(AppearancePage::TaskbarModules);
+  assert!(
+    labels(&application)
+      .iter()
+      .any(|label| label == "Password Generator")
+  );
+  assert!(
+    application
+      .surface_draft()
+      .unwrap()
+      .modules
+      .password_generator
+  );
+  assert!(application.state.taskbar_modules.password_generator);
+  application.activate(Item::TaskbarModule(TaskbarModule::PasswordGenerator));
+  assert!(
+    !application
+      .surface_draft()
+      .unwrap()
+      .modules
+      .password_generator
+  );
+  assert!(application.state.taskbar_modules.password_generator);
+  assert!(application.has_pending_changes());
+  assert_eq!(TaskbarModule::PasswordGenerator.key(), "password_generator");
+  application.activate(Item::TaskbarModule(TaskbarModule::PasswordGenerator));
+  assert!(
+    application
+      .surface_draft()
+      .unwrap()
+      .modules
+      .password_generator
+  );
+  assert!(!application.has_pending_changes());
+}
+
+#[test]
 fn clipboard_module_changes_only_the_draft_until_apply() {
   let mut application = draft_app(AppearancePage::TaskbarModules);
   assert!(

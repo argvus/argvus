@@ -636,3 +636,10 @@ Quickshell: `launcher/Theme.qml`
 
 - **工作区范围** · 所有工作区 / 仅当前工作区
 - **跨工作区激活** · 切换到应用所在的工作区 / 将窗口移动到当前工作区 / 在当前工作区打开新窗口
+
+## ARGVUS 密码生成器
+
+**ARGVUS 密码生成器** · `argvus password-generator` · `Super + Shift + P`
+
+- Control Center → 桌面和输入 → 键盘快捷键 → 所有快捷键
+- Control Center → 外观 → 任务栏 → 图标 → 可选模块 → 密码生成器 · `/taskbar/icons/password_generator_enabled` = `true`

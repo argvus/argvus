@@ -83,6 +83,7 @@
   "keybindings.action.control_center": "افتح مركز التحكم",
   "keybindings.action.color_picker": "منتقي الألوان",
   "keybindings.action.emoji_picker": "ARGVUS Emoji",
+  "keybindings.action.password_generator": "مولّد كلمات المرور",
   "keybindings.action.clipboard": "تاريخ الحافظة",
   "keybindings.action.dpms": "إيقاف تشغيل/تشغيل الشاشة (وليس تعليق النظام)",
   "keybindings.action.sidebar": "فتح/إغلاق الشريط الجانبي للإشعارات",

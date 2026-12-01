@@ -644,3 +644,10 @@ Dock 設定の外観で **ARGVUS Dark** または **ARGVUS Light** を選びま�
 
 - **ワークスペースの範囲** · すべてのワークスペース / 現在のワークスペースのみ
 - **ワークスペースをまたぐアクティブ化** · アプリのワークスペースに切り替える / ウィンドウを現在のワークスペースへ移動する / 現在のワークスペースで新しいウィンドウを開く
+
+## ARGVUS パスワード生成
+
+**ARGVUS パスワード生成** · `argvus password-generator` · `Super + Shift + P`
+
+- Control Center → デスクトップと入力 → キーボードショートカット → すべてのショートカット
+- Control Center → 外観 → タスクバー → アイコン → オプションモジュール → パスワード生成 · `/taskbar/icons/password_generator_enabled` = `true`

@@ -639,3 +639,10 @@ Scegli **ARGVUS Dark** o **ARGVUS Light** in Impostazioni Dock → Aspetto. La b
 
 - **Ambito degli spazi di lavoro** · Tutti gli spazi di lavoro / Solo lo spazio di lavoro corrente
 - **Attivazione tra spazi di lavoro** · Passa allo spazio di lavoro dell’applicazione / Sposta la finestra nello spazio di lavoro corrente / Apri una nuova finestra nello spazio di lavoro corrente
+
+## ARGVUS Generatore di password
+
+**ARGVUS Generatore di password** · `argvus password-generator` · `Super + Shift + P`
+
+- Control Center → Desktop e input → Scorciatoie da tastiera → Tutte le scorciatoie
+- Control Center → Aspetto → Barra delle applicazioni → Icone → Moduli opzionali → Generatore di password · `/taskbar/icons/password_generator_enabled` = `true`

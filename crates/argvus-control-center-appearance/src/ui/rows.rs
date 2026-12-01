@@ -285,6 +285,7 @@ fn taskbar_module_icon(module: TaskbarModule) -> &'static str {
     TaskbarModule::AudioOutput => icons::AUDIO,
     TaskbarModule::KeepAwake => icons::POWER,
     TaskbarModule::AiAgents => icons::ROBOT,
+    TaskbarModule::PasswordGenerator => icons::KEY_GENERATE,
   }
 }
 

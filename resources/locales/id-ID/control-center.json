@@ -2251,6 +2251,7 @@
   "control_center.taskbar_update_official": "Repositori resmi",
   "control_center.taskbar_update_error": "Pemeriksaan pemutakhiran gagal",
   "control_center.taskbar_update_no_helper": "AUR pembantu paru atau yay tidak terpasang",
+  "control_center.taskbar_password_generator": "Pembuat Kata Sandi",
   "control_center.taskbar_ai_agents": "Agen",
   "control_center.snapshot.output_limit": "Keluaran melampaui batas yang didukung.",
   "control_center.snapshot.comparison_truncated": "Menampilkan jalan pertama yang berubah:",
