@@ -42,6 +42,6 @@ Abrir um projeto regenera atomicamente `$XDG_RUNTIME_DIR/argvus/project-workspac
 
 `argvus projects list --resolved` → `argvus launcher`
 
-O launcher principal usa Quickshell/QML com um motor local de pesquisa em Rust. Pesquisa aplicações, janelas abertas, definições, ações, projetos, hosts SSH, ficheiros e atalhos. Com a fonte ficheiros ativada, a pesquisa de ficheiros analisa automaticamente a HOME do utilizador e ignora pastas do sistema como .config e .cache. Apenas nomes e caminhos são indexados, nunca o conteúdo dos documentos. Ficheiros recentes dependem do registo XDG. Ficheiros ocultos são excluídos por predefinição e ligações simbólicas de diretórios não são seguidas.
+O launcher principal usa Quickshell/QML com um motor local de pesquisa em Rust. Pesquisa aplicações, janelas abertas, definições, ações, projetos, hosts SSH, ficheiros e atalhos. Com a fonte ficheiros ativada, a pesquisa de ficheiros analisa automaticamente a HOME do utilizador e ignora pastas do sistema como .config e .cache. O índice fica em cache e é atualizado a pedido (ou após 15 minutos), com limites de 10.000 ficheiros e 4.000 diretórios, para que um lançador inativo não analise a HOME nem aumente a memória. Apenas nomes e caminhos são indexados, nunca o conteúdo dos documentos. Ficheiros recentes dependem do registo XDG. Ficheiros ocultos são excluídos por predefinição e ligações simbólicas de diretórios não são seguidas.
 
 `Super + O` abre o seletor GTK 4. **Pesquisar por nome ou caminho**. `↑` / `↓` · `Enter` · `Esc`

@@ -41,6 +41,6 @@ Opening a project regenerates `$XDG_RUNTIME_DIR/argvus/project-workspaces.json` 
 
 `argvus projects list --resolved` → `argvus launcher`
 
-The main launcher uses Quickshell/QML with a local Rust search engine. It searches applications, open windows, settings, actions, projects, SSH hosts, files and shortcuts. With the files source enabled, file search scans the user's HOME folder automatically and excludes system folders such as .config and .cache. Only names and paths are indexed, never document contents. Recent files depend on the XDG recent-file registry. Hidden files are excluded by default, and directory symlinks are not followed.
+The main launcher uses Quickshell/QML with a local Rust search engine. It searches applications, open windows, settings, actions, projects, SSH hosts, files and shortcuts. With the files source enabled, file search scans the user's HOME folder automatically and excludes system folders such as .config and .cache. The index is cached and refreshed on demand (or when older than 15 minutes), with bounds of 10,000 files and 4,000 directories, so an idle launcher does not scan HOME or grow memory. Only names and paths are indexed, never document contents. Recent files depend on the XDG recent-file registry. Hidden files are excluded by default, and directory symlinks are not followed.
 
 `Super + O` opens the GTK 4 picker. **Search by name or path**. `↑` / `↓` · `Enter` · `Esc`
