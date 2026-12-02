@@ -33,6 +33,10 @@ power, display, network, notifications and themes — all packaged for Arch Linu
 
 ## Features
 
+- **ARGVUS Web Apps** — [Manage and launch websites as desktop applications](docs/en/components/argvus-web-apps/index.md) with `argvus web-apps` in GTK or the terminal.
+
+- **Weather** — `argvus weather`: themed GTK and TUI views for current weather, the next 24 hours and a seven-day forecast, with location and units shared with the Control Panel.
+
 - **Calculator** — `argvus calculator`: themed GTK4 and TUI calculator with basic, scientific, programming, financial and offline unit-conversion profiles following the ARGVUS theme.
 
 - **Session** — Login through `greetd` with the ARGVUS greeter, session startup and systemd user services

@@ -60,6 +60,8 @@ pub(super) fn validate_appearance(document: &ConfigDocument) -> ConfigResult<()>
             | "removable_devices"
             | "calculator"
             | "snippets"
+            | "web_apps"
+            | "weather"
         ) && matches!(interface.as_str(), Some("gui" | "tui"))
       })
     });

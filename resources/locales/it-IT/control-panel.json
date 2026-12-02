@@ -149,5 +149,18 @@
   "weather.condition.unknown": "Sconosciuto",
   "display.night_light": "Luce notturna",
   "display.night_light_off": "Luce notturna spenta",
-  "display.night_light_failed": "Impossibile modificare la luce notturna"
+  "display.night_light_failed": "Impossibile modificare la luce notturna",
+  "weather.hourly": "Prossime 24 ore",
+  "weather.range": "Minima / massima",
+  "weather.sunrise": "Alba",
+  "weather.sunset": "Tramonto",
+  "weather.precipitation": "Precipitazioni",
+  "weather.stale": "Previsione obsoleta",
+  "weather.partial": "Previsione parziale",
+  "weather.keys": "Tab Viste · ↑↓ Scorri · R Aggiorna · L Località",
+  "weather.location_keys": "/ Cerca · Invio Seleziona · A Auto · U Unità · Canc Svuota",
+  "weather.hourly_tab": "Oraria",
+  "weather.daily_tab": "Giornaliera",
+  "weather.previous": "Previsione precedente",
+  "weather.next": "Previsione successiva"
 }

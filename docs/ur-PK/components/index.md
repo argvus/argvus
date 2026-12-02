@@ -32,3 +32,5 @@ description: ARGVUS اجزاء جو اس سائٹ میں دستاویزی ہیں
 
 روٹ Btrfs سنیپ شاٹس کے لیے [Snapshot](/docs/components/argvus-control-center/#snapshot) دیکھیں۔
 - [ARGVUS کیلکولیٹر](/docs/components/argvus-calculator/) — `argvus calculator`
+
+- [ARGVUS Web Apps](argvus-web-apps/index.md)

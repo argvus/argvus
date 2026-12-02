@@ -1,0 +1,23 @@
+[package]
+name = "argvus-web-apps"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+argvus-web-apps-core = { path = "../argvus-web-apps-core" }
+argvus-i18n.workspace = true
+argvus-config.workspace = true
+serde_json.workspace = true
+argvus-theme.workspace = true
+argvus-tui.workspace = true
+argvus-tui-terminal.workspace = true
+argvus-theme-selector = { path = "../argvus-theme-selector" }
+argvus-runtime = { path = "../argvus-runtime" }
+clap.workspace = true
+crossterm.workspace = true
+gtk.workspace = true
+gtk4-layer-shell.workspace = true
+ratatui.workspace = true
+signal-hook.workspace = true

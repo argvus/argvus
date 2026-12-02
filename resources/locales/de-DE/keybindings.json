@@ -88,7 +88,7 @@
   "keybindings.action.dpms": "Monitor aus-/einschalten (System nicht in den Ruhezustand versetzen)",
   "keybindings.action.sidebar": "Benachrichtigungsseitenleiste öffnen/schließen",
   "keybindings.action.taskbar_toggle": "Taskleiste und im Floating-Windows-Modus auch das ARGVUS Dock ein- oder ausblenden",
-  "keybindings.action.weather": "Wetterstandort konfigurieren",
+  "keybindings.action.weather": "Wetter",
   "keybindings.action.taskbar_top": "Verschieben Sie die Hauptleiste nach oben",
   "keybindings.action.taskbar_bottom": "Verschieben Sie die Hauptleiste nach unten",
   "keybindings.action.brightness": "Helligkeitswähler öffnen",

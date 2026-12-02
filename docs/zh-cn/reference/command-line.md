@@ -175,7 +175,12 @@ Lifecycle 打开时，会阻止所有显示器上的桌面点击和滚动，并�
 
 **ARGVUS 锁屏等待时间** · `argvus idle-timeout` · `Super + Shift + L` · `↑` `↓` (导航) · `Enter` (选择) · `Esc` (关闭)
 
-**ARGVUS 天气** · `argvus weather-location` · `Super + Shift + W` · `Tab` · `↑` `↓` · `Enter` · `/` 搜索 · `A` 自动（通过 IP） · `Delete` 清除最近位置 · `Esc` 关闭
+**ARGVUS 天气** · `argvus weather` · `Super + Shift + W` · 当前 · 未来24小时 · 7天
+
+- `argvus weather --gui` · 逐小时 / 逐日 · Tab 选项卡 · ←/→ 导航 · R 刷新 · L 位置 · U 温度单位 · Esc 关闭
+- `argvus weather --tui`
+
+位置 · `argvus weather-location`
 
 **操作** → **温度单位** · `Enter` · °C ↔ °F
 

@@ -149,5 +149,18 @@
   "weather.condition.unknown": "알 수 없음",
   "display.night_light": "야간 조명",
   "display.night_light_off": "야간 조명 꺼짐",
-  "display.night_light_failed": "야간 조명을 변경할 수 없습니다."
+  "display.night_light_failed": "야간 조명을 변경할 수 없습니다.",
+  "weather.hourly": "앞으로 24시간",
+  "weather.range": "최저 / 최고",
+  "weather.sunrise": "일출",
+  "weather.sunset": "일몰",
+  "weather.precipitation": "강수",
+  "weather.stale": "오래된 예보",
+  "weather.partial": "부분 예보",
+  "weather.keys": "Tab 보기 · ↑↓ 스크롤 · R 새로고침 · L 위치",
+  "weather.location_keys": "/ 검색 · Enter 선택 · A 자동 · U 단위 · Del 지우기",
+  "weather.hourly_tab": "시간별",
+  "weather.daily_tab": "일별",
+  "weather.previous": "이전 예보",
+  "weather.next": "다음 예보"
 }

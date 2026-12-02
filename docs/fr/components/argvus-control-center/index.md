@@ -663,6 +663,8 @@ Control Center → Apparence → Style d'application → **Interfaces des applic
 argvus control-center appearance application-interfaces
 ```
 
+- ARGVUS Météo · GTK / TUI · `argvus weather`
+
 Changer de thème ou de disposition conserve les préférences d’interface. En mode Floating Windows, les applications s’ouvrent en GTK. Le mode mosaïque réutilise les préférences enregistrées.
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`

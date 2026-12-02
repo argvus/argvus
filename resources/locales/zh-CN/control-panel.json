@@ -149,5 +149,18 @@
   "weather.condition.unknown": "未知",
   "display.night_light": "夜灯",
   "display.night_light_off": "夜灯关闭",
-  "display.night_light_failed": "无法更改夜灯"
+  "display.night_light_failed": "无法更改夜灯",
+  "weather.hourly": "未来24小时",
+  "weather.range": "最低 / 最高",
+  "weather.sunrise": "日出",
+  "weather.sunset": "日落",
+  "weather.precipitation": "降水",
+  "weather.stale": "过期预报",
+  "weather.partial": "部分预报",
+  "weather.keys": "Tab 切换 · ↑↓ 滚动 · R 刷新 · L 位置",
+  "weather.location_keys": "/ 搜索 · Enter 选择 · A 自动 · U 单位 · Del 清除",
+  "weather.hourly_tab": "逐小时",
+  "weather.daily_tab": "逐日",
+  "weather.previous": "上一段预报",
+  "weather.next": "下一段预报"
 }

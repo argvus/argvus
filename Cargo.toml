@@ -64,6 +64,8 @@ members = [
   "crates/argvus-password-generator",
   "crates/argvus-ai-agents",
   "crates/argvus-emoji",
+  "crates/argvus-web-apps",
+  "crates/argvus-web-apps-core",
   "crates/argvus-time-core",
   "crates/argvus-time-ui",
   "crates/argvus-tui",

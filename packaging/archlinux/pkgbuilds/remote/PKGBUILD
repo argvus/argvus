@@ -14,6 +14,7 @@ makedepends=('cargo' 'pkgconf' 'gtk4' 'gtk4-layer-shell')
 options=('!debug' '!lto')
 
 depends=(
+	'curl'
 	'gtk4'
 	'gtk4-layer-shell'
 	'wl-clipboard>=1:2.3.0'
@@ -100,6 +101,7 @@ install=argvus.install
 
 # Optional runtime integrations and companion tools.
 optdepends=(
+	'chromium: run websites in application mode with ARGVUS Web Apps'
 	'git: install custom themes from Git repositories'
 	'openssh: install custom themes over SSH'
     'argvus-ai: AI agent desktop integration'

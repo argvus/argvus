@@ -149,5 +149,18 @@
   "weather.condition.unknown": "Inconnu",
   "display.night_light": "Veilleuse",
   "display.night_light_off": "Veilleuse éteinte",
-  "display.night_light_failed": "Impossible de changer la veilleuse"
+  "display.night_light_failed": "Impossible de changer la veilleuse",
+  "weather.hourly": "Prochaines 24 heures",
+  "weather.range": "Minimale / maximale",
+  "weather.sunrise": "Lever du soleil",
+  "weather.sunset": "Coucher du soleil",
+  "weather.precipitation": "Précipitations",
+  "weather.stale": "Prévision périmée",
+  "weather.partial": "Prévision partielle",
+  "weather.keys": "Tab Vues · ↑↓ Défiler · R Actualiser · L Lieu",
+  "weather.location_keys": "/ Chercher · Entrée Choisir · A Auto · U Unité · Suppr Effacer",
+  "weather.hourly_tab": "Par heure",
+  "weather.daily_tab": "Par jour",
+  "weather.previous": "Prévision précédente",
+  "weather.next": "Prévision suivante"
 }

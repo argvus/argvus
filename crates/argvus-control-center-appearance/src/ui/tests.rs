@@ -574,6 +574,7 @@ fn direct_application_interface_pages_return_to_the_interfaces_hub() {
   for (application, title) in [
     (Application::AiAgents, "AI Agents"),
     (Application::RemovableDevices, "Removable devices"),
+    (Application::WebApps, "ARGVUS Web Apps"),
   ] {
     let mut app = app(AppearancePage::ApplicationStyle);
     app.open(AppearancePage::ApplicationInterface(application));

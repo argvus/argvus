@@ -70,6 +70,10 @@ pub fn run(arguments: &[OsString]) -> Outcome {
       }
       _ => crate::clipboard::run(rest),
     },
+    "web-apps" if rest.is_empty() && prefers_terminal("web_apps")? => {
+      Ok(argvus_web_apps::run_command(vec!["--tui".into()]))
+    }
+    "web-apps" => Ok(argvus_web_apps::run_command(owned_arguments(rest)?)),
     "emoji-picker" => match rest {
       [arg] if arg == "--tui" => {
         if terminal_allowed()? {
@@ -87,6 +91,18 @@ pub fn run(arguments: &[OsString]) -> Outcome {
         2,
       )),
       _ => exec_private(PrivateCommand::EmojiPicker, rest),
+    },
+    "weather" => match rest {
+      [flag] if flag == "--gui" => crate::weather::app(&[], false),
+      [flag] if flag == "--tui" => {
+        if terminal_allowed()? {
+          picker_terminal("weather", rest)
+        } else {
+          crate::weather::app(&[], false)
+        }
+      }
+      [] if prefers_terminal("weather")? => picker_terminal("weather", &[OsString::from("--tui")]),
+      _ => crate::weather::app(rest, false),
     },
     "weather-location" => crate::weather::run(rest),
     "idle-timeout" if rest.is_empty() => crate::lock_timeout::run(),
@@ -440,7 +456,7 @@ fn ai_agents(arguments: &[OsString]) -> Outcome {
 fn picker_terminal(name: &str, args: &[OsString]) -> Outcome {
   let class = format!("argvus-{name}-tui");
   let from_terminal = io::stdin().is_terminal() && io::stdout().is_terminal();
-  if matches!(name, "launcher" | "clipboard" | "snippets")
+  if matches!(name, "launcher" | "clipboard" | "snippets" | "weather")
     && std::env::var("ARGVUS_APP_WINDOW").as_deref() == Ok(class.as_str())
     && from_terminal
   {
@@ -452,6 +468,7 @@ fn picker_terminal(name: &str, args: &[OsString]) -> Outcome {
         .map(|()| ExitCode::SUCCESS)
         .map_err(|error| Failure::new(error.to_string())),
       "clipboard" => crate::clipboard::run(args),
+      "weather" => crate::weather::app(&[], true),
       _ => Err(Failure::new("invalid application terminal route")),
     };
   }
@@ -471,6 +488,10 @@ fn picker_terminal(name: &str, args: &[OsString]) -> Outcome {
     "calculator" => argvus_i18n::tr(
       argvus_i18n::Lang::for_domain(&locale, "calculator"),
       "app.name",
+    ),
+    "weather" => argvus_i18n::tr(
+      argvus_i18n::Lang::for_domain(&locale, "control-panel"),
+      "weather.notification.title",
     ),
     "snippets" => argvus_i18n::tr(
       argvus_i18n::Lang::for_domain(&locale, "launcher"),

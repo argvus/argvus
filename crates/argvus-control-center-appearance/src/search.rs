@@ -24,6 +24,10 @@ pub const SEARCH_PAGES: &[(&str, AppearancePage)] = &[
     AppearancePage::ApplicationInterface(Application::RemovableDevices),
   ),
   (
+    "appearance/web-apps",
+    AppearancePage::ApplicationInterface(Application::WebApps),
+  ),
+  (
     "appearance/application-interfaces",
     AppearancePage::ApplicationInterfaces,
   ),

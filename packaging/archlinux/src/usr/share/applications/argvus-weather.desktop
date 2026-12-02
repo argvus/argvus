@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=ARGVUS Weather
+Exec=argvus weather
+Icon=argvus-weather
+Terminal=false
+Categories=Utility;
+Keywords=weather;forecast;temperature;

@@ -32,3 +32,5 @@ La référence des commandes est dans [Ligne de commande](/docs/reference/comman
 Voir [Instantané](/docs/components/argvus-control-center/#snapshot) pour les instantanés racine Btrfs.
 
 - [Calculatrice ARGVUS](/docs/components/argvus-calculator/) — `argvus calculator`
+
+- [ARGVUS Web Apps](argvus-web-apps/index.md)

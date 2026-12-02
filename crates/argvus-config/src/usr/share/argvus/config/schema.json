@@ -72,7 +72,9 @@
             "ai_agents": { "enum": ["gui", "tui"] },
             "removable_devices": { "enum": ["gui", "tui"] },
             "calculator": { "enum": ["gui", "tui"] },
-            "snippets": { "enum": ["gui", "tui"] }
+            "snippets": { "enum": ["gui", "tui"] },
+            "web_apps": { "enum": ["gui", "tui"] },
+            "weather": { "enum": ["gui", "tui"] }
           },
           "additionalProperties": false
         },

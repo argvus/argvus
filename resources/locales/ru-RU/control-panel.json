@@ -149,5 +149,18 @@
   "weather.condition.unknown": "Неизвестно",
   "display.night_light": "Ночной свет",
   "display.night_light_off": "Ночной свет выключен",
-  "display.night_light_failed": "Не удалось изменить ночной свет"
+  "display.night_light_failed": "Не удалось изменить ночной свет",
+  "weather.hourly": "Следующие 24 часа",
+  "weather.range": "Минимум / максимум",
+  "weather.sunrise": "Восход",
+  "weather.sunset": "Закат",
+  "weather.precipitation": "Осадки",
+  "weather.stale": "Устаревший прогноз",
+  "weather.partial": "Неполный прогноз",
+  "weather.keys": "Tab Разделы · ↑↓ Прокрутка · R Обновить · L Место",
+  "weather.location_keys": "/ Поиск · Enter Выбрать · A Авто · U Единицы · Del Очистить",
+  "weather.hourly_tab": "По часам",
+  "weather.daily_tab": "По дням",
+  "weather.previous": "Предыдущий прогноз",
+  "weather.next": "Следующий прогноз"
 }

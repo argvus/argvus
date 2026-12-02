@@ -88,7 +88,7 @@
   "keybindings.action.dpms": "Tắt/bật màn hình (không tạm dừng hệ thống)",
   "keybindings.action.sidebar": "Mở/Đóng thanh bên thông báo",
   "keybindings.action.taskbar_toggle": "Hiện hoặc ẩn thanh tác vụ và, trong Floating Windows, ARGVUS Dock",
-  "keybindings.action.weather": "Cấu hình vị trí thời tiết",
+  "keybindings.action.weather": "Comment",
   "keybindings.action.taskbar_top": "Di chuyển thanh chính lên trên cùng",
   "keybindings.action.taskbar_bottom": "Di chuyển thanh chính xuống dưới cùng",
   "keybindings.action.brightness": "Mở bộ chọn độ sáng",

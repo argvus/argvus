@@ -19,6 +19,51 @@ use serde_json::Value;
 
 use crate::exec::{Failure, Outcome};
 
+mod dashboard;
+mod forecast;
+
+const USAGE: &str =
+  "usage: argvus weather [--gui|--tui] | weather forecast --json [--refresh] [-- LOCATION]";
+
+pub fn app(args: &[OsString], terminal: bool) -> Outcome {
+  let locale = argvus_i18n::user_locale();
+  let lang = Lang::for_domain(&locale, "control-panel");
+  let files = Files::new()?;
+  if terminal {
+    dashboard::tui(files, &locale, lang).map_err(|error| Failure::new(error.to_string()))?;
+  } else if let [command, json, options @ ..] = args
+    && command == "forecast"
+    && json == "--json"
+  {
+    let (force, rest) = if options.first().is_some_and(|arg| arg == "--refresh") {
+      (true, &options[1..])
+    } else {
+      (false, options)
+    };
+    let location = match rest {
+      [] => files
+        .current()
+        .map_err(|error| Failure::new(error.to_string()))?,
+      [separator, location] if separator == "--" => location
+        .to_str()
+        .ok_or_else(|| Failure::with_code(USAGE, 2))?
+        .into(),
+      _ => return Err(Failure::with_code(USAGE, 2)),
+    };
+    println!(
+      "{}",
+      forecast::get(&location, &locale, force).map_err(Failure::new)?
+    );
+  } else {
+    match args {
+      [] => dashboard::gtk(files, &locale, lang)?,
+      [arg] if arg == "--help" || arg == "-h" => println!("{USAGE}"),
+      _ => return Err(Failure::with_code(USAGE, 2)),
+    }
+  }
+  Ok(ExitCode::SUCCESS)
+}
+
 #[derive(Clone, Deserialize, PartialEq, Eq, Serialize)]
 struct Place {
   id: Option<u64>,
@@ -272,6 +317,7 @@ struct Picker {
   message: gtk::Label,
   window: gtk::Window,
   done: glib::MainLoop,
+  on_finish: Option<Rc<dyn Fn()>>,
   rows: RefCell<Vec<Row>>,
   action_rows: RefCell<Vec<Row>>,
   has_recent: Cell<bool>,
@@ -511,7 +557,15 @@ impl Picker {
       return;
     }
     report(self.lang, &place.location, Some(&place.name));
-    self.done.quit();
+    self.finish();
+  }
+
+  fn finish(&self) {
+    if let Some(callback) = &self.on_finish {
+      callback();
+    } else {
+      self.done.quit();
+    }
   }
 
   fn automatic(self: &Rc<Self>) {
@@ -527,7 +581,7 @@ impl Picker {
         Ok(Ok(city)) => match state.files.save("", None) {
           Ok(()) => {
             report(state.lang, "", Some(&city));
-            state.done.quit();
+            state.finish();
           }
           Err(error) => state.error(error),
         },
@@ -580,11 +634,33 @@ fn show(files: Files, locale: &str, lang: Lang) -> Result<(), Failure> {
     TextDirection::LeftToRight => gtk::TextDirection::Ltr,
     TextDirection::RightToLeft => gtk::TextDirection::Rtl,
   });
-  let hints = Lang::for_domain(locale, "clipboard");
-  let strings = Lang::for_domain(locale, "weather-picker");
   let title = lang.tr("weather.notification.title");
   let window = picker::window("argvus-weather", &format!("ARGVUS {title}"), locale);
   let panel = picker::panel(&window, &title);
+  let done = glib::MainLoop::new(None, false);
+  build_location(files, locale, lang, &window, &panel, None, done.clone());
+  let quit = done.clone();
+  window.connect_close_request(move |_| {
+    quit.quit();
+    glib::Propagation::Stop
+  });
+  window.present();
+  done.run();
+  window.destroy();
+  Ok(())
+}
+
+fn build_location(
+  files: Files,
+  locale: &str,
+  lang: Lang,
+  window: &gtk::Window,
+  panel: &gtk::Box,
+  on_finish: Option<Rc<dyn Fn()>>,
+  done: glib::MainLoop,
+) {
+  let hints = Lang::for_domain(locale, "clipboard");
+  let strings = Lang::for_domain(locale, "weather-picker");
   panel.add_css_class("weather-picker");
   let entry = gtk::SearchEntry::builder()
     .placeholder_text(lang.tr("weather.location.prompt"))
@@ -626,7 +702,7 @@ fn show(files: Files, locale: &str, lang: Lang) -> Result<(), Failure> {
   message.set_wrap(true);
   panel.append(&message);
   picker::footer(
-    &panel,
+    panel,
     &[
       ("Tab", &strings.tr("tabs")),
       ("↑ ↓", &hints.tr("navigate")),
@@ -637,10 +713,18 @@ fn show(files: Files, locale: &str, lang: Lang) -> Result<(), Failure> {
       ("/", &hints.tr("search_hint")),
       ("A", &lang.tr("weather.location.auto")),
       ("Del", &strings.tr("clear")),
-      ("Esc", &hints.tr("close")),
+      (
+        "Esc",
+        &if on_finish.is_some() {
+          Lang::for_domain(locale, "control-center").tr("control_center.back")
+        } else {
+          hints.tr("close")
+        },
+      ),
     ],
   );
 
+  let initial_focus = on_finish.is_none();
   let state = Rc::new(Picker {
     files,
     lang,
@@ -649,8 +733,9 @@ fn show(files: Files, locale: &str, lang: Lang) -> Result<(), Failure> {
     stack,
     entry,
     message,
-    window,
-    done: glib::MainLoop::new(None, false),
+    window: window.clone(),
+    done,
+    on_finish,
     rows: RefCell::new(Vec::new()),
     action_rows: RefCell::new(Vec::new()),
     has_recent: Cell::new(false),
@@ -702,11 +787,6 @@ fn show(files: Files, locale: &str, lang: Lang) -> Result<(), Failure> {
       }
     }
   });
-  let done = state.done.clone();
-  state.window.connect_close_request(move |_| {
-    done.quit();
-    glib::Propagation::Stop
-  });
   let keys = gtk::EventControllerKey::new();
   keys.set_propagation_phase(gtk::PropagationPhase::Capture);
   let weak = Rc::downgrade(&state);
@@ -744,7 +824,7 @@ fn show(files: Files, locale: &str, lang: Lang) -> Result<(), Failure> {
       }
     }
     match key {
-      gdk::Key::Escape => state.done.quit(),
+      gdk::Key::Escape => state.finish(),
       gdk::Key::slash if !in_entry => {
         tabs.select_row(tabs.row_at_index(0).as_ref());
         state.entry.grab_focus();
@@ -782,17 +862,28 @@ fn show(files: Files, locale: &str, lang: Lang) -> Result<(), Failure> {
     }
     glib::Propagation::Stop
   });
-  state.window.add_controller(keys);
+  panel.add_controller(keys);
   state.recent();
   state.render_actions(None);
-  state.window.present();
-  if let Some(row) = state.list.selected_row() {
-    row.grab_focus();
+  panel.connect_map({
+    let state = state.clone();
+    move |_| {
+      state.generation.set(state.generation.get().wrapping_add(1));
+      state.entry.set_text("");
+      state.fahrenheit.set(
+        fs::read_to_string(&state.files.temperature_unit)
+          .is_ok_and(|unit| unit.trim() == "fahrenheit"),
+      );
+      state.confirming.set(false);
+      state.recent();
+      state.render_actions(None);
+    }
+  });
+  if initial_focus {
+    if let Some(row) = state.list.selected_row() {
+      row.grab_focus();
+    } else {
+      state.entry.grab_focus();
+    }
   }
-  if state.list.selected_row().is_none() {
-    state.entry.grab_focus();
-  }
-  state.done.run();
-  state.window.destroy();
-  Ok(())
 }

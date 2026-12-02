@@ -88,7 +88,7 @@
   "keybindings.action.dpms": "মনিটর বন্ধ/অন করুন (সিস্টেম সাসপেন্ড না)",
   "keybindings.action.sidebar": "বিজ্ঞপ্তি সাইডবার খুলুন/বন্ধ করুন",
   "keybindings.action.taskbar_toggle": "টাস্কবার দেখান বা লুকান, এবং Floating Windows মোডে ARGVUS Dock",
-  "keybindings.action.weather": "আবহাওয়া অবস্থান কনফিগার করুন",
+  "keybindings.action.weather": "আবহাওয়া",
   "keybindings.action.taskbar_top": "প্রধান বারটি শীর্ষে সরান",
   "keybindings.action.taskbar_bottom": "মূল বারটি নীচে সরান",
   "keybindings.action.brightness": "উজ্জ্বলতা নির্বাচক খুলুন",

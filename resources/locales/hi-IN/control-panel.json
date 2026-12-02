@@ -149,5 +149,18 @@
   "weather.condition.unknown": "अज्ञात",
   "display.night_light": "नाइट लाइट",
   "display.night_light_off": "रात्रि",
-  "display.night_light_failed": "नाइट लाइट बदल नहीं सकता"
+  "display.night_light_failed": "नाइट लाइट बदल नहीं सकता",
+  "weather.hourly": "अगले 24 घंटे",
+  "weather.range": "न्यूनतम / अधिकतम",
+  "weather.sunrise": "सूर्योदय",
+  "weather.sunset": "सूर्यास्त",
+  "weather.precipitation": "वर्षण",
+  "weather.stale": "पुराना पूर्वानुमान",
+  "weather.partial": "आंशिक पूर्वानुमान",
+  "weather.keys": "Tab दृश्य · ↑↓ स्क्रॉल · R रीफ़्रेश · L स्थान",
+  "weather.location_keys": "/ खोजें · Enter चुनें · A स्वतः · U इकाई · Del साफ़ करें",
+  "weather.hourly_tab": "प्रति घंटा",
+  "weather.daily_tab": "दैनिक",
+  "weather.previous": "पिछला पूर्वानुमान",
+  "weather.next": "अगला पूर्वानुमान"
 }

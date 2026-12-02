@@ -175,7 +175,12 @@ ARGVUS Lifecycle использует действующий радиус скр
 
 **ARGVUS Время до блокировки** · `argvus idle-timeout` · `Super + Shift + L` · `↑` `↓` (Навигация) · `Enter` (Выбрать) · `Esc` (Закрыть)
 
-**ARGVUS Погода** · `argvus weather-location` · `Super + Shift + W` · `Tab` · `↑` `↓` · `Enter` · `/` Поиск · `A` Автоматический (по IP) · `Delete` Очистить историю · `Esc` Закрыть
+**ARGVUS Погода** · `argvus weather` · `Super + Shift + W` · Сейчас · Следующие 24 часа · 7 дней
+
+- `argvus weather --gui` · По часам / По дням · Tab Вкладки · ←/→ Навигация · R Обновить · L Место · U Единица измерения температуры · Esc Закрыть
+- `argvus weather --tui`
+
+Место · `argvus weather-location`
 
 **Действия** → **Единица измерения температуры** · `Enter` · °C ↔ °F
 

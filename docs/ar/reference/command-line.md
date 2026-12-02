@@ -176,7 +176,12 @@ argvus setup --copy <app> --dry-run
 
 **ARGVUS مهلة القفل** · `argvus idle-timeout` · `Super + Shift + L` · `↑` `↓` (التنقل) · `Enter` (اختيار) · `Esc` (إغلاق)
 
-**ARGVUS الطقس** · `argvus weather-location` · `Super + Shift + W` · `Tab` · `↑` `↓` · `Enter` · `/` بحث · `A` Automatic (by IP) · `Delete` مسح المواقع الأخيرة · `Esc` إغلاق
+**ARGVUS الطقس** · `argvus weather` · `Super + Shift + W` · الآن · الساعات الـ24 القادمة · 7 أيام
+
+- `argvus weather --gui` · بالساعة / يوميًا · Tab علامات التبويب · ←/→ التنقل · R التجديد · L الموقع · U وحدة درجة الحرارة · Esc إغلاق
+- `argvus weather --tui`
+
+الموقع · `argvus weather-location`
 
 **الإجراءات** → **وحدة درجة الحرارة** · `Enter` · °C ↔ °F
 

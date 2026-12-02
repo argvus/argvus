@@ -171,7 +171,12 @@ Lifecycle खुला रहने पर सभी मॉनिटर पर �
 
 **ARGVUS लॉक होने का समय** · `argvus idle-timeout` · `Super + Shift + L` · `↑` `↓` (नेविगेट करें) · `Enter` (चुनें) · `Esc` (बंद करें)
 
-**ARGVUS मौसम** · `argvus weather-location` · `Super + Shift + W` · `Tab` · `↑` `↓` · `Enter` · `/` खोजें · `A` स्वचालित (IP द्वारा) · `Delete` हाल की जगहें मिटाएँ · `Esc` बंद करें
+**ARGVUS मौसम** · `argvus weather` · `Super + Shift + W` · अब · अगले 24 घंटे · 7 दिन
+
+- `argvus weather --gui` · प्रति घंटा / दैनिक · Tab टैब · ←/→ नेविगेट करें · R ताज़ा · L स्थान · U तापमान की इकाई · Esc बंद करें
+- `argvus weather --tui`
+
+स्थान · `argvus weather-location`
 
 **कार्रवाइयाँ** → **तापमान की इकाई** · `Enter` · °C ↔ °F
 

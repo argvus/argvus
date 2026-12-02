@@ -149,5 +149,18 @@
   "weather.condition.unknown": "Tak dikenal",
   "display.night_light": "Cahaya Malam",
   "display.night_light_off": "Lampu Malam mati",
-  "display.night_light_failed": "Tak bisa mengubah Cahaya Malam"
+  "display.night_light_failed": "Tak bisa mengubah Cahaya Malam",
+  "weather.hourly": "24 jam berikutnya",
+  "weather.range": "Terendah / tertinggi",
+  "weather.sunrise": "Matahari terbit",
+  "weather.sunset": "Matahari terbenam",
+  "weather.precipitation": "Presipitasi",
+  "weather.stale": "Prakiraan kedaluwarsa",
+  "weather.partial": "Prakiraan sebagian",
+  "weather.keys": "Tab Tampilan · ↑↓ Gulir · R Segarkan · L Lokasi",
+  "weather.location_keys": "/ Cari · Enter Pilih · A Otomatis · U Satuan · Del Hapus",
+  "weather.hourly_tab": "Per jam",
+  "weather.daily_tab": "Harian",
+  "weather.previous": "Prakiraan sebelumnya",
+  "weather.next": "Prakiraan berikutnya"
 }

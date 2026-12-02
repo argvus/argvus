@@ -88,7 +88,7 @@
   "keybindings.action.dpms": "Monitörü kapatıp açın (sistemi askıya almayın)",
   "keybindings.action.sidebar": "Bildirim kenar çubuğunu aç/kapat",
   "keybindings.action.taskbar_toggle": "Görev çubuğunu ve Floating Windows modunda ARGVUS Dock'u göster veya gizle",
-  "keybindings.action.weather": "Hava durumu konumunu yapılandırın",
+  "keybindings.action.weather": "Hava",
   "keybindings.action.taskbar_top": "Ana çubuğu en üste taşıyın",
   "keybindings.action.taskbar_bottom": "Ana çubuğu aşağıya doğru hareket ettirin",
   "keybindings.action.brightness": "Parlaklık seçiciyi aç",

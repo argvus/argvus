@@ -88,7 +88,7 @@
   "keybindings.action.dpms": "Mematikan/menghidupkan monitor (bukan menangguhkan sistem)",
   "keybindings.action.sidebar": "Buka/Tutup sidebar notifikasi",
   "keybindings.action.taskbar_toggle": "Tampilkan atau sembunyikan bilah tugas dan, dalam Floating Windows, ARGVUS Dock",
-  "keybindings.action.weather": "Konfigurasikan lokasi cuaca",
+  "keybindings.action.weather": "Cuaca",
   "keybindings.action.taskbar_top": "Pindahkan bilah utama ke atas",
   "keybindings.action.taskbar_bottom": "Pindahkan bilah utama ke bawah",
   "keybindings.action.brightness": "Buka pemilih kecerahan",

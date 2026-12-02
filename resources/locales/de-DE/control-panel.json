@@ -149,5 +149,18 @@
   "weather.condition.unknown": "Unbekannt",
   "display.night_light": "Nachtlicht",
   "display.night_light_off": "Nachtlicht aus",
-  "display.night_light_failed": "Das Nachtlicht konnte nicht geändert werden"
+  "display.night_light_failed": "Das Nachtlicht konnte nicht geändert werden",
+  "weather.hourly": "Nächste 24 Stunden",
+  "weather.range": "Tiefst- / Höchstwert",
+  "weather.sunrise": "Sonnenaufgang",
+  "weather.sunset": "Sonnenuntergang",
+  "weather.precipitation": "Niederschlag",
+  "weather.stale": "Veraltete Vorhersage",
+  "weather.partial": "Teilweise Vorhersage",
+  "weather.keys": "Tab Ansichten · ↑↓ Scrollen · R Aktualisieren · L Ort",
+  "weather.location_keys": "/ Suchen · Eingabe Auswählen · A Auto · U Einheit · Entf Leeren",
+  "weather.hourly_tab": "Stündlich",
+  "weather.daily_tab": "Täglich",
+  "weather.previous": "Vorherige Vorhersage",
+  "weather.next": "Nächste Vorhersage"
 }

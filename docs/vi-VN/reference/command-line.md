@@ -176,7 +176,12 @@ Các góc của bảng dùng độ bo góc được đặt trong Trung tâm đi�
 
 **ARGVUS Thời gian chờ khóa** · `argvus idle-timeout` · `Super + Shift + L` · `↑` `↓` (Điều hướng) · `Enter` (Chọn) · `Esc` (Đóng)
 
-**ARGVUS Comment** · `argvus weather-location` · `Super + Shift + W` · `Tab` · `↑` `↓` · `Enter` · `/` Tìm kiếm · `A` Tự động · `Delete` Xóa vị trí gần đây · `Esc` Đóng
+**ARGVUS Comment** · `argvus weather` · `Super + Shift + W` · Bây giờ · 24 giờ tới · 7 ngày
+
+- `argvus weather --gui` · Theo giờ / Theo ngày · Tab Thẻ · ←/→ Điều hướng · R Cập nhật · L Địa điểm · U Đơn vị nhiệt độ · Esc Đóng
+- `argvus weather --tui`
+
+Địa điểm · `argvus weather-location`
 
 **Thao tác** → **Đơn vị nhiệt độ** · `Enter` · °C ↔ °F
 

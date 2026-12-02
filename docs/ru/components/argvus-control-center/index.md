@@ -658,6 +658,8 @@ Control Center → Внешний вид → Стиль приложения →
 argvus control-center appearance application-interfaces
 ```
 
+- ARGVUS Погода · GTK / TUI · `argvus weather`
+
 Смена темы или раскладки сохраняет настройки интерфейса. В режиме Floating Windows приложения открываются в GTK. При возврате к плиточной раскладке снова применяются сохранённые настройки.
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`

@@ -32,3 +32,5 @@ description: ARGVUS উপাদানগুলি যা এই সাইটে
 
 রুট Btrfs স্ন্যাপশটের জন্য [স্ন্যাপশট](/docs/components/argvus-control-center/#snapshot) দেখুন।
 - [ARGVUS ক্যালকুলেটর](/docs/components/argvus-calculator/) — `argvus calculator`
+
+- [ARGVUS Web Apps](argvus-web-apps/index.md)

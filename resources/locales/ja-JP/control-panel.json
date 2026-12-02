@@ -149,5 +149,18 @@
   "weather.condition.unknown": "不明",
   "display.night_light": "ナイトライト",
   "display.night_light_off": "夜間照明オフ",
-  "display.night_light_failed": "常夜灯を変更できませんでした"
+  "display.night_light_failed": "常夜灯を変更できませんでした",
+  "weather.hourly": "今後24時間",
+  "weather.range": "最低 / 最高",
+  "weather.sunrise": "日の出",
+  "weather.sunset": "日の入り",
+  "weather.precipitation": "降水",
+  "weather.stale": "古い予報",
+  "weather.partial": "一部の予報",
+  "weather.keys": "Tab 表示切替 · ↑↓ スクロール · R 更新 · L 場所",
+  "weather.location_keys": "/ 検索 · Enter 選択 · A 自動 · U 単位 · Del 消去",
+  "weather.hourly_tab": "時間別",
+  "weather.daily_tab": "日別",
+  "weather.previous": "前の予報",
+  "weather.next": "次の予報"
 }

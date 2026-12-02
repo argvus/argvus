@@ -175,7 +175,12 @@ Lifecycle이 열려 있는 동안 모든 모니터에서 바탕 화면 클릭과
 
 **ARGVUS 잠금 대기 시간** · `argvus idle-timeout` · `Super + Shift + L` · `↑` `↓` (이동) · `Enter` (선택) · `Esc` (닫기)
 
-**ARGVUS 날씨** · `argvus weather-location` · `Super + Shift + W` · `Tab` · `↑` `↓` · `Enter` · `/` 검색 · `A` 자동(IP별) · `Delete` 최근 기록 지우기 · `Esc` 닫기
+**ARGVUS 날씨** · `argvus weather` · `Super + Shift + W` · 현재 · 앞으로 24시간 · 7일
+
+- `argvus weather --gui` · 시간별 / 일별 · Tab 탭 · ←/→ 이동 · R 새로고침 · L 위치 · U 온도 단위 · Esc 닫기
+- `argvus weather --tui`
+
+위치 · `argvus weather-location`
 
 **작업** → **온도 단위** · `Enter` · °C ↔ °F
 

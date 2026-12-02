@@ -149,5 +149,18 @@
   "weather.condition.unknown": "Không rõ",
   "display.night_light": "Ánh sáng đêm",
   "display.night_light_off": "Tắt đèn màn đêm",
-  "display.night_light_failed": "Không thể thay đổi ánh sáng đêm"
+  "display.night_light_failed": "Không thể thay đổi ánh sáng đêm",
+  "weather.hourly": "24 giờ tới",
+  "weather.range": "Thấp nhất / cao nhất",
+  "weather.sunrise": "Mặt trời mọc",
+  "weather.sunset": "Mặt trời lặn",
+  "weather.precipitation": "Giáng thủy",
+  "weather.stale": "Dự báo đã cũ",
+  "weather.partial": "Dự báo một phần",
+  "weather.keys": "Tab Chế độ xem · ↑↓ Cuộn · R Làm mới · L Vị trí",
+  "weather.location_keys": "/ Tìm · Enter Chọn · A Tự động · U Đơn vị · Del Xóa",
+  "weather.hourly_tab": "Theo giờ",
+  "weather.daily_tab": "Theo ngày",
+  "weather.previous": "Dự báo trước",
+  "weather.next": "Dự báo tiếp theo"
 }

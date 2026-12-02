@@ -350,6 +350,7 @@ mod tests {
     let store = ConfigStore::at(directory.path());
     let ai = Application::AiAgents;
     let storage = Application::RemovableDevices;
+    let web_apps = Application::WebApps;
     assert_eq!(
       read_application_interfaces(&store)[ai as usize],
       Interface::Gtk
@@ -364,6 +365,11 @@ mod tests {
       Interface::Gtk
     );
     set_application_interface(&store, storage, Interface::Tui).unwrap();
+    assert_eq!(
+      read_application_interfaces(&store)[web_apps as usize],
+      Interface::Gtk
+    );
+    set_application_interface(&store, web_apps, Interface::Tui).unwrap();
     set_application_interface(&store, ai, Interface::Gtk).unwrap();
     assert_eq!(
       read_application_interfaces(&store)[ai as usize],
@@ -371,6 +377,10 @@ mod tests {
     );
     assert_eq!(
       read_application_interfaces(&store)[storage as usize],
+      Interface::Tui
+    );
+    assert_eq!(
+      read_application_interfaces(&store)[web_apps as usize],
       Interface::Tui
     );
   }

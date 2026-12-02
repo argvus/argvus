@@ -725,6 +725,8 @@ Control Center → Penampilan → Gaya Aplikasi → **Antarmuka aplikasi**
 argvus control-center appearance application-interfaces
 ```
 
+- ARGVUS Cuaca · GTK / TUI · `argvus weather`
+
 Mengganti tema atau tata letak mempertahankan preferensi antarmuka. Dalam Floating Windows, aplikasi dibuka dengan GTK. Mode ubin kembali menggunakan preferensi tersimpan.
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`

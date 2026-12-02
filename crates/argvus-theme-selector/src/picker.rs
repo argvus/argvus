@@ -24,6 +24,27 @@ pub fn window(namespace: &str, title: &str, locale: &str) -> gtk::Window {
   window
 }
 
+/// Applies the shared full-screen themed backdrop used by desktop overlays.
+pub fn fullscreen_backdrop(window: &gtk::Window, content: &impl IsA<gtk::Widget>) {
+  if window.is_layer_window() {
+    for edge in [
+      gtk4_layer_shell::Edge::Top,
+      gtk4_layer_shell::Edge::Bottom,
+      gtk4_layer_shell::Edge::Left,
+      gtk4_layer_shell::Edge::Right,
+    ] {
+      window.set_anchor(edge, true);
+    }
+  }
+  let surface = gtk::Overlay::new();
+  let backdrop = gtk::Box::new(gtk::Orientation::Vertical, 0);
+  backdrop.add_css_class("window-backdrop");
+  surface.set_child(Some(&backdrop));
+  surface.add_overlay(content);
+  surface.set_measure_overlay(content, true);
+  window.set_child(Some(&surface));
+}
+
 fn picker_size() -> (i32, i32) {
   const DEFAULT: (i32, i32) = (1120, 590);
   let Ok(output) = std::process::Command::new("hyprctl")
@@ -205,6 +226,22 @@ fn apply_theme(window: &gtk::Window, locale: &str) {
   let provider = gtk::CssProvider::new();
   provider.load_from_string(&format!(
     "window.argvus-picker {{ background: transparent; color: {fg}; font: 15px monospace; }}
+     .argvus-picker .window-backdrop {{ background: alpha({bg}, {opacity}); {blur} }}
+     .argvus-picker .weather-dashboard {{ background: alpha({bg}, {opacity}); {blur} color: {fg}; border: {border}px solid alpha({fg}, .38); border-radius: {radius}px; padding: 16px; }}
+     .argvus-picker .weather-dashboard .forecast-strip {{ background: alpha({fg}, .075); border-radius: {radius}px; }}
+     .argvus-picker .weather-dashboard .forecast-card {{ border-right: 1px solid alpha({fg}, .14); padding: 12px 5px; }}
+     .argvus-picker .weather-dashboard .high, .argvus-picker .weather-dashboard .low {{ font-weight: bold; }}
+     .argvus-picker .weather-dashboard.dark .high {{ color: #ffd548; }}
+     .argvus-picker .weather-dashboard.dark .low {{ color: #81baff; }}
+     .argvus-picker .weather-dashboard.light .high {{ color: #8c5400; }}
+     .argvus-picker .weather-dashboard.light .low {{ color: #0055a3; }}
+     .argvus-picker .weather-dashboard .temperature {{ font-size: 42px; font-weight: bold; }}
+     .argvus-picker .weather-dashboard button {{ background-image: none; background-color: alpha({fg}, .085); color: {fg}; border: 1px solid transparent; border-radius: {radius}px; box-shadow: none; }}
+     .argvus-picker .weather-dashboard button:hover {{ background-color: alpha({fg}, .16); }}
+     .argvus-picker .weather-dashboard button:focus-visible {{ outline: 2px solid {accent}; outline-offset: -2px; }}
+     .argvus-picker .weather-dashboard .weather-tab {{ padding: 5px 12px; border: 1px solid transparent; border-radius: {radius}px; color: alpha({fg}, .75); }}
+     .argvus-picker .weather-dashboard .weather-tab.active {{ background: alpha({accent}, .25); border-color: {accent}; color: {fg}; font-weight: bold; }}
+     .argvus-picker .weather-dashboard .brand {{ background: {accent}; color: {on_accent}; padding: 4px 10px; border-radius: {radius}px; font-weight: bold; }}
      .argvus-picker .panel {{ background: alpha({bg}, {opacity}); {blur} border: {border}px solid alpha({fg}, .38); border-radius: {radius}px; padding: 20px; }}
      .argvus-picker list {{ background: transparent; color: {fg}; }}
      .argvus-picker list row {{ border: 1px solid transparent; border-bottom-color: alpha({fg}, .22); border-radius: {radius}px; padding: 8px 12px; }}

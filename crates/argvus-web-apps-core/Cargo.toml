@@ -1,0 +1,20 @@
+[package]
+name = "argvus-web-apps-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+gio = "0.22"
+image = { workspace = true, features = ["ico"] }
+libc.workspace = true
+reqwest = { version = "0.13.4", default-features = false, features = ["blocking", "rustls"] }
+resvg.workspace = true
+scraper = { version = "0.25", default-features = false }
+serde.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+thiserror.workspace = true
+url = "2"
+uuid = { version = "1.24.0", features = ["v4"] }

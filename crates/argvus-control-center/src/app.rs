@@ -877,6 +877,7 @@ mod tests {
     for (name, application) in [
       ("ai-agents", Application::AiAgents),
       ("removable-devices", Application::RemovableDevices),
+      ("web-apps", Application::WebApps),
     ] {
       let id = format!("appearance.{name}");
       assert!(

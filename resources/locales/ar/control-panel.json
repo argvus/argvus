@@ -149,5 +149,18 @@
   "weather.condition.unknown": "غير معروف",
   "display.night_light": "الليل",
   "display.night_light_off": "النور الليلي",
-  "display.night_light_failed": "لا يمكن تغيير ضوء الليل"
+  "display.night_light_failed": "لا يمكن تغيير ضوء الليل",
+  "weather.hourly": "الساعات الـ24 القادمة",
+  "weather.range": "الصغرى / العظمى",
+  "weather.sunrise": "الشروق",
+  "weather.sunset": "الغروب",
+  "weather.precipitation": "الهطول",
+  "weather.stale": "توقعات قديمة",
+  "weather.partial": "توقعات جزئية",
+  "weather.keys": "Tab العروض · ↑↓ تمرير · R تحديث · L الموقع",
+  "weather.location_keys": "/ بحث · Enter اختيار · A تلقائي · U الوحدة · Del مسح",
+  "weather.hourly_tab": "بالساعة",
+  "weather.daily_tab": "يوميًا",
+  "weather.previous": "التوقعات السابقة",
+  "weather.next": "التوقعات التالية"
 }

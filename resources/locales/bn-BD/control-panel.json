@@ -149,5 +149,18 @@
   "weather.condition.unknown": "অজানা",
   "display.night_light": "নাইট লাইট",
   "display.night_light_off": "রাতের আলো বন্ধ",
-  "display.night_light_failed": "রাতের আলো পরিবর্তন করা যায়নি"
+  "display.night_light_failed": "রাতের আলো পরিবর্তন করা যায়নি",
+  "weather.hourly": "আগামী ২৪ ঘণ্টা",
+  "weather.range": "সর্বনিম্ন / সর্বোচ্চ",
+  "weather.sunrise": "সূর্যোদয়",
+  "weather.sunset": "সূর্যাস্ত",
+  "weather.precipitation": "বৃষ্টিপাত",
+  "weather.stale": "পুরোনো পূর্বাভাস",
+  "weather.partial": "আংশিক পূর্বাভাস",
+  "weather.keys": "Tab দৃশ্য · ↑↓ স্ক্রল · R হালনাগাদ · L অবস্থান",
+  "weather.location_keys": "/ খুঁজুন · Enter নির্বাচন · A স্বয়ংক্রিয় · U একক · Del মুছুন",
+  "weather.hourly_tab": "ঘণ্টাভিত্তিক",
+  "weather.daily_tab": "দৈনিক",
+  "weather.previous": "আগের পূর্বাভাস",
+  "weather.next": "পরের পূর্বাভাস"
 }

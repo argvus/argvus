@@ -32,7 +32,7 @@ pub fn build_search_registry(lang: Lang) -> SearchRegistry {
       "appearance.application-interfaces",
       "appearance",
       "control_center.application_interfaces",
-      "launcher clipboard emoji ai agents calculator removable devices snippets gtk tui",
+      "launcher clipboard emoji ai agents calculator removable devices snippets web apps gtk tui",
       "appearance/application-interfaces",
     ),
     #[cfg(feature = "appearance")]

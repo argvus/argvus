@@ -159,7 +159,12 @@ Lifecycle খোলা থাকলে সব মনিটরে ডেস্ক
 
 **ARGVUS লকের সময়সীমা** · `argvus idle-timeout` · `Super + Shift + L` · `↑` `↓` (নেভিগেট করুন) · `Enter` (নির্বাচন) · `Esc` (বন্ধ করুন)
 
-**ARGVUS আবহাওয়া** · `argvus weather-location` · `Super + Shift + W` · `Tab` · `↑` `↓` · `Enter` · `/` খুঁজুন · `A` স্বয়ংক্রিয় · `Delete` সাম্প্রতিক স্থান মুছুন · `Esc` বন্ধ করুন
+**ARGVUS আবহাওয়া** · `argvus weather` · `Super + Shift + W` · এখন · আগামী ২৪ ঘণ্টা · ৭ দিন
+
+- `argvus weather --gui` · ঘণ্টাভিত্তিক / দৈনিক · Tab ট্যাব · ←/→ নেভিগেট করুন · R নতুন করে প্রদর্শন · L অবস্থান · U তাপমাত্রার একক · Esc বন্ধ করুন
+- `argvus weather --tui`
+
+অবস্থান · `argvus weather-location`
 
 **কার্যক্রম** → **তাপমাত্রার একক** · `Enter` · °C ↔ °F
 

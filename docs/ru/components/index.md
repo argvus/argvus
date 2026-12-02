@@ -32,3 +32,5 @@ description: Компоненты ARGVUS, которые задокументи�
 См. [Снимок](/docs/components/argvus-control-center/#snapshot) для корневых снимков Btrfs.
 
 - [Калькулятор ARGVUS](/docs/components/argvus-calculator/) — `argvus calculator`
+
+- [ARGVUS Web Apps](argvus-web-apps/index.md)

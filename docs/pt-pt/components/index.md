@@ -33,3 +33,5 @@ A referência de comandos está em [Linha de comando](/pt/docs/reference/command
 Consulte [Snapshot](/pt/docs/components/argvus-control-center/#snapshot) para snapshots Btrfs da raiz.
 
 - [Calculadora ARGVUS](/docs/components/argvus-calculator/) — `argvus calculator`
+
+- [ARGVUS Web Apps](argvus-web-apps/index.md)

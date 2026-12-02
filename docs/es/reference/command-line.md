@@ -175,7 +175,12 @@ Las esquinas del panel siguen el redondeo configurado en el Centro de control o 
 
 **ARGVUS Tiempo de bloqueo** · `argvus idle-timeout` · `Super + Shift + L` · `↑` `↓` (Navegar) · `Enter` (Seleccionar) · `Esc` (Cerrar)
 
-**ARGVUS Clima** · `argvus weather-location` · `Super + Shift + W` · `Tab` · `↑` `↓` · `Enter` · `/` Buscar · `A` Automático (por IP) · `Delete` Borrar recientes · `Esc` Cerrar
+**ARGVUS Clima** · `argvus weather` · `Super + Shift + W` · Ahora · Próximas 24 horas · 7 días
+
+- `argvus weather --gui` · Por hora / Diaria · Tab Pestañas · ←/→ Navegar · R Actualizar · L Ubicación · U Unidad de temperatura · Esc Cerrar
+- `argvus weather --tui`
+
+Ubicación · `argvus weather-location`
 
 **Acciones** → **Unidad de temperatura** · `Enter` · °C ↔ °F
 

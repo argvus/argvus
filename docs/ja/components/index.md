@@ -32,3 +32,5 @@ description: このサイトに記載されているARGVUSのコンポーネン�
 ルートBtrfsスナップショットについては [スナップショット](/docs/components/argvus-control-center/#snapshot) を参照してください。
 
 - [ARGVUS 電卓](/docs/components/argvus-calculator/) — `argvus calculator`
+
+- [ARGVUS Web Apps](argvus-web-apps/index.md)

@@ -149,5 +149,18 @@
   "weather.condition.unknown": "نامعلوم",
   "display.night_light": "رات کو روشنی",
   "display.night_light_off": "رات کی روشنی ہٹا",
-  "display.night_light_failed": "رات کو روشنی تبدیل نہیں کر سکتے"
+  "display.night_light_failed": "رات کو روشنی تبدیل نہیں کر سکتے",
+  "weather.hourly": "اگلے 24 گھنٹے",
+  "weather.range": "کم ترین / زیادہ ترین",
+  "weather.sunrise": "طلوع آفتاب",
+  "weather.sunset": "غروب آفتاب",
+  "weather.precipitation": "بارش",
+  "weather.stale": "پرانی پیش گوئی",
+  "weather.partial": "جزوی پیش گوئی",
+  "weather.keys": "Tab مناظر · ↑↓ اسکرول · R تازہ کریں · L مقام",
+  "weather.location_keys": "/ تلاش · Enter منتخب کریں · A خودکار · U اکائی · Del صاف کریں",
+  "weather.hourly_tab": "فی گھنٹہ",
+  "weather.daily_tab": "روزانہ",
+  "weather.previous": "پچھلی پیش گوئی",
+  "weather.next": "اگلی پیش گوئی"
 }

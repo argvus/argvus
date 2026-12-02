@@ -177,7 +177,12 @@ Les coins du panneau suivent l’arrondi défini dans le centre de contrôle ou 
 
 **ARGVUS Délai de verrouillage** · `argvus idle-timeout` · `Super + Shift + L` · `↑` `↓` (Naviguer) · `Enter` (Sélectionner) · `Esc` (Fermer)
 
-**ARGVUS Météo** · `argvus weather-location` · `Super + Shift + W` · `Tab` · `↑` `↓` · `Enter` · `/` Rechercher · `A` Automatique (par IP) · `Delete` Effacer les lieux récents · `Esc` Fermer
+**ARGVUS Météo** · `argvus weather` · `Super + Shift + W` · Actuel · Prochaines 24 heures · 7 jours
+
+- `argvus weather --gui` · Par heure / Par jour · Tab Onglets · ←/→ Naviguer · R Actualiser · L Lieu · U Unité de température · Esc Fermer
+- `argvus weather --tui`
+
+Lieu · `argvus weather-location`
 
 **Actions** → **Unité de température** · `Enter` · °C ↔ °F
 

@@ -176,7 +176,12 @@ Sudut panel mengikuti pengaturan pembulatan di Pusat Kontrol atau pemilih mode.
 
 **ARGVUS Waktu tunggu penguncian** · `argvus idle-timeout` · `Super + Shift + L` · `↑` `↓` (Navigasi) · `Enter` (Pilih) · `Esc` (Tutup)
 
-**ARGVUS Cuaca** · `argvus weather-location` · `Super + Shift + W` · `Tab` · `↑` `↓` · `Enter` · `/` Cari · `A` Otomatis (oleh IP) · `Delete` Hapus lokasi terbaru · `Esc` Tutup
+**ARGVUS Cuaca** · `argvus weather` · `Super + Shift + W` · Sekarang · 24 jam berikutnya · 7 hari
+
+- `argvus weather --gui` · Per jam / Harian · Tab Tab · ←/→ Navigasi · R Segarkan · L Lokasi · U Satuan suhu · Esc Tutup
+- `argvus weather --tui`
+
+Lokasi · `argvus weather-location`
 
 **Tindakan** → **Satuan suhu** · `Enter` · °C ↔ °F
 

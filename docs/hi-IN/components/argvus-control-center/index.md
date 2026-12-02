@@ -722,6 +722,8 @@ Control Center → दिखावट → आवेदन शैली → **ऐ
 argvus control-center appearance application-interfaces
 ```
 
+- ARGVUS मौसम · GTK / TUI · `argvus weather`
+
 थीम या लेआउट बदलने पर सहेजी गई इंटरफ़ेस प्राथमिकताएँ बनी रहती हैं। Floating Windows में ऐप GTK में खुलते हैं। टाइल मोड में लौटने पर सहेजी गई प्राथमिकताएँ फिर लागू होती हैं।
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`

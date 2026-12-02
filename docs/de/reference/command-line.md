@@ -177,7 +177,12 @@ Die Ecken übernehmen die Rundung aus dem Control Center oder der Modusauswahl.
 
 **ARGVUS Sperrzeit** · `argvus idle-timeout` · `Super + Shift + L` · `↑` `↓` (Navigieren) · `Enter` (Auswählen) · `Esc` (Schließen)
 
-**ARGVUS Wetter** · `argvus weather-location` · `Super + Shift + W` · `Tab` · `↑` `↓` · `Enter` · `/` Suchen · `A` Automatisch (nach IP) · `Delete` Letzte Orte löschen · `Esc` Schließen
+**ARGVUS Wetter** · `argvus weather` · `Super + Shift + W` · Jetzt · Nächste 24 Stunden · 7 Tage
+
+- `argvus weather --gui` · Stündlich / Täglich · Tab Tabs · ←/→ Navigieren · R Neu laden · L Ort · U Temperatureinheit · Esc Schließen
+- `argvus weather --tui`
+
+Ort · `argvus weather-location`
 
 **Aktionen** → **Temperatureinheit** · `Enter` · °C ↔ °F
 

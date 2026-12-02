@@ -668,6 +668,8 @@ Control Center → চেহারা → অ্যাপ্লিকেশন�
 argvus control-center appearance application-interfaces
 ```
 
+- ARGVUS আবহাওয়া · GTK / TUI · `argvus weather`
+
 থিম বা লেআউট বদলালেও সংরক্ষিত ইন্টারফেস পছন্দ অক্ষুণ্ণ থাকে। Floating Windows মোডে অ্যাপগুলো GTK-তে খোলে। টাইল মোডে ফিরলে সংরক্ষিত পছন্দ আবার প্রযোজ্য হয়।
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`

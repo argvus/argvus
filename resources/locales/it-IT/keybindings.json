@@ -88,7 +88,7 @@
   "keybindings.action.dpms": "Spegne/accende il monitor (non sospende il sistema)",
   "keybindings.action.sidebar": "Apri/Chiudi la barra laterale delle notifiche",
   "keybindings.action.taskbar_toggle": "Mostra o nascondi la barra delle applicazioni e, in Floating Windows, il Dock ARGVUS",
-  "keybindings.action.weather": "Configura la posizione meteo",
+  "keybindings.action.weather": "Tempo atmosferico",
   "keybindings.action.taskbar_top": "Sposta la barra principale in alto",
   "keybindings.action.taskbar_bottom": "Sposta la barra principale in basso",
   "keybindings.action.brightness": "Aprire il selettore della luminosità",

@@ -32,3 +32,5 @@ Die Befehlsreferenz befindet sich in [Befehlszeile](/docs/reference/command-line
 Siehe [Snapshot](/docs/components/argvus-control-center/#snapshot) für Root-Btrfs-Snapshots.
 
 - [ARGVUS Rechner](/docs/components/argvus-calculator/) — `argvus calculator`
+
+- [ARGVUS Web Apps](argvus-web-apps/index.md)

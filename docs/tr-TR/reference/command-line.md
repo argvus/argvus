@@ -178,7 +178,12 @@ Panel köşeleri, Denetim Merkezi veya mod seçicide ayarlanan yuvarlaklığı k
 
 **ARGVUS Kilit zaman aşımı** · `argvus idle-timeout` · `Super + Shift + L` · `↑` `↓` (Gezin) · `Enter` (Seç) · `Esc` (Kapat)
 
-**ARGVUS Hava** · `argvus weather-location` · `Super + Shift + W` · `Tab` · `↑` `↓` · `Enter` · `/` Ara · `A` Otomatik (by IP) · `Delete` Son konumları temizle · `Esc` Kapat
+**ARGVUS Hava** · `argvus weather` · `Super + Shift + W` · Şimdi · Sonraki 24 saat · 7 gün
+
+- `argvus weather --gui` · Saatlik / Günlük · Tab Sekmeler · ←/→ Gezin · R Yenileme · L Konum Location · U Sıcaklık birimi · Esc Kapat
+- `argvus weather --tui`
+
+Konum Location · `argvus weather-location`
 
 **Eylemler** → **Sıcaklık birimi** · `Enter` · °C ↔ °F
 

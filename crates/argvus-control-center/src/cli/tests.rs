@@ -250,6 +250,7 @@ fn parses_appearance_pages() {
   for (route, application) in [
     ("ai-agents", Application::AiAgents),
     ("removable-devices", Application::RemovableDevices),
+    ("web-apps", Application::WebApps),
   ] {
     assert_eq!(
       parse(&args(&["appearance", route])).unwrap(),

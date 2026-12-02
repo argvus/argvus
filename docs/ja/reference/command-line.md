@@ -175,7 +175,12 @@ Lifecycle を開いている間は、すべてのモニターでデスクトッ�
 
 **ARGVUS ロックまでの時間** · `argvus idle-timeout` · `Super + Shift + L` · `↑` `↓` (移動) · `Enter` (選択) · `Esc` (閉じる)
 
-**ARGVUS 天気** · `argvus weather-location` · `Super + Shift + W` · `Tab` · `↑` `↓` · `Enter` · `/` 検索 · `A` 自動（IPによる） · `Delete` 履歴を消去 · `Esc` 閉じる
+**ARGVUS 天気** · `argvus weather` · `Super + Shift + W` · 現在 · 今後24時間 · 7日間
+
+- `argvus weather --gui` · 時間別 / 日別 · Tab タブ · ←/→ 移動 · R 更新 · L 場所 · U 温度の単位 · Esc 閉じる
+- `argvus weather --tui`
+
+場所 · `argvus weather-location`
 
 **操作** → **温度の単位** · `Enter` · °C ↔ °F
 

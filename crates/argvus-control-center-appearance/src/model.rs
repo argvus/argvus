@@ -134,10 +134,12 @@ pub enum Application {
   Calculator,
   RemovableDevices,
   Snippets,
+  WebApps,
+  Weather,
 }
 
 impl Application {
-  pub(crate) const ALL: [Self; 7] = [
+  pub(crate) const ALL: [Self; 9] = [
     Self::Launcher,
     Self::Clipboard,
     Self::Emoji,
@@ -145,6 +147,8 @@ impl Application {
     Self::Calculator,
     Self::RemovableDevices,
     Self::Snippets,
+    Self::WebApps,
+    Self::Weather,
   ];
 
   pub(crate) fn pointer(self) -> &'static str {
@@ -154,6 +158,8 @@ impl Application {
       Self::Emoji => "/appearance/application_interfaces/emoji_picker",
       Self::AiAgents => "/appearance/application_interfaces/ai_agents",
       Self::Calculator => "/appearance/application_interfaces/calculator",
+      Self::Weather => "/appearance/application_interfaces/weather",
+      Self::WebApps => "/appearance/application_interfaces/web_apps",
       Self::Snippets => "/appearance/application_interfaces/snippets",
       Self::RemovableDevices => "/appearance/application_interfaces/removable_devices",
     }
@@ -171,6 +177,11 @@ impl Application {
       Self::AiAgents => tr(lang, "control_center.taskbar_ai_agents"),
       Self::Calculator => tr(Lang::for_domain(&lang.locale(), "calculator"), "app.name"),
       Self::RemovableDevices => tr(lang, "control_center.taskbar_removable_devices"),
+      Self::Weather => tr(
+        Lang::for_domain(&lang.locale(), "control-panel"),
+        "weather.notification.title",
+      ),
+      Self::WebApps => tr(Lang::for_domain(&lang.locale(), "web-apps"), "title"),
       Self::Snippets => tr(lang, "control_center.snippets"),
     }
   }

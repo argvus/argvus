@@ -663,6 +663,8 @@ Control Center → غیر متصل → جگہ → **ایپلی کیشن انٹر
 argvus control-center appearance application-interfaces
 ```
 
+- ARGVUS موسم · GTK / TUI · `argvus weather`
+
 تھیم یا لے آؤٹ بدلنے سے محفوظ انٹرفیس ترجیحات برقرار رہتی ہیں۔ Floating Windows میں ایپس GTK میں کھلتی ہیں۔ ٹائل موڈ میں واپس آنے پر محفوظ ترجیحات دوبارہ لاگو ہوتی ہیں۔
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`

@@ -32,3 +32,5 @@ description: 이 사이트에 문서화된 ARGVUS 구성 요소와 해당 개발
 루트 Btrfs 스냅샷은 [스냅샷](/docs/components/argvus-control-center/#snapshot) 에서 확인하세요.
 
 - [ARGVUS 계산기](/docs/components/argvus-calculator/) — `argvus calculator`
+
+- [ARGVUS Web Apps](argvus-web-apps/index.md)

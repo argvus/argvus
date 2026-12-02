@@ -149,5 +149,18 @@
   "weather.condition.unknown": "Bilinmeyen",
   "display.night_light": "Gece Işığı",
   "display.night_light_off": "Gece Işığı",
-  "display.night_light_failed": "Gece Işığı değiştirmeyebilir"
+  "display.night_light_failed": "Gece Işığı değiştirmeyebilir",
+  "weather.hourly": "Sonraki 24 saat",
+  "weather.range": "En düşük / en yüksek",
+  "weather.sunrise": "Gün doğumu",
+  "weather.sunset": "Gün batımı",
+  "weather.precipitation": "Yağış",
+  "weather.stale": "Güncel olmayan tahmin",
+  "weather.partial": "Kısmi tahmin",
+  "weather.keys": "Tab Görünümler · ↑↓ Kaydır · R Yenile · L Konum",
+  "weather.location_keys": "/ Ara · Enter Seç · A Otomatik · U Birim · Del Temizle",
+  "weather.hourly_tab": "Saatlik",
+  "weather.daily_tab": "Günlük",
+  "weather.previous": "Önceki tahmin",
+  "weather.next": "Sonraki tahmin"
 }

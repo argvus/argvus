@@ -718,6 +718,8 @@ Control Center → Görünüm görünümü → Uygulama Style → **Uygulama ara
 argvus control-center appearance application-interfaces
 ```
 
+- ARGVUS Hava · GTK / TUI · `argvus weather`
+
 Tema veya düzen değişiklikleri kayıtlı arayüz tercihlerini korur. Floating Windows modunda uygulamalar GTK ile açılır. Döşeme moduna dönünce kayıtlı tercihler yeniden kullanılır.
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`

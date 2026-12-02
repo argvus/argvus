@@ -182,7 +182,12 @@ Use **Clear history** or press **Delete** in the list, then confirm. Clearing th
 
 **ARGVUS Lock Timeout** · `argvus idle-timeout` · `Super + Shift + L` · `↑` `↓` (Navigate) · `Enter` (Select) · `Esc` (Close)
 
-**ARGVUS Weather** · `argvus weather-location` · `Super + Shift + W` · `Tab` · `↑` `↓` · `Enter` · `/` Search · `A` Automatic (by IP) · `Delete` Clear recent · `Esc` Close
+**ARGVUS Weather** · `argvus weather` · `Super + Shift + W` · Now · Next 24 hours · 7 days
+
+- `argvus weather --gui` · Hourly / Daily · Tab Tabs · ←/→ Navigate · R Refresh · L Location · U Temperature unit · Esc Close
+- `argvus weather --tui`
+
+Location · `argvus weather-location`
 
 **Actions** → **Temperature unit** · `Enter` · °C ↔ °F
 

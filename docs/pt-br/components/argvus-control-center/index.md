@@ -767,6 +767,8 @@ Control Center → Aparência → Estilo dos aplicativos → **Interfaces dos ap
 argvus control-center appearance application-interfaces
 ```
 
+- ARGVUS Clima · GTK / TUI · `argvus weather`
+
 Trocar o tema ou o layout mantém as preferências de interface salvas. Em Floating Windows, os aplicativos abrem em GTK. Ao voltar para janelas em mosaico, as preferências salvas voltam a valer.
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`

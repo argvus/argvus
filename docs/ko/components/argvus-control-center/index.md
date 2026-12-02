@@ -657,6 +657,8 @@ Control Center → 모양 → 신청 스타일 → **애플리케이션 인터�
 argvus control-center appearance application-interfaces
 ```
 
+- ARGVUS 날씨 · GTK / TUI · `argvus weather`
+
 테마나 레이아웃을 변경해도 저장된 인터페이스 설정은 유지됩니다. Floating Windows에서는 앱이 GTK로 열립니다. 타일 모드로 돌아가면 저장된 설정이 다시 적용됩니다.
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`

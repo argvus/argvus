@@ -33,3 +33,5 @@ description: مكونات ARGVUS الموثقة في هذا الموقع، وح�
 راجع [Snapshot](/docs/components/argvus-control-center/#snapshot) للحصول على لقطات Btrfs الجذرية.
 
 - [حاسبة ARGVUS](/docs/components/argvus-calculator/) — `argvus calculator`
+
+- [ARGVUS Web Apps](argvus-web-apps/index.md)

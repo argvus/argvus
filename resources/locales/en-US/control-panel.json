@@ -149,5 +149,18 @@
   ,"weather.condition.unknown": "Unknown",
   "display.night_light": "Night Light",
   "display.night_light_off": "Night Light off",
-  "display.night_light_failed": "Could not change Night Light"
+  "display.night_light_failed": "Could not change Night Light",
+  "weather.hourly": "Next 24 hours",
+  "weather.range": "Low / high",
+  "weather.sunrise": "Sunrise",
+  "weather.sunset": "Sunset",
+  "weather.precipitation": "Precipitation",
+  "weather.stale": "Outdated forecast",
+  "weather.partial": "Partial forecast",
+  "weather.keys": "Tab Views · ↑↓ Scroll · R Refresh · L Location",
+  "weather.location_keys": "/ Search · Enter Select · A Auto · U Units · Del Clear",
+  "weather.hourly_tab": "Hourly",
+  "weather.daily_tab": "Daily",
+  "weather.previous": "Previous forecast",
+  "weather.next": "Next forecast"
 }

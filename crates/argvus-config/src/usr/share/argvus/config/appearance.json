@@ -3,7 +3,7 @@
   "accent_custom": false,
   "gtk_mode": "dark",
   "icon_theme": "",
-  "application_interfaces": { "emoji_picker": "gui", "clipboard": "gui", "launcher": "gui", "ai_agents": "gui", "removable_devices": "gui", "calculator": "gui", "snippets": "gui" },
+  "application_interfaces": { "emoji_picker": "gui", "clipboard": "gui", "launcher": "gui", "ai_agents": "gui", "removable_devices": "gui", "calculator": "gui", "snippets": "gui", "web_apps": "gui", "weather": "gui" },
   "password_generator_interface": "tui",
   "theme": "argvus-dark",
   "wallpaper": "/usr/share/backgrounds/argvus/argvus-dark.jxl",

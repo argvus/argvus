@@ -32,3 +32,5 @@ description: ARGVUS घटक जो इस साइट में प्रल�
 
 रूट Btrfs स्नैपशॉट के लिए [स्नैपशॉट](/docs/components/argvus-control-center/#snapshot) देखें।
 - [ARGVUS कैलकुलेटर](/docs/components/argvus-calculator/) — `argvus calculator`
+
+- [ARGVUS Web Apps](argvus-web-apps/index.md)
