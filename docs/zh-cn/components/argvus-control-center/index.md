@@ -643,12 +643,12 @@ Quickshell: `launcher/Theme.qml`
 
 - Control Center → 桌面和输入 → 键盘快捷键 → 所有快捷键
 - Control Center → 外观 → 任务栏 → 图标 → 可选模块 → 密码生成器 · `/taskbar/icons/password_generator_enabled` = `true`
-- Control Center → 应用风格 → 密码生成器 · TUI (默认) / GTK
+- Control Center → 外观 → 应用风格 → 应用程序界面 → 密码生成器 · TUI (默认) / GTK
 
 ## AI 代理 / 可移动设备
 
-- Control Center → 外观 → 应用风格 → **AI 代理** · GTK / TUI · `argvus control-center appearance ai-agents`
-- Control Center → 外观 → 应用风格 → **可移动设备** · GTK / TUI · `argvus control-center appearance removable-devices`
+- Control Center → 外观 → 应用风格 → 应用程序界面 → **AI 代理** · GTK / TUI · `argvus control-center appearance ai-agents`
+- Control Center → 外观 → 应用风格 → 应用程序界面 → **可移动设备** · GTK / TUI · `argvus control-center appearance removable-devices`
 
 ## 应用程序界面
 
@@ -657,5 +657,7 @@ Control Center → 外观 → 应用风格 → **应用程序界面**
 ```sh
 argvus control-center appearance application-interfaces
 ```
+
+切换主题或布局会保留已保存的界面偏好。使用 Floating Windows 时，应用以 GTK 界面打开。切回平铺模式后，将重新使用已保存的偏好。
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`

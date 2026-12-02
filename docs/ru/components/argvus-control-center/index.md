@@ -643,12 +643,12 @@ Quickshell: `launcher/Theme.qml`
 
 - Control Center → Рабочий стол и ввод → Сочетания клавиш → Все ярлыки
 - Control Center → Внешний вид → Панель задач → Иконки → Дополнительные модули → Генератор паролей · `/taskbar/icons/password_generator_enabled` = `true`
-- Control Center → Стиль приложения → Генератор паролей · TUI (По умолчанию) / GTK
+- Control Center → Внешний вид → Стиль приложения → Интерфейсы приложений → Генератор паролей · TUI (По умолчанию) / GTK
 
 ## ИИ-агенты / Съемные устройства
 
-- Control Center → Внешний вид → Стиль приложения → **ИИ-агенты** · GTK / TUI · `argvus control-center appearance ai-agents`
-- Control Center → Внешний вид → Стиль приложения → **Съемные устройства** · GTK / TUI · `argvus control-center appearance removable-devices`
+- Control Center → Внешний вид → Стиль приложения → Интерфейсы приложений → **ИИ-агенты** · GTK / TUI · `argvus control-center appearance ai-agents`
+- Control Center → Внешний вид → Стиль приложения → Интерфейсы приложений → **Съемные устройства** · GTK / TUI · `argvus control-center appearance removable-devices`
 
 ## Интерфейсы приложений
 
@@ -657,5 +657,7 @@ Control Center → Внешний вид → Стиль приложения →
 ```sh
 argvus control-center appearance application-interfaces
 ```
+
+Смена темы или раскладки сохраняет настройки интерфейса. В режиме Floating Windows приложения открываются в GTK. При возврате к плиточной раскладке снова применяются сохранённые настройки.
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`

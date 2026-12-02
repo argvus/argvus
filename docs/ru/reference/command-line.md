@@ -92,6 +92,8 @@ description: Команда argvus, её подкоманды, флаги, ис�
 
 ## ARGVUS Emoji
 
+`.desktop`: `/usr/share/applications/argvus-emoji.desktop` · `Exec=argvus emoji-picker --gui` · `Icon=argvus-emoji`.
+
 `argvus emoji-picker` (`Super + .`). ←↑↓→  Tab   / Поиск по названию или ключевому слову   Enter Вставить   Ctrl+C Копировать   Ctrl+D Избранное   Esc.
 
 При открытии выбрана вкладка «Все». Tab переключает категории, а стрелки перемещают выбор по сетке.
@@ -181,7 +183,7 @@ ARGVUS Lifecycle использует действующий радиус скр
 
 **ARGVUS Генератор паролей** · `argvus password-generator` · `Super + Shift + P` · пусковая установка → **ARGVUS Password Generator**
 
-Control Center → Стиль приложения → Генератор паролей · TUI (По умолчанию) / GTK
+Control Center → Внешний вид → Стиль приложения → Интерфейсы приложений → Генератор паролей · TUI (По умолчанию) / GTK
 
 - **Случайный** · 8–100 символы · Цифры · Спецсимволы
 - **Слова** · 3–20 части · Начать с заглавной буквы · Использовать целые слова

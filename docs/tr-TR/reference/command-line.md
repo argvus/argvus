@@ -91,6 +91,8 @@ Kullanıcının yapılandırmasındaki bir komut dosyası, paketlenmiş olanı g
 
 ## ARGVUS Emoji
 
+`.desktop`: `/usr/share/applications/argvus-emoji.desktop` · `Exec=argvus emoji-picker --gui` · `Icon=argvus-emoji`.
+
 `argvus emoji-picker` (`Super + .`). ←↑↓→  Tab   / Ada veya anahtar sözcüğe göre ara   Enter Ekle   Ctrl+C Kopyala   Ctrl+D Favoriler   Esc.
 
 Seçici Tümü sekmesinde açılır. Tab kategoriler arasında geçiş yapar, ok tuşları emoji ızgarasında gezinir.
@@ -184,7 +186,7 @@ Panel köşeleri, Denetim Merkezi veya mod seçicide ayarlanan yuvarlaklığı k
 
 **ARGVUS Parola Üretici** · `argvus password-generator` · `Super + Shift + P` · Launcher → **ARGVUS Password Generator**
 
-Control Center → Uygulama Style → Parola Üretici · TUI (Varsayılan olarak) / GTK
+Control Center → Görünüm görünümü → Uygulama Style → Uygulama arayüzleri → Parola Üretici · TUI (Varsayılan olarak) / GTK
 
 - **Rastgele** · 8–100 karakterler · Sayılar · Simgeler
 - **Kelimeler** · 3–20 parçalar · Büyük harfle başla · Tam kelimeler kullan

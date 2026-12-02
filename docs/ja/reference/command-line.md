@@ -92,6 +92,8 @@ description: argvusコマンド、そのサブコマンド、キー割り当て�
 
 ## ARGVUS Emoji
 
+`.desktop`: `/usr/share/applications/argvus-emoji.desktop` · `Exec=argvus emoji-picker --gui` · `Icon=argvus-emoji`.
+
 `argvus emoji-picker` (`Super + .`). ←↑↓→  Tab   / 名前またはキーワードで検索   Enter 挿入   Ctrl+C コピー   Ctrl+D お気に入り   Esc.
 
 最初は「すべて」が選択されます。Tab でカテゴリを切り替え、矢印キーで絵文字を選択します。
@@ -181,7 +183,7 @@ Lifecycle を開いている間は、すべてのモニターでデスクトッ�
 
 **ARGVUS パスワード生成** · `argvus password-generator` · `Super + Shift + P` · ランチャー → **ARGVUS Password Generator**
 
-Control Center → 申請スタイル → パスワード生成 · TUI (既定) / GTK
+Control Center → 外観 → 申請スタイル → アプリケーションのインターフェース → パスワード生成 · TUI (既定) / GTK
 
 - **ランダム** · 8–100 文字数 · 数字 · 記号
 - **単語** · 3–20 区切り数 · 先頭を大文字にする · 単語を省略しない

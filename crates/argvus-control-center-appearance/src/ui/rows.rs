@@ -38,7 +38,6 @@ pub(super) enum Item {
   DockSettings,
   ApplicationStyle,
   PasswordGenerator,
-  ApplicationInterface(Application),
   ApplicationInterfaces,
   ToggleApplicationInterface(Application),
   ApplicationInterfaceChoice(Application, Interface),
@@ -177,12 +176,10 @@ impl Item {
       Self::Desktop => icons::WALLPAPER,
       Self::Fonts => icons::FONTS,
       Self::ApplicationStyle => icons::TERMINAL,
-      Self::ApplicationInterface(_)
-      | Self::ApplicationInterfaces
-      | Self::ToggleApplicationInterface(_) => icons::APPS,
+      Self::ApplicationInterfaces | Self::ToggleApplicationInterface(_) => icons::APPS,
       Self::ApplicationInterfaceChoice(_, Interface::Tui) => icons::TERMINAL,
       Self::ApplicationInterfaceChoice(_, Interface::Gtk) => icons::APPS,
-      Self::PasswordGenerator => icons::KEY_GENERATE,
+      Self::PasswordGenerator => icons::KEY,
       Self::PasswordGeneratorInterface(Interface::Tui) => icons::TERMINAL,
       Self::PasswordGeneratorInterface(Interface::Gtk) => icons::APPS,
       Self::Themes => icons::PALETTE,
@@ -300,7 +297,7 @@ fn taskbar_module_icon(module: TaskbarModule) -> &'static str {
     TaskbarModule::AudioOutput => icons::AUDIO,
     TaskbarModule::KeepAwake => icons::POWER,
     TaskbarModule::AiAgents => icons::ROBOT,
-    TaskbarModule::PasswordGenerator => icons::KEY_GENERATE,
+    TaskbarModule::PasswordGenerator => icons::KEY,
   }
 }
 
@@ -397,20 +394,21 @@ impl AppearanceApp {
       AppearancePage::Home => self.home_rows(),
       AppearancePage::Desktop => self.desktop_rows(),
       AppearancePage::ApplicationStyle => self.application_style_rows(),
-      AppearancePage::ApplicationInterfaces => Application::ALL
-        .into_iter()
-        .map(|application| {
-          with_icon(
-            Row::value(
-              Item::ToggleApplicationInterface(application),
-              application.label(self.lang),
-              self.state.application_interfaces[application as usize].label(),
-              Some(1),
-            ),
-            Some(icons::APPS),
-          )
-        })
-        .collect(),
+      AppearancePage::ApplicationInterfaces => {
+        std::iter::once(self.submenu(Item::PasswordGenerator, "control_center.password_generator"))
+          .chain(Application::ALL.into_iter().map(|application| {
+            with_icon(
+              Row::value(
+                Item::ToggleApplicationInterface(application),
+                application.label(self.lang),
+                self.state.application_interfaces[application as usize].label(),
+                Some(1),
+              ),
+              Some(icons::APPS),
+            )
+          }))
+          .collect()
+      }
       AppearancePage::ApplicationInterface(application) => Interface::ALL
         .into_iter()
         .map(|interface| {
@@ -1158,27 +1156,14 @@ impl AppearanceApp {
 
   /// Appearance > Application Style.
   fn application_style_rows(&self) -> Vec<Row<Item>> {
-    let mut rows = vec![
+    vec![
       self.submenu(Item::Terminal, "control_center.terminal"),
       self.submenu(Item::Launcher, "control_center.launcher"),
-      self.submenu(Item::PasswordGenerator, "control_center.password_generator"),
       self.submenu(
         Item::ApplicationInterfaces,
         "control_center.application_interfaces",
       ),
-    ];
-    rows.extend(
-      [Application::AiAgents, Application::RemovableDevices].map(|application| {
-        with_icon(
-          Row::submenu(
-            Item::ApplicationInterface(application),
-            application.label(self.lang),
-          ),
-          Some(icons::APPS),
-        )
-      }),
-    );
-    rows
+    ]
   }
 
   fn section_rows(&self, surface: EffectSurface, section: SurfaceSection) -> Vec<Row<Item>> {

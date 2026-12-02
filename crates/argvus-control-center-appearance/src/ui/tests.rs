@@ -90,7 +90,7 @@ fn home_has_categories_and_spacing_is_nested() {
   // Telemetry are entered from the Desktop Shell card, not from here.
   assert_eq!(app(AppearancePage::Home).page_rows().len(), 2);
   assert_eq!(app(AppearancePage::Desktop).page_rows().len(), 7);
-  assert_eq!(app(AppearancePage::ApplicationStyle).page_rows().len(), 6);
+  assert_eq!(app(AppearancePage::ApplicationStyle).page_rows().len(), 3);
   // Position/Spaces (moved from the removed "Spaces, Borders & Position"
   // hub) now live inside Taskbar, between Transparency and Icons. Height and
   // Border sit after Spaces.
@@ -551,8 +551,9 @@ fn dock_has_its_preferences_and_returns_to_desktop_style() {
 }
 
 #[test]
-fn password_generator_opens_from_application_style() {
-  let mut application = app(AppearancePage::ApplicationStyle);
+fn password_generator_opens_from_application_interfaces() {
+  let mut application = app(AppearancePage::ApplicationInterfaces);
+  assert_eq!(Item::PasswordGenerator.icon(), Some("󰌆"));
   select(&mut application, Item::PasswordGenerator);
   application.handle(KeyCode::Enter);
   assert_eq!(application.page, AppearancePage::PasswordGenerator);
@@ -560,14 +561,14 @@ fn password_generator_opens_from_application_style() {
   assert!(
     application
       .breadcrumb()
-      .ends_with("Application Style > Password Generator")
+      .ends_with("Application Style > Application Interfaces > Password Generator")
   );
   assert!(!application.navigate_back());
-  assert_eq!(application.page, AppearancePage::ApplicationStyle);
+  assert_eq!(application.page, AppearancePage::ApplicationInterfaces);
 }
 
 #[test]
-fn application_interfaces_have_independent_pages_and_return_to_application_style() {
+fn direct_application_interface_pages_return_to_the_interfaces_hub() {
   use crate::model::Application;
 
   for (application, title) in [
@@ -575,29 +576,38 @@ fn application_interfaces_have_independent_pages_and_return_to_application_style
     (Application::RemovableDevices, "Removable devices"),
   ] {
     let mut app = app(AppearancePage::ApplicationStyle);
-    select(&mut app, Item::ApplicationInterface(application));
-    app.handle(KeyCode::Enter);
+    app.open(AppearancePage::ApplicationInterface(application));
     assert_eq!(app.page, AppearancePage::ApplicationInterface(application));
     assert_eq!(labels(&app), ["TUI", "GTK"]);
-    assert!(
-      app
-        .breadcrumb()
-        .ends_with(&format!("Appearance > Application Style > {title}"))
-    );
+    assert!(app.breadcrumb().ends_with(&format!(
+      "Appearance > Application Style > Application Interfaces > {title}"
+    )));
     assert!(!app.navigate_back());
-    assert_eq!(app.page, AppearancePage::ApplicationStyle);
+    assert_eq!(app.page, AppearancePage::ApplicationInterfaces);
   }
 }
 
 #[test]
 fn application_interfaces_hub_lists_all_independent_choices() {
-  let app = app(AppearancePage::ApplicationInterfaces);
+  let mut app = app(AppearancePage::ApplicationStyle);
+  assert_eq!(
+    app
+      .page_rows()
+      .iter()
+      .filter_map(|row| row.id().copied())
+      .collect::<Vec<_>>(),
+    [Item::Terminal, Item::Launcher, Item::ApplicationInterfaces]
+  );
+  select(&mut app, Item::ApplicationInterfaces);
+  app.handle(KeyCode::Enter);
   for application in crate::model::Application::ALL {
     assert!(
       app
         .page_rows()
         .iter()
-        .any(|row| row.id() == Some(&Item::ToggleApplicationInterface(application)))
+        .filter(|row| row.id() == Some(&Item::ToggleApplicationInterface(application)))
+        .count()
+        == 1
     );
   }
   assert!(

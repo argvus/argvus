@@ -57,7 +57,13 @@ pub fn run(arguments: &[OsString]) -> Outcome {
     "sensors" => Ok(argvus_sensors::run_command(owned_arguments(rest)?)),
     "--terminal" | "terminal" => Ok(argvus_terminal::run_command(owned_arguments(rest)?)),
     "clipboard" => match rest {
-      [arg] if arg == "--tui" => picker_terminal("clipboard", rest),
+      [arg] if arg == "--tui" => {
+        if terminal_allowed()? {
+          picker_terminal("clipboard", rest)
+        } else {
+          crate::clipboard::run(&[])
+        }
+      }
       [arg] if arg == "--gui" => crate::clipboard::run(&[]),
       [] if prefers_terminal("clipboard")? => {
         picker_terminal("clipboard", &[OsString::from("--tui")])
@@ -65,7 +71,13 @@ pub fn run(arguments: &[OsString]) -> Outcome {
       _ => crate::clipboard::run(rest),
     },
     "emoji-picker" => match rest {
-      [arg] if arg == "--tui" => exec_private(PrivateCommand::EmojiPicker, rest),
+      [arg] if arg == "--tui" => {
+        if terminal_allowed()? {
+          exec_private(PrivateCommand::EmojiPicker, rest)
+        } else {
+          exec_private(PrivateCommand::EmojiPicker, &[])
+        }
+      }
       [arg] if arg == "--gui" => exec_private(PrivateCommand::EmojiPicker, &[]),
       [] if prefers_terminal("emoji_picker")? => {
         exec_private(PrivateCommand::EmojiPicker, &[OsString::from("--tui")])
@@ -90,7 +102,13 @@ pub fn run(arguments: &[OsString]) -> Outcome {
         Ok(ExitCode::SUCCESS)
       }
       [arg] if arg == "--gui" => exec_private(PrivateCommand::Calculator, &[]),
-      [arg] if arg == "--tui" => picker_terminal("calculator", rest),
+      [arg] if arg == "--tui" => {
+        if terminal_allowed()? {
+          picker_terminal("calculator", rest)
+        } else {
+          exec_private(PrivateCommand::Calculator, &[])
+        }
+      }
       [] if prefers_terminal("calculator")? => {
         picker_terminal("calculator", &[OsString::from("--tui")])
       }
@@ -106,7 +124,13 @@ pub fn run(arguments: &[OsString]) -> Outcome {
         println!("usage: argvus launcher [--gui|--tui]");
         Ok(ExitCode::SUCCESS)
       }
-      [arg] if arg == "--tui" => picker_terminal("launcher", rest),
+      [arg] if arg == "--tui" => {
+        if terminal_allowed()? {
+          picker_terminal("launcher", rest)
+        } else {
+          exec_private(PrivateCommand::Launcher, &[])
+        }
+      }
       [arg] if arg == "--gui" => exec_private(PrivateCommand::Launcher, &[]),
       [] if prefers_terminal("launcher")? => {
         picker_terminal("launcher", &[OsString::from("--tui")])
@@ -114,7 +138,13 @@ pub fn run(arguments: &[OsString]) -> Outcome {
       _ => exec_private(PrivateCommand::Launcher, rest),
     },
     "snippets" => match rest {
-      [arg] if arg == "--tui" => picker_terminal("snippets", rest),
+      [arg] if arg == "--tui" => {
+        if terminal_allowed()? {
+          picker_terminal("snippets", rest)
+        } else {
+          exec_private(PrivateCommand::Snippets, &[])
+        }
+      }
       [arg] if arg == "--gui" => exec_private(PrivateCommand::Snippets, &[]),
       [] if prefers_terminal("snippets")? => {
         picker_terminal("snippets", &[OsString::from("--tui")])
@@ -374,12 +404,16 @@ fn ai_agents(arguments: &[OsString]) -> Outcome {
     }
     [] => {
       let mut command = Command::new("argvus-ai");
-      command.arg("menu").args(mode);
+      command.arg("menu");
+      match mode {
+        Some(flag) if flag == "--tui" && !terminal_allowed()? => command.arg("--gui"),
+        _ => command.args(mode),
+      };
       Err(replace_process(&mut command))
     }
     [flag, ..] if flag == "--selector" || flag == "--uninstall" => {
       let terminal = match mode {
-        Some(mode) => mode == "--tui",
+        Some(mode) => mode == "--tui" && terminal_allowed()?,
         None => prefers_terminal("ai_agents")?,
       };
       if terminal {
@@ -485,15 +519,24 @@ fn picker_terminal(name: &str, args: &[OsString]) -> Outcome {
   Err(replace_process(&mut command))
 }
 
-fn prefers_terminal(app: &str) -> Result<bool, Failure> {
-  let config = argvus_config_core::ConfigStore::from_environment()
+fn application_config() -> Result<argvus_config_core::ConfigDocument, Failure> {
+  argvus_config_core::ConfigStore::from_environment()
     .and_then(|store| store.load_effective())
-    .map_err(Failure::new)?;
+    .map_err(Failure::new)
+}
+
+fn terminal_allowed() -> Result<bool, Failure> {
+  Ok(argvus_config_core::window_mode::allows_terminal_applications(&application_config()?))
+}
+
+fn prefers_terminal(app: &str) -> Result<bool, Failure> {
+  let config = application_config()?;
   Ok(
-    config
-      .get(&format!("/appearance/application_interfaces/{app}"))
-      .and_then(serde_json::Value::as_str)
-      == Some("tui"),
+    argvus_config_core::window_mode::allows_terminal_applications(&config)
+      && config
+        .get(&format!("/appearance/application_interfaces/{app}"))
+        .and_then(serde_json::Value::as_str)
+        == Some("tui"),
   )
 }
 

@@ -92,6 +92,8 @@ description: argvus 명령어, 그 하위 명령어들, 키 바인딩을 위해 
 
 ## ARGVUS Emoji
 
+`.desktop`: `/usr/share/applications/argvus-emoji.desktop` · `Exec=argvus emoji-picker --gui` · `Icon=argvus-emoji`.
+
 `argvus emoji-picker` (`Super + .`). ←↑↓→  Tab   / 이름 또는 키워드로 검색   Enter 삽입   Ctrl+C 복사   Ctrl+D 즐겨찾기   Esc.
 
 선택기는 전체 탭에서 열립니다. Tab으로 카테고리를 전환하고 방향키로 이모지를 탐색합니다.
@@ -181,7 +183,7 @@ Lifecycle이 열려 있는 동안 모든 모니터에서 바탕 화면 클릭과
 
 **ARGVUS 비밀번호 생성기** · `argvus password-generator` · `Super + Shift + P` · 발사통 → **ARGVUS Password Generator**
 
-Control Center → 신청 스타일 → 비밀번호 생성기 · TUI (기본값) / GTK
+Control Center → 모양 → 신청 스타일 → 애플리케이션 인터페이스 → 비밀번호 생성기 · TUI (기본값) / GTK
 
 - **무작위** · 8–100 문자 수 · 숫자 · 기호
 - **단어** · 3–20 부분 수 · 대문자로 시작 · 전체 단어 사용

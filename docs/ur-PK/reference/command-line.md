@@ -94,6 +94,8 @@ argvus gpg list
 
 ## ARGVUS Emoji
 
+`.desktop`: `/usr/share/applications/argvus-emoji.desktop` · `Exec=argvus emoji-picker --gui` · `Icon=argvus-emoji`.
+
 `argvus emoji-picker` (`Super + .`). ←↑↓→  Tab   / نام یا کلیدی لفظ سے تلاش کریں   Enter داخل کریں   Ctrl+C نقل کریں   Ctrl+D پسندیدہ   Esc.
 
 منتخب کنندہ تمام کے ٹیب پر کھلتا ہے۔ Tab سے زمرے بدلیں اور تیر والے بٹنوں سے ایموجی منتخب کریں۔
@@ -169,7 +171,7 @@ Lifecycle کھلا ہو تو تمام مانیٹروں پر ڈیسک ٹاپ کے
 
 **ARGVUS پاس ورڈ جنریٹر** · `argvus password-generator` · `Super + Shift + P` · لانچ → **ARGVUS Password Generator**
 
-Control Center → جگہ → پاس ورڈ جنریٹر · TUI (طے شدہ) / GTK
+Control Center → غیر متصل → جگہ → ایپلی کیشن انٹرفیس → پاس ورڈ جنریٹر · TUI (طے شدہ) / GTK
 
 - **بے ترتیب** · 8–100 حروف · اعداد · علامتیں
 - **الفاظ** · 3–20 حصے · بڑے حرف سے شروع کریں · مکمل الفاظ استعمال کریں

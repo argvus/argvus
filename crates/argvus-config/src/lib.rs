@@ -833,6 +833,11 @@ impl ConfigStore {
       validate_theme_profile(profile)?;
     }
     self.modify(|document| {
+      let interface_preferences = [
+        "/appearance/application_interfaces",
+        password_generator::INTERFACE_POINTER,
+      ]
+      .map(|pointer| (pointer, document.get(pointer).cloned()));
       let current_variant = document
         .get(json_pointers::LAYOUT_VARIANT)
         .and_then(Value::as_str)
@@ -883,6 +888,12 @@ impl ConfigStore {
             }
             document.sections.insert(section.to_owned(), value);
           }
+        }
+      }
+
+      for (pointer, value) in interface_preferences {
+        if let Some(value) = value {
+          document.set(pointer, value)?;
         }
       }
 
@@ -1092,6 +1103,8 @@ fn sanitize_theme_profile_section(section: &str, value: &mut Value) {
         "wallpaper",
         "wallpaper_custom",
         "gtk_mode",
+        "application_interfaces",
+        "password_generator_interface",
       ] {
         object.remove(key);
       }

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=ARGVUS Emoji
+Comment=Search and insert emoji
+Exec=argvus emoji-picker --gui
+Icon=argvus-emoji
+Terminal=false
+Categories=Utility;
+Keywords=emoji;emoticon;symbol;
+StartupNotify=true
+StartupWMClass=sh.argvus.Emoji

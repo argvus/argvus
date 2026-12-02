@@ -169,7 +169,8 @@ async fn main() {
   let mut bar_bottom: Option<i32> = None;
   let mode = args
     .first()
-    .filter(|arg| *arg == "--tui" || *arg == "--gui");
+    .filter(|arg| *arg == "--tui" || *arg == "--gui")
+    .map(String::as_str);
   let mut i = usize::from(mode.is_some());
   while i < args.len() {
     let arg = &args[i];
@@ -240,17 +241,17 @@ async fn main() {
     std::process::exit(2);
   }
   let terminal = interactive
-    && match mode {
-      Some(mode) => mode == "--tui",
-      None => argvus_config_core::ConfigStore::from_environment()
-        .and_then(|store| store.load_effective())
-        .is_ok_and(|config| {
-          config
-            .get("/appearance/application_interfaces/removable_devices")
-            .and_then(serde_json::Value::as_str)
-            == Some("tui")
-        }),
-    };
+    && mode != Some("--gui")
+    && argvus_config_core::ConfigStore::from_environment()
+      .and_then(|store| store.load_effective())
+      .map_or(mode == Some("--tui"), |config| {
+        argvus_config_core::window_mode::allows_terminal_applications(&config)
+          && (mode == Some("--tui")
+            || config
+              .get("/appearance/application_interfaces/removable_devices")
+              .and_then(serde_json::Value::as_str)
+              == Some("tui"))
+      });
   const TUI_CLASS: &str = "argvus-removable-devices-tui";
   if terminal && !argvus_tui_terminal::in_application_window(TUI_CLASS) {
     let code =

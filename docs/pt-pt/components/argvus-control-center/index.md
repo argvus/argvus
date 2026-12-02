@@ -760,12 +760,12 @@ Escolha **ARGVUS Dark** ou **ARGVUS Light** em Definições da Dock → Aparênc
 
 - Control Center → & Entrada na área de trabalho → Atalhos do Teclado → Todos os Atalhos
 - Control Center → Aparência → Barra de tarefas → Ícones → Módulos opcionais → Gerador de Palavras-passe · `/taskbar/icons/password_generator_enabled` = `true`
-- Control Center → Estilo de Aplicação → Gerador de Palavras-passe · TUI (Padrão) / GTK
+- Control Center → Aparência → Estilo de Aplicação → Interfaces das aplicações → Gerador de Palavras-passe · TUI (Padrão) / GTK
 
 ## Agentes AI / Dispositivos removíveis
 
-- Control Center → Aparência → Estilo de Aplicação → **Agentes AI** · GTK / TUI · `argvus control-center appearance ai-agents`
-- Control Center → Aparência → Estilo de Aplicação → **Dispositivos removíveis** · GTK / TUI · `argvus control-center appearance removable-devices`
+- Control Center → Aparência → Estilo de Aplicação → Interfaces das aplicações → **Agentes AI** · GTK / TUI · `argvus control-center appearance ai-agents`
+- Control Center → Aparência → Estilo de Aplicação → Interfaces das aplicações → **Dispositivos removíveis** · GTK / TUI · `argvus control-center appearance removable-devices`
 
 ## Interfaces das aplicações
 
@@ -774,5 +774,7 @@ Control Center → Aparência → Estilo de Aplicação → **Interfaces das apl
 ```sh
 argvus control-center appearance application-interfaces
 ```
+
+Alterar o tema ou a disposição mantém as preferências de interface guardadas. Em Floating Windows, as aplicações abrem em GTK. Ao voltar às janelas em mosaico, as preferências guardadas voltam a ser usadas.
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`

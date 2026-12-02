@@ -710,12 +710,12 @@ Pilih **ARGVUS Dark** atau **ARGVUS Light** di Pengaturan Dock → Tampilan. Ala
 
 - Control Center → & Masukan Desktop → Jalan Pintas Papan Ketik → Semua Jalan Pintas
 - Control Center → Penampilan → Taskbar → Ikon → Modul opsional → Pembuat Kata Sandi · `/taskbar/icons/password_generator_enabled` = `true`
-- Control Center → Gaya Aplikasi → Pembuat Kata Sandi · TUI (Baku) / GTK
+- Control Center → Penampilan → Gaya Aplikasi → Antarmuka aplikasi → Pembuat Kata Sandi · TUI (Baku) / GTK
 
 ## Agen / Perangkat yang dapat dilepas
 
-- Control Center → Penampilan → Gaya Aplikasi → **Agen** · GTK / TUI · `argvus control-center appearance ai-agents`
-- Control Center → Penampilan → Gaya Aplikasi → **Perangkat yang dapat dilepas** · GTK / TUI · `argvus control-center appearance removable-devices`
+- Control Center → Penampilan → Gaya Aplikasi → Antarmuka aplikasi → **Agen** · GTK / TUI · `argvus control-center appearance ai-agents`
+- Control Center → Penampilan → Gaya Aplikasi → Antarmuka aplikasi → **Perangkat yang dapat dilepas** · GTK / TUI · `argvus control-center appearance removable-devices`
 
 ## Antarmuka aplikasi
 
@@ -724,5 +724,7 @@ Control Center → Penampilan → Gaya Aplikasi → **Antarmuka aplikasi**
 ```sh
 argvus control-center appearance application-interfaces
 ```
+
+Mengganti tema atau tata letak mempertahankan preferensi antarmuka. Dalam Floating Windows, aplikasi dibuka dengan GTK. Mode ubin kembali menggunakan preferensi tersimpan.
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`

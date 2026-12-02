@@ -141,11 +141,11 @@ impl AppearanceApp {
         self.go(AppearancePage::Desktop);
       }
       AppearancePage::Dock => self.go(AppearancePage::Desktop),
-      AppearancePage::Terminal
-      | AppearancePage::PasswordGenerator
-      | AppearancePage::ApplicationInterfaces
-      | AppearancePage::ApplicationInterface(_) => {
+      AppearancePage::Terminal | AppearancePage::ApplicationInterfaces => {
         self.go(AppearancePage::ApplicationStyle);
+      }
+      AppearancePage::PasswordGenerator | AppearancePage::ApplicationInterface(_) => {
+        self.go(AppearancePage::ApplicationInterfaces)
       }
       AppearancePage::OfficialThemes => self.go(AppearancePage::Themes),
       AppearancePage::ThemeFamilies { .. } => {
@@ -300,19 +300,20 @@ impl AppearanceApp {
       "{style_root} > {}",
       tr(self.lang, "control_center.launcher")
     );
+    let interfaces_root = format!(
+      "{style_root} > {}",
+      tr(self.lang, "control_center.application_interfaces")
+    );
     match page {
       AppearancePage::Home => root.into(),
       AppearancePage::Desktop => desktop_root,
       AppearancePage::ApplicationStyle => style_root,
-      AppearancePage::ApplicationInterfaces => format!(
-        "{style_root} > {}",
-        tr(self.lang, "control_center.application_interfaces")
-      ),
+      AppearancePage::ApplicationInterfaces => interfaces_root,
       AppearancePage::ApplicationInterface(application) => {
-        format!("{style_root} > {}", application.label(self.lang))
+        format!("{interfaces_root} > {}", application.label(self.lang))
       }
       AppearancePage::PasswordGenerator => format!(
-        "{style_root} > {}",
+        "{interfaces_root} > {}",
         tr(self.lang, "control_center.password_generator")
       ),
       AppearancePage::Themes => {

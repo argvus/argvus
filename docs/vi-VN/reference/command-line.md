@@ -91,6 +91,8 @@ Một tập lệnh trong cấu hình của người dùng sẽ ghi đè tập l�
 
 ## ARGVUS Emoji
 
+`.desktop`: `/usr/share/applications/argvus-emoji.desktop` · `Exec=argvus emoji-picker --gui` · `Icon=argvus-emoji`.
+
 `argvus emoji-picker` (`Super + .`). ←↑↓→  Tab   / Tìm theo tên hoặc từ khóa   Enter Chèn   Ctrl+C Sao chép   Ctrl+D Yêu thích   Esc.
 
 Trình chọn mở ở mục Tất cả. Tab chuyển danh mục và các phím mũi tên di chuyển trong lưới emoji.
@@ -182,7 +184,7 @@ Các góc của bảng dùng độ bo góc được đặt trong Trung tâm đi�
 
 **ARGVUS Trình tạo mật khẩu** · `argvus password-generator` · `Super + Shift + P` · Phóng → **ARGVUS Password Generator**
 
-Control Center → Kiểu ứng dụng → Trình tạo mật khẩu · TUI (Mặc định) / GTK
+Control Center → Diện mạo → Kiểu ứng dụng → Giao diện ứng dụng → Trình tạo mật khẩu · TUI (Mặc định) / GTK
 
 - **Ngẫu nhiên** · 8–100 ký tự · Chữ số · Ký hiệu
 - **Từ** · 3–20 phần · Bắt đầu bằng chữ hoa · Dùng từ đầy đủ

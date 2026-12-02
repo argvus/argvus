@@ -757,12 +757,12 @@ Choose **ARGVUS Dark** or **ARGVUS Light** under Dock Settings → Appearance. B
 
 - Control Center → Desktop & Input → Keyboard Shortcuts → All Shortcuts
 - Control Center → Appearance → Taskbar → Icons → Optional modules → Password Generator · `/taskbar/icons/password_generator_enabled` = `true`
-- Control Center → Application Style → Password Generator · TUI (Default) / GTK
+- Control Center → Appearance → Application Style → Application Interfaces → Password Generator · TUI (Default) / GTK
 
 ## AI Agents / Removable devices
 
-- Control Center → Appearance → Application Style → **AI Agents** · GTK / TUI · `argvus control-center appearance ai-agents`
-- Control Center → Appearance → Application Style → **Removable devices** · GTK / TUI · `argvus control-center appearance removable-devices`
+- Control Center → Appearance → Application Style → Application Interfaces → **AI Agents** · GTK / TUI · `argvus control-center appearance ai-agents`
+- Control Center → Appearance → Application Style → Application Interfaces → **Removable devices** · GTK / TUI · `argvus control-center appearance removable-devices`
 
 ## Application Interfaces
 
@@ -771,5 +771,7 @@ Control Center → Appearance → Application Style → **Application Interfaces
 ```sh
 argvus control-center appearance application-interfaces
 ```
+
+Changing the theme or layout keeps your saved interface preferences. In Floating Windows, applications open in GTK. Tiling uses your saved preferences again.
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`

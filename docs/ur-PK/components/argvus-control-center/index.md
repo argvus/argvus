@@ -648,12 +648,12 @@ Quickshell: `launcher/Theme.qml`
 
 - Control Center → نقل و حمل اور اندراج → فوری ردِعمل → تمام مختصر
 - Control Center → غیر متصل → دستیاب → نام → پُراسرار اجزا → پاس ورڈ جنریٹر · `/taskbar/icons/password_generator_enabled` = `true`
-- Control Center → جگہ → پاس ورڈ جنریٹر · TUI (طے شدہ) / GTK
+- Control Center → غیر متصل → جگہ → ایپلی کیشن انٹرفیس → پاس ورڈ جنریٹر · TUI (طے شدہ) / GTK
 
 ## %000 جینز ایجنٹ / محفوظ ڈیوائس
 
-- Control Center → غیر متصل → جگہ → **%000 جینز ایجنٹ** · GTK / TUI · `argvus control-center appearance ai-agents`
-- Control Center → غیر متصل → جگہ → **محفوظ ڈیوائس** · GTK / TUI · `argvus control-center appearance removable-devices`
+- Control Center → غیر متصل → جگہ → ایپلی کیشن انٹرفیس → **%000 جینز ایجنٹ** · GTK / TUI · `argvus control-center appearance ai-agents`
+- Control Center → غیر متصل → جگہ → ایپلی کیشن انٹرفیس → **محفوظ ڈیوائس** · GTK / TUI · `argvus control-center appearance removable-devices`
 
 ## ایپلی کیشن انٹرفیس
 
@@ -662,5 +662,7 @@ Control Center → غیر متصل → جگہ → **ایپلی کیشن انٹر
 ```sh
 argvus control-center appearance application-interfaces
 ```
+
+تھیم یا لے آؤٹ بدلنے سے محفوظ انٹرفیس ترجیحات برقرار رہتی ہیں۔ Floating Windows میں ایپس GTK میں کھلتی ہیں۔ ٹائل موڈ میں واپس آنے پر محفوظ ترجیحات دوبارہ لاگو ہوتی ہیں۔
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`

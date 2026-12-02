@@ -93,6 +93,8 @@ Um script na configuração do utilizador substitui o empacotado. Ordem de pesqu
 
 ## ARGVUS Emoji
 
+`.desktop`: `/usr/share/applications/argvus-emoji.desktop` · `Exec=argvus emoji-picker --gui` · `Icon=argvus-emoji`.
+
 `argvus emoji-picker` (`Super + .`). ←↑↓→  Tab   / Pesquise por nome ou palavra-chave   Enter Inserir   Ctrl+C Copiar   Ctrl+D Favoritos   Esc.
 
 O seletor abre no separador Todos. Tab percorre as categorias e as setas percorrem a grelha de emojis.
@@ -188,7 +190,7 @@ Use **Limpar histórico** ou pressione **Delete** na lista e confirme. A limpeza
 
 **ARGVUS Gerador de Palavras-passe** · `argvus password-generator` · `Super + Shift + P` · Lançador → **ARGVUS Password Generator**
 
-Control Center → Estilo de Aplicação → Gerador de Palavras-passe · TUI (Padrão) / GTK
+Control Center → Aparência → Estilo de Aplicação → Interfaces das aplicações → Gerador de Palavras-passe · TUI (Padrão) / GTK
 
 - **Aleatória** · 8–100 caracteres · Números · Símbolos
 - **Palavras** · 3–20 partes · Começar por maiúscula · Usar palavras completas

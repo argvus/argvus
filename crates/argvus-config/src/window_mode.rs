@@ -54,6 +54,11 @@ pub fn from_document(document: &ConfigDocument) -> ConfigResult<WindowMode> {
   }
 }
 
+/// Floating Windows uses graphical application interfaces while retaining preferences.
+pub fn allows_terminal_applications(document: &ConfigDocument) -> bool {
+  !matches!(from_document(document), Ok(WindowMode::Floating))
+}
+
 /// Projection is shared by ordinary configuration generation and targeted changes.
 pub fn project(document: &ConfigDocument, generated: &Path) -> ConfigResult<()> {
   if let Some(runtime) = runtime_root() {
@@ -246,6 +251,9 @@ mod tests {
       .set(POINTER, serde_json::json!("floating"))
       .unwrap();
     assert_eq!(from_document(&document).unwrap(), WindowMode::Floating);
+    assert!(!allows_terminal_applications(&document));
+    document.set(POINTER, "tile".into()).unwrap();
+    assert!(allows_terminal_applications(&document));
     for value in [
       serde_json::json!("invalid"),
       serde_json::json!(true),

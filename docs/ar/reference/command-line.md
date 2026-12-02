@@ -91,6 +91,8 @@ description: أمر argvus وأوامره الفرعية والأعلام الم
 
 ## ARGVUS Emoji
 
+`.desktop`: `/usr/share/applications/argvus-emoji.desktop` · `Exec=argvus emoji-picker --gui` · `Icon=argvus-emoji`.
+
 `argvus emoji-picker` (`Super + .`). ←↑↓→  Tab   / ابحث بالاسم أو بالكلمة المفتاحية   Enter إدراج   Ctrl+C نسخ   Ctrl+D المفضلة   Esc.
 
 يبدأ على «الكل». للتبديل بين الفئات استخدم Tab، وللتنقل بين الرموز استخدم الأسهم.
@@ -182,7 +184,7 @@ argvus setup --copy <app> --dry-run
 
 **ARGVUS مولّد كلمات المرور** · `argvus password-generator` · `Super + Shift + P` · قاذفة → **ARGVUS Password Generator**
 
-Control Center → نموذج التطبيق → مولّد كلمات المرور · TUI (التقصير) / GTK
+Control Center → الإفادات → نموذج التطبيق → واجهات التطبيقات → مولّد كلمات المرور · TUI (التقصير) / GTK
 
 - **عشوائي** · 8–100 المحارف · الأرقام · الرموز
 - **كلمات** · 3–20 المقاطع · البدء بحرف كبير · استخدام كلمات كاملة

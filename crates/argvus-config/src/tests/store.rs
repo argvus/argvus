@@ -449,7 +449,11 @@ fn apply_theme_restores_exported_profile_but_keeps_the_active_mode() {
   };
   store.ensure().unwrap();
   store
-    .modify(|doc| doc.set("/taskbar/shape/height", Value::from(36)))
+    .modify(|doc| {
+      doc.set("/taskbar/shape/height", Value::from(36))?;
+      doc.set("/appearance/application_interfaces/launcher", "tui".into())?;
+      doc.set(password_generator::INTERFACE_POINTER, "tui".into())
+    })
     .unwrap();
   store.apply_layout_variant("spaced").unwrap();
 
@@ -469,7 +473,9 @@ fn apply_theme_restores_exported_profile_but_keeps_the_active_mode() {
       "theme": "wrong-theme",
       "accent": "#BADBAD",
       "wallpaper_custom": true,
-      "icon_theme": "Custom Icons"
+      "icon_theme": "Custom Icons",
+      "application_interfaces": { "launcher": "gui" },
+      "password_generator_interface": "gtk"
     }),
   );
   sections.insert(
@@ -494,6 +500,16 @@ fn apply_theme_restores_exported_profile_but_keeps_the_active_mode() {
     )
     .unwrap();
   let document = store.load().unwrap();
+  assert_eq!(
+    document
+      .get("/appearance/application_interfaces/launcher")
+      .and_then(Value::as_str),
+    Some("tui")
+  );
+  assert_eq!(
+    password_generator::Interface::from_document(&document),
+    password_generator::Interface::Tui
+  );
   assert_eq!(
     document.get("/taskbar/shape/height"),
     Some(&Value::from(36))

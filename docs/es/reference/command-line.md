@@ -92,6 +92,8 @@ Un script en la configuración del usuario sobrescribe el empaquetado. Orden de 
 
 ## ARGVUS Emoji
 
+`.desktop`: `/usr/share/applications/argvus-emoji.desktop` · `Exec=argvus emoji-picker --gui` · `Icon=argvus-emoji`.
+
 `argvus emoji-picker` (`Super + .`). ←↑↓→  Tab   / Busca por nombre o palabra clave   Enter Insertar   Ctrl+C Copiar   Ctrl+D Favoritos   Esc.
 
 El selector se abre en Todos. Tab recorre las categorías y las flechas recorren la cuadrícula.
@@ -181,7 +183,7 @@ Las esquinas del panel siguen el redondeo configurado en el Centro de control o 
 
 **ARGVUS Generador de contraseñas** · `argvus password-generator` · `Super + Shift + P` · Lanzacohetes → **ARGVUS Password Generator**
 
-Control Center → Estilo de aplicación → Generador de contraseñas · TUI (Predeterminado) / GTK
+Control Center → Apariencia → Estilo de aplicación → Interfaces de aplicaciones → Generador de contraseñas · TUI (Predeterminado) / GTK
 
 - **Aleatoria** · 8–100 caracteres · Números · Símbolos
 - **Palabras** · 3–20 partes · Empezar con mayúscula · Usar palabras completas

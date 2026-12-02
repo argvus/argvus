@@ -92,6 +92,8 @@ argvus gpg list
 
 ## ARGVUS Emoji
 
+`.desktop`: `/usr/share/applications/argvus-emoji.desktop` · `Exec=argvus emoji-picker --gui` · `Icon=argvus-emoji`.
+
 `argvus emoji-picker` (`Super + .`). ←↑↓→  Tab   / নাম বা কীওয়ার্ড দিয়ে খুঁজুন   Enter সন্নিবেশ   Ctrl+C কপি   Ctrl+D প্রিয়   Esc.
 
 শুরুতে সব ট্যাব খোলে। Tab দিয়ে বিভাগ এবং তীরচিহ্ন দিয়ে ইমোজি বদলান।
@@ -167,7 +169,7 @@ Lifecycle খোলা থাকলে সব মনিটরে ডেস্ক
 
 **ARGVUS পাসওয়ার্ড জেনারেটর** · `argvus password-generator` · `Super + Shift + P` · লঞ্চার → **ARGVUS Password Generator**
 
-Control Center → অ্যাপ্লিকেশনের বিন্যাস → পাসওয়ার্ড জেনারেটর · TUI (ডিফল্ট) / GTK
+Control Center → চেহারা → অ্যাপ্লিকেশনের বিন্যাস → অ্যাপ্লিকেশনের ইন্টারফেস → পাসওয়ার্ড জেনারেটর · TUI (ডিফল্ট) / GTK
 
 - **এলোমেলো** · 8–100 অক্ষর · সংখ্যা · প্রতীক
 - **শব্দ** · 3–20 অংশ · বড় হাতের অক্ষর দিয়ে শুরু করুন · সম্পূর্ণ শব্দ ব্যবহার করুন

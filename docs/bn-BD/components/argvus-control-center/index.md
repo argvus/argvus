@@ -653,12 +653,12 @@ Quickshell: `launcher/Theme.qml`
 
 - Control Center → ডেস্কটপ & ইনপুট → কি-বোর্ড শর্টকাট → সমস্ত শর্টকাট
 - Control Center → চেহারা → টাস্কবার → আইকন → ঐচ্ছিক মডিউল → পাসওয়ার্ড জেনারেটর · `/taskbar/icons/password_generator_enabled` = `true`
-- Control Center → অ্যাপ্লিকেশনের বিন্যাস → পাসওয়ার্ড জেনারেটর · TUI (ডিফল্ট) / GTK
+- Control Center → চেহারা → অ্যাপ্লিকেশনের বিন্যাস → অ্যাপ্লিকেশনের ইন্টারফেস → পাসওয়ার্ড জেনারেটর · TUI (ডিফল্ট) / GTK
 
 ## এজেন্টরা / অপসারণযোগ্য ডিভাইস
 
-- Control Center → চেহারা → অ্যাপ্লিকেশনের বিন্যাস → **এজেন্টরা** · GTK / TUI · `argvus control-center appearance ai-agents`
-- Control Center → চেহারা → অ্যাপ্লিকেশনের বিন্যাস → **অপসারণযোগ্য ডিভাইস** · GTK / TUI · `argvus control-center appearance removable-devices`
+- Control Center → চেহারা → অ্যাপ্লিকেশনের বিন্যাস → অ্যাপ্লিকেশনের ইন্টারফেস → **এজেন্টরা** · GTK / TUI · `argvus control-center appearance ai-agents`
+- Control Center → চেহারা → অ্যাপ্লিকেশনের বিন্যাস → অ্যাপ্লিকেশনের ইন্টারফেস → **অপসারণযোগ্য ডিভাইস** · GTK / TUI · `argvus control-center appearance removable-devices`
 
 ## অ্যাপ্লিকেশনের ইন্টারফেস
 
@@ -667,5 +667,7 @@ Control Center → চেহারা → অ্যাপ্লিকেশন�
 ```sh
 argvus control-center appearance application-interfaces
 ```
+
+থিম বা লেআউট বদলালেও সংরক্ষিত ইন্টারফেস পছন্দ অক্ষুণ্ণ থাকে। Floating Windows মোডে অ্যাপগুলো GTK-তে খোলে। টাইল মোডে ফিরলে সংরক্ষিত পছন্দ আবার প্রযোজ্য হয়।
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`

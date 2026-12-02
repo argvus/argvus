@@ -35,9 +35,6 @@ impl AppearanceApp {
         };
         self.activate(Item::ApplicationInterfaceChoice(application, interface));
       }
-      Item::ApplicationInterface(application) => {
-        self.go(AppearancePage::ApplicationInterface(application));
-      }
       Item::ApplicationInterfaceChoice(application, interface) => {
         if self.state.application_interfaces[application as usize] != interface {
           self.apply(

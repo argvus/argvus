@@ -93,6 +93,8 @@ A script in the user's configuration overrides the packaged one. Lookup order: t
 
 ## ARGVUS Emoji
 
+`.desktop`: `/usr/share/applications/argvus-emoji.desktop` · `Exec=argvus emoji-picker --gui` · `Icon=argvus-emoji`.
+
 `argvus emoji-picker` (`Super + .`). ←↑↓→  Tab   / Search by name or keyword   Enter Insert   Ctrl+C Copy   Ctrl+D Favorites   Esc.
 
 All is selected on open. Tab cycles through categories and the arrow keys move through the emoji grid.
@@ -188,7 +190,7 @@ Use **Clear history** or press **Delete** in the list, then confirm. Clearing th
 
 **ARGVUS Password Generator** · `argvus password-generator` · `Super + Shift + P` · Launcher → **ARGVUS Password Generator**
 
-Control Center → Application Style → Password Generator · TUI (Default) / GTK
+Control Center → Appearance → Application Style → Application Interfaces → Password Generator · TUI (Default) / GTK
 
 - **Random** · 8–100 characters · Numbers · Symbols
 - **Words** · 3–20 parts · Start with a capital letter · Use full words

@@ -651,12 +651,12 @@ Dock 設定の外観で **ARGVUS Dark** または **ARGVUS Light** を選びま�
 
 - Control Center → デスクトップと入力 → キーボードショートカット → すべてのショートカット
 - Control Center → 外観 → タスクバー → アイコン → オプションモジュール → パスワード生成 · `/taskbar/icons/password_generator_enabled` = `true`
-- Control Center → 申請スタイル → パスワード生成 · TUI (既定) / GTK
+- Control Center → 外観 → 申請スタイル → アプリケーションのインターフェース → パスワード生成 · TUI (既定) / GTK
 
 ## AIエージェント / リムーバブルデバイス
 
-- Control Center → 外観 → 申請スタイル → **AIエージェント** · GTK / TUI · `argvus control-center appearance ai-agents`
-- Control Center → 外観 → 申請スタイル → **リムーバブルデバイス** · GTK / TUI · `argvus control-center appearance removable-devices`
+- Control Center → 外観 → 申請スタイル → アプリケーションのインターフェース → **AIエージェント** · GTK / TUI · `argvus control-center appearance ai-agents`
+- Control Center → 外観 → 申請スタイル → アプリケーションのインターフェース → **リムーバブルデバイス** · GTK / TUI · `argvus control-center appearance removable-devices`
 
 ## アプリケーションのインターフェース
 
@@ -665,5 +665,7 @@ Control Center → 外観 → 申請スタイル → **アプリケーション�
 ```sh
 argvus control-center appearance application-interfaces
 ```
+
+テーマやレイアウトを変更しても、保存済みのインターフェース設定は保持されます。Floating Windows ではアプリが GTK で開き、タイル表示に戻ると保存済みの設定が再び適用されます。
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`

@@ -92,6 +92,8 @@ description: argvus 命令、它的子命令、为键绑定保留的标志，以
 
 ## ARGVUS Emoji
 
+`.desktop`: `/usr/share/applications/argvus-emoji.desktop` · `Exec=argvus emoji-picker --gui` · `Icon=argvus-emoji`.
+
 `argvus emoji-picker` (`Super + .`). ←↑↓→  Tab   / 按名称或关键词搜索   Enter 插入   Ctrl+C 复制   Ctrl+D 收藏   Esc.
 
 选择器默认打开“全部”标签页。用 Tab 循环切换类别，用方向键浏览表情网格。
@@ -181,7 +183,7 @@ Lifecycle 打开时，会阻止所有显示器上的桌面点击和滚动，并�
 
 **ARGVUS 密码生成器** · `argvus password-generator` · `Super + Shift + P` · 启动器 → **ARGVUS Password Generator**
 
-Control Center → 应用风格 → 密码生成器 · TUI (默认) / GTK
+Control Center → 外观 → 应用风格 → 应用程序界面 → 密码生成器 · TUI (默认) / GTK
 
 - **随机** · 8–100 字符数 · 数字 · 符号
 - **单词** · 3–20 段数 · 首字母大写 · 使用完整单词

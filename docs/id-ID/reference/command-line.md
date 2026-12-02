@@ -91,6 +91,8 @@ Skrip dalam konfigurasi pengguna akan menggantikan skrip yang dipaketkan. Urutan
 
 ## ARGVUS Emoji
 
+`.desktop`: `/usr/share/applications/argvus-emoji.desktop` · `Exec=argvus emoji-picker --gui` · `Icon=argvus-emoji`.
+
 `argvus emoji-picker` (`Super + .`). ←↑↓→  Tab   / Cari berdasarkan nama atau kata kunci   Enter Sisipkan   Ctrl+C Salin   Ctrl+D Favorit   Esc.
 
 Pemilih dibuka pada tab Semua. Tab berpindah kategori dan tombol panah menavigasi kisi emoji.
@@ -182,7 +184,7 @@ Sudut panel mengikuti pengaturan pembulatan di Pusat Kontrol atau pemilih mode.
 
 **ARGVUS Pembuat Kata Sandi** · `argvus password-generator` · `Super + Shift + P` · Peluncur → **ARGVUS Password Generator**
 
-Control Center → Gaya Aplikasi → Pembuat Kata Sandi · TUI (Baku) / GTK
+Control Center → Penampilan → Gaya Aplikasi → Antarmuka aplikasi → Pembuat Kata Sandi · TUI (Baku) / GTK
 
 - **Acak** · 8–100 karakter · Angka · Simbol
 - **Kata** · 3–20 bagian · Mulai dengan huruf kapital · Gunakan kata lengkap

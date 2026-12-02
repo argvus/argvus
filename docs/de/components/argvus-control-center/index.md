@@ -660,12 +660,12 @@ Wählen Sie **ARGVUS Dark** oder **ARGVUS Light** unter Dock-Einstellungen → E
 
 - Control Center → Desktop & Eingabe → Tastaturkürzel → Alle Verknüpfungen
 - Control Center → Erscheinungsbild → Taskleiste → Symbole → Optionale Module → Passwortgenerator · `/taskbar/icons/password_generator_enabled` = `true`
-- Control Center → Anwendungsstil → Passwortgenerator · TUI (Standard) / GTK
+- Control Center → Erscheinungsbild → Anwendungsstil → Anwendungsoberflächen → Passwortgenerator · TUI (Standard) / GTK
 
 ## KI-Agenten / Wechselbare Geräte
 
-- Control Center → Erscheinungsbild → Anwendungsstil → **KI-Agenten** · GTK / TUI · `argvus control-center appearance ai-agents`
-- Control Center → Erscheinungsbild → Anwendungsstil → **Wechselbare Geräte** · GTK / TUI · `argvus control-center appearance removable-devices`
+- Control Center → Erscheinungsbild → Anwendungsstil → Anwendungsoberflächen → **KI-Agenten** · GTK / TUI · `argvus control-center appearance ai-agents`
+- Control Center → Erscheinungsbild → Anwendungsstil → Anwendungsoberflächen → **Wechselbare Geräte** · GTK / TUI · `argvus control-center appearance removable-devices`
 
 ## Anwendungsoberflächen
 
@@ -674,5 +674,7 @@ Control Center → Erscheinungsbild → Anwendungsstil → **Anwendungsoberfläc
 ```sh
 argvus control-center appearance application-interfaces
 ```
+
+Ein Wechsel des Themas oder Layouts erhält die gespeicherten Oberflächeneinstellungen. In Floating Windows öffnen Anwendungen in GTK. Im Kachelmodus gelten wieder die gespeicherten Einstellungen.
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`

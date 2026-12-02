@@ -92,6 +92,8 @@ Ein Skript in der Benutzerkonfiguration überschreibt das verpackte Skript. Such
 
 ## ARGVUS Emoji
 
+`.desktop`: `/usr/share/applications/argvus-emoji.desktop` · `Exec=argvus emoji-picker --gui` · `Icon=argvus-emoji`.
+
 `argvus emoji-picker` (`Super + .`). ←↑↓→  Tab   / Nach Name oder Stichwort suchen   Enter Einfügen   Ctrl+C Kopieren   Ctrl+D Favoriten   Esc.
 
 Beim Öffnen ist „Alle“ ausgewählt. Tab wechselt die Kategorie, die Pfeiltasten bewegen die Auswahl im Raster.
@@ -183,7 +185,7 @@ Die Ecken übernehmen die Rundung aus dem Control Center oder der Modusauswahl.
 
 **ARGVUS Passwortgenerator** · `argvus password-generator` · `Super + Shift + P` · Launcher → **ARGVUS Password Generator**
 
-Control Center → Anwendungsstil → Passwortgenerator · TUI (Standard) / GTK
+Control Center → Erscheinungsbild → Anwendungsstil → Anwendungsoberflächen → Passwortgenerator · TUI (Standard) / GTK
 
 - **Zufällig** · 8–100 zeichen · Ziffern · Sonderzeichen
 - **Wörter** · 3–20 teile · Mit einem Großbuchstaben beginnen · Ganze Wörter verwenden
