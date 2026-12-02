@@ -190,3 +190,53 @@ Control Center → 应用风格 → 密码生成器 · TUI (默认) / GTK
 `↑` `↓` / `Tab` 导航 · `←` `→` 选择密码类型 / 字符数 / 段数 · `Enter` / `Space` 切换
 
 `C` **复制密码** · `R` **重新生成密码** · `Esc` 关闭
+
+### ARGVUS Emoji / ARGVUS Clipboard
+
+```sh
+argvus emoji-picker --tui
+argvus emoji-picker --gui
+argvus clipboard --tui
+argvus clipboard --gui
+```
+
+### ARGVUS Launcher (TUI)
+
+```sh
+argvus launcher --tui
+argvus launcher --gui
+```
+
+### ARGVUS AI Agents / ARGVUS Removable Devices (TUI)
+
+```sh
+argvus ai-agents --tui
+argvus-ai uninstall --tui
+argvus removable-devices --tui
+argvus removable-devices --tui devices
+```
+
+### ARGVUS Calculator (TUI)
+
+```sh
+argvus calculator --tui
+argvus calculator --gui
+```
+
+- `F2` · ⚙
+- `F3` · 历史记录
+
+### ARGVUS Snippets (TUI)
+
+```sh
+argvus snippets --tui
+argvus snippets --gui
+```
+
+### ARGVUS TUI
+
+ARGVUS TUI 应用在居中的无标签页浮动窗口中打开。启用透明和模糊效果时，启动器的背景会模糊。
+
+**ARGVUS Emoji (TUI)** · 100 × 25 单元格
+
+`Enter` 插入 · `Ctrl+C` 复制

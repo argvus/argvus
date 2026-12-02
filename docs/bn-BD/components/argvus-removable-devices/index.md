@@ -22,3 +22,10 @@ description: মাউন্ট করুন এবং ARGVUS থেকে অ�
 `Super + Shift + D` মাঝখানে GTK 4 মেনু খোলে। `↑` / `↓` · `Tab` · `Enter` · `Esc`
 
 `Tab` দিয়ে অ্যাকশনের তালিকায় গেলে ডিভাইসটি নির্বাচিত থাকে। ডিভাইসের তালিকায় ফিরলে শুধু অ্যাকশনের নির্বাচন সরে যায়।
+
+### TUI
+
+```sh
+argvus removable-devices --tui
+argvus removable-devices --tui devices
+```

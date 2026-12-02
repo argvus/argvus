@@ -643,3 +643,18 @@ Quickshell: `launcher/Theme.qml`
 - Control Center → 데스크탑 및 입력 → 키보드 단축키 → 모든 단축키
 - Control Center → 모양 → 작업 표시줄 → 아이콘 → 선택적 모듈 → 비밀번호 생성기 · `/taskbar/icons/password_generator_enabled` = `true`
 - Control Center → 신청 스타일 → 비밀번호 생성기 · TUI (기본값) / GTK
+
+## AI 에이전트 / 이동식 장치
+
+- Control Center → 모양 → 신청 스타일 → **AI 에이전트** · GTK / TUI · `argvus control-center appearance ai-agents`
+- Control Center → 모양 → 신청 스타일 → **이동식 장치** · GTK / TUI · `argvus control-center appearance removable-devices`
+
+## 애플리케이션 인터페이스
+
+Control Center → 모양 → 신청 스타일 → **애플리케이션 인터페이스**
+
+```sh
+argvus control-center appearance application-interfaces
+```
+
+- ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`

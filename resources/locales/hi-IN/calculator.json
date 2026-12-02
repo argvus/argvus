@@ -6,6 +6,8 @@
   "expression": "व्यंजक",
   "history": "इतिहास",
   "action.copy": "परिणाम कॉपी करें",
+  "copied": "परिणाम कॉपी किया गया",
+  "error.copy": "परिणाम कॉपी नहीं किया जा सका",
   "action.clear": "साफ़ करें",
   "action.backspace": "अक्षर मिटाएँ",
   "action.clear_history": "इतिहास साफ़ करें",

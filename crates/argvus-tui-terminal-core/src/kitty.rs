@@ -47,6 +47,19 @@ pub fn close_override(class: &str) -> Option<&'static str> {
   (class == "argvus-control-center").then_some("confirm_os_window_close=0")
 }
 
+/// Initial Kitty grid for app windows whose size is specified in cells.
+pub fn initial_grid_overrides(class: &str) -> &'static [&'static str] {
+  if class == "argvus-emoji-picker-tui" {
+    &[
+      "remember_window_size=no",
+      "initial_window_width=100c",
+      "initial_window_height=25c",
+    ]
+  } else {
+    &[]
+  }
+}
+
 /// Keep generated secrets out of terminal history and Kitty clipboard shortcuts.
 pub fn password_generator_policy() -> &'static str {
   "\n# ARGVUS Password Generator\nscrollback_lines 0\nscrollback_pager_history_size 0\nallow_remote_control no\nlisten_on none\nstartup_session none\ntab_bar_style hidden\nclear_all_shortcuts yes\nclear_all_mouse_actions yes\n"
@@ -56,6 +69,14 @@ pub fn password_generator_policy() -> &'static str {
 /// or split the terminal, and retain clipboard operations for agent prompts.
 pub fn ai_agents_policy() -> &'static str {
   "\n# ARGVUS AI Agents: one terminal window with the frame providing its chrome.\ntab_bar_style hidden\nallow_remote_control no\nlisten_on none\nstartup_session none\nclear_all_shortcuts yes\nmap ctrl+shift+c copy_to_clipboard\nmap ctrl+shift+v paste_from_clipboard\nmap shift+insert paste_from_clipboard\n"
+}
+
+/// Single-window policy for ARGVUS app pickers and their form views.
+pub fn application_policy(opacity: &str) -> String {
+  format!(
+    "\n# ARGVUS application window\nhide_window_decorations yes\nbackground_opacity {opacity}\nconfirm_os_window_close 0\n{}",
+    ai_agents_policy()
+  )
 }
 
 /// The Kitty policy for the taskbar system-monitor popup: keep one bottom tab
@@ -86,8 +107,39 @@ fn escape_config_value(value: &str) -> String {
 #[cfg(test)]
 mod tests {
   use super::{
-    close_override, control_center_policy, greeter_policy, rewrite_fonts, taskbar_monitor_policy,
+    application_policy, close_override, control_center_policy, greeter_policy, rewrite_fonts,
+    taskbar_monitor_policy,
   };
+
+  #[test]
+  fn emoji_starts_at_one_hundred_columns_and_twenty_five_rows() {
+    assert_eq!(
+      super::initial_grid_overrides("argvus-emoji-picker-tui"),
+      [
+        "remember_window_size=no",
+        "initial_window_width=100c",
+        "initial_window_height=25c",
+      ]
+    );
+    assert!(super::initial_grid_overrides("argvus-clipboard-tui").is_empty());
+  }
+
+  #[test]
+  fn app_policy_has_no_kitty_tabs_or_window_chrome() {
+    let policy = application_policy("0.85");
+    for setting in [
+      "hide_window_decorations yes",
+      "background_opacity 0.85",
+      "tab_bar_style hidden",
+      "startup_session none",
+      "clear_all_shortcuts yes",
+      "allow_remote_control no",
+      "map ctrl+shift+v paste_from_clipboard",
+    ] {
+      assert!(policy.lines().any(|line| line == setting), "{setting}");
+    }
+    assert!(!policy.contains("new_tab"));
+  }
 
   #[test]
   fn only_the_font_lines_are_replaced() {

@@ -9,10 +9,10 @@ use crate::animations::{
 };
 use crate::blur::BlurField;
 use crate::model::{
-  AppearancePage, ControlPanelCard, EffectSurface, IconThemeSource, PromptGoal, SurfaceSection,
-  TASKBAR_BORDER_THICKNESSES, TASKBAR_HEIGHTS, TaskbarDateFormat, TaskbarModule, TaskbarPosition,
-  TaskbarTimeFormat, TaskbarUtilityGroupMode, TaskbarWorkspacePresentation, WallpaperCollection,
-  WallpaperMode, WidgetTelemetryBlock, accent_label,
+  AppearancePage, Application, ControlPanelCard, EffectSurface, IconThemeSource, PromptGoal,
+  SurfaceSection, TASKBAR_BORDER_THICKNESSES, TASKBAR_HEIGHTS, TaskbarDateFormat, TaskbarModule,
+  TaskbarPosition, TaskbarTimeFormat, TaskbarUtilityGroupMode, TaskbarWorkspacePresentation,
+  WallpaperCollection, WallpaperMode, WidgetTelemetryBlock, accent_label,
 };
 use crate::shadow::ShadowField;
 use crate::wobble::WobbleField;
@@ -38,6 +38,10 @@ pub(super) enum Item {
   DockSettings,
   ApplicationStyle,
   PasswordGenerator,
+  ApplicationInterface(Application),
+  ApplicationInterfaces,
+  ToggleApplicationInterface(Application),
+  ApplicationInterfaceChoice(Application, Interface),
   PasswordGeneratorInterface(Interface),
   Themes,
   Accent,
@@ -173,6 +177,11 @@ impl Item {
       Self::Desktop => icons::WALLPAPER,
       Self::Fonts => icons::FONTS,
       Self::ApplicationStyle => icons::TERMINAL,
+      Self::ApplicationInterface(_)
+      | Self::ApplicationInterfaces
+      | Self::ToggleApplicationInterface(_) => icons::APPS,
+      Self::ApplicationInterfaceChoice(_, Interface::Tui) => icons::TERMINAL,
+      Self::ApplicationInterfaceChoice(_, Interface::Gtk) => icons::APPS,
       Self::PasswordGenerator => icons::KEY_GENERATE,
       Self::PasswordGeneratorInterface(Interface::Tui) => icons::TERMINAL,
       Self::PasswordGeneratorInterface(Interface::Gtk) => icons::APPS,
@@ -388,6 +397,30 @@ impl AppearanceApp {
       AppearancePage::Home => self.home_rows(),
       AppearancePage::Desktop => self.desktop_rows(),
       AppearancePage::ApplicationStyle => self.application_style_rows(),
+      AppearancePage::ApplicationInterfaces => Application::ALL
+        .into_iter()
+        .map(|application| {
+          with_icon(
+            Row::value(
+              Item::ToggleApplicationInterface(application),
+              application.label(self.lang),
+              self.state.application_interfaces[application as usize].label(),
+              Some(1),
+            ),
+            Some(icons::APPS),
+          )
+        })
+        .collect(),
+      AppearancePage::ApplicationInterface(application) => Interface::ALL
+        .into_iter()
+        .map(|interface| {
+          self.choice_row(
+            Item::ApplicationInterfaceChoice(application, interface),
+            interface.label(),
+            self.state.application_interfaces[application as usize] == interface,
+          )
+        })
+        .collect(),
       AppearancePage::PasswordGenerator => Interface::ALL
         .into_iter()
         .map(|interface| {
@@ -1125,11 +1158,27 @@ impl AppearanceApp {
 
   /// Appearance > Application Style.
   fn application_style_rows(&self) -> Vec<Row<Item>> {
-    vec![
+    let mut rows = vec![
       self.submenu(Item::Terminal, "control_center.terminal"),
       self.submenu(Item::Launcher, "control_center.launcher"),
       self.submenu(Item::PasswordGenerator, "control_center.password_generator"),
-    ]
+      self.submenu(
+        Item::ApplicationInterfaces,
+        "control_center.application_interfaces",
+      ),
+    ];
+    rows.extend(
+      [Application::AiAgents, Application::RemovableDevices].map(|application| {
+        with_icon(
+          Row::submenu(
+            Item::ApplicationInterface(application),
+            application.label(self.lang),
+          ),
+          Some(icons::APPS),
+        )
+      }),
+    );
+    rows
   }
 
   fn section_rows(&self, surface: EffectSurface, section: SurfaceSection) -> Vec<Row<Item>> {

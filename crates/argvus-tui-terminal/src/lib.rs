@@ -13,6 +13,7 @@ use argvus_tui_terminal_core::opacity::{background_opacity, managed_app_backgrou
 use argvus_tui_terminal_core::profile::{self, Selection};
 use std::env;
 use std::fs;
+use std::io::{self, IsTerminal};
 use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode, Stdio};
@@ -50,6 +51,51 @@ pub fn run_command(arguments: Vec<String>) -> ExitCode {
     Ok(options) => options,
     Err(code) => return code,
   };
+  run(options)
+}
+
+/// The child of a dedicated Kitty window renders directly on its TTY.
+pub fn in_application_window(class: &str) -> bool {
+  env::var("ARGVUS_APP_WINDOW").as_deref() == Ok(class)
+    && io::stdin().is_terminal()
+    && io::stdout().is_terminal()
+}
+
+/// Opens this executable with its current arguments in a single Kitty window.
+pub fn open_application_window(class: &str, title: &str) -> ExitCode {
+  open_application_window_with_args(class, title, env::args().skip(1))
+}
+
+/// Opens this executable in Kitty with explicit arguments for its TUI child.
+pub fn open_application_window_with_args(
+  class: &str,
+  title: &str,
+  args: impl IntoIterator<Item = String>,
+) -> ExitCode {
+  let executable = match env::current_exe() {
+    Ok(path) => path,
+    Err(error) => {
+      eprintln!("argvus-tui-terminal: {error}");
+      return ExitCode::FAILURE;
+    }
+  };
+  let Some(executable) = executable.to_str() else {
+    eprintln!("argvus-tui-terminal: invalid executable path");
+    return ExitCode::FAILURE;
+  };
+  let command = std::iter::once(executable.to_owned()).chain(args);
+  run(Options {
+    class: class.into(),
+    title: Some(title.strip_prefix("ARGVUS ").unwrap_or(title).into()),
+    term: Some("kitty".into()),
+    profile: "tui-app".into(),
+    tab_title: None,
+    materialize: false,
+    command: command.collect(),
+  })
+}
+
+fn run(options: Options) -> ExitCode {
   let selection = profile::select(&options.class, &options.command);
   if options.materialize {
     return match runtime_kitty_config(&options, selection) {
@@ -97,6 +143,9 @@ pub fn run_command(arguments: Vec<String>) -> ExitCode {
       if let Some(value) = kitty::close_override(&options.class) {
         command.args(["--override", value]);
       }
+      for setting in kitty::initial_grid_overrides(&options.class) {
+        command.args(["--override", setting]);
+      }
       command.arg("-e");
       command
     }
@@ -111,6 +160,9 @@ pub fn run_command(arguments: Vec<String>) -> ExitCode {
       command
     }
   };
+  if matches!(options.profile.as_str(), "tui-app" | "tui-launcher") {
+    command.env("ARGVUS_APP_WINDOW", &options.class);
+  }
   command.args(&options.command);
   let error = command.exec();
   eprintln!("argvus-tui-terminal: cannot run {backend}: {error}");
@@ -309,6 +361,8 @@ fn runtime_kitty_config(options: &Options, selection: Selection) -> Result<PathB
     "greeter" => cache.join("kitty-tui/kitty-greeter.conf"),
     "control-center" => cache.join("kitty-tui/kitty-control-center.conf"),
     "taskbar-monitor" => cache.join("kitty-tui/kitty-taskbar-monitor.conf"),
+    "tui-app" => cache.join("kitty-tui/kitty-application.conf"),
+    "tui-launcher" => cache.join("kitty-tui/kitty-launcher.conf"),
     _ if selection.file_manager => cache.join("kitty-tui/kitty-file-manager.conf"),
     _ => cache.join(format!("kitty-tui/kitty-{}.conf", selection.font.name())),
   };
@@ -329,6 +383,24 @@ fn runtime_kitty_config(options: &Options, selection: Selection) -> Result<PathB
     "ai-agents" => output.push_str(kitty::ai_agents_policy()),
     "greeter" => output.push_str(kitty::greeter_policy()),
     "control-center" => output.push_str(&kitty::control_center_policy(&control_center_opacity())),
+    "tui-app" => output.push_str(&kitty::application_policy(&managed_app_background_opacity(
+      &config_value("/effects/transparency_terminal_enabled"),
+      &config_value("/effects/transparency_terminal_value"),
+    ))),
+    "tui-launcher" => {
+      let enabled = config_value("/effects/transparency_launchers_enabled");
+      let transparency = config_value("/effects/transparency_launchers_value");
+      let opacity = background_opacity(
+        if enabled.is_empty() { "true" } else { &enabled },
+        if transparency.is_empty() {
+          "15"
+        } else {
+          &transparency
+        },
+        "true",
+      );
+      output.push_str(&kitty::application_policy(&opacity));
+    }
     "taskbar-monitor" => output.push_str(&kitty::taskbar_monitor_policy(
       options
         .tab_title

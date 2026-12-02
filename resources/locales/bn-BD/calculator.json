@@ -6,6 +6,8 @@
   "expression": "রাশি",
   "history": "ইতিহাস",
   "action.copy": "ফলাফল কপি করুন",
+  "copied": "ফলাফল কপি করা হয়েছে",
+  "error.copy": "ফলাফল কপি করা যায়নি",
   "action.clear": "মুছুন",
   "action.backspace": "অক্ষর মুছুন",
   "action.clear_history": "ইতিহাস মুছুন",

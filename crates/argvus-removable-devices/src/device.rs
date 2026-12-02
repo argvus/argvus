@@ -9,6 +9,8 @@ use crate::udisks::{Enumerated, RawBlock, RawDrive};
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Device {
   pub object_path: String,
+  pub id_uuid: String,
+  pub block_size: u64,
   pub drive_path: String,
   pub block: String,
   pub name: String,
@@ -119,6 +121,8 @@ pub fn build_devices(
 fn device_from_block(block: &RawBlock, drive: Option<&RawDrive>) -> Device {
   let mut device = Device {
     object_path: block.object_path.clone(),
+    id_uuid: block.id_uuid.clone(),
+    block_size: block.size,
     drive_path: block.drive.clone(),
     block: block.device.clone(),
     encrypted: block.has_encrypted,

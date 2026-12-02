@@ -33,7 +33,7 @@ power, display, network, notifications and themes — all packaged for Arch Linu
 
 ## Features
 
-- **Calculator** — `argvus calculator`: GTK4 calculator with basic, scientific, programming, financial and offline unit-conversion profiles following the ARGVUS theme.
+- **Calculator** — `argvus calculator`: themed GTK4 and TUI calculator with basic, scientific, programming, financial and offline unit-conversion profiles following the ARGVUS theme.
 
 - **Session** — Login through `greetd` with the ARGVUS greeter, session startup and systemd user services
 - **Hyprland** — Wayland compositor configured in Lua, with tiling, workspaces, monitors and keybindings
@@ -44,7 +44,7 @@ power, display, network, notifications and themes — all packaged for Arch Linu
 - **Launcher** — Universal Quickshell search with a local Rust engine, configurable sources, optional file-name indexing and ARGVUS themes
 - **Lock screen** — Hyprlock-based lock screen synchronized with the active theme
 - **Notifications, power, display, network** — Desktop providers with their own packaged configuration
-- **Removable devices** — UDisks2-backed storage actions in the taskbar and menus
+- **Removable devices** — UDisks2-backed storage actions in the taskbar, graphical menus and `argvus removable-devices --tui`
 - **ARGVUS Focus** — Pomodoro and focus sessions with breaks, notifications and a local history
 - **ARGVUS Clock** — Clock, world clocks, stopwatch, timer and alarms with sound, snooze and missed-alarm reports
 - **Terminal and TUI apps** — Terminal profiles, system monitor and app profiles for bundled TUI tools

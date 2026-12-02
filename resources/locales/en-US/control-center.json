@@ -148,6 +148,7 @@
   "control_center.accounts": "Accounts",
   "control_center.accounts_description": "Users, groups and hostname",
   "control_center.application_style": "Application Style",
+  "control_center.application_interfaces": "Application Interfaces",
   "control_center.applications": "Applications",
   "control_center.applications_description": "Default apps and launchers",
   "control_center.applications_font": "Applications Font",

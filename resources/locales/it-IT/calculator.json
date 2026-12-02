@@ -6,6 +6,8 @@
   "expression": "Espressione",
   "history": "Cronologia",
   "action.copy": "Copia risultato",
+  "copied": "Risultato copiato",
+  "error.copy": "Impossibile copiare il risultato",
   "action.clear": "Cancella",
   "action.backspace": "Elimina carattere",
   "action.clear_history": "Cancella cronologia",

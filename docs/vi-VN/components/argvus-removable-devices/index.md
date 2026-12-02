@@ -30,3 +30,10 @@ Giao diện sử dụng danh mục `argvus-i18n` được chia sẻ cho tất c�
 `Super + Shift + D` mở menu GTK 4 ở giữa màn hình. `↑` / `↓` · `Tab` · `Enter` · `Esc`
 
 Khi nhấn `Tab` để chuyển sang danh sách thao tác, thiết bị vẫn được chọn. Khi quay lại danh sách thiết bị, chỉ lựa chọn thao tác bị xóa.
+
+### TUI
+
+```sh
+argvus removable-devices --tui
+argvus removable-devices --tui devices
+```

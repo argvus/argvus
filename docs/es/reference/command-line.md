@@ -190,3 +190,53 @@ Control Center → Estilo de aplicación → Generador de contraseñas · TUI (P
 `↑` `↓` / `Tab` Navegar · `←` `→` Elige el tipo de contraseña / Caracteres / Partes · `Enter` / `Space` Palanca
 
 `C` **Copiar contraseña** · `R` **Generar otra contraseña** · `Esc` Cerrar
+
+### ARGVUS Emoji / ARGVUS Clipboard
+
+```sh
+argvus emoji-picker --tui
+argvus emoji-picker --gui
+argvus clipboard --tui
+argvus clipboard --gui
+```
+
+### ARGVUS Launcher (TUI)
+
+```sh
+argvus launcher --tui
+argvus launcher --gui
+```
+
+### ARGVUS AI Agents / ARGVUS Removable Devices (TUI)
+
+```sh
+argvus ai-agents --tui
+argvus-ai uninstall --tui
+argvus removable-devices --tui
+argvus removable-devices --tui devices
+```
+
+### ARGVUS Calculator (TUI)
+
+```sh
+argvus calculator --tui
+argvus calculator --gui
+```
+
+- `F2` · ⚙
+- `F3` · Historial
+
+### ARGVUS Snippets (TUI)
+
+```sh
+argvus snippets --tui
+argvus snippets --gui
+```
+
+### ARGVUS TUI
+
+Las aplicaciones TUI de ARGVUS se abren en ventanas flotantes centradas y sin pestañas. El lanzador difumina el fondo cuando la transparencia y el desenfoque están activados.
+
+**ARGVUS Emoji (TUI)** · 100 × 25 celdas
+
+`Enter` Insertar · `Ctrl+C` Copiar

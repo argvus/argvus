@@ -22,3 +22,10 @@ description: ARGVUS से हटाने योग्य स्टोरेज
 `Super + Shift + D` स्क्रीन के बीच में GTK 4 मेनू खोलता है। `↑` / `↓` · `Tab` · `Enter` · `Esc`
 
 `Tab` से क्रियाओं पर जाने पर डिवाइस चयनित रहता है। डिवाइस सूची पर लौटने पर केवल क्रिया का चयन हटता है।
+
+### TUI
+
+```sh
+argvus removable-devices --tui
+argvus removable-devices --tui devices
+```

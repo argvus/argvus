@@ -1,4 +1,5 @@
 //! Keyboard-first launcher for the optional ARGVUS AI integration.
+mod tui;
 mod view;
 
 mod style;
@@ -69,10 +70,16 @@ fn move_selection(selected: usize, count: usize, columns: usize, key: KeyCode) -
 
 fn main() -> ExitCode {
   let arguments: Vec<_> = std::env::args().skip(1).collect();
-  let [flag, ids @ ..] = arguments.as_slice() else {
+  let tui_mode = arguments.first().is_some_and(|arg| arg == "--tui");
+  let arguments = if tui_mode {
+    &arguments[1..]
+  } else {
+    &arguments
+  };
+  let [flag, ids @ ..] = arguments else {
     return ExitCode::from(2);
   };
-  if flag == "--error" {
+  if flag == "--error" && !tui_mode {
     return match ids {
       [message] => dialog(message, None).map_or_else(|code| code, |_| ExitCode::SUCCESS),
       _ => ExitCode::from(2),
@@ -87,7 +94,15 @@ fn main() -> ExitCode {
   {
     return ExitCode::from(2);
   }
-  let i18n = match I18n::new("ai") {
+  let catalog = match std::env::var_os("ARGVUS_AI_I18N_DIR") {
+    Some(root) => I18n::from_locale(
+      std::path::Path::new(&root),
+      &argvus_i18n::user_locale(),
+      "ai",
+    ),
+    None => I18n::new("ai"),
+  };
+  let i18n = match catalog {
     Ok(i18n) => i18n,
     Err(error) => {
       eprintln!("{error}");
@@ -97,7 +112,7 @@ fn main() -> ExitCode {
   let root = std::env::var_os("ARGVUS_SYSTEM_CONFIG")
     .map_or_else(|| PathBuf::from("/usr/share/argvus"), PathBuf::from)
     .join("ai-agents");
-  let agents = CATALOG
+  let agents: Vec<_> = CATALOG
     .into_iter()
     .filter(|entry| ids.iter().any(|id| id == entry.0))
     .map(|(id, name, icon)| {
@@ -113,6 +128,19 @@ fn main() -> ExitCode {
       }
     })
     .collect();
+  const TUI_CLASS: &str = "argvus-ai-agents-tui";
+  if tui_mode && !argvus_tui_terminal::in_application_window(TUI_CLASS) {
+    return argvus_tui_terminal::open_application_window(TUI_CLASS, &i18n.tr("title"));
+  }
+  if tui_mode {
+    return match tui::run(&agents, &i18n, uninstall) {
+      Ok(()) => ExitCode::SUCCESS,
+      Err(error) => {
+        eprintln!("{}: {error}", i18n.tr("menu_error"));
+        ExitCode::FAILURE
+      }
+    };
+  }
   match view::select(agents, &i18n, uninstall) {
     Ok(Some(id)) if uninstall => {
       let prompt = format!("{}: {id}", i18n.tr("uninstall_title"));

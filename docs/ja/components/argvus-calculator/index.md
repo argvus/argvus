@@ -73,3 +73,13 @@ IEEE 754 / f64 · 有効数字15桁 · 4096バイト · 解析深度64.
 アプリの文字は Control Center → Appearance → Desktop Style → Fonts の Applications Font に従います。GTK は gtk-font-name を継承し、数字や見出しのサイズは保持します。ランチャーは生成された apps_family を読み変更を監視します。
 
 ヘッダーにはアクセント色の ARGVUS バッジとアプリ名を並べます。クリック可能な s Settings はテーマ内の別の背景色で全幅の帯に表示し、Control Center の視覚的な階層に合わせます。
+
+### ARGVUS Calculator (TUI)
+
+```sh
+argvus calculator --tui
+argvus calculator --gui
+```
+
+- `F2` · ⚙
+- `F3` · 履歴

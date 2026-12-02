@@ -148,6 +148,7 @@
   "control_center.accounts": "Hesaplar",
   "control_center.accounts_description": "Kullanıcılar, gruplar ve hostnameler",
   "control_center.application_style": "Uygulama Style",
+  "control_center.application_interfaces": "Uygulama arayüzleri",
   "control_center.applications": "Uygulamalar",
   "control_center.applications_description": "Varsayılan uygulamalar ve başlatıcılar",
   "control_center.applications_font": "Başvurular Font",

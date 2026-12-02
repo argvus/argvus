@@ -192,3 +192,53 @@ Control Center → Anwendungsstil → Passwortgenerator · TUI (Standard) / GTK
 `↑` `↓` / `Tab` Navigieren · `←` `→` Passworttyp wählen / Zeichen / Teile · `Enter` / `Space` Umschalten
 
 `C` **Passwort kopieren** · `R` **Neues Passwort generieren** · `Esc` Schließen
+
+### ARGVUS Emoji / ARGVUS Clipboard
+
+```sh
+argvus emoji-picker --tui
+argvus emoji-picker --gui
+argvus clipboard --tui
+argvus clipboard --gui
+```
+
+### ARGVUS Launcher (TUI)
+
+```sh
+argvus launcher --tui
+argvus launcher --gui
+```
+
+### ARGVUS AI Agents / ARGVUS Removable Devices (TUI)
+
+```sh
+argvus ai-agents --tui
+argvus-ai uninstall --tui
+argvus removable-devices --tui
+argvus removable-devices --tui devices
+```
+
+### ARGVUS Calculator (TUI)
+
+```sh
+argvus calculator --tui
+argvus calculator --gui
+```
+
+- `F2` · ⚙
+- `F3` · Verlauf
+
+### ARGVUS Snippets (TUI)
+
+```sh
+argvus snippets --tui
+argvus snippets --gui
+```
+
+### ARGVUS TUI
+
+Die ARGVUS-TUI-Anwendungen öffnen sich in zentrierten, schwebenden Fenstern ohne Tabs. Bei aktivierter Transparenz und Unschärfe wird der Hintergrund des Launchers unscharf dargestellt.
+
+**ARGVUS Emoji (TUI)** · 100 × 25 Zellen
+
+`Enter` Einfügen · `Ctrl+C` Kopieren

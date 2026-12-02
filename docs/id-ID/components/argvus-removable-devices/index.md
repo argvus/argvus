@@ -30,3 +30,10 @@ Antarmukanya menggunakan katalog `argvus-i18n` bersama untuk sepuluh bahasa. Tek
 `Super + Shift + D` membuka menu GTK 4 di tengah layar. `↑` / `↓` · `Tab` · `Enter` · `Esc`
 
 Saat berpindah ke daftar tindakan dengan `Tab`, perangkat tetap terpilih. Saat kembali ke daftar perangkat, hanya pilihan tindakan yang dihapus.
+
+### TUI
+
+```sh
+argvus removable-devices --tui
+argvus removable-devices --tui devices
+```

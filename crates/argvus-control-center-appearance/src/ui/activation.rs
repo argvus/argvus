@@ -26,6 +26,30 @@ impl AppearanceApp {
       Item::DockReset => self.change_dock(None),
       Item::Desktop => self.go(AppearancePage::Desktop),
       Item::ApplicationStyle => self.go(AppearancePage::ApplicationStyle),
+      Item::ApplicationInterfaces => self.go(AppearancePage::ApplicationInterfaces),
+      Item::ToggleApplicationInterface(application) => {
+        use argvus_config_core::password_generator::Interface;
+        let interface = match self.state.application_interfaces[application as usize] {
+          Interface::Gtk => Interface::Tui,
+          Interface::Tui => Interface::Gtk,
+        };
+        self.activate(Item::ApplicationInterfaceChoice(application, interface));
+      }
+      Item::ApplicationInterface(application) => {
+        self.go(AppearancePage::ApplicationInterface(application));
+      }
+      Item::ApplicationInterfaceChoice(application, interface) => {
+        if self.state.application_interfaces[application as usize] != interface {
+          self.apply(
+            tr(self.lang, "control_center.setting_applied").into(),
+            move || {
+              let store = argvus_config_core::ConfigStore::from_environment()
+                .map_err(|error| error.to_string())?;
+              backend::set_application_interface(&store, application, interface)
+            },
+          );
+        }
+      }
       Item::PasswordGenerator => self.go(AppearancePage::PasswordGenerator),
       Item::PasswordGeneratorInterface(interface) => {
         if self.state.password_generator_interface != interface {
@@ -234,6 +258,10 @@ impl AppearanceApp {
   /// value by `delta`, bounded to 0–100.
   pub(super) fn adjust(&mut self, item: Item, delta: i32) {
     match (item, self.page) {
+      (Item::ToggleApplicationInterface(_), AppearancePage::ApplicationInterfaces) => {
+        self.activate(item)
+      }
+
       (Item::BlurField(field), AppearancePage::Blur) => {
         self.edit_blur(|draft| draft.values.adjust(field, delta));
       }

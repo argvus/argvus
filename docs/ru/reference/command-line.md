@@ -190,3 +190,53 @@ Control Center → Стиль приложения → Генератор пар
 `↑` `↓` / `Tab` Навигация · `←` `→` Выберите тип пароля / Символы / Части · `Enter` / `Space` Переключать
 
 `C` **Копировать пароль** · `R` **Сгенерировать новый пароль** · `Esc` Закрыть
+
+### ARGVUS Emoji / ARGVUS Clipboard
+
+```sh
+argvus emoji-picker --tui
+argvus emoji-picker --gui
+argvus clipboard --tui
+argvus clipboard --gui
+```
+
+### ARGVUS Launcher (TUI)
+
+```sh
+argvus launcher --tui
+argvus launcher --gui
+```
+
+### ARGVUS AI Agents / ARGVUS Removable Devices (TUI)
+
+```sh
+argvus ai-agents --tui
+argvus-ai uninstall --tui
+argvus removable-devices --tui
+argvus removable-devices --tui devices
+```
+
+### ARGVUS Calculator (TUI)
+
+```sh
+argvus calculator --tui
+argvus calculator --gui
+```
+
+- `F2` · ⚙
+- `F3` · История
+
+### ARGVUS Snippets (TUI)
+
+```sh
+argvus snippets --tui
+argvus snippets --gui
+```
+
+### ARGVUS TUI
+
+Приложения ARGVUS TUI открываются в центрированных плавающих окнах без вкладок. При включённых прозрачности и размытии фон лаунчера размывается.
+
+**ARGVUS Emoji (TUI)** · 100 × 25 ячеек
+
+`Enter` Вставить · `Ctrl+C` Копировать

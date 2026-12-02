@@ -3,9 +3,7 @@ mod calculation;
 mod records;
 mod settings;
 use crate::{
-  conversion,
-  engine::{self, Angle, Error, format_result},
-  financial, history,
+  conversion, financial, history,
   preferences::{self, Preferences, Profile},
   programming, text,
 };
@@ -471,16 +469,19 @@ impl Calculator {
     eprintln!("calculator: {error}");
     self.error(key);
   }
-  fn save_preferences(&self) {
-    if let Some(path) = &self.preferences_path
-      && let Err(error) = history::save_json(path, &*self.preferences.borrow())
-    {
-      self.storage_error("error.settings", error);
-    }
-  }
   fn apply_preferences(self: &Rc<Self>, mut preferences: Preferences) {
     preferences.validate();
-    let previous = self.preferences.borrow().profile;
+    let old = self.preferences.borrow().clone();
+    if let Some(path) = &self.preferences_path {
+      match preferences::save_changes(path, &old, &preferences) {
+        Ok(updated) => preferences = updated,
+        Err(error) => {
+          self.storage_error("error.settings", error);
+          return;
+        }
+      }
+    }
+    let previous = old.profile;
     if previous != preferences.profile {
       self.drafts.borrow_mut()[previous.index()] = self.entry.text().to_string();
       self
@@ -490,7 +491,6 @@ impl Calculator {
     *self.preferences.borrow_mut() = preferences;
     self.conversion_result.set(false);
     self.refresh(previous != self.preferences.borrow().profile);
-    self.save_preferences();
   }
   fn refresh(self: &Rc<Self>, resize: bool) {
     let preferences = self.preferences.borrow();

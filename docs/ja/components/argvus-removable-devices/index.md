@@ -30,3 +30,10 @@ description: ARGVUSからリムーバブルストレージをマウントして�
 `Super + Shift + D` で画面中央に GTK 4 メニューを開きます。 `↑` / `↓` · `Tab` · `Enter` · `Esc`
 
 `Tab` で操作一覧に移動しても、デバイスの選択は維持されます。デバイス一覧に戻ると、操作の選択だけが解除されます。
+
+### TUI
+
+```sh
+argvus removable-devices --tui
+argvus removable-devices --tui devices
+```

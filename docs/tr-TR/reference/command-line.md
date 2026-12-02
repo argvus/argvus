@@ -193,3 +193,53 @@ Control Center → Uygulama Style → Parola Üretici · TUI (Varsayılan olarak
 `↑` `↓` / `Tab` Gezin · `←` `→` Parola türünü seçin / Karakterler / Parçalar · `Enter` / `Space` Toggle
 
 `C` **Parolayı kopyala** · `R` **Yeni parola üret** · `Esc` Kapat
+
+### ARGVUS Emoji / ARGVUS Clipboard
+
+```sh
+argvus emoji-picker --tui
+argvus emoji-picker --gui
+argvus clipboard --tui
+argvus clipboard --gui
+```
+
+### ARGVUS Launcher (TUI)
+
+```sh
+argvus launcher --tui
+argvus launcher --gui
+```
+
+### ARGVUS AI Agents / ARGVUS Removable Devices (TUI)
+
+```sh
+argvus ai-agents --tui
+argvus-ai uninstall --tui
+argvus removable-devices --tui
+argvus removable-devices --tui devices
+```
+
+### ARGVUS Calculator (TUI)
+
+```sh
+argvus calculator --tui
+argvus calculator --gui
+```
+
+- `F2` · ⚙
+- `F3` · Geçmiş
+
+### ARGVUS Snippets (TUI)
+
+```sh
+argvus snippets --tui
+argvus snippets --gui
+```
+
+### ARGVUS TUI
+
+ARGVUS TUI uygulamaları sekmesiz, ortalanmış yüzen pencerelerde açılır. Saydamlık ve bulanıklaştırma etkinken başlatıcının arka planı bulanıklaşır.
+
+**ARGVUS Emoji (TUI)** · 100 × 25 hücre
+
+`Enter` Ekle · `Ctrl+C` Kopyala

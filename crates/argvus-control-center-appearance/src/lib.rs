@@ -15,9 +15,9 @@ mod wobble;
 pub use animations::AnimationGroup;
 
 pub use model::{
-  ACCENTS, AppearancePage, AppearanceState, ControlPanelCard, ControlPanelCards, CustomTheme,
-  PromptGoal, TaskbarPosition, TaskbarUtilityGroupMode, WallpaperCollection, WallpaperEntry,
-  WallpaperMode, WidgetTelemetryBlock, WidgetTelemetryBlocks,
+  ACCENTS, AppearancePage, AppearanceState, Application, ControlPanelCard, ControlPanelCards,
+  CustomTheme, PromptGoal, TaskbarPosition, TaskbarUtilityGroupMode, WallpaperCollection,
+  WallpaperEntry, WallpaperMode, WidgetTelemetryBlock, WidgetTelemetryBlocks,
 };
 pub use ui::AppearanceApp;
 

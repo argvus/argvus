@@ -647,3 +647,18 @@ Elige **ARGVUS Dark** o **ARGVUS Light** en Ajustes del Dock → Apariencia. La 
 - Control Center → Escritorio y entrada → Atajos de teclado → Todos los atajos
 - Control Center → Apariencia → Barra de tareas → Iconos → Módulos opcionales → Generador de contraseñas · `/taskbar/icons/password_generator_enabled` = `true`
 - Control Center → Estilo de aplicación → Generador de contraseñas · TUI (Predeterminado) / GTK
+
+## Agentes de IA / Dispositivos extraíbles
+
+- Control Center → Apariencia → Estilo de aplicación → **Agentes de IA** · GTK / TUI · `argvus control-center appearance ai-agents`
+- Control Center → Apariencia → Estilo de aplicación → **Dispositivos extraíbles** · GTK / TUI · `argvus control-center appearance removable-devices`
+
+## Interfaces de aplicaciones
+
+Control Center → Apariencia → Estilo de aplicación → **Interfaces de aplicaciones**
+
+```sh
+argvus control-center appearance application-interfaces
+```
+
+- ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`

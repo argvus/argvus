@@ -14,6 +14,7 @@ pub mod icons;
 pub mod image;
 pub mod menu;
 pub mod page;
+pub mod picker;
 pub mod scroll;
 pub mod terminal;
 pub mod terminal_view;

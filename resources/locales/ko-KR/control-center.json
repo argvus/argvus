@@ -148,6 +148,7 @@
   "control_center.accounts": "계정",
   "control_center.accounts_description": "사용자, 그룹 및 호스트 이름",
   "control_center.application_style": "신청 스타일",
+  "control_center.application_interfaces": "애플리케이션 인터페이스",
   "control_center.applications": "응용",
   "control_center.applications_description": "기본 앱 및 실행 프로그램",
   "control_center.applications_font": "애플리케이션 글꼴",

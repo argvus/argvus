@@ -704,3 +704,18 @@ Dock Ayarları → Görünüm bölümünde **ARGVUS Dark** veya **ARGVUS Light**
 - Control Center → Masaüstü & Access → Finger Shortcuts → all_shortcuts
 - Control Center → Görünüm görünümü → Taskbar → Icons → taskbar_optional_modules → Parola Üretici · `/taskbar/icons/password_generator_enabled` = `true`
 - Control Center → Uygulama Style → Parola Üretici · TUI (Varsayılan olarak) / GTK
+
+## AI Agents / Yeniden taşınma cihazları
+
+- Control Center → Görünüm görünümü → Uygulama Style → **AI Agents** · GTK / TUI · `argvus control-center appearance ai-agents`
+- Control Center → Görünüm görünümü → Uygulama Style → **Yeniden taşınma cihazları** · GTK / TUI · `argvus control-center appearance removable-devices`
+
+## Uygulama arayüzleri
+
+Control Center → Görünüm görünümü → Uygulama Style → **Uygulama arayüzleri**
+
+```sh
+argvus control-center appearance application-interfaces
+```
+
+- ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`

@@ -73,3 +73,13 @@ IEEE 754 / f64 · 15 رقمًا معنويًا · 4096 بايت · 64 مستوى
 يتبع نص التطبيقات Applications Font في Control Center → Appearance → Desktop Style → Fonts. ترث تطبيقات GTK قيمة gtk-font-name مع الحفاظ على أحجام الأرقام والعناوين. يقرأ المشغّل apps_family المولّد ويتابع التغييرات.
 
 يجمع الرأس شارة ARGVUS بلون التمييز مع اسم التطبيق. يظهر التذييل القابل للنقر s Settings في شريط بعرض كامل وخلفية مميزة من السمة بأسلوب Control Center.
+
+### ARGVUS Calculator (TUI)
+
+```sh
+argvus calculator --tui
+argvus calculator --gui
+```
+
+- `F2` · ⚙
+- `F3` · السجل

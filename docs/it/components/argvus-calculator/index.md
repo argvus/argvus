@@ -73,3 +73,13 @@ Lunghezza · Massa · Temperatura · Area · Volume · Tempo · Velocità · Arc
 Il testo segue Applications Font in Control Center → Appearance → Desktop Style → Fonts. Le applicazioni GTK ereditano gtk-font-name; le dimensioni di numeri e titoli restano. Il launcher legge apps_family generato e segue le modifiche.
 
 L’intestazione unisce il badge ARGVUS nel colore di accento al nome dell’applicazione. Il piè di pagina cliccabile s Settings occupa una fascia a tutta larghezza con sfondo distinto del tema, nello stile del Control Center.
+
+### ARGVUS Calculator (TUI)
+
+```sh
+argvus calculator --tui
+argvus calculator --gui
+```
+
+- `F2` · ⚙
+- `F3` · Cronologia

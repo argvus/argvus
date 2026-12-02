@@ -6,6 +6,8 @@
   "expression": "数式",
   "history": "履歴",
   "action.copy": "結果をコピー",
+  "copied": "結果をコピーしました",
+  "error.copy": "結果をコピーできませんでした",
   "action.clear": "クリア",
   "action.backspace": "一文字削除",
   "action.clear_history": "履歴を消去",

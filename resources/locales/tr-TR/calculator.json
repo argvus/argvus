@@ -6,6 +6,8 @@
   "expression": "İfade",
   "history": "Geçmiş",
   "action.copy": "Sonucu kopyala",
+  "copied": "Sonuç kopyalandı",
+  "error.copy": "Sonuç kopyalanamadı",
   "action.clear": "Temizle",
   "action.backspace": "Karakter sil",
   "action.clear_history": "Geçmişi temizle",

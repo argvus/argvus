@@ -73,3 +73,13 @@ Uzunluk · Kütle · Sıcaklık · Alan · Hacim · Zaman · Hız · Veri depola
 Uygulama metni Control Center → Appearance → Desktop Style → Fonts içindeki Applications Font ayarını izler. GTK gtk-font-name değerini devralır; sayı ve başlık boyutları korunur. Başlatıcı üretilen apps_family değerini okur ve değişiklikleri izler.
 
 Üst bilgi vurgu renkli ARGVUS rozetiyle uygulama adını birleştirir. Tıklanabilir s Settings alt bilgisi, Control Center stilinde farklı tema arka planına sahip tam genişlikte bir şeritte yer alır.
+
+### ARGVUS Calculator (TUI)
+
+```sh
+argvus calculator --tui
+argvus calculator --gui
+```
+
+- `F2` · ⚙
+- `F3` · Geçmiş

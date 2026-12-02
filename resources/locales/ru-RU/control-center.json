@@ -148,6 +148,7 @@
   "control_center.accounts": "Счета",
   "control_center.accounts_description": "Пользователи, группы и имя хоста",
   "control_center.application_style": "Стиль приложения",
+  "control_center.application_interfaces": "Интерфейсы приложений",
   "control_center.applications": "Приложения",
   "control_center.applications_description": "Приложения и программы запуска по умолчанию",
   "control_center.applications_font": "Приложения Шрифт",

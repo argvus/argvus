@@ -1,7 +1,7 @@
 //! Bounded, atomically replaced history in the user's XDG data directory.
 use serde::{Deserialize, Serialize};
 use std::io::Write;
-use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+use std::os::unix::fs::OpenOptionsExt;
 use std::{
   fs, io,
   path::{Path, PathBuf},
@@ -43,35 +43,86 @@ pub fn load(path: &Path) -> io::Result<Vec<Record>> {
   }
   Ok(records)
 }
-pub fn save(path: &Path, records: &[Record]) -> io::Result<()> {
+#[cfg(test)]
+fn save(path: &Path, records: &[Record]) -> io::Result<()> {
   save_json(path, &records)
+}
+
+pub(crate) fn append(path: &Path, record: Record) -> io::Result<Vec<Record>> {
+  let _lock = lock(path)?;
+  let mut records = load(path)?;
+  records.push(record);
+  if records.len() > 100 {
+    records.remove(0);
+  }
+  save_json(path, &records)?;
+  Ok(records)
+}
+
+pub(crate) fn clear(path: &Path) -> io::Result<()> {
+  let _lock = lock(path)?;
+  save_json(path, &Vec::<Record>::new())
+}
+
+pub(crate) fn lock(path: &Path) -> io::Result<fs::File> {
+  let directory = path
+    .parent()
+    .ok_or_else(|| io::Error::other("invalid calculator path"))?;
+  fs::create_dir_all(directory)?;
+  let lock = fs::OpenOptions::new()
+    .write(true)
+    .create(true)
+    .truncate(false)
+    .mode(0o600)
+    .open(path.with_extension("lock"))?;
+  lock.lock()?;
+  Ok(lock)
 }
 
 pub(crate) fn save_json(path: &Path, value: &impl Serialize) -> io::Result<()> {
   let directory = path
     .parent()
-    .ok_or_else(|| io::Error::other("invalid history path"))?;
+    .ok_or_else(|| io::Error::other("invalid calculator path"))?;
   fs::create_dir_all(directory)?;
-  let temporary = path.with_extension(format!("{}.tmp", std::process::id()));
-  let outcome = (|| {
-    let mut file = fs::OpenOptions::new()
-      .write(true)
-      .create_new(true)
-      .mode(0o600)
-      .open(&temporary)?;
-    file.write_all(&serde_json::to_vec(value)?)?;
-    file.sync_all()?;
-    fs::rename(&temporary, path)?;
-    fs::set_permissions(path, fs::Permissions::from_mode(0o600))
-  })();
-  if outcome.is_err() {
-    let _ = fs::remove_file(temporary);
-  }
-  outcome
+  let mut file = tempfile::NamedTempFile::new_in(directory)?;
+  file.write_all(&serde_json::to_vec(value)?)?;
+  file.as_file().sync_all()?;
+  file.persist(path).map_err(|error| error.error)?;
+  Ok(())
 }
 #[cfg(test)]
 mod tests {
   use super::*;
+  use std::os::unix::fs::PermissionsExt;
+  #[test]
+  fn simultaneous_appends_preserve_both_calculations() {
+    let tmp = tempfile::tempdir().unwrap();
+    let path = tmp.path().join("history.json");
+    std::thread::scope(|scope| {
+      for result in ["4", "5"] {
+        let path = &path;
+        scope.spawn(move || {
+          append(
+            path,
+            Record {
+              context: None,
+              expression: result.into(),
+              result: result.into(),
+            },
+          )
+          .unwrap()
+        });
+      }
+    });
+    let mut results: Vec<_> = load(&path)
+      .unwrap()
+      .into_iter()
+      .map(|record| record.result)
+      .collect();
+    results.sort();
+    assert_eq!(results, ["4", "5"]);
+  }
+
   #[test]
   fn persists_and_clears_history() {
     let temp = tempfile::tempdir().unwrap();

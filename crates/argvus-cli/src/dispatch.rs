@@ -56,7 +56,26 @@ pub fn run(arguments: &[OsString]) -> Outcome {
     "tui-terminal" => Ok(argvus_tui_terminal::run_command(owned_arguments(rest)?)),
     "sensors" => Ok(argvus_sensors::run_command(owned_arguments(rest)?)),
     "--terminal" | "terminal" => Ok(argvus_terminal::run_command(owned_arguments(rest)?)),
-    "clipboard" => crate::clipboard::run(rest),
+    "clipboard" => match rest {
+      [arg] if arg == "--tui" => picker_terminal("clipboard", rest),
+      [arg] if arg == "--gui" => crate::clipboard::run(&[]),
+      [] if prefers_terminal("clipboard")? => {
+        picker_terminal("clipboard", &[OsString::from("--tui")])
+      }
+      _ => crate::clipboard::run(rest),
+    },
+    "emoji-picker" => match rest {
+      [arg] if arg == "--tui" => exec_private(PrivateCommand::EmojiPicker, rest),
+      [arg] if arg == "--gui" => exec_private(PrivateCommand::EmojiPicker, &[]),
+      [] if prefers_terminal("emoji_picker")? => {
+        exec_private(PrivateCommand::EmojiPicker, &[OsString::from("--tui")])
+      }
+      [arg, ..] if arg == "--tui" || arg == "--gui" => Err(Failure::with_code(
+        "usage: argvus emoji-picker [--gui|--tui]",
+        2,
+      )),
+      _ => exec_private(PrivateCommand::EmojiPicker, rest),
+    },
     "weather-location" => crate::weather::run(rest),
     "idle-timeout" if rest.is_empty() => crate::lock_timeout::run(),
     "appearance-picker" => crate::appearance_picker::run(rest),
@@ -65,7 +84,57 @@ pub fn run(arguments: &[OsString]) -> Outcome {
       crate::recording_taskbar::run()
     }
     "notifications" if rest == ["taskbar", "--follow"] => crate::notifications_taskbar::run(),
+    "calculator" => match rest {
+      [arg] if arg == "--help" || arg == "-h" => {
+        println!("usage: argvus calculator [--gui|--tui]");
+        Ok(ExitCode::SUCCESS)
+      }
+      [arg] if arg == "--gui" => exec_private(PrivateCommand::Calculator, &[]),
+      [arg] if arg == "--tui" => picker_terminal("calculator", rest),
+      [] if prefers_terminal("calculator")? => {
+        picker_terminal("calculator", &[OsString::from("--tui")])
+      }
+      [flag, ..] if flag == "--tui" || flag == "--gui" => Err(Failure::with_code(
+        "usage: argvus calculator [--gui|--tui]",
+        2,
+      )),
+      _ => exec_private(PrivateCommand::Calculator, rest),
+    },
+    "ai-agents" => ai_agents(rest),
+    "launcher" => match rest {
+      [arg] if arg == "--help" || arg == "-h" => {
+        println!("usage: argvus launcher [--gui|--tui]");
+        Ok(ExitCode::SUCCESS)
+      }
+      [arg] if arg == "--tui" => picker_terminal("launcher", rest),
+      [arg] if arg == "--gui" => exec_private(PrivateCommand::Launcher, &[]),
+      [] if prefers_terminal("launcher")? => {
+        picker_terminal("launcher", &[OsString::from("--tui")])
+      }
+      _ => exec_private(PrivateCommand::Launcher, rest),
+    },
+    "snippets" => match rest {
+      [arg] if arg == "--tui" => picker_terminal("snippets", rest),
+      [arg] if arg == "--gui" => exec_private(PrivateCommand::Snippets, &[]),
+      [] if prefers_terminal("snippets")? => {
+        picker_terminal("snippets", &[OsString::from("--tui")])
+      }
+      [flag, ..] if flag == "--tui" || flag == "--gui" => Err(Failure::with_code(
+        "usage: argvus snippets [--gui|--tui]",
+        2,
+      )),
+      [arg] if arg == "--help" || arg == "-h" || arg == "help" => {
+        let lang = argvus_i18n::Lang::for_domain(&argvus_i18n::user_locale(), "launcher");
+        println!(
+          "{}\n\nargvus snippets [--gui|--tui]",
+          argvus_i18n::tr(lang, "help.snippets")
+        );
+        Ok(ExitCode::SUCCESS)
+      }
+      _ => exec_private(PrivateCommand::Snippets, rest),
+    },
     "launcher-picker" => crate::launcher_picker::run(rest),
+    "--launcher-activate-application" => Ok(crate::launcher_tui::activate_application(rest)),
     "launcher-engine" => Ok(argvus_launcher_core::run_command(owned_arguments(rest)?)),
     "projects" => Ok(argvus_projects::run_command(owned_arguments(rest)?)),
     "widget-telemetry" => widget_telemetry(rest),
@@ -287,6 +356,145 @@ fn widget_telemetry_block(arguments: Vec<String>) -> ExitCode {
         },
       )
   })
+}
+
+fn ai_agents(arguments: &[OsString]) -> Outcome {
+  let mode = arguments
+    .first()
+    .filter(|arg| *arg == "--gui" || *arg == "--tui");
+  let remaining = if mode.is_some() {
+    &arguments[1..]
+  } else {
+    arguments
+  };
+  match remaining {
+    [arg] if arg == "--help" || arg == "-h" => {
+      println!("usage: argvus ai-agents [--gui|--tui]");
+      Ok(ExitCode::SUCCESS)
+    }
+    [] => {
+      let mut command = Command::new("argvus-ai");
+      command.arg("menu").args(mode);
+      Err(replace_process(&mut command))
+    }
+    [flag, ..] if flag == "--selector" || flag == "--uninstall" => {
+      let terminal = match mode {
+        Some(mode) => mode == "--tui",
+        None => prefers_terminal("ai_agents")?,
+      };
+      if terminal {
+        let args: Vec<_> = std::iter::once(OsString::from("--tui"))
+          .chain(remaining.iter().cloned())
+          .collect();
+        picker_terminal("ai-agents", &args)
+      } else {
+        exec_private(PrivateCommand::AiAgents, remaining)
+      }
+    }
+    [flag, message] if flag == "--error" && mode.is_none() && prefers_terminal("ai_agents")? => {
+      eprintln!("{}", message.to_string_lossy());
+      Ok(ExitCode::SUCCESS)
+    }
+    _ if mode.is_some() => Err(Failure::with_code(
+      "usage: argvus ai-agents [--gui|--tui]",
+      2,
+    )),
+    _ => exec_private(PrivateCommand::AiAgents, remaining),
+  }
+}
+
+fn picker_terminal(name: &str, args: &[OsString]) -> Outcome {
+  let class = format!("argvus-{name}-tui");
+  let from_terminal = io::stdin().is_terminal() && io::stdout().is_terminal();
+  if matches!(name, "launcher" | "clipboard" | "snippets")
+    && std::env::var("ARGVUS_APP_WINDOW").as_deref() == Ok(class.as_str())
+    && from_terminal
+  {
+    return match name {
+      "launcher" => crate::launcher_tui::run()
+        .map(|()| ExitCode::SUCCESS)
+        .map_err(|error| Failure::new(error.to_string())),
+      "snippets" => crate::snippets_tui::run()
+        .map(|()| ExitCode::SUCCESS)
+        .map_err(|error| Failure::new(error.to_string())),
+      "clipboard" => crate::clipboard::run(args),
+      _ => Err(Failure::new("invalid application terminal route")),
+    };
+  }
+
+  let argvus = std::env::current_exe().map_err(|error| Failure::new(error.to_string()))?;
+  let locale = argvus_i18n::user_locale();
+  let title = match name {
+    "launcher" => argvus_i18n::tr(
+      argvus_i18n::Lang::for_domain(&locale, "launcher"),
+      "universal.grid_title",
+    ),
+    "clipboard" => argvus_i18n::tr(argvus_i18n::Lang::for_domain(&locale, "clipboard"), "title"),
+    "ai-agents" => argvus_i18n::tr(
+      argvus_i18n::Lang::for_domain(&locale, "control-center"),
+      "control_center.taskbar_ai_agents",
+    ),
+    "calculator" => argvus_i18n::tr(
+      argvus_i18n::Lang::for_domain(&locale, "calculator"),
+      "app.name",
+    ),
+    "snippets" => argvus_i18n::tr(
+      argvus_i18n::Lang::for_domain(&locale, "launcher"),
+      "picker.snippets",
+    ),
+    _ => return Err(Failure::new("invalid application terminal route")),
+  };
+  let profile = if name == "launcher" {
+    "tui-launcher"
+  } else {
+    "tui-app"
+  };
+  let mut command = Command::new(&argvus);
+  command.args([
+    "tui-terminal",
+    "--class",
+    &class,
+    "--title",
+    title.strip_prefix("ARGVUS ").unwrap_or(title),
+    "--term",
+    "kitty",
+    "--profile",
+    profile,
+    "--",
+  ]);
+  let private = match name {
+    "calculator" => Some(PrivateCommand::Calculator),
+    "ai-agents" => Some(PrivateCommand::AiAgents),
+    _ => None,
+  };
+  if let Some(private) = private {
+    command
+      .arg(required_executable(private.executable_name())?)
+      .args(args);
+  } else {
+    command.arg(&argvus).arg(name).args(args);
+  }
+  command.env_remove("ARGVUS_SNIPPETS_TARGET");
+  if !from_terminal
+    && matches!(name, "emoji-picker" | "snippets")
+    && let Some(address) =
+      crate::snippets_tui::active_window().and_then(|window| window.valid_address())
+  {
+    command.env("ARGVUS_SNIPPETS_TARGET", address);
+  }
+  Err(replace_process(&mut command))
+}
+
+fn prefers_terminal(app: &str) -> Result<bool, Failure> {
+  let config = argvus_config_core::ConfigStore::from_environment()
+    .and_then(|store| store.load_effective())
+    .map_err(Failure::new)?;
+  Ok(
+    config
+      .get(&format!("/appearance/application_interfaces/{app}"))
+      .and_then(serde_json::Value::as_str)
+      == Some("tui"),
+  )
 }
 
 #[cfg(test)]

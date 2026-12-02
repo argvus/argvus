@@ -708,3 +708,18 @@ Quickshell: `launcher/Theme.qml`
 - Control Center → डेस्कटॉप और इनपुट → कीबोर्ड शॉर्टकट → सभी शॉर्टकट
 - Control Center → दिखावट → टास्कबार → प्रतीक → वैकल्पिक मॉड्यूल → पासवर्ड जनरेटर · `/taskbar/icons/password_generator_enabled` = `true`
 - Control Center → आवेदन शैली → पासवर्ड जनरेटर · TUI (डिफ़ॉल्ट) / GTK
+
+## AI एजेंट / हटाने योग्य उपकरण
+
+- Control Center → दिखावट → आवेदन शैली → **AI एजेंट** · GTK / TUI · `argvus control-center appearance ai-agents`
+- Control Center → दिखावट → आवेदन शैली → **हटाने योग्य उपकरण** · GTK / TUI · `argvus control-center appearance removable-devices`
+
+## ऐप्लिकेशन इंटरफ़ेस
+
+Control Center → दिखावट → आवेदन शैली → **ऐप्लिकेशन इंटरफ़ेस**
+
+```sh
+argvus control-center appearance application-interfaces
+```
+
+- ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`

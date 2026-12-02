@@ -654,3 +654,18 @@ Quickshell: `launcher/Theme.qml`
 - Control Center → ডেস্কটপ & ইনপুট → কি-বোর্ড শর্টকাট → সমস্ত শর্টকাট
 - Control Center → চেহারা → টাস্কবার → আইকন → ঐচ্ছিক মডিউল → পাসওয়ার্ড জেনারেটর · `/taskbar/icons/password_generator_enabled` = `true`
 - Control Center → অ্যাপ্লিকেশনের বিন্যাস → পাসওয়ার্ড জেনারেটর · TUI (ডিফল্ট) / GTK
+
+## এজেন্টরা / অপসারণযোগ্য ডিভাইস
+
+- Control Center → চেহারা → অ্যাপ্লিকেশনের বিন্যাস → **এজেন্টরা** · GTK / TUI · `argvus control-center appearance ai-agents`
+- Control Center → চেহারা → অ্যাপ্লিকেশনের বিন্যাস → **অপসারণযোগ্য ডিভাইস** · GTK / TUI · `argvus control-center appearance removable-devices`
+
+## অ্যাপ্লিকেশনের ইন্টারফেস
+
+Control Center → চেহারা → অ্যাপ্লিকেশনের বিন্যাস → **অ্যাপ্লিকেশনের ইন্টারফেস**
+
+```sh
+argvus control-center appearance application-interfaces
+```
+
+- ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`

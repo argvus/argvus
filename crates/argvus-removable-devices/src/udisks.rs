@@ -24,6 +24,7 @@ pub struct RawBlock {
   pub device: String,
   pub drive: String,
   pub id_label: String,
+  pub id_uuid: String,
   pub id_type: String,
   pub hint_name: String,
   pub preferred_device: String,
@@ -369,6 +370,9 @@ fn parse_block(props: &HashMap<String, OwnedValue>, raw_block: &mut RawBlock, so
       }
       if let Some(value) = prop_string(props, "IdLabel") {
         raw_block.id_label = value;
+      }
+      if let Some(value) = prop_string(props, "IdUUID") {
+        raw_block.id_uuid = value;
       }
       if let Some(value) = prop_string(props, "IdType") {
         raw_block.id_type = value;

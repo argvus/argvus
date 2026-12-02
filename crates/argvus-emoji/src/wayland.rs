@@ -21,7 +21,7 @@ fn query(command: &str) -> Option<serde_json::Value> {
 pub fn active_window() -> Option<String> {
   query("activewindow")?["address"]
     .as_str()
-    .filter(|address| !address.is_empty())
+    .filter(|address| valid_address(address))
     .map(str::to_owned)
 }
 
@@ -108,4 +108,63 @@ fn suppression_stamp() -> Option<(PathBuf, String)> {
   );
   fs::write(&path, &value).ok()?;
   Some((path, value))
+}
+
+fn focused_terminal() -> Option<String> {
+  let window = query("activewindow")?;
+  let picker_class = Some("argvus-emoji-picker-tui");
+  if window["initialClass"].as_str() != picker_class && window["class"].as_str() != picker_class {
+    return None;
+  }
+  let address = window["address"].as_str()?;
+  valid_address(address).then(|| address.to_owned())
+}
+
+fn valid_address(address: &str) -> bool {
+  address.strip_prefix("0x").is_some_and(|digits| {
+    !digits.is_empty()
+      && digits.len() <= 16
+      && digits.bytes().all(|byte| byte.is_ascii_hexdigit())
+      && digits.bytes().any(|byte| byte != b'0')
+  })
+}
+
+fn focus(address: &str) -> bool {
+  valid_address(address)
+    && Command::new("hyprctl")
+      .args([
+        "eval",
+        &format!(r#"hl.dispatch(hl.dsp.focus({{ window = "address:{address}" }}))"#),
+      ])
+      .output()
+      .is_ok_and(|output| output.status.success())
+}
+
+pub(crate) fn insert_from_terminal(
+  sequence: &str,
+  target: Option<&str>,
+) -> Result<(), &'static str> {
+  let target = target.ok_or("focus_error")?;
+  let picker = focused_terminal().ok_or("focus_error")?;
+  if target == picker || !focus(target) {
+    return Err("focus_error");
+  }
+  let result = deliver(sequence, true, Some(target));
+  if result.is_err() && active_window().as_deref() == Some(target) {
+    focus(&picker);
+  }
+  result
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  #[test]
+  fn accepts_only_nonzero_hyprland_addresses_for_focus() {
+    assert!(valid_address("0x1234ab"));
+    for address in ["", "0x0", "0x0000", "0xbad\"}", "0x0123456789abcdef1"] {
+      assert!(!valid_address(address), "{address}");
+    }
+  }
 }

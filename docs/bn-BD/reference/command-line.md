@@ -176,3 +176,53 @@ Control Center → অ্যাপ্লিকেশনের বিন্যা
 `↑` `↓` / `Tab` নেভিগেট করুন · `←` `→` পাসওয়ার্ডের ধরন বেছে নিন / অক্ষর / অংশ · `Enter` / `Space` টগল
 
 `C` **পাসওয়ার্ড কপি করুন** · `R` **নতুন পাসওয়ার্ড তৈরি করুন** · `Esc` বন্ধ করুন
+
+### ARGVUS Emoji / ARGVUS Clipboard
+
+```sh
+argvus emoji-picker --tui
+argvus emoji-picker --gui
+argvus clipboard --tui
+argvus clipboard --gui
+```
+
+### ARGVUS Launcher (TUI)
+
+```sh
+argvus launcher --tui
+argvus launcher --gui
+```
+
+### ARGVUS AI Agents / ARGVUS Removable Devices (TUI)
+
+```sh
+argvus ai-agents --tui
+argvus-ai uninstall --tui
+argvus removable-devices --tui
+argvus removable-devices --tui devices
+```
+
+### ARGVUS Calculator (TUI)
+
+```sh
+argvus calculator --tui
+argvus calculator --gui
+```
+
+- `F2` · ⚙
+- `F3` · ইতিহাস
+
+### ARGVUS Snippets (TUI)
+
+```sh
+argvus snippets --tui
+argvus snippets --gui
+```
+
+### ARGVUS TUI
+
+ARGVUS TUI অ্যাপগুলো ট্যাব ছাড়া মাঝখানে ভাসমান উইন্ডোতে খোলে। স্বচ্ছতা ও ব্লার চালু থাকলে লঞ্চারের পটভূমি ঝাপসা হয়।
+
+**ARGVUS Emoji (TUI)** · 100 × 25 সেল
+
+`Enter` সন্নিবেশ · `Ctrl+C` কপি

@@ -6,6 +6,8 @@
   "expression": "Biểu thức",
   "history": "Lịch sử",
   "action.copy": "Sao chép kết quả",
+  "copied": "Đã sao chép kết quả",
+  "error.copy": "Không thể sao chép kết quả",
   "action.clear": "Xóa",
   "action.backspace": "Xóa ký tự",
   "action.clear_history": "Xóa lịch sử",

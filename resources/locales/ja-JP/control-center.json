@@ -148,6 +148,7 @@
   "control_center.accounts": "アカウント",
   "control_center.accounts_description": "ユーザー、グループ、およびホスト名",
   "control_center.application_style": "申請スタイル",
+  "control_center.application_interfaces": "アプリケーションのインターフェース",
   "control_center.applications": "アプリケーション",
   "control_center.applications_description": "デフォルトのアプリとランチャー",
   "control_center.applications_font": "アプリケーションフォント",

@@ -241,6 +241,25 @@ fn parses_displays_pages() {
 #[test]
 fn parses_appearance_pages() {
   assert_eq!(
+    parse(&args(&["appearance", "application-interfaces"])).unwrap(),
+    Some(InitialRoute::Appearance(
+      AppearancePage::ApplicationInterfaces
+    ))
+  );
+
+  for (route, application) in [
+    ("ai-agents", Application::AiAgents),
+    ("removable-devices", Application::RemovableDevices),
+  ] {
+    assert_eq!(
+      parse(&args(&["appearance", route])).unwrap(),
+      Some(InitialRoute::Appearance(
+        AppearancePage::ApplicationInterface(application)
+      ))
+    );
+  }
+
+  assert_eq!(
     parse(&args(&["appearance", "password-generator"])).unwrap(),
     Some(InitialRoute::Appearance(AppearancePage::PasswordGenerator))
   );

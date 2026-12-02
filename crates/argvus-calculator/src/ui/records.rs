@@ -84,10 +84,7 @@ impl Calculator {
       .unwrap_or_else(|| Ok(Vec::new()))
     {
       Ok(records) => {
-        for record in &records {
-          self.add_history(record);
-        }
-        *self.records.borrow_mut() = records;
+        self.replace_history(records);
       }
       Err(error) => {
         *self.load_error.borrow_mut() = Some("error.history");
@@ -95,9 +92,19 @@ impl Calculator {
       }
     }
   }
+  pub(super) fn replace_history(self: &Rc<Self>, records: Vec<history::Record>) {
+    while let Some(child) = self.history_box.first_child() {
+      self.history_box.remove(&child);
+    }
+    for record in &records {
+      self.add_history(record);
+    }
+    *self.records.borrow_mut() = records;
+  }
+
   pub(super) fn clear_history(&self) {
     if let Some(path) = &self.history_path
-      && let Err(error) = history::save(path, &[])
+      && let Err(error) = history::clear(path)
     {
       self.storage_error("error.history", error);
       return;

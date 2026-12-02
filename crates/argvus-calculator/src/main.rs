@@ -1,10 +1,12 @@
 //! Native ARGVUS calculator: profile engines are independent of the GTK UI.
+mod calculation;
 mod conversion;
 mod engine;
 mod financial;
 mod history;
 mod preferences;
 mod programming;
+mod tui;
 mod ui;
 
 use gtk::prelude::*;
@@ -18,6 +20,24 @@ fn text(key: &str) -> &'static str {
   )
 }
 fn main() -> gtk::glib::ExitCode {
+  if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--tui")) {
+    const TUI_CLASS: &str = "argvus-calculator-tui";
+    if !argvus_tui_terminal::in_application_window(TUI_CLASS) {
+      let code = argvus_tui_terminal::open_application_window(TUI_CLASS, text("app.name"));
+      return if code == std::process::ExitCode::SUCCESS {
+        gtk::glib::ExitCode::SUCCESS
+      } else {
+        gtk::glib::ExitCode::FAILURE
+      };
+    }
+    return match tui::run() {
+      Ok(()) => gtk::glib::ExitCode::SUCCESS,
+      Err(error) => {
+        eprintln!("argvus calculator: {error}");
+        gtk::glib::ExitCode::FAILURE
+      }
+    };
+  }
   let application = gtk::Application::builder()
     .application_id("org.argvus.Calculator")
     .build();

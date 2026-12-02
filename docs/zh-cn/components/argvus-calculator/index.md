@@ -73,3 +73,13 @@ IEEE 754 / f64 · 15位有效数字 · 4096字节 · 64层解析.
 应用文本使用 Control Center → Appearance → Desktop Style → Fonts 中的 Applications Font。GTK 应用继承 gtk-font-name，保留数字和标题的独立字号。启动器读取生成的 apps_family 并监听更改。
 
 顶部将强调色的 ARGVUS 标识与应用名称并列。可点击的 s Settings 页脚采用通栏背景，与主题主背景区分，延续 Control Center 的视觉层次。
+
+### ARGVUS Calculator (TUI)
+
+```sh
+argvus calculator --tui
+argvus calculator --gui
+```
+
+- `F2` · ⚙
+- `F3` · 历史记录

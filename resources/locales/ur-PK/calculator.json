@@ -6,6 +6,8 @@
   "expression": "عبارت",
   "history": "تاریخ",
   "action.copy": "نتیجہ نقل کریں",
+  "copied": "نتیجہ کاپی کر لیا گیا",
+  "error.copy": "نتیجہ کاپی نہیں ہو سکا",
   "action.clear": "صاف کریں",
   "action.backspace": "حرف حذف کریں",
   "action.clear_history": "تاریخ صاف کریں",

@@ -148,6 +148,7 @@
   "control_center.accounts": "账户",
   "control_center.accounts_description": "用户、组和主机名",
   "control_center.application_style": "应用风格",
+  "control_center.application_interfaces": "应用程序界面",
   "control_center.applications": "应用领域",
   "control_center.applications_description": "默认应用程序和启动器",
   "control_center.applications_font": "应用字体",

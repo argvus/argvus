@@ -27,6 +27,30 @@ pub fn build_search_registry(lang: Lang) -> SearchRegistry {
       "application style",
       "appearance/application_style",
     ),
+    #[cfg(feature = "appearance")]
+    (
+      "appearance.application-interfaces",
+      "appearance",
+      "control_center.application_interfaces",
+      "launcher clipboard emoji ai agents calculator removable devices snippets gtk tui",
+      "appearance/application-interfaces",
+    ),
+    #[cfg(feature = "appearance")]
+    (
+      "appearance.ai-agents",
+      "appearance",
+      "control_center.taskbar_ai_agents",
+      "gtk tui interface",
+      "appearance/ai-agents",
+    ),
+    #[cfg(feature = "appearance")]
+    (
+      "appearance.removable-devices",
+      "appearance",
+      "control_center.taskbar_removable_devices",
+      "gtk tui interface",
+      "appearance/removable-devices",
+    ),
     #[cfg(feature = "locale")]
     (
       "settings.locale",

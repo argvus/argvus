@@ -117,6 +117,14 @@ impl TextEditor {
     self.value.iter().collect()
   }
 
+  /// Renders an inline value with a marker at the edit position.
+  pub fn inline_value(&self) -> String {
+    let mut text = self.shown(&self.value[..self.cursor]);
+    text.push('▏');
+    text.push_str(&self.shown(&self.value[self.cursor..]));
+    text
+  }
+
   /// Handles one key press.
   pub fn handle(&mut self, key: KeyEvent) -> EditorOutcome {
     let control = key.modifiers.difference(KeyModifiers::SHIFT) == KeyModifiers::CONTROL;

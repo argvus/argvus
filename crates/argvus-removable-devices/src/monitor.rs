@@ -17,6 +17,7 @@ pub struct Monitor<'a> {
   mount_time: HashMap<String, i64>,
   insertion_seq: HashMap<String, u64>,
   next_insertion: u64,
+  picker: bool,
   known_devices: Option<HashMap<String, String>>,
 }
 
@@ -28,7 +29,15 @@ impl<'a> Monitor<'a> {
       mount_time: HashMap::new(),
       insertion_seq: HashMap::new(),
       next_insertion: 0,
+      picker: false,
       known_devices: None,
+    }
+  }
+
+  pub fn for_picker(config: &'a Config) -> Self {
+    Self {
+      picker: true,
+      ..Self::new(config)
     }
   }
 
@@ -116,7 +125,14 @@ impl<'a> Monitor<'a> {
       })
       .collect::<HashMap<_, _>>();
 
-    if self.config.show_notification
+    if self.picker {
+      self
+        .insertion_seq
+        .retain(|path, _| current.contains_key(path));
+      self.mount_time.retain(|path, _| current.contains_key(path));
+    }
+    if !self.picker
+      && self.config.show_notification
       && let Some(previous) = &self.known_devices
     {
       for name in current

@@ -148,6 +148,7 @@
   "control_center.accounts": "অ্যাকাউন্ট",
   "control_center.accounts_description": "ব্যবহারকারী, দল ও হোস্ট-নেম",
   "control_center.application_style": "অ্যাপ্লিকেশনের বিন্যাস",
+  "control_center.application_interfaces": "অ্যাপ্লিকেশনের ইন্টারফেস",
   "control_center.applications": "অ্যাপ্লিকেশন পরিচিত",
   "control_center.applications_description": "ডিফল্ট অ্যাপ্লিকেশন ব্রাউজার ও লঞ্চার",
   "control_center.applications_font": "অ্যাপলিকেশন",

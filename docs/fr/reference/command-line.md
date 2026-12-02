@@ -192,3 +192,53 @@ Control Center → Style d'application → Générateur de mots de passe · TUI 
 `↑` `↓` / `Tab` Naviguer · `←` `→` Choisir le type de mot de passe / Caractères / Parties · `Enter` / `Space` Basculer
 
 `C` **Copier le mot de passe** · `R` **Générer un autre mot de passe** · `Esc` Fermer
+
+### ARGVUS Emoji / ARGVUS Clipboard
+
+```sh
+argvus emoji-picker --tui
+argvus emoji-picker --gui
+argvus clipboard --tui
+argvus clipboard --gui
+```
+
+### ARGVUS Launcher (TUI)
+
+```sh
+argvus launcher --tui
+argvus launcher --gui
+```
+
+### ARGVUS AI Agents / ARGVUS Removable Devices (TUI)
+
+```sh
+argvus ai-agents --tui
+argvus-ai uninstall --tui
+argvus removable-devices --tui
+argvus removable-devices --tui devices
+```
+
+### ARGVUS Calculator (TUI)
+
+```sh
+argvus calculator --tui
+argvus calculator --gui
+```
+
+- `F2` · ⚙
+- `F3` · Historique
+
+### ARGVUS Snippets (TUI)
+
+```sh
+argvus snippets --tui
+argvus snippets --gui
+```
+
+### ARGVUS TUI
+
+Les applications TUI d’ARGVUS s’ouvrent dans des fenêtres flottantes centrées et sans onglets. L’arrière-plan du lanceur est flouté lorsque la transparence et le flou sont activés.
+
+**ARGVUS Emoji (TUI)** · 100 × 25 cellules
+
+`Enter` Insérer · `Ctrl+C` Copier

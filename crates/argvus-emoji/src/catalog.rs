@@ -91,9 +91,64 @@ pub fn load(locale: &str) -> Result<Vec<Emoji>, serde_json::Error> {
   )
 }
 
+pub(crate) fn matching(
+  items: &[Emoji],
+  history: &crate::state::History,
+  category: usize,
+  query: &str,
+) -> Vec<usize> {
+  let query = normalize(query);
+  if query.trim().is_empty() && category < crate::ALL_CATEGORY {
+    let list = if category == 0 {
+      &history.recent
+    } else {
+      &history.favorites
+    };
+    list
+      .iter()
+      .filter_map(|sequence| items.iter().position(|item| item.sequence == *sequence))
+      .collect()
+  } else {
+    items
+      .iter()
+      .enumerate()
+      .filter(|(_, item)| {
+        !item.sequence.contains(['🏻', '🏼', '🏽', '🏾', '🏿'])
+          && if query.trim().is_empty() {
+            category == crate::ALL_CATEGORY || item.category == crate::CATEGORIES[category]
+          } else {
+            query
+              .split_whitespace()
+              .all(|word| item.search.contains(word))
+          }
+      })
+      .map(|(index, _)| index)
+      .collect()
+  }
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
+
+  #[test]
+  fn picker_preserves_recent_variants_and_searches_localized_names() {
+    let items = load("pt-BR").unwrap();
+    let history = crate::state::History {
+      recent: vec!["👍🏽".into()],
+      ..Default::default()
+    };
+    let recent = matching(&items, &history, 0, "");
+    assert_eq!(recent.len(), 1);
+    assert_eq!(items[recent[0]].sequence, "👍🏽");
+    let results = matching(
+      &items,
+      &history,
+      crate::ALL_CATEGORY,
+      &items[recent[0]].name,
+    );
+    assert!(!results.iter().any(|id| items[*id].sequence == "👍🏽"));
+  }
 
   #[test]
   fn localized_names_and_sequences() {

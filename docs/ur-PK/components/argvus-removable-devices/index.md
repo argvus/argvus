@@ -22,3 +22,10 @@ description: ARGVUS سے ہٹنے کے قابل اسٹوریج کو ماؤنٹ �
 `Super + Shift + D` اسکرین کے وسط میں GTK 4 مینو کھولتا ہے۔ `↑` / `↓` · `Tab` · `Enter` · `Esc`
 
 `Tab` سے کارروائیوں کی فہرست پر جانے پر منتخب ڈیوائس برقرار رہتی ہے۔ ڈیوائسز کی فہرست پر واپس آنے پر صرف کارروائی کا انتخاب ختم ہوتا ہے۔
+
+### TUI
+
+```sh
+argvus removable-devices --tui
+argvus removable-devices --tui devices
+```

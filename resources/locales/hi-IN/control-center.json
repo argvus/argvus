@@ -148,6 +148,7 @@
   "control_center.accounts": "लेखा",
   "control_center.accounts_description": "उपयोगकर्ता, समूह और होस्टनाम",
   "control_center.application_style": "आवेदन शैली",
+  "control_center.application_interfaces": "ऐप्लिकेशन इंटरफ़ेस",
   "control_center.applications": "अनुप्रयोग",
   "control_center.applications_description": "डिफ़ॉल्ट एप्लिकेशन और लॉन्चर",
   "control_center.applications_font": "अनुप्रयोग फ़ॉन्ट",

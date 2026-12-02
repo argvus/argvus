@@ -186,3 +186,53 @@ Control Center → आवेदन शैली → पासवर्ड जन
 `↑` `↓` / `Tab` नेविगेट करें · `←` `→` पासवर्ड का प्रकार चुनें / वर्ण / भाग · `Enter` / `Space` टॉगल
 
 `C` **पासवर्ड कॉपी करें** · `R` **नया पासवर्ड बनाएँ** · `Esc` बंद करें
+
+### ARGVUS Emoji / ARGVUS Clipboard
+
+```sh
+argvus emoji-picker --tui
+argvus emoji-picker --gui
+argvus clipboard --tui
+argvus clipboard --gui
+```
+
+### ARGVUS Launcher (TUI)
+
+```sh
+argvus launcher --tui
+argvus launcher --gui
+```
+
+### ARGVUS AI Agents / ARGVUS Removable Devices (TUI)
+
+```sh
+argvus ai-agents --tui
+argvus-ai uninstall --tui
+argvus removable-devices --tui
+argvus removable-devices --tui devices
+```
+
+### ARGVUS Calculator (TUI)
+
+```sh
+argvus calculator --tui
+argvus calculator --gui
+```
+
+- `F2` · ⚙
+- `F3` · इतिहास
+
+### ARGVUS Snippets (TUI)
+
+```sh
+argvus snippets --tui
+argvus snippets --gui
+```
+
+### ARGVUS TUI
+
+ARGVUS TUI ऐप बिना टैब वाली फ़्लोटिंग विंडो में बीच में खुलते हैं। पारदर्शिता और धुंधलापन चालू होने पर लॉन्चर की पृष्ठभूमि धुंधली होती है।
+
+**ARGVUS Emoji (TUI)** · 100 × 25 सेल
+
+`Enter` सम्मिलित करें · `Ctrl+C` कॉपी करें

@@ -29,3 +29,10 @@ description: ARGVUS에서 이동식 저장 장치를 마운트하고 관리합�
 `Super + Shift + D`  키로 화면 중앙에 GTK 4 메뉴를 엽니다. `↑` / `↓` · `Tab` · `Enter` · `Esc`
 
 `Tab`으로 작업 목록으로 이동해도 장치는 선택된 상태로 유지됩니다. 장치 목록으로 돌아오면 작업 선택만 해제됩니다.
+
+### TUI
+
+```sh
+argvus removable-devices --tui
+argvus removable-devices --tui devices
+```

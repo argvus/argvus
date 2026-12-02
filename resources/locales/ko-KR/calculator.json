@@ -6,6 +6,8 @@
   "expression": "수식",
   "history": "기록",
   "action.copy": "결과 복사",
+  "copied": "결과를 복사했습니다",
+  "error.copy": "결과를 복사할 수 없습니다",
   "action.clear": "지우기",
   "action.backspace": "문자 삭제",
   "action.clear_history": "기록 지우기",

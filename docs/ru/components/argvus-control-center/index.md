@@ -644,3 +644,18 @@ Quickshell: `launcher/Theme.qml`
 - Control Center → Рабочий стол и ввод → Сочетания клавиш → Все ярлыки
 - Control Center → Внешний вид → Панель задач → Иконки → Дополнительные модули → Генератор паролей · `/taskbar/icons/password_generator_enabled` = `true`
 - Control Center → Стиль приложения → Генератор паролей · TUI (По умолчанию) / GTK
+
+## ИИ-агенты / Съемные устройства
+
+- Control Center → Внешний вид → Стиль приложения → **ИИ-агенты** · GTK / TUI · `argvus control-center appearance ai-agents`
+- Control Center → Внешний вид → Стиль приложения → **Съемные устройства** · GTK / TUI · `argvus control-center appearance removable-devices`
+
+## Интерфейсы приложений
+
+Control Center → Внешний вид → Стиль приложения → **Интерфейсы приложений**
+
+```sh
+argvus control-center appearance application-interfaces
+```
+
+- ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`

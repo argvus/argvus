@@ -649,3 +649,18 @@ Quickshell: `launcher/Theme.qml`
 - Control Center → نقل و حمل اور اندراج → فوری ردِعمل → تمام مختصر
 - Control Center → غیر متصل → دستیاب → نام → پُراسرار اجزا → پاس ورڈ جنریٹر · `/taskbar/icons/password_generator_enabled` = `true`
 - Control Center → جگہ → پاس ورڈ جنریٹر · TUI (طے شدہ) / GTK
+
+## %000 جینز ایجنٹ / محفوظ ڈیوائس
+
+- Control Center → غیر متصل → جگہ → **%000 جینز ایجنٹ** · GTK / TUI · `argvus control-center appearance ai-agents`
+- Control Center → غیر متصل → جگہ → **محفوظ ڈیوائس** · GTK / TUI · `argvus control-center appearance removable-devices`
+
+## ایپلی کیشن انٹرفیس
+
+Control Center → غیر متصل → جگہ → **ایپلی کیشن انٹرفیس**
+
+```sh
+argvus control-center appearance application-interfaces
+```
+
+- ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`

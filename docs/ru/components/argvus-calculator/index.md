@@ -73,3 +73,13 @@ IEEE 754 / f64 · 15 значащих цифр · 4096 байт · 64 уровн
 Текст приложений использует Applications Font в Control Center → Appearance → Desktop Style → Fonts. GTK наследует gtk-font-name; размеры цифр и заголовков сохраняются. Лаунчер читает сгенерированный apps_family и отслеживает изменения.
 
 Заголовок сочетает знак ARGVUS акцентного цвета с названием приложения. Нажимаемая строка s Settings занимает всю ширину на отдельном фоне темы в стиле Control Center.
+
+### ARGVUS Calculator (TUI)
+
+```sh
+argvus calculator --tui
+argvus calculator --gui
+```
+
+- `F2` · ⚙
+- `F3` · История

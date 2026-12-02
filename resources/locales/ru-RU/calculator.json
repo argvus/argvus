@@ -6,6 +6,8 @@
   "expression": "Выражение",
   "history": "История",
   "action.copy": "Копировать результат",
+  "copied": "Результат скопирован",
+  "error.copy": "Не удалось скопировать результат",
   "action.clear": "Очистить",
   "action.backspace": "Удалить символ",
   "action.clear_history": "Очистить историю",

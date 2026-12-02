@@ -21,6 +21,11 @@ pub enum ActionKind {
   Copy,
 }
 
+pub(crate) enum ActionError {
+  Unavailable,
+  Failed(String),
+}
+
 pub struct Actions<'a> {
   config: &'a Config,
 }
@@ -166,54 +171,63 @@ impl<'a> Actions<'a> {
   }
 
   pub async fn perform(&self, kind: ActionKind, d: &Device) -> i32 {
-    let err;
+    match self.perform_result(kind, d).await {
+      Ok(()) => 0,
+      Err(ActionError::Unavailable) => 2,
+      Err(ActionError::Failed(error)) => {
+        process::notify("argvus-removable-devices", &error, true);
+        eprintln!("argvus-removable-devices: {error}");
+        1
+      }
+    }
+  }
+
+  pub(crate) async fn perform_result(
+    &self,
+    kind: ActionKind,
+    d: &Device,
+  ) -> Result<(), ActionError> {
     let result: Result<(), String> = match kind {
       ActionKind::Mount => {
         if d.mounted {
-          return 2;
+          return Err(ActionError::Unavailable);
         }
         self.mount(d).await
       }
       ActionKind::Unmount => {
         if !d.mounted {
-          return 2;
+          return Err(ActionError::Unavailable);
         }
         self.unmount(d).await
       }
       ActionKind::Eject => {
         if !d.ejectable {
-          return 2;
+          return Err(ActionError::Unavailable);
         }
         self.eject(d).await
       }
       ActionKind::PowerOff => {
         if !d.can_power_off {
-          return 2;
+          return Err(ActionError::Unavailable);
         }
         self.power_off(d).await
       }
       ActionKind::Lock => {
         if !d.encrypted || d.locked {
-          return 2;
+          return Err(ActionError::Unavailable);
         }
         self.lock(d).await
       }
       ActionKind::Unlock => {
         if !d.encrypted || !d.locked {
-          return 2;
+          return Err(ActionError::Unavailable);
         }
         self.unlock(d).await
       }
       ActionKind::Open => self.open(d).await,
       ActionKind::Copy => self.copy(d).await,
     };
-    if let Err(e) = result {
-      err = e;
-      process::notify("argvus-removable-devices", &err, true);
-      eprintln!("argvus-removable-devices: {}", err);
-      return 1;
-    }
-    0
+    result.map_err(ActionError::Failed)
   }
 }
 

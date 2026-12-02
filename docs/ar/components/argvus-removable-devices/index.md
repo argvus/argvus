@@ -30,3 +30,10 @@ description: قم بتحميل وإدارة وحدة التخزين القابل
 `Super + Shift + D` يفتح قائمة GTK 4 في وسط الشاشة. `↑` / `↓` · `Tab` · `Enter` · `Esc`
 
 عند الانتقال إلى الإجراءات باستخدام `Tab`، يبقى الجهاز محددًا. وعند العودة إلى قائمة الأجهزة، يُلغى تحديد الإجراء فقط.
+
+### TUI
+
+```sh
+argvus removable-devices --tui
+argvus removable-devices --tui devices
+```

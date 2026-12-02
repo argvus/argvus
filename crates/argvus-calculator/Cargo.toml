@@ -6,6 +6,11 @@ license.workspace = true
 rust-version.workspace = true
 
 [dependencies]
+argvus-theme.workspace = true
+argvus-tui.workspace = true
+argvus-tui-terminal.workspace = true
+crossterm.workspace = true
+ratatui.workspace = true
 gtk.workspace = true
 relm4 = "0.11.0"
 argvus-i18n.workspace = true
@@ -13,5 +18,4 @@ argvus-time-ui.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 
-[dev-dependencies]
 tempfile.workspace = true

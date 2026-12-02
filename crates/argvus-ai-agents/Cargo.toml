@@ -6,6 +6,11 @@ license.workspace = true
 rust-version.workspace = true
 
 [dependencies]
+argvus-theme.workspace = true
+argvus-tui.workspace = true
+argvus-tui-terminal.workspace = true
+crossterm.workspace = true
+ratatui.workspace = true
 argvus-config.workspace = true
 argvus-i18n.workspace = true
 argvus-theme-core.workspace = true

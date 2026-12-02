@@ -190,3 +190,53 @@ Control Center → 申請スタイル → パスワード生成 · TUI (既定) 
 `↑` `↓` / `Tab` 移動 · `←` `→` パスワードの種類を選択 / 文字数 / 区切り数 · `Enter` / `Space` トグル
 
 `C` **パスワードをコピー** · `R` **パスワードを再生成** · `Esc` 閉じる
+
+### ARGVUS Emoji / ARGVUS Clipboard
+
+```sh
+argvus emoji-picker --tui
+argvus emoji-picker --gui
+argvus clipboard --tui
+argvus clipboard --gui
+```
+
+### ARGVUS Launcher (TUI)
+
+```sh
+argvus launcher --tui
+argvus launcher --gui
+```
+
+### ARGVUS AI Agents / ARGVUS Removable Devices (TUI)
+
+```sh
+argvus ai-agents --tui
+argvus-ai uninstall --tui
+argvus removable-devices --tui
+argvus removable-devices --tui devices
+```
+
+### ARGVUS Calculator (TUI)
+
+```sh
+argvus calculator --tui
+argvus calculator --gui
+```
+
+- `F2` · ⚙
+- `F3` · 履歴
+
+### ARGVUS Snippets (TUI)
+
+```sh
+argvus snippets --tui
+argvus snippets --gui
+```
+
+### ARGVUS TUI
+
+ARGVUS の TUI アプリは、タブのないフローティングウィンドウとして中央に開きます。透過とぼかしが有効な場合、ランチャーの背景がぼけます。
+
+**ARGVUS Emoji (TUI)** · 100 × 25 セル
+
+`Enter` 挿入 · `Ctrl+C` コピー

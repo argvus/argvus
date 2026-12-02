@@ -126,6 +126,57 @@ pub fn canonical_theme_id(theme_id: &str) -> String {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Application {
+  Launcher,
+  Clipboard,
+  Emoji,
+  AiAgents,
+  Calculator,
+  RemovableDevices,
+  Snippets,
+}
+
+impl Application {
+  pub(crate) const ALL: [Self; 7] = [
+    Self::Launcher,
+    Self::Clipboard,
+    Self::Emoji,
+    Self::AiAgents,
+    Self::Calculator,
+    Self::RemovableDevices,
+    Self::Snippets,
+  ];
+
+  pub(crate) fn pointer(self) -> &'static str {
+    match self {
+      Self::Launcher => "/appearance/application_interfaces/launcher",
+      Self::Clipboard => "/appearance/application_interfaces/clipboard",
+      Self::Emoji => "/appearance/application_interfaces/emoji_picker",
+      Self::AiAgents => "/appearance/application_interfaces/ai_agents",
+      Self::Calculator => "/appearance/application_interfaces/calculator",
+      Self::Snippets => "/appearance/application_interfaces/snippets",
+      Self::RemovableDevices => "/appearance/application_interfaces/removable_devices",
+    }
+  }
+
+  pub(crate) fn label(self, lang: argvus_i18n::Lang) -> &'static str {
+    use argvus_i18n::{Lang, tr};
+    match self {
+      Self::Launcher => tr(lang, "control_center.launcher"),
+      Self::Clipboard => tr(lang, "control_center.taskbar_clipboard"),
+      Self::Emoji => tr(
+        Lang::for_domain(&lang.locale(), "keybindings"),
+        "keybindings.action.emoji_picker",
+      ),
+      Self::AiAgents => tr(lang, "control_center.taskbar_ai_agents"),
+      Self::Calculator => tr(Lang::for_domain(&lang.locale(), "calculator"), "app.name"),
+      Self::RemovableDevices => tr(lang, "control_center.taskbar_removable_devices"),
+      Self::Snippets => tr(lang, "control_center.snippets"),
+    }
+  }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AppearancePage {
   Home,
   /// Appearance > Desktop: Theme, Appearance Mode, Accent Color and Wallpaper.
@@ -133,6 +184,8 @@ pub enum AppearancePage {
   /// Appearance > Application Style: Terminal and Launcher transparency.
   ApplicationStyle,
   PasswordGenerator,
+  ApplicationInterface(Application),
+  ApplicationInterfaces,
   Themes,
   OfficialThemes,
   ThemeFamilies {
@@ -451,6 +504,8 @@ pub const TASKBAR_BORDER_THICKNESSES: [u32; 3] = [1, 2, 3];
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct AppearanceState {
+  pub application_interfaces:
+    [argvus_config_core::password_generator::Interface; Application::ALL.len()],
   pub password_generator_interface: argvus_config_core::password_generator::Interface,
   pub theme: String,
   pub accent: String,
@@ -537,6 +592,8 @@ pub struct CustomTheme {
 impl Default for AppearanceState {
   fn default() -> Self {
     Self {
+      application_interfaces: [argvus_config_core::password_generator::Interface::Gtk;
+        Application::ALL.len()],
       password_generator_interface: Default::default(),
       theme: "argvus-dark".into(),
       accent: "#3590bd".into(),

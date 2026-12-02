@@ -190,3 +190,53 @@ Control Center → 신청 스타일 → 비밀번호 생성기 · TUI (기본값
 `↑` `↓` / `Tab` 이동 · `←` `→` 비밀번호 유형 선택 / 문자 수 / 부분 수 · `Enter` / `Space` 비녀장
 
 `C` **비밀번호 복사** · `R` **비밀번호 다시 생성** · `Esc` 닫기
+
+### ARGVUS Emoji / ARGVUS Clipboard
+
+```sh
+argvus emoji-picker --tui
+argvus emoji-picker --gui
+argvus clipboard --tui
+argvus clipboard --gui
+```
+
+### ARGVUS Launcher (TUI)
+
+```sh
+argvus launcher --tui
+argvus launcher --gui
+```
+
+### ARGVUS AI Agents / ARGVUS Removable Devices (TUI)
+
+```sh
+argvus ai-agents --tui
+argvus-ai uninstall --tui
+argvus removable-devices --tui
+argvus removable-devices --tui devices
+```
+
+### ARGVUS Calculator (TUI)
+
+```sh
+argvus calculator --tui
+argvus calculator --gui
+```
+
+- `F2` · ⚙
+- `F3` · 기록
+
+### ARGVUS Snippets (TUI)
+
+```sh
+argvus snippets --tui
+argvus snippets --gui
+```
+
+### ARGVUS TUI
+
+ARGVUS TUI 앱은 탭이 없는 플로팅 창으로 화면 가운데에 열립니다. 투명도와 흐림 효과를 켜면 런처 배경이 흐려집니다.
+
+**ARGVUS Emoji (TUI)** · 100 × 25 셀
+
+`Enter` 삽입 · `Ctrl+C` 복사

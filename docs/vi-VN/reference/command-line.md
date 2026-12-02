@@ -191,3 +191,53 @@ Control Center → Kiểu ứng dụng → Trình tạo mật khẩu · TUI (M�
 `↑` `↓` / `Tab` Điều hướng · `←` `→` Chọn kiểu mật khẩu / Ký tự / Phần · `Enter` / `Space` Bật/ tắt
 
 `C` **Sao chép mật khẩu** · `R` **Tạo mật khẩu mới** · `Esc` Đóng
+
+### ARGVUS Emoji / ARGVUS Clipboard
+
+```sh
+argvus emoji-picker --tui
+argvus emoji-picker --gui
+argvus clipboard --tui
+argvus clipboard --gui
+```
+
+### ARGVUS Launcher (TUI)
+
+```sh
+argvus launcher --tui
+argvus launcher --gui
+```
+
+### ARGVUS AI Agents / ARGVUS Removable Devices (TUI)
+
+```sh
+argvus ai-agents --tui
+argvus-ai uninstall --tui
+argvus removable-devices --tui
+argvus removable-devices --tui devices
+```
+
+### ARGVUS Calculator (TUI)
+
+```sh
+argvus calculator --tui
+argvus calculator --gui
+```
+
+- `F2` · ⚙
+- `F3` · Lịch sử
+
+### ARGVUS Snippets (TUI)
+
+```sh
+argvus snippets --tui
+argvus snippets --gui
+```
+
+### ARGVUS TUI
+
+Các ứng dụng TUI của ARGVUS mở trong cửa sổ nổi ở giữa màn hình, không có thẻ. Nền của Launcher được làm mờ khi bật độ trong suốt và hiệu ứng làm mờ.
+
+**ARGVUS Emoji (TUI)** · 100 × 25 ô
+
+`Enter` Chèn · `Ctrl+C` Sao chép

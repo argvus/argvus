@@ -73,3 +73,13 @@ IEEE 754 / f64 · ১৫টি সার্থক অঙ্ক · ৪০৯৬ �
 অ্যাপের লেখা Control Center → Appearance → Desktop Style → Fonts-এর Applications Font অনুসরণ করে। GTK অ্যাপ gtk-font-name ব্যবহার করে; সংখ্যা ও শিরোনামের আকার অপরিবর্তিত থাকে। লঞ্চার তৈরি apps_family পড়ে ও পরিবর্তন দেখে।
 
 শিরোনামে হাইলাইট রঙের ARGVUS ব্যাজ ও অ্যাপের নাম থাকে। ক্লিকযোগ্য s Settings পাদলেখ সম্পূর্ণ প্রস্থের আলাদা থিম পটভূমির ব্যান্ডে থাকে, Control Center-এর শৈলী অনুসরণ করে।
+
+### ARGVUS Calculator (TUI)
+
+```sh
+argvus calculator --tui
+argvus calculator --gui
+```
+
+- `F2` · ⚙
+- `F3` · ইতিহাস

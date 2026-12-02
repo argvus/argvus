@@ -191,3 +191,53 @@ Control Center → نموذج التطبيق → مولّد كلمات المر�
 `↑` `↓` / `Tab` التنقل · `←` `→` اختر نوع كلمة المرور / المحارف / المقاطع · `Enter` / `Space` الضحك
 
 `C` **نسخ كلمة المرور** · `R` **توليد كلمة مرور جديدة** · `Esc` إغلاق
+
+### ARGVUS Emoji / ARGVUS Clipboard
+
+```sh
+argvus emoji-picker --tui
+argvus emoji-picker --gui
+argvus clipboard --tui
+argvus clipboard --gui
+```
+
+### ARGVUS Launcher (TUI)
+
+```sh
+argvus launcher --tui
+argvus launcher --gui
+```
+
+### ARGVUS AI Agents / ARGVUS Removable Devices (TUI)
+
+```sh
+argvus ai-agents --tui
+argvus-ai uninstall --tui
+argvus removable-devices --tui
+argvus removable-devices --tui devices
+```
+
+### ARGVUS Calculator (TUI)
+
+```sh
+argvus calculator --tui
+argvus calculator --gui
+```
+
+- `F2` · ⚙
+- `F3` · السجل
+
+### ARGVUS Snippets (TUI)
+
+```sh
+argvus snippets --tui
+argvus snippets --gui
+```
+
+### ARGVUS TUI
+
+تفتح تطبيقات ARGVUS الطرفية في نوافذ عائمة في الوسط من دون علامات تبويب. يطمس المشغّل خلفيته عندما تكون الشفافية والتمويه مفعّلين.
+
+**ARGVUS Emoji (TUI)** · 100 × 25 خلية
+
+`Enter` إدراج · `Ctrl+C` نسخ

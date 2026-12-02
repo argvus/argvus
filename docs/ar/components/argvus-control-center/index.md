@@ -720,3 +720,18 @@ Quickshell: `launcher/Theme.qml`
 - Control Center → Desktop " Input → مختصرات لوحة المفاتيح → جميع الطرق القصيرة
 - Control Center → الإفادات → Taskbar → Icons → الوحدات الاختيارية → مولّد كلمات المرور · `/taskbar/icons/password_generator_enabled` = `true`
 - Control Center → نموذج التطبيق → مولّد كلمات المرور · TUI (التقصير) / GTK
+
+## AIالعميلات / أجهزة نقل
+
+- Control Center → الإفادات → نموذج التطبيق → **AIالعميلات** · GTK / TUI · `argvus control-center appearance ai-agents`
+- Control Center → الإفادات → نموذج التطبيق → **أجهزة نقل** · GTK / TUI · `argvus control-center appearance removable-devices`
+
+## واجهات التطبيقات
+
+Control Center → الإفادات → نموذج التطبيق → **واجهات التطبيقات**
+
+```sh
+argvus control-center appearance application-interfaces
+```
+
+- ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`

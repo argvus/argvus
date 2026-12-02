@@ -191,3 +191,53 @@ Control Center → Gaya Aplikasi → Pembuat Kata Sandi · TUI (Baku) / GTK
 `↑` `↓` / `Tab` Navigasi · `←` `→` Pilih jenis kata sandi / Karakter / Bagian · `Enter` / `Space` Jungkitkan
 
 `C` **Salin kata sandi** · `R` **Buat kata sandi baru** · `Esc` Tutup
+
+### ARGVUS Emoji / ARGVUS Clipboard
+
+```sh
+argvus emoji-picker --tui
+argvus emoji-picker --gui
+argvus clipboard --tui
+argvus clipboard --gui
+```
+
+### ARGVUS Launcher (TUI)
+
+```sh
+argvus launcher --tui
+argvus launcher --gui
+```
+
+### ARGVUS AI Agents / ARGVUS Removable Devices (TUI)
+
+```sh
+argvus ai-agents --tui
+argvus-ai uninstall --tui
+argvus removable-devices --tui
+argvus removable-devices --tui devices
+```
+
+### ARGVUS Calculator (TUI)
+
+```sh
+argvus calculator --tui
+argvus calculator --gui
+```
+
+- `F2` · ⚙
+- `F3` · Riwayat
+
+### ARGVUS Snippets (TUI)
+
+```sh
+argvus snippets --tui
+argvus snippets --gui
+```
+
+### ARGVUS TUI
+
+Aplikasi TUI ARGVUS terbuka di jendela mengambang yang terpusat tanpa tab. Latar belakang Launcher diburamkan saat transparansi dan efek buram aktif.
+
+**ARGVUS Emoji (TUI)** · 100 × 25 sel
+
+`Enter` Sisipkan · `Ctrl+C` Salin

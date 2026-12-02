@@ -29,3 +29,10 @@ L'interfaccia utilizza i cataloghi condivisi `argvus-i18n` per tutte e dieci le 
 `Super + Shift + D` apre il menu GTK 4 centrato. `↑` / `↓` · `Tab` · `Enter` · `Esc`
 
 Passando alle azioni con `Tab`, il dispositivo rimane selezionato. Tornando all’elenco dei dispositivi, si deseleziona solo l’azione.
+
+### TUI
+
+```sh
+argvus removable-devices --tui
+argvus removable-devices --tui devices
+```

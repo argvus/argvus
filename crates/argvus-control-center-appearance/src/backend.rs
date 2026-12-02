@@ -98,12 +98,55 @@ fn joined<T>(handle: Option<std::thread::ScopedJoinHandle<'_, T>>) -> Option<T> 
   handle.and_then(|handle| handle.join().ok())
 }
 
+use crate::model::Application;
+use argvus_config_core::{ConfigStore, password_generator::Interface};
+
+fn read_application_interfaces(store: &ConfigStore) -> [Interface; Application::ALL.len()] {
+  let config = store.load_effective().ok();
+  Application::ALL.map(|application| {
+    if config
+      .as_ref()
+      .and_then(|config| config.get(application.pointer()))
+      .and_then(serde_json::Value::as_str)
+      == Some("tui")
+    {
+      Interface::Tui
+    } else {
+      Interface::Gtk
+    }
+  })
+}
+
+pub(crate) fn set_application_interface(
+  store: &ConfigStore,
+  application: Application,
+  interface: Interface,
+) -> Result<(), String> {
+  let value = match interface {
+    Interface::Tui => "tui",
+    Interface::Gtk => "gui",
+  };
+  store
+    .update(application.pointer(), value.into())
+    .map(|_| ())
+    .map_err(|error| error.to_string())
+}
+
 /// Collect only data used by the requested page. Existing values survive unrelated refreshes.
 pub fn load_page(
   page: crate::model::AppearancePage,
   mut state: AppearanceState,
 ) -> AppearanceState {
   use crate::model::AppearancePage;
+  if matches!(
+    page,
+    AppearancePage::ApplicationInterface(_) | AppearancePage::ApplicationInterfaces
+  ) {
+    if let Ok(store) = ConfigStore::from_environment() {
+      state.application_interfaces = read_application_interfaces(&store);
+    }
+    return state;
+  }
   if page == AppearancePage::PasswordGenerator {
     if let Ok(config) =
       argvus_config_core::ConfigStore::from_environment().and_then(|store| store.load_effective())
@@ -300,6 +343,37 @@ mod tests {
   use super::themes::discovered_default_accent_in;
   use super::wallpapers::classify_wallpaper;
   use super::*;
+
+  #[test]
+  fn application_interface_preferences_are_stored_independently() {
+    let directory = tempfile::tempdir().unwrap();
+    let store = ConfigStore::at(directory.path());
+    let ai = Application::AiAgents;
+    let storage = Application::RemovableDevices;
+    assert_eq!(
+      read_application_interfaces(&store)[ai as usize],
+      Interface::Gtk
+    );
+    set_application_interface(&store, ai, Interface::Tui).unwrap();
+    assert_eq!(
+      read_application_interfaces(&store)[ai as usize],
+      Interface::Tui
+    );
+    assert_eq!(
+      read_application_interfaces(&store)[storage as usize],
+      Interface::Gtk
+    );
+    set_application_interface(&store, storage, Interface::Tui).unwrap();
+    set_application_interface(&store, ai, Interface::Gtk).unwrap();
+    assert_eq!(
+      read_application_interfaces(&store)[ai as usize],
+      Interface::Gtk
+    );
+    assert_eq!(
+      read_application_interfaces(&store)[storage as usize],
+      Interface::Tui
+    );
+  }
 
   #[test]
   fn effect_settings_carry_only_what_changed_in_one_call() {

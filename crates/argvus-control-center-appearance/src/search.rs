@@ -1,7 +1,7 @@
 //! Stable search routes for pages exposed by Appearance.
 use crate::animations::{AnimationCurve, AnimationGroup, AnimationLeaf};
 use crate::model::{
-  AppearancePage, EffectSurface, SurfaceSection, WallpaperCollection, WallpaperMode,
+  AppearancePage, Application, EffectSurface, SurfaceSection, WallpaperCollection, WallpaperMode,
 };
 use argvus_theme::discovery::ThemeCategory;
 
@@ -14,6 +14,18 @@ pub const SEARCH_PAGES: &[(&str, AppearancePage)] = &[
   (
     "appearance/password-generator",
     AppearancePage::PasswordGenerator,
+  ),
+  (
+    "appearance/ai-agents",
+    AppearancePage::ApplicationInterface(Application::AiAgents),
+  ),
+  (
+    "appearance/removable-devices",
+    AppearancePage::ApplicationInterface(Application::RemovableDevices),
+  ),
+  (
+    "appearance/application-interfaces",
+    AppearancePage::ApplicationInterfaces,
   ),
   ("appearance/summary", AppearancePage::Home),
   ("appearance/themes", AppearancePage::Themes),

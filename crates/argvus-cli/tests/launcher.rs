@@ -1,18 +1,164 @@
-//! Exercises the real JSON-lines session with isolated providers and user state.
+//! Exercises launcher entry points with isolated providers and user state.
 use serde_json::{Value, json};
 use std::{
   fs,
-  io::{BufRead, BufReader, Write},
-  os::unix::fs::PermissionsExt,
+  io::{self, BufRead, BufReader, Read, Write},
+  os::{
+    fd::FromRawFd,
+    unix::{fs::PermissionsExt, process::CommandExt},
+  },
   path::Path,
   process::{Command, Stdio},
   sync::mpsc,
-  time::Duration,
+  time::{Duration, Instant},
 };
 
 fn executable(path: &Path, source: &str) {
   fs::write(path, source).unwrap();
   fs::set_permissions(path, fs::Permissions::from_mode(0o755)).unwrap();
+}
+
+#[test]
+fn tui_application_survives_terminal_shutdown() -> io::Result<()> {
+  let temporary = tempfile::tempdir()?;
+  let root = temporary.path();
+  let applications = root.join("applications");
+  fs::create_dir(&applications)?;
+  let application = root.join("launch-test");
+  executable(
+    &application,
+    "#!/bin/sh\nsleep 1\nprintf ready > \"$HOME/finished\"\n",
+  );
+  fs::write(
+    applications.join("argvus-launch-test.desktop"),
+    format!(
+      "[Desktop Entry]\nType=Application\nName=ARGVUS Lifetime Test\nExec=\"{}\"\n",
+      application.display()
+    ),
+  )?;
+  let modules = root.join("argvus/config");
+  fs::create_dir_all(&modules)?;
+  fs::write(
+    modules.join("launcher.json"),
+    r#"{"sources":["applications"],"recent_files":false,"index_enabled":false}"#,
+  )?;
+
+  let (mut master_fd, mut slave_fd) = (-1, -1);
+  let size = libc::winsize {
+    ws_row: 25,
+    ws_col: 100,
+    ws_xpixel: 0,
+    ws_ypixel: 0,
+  };
+  // SAFETY: openpty receives valid output pointers and a valid window size.
+  if unsafe {
+    libc::openpty(
+      &mut master_fd,
+      &mut slave_fd,
+      std::ptr::null_mut(),
+      std::ptr::null(),
+      &size,
+    )
+  } == -1
+  {
+    return Err(io::Error::last_os_error());
+  }
+  // SAFETY: openpty returned two distinct owned file descriptors.
+  let (mut terminal, slave) = unsafe {
+    (
+      fs::File::from_raw_fd(master_fd),
+      fs::File::from_raw_fd(slave_fd),
+    )
+  };
+  // SAFETY: Both descriptors remain open and owned by their File values.
+  if unsafe {
+    libc::fcntl(master_fd, libc::F_SETFD, libc::FD_CLOEXEC) == -1
+      || libc::fcntl(slave_fd, libc::F_SETFD, libc::FD_CLOEXEC) == -1
+      || libc::fcntl(master_fd, libc::F_SETFL, libc::O_NONBLOCK) == -1
+  } {
+    return Err(io::Error::last_os_error());
+  }
+
+  let mut command = Command::new(env!("CARGO_BIN_EXE_argvus"));
+  command
+    .args(["launcher", "--tui"])
+    .env("ARGVUS_APP_WINDOW", "argvus-launcher-tui")
+    .env("ARGVUS_I18N_DIR", "../../resources/locales")
+    .env("ARGVUS_CONFIG_HOME", root)
+    .env("HOME", root)
+    .env("XDG_CONFIG_HOME", root)
+    .env("XDG_DATA_HOME", root)
+    .env("XDG_DATA_DIRS", root)
+    .env("XDG_CACHE_HOME", root)
+    .env("XDG_STATE_HOME", root)
+    .env("TERM", "xterm-256color")
+    .stdin(slave.try_clone()?)
+    .stdout(slave.try_clone()?)
+    .stderr(slave);
+  // SAFETY: The child only creates a session and claims its configured PTY.
+  unsafe {
+    command.pre_exec(|| {
+      if libc::setsid() == -1 || libc::ioctl(libc::STDIN_FILENO, libc::TIOCSCTTY, 0) == -1 {
+        return Err(io::Error::last_os_error());
+      }
+      Ok(())
+    });
+  }
+  let mut child = command.spawn()?;
+  let result = (|| -> io::Result<()> {
+    let deadline = Instant::now() + Duration::from_secs(5);
+    let mut screen = Vec::new();
+    let mut buffer = [0; 4096];
+    loop {
+      match terminal.read(&mut buffer) {
+        Ok(size) => screen.extend_from_slice(&buffer[..size]),
+        Err(error) if error.kind() == io::ErrorKind::WouldBlock => {}
+        Err(error) => return Err(error),
+      }
+      if String::from_utf8_lossy(&screen).contains("ARGVUS Lifetime Test") {
+        break;
+      }
+      if Instant::now() >= deadline {
+        return Err(io::Error::other(
+          "launcher did not display the desktop entry",
+        ));
+      }
+      std::thread::sleep(Duration::from_millis(10));
+    }
+    terminal.write_all(b"\r")?;
+
+    let deadline = Instant::now() + Duration::from_secs(5);
+    loop {
+      if let Some(status) = child.try_wait()? {
+        return if status.success() {
+          Ok(())
+        } else {
+          Err(io::Error::other("launcher exited unsuccessfully"))
+        };
+      }
+      if Instant::now() >= deadline {
+        return Err(io::Error::other("launcher did not exit after Enter"));
+      }
+      std::thread::sleep(Duration::from_millis(10));
+    }
+  })();
+  drop(terminal);
+  if result.is_err() {
+    let _ = child.kill();
+    let _ = child.wait();
+  }
+  result?;
+
+  let deadline = Instant::now() + Duration::from_secs(5);
+  while Instant::now() < deadline {
+    if fs::read_to_string(root.join("finished")).as_deref().ok() == Some("ready") {
+      return Ok(());
+    }
+    std::thread::sleep(Duration::from_millis(10));
+  }
+  Err(io::Error::other(
+    "the desktop application did not survive terminal shutdown",
+  ))
 }
 
 #[test]

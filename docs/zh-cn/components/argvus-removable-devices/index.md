@@ -30,3 +30,10 @@ description: 从 ARGVUS 挂载和管理可移动存储。
 `Super + Shift + D` 打开居中的 GTK 4 菜单。 `↑` / `↓` · `Tab` · `Enter` · `Esc`
 
 按 `Tab` 切换到操作列表时，设备保持选中。返回设备列表时，只清除操作的选中状态。
+
+### TUI
+
+```sh
+argvus removable-devices --tui
+argvus removable-devices --tui devices
+```

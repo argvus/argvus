@@ -9,6 +9,7 @@ mod picker;
 mod process;
 mod renderer;
 mod text;
+mod tui;
 mod udisks;
 
 use std::collections::HashMap;
@@ -25,7 +26,10 @@ const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 fn print_usage(out: &mut dyn Write) {
   let usage = i18n::tr("help.usage").replace("{VERSION}", VERSION);
-  let _ = writeln!(out, "{}\n", usage);
+  let _ = writeln!(
+    out,
+    "{usage}\n\nargvus removable-devices [--gui|--tui] [menu|devices]"
+  );
 }
 
 pub(crate) async fn snapshot(cfg: &Config) -> Vec<Device> {
@@ -41,19 +45,28 @@ struct SnapshotHistory {
 
 impl SnapshotHistory {
   async fn read(&mut self, cfg: &Config) -> Vec<Device> {
+    match self.read_result(cfg).await {
+      Ok(devices) => devices,
+      Err(error) => {
+        eprintln!("argvus-removable-devices: {error}");
+        Vec::new()
+      }
+    }
+  }
+
+  async fn read_result(&mut self, cfg: &Config) -> Result<Vec<Device>, String> {
     let mut client = UdisksClient::new();
     if !client.connect().await {
-      eprintln!("argvus-removable-devices: {}", client.last_error());
-      return Vec::new();
+      return Err(client.last_error().to_string());
     }
     let raw = client.enumerate().await;
-    build_devices(
+    Ok(build_devices(
       &raw,
       cfg,
       &mut self.mount_time,
       &mut self.insertion_seq,
       &mut self.next_insertion,
-    )
+    ))
   }
 }
 
@@ -154,7 +167,10 @@ async fn main() {
   let mut fixed_x: Option<i32> = None;
   let mut fixed_y: Option<i32> = None;
   let mut bar_bottom: Option<i32> = None;
-  let mut i = 0;
+  let mode = args
+    .first()
+    .filter(|arg| *arg == "--tui" || *arg == "--gui");
+  let mut i = usize::from(mode.is_some());
   while i < args.len() {
     let arg = &args[i];
     if arg == "--config" {
@@ -197,6 +213,9 @@ async fn main() {
         std::process::exit(2);
       }
       bar_bottom = args[i].parse().ok();
+    } else if arg == "--tui" || arg == "--gui" {
+      print_usage(&mut std::io::stderr());
+      std::process::exit(2);
     } else if arg == "-h" || arg == "--help" {
       print_usage(&mut std::io::stdout());
       return;
@@ -212,11 +231,47 @@ async fn main() {
   let cmd = positional
     .first()
     .cloned()
-    .unwrap_or_else(|| "watch".to_string());
+    .unwrap_or_else(|| if mode.is_some() { "menu" } else { "watch" }.into());
   let token = positional.get(1).cloned().unwrap_or_default();
 
+  let interactive = matches!(cmd.as_str(), "menu" | "devices");
+  if mode.is_some() && (!interactive || positional.len() > 1) {
+    print_usage(&mut std::io::stderr());
+    std::process::exit(2);
+  }
+  let terminal = interactive
+    && match mode {
+      Some(mode) => mode == "--tui",
+      None => argvus_config_core::ConfigStore::from_environment()
+        .and_then(|store| store.load_effective())
+        .is_ok_and(|config| {
+          config
+            .get("/appearance/application_interfaces/removable_devices")
+            .and_then(serde_json::Value::as_str)
+            == Some("tui")
+        }),
+    };
+  const TUI_CLASS: &str = "argvus-removable-devices-tui";
+  if terminal && !argvus_tui_terminal::in_application_window(TUI_CLASS) {
+    let code =
+      argvus_tui_terminal::open_application_window(TUI_CLASS, i18n::tr("device.removable_devices"));
+    if code != std::process::ExitCode::SUCCESS {
+      std::process::exit(1);
+    }
+    return;
+  }
   let cfg = Config::load(&config_path);
 
+  if terminal {
+    if let Err(error) = tui::run(cfg, cmd == "devices") {
+      eprintln!(
+        "{}: {error}",
+        i18n::tr("device.cannot_open_the_storage_menu")
+      );
+      std::process::exit(1);
+    }
+    return;
+  }
   let code = match cmd.as_str() {
     "watch" => run_watch(&cfg, false).await,
     "once" => run_watch(&cfg, true).await,

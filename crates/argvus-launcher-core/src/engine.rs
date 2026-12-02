@@ -514,6 +514,12 @@ fn serve() -> Result<(), String> {
                 redraw = false;
               }
             }
+          } else if request.sequence != 0 {
+            emit(json!({
+              "event": "error",
+              "message": argvus_i18n::tr(language, "universal.action_error"),
+            }));
+            redraw = false;
           }
         }
         _ => {

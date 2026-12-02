@@ -6,6 +6,8 @@
   "expression": "Expression",
   "history": "Historique",
   "action.copy": "Copier le résultat",
+  "copied": "Résultat copié",
+  "error.copy": "Impossible de copier le résultat",
   "action.clear": "Effacer",
   "action.backspace": "Effacer un caractère",
   "action.clear_history": "Effacer l’historique",

@@ -199,3 +199,53 @@ Control Center → Estilo de Aplicação → Gerador de Palavras-passe · TUI (P
 `C` **Copiar palavra-passe** · `R` **Atualizar palavra-passe** · `Esc` Fechar
 
 A cópia marca a seleção da área de transferência como sensível para que fique fora do histórico do ARGVUS Clipboard. A palavra-passe pode ser colada até a seleção ser substituída.
+
+### ARGVUS Emoji / ARGVUS Clipboard
+
+```sh
+argvus emoji-picker --tui
+argvus emoji-picker --gui
+argvus clipboard --tui
+argvus clipboard --gui
+```
+
+### ARGVUS Launcher (TUI)
+
+```sh
+argvus launcher --tui
+argvus launcher --gui
+```
+
+### ARGVUS AI Agents / ARGVUS Removable Devices (TUI)
+
+```sh
+argvus ai-agents --tui
+argvus-ai uninstall --tui
+argvus removable-devices --tui
+argvus removable-devices --tui devices
+```
+
+### ARGVUS Calculator (TUI)
+
+```sh
+argvus calculator --tui
+argvus calculator --gui
+```
+
+- `F2` · ⚙
+- `F3` · Histórico
+
+### ARGVUS Snippets (TUI)
+
+```sh
+argvus snippets --tui
+argvus snippets --gui
+```
+
+### ARGVUS TUI
+
+As aplicações TUI do ARGVUS abrem em janelas flutuantes centradas e sem separadores. O Launcher desfoca o fundo quando a transparência e o desfoque estão ativos.
+
+**ARGVUS Emoji (TUI)** · 100 × 25 células
+
+`Enter` Inserir · `Ctrl+C` Copiar

@@ -199,3 +199,53 @@ Control Center → Application Style → Password Generator · TUI (Default) / G
 `C` **Copy password** · `R` **Refresh password** · `Esc` Close
 
 Copy marks the current clipboard selection as sensitive so ARGVUS Clipboard history skips it. The selection remains available to paste until it is replaced.
+
+### ARGVUS Emoji / ARGVUS Clipboard
+
+```sh
+argvus emoji-picker --tui
+argvus emoji-picker --gui
+argvus clipboard --tui
+argvus clipboard --gui
+```
+
+### ARGVUS Launcher (TUI)
+
+```sh
+argvus launcher --tui
+argvus launcher --gui
+```
+
+### ARGVUS AI Agents / ARGVUS Removable Devices (TUI)
+
+```sh
+argvus ai-agents --tui
+argvus-ai uninstall --tui
+argvus removable-devices --tui
+argvus removable-devices --tui devices
+```
+
+### ARGVUS Calculator (TUI)
+
+```sh
+argvus calculator --tui
+argvus calculator --gui
+```
+
+- `F2` · ⚙
+- `F3` · History
+
+### ARGVUS Snippets (TUI)
+
+```sh
+argvus snippets --tui
+argvus snippets --gui
+```
+
+### ARGVUS TUI
+
+ARGVUS TUI applications open in centered floating windows without tabs. The Launcher blurs its background when transparency and blur are enabled.
+
+**ARGVUS Emoji (TUI)** · 100 × 25 cells
+
+`Enter` Insert · `Ctrl+C` Copy

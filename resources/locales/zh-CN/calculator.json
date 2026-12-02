@@ -6,6 +6,8 @@
   "expression": "表达式",
   "history": "历史记录",
   "action.copy": "复制结果",
+  "copied": "已复制结果",
+  "error.copy": "无法复制结果",
   "action.clear": "清除",
   "action.backspace": "删除字符",
   "action.clear_history": "清除历史记录",

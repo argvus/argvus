@@ -29,3 +29,10 @@ Die Schnittstelle verwendet die geteilten `argvus-i18n`-Kataloge für alle zehn 
 `Super + Shift + D` öffnet das zentrierte GTK-4-Menü. `↑` / `↓` · `Tab` · `Enter` · `Esc`
 
 Beim Wechsel zu den Aktionen mit `Tab` bleibt das Gerät ausgewählt. Beim Wechsel zurück zur Geräteliste wird nur die Aktionsauswahl aufgehoben.
+
+### TUI
+
+```sh
+argvus removable-devices --tui
+argvus removable-devices --tui devices
+```

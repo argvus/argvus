@@ -73,3 +73,13 @@ Lãi đơn · Lãi kép · Khoản trả cố định · Giá trị hiện tại
 Văn bản ứng dụng theo Applications Font trong Control Center → Appearance → Desktop Style → Fonts. GTK kế thừa gtk-font-name, giữ kích thước số và tiêu đề. Trình khởi chạy đọc apps_family được tạo và theo dõi thay đổi.
 
 Tiêu đề kết hợp huy hiệu ARGVUS màu nhấn với tên ứng dụng. Chân trang s Settings có thể nhấp nằm trên dải toàn chiều rộng với nền chủ đề riêng, theo phong cách Control Center.
+
+### ARGVUS Calculator (TUI)
+
+```sh
+argvus calculator --tui
+argvus calculator --gui
+```
+
+- `F2` · ⚙
+- `F3` · Lịch sử

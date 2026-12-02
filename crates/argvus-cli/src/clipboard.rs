@@ -44,6 +44,7 @@ impl Kind {
 
 #[derive(Debug)]
 struct Record {
+  id: u64,
   line: Vec<u8>,
   description: String,
   kind: Kind,
@@ -86,23 +87,29 @@ impl Record {
       Kind::Text
     };
     Some(Self {
+      id,
       line: line.to_vec(),
       description,
       kind,
     })
   }
 
-  fn display(&self, lang: Lang) -> String {
+  fn preview(&self, lang: Lang) -> &str {
     match self.kind {
-      Kind::Image | Kind::Binary => {
-        let metadata = self
-          .description
-          .trim_start_matches("[[ binary data ")
-          .trim_end_matches(" ]]");
-        format!("{} · {metadata}", tr(lang, self.kind.label()))
-      }
-      _ if self.description.trim().is_empty() => tr(lang, "empty_description").to_owned(),
-      _ => self.description.clone(),
+      Kind::Image | Kind::Binary => self
+        .description
+        .trim_start_matches("[[ binary data ")
+        .trim_end_matches(" ]]"),
+      _ if self.description.trim().is_empty() => tr(lang, "empty_description"),
+      _ => &self.description,
+    }
+  }
+
+  fn display(&self, lang: Lang) -> String {
+    if matches!(self.kind, Kind::Image | Kind::Binary) {
+      format!("{} · {}", tr(lang, self.kind.label()), self.preview(lang))
+    } else {
+      self.preview(lang).to_owned()
     }
   }
 }
@@ -341,11 +348,12 @@ impl Clipboard {
 
 pub fn run(args: &[OsString]) -> Outcome {
   if matches!(args, [arg] if arg == "--help" || arg == "-h") {
-    println!("usage: argvus clipboard");
+    println!("usage: argvus clipboard [--gui|--tui]");
     return Ok(ExitCode::SUCCESS);
   }
-  if !args.is_empty() {
-    return Err(Failure::new("usage: argvus clipboard"));
+  let terminal = args == ["--tui"];
+  if !args.is_empty() && !terminal {
+    return Err(Failure::new("usage: argvus clipboard [--gui|--tui]"));
   }
   let locale = argvus_i18n::user_locale();
   let lang = Lang::for_domain(&locale, "clipboard");
@@ -358,6 +366,11 @@ pub fn run(args: &[OsString]) -> Outcome {
     == Some(false)
   {
     return Err(Failure::new(tr(lang, "disabled")));
+  }
+  if terminal {
+    return run_terminal(lang)
+      .map(|()| ExitCode::SUCCESS)
+      .map_err(|error| Failure::new(error.to_string()));
   }
   gtk::init().map_err(|error| Failure::new(format!("GTK: {error}")))?;
   gtk::Widget::set_default_direction(match lang.direction() {
@@ -546,6 +559,189 @@ fn connect(window: &gtk::Window, state: &Rc<Clipboard>, wipe: &gtk::Button) {
     glib::Propagation::Stop
   });
   window.add_controller(keys);
+}
+
+fn run_terminal(lang: Lang) -> std::io::Result<()> {
+  use argvus_tui::picker as tui_picker;
+  use argvus_tui::terminal::{TerminalGuard, install_panic_hook};
+  use crossterm::event::{self, Event, KeyCode, KeyEventKind, KeyModifiers};
+  use ratatui::{
+    style::Style,
+    text::{Line, Span},
+    widgets::{Clear, Paragraph, Wrap},
+  };
+  use std::{io::IsTerminal, time::Duration};
+
+  if !std::io::stdin().is_terminal() || !std::io::stdout().is_terminal() {
+    return Err(std::io::Error::other("TTY required"));
+  }
+  let theme = argvus_theme::Theme::load();
+  let settings = Lang::for_domain(&lang.locale(), "control-center");
+  let mut records = Vec::new();
+  let mut status = "loading";
+  let mut query = String::new();
+  let mut selected: Option<u64> = None;
+  let mut confirmation = false;
+  let mut worker = Some(std::thread::spawn(|| {
+    read_history().map(Some).map_err(|_| "error.read")
+  }));
+  install_panic_hook();
+  let mut terminal = TerminalGuard::new()?;
+  loop {
+    if worker
+      .as_ref()
+      .is_some_and(std::thread::JoinHandle::is_finished)
+      && let Some(job) = worker.take()
+    {
+      match job.join().unwrap_or(Err("error.read")) {
+        Ok(Some(updated)) => {
+          records = updated;
+          status = "";
+        }
+        Ok(None) => return Ok(()),
+        Err(error) => status = error,
+      }
+    }
+    let query_key = glib::casefold(query.trim());
+    let visible: Vec<_> = records
+      .iter()
+      .filter(|entry| glib::casefold(entry.display(lang)).contains(query_key.as_str()))
+      .collect();
+    let index = visible
+      .iter()
+      .position(|entry| Some(entry.id) == selected)
+      .unwrap_or(0);
+    selected = visible.get(index).map(|entry| entry.id);
+    terminal.terminal_mut().draw(|frame| {
+      let Some(view) = tui_picker::layout(
+        frame,
+        &theme,
+        tr(lang, "title"),
+        2,
+        tr(settings, "control_center.terminal_window_is_too_small"),
+      ) else {
+        return;
+      };
+      frame.render_widget(
+        Paragraph::new(vec![
+          Line::default(),
+          tui_picker::search(&theme, tr(lang, "search"), &query),
+        ]),
+        view.controls,
+      );
+      let rows = visible.iter().map(|entry| {
+        Line::from(vec![
+          Span::styled(
+            format!(" {}  ", tr(lang, entry.kind.label())),
+            tui_picker::accent(&theme),
+          ),
+          Span::raw(entry.preview(lang)),
+        ])
+      });
+      tui_picker::results(frame, view.results, &theme, rows, selected.map(|_| index));
+      let preview = if !status.is_empty() {
+        let color = if status == "loading" {
+          theme.muted
+        } else {
+          theme.error
+        };
+        vec![Line::styled(tr(lang, status), Style::new().fg(color))]
+      } else if let Some(entry) = visible.get(index) {
+        vec![
+          Line::styled(tr(lang, entry.kind.label()), tui_picker::accent(&theme)),
+          Line::from(entry.preview(lang)),
+        ]
+      } else {
+        let key = if query.is_empty() {
+          "empty"
+        } else {
+          "no_matches"
+        };
+        vec![Line::styled(tr(lang, key), Style::new().fg(theme.muted))]
+      };
+      tui_picker::preview(frame, view.preview, &theme, preview);
+      let confirm_actions = [("Enter", tr(lang, "clear")), ("Esc", tr(lang, "cancel"))];
+      let picker_actions = [
+        ("↑↓", tr(lang, "navigate")),
+        ("Enter", tr(lang, "copy")),
+        ("Ctrl+D", tr(lang, "clear")),
+        ("Esc", tr(lang, "close")),
+      ];
+      let actions: &[(&str, &str)] = if confirmation {
+        &confirm_actions
+      } else {
+        &picker_actions
+      };
+      tui_picker::footer(frame, view.footer, &theme, actions);
+      if confirmation {
+        let area = frame.area();
+        let dialog = argvus_tui::chrome::centered(area, area.width.saturating_sub(4).min(60), 5);
+        frame.render_widget(Clear, dialog);
+        frame.render_widget(
+          Paragraph::new(tr(lang, "confirm_clear"))
+            .centered()
+            .wrap(Wrap { trim: true })
+            .style(Style::new().fg(theme.foreground).bg(theme.surface))
+            .block(
+              ratatui::widgets::Block::bordered()
+                .border_style(Style::new().fg(theme.accent))
+                .title(Span::styled(tr(lang, "clear"), tui_picker::accent(&theme))),
+            ),
+          dialog,
+        );
+      }
+    })?;
+    if !event::poll(Duration::from_millis(100))? {
+      continue;
+    }
+    let Event::Key(key) = event::read()? else {
+      continue;
+    };
+    if key.kind == KeyEventKind::Release {
+      continue;
+    }
+    if confirmation {
+      match key.code {
+        KeyCode::Enter => {
+          query.clear();
+          worker = Some(std::thread::spawn(|| {
+            subprocess("cliphist", &["wipe"], None, false).map_err(|_| "error.clear")?;
+            read_history().map(Some).map_err(|_| "error.read")
+          }));
+          status = "loading";
+          confirmation = false;
+        }
+        KeyCode::Esc => confirmation = false,
+        _ => {}
+      }
+      continue;
+    }
+    match (key.code, key.modifiers) {
+      (KeyCode::Esc, _) => return Ok(()),
+      (KeyCode::Up, _) => selected = visible.get(index.saturating_sub(1)).map(|entry| entry.id),
+      (KeyCode::Down, _) => {
+        selected = visible
+          .get((index + 1).min(visible.len().saturating_sub(1)))
+          .map(|entry| entry.id)
+      }
+      (KeyCode::Char('d'), KeyModifiers::CONTROL) if worker.is_none() && !records.is_empty() => {
+        confirmation = true
+      }
+      (KeyCode::Enter, _) if worker.is_none() => {
+        if let Some(entry) = visible.get(index) {
+          let line = entry.line.clone();
+          worker = Some(std::thread::spawn(move || {
+            copy(line).map(|()| None).map_err(|_| "error.copy")
+          }));
+        }
+      }
+      (KeyCode::Backspace, _) => {
+        query.pop();
+      }
+      (KeyCode::Char(character), KeyModifiers::NONE | KeyModifiers::SHIFT) => query.push(character),
+      _ => {}
+    }
+  }
 }
 
 #[cfg(test)]

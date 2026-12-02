@@ -90,7 +90,7 @@ fn home_has_categories_and_spacing_is_nested() {
   // Telemetry are entered from the Desktop Shell card, not from here.
   assert_eq!(app(AppearancePage::Home).page_rows().len(), 2);
   assert_eq!(app(AppearancePage::Desktop).page_rows().len(), 7);
-  assert_eq!(app(AppearancePage::ApplicationStyle).page_rows().len(), 3);
+  assert_eq!(app(AppearancePage::ApplicationStyle).page_rows().len(), 6);
   // Position/Spaces (moved from the removed "Spaces, Borders & Position"
   // hub) now live inside Taskbar, between Transparency and Icons. Height and
   // Border sit after Spaces.
@@ -564,4 +564,45 @@ fn password_generator_opens_from_application_style() {
   );
   assert!(!application.navigate_back());
   assert_eq!(application.page, AppearancePage::ApplicationStyle);
+}
+
+#[test]
+fn application_interfaces_have_independent_pages_and_return_to_application_style() {
+  use crate::model::Application;
+
+  for (application, title) in [
+    (Application::AiAgents, "AI Agents"),
+    (Application::RemovableDevices, "Removable devices"),
+  ] {
+    let mut app = app(AppearancePage::ApplicationStyle);
+    select(&mut app, Item::ApplicationInterface(application));
+    app.handle(KeyCode::Enter);
+    assert_eq!(app.page, AppearancePage::ApplicationInterface(application));
+    assert_eq!(labels(&app), ["TUI", "GTK"]);
+    assert!(
+      app
+        .breadcrumb()
+        .ends_with(&format!("Appearance > Application Style > {title}"))
+    );
+    assert!(!app.navigate_back());
+    assert_eq!(app.page, AppearancePage::ApplicationStyle);
+  }
+}
+
+#[test]
+fn application_interfaces_hub_lists_all_independent_choices() {
+  let app = app(AppearancePage::ApplicationInterfaces);
+  for application in crate::model::Application::ALL {
+    assert!(
+      app
+        .page_rows()
+        .iter()
+        .any(|row| row.id() == Some(&Item::ToggleApplicationInterface(application)))
+    );
+  }
+  assert!(
+    app
+      .breadcrumb()
+      .ends_with("Appearance > Application Style > Application Interfaces")
+  );
 }

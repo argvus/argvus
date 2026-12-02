@@ -61,6 +61,19 @@
         "accent": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
         "accent_custom": { "type": "boolean" },
         "gtk_mode": { "enum": ["light", "dark", "auto", "sticky"] },
+        "application_interfaces": {
+          "type": "object",
+          "properties": {
+            "emoji_picker": { "enum": ["gui", "tui"] },
+            "clipboard": { "enum": ["gui", "tui"] },
+            "launcher": { "enum": ["gui", "tui"] },
+            "ai_agents": { "enum": ["gui", "tui"] },
+            "removable_devices": { "enum": ["gui", "tui"] },
+            "calculator": { "enum": ["gui", "tui"] },
+            "snippets": { "enum": ["gui", "tui"] }
+          },
+          "additionalProperties": false
+        },
         "password_generator_interface": { "enum": ["tui", "gtk"] },
         "icon_theme": { "type": "string", "maxLength": 128, "pattern": "^(?!\\.\\.?$)[^/\\x00]*$" },
         "wallpaper": { "type": ["string", "null"] },

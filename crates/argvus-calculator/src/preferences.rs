@@ -109,9 +109,81 @@ pub fn load(path: &Path) -> io::Result<Preferences> {
   preferences.validate();
   Ok(preferences)
 }
+pub(crate) fn save_changes(
+  path: &Path,
+  previous: &Preferences,
+  next: &Preferences,
+) -> io::Result<Preferences> {
+  let _lock = crate::history::lock(path)?;
+  let current = load(path)?;
+  let merged = Preferences {
+    profile: changed(previous.profile, next.profile, current.profile),
+    radians: changed(previous.radians, next.radians, current.radians),
+    financial: changed(previous.financial, next.financial, current.financial),
+    category: changed(previous.category, next.category, current.category),
+    from: if previous.category != next.category {
+      next.from
+    } else {
+      changed(previous.from, next.from, current.from)
+    },
+    to: if previous.category != next.category {
+      next.to
+    } else {
+      changed(previous.to, next.to, current.to)
+    },
+    programming: Options {
+      base: changed(
+        previous.programming.base,
+        next.programming.base,
+        current.programming.base,
+      ),
+      bits: changed(
+        previous.programming.bits,
+        next.programming.bits,
+        current.programming.bits,
+      ),
+      signed: changed(
+        previous.programming.signed,
+        next.programming.signed,
+        current.programming.signed,
+      ),
+    },
+  };
+  let mut merged = merged;
+  merged.validate();
+  crate::history::save_json(path, &merged)?;
+  Ok(merged)
+}
+
+fn changed<T: Copy + PartialEq>(previous: T, next: T, current: T) -> T {
+  if previous == next { current } else { next }
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
+  #[test]
+  fn concurrent_preferences_merge_distinct_fields() {
+    let temp = tempfile::tempdir().unwrap();
+    let path = temp.path().join("settings.json");
+    let previous = Preferences::default();
+    let profile = Preferences {
+      profile: Profile::Scientific,
+      ..previous.clone()
+    };
+    let angle = Preferences {
+      radians: true,
+      ..previous.clone()
+    };
+    std::thread::scope(|scope| {
+      scope.spawn(|| save_changes(&path, &previous, &profile).unwrap());
+      scope.spawn(|| save_changes(&path, &previous, &angle).unwrap());
+    });
+    let saved = load(&path).unwrap();
+    assert_eq!(saved.profile, Profile::Scientific);
+    assert!(saved.radians);
+  }
+
   #[test]
   fn validates_units_and_preserves_profile_options() {
     let temp = tempfile::tempdir().unwrap();

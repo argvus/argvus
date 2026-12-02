@@ -178,3 +178,53 @@ Control Center → جگہ → پاس ورڈ جنریٹر · TUI (طے شدہ) / 
 `↑` `↓` / `Tab` نیویگیٹ کریں · `←` `→` پاس ورڈ کی قسم منتخب کریں / حروف / حصے · `Enter` / `Space` رنگ
 
 `C` **پاس ورڈ کاپی کریں** · `R` **نیا پاس ورڈ بنائیں** · `Esc` بند کریں
+
+### ARGVUS Emoji / ARGVUS Clipboard
+
+```sh
+argvus emoji-picker --tui
+argvus emoji-picker --gui
+argvus clipboard --tui
+argvus clipboard --gui
+```
+
+### ARGVUS Launcher (TUI)
+
+```sh
+argvus launcher --tui
+argvus launcher --gui
+```
+
+### ARGVUS AI Agents / ARGVUS Removable Devices (TUI)
+
+```sh
+argvus ai-agents --tui
+argvus-ai uninstall --tui
+argvus removable-devices --tui
+argvus removable-devices --tui devices
+```
+
+### ARGVUS Calculator (TUI)
+
+```sh
+argvus calculator --tui
+argvus calculator --gui
+```
+
+- `F2` · ⚙
+- `F3` · تاریخ
+
+### ARGVUS Snippets (TUI)
+
+```sh
+argvus snippets --tui
+argvus snippets --gui
+```
+
+### ARGVUS TUI
+
+ARGVUS TUI ایپس مرکز میں تیرتی ہوئی، بغیر ٹیب والی ونڈوز میں کھلتی ہیں۔ جب شفافیت اور دھندلاہٹ فعال ہوں تو لانچر کا پس منظر دھندلا ہوتا ہے۔
+
+**ARGVUS Emoji (TUI)** · 100 × 25 خانے
+
+`Enter` داخل کریں · `Ctrl+C` نقل کریں

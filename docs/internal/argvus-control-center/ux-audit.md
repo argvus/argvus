@@ -1962,3 +1962,11 @@ An isolated Hyprland session displayed the Windows hub in English and Mode in
 Portuguese with backend state loaded. WM close dismissed the dedicated window
 in about 0.1 s in both languages; another TUI sharing the same terminal profile
 retained Kitty's close confirmation. No active-session installation was made.
+
+### AI Agents and Removable Devices interfaces
+
+Both preferences are under **Appearance → Application Style** and reachable from global search or the CLI appearance selectors. Each page loads its own effective preference and writes only its application field. GTK is the default.
+
+### Application Interfaces
+
+**Appearance → Application Style → Application Interfaces** offers independent GTK/TUI choices, including Snippets. The global search and `appearance application-interfaces` CLI route enter the same page and load the effective preferences.

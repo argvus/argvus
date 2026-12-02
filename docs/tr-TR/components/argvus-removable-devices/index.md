@@ -30,3 +30,10 @@ Arayüz, on dilin tümü için paylaşılan  `$XDG_CONFIG_HOME/locale.conf` `arg
 `Super + Shift + D` ortalanmış GTK 4 menüsünü açar. `↑` / `↓` · `Tab` · `Enter` · `Esc`
 
 `Tab` ile işlemlere geçildiğinde aygıt seçili kalır. Aygıt listesine dönüldüğünde yalnızca işlem seçimi kaldırılır.
+
+### TUI
+
+```sh
+argvus removable-devices --tui
+argvus removable-devices --tui devices
+```

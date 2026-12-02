@@ -6,6 +6,8 @@
   "expression": "Ekspresi",
   "history": "Riwayat",
   "action.copy": "Salin hasil",
+  "copied": "Hasil disalin",
+  "error.copy": "Hasil tidak dapat disalin",
   "action.clear": "Hapus",
   "action.backspace": "Hapus karakter",
   "action.clear_history": "Hapus riwayat",

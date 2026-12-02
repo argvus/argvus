@@ -73,3 +73,13 @@ IEEE 754 / f64 · 15 اہم ہندسے · 4096 بائٹ · تجزیہ کی 64 س
 ایپ کا متن Control Center → Appearance → Desktop Style → Fonts کے Applications Font کی پیروی کرتا ہے۔ GTK ایپس gtk-font-name لیتی ہیں؛ اعداد اور عنوان کے سائز برقرار رہتے ہیں۔ لانچر تیار شدہ apps_family پڑھتا اور تبدیلیاں دیکھتا ہے۔
 
 سرخی میں نمایاں رنگ کا ARGVUS بیج اور ایپ کا نام ہے۔ قابل کلک s Settings فوٹر مکمل چوڑائی کی الگ تھیم پس منظر والی پٹی پر ہے، جو Control Center کے انداز کی پیروی کرتا ہے۔
+
+### ARGVUS Calculator (TUI)
+
+```sh
+argvus calculator --tui
+argvus calculator --gui
+```
+
+- `F2` · ⚙
+- `F3` · تاریخ

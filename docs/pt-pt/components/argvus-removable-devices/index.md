@@ -32,3 +32,10 @@ A interface usa os catálogos de `argvus-i18n` nos dez idiomas. Os textos ficam 
 Os dispositivos ficam no painel esquerdo e as ações disponíveis no painel direito. Use `Tab` para alternar entre os painéis. No painel de ações, `U` desmonta, `P` desliga e `C` copia o caminho de montagem quando a ação estiver disponível. A lista é atualizada ao conectar ou remover dispositivos. Os campos antigos `mode`, `menu` e `menu_flags` são ignorados.
 
 Ao mudar para as ações com `Tab`, o dispositivo mantém-se selecionado. Ao regressar à lista de dispositivos, é desmarcada apenas a ação.
+
+### TUI
+
+```sh
+argvus removable-devices --tui
+argvus removable-devices --tui devices
+```

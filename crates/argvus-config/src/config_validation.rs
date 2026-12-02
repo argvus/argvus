@@ -48,6 +48,27 @@ pub(super) fn validate_appearance(document: &ConfigDocument) -> ConfigResult<()>
       "appearance.gtk_mode is invalid".into(),
     ));
   }
+  if let Some(interfaces) = object.get("application_interfaces") {
+    let valid = interfaces.as_object().is_some_and(|interfaces| {
+      interfaces.iter().all(|(app, interface)| {
+        matches!(
+          app.as_str(),
+          "emoji_picker"
+            | "clipboard"
+            | "launcher"
+            | "ai_agents"
+            | "removable_devices"
+            | "calculator"
+            | "snippets"
+        ) && matches!(interface.as_str(), Some("gui" | "tui"))
+      })
+    });
+    if !valid {
+      return Err(ConfigError::Invalid(
+        "appearance.application_interfaces is invalid".into(),
+      ));
+    }
+  }
   if let Some(value) = document.get(password_generator::INTERFACE_POINTER)
     && value
       .as_str()

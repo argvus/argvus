@@ -6,6 +6,8 @@
   "expression": "التعبير",
   "history": "السجل",
   "action.copy": "نسخ النتيجة",
+  "copied": "تم نسخ النتيجة",
+  "error.copy": "تعذّر نسخ النتيجة",
   "action.clear": "مسح",
   "action.backspace": "حذف حرف",
   "action.clear_history": "مسح السجل",

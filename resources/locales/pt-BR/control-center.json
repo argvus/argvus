@@ -148,6 +148,7 @@
   "control_center.accounts": "Contas",
   "control_center.accounts_description": "Usuários, grupos e nome do host",
   "control_center.application_style": "Estilo dos aplicativos",
+  "control_center.application_interfaces": "Interfaces dos aplicativos",
   "control_center.applications": "Aplicativos",
   "control_center.applications_description": "Aplicativos padrão e inicializadores",
   "control_center.applications_font": "Fonte dos Aplicativos",

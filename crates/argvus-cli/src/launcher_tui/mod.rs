@@ -1,0 +1,290 @@
+//! Terminal frontend for the universal launcher engine.
+mod clients;
+mod engine;
+mod view;
+
+use argvus_i18n::{Lang, tr};
+use argvus_launcher_core::{
+  search::{Action, Entry},
+  settings::{SOURCES, Settings},
+};
+use argvus_theme::Theme;
+use argvus_tui::terminal::{TerminalGuard, install_panic_hook};
+use crossterm::event::{self, Event as TerminalEvent, KeyCode, KeyEventKind, KeyModifiers};
+use engine::{Engine, Event};
+use serde_json::json;
+use std::{
+  io,
+  sync::mpsc::TryRecvError,
+  thread,
+  time::{Duration, Instant},
+};
+
+struct State {
+  query: String,
+  category: String,
+  settings: Option<Box<Settings>>,
+  sequence: u64,
+  shown_sequence: u64,
+  entries: Vec<Entry>,
+  selected: Option<String>,
+  submenu: bool,
+  activating: bool,
+  status: String,
+}
+
+impl State {
+  fn new() -> Self {
+    Self {
+      query: String::new(),
+      category: String::new(),
+      settings: None,
+      sequence: 0,
+      shown_sequence: 0,
+      entries: Vec::new(),
+      selected: None,
+      submenu: false,
+      activating: false,
+      status: String::new(),
+    }
+  }
+
+  fn search(&mut self, engine: &Engine) {
+    self.sequence += 1;
+    engine.send(
+      json!({"op":"query","sequence":self.sequence,"query":self.query,"category":self.category}),
+    );
+  }
+
+  fn select_category(&mut self, engine: &Engine, reverse: bool) {
+    let Some(settings) = &self.settings else {
+      return;
+    };
+    let categories: Vec<_> = std::iter::once("")
+      .chain(
+        SOURCES
+          .into_iter()
+          .filter(|source| settings.enabled(source)),
+      )
+      .collect();
+    let index = categories
+      .iter()
+      .position(|source| *source == self.category)
+      .unwrap_or(0);
+    let step = if reverse { categories.len() - 1 } else { 1 };
+    self.category = categories[(index + step) % categories.len()].to_owned();
+    engine.send(json!({"op":"select_category","category":self.category}));
+    self.search(engine);
+  }
+
+  fn receive_results(&mut self, sequence: u64, entries: Vec<Entry>) {
+    if sequence != self.sequence {
+      return;
+    }
+    if !entries
+      .iter()
+      .any(|entry| self.selected.as_deref() == Some(&entry.id))
+    {
+      self.selected = entries.first().map(|entry| entry.id.clone());
+    }
+    self.entries = entries;
+    self.shown_sequence = sequence;
+  }
+
+  fn index(&self) -> Option<usize> {
+    self
+      .entries
+      .iter()
+      .position(|entry| self.selected.as_deref() == Some(&entry.id))
+  }
+
+  fn move_selection(&mut self, offset: isize) {
+    let index = self
+      .index()
+      .unwrap_or_default()
+      .saturating_add_signed(offset)
+      .min(self.entries.len().saturating_sub(1));
+    self.selected = self.entries.get(index).map(|entry| entry.id.clone());
+  }
+
+  fn select(&mut self, engine: &Engine, favorite: bool) {
+    if self.shown_sequence != self.sequence {
+      return;
+    }
+    if let Some(id) = &self.selected {
+      let operation = if favorite { "favorite" } else { "activate" };
+      self.activating = !favorite;
+      engine.send(json!({"op":operation,"id":id,"sequence":self.sequence}));
+    }
+  }
+}
+
+pub(crate) fn activate_application(arguments: &[std::ffi::OsString]) -> std::process::ExitCode {
+  match arguments {
+    [id] if id.to_str().is_some_and(clients::launch_desktop_entry) => {
+      std::process::ExitCode::SUCCESS
+    }
+    [_] => std::process::ExitCode::FAILURE,
+    _ => std::process::ExitCode::from(2),
+  }
+}
+
+pub(crate) fn run() -> io::Result<()> {
+  let locale = argvus_i18n::user_locale();
+  let lang = Lang::for_domain(&locale, "launcher");
+  let hints = Lang::for_domain(&locale, "clipboard");
+  let settings = Lang::for_domain(&locale, "control-center");
+  let theme = Theme::load();
+  let engine = Engine::start()?;
+  let mut state = State::new();
+  let mut client_refresh = engine.refresh_clients();
+  let mut refreshed_at = Instant::now();
+  let mut application = None::<thread::JoinHandle<bool>>;
+  install_panic_hook();
+  let mut terminal = TerminalGuard::new()?;
+  let mut dirty = true;
+  loop {
+    if refreshed_at.elapsed() >= Duration::from_secs(2) && client_refresh.is_finished() {
+      client_refresh = engine.refresh_clients();
+      refreshed_at = Instant::now();
+    }
+    if application
+      .as_ref()
+      .is_some_and(thread::JoinHandle::is_finished)
+      && let Some(job) = application.take()
+    {
+      if matches!(job.join(), Ok(true)) {
+        return Ok(());
+      }
+      state.activating = false;
+      state.status = tr(lang, "universal.action_error").into();
+      dirty = true;
+    }
+    loop {
+      let message = match engine.events.try_recv() {
+        Ok(message) => message,
+        Err(TryRecvError::Empty) => break,
+        Err(TryRecvError::Disconnected) => {
+          return Err(io::Error::other(tr(lang, "universal.engine_error")));
+        }
+      };
+      match message {
+        Event::Ready { settings } => {
+          if state.settings.is_none() {
+            state.category.clone_from(&settings.selected_category);
+            state.search(&engine);
+          }
+          state.settings = Some(settings);
+        }
+        Event::Results { sequence, entries } => state.receive_results(sequence, entries),
+        Event::Activate {
+          action: Action::Application(id),
+        } => {
+          application = Some(thread::spawn(move || clients::launch(&id)));
+        }
+        Event::Submenu => {
+          state.activating = false;
+          state.submenu = true;
+          state.query.clear();
+          state.selected = None;
+          state.search(&engine);
+        }
+        Event::Close => return Ok(()),
+        Event::Error { message, source } => {
+          if source.as_deref().is_none_or(|source| source == "audio") && application.is_none() {
+            state.activating = false;
+          }
+          state.status = message;
+        }
+        _ => {}
+      }
+      dirty = true;
+    }
+    if dirty {
+      terminal
+        .terminal_mut()
+        .draw(|frame| view::draw(frame, &theme, &state, lang, hints, settings))?;
+      dirty = false;
+    }
+    if !event::poll(Duration::from_millis(70))? {
+      continue;
+    }
+    let key = match event::read()? {
+      TerminalEvent::Resize(_, _) => {
+        dirty = true;
+        continue;
+      }
+      TerminalEvent::Key(key) if key.kind != KeyEventKind::Release => key,
+      _ => continue,
+    };
+    if key.code == KeyCode::Esc && !state.submenu {
+      return Ok(());
+    }
+    if state.settings.is_none() || state.activating {
+      continue;
+    }
+
+    state.status.clear();
+    match (key.code, key.modifiers) {
+      (KeyCode::Esc, _) => {
+        state.submenu = false;
+        state.query.clear();
+        state.selected = None;
+        engine.send(json!({"op":"back"}));
+        state.search(&engine);
+      }
+      (KeyCode::Up, _) => state.move_selection(-1),
+      (KeyCode::Down, _) => state.move_selection(1),
+      (KeyCode::PageUp, _) => state.move_selection(-8),
+      (KeyCode::PageDown, _) => state.move_selection(8),
+      (KeyCode::Tab | KeyCode::BackTab, _) if !state.submenu => {
+        state.select_category(&engine, key.code == KeyCode::BackTab);
+      }
+      (KeyCode::Enter, _) => state.select(&engine, false),
+      (KeyCode::Char('f'), KeyModifiers::CONTROL) => state.select(&engine, true),
+      (KeyCode::Char('s'), KeyModifiers::CONTROL) => {
+        state.activating = true;
+        engine.send(json!({"op":"configure"}));
+      }
+      (KeyCode::F(5), _) => {
+        engine.send(json!({"op":"refresh"}));
+        if client_refresh.is_finished() {
+          client_refresh = engine.refresh_clients();
+          refreshed_at = Instant::now();
+        }
+      }
+      (KeyCode::Backspace, _) if state.query.pop().is_some() => state.search(&engine),
+      (KeyCode::Char(character), KeyModifiers::NONE | KeyModifiers::SHIFT) => {
+        state.query.push(character);
+        state.search(&engine);
+      }
+      _ => {}
+    }
+    dirty = true;
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  fn entry(id: &str) -> Entry {
+    serde_json::from_value(json!({
+      "id":id,"title":id,"category":"applications","action":{"kind":"application","value":id}
+    }))
+    .unwrap()
+  }
+
+  #[test]
+  fn late_results_are_ignored_and_selection_survives_reordering() {
+    let mut state = State::new();
+    state.sequence = 2;
+    state.receive_results(1, vec![entry("stale")]);
+    assert!(state.entries.is_empty());
+    state.receive_results(2, vec![entry("one"), entry("two")]);
+    state.move_selection(1);
+    state.receive_results(2, vec![entry("two"), entry("one")]);
+    assert_eq!(state.index(), Some(0));
+    assert_eq!(state.selected.as_deref(), Some("two"));
+  }
+}

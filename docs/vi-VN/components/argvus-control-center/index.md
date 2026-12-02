@@ -711,3 +711,18 @@ Chọn **ARGVUS Dark** hoặc **ARGVUS Light** trong Cài đặt Dock → Giao d
 - Control Center → Nhập & vào màn hình nền → Phím tắt → all_shortcuts
 - Control Center → Diện mạo → Thanh tác vụ → Biểu tượng → taskbar_optional_modules → Trình tạo mật khẩu · `/taskbar/icons/password_generator_enabled` = `true`
 - Control Center → Kiểu ứng dụng → Trình tạo mật khẩu · TUI (Mặc định) / GTK
+
+## Đặc vụ / Thiết bị gỡ bỏ được
+
+- Control Center → Diện mạo → Kiểu ứng dụng → **Đặc vụ** · GTK / TUI · `argvus control-center appearance ai-agents`
+- Control Center → Diện mạo → Kiểu ứng dụng → **Thiết bị gỡ bỏ được** · GTK / TUI · `argvus control-center appearance removable-devices`
+
+## Giao diện ứng dụng
+
+Control Center → Diện mạo → Kiểu ứng dụng → **Giao diện ứng dụng**
+
+```sh
+argvus control-center appearance application-interfaces
+```
+
+- ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`

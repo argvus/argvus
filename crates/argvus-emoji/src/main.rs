@@ -3,6 +3,7 @@ mod catalog;
 mod clipboard;
 mod state;
 mod style;
+mod tui;
 mod wayland;
 
 use argvus_i18n::{I18n, TextDirection};
@@ -31,6 +32,8 @@ const CATEGORIES: [&str; 10] = [
 const ALL_CATEGORY: usize = 2;
 
 fn main() -> glib::ExitCode {
+  let mut terminal_target = None;
+  let mut terminal_mode = false;
   match env::args().skip(1).collect::<Vec<_>>().as_slice() {
     [command, selection] if clipboard::is_owner_command(command) => {
       return match clipboard::serve(selection == "primary") {
@@ -41,12 +44,31 @@ fn main() -> glib::ExitCode {
         }
       };
     }
+    [flag] if flag == "--tui" => terminal_mode = true,
+    [flag, target] if flag == "--tui" => {
+      terminal_mode = true;
+      terminal_target = Some(target.clone());
+    }
     [] => {}
     [argument] if argument == "--help" => {
-      println!("usage: argvus emoji-picker");
+      println!("usage: argvus emoji-picker [--gui|--tui]");
       return glib::ExitCode::SUCCESS;
     }
     _ => return glib::ExitCode::FAILURE,
+  }
+  const TUI_CLASS: &str = "argvus-emoji-picker-tui";
+  if terminal_mode && !argvus_tui_terminal::in_application_window(TUI_CLASS) {
+    let target = terminal_target.or_else(wayland::active_window);
+    let code = argvus_tui_terminal::open_application_window_with_args(
+      TUI_CLASS,
+      "Emoji",
+      std::iter::once("--tui".into()).chain(target),
+    );
+    return if code == std::process::ExitCode::SUCCESS {
+      glib::ExitCode::SUCCESS
+    } else {
+      glib::ExitCode::FAILURE
+    };
   }
   let Some(runtime) = env::var_os("XDG_RUNTIME_DIR") else {
     return glib::ExitCode::FAILURE;
@@ -65,6 +87,15 @@ fn main() -> glib::ExitCode {
   };
   if lock.try_lock().is_err() {
     return glib::ExitCode::SUCCESS;
+  }
+  if terminal_mode {
+    return match tui::run(terminal_target.as_deref()) {
+      Ok(()) => glib::ExitCode::SUCCESS,
+      Err(error) => {
+        eprintln!("argvus emoji-picker: {error}");
+        glib::ExitCode::FAILURE
+      }
+    };
   }
   let target = wayland::active_window();
   let i18n = match I18n::new("emoji") {
@@ -124,42 +155,12 @@ impl Picker {
   }
 
   fn refresh(&self, preserve: Option<&str>) {
-    let query = catalog::normalize(&self.search.text());
-    let history = self.history.borrow();
-    let category = self.category.get();
-    let results: Vec<usize> = if query.trim().is_empty() && category < ALL_CATEGORY {
-      let list = if category == 0 {
-        &history.recent
-      } else {
-        &history.favorites
-      };
-      list
-        .iter()
-        .filter_map(|sequence| {
-          self
-            .catalog
-            .iter()
-            .position(|item| item.sequence == *sequence)
-        })
-        .collect()
-    } else {
-      self
-        .catalog
-        .iter()
-        .enumerate()
-        .filter(|(_, item)| {
-          !item.sequence.contains(['🏻', '🏼', '🏽', '🏾', '🏿'])
-            && if query.trim().is_empty() {
-              category == ALL_CATEGORY || item.category == CATEGORIES[category]
-            } else {
-              query
-                .split_whitespace()
-                .all(|word| item.search.contains(word))
-            }
-        })
-        .map(|(index, _)| index)
-        .collect()
-    };
+    let results = catalog::matching(
+      &self.catalog,
+      &self.history.borrow(),
+      self.category.get(),
+      &self.search.text(),
+    );
     let selected = preserve
       .and_then(|sequence| {
         results

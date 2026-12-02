@@ -122,6 +122,7 @@ impl Calculator {
         return;
       }
       Action::History => {
+        self.load_history();
         self.navigate("history");
         return;
       }

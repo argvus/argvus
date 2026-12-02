@@ -73,3 +73,13 @@ Panjang · Massa · Suhu · Luas · Volume · Waktu · Kecepatan · Penyimpanan 
 Teks aplikasi mengikuti Applications Font di Control Center → Appearance → Desktop Style → Fonts. GTK mewarisi gtk-font-name; ukuran angka dan judul dipertahankan. Peluncur membaca apps_family yang dihasilkan dan memantau perubahan.
 
 Header menggabungkan lencana ARGVUS berwarna aksen dengan nama aplikasi. Footer s Settings yang dapat diklik berada pada pita selebar jendela dengan latar tema berbeda, mengikuti gaya Control Center.
+
+### ARGVUS Calculator (TUI)
+
+```sh
+argvus calculator --tui
+argvus calculator --gui
+```
+
+- `F2` · ⚙
+- `F3` · Riwayat
