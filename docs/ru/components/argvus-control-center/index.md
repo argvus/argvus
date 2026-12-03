@@ -645,6 +645,8 @@ Quickshell: `launcher/Theme.qml`
 - Control Center → Внешний вид → Панель задач → Иконки → Дополнительные модули → Генератор паролей · `/taskbar/icons/password_generator_enabled` = `true`
 - Control Center → Внешний вид → Стиль приложения → Интерфейсы приложений → Генератор паролей · TUI (По умолчанию) / GTK
 
+Переключайте GTK и TUI прямо в списке.
+
 ## ИИ-агенты / Съемные устройства
 
 - Control Center → Внешний вид → Стиль приложения → Интерфейсы приложений → **ИИ-агенты** · GTK / TUI · `argvus control-center appearance ai-agents`
@@ -667,6 +669,8 @@ argvus control-center appearance application-interfaces
 ### Специальные возможности
 
 Рабочий стол и ввод → Специальные возможности · `argvus control-center accessibility`
+
+Нажмите Enter или пробел, чтобы переключить флажок уменьшения движения.
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 

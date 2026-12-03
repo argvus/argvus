@@ -705,6 +705,8 @@ Dock Ayarları → Görünüm bölümünde **ARGVUS Dark** veya **ARGVUS Light**
 - Control Center → Görünüm görünümü → Taskbar → Icons → taskbar_optional_modules → Parola Üretici · `/taskbar/icons/password_generator_enabled` = `true`
 - Control Center → Görünüm görünümü → Uygulama Style → Uygulama arayüzleri → Parola Üretici · TUI (Varsayılan olarak) / GTK
 
+GTK ile TUI arasında doğrudan listeden geçiş yapın.
+
 ## AI Agents / Yeniden taşınma cihazları
 
 - Control Center → Görünüm görünümü → Uygulama Style → Uygulama arayüzleri → **AI Agents** · GTK / TUI · `argvus control-center appearance ai-agents`
@@ -727,6 +729,8 @@ Tema veya düzen değişiklikleri kayıtlı arayüz tercihlerini korur. Floating
 ### Erişilebilirlik
 
 Masaüstü & Access → Erişilebilirlik · `argvus control-center accessibility`
+
+Hareketi azaltma onay kutusunu değiştirmek için Enter veya Boşluk tuşuna basın.
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 

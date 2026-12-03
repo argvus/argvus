@@ -645,6 +645,8 @@ Quickshell: `launcher/Theme.qml`
 - Control Center → 外观 → 任务栏 → 图标 → 可选模块 → 密码生成器 · `/taskbar/icons/password_generator_enabled` = `true`
 - Control Center → 外观 → 应用风格 → 应用程序界面 → 密码生成器 · TUI (默认) / GTK
 
+可直接在列表中切换 GTK 和 TUI。
+
 ## AI 代理 / 可移动设备
 
 - Control Center → 外观 → 应用风格 → 应用程序界面 → **AI 代理** · GTK / TUI · `argvus control-center appearance ai-agents`
@@ -667,6 +669,8 @@ argvus control-center appearance application-interfaces
 ### 辅助功能
 
 桌面和输入 → 辅助功能 · `argvus control-center accessibility`
+
+按 Enter 或空格键切换“减少动态效果”复选框。
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 

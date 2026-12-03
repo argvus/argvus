@@ -662,6 +662,8 @@ Wählen Sie **ARGVUS Dark** oder **ARGVUS Light** unter Dock-Einstellungen → E
 - Control Center → Erscheinungsbild → Taskleiste → Symbole → Optionale Module → Passwortgenerator · `/taskbar/icons/password_generator_enabled` = `true`
 - Control Center → Erscheinungsbild → Anwendungsstil → Anwendungsoberflächen → Passwortgenerator · TUI (Standard) / GTK
 
+Wechseln Sie direkt in der Liste zwischen GTK und TUI.
+
 ## KI-Agenten / Wechselbare Geräte
 
 - Control Center → Erscheinungsbild → Anwendungsstil → Anwendungsoberflächen → **KI-Agenten** · GTK / TUI · `argvus control-center appearance ai-agents`
@@ -684,6 +686,8 @@ Ein Wechsel des Themas oder Layouts erhält die gespeicherten Oberflächeneinste
 ### Barrierefreiheit
 
 Desktop & Eingabe → Barrierefreiheit · `argvus control-center accessibility`
+
+Schalten Sie das Kontrollkästchen zum Reduzieren von Bewegungen mit Eingabe oder Leertaste um.
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 

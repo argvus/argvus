@@ -650,6 +650,8 @@ Quickshell: `launcher/Theme.qml`
 - Control Center → غیر متصل → دستیاب → نام → پُراسرار اجزا → پاس ورڈ جنریٹر · `/taskbar/icons/password_generator_enabled` = `true`
 - Control Center → غیر متصل → جگہ → ایپلی کیشن انٹرفیس → پاس ورڈ جنریٹر · TUI (طے شدہ) / GTK
 
+فہرست میں براہِ راست GTK اور TUI کے درمیان تبدیل کریں۔
+
 ## %000 جینز ایجنٹ / محفوظ ڈیوائس
 
 - Control Center → غیر متصل → جگہ → ایپلی کیشن انٹرفیس → **%000 جینز ایجنٹ** · GTK / TUI · `argvus control-center appearance ai-agents`
@@ -672,6 +674,8 @@ argvus control-center appearance application-interfaces
 ### رسائی
 
 نقل و حمل اور اندراج → رسائی · `argvus control-center accessibility`
+
+حرکت کم کرنے کا چیک باکس بدلنے کے لیے Enter یا Space دبائیں۔
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 

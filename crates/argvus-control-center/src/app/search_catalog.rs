@@ -1318,6 +1318,10 @@ pub fn build_search_registry(lang: Lang) -> SearchRegistry {
 
 fn page_content_keys(route: &str) -> &[&str] {
   match route {
+    "accessibility" => &[
+      "control_center.high_contrast",
+      "control_center.reduced_motion",
+    ],
     "audio/devices" => &[
       "control_center.pipewire_wireplumber_is_unavailable",
       "control_center.output_devices",

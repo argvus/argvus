@@ -653,6 +653,8 @@ Dock 設定の外観で **ARGVUS Dark** または **ARGVUS Light** を選びま�
 - Control Center → 外観 → タスクバー → アイコン → オプションモジュール → パスワード生成 · `/taskbar/icons/password_generator_enabled` = `true`
 - Control Center → 外観 → 申請スタイル → アプリケーションのインターフェース → パスワード生成 · TUI (既定) / GTK
 
+一覧で GTK と TUI を直接切り替えられます。
+
 ## AIエージェント / リムーバブルデバイス
 
 - Control Center → 外観 → 申請スタイル → アプリケーションのインターフェース → **AIエージェント** · GTK / TUI · `argvus control-center appearance ai-agents`
@@ -675,6 +677,8 @@ argvus control-center appearance application-interfaces
 ### アクセシビリティ
 
 デスクトップと入力 → アクセシビリティ · `argvus control-center accessibility`
+
+Enter または Space で動きを減らすチェックボックスを切り替えます。
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 

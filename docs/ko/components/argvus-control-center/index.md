@@ -644,6 +644,8 @@ Quickshell: `launcher/Theme.qml`
 - Control Center → 모양 → 작업 표시줄 → 아이콘 → 선택적 모듈 → 비밀번호 생성기 · `/taskbar/icons/password_generator_enabled` = `true`
 - Control Center → 모양 → 신청 스타일 → 애플리케이션 인터페이스 → 비밀번호 생성기 · TUI (기본값) / GTK
 
+목록에서 바로 GTK와 TUI를 전환할 수 있습니다.
+
 ## AI 에이전트 / 이동식 장치
 
 - Control Center → 모양 → 신청 스타일 → 애플리케이션 인터페이스 → **AI 에이전트** · GTK / TUI · `argvus control-center appearance ai-agents`
@@ -666,6 +668,8 @@ argvus control-center appearance application-interfaces
 ### 접근성
 
 데스크탑 및 입력 → 접근성 · `argvus control-center accessibility`
+
+Enter 또는 Space를 눌러 움직임 줄이기 확인란을 전환합니다.
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 

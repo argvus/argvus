@@ -538,6 +538,7 @@ impl App {
     };
     match initial {
       InitialRoute::Launcher => app.open_launcher(),
+      InitialRoute::Accessibility => app.assistive.open_accessibility(),
       InitialRoute::HyprlandWindows => crate::hyprland::open_windows(&mut app),
       #[cfg(feature = "apps")]
       InitialRoute::Settings(Page::WindowRules) => {
@@ -903,6 +904,7 @@ mod tests {
       ("ai-agents", Application::AiAgents),
       ("removable-devices", Application::RemovableDevices),
       ("web-apps", Application::WebApps),
+      ("password-generator", Application::PasswordGenerator),
     ] {
       let id = format!("appearance.{name}");
       assert!(

@@ -712,6 +712,8 @@ Pilih **ARGVUS Dark** atau **ARGVUS Light** di Pengaturan Dock → Tampilan. Ala
 - Control Center → Penampilan → Taskbar → Ikon → Modul opsional → Pembuat Kata Sandi · `/taskbar/icons/password_generator_enabled` = `true`
 - Control Center → Penampilan → Gaya Aplikasi → Antarmuka aplikasi → Pembuat Kata Sandi · TUI (Baku) / GTK
 
+Beralih antara GTK dan TUI langsung dari daftar.
+
 ## Agen / Perangkat yang dapat dilepas
 
 - Control Center → Penampilan → Gaya Aplikasi → Antarmuka aplikasi → **Agen** · GTK / TUI · `argvus control-center appearance ai-agents`
@@ -734,6 +736,8 @@ Mengganti tema atau tata letak mempertahankan preferensi antarmuka. Dalam Floati
 ### Aksesibilitas
 
 & Masukan Desktop → Aksesibilitas · `argvus control-center accessibility`
+
+Tekan Enter atau Spasi untuk mengubah kotak centang pengurangan gerakan.
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 

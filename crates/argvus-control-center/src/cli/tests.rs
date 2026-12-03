@@ -251,6 +251,7 @@ fn parses_appearance_pages() {
     ("ai-agents", Application::AiAgents),
     ("removable-devices", Application::RemovableDevices),
     ("web-apps", Application::WebApps),
+    ("password-generator", Application::PasswordGenerator),
   ] {
     assert_eq!(
       parse(&args(&["appearance", route])).unwrap(),
@@ -260,10 +261,6 @@ fn parses_appearance_pages() {
     );
   }
 
-  assert_eq!(
-    parse(&args(&["appearance", "password-generator"])).unwrap(),
-    Some(InitialRoute::Appearance(AppearancePage::PasswordGenerator))
-  );
   assert_eq!(
     parse(&args(&["appearance"])).unwrap(),
     Some(InitialRoute::Appearance(AppearancePage::Home))

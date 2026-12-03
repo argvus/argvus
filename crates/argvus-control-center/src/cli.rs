@@ -200,7 +200,9 @@ fn parse_appearance(args: &[String]) -> Result<AppearancePage, String> {
     }
     Some("web-apps") => AppearancePage::ApplicationInterface(Application::WebApps),
     Some("application-interfaces") => AppearancePage::ApplicationInterfaces,
-    Some("password-generator") => AppearancePage::PasswordGenerator,
+    Some("password-generator") => {
+      AppearancePage::ApplicationInterface(Application::PasswordGenerator)
+    }
     Some("themes") => AppearancePage::Themes,
     Some("wallpapers") => AppearancePage::Wallpapers,
     Some("icons") | Some("icon") => AppearancePage::Icons,

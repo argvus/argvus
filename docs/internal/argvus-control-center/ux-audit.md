@@ -1969,11 +1969,11 @@ Both preferences are under **Appearance → Application Style → Application In
 
 ### Application Interfaces
 
-**Appearance → Application Style → Application Interfaces** offers independent GTK/TUI choices, including Snippets and Password Generator. The global search and `appearance application-interfaces` CLI route enter the same page and load the effective preferences.
+**Appearance → Application Style → Application Interfaces** offers independent GTK/TUI choices directly in the list, including Snippets and Password Generator. Password Generator defaults to TUI and also has a direct selector available from search or the CLI. The global search and `appearance application-interfaces` CLI route enter the same page and load the effective preferences.
 
 ### Accessibility and text tools
 
-- Desktop & Input → Accessibility via Home, search, or `argvus control-center accessibility`.
+- Desktop & Input → Accessibility via Home, search, or `argvus control-center accessibility`. Check High Contrast and the Reduce Motion checkbox. Use the canonical Fonts, Keyboard Shortcuts and Displays pages for their respective settings.
 - Tools & Diagnostics → Assistive Tools via Home, search, or `argvus control-center assistive-tools`.
 - Check the keyboard order, focus, last action, and Escape behavior with each route. Check Orca separately in Kitty and in a VTE terminal running the line-oriented `argvus accessibility` commands.
 

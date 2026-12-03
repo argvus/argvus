@@ -648,6 +648,8 @@ Scegli **ARGVUS Dark** o **ARGVUS Light** in Impostazioni Dock → Aspetto. La b
 - Control Center → Aspetto → Barra delle applicazioni → Icone → Moduli opzionali → Generatore di password · `/taskbar/icons/password_generator_enabled` = `true`
 - Control Center → Aspetto → Stile dell'applicazione → Interfacce delle applicazioni → Generatore di password · TUI (Predefinito) / GTK
 
+Passa da GTK a TUI e viceversa direttamente nell’elenco.
+
 ## Agenti dell'intelligenza artificiale / Dispositivi rimovibili
 
 - Control Center → Aspetto → Stile dell'applicazione → Interfacce delle applicazioni → **Agenti dell'intelligenza artificiale** · GTK / TUI · `argvus control-center appearance ai-agents`
@@ -670,6 +672,8 @@ Cambiare tema o disposizione conserva le preferenze di interfaccia. In Floating 
 ### Accessibilità
 
 Desktop e input → Accessibilità · `argvus control-center accessibility`
+
+Premi Invio o Spazio per attivare o disattivare la casella di riduzione del movimento.
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 

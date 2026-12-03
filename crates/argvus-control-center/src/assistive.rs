@@ -1,11 +1,11 @@
 //! Accessibility and text tools in the standard Control Center navigation.
 
 use std::{
-  process::{Command, Stdio},
+  process::Stdio,
   sync::mpsc::{self, Receiver},
 };
 
-use argvus_control_center_core::sanitize::terminal_text;
+use argvus_control_center_core::{process::command, sanitize::terminal_text};
 use argvus_i18n::{Lang, tr};
 use argvus_theme::Theme;
 use argvus_tui::page::{list, shell};
@@ -58,19 +58,14 @@ impl Page {
 
   fn rows(self) -> &'static [Row] {
     const ACCESSIBILITY: &[Row] = &[
-      #[cfg(feature = "displays")]
-      Row::link("control_center.scale", "displays/scale"),
-      #[cfg(feature = "fonts")]
-      Row::link("control_center.terminal_font", "fonts/terminal"),
       Row::toggle(
         "control_center.high_contrast",
         &["accessibility", "contrast"],
       ),
-      Row::toggle(
-        "control_center.reduced_motion",
-        &["accessibility", "motion"],
-      ),
-      Row::link("control_center.keyboard_shortcuts", "settings/keybindings"),
+      Row {
+        label: "control_center.reduced_motion",
+        action: Action::ReduceMotion,
+      },
     ];
     const TOOLS: &[Row] = &[
       Row {
@@ -129,7 +124,7 @@ impl Page {
 #[derive(Clone, Copy)]
 enum Action {
   Section(Page),
-  Link(&'static str),
+  ReduceMotion,
   Run(&'static [&'static str]),
   Toggle(&'static [&'static str]),
   Launch(&'static [&'static str]),
@@ -141,13 +136,6 @@ struct Row {
 }
 
 impl Row {
-  const fn link(label: &'static str, route: &'static str) -> Self {
-    Self {
-      label,
-      action: Action::Link(route),
-    }
-  }
-
   const fn run(label: &'static str, args: &'static [&'static str]) -> Self {
     Self {
       label,
@@ -170,12 +158,21 @@ impl Row {
   }
 }
 
+struct MotionResult {
+  enabled: Option<bool>,
+  error: Option<String>,
+  applied: bool,
+}
+
 #[derive(Default)]
 pub(crate) struct Menu {
   selected: usize,
   section: Option<Page>,
   pending: Option<Receiver<Result<String, String>>>,
   status: String,
+  motion_enabled: Option<bool>,
+  motion_pending: Option<Receiver<MotionResult>>,
+  motion_status: String,
 }
 
 impl Menu {
@@ -183,6 +180,25 @@ impl Menu {
     self.selected = 0;
     self.section = None;
     self.status.clear();
+  }
+
+  pub(crate) fn open_accessibility(&mut self) {
+    self.reset();
+    self.motion_enabled = None;
+    self.motion_status.clear();
+    self.start_motion(false);
+  }
+
+  fn start_motion(&mut self, toggle: bool) {
+    if self.motion_pending.is_some() {
+      return;
+    }
+    self.motion_status.clear();
+    let (sender, receiver) = mpsc::channel();
+    self.motion_pending = Some(receiver);
+    std::thread::spawn(move || {
+      let _ = sender.send(update_motion(toggle, output));
+    });
   }
 
   pub(crate) fn back_section(&mut self) -> bool {
@@ -202,12 +218,13 @@ impl Menu {
   }
 
   pub(crate) fn poll(&mut self, lang: Lang) -> bool {
+    let motion_updated = self.poll_motion(lang);
     let Some(pending) = &self.pending else {
-      return false;
+      return motion_updated;
     };
     let result = match pending.try_recv() {
       Ok(result) => result,
-      Err(mpsc::TryRecvError::Empty) => return false,
+      Err(mpsc::TryRecvError::Empty) => return motion_updated,
       Err(error) => Err(error.to_string()),
     };
     self.pending = None;
@@ -226,7 +243,36 @@ impl Menu {
     true
   }
 
-  pub(crate) fn handle(&mut self, page: Page, key: KeyCode) -> Option<&'static str> {
+  fn poll_motion(&mut self, lang: Lang) -> bool {
+    let Some(pending) = &self.motion_pending else {
+      return false;
+    };
+    let result = match pending.try_recv() {
+      Ok(result) => result,
+      Err(mpsc::TryRecvError::Empty) => return false,
+      Err(error) => MotionResult {
+        enabled: None,
+        error: Some(error.to_string()),
+        applied: false,
+      },
+    };
+    self.motion_pending = None;
+    self.motion_enabled = result.enabled;
+    self.motion_status = if let Some(error) = result.error {
+      format!(
+        "{} {}",
+        tr(lang, "control_center.error"),
+        terminal_text(&error).trim()
+      )
+    } else if result.applied {
+      tr(lang, "control_center.setting_applied").into()
+    } else {
+      String::new()
+    };
+    true
+  }
+
+  pub(crate) fn handle(&mut self, page: Page, key: KeyCode) {
     let rows = self.current_page(page).rows();
     match key {
       KeyCode::Up | KeyCode::BackTab | KeyCode::Char('k') => {
@@ -253,11 +299,14 @@ impl Menu {
               let _ = sender.send(output(args));
             });
           }
-          return None;
+          return;
         }
-        if let Action::Link(route) = action {
-          return Some(route);
+        if matches!(action, Action::ReduceMotion) {
+          self.status.clear();
+          self.start_motion(true);
+          return;
         }
+        self.motion_status.clear();
         let (sender, receiver) = mpsc::channel();
         self.pending = Some(receiver);
         std::thread::spawn(move || {
@@ -266,13 +315,21 @@ impl Menu {
       }
       _ => {}
     }
-    None
   }
 
   pub(crate) fn draw(&self, page: Page, frame: &mut Frame, lang: Lang, theme: &Theme, area: Rect) {
     let page = self.current_page(page);
     let breadcrumb = page.breadcrumb(lang);
-    let hint = if self.status.is_empty() {
+    let hint = if matches!(page, Page::Accessibility) && self.motion_pending.is_some() {
+      tr(lang, "control_center.loading")
+    } else if matches!(page, Page::Accessibility) && !self.motion_status.is_empty() {
+      &self.motion_status
+    } else if matches!(page, Page::Accessibility) && self.status.is_empty() {
+      tr(
+        lang,
+        "control_center.navigate_enter_space_toggle_esc_back_help",
+      )
+    } else if self.status.is_empty() {
       tr(lang, "control_center.navigate_enter_open_esc_back_help")
     } else {
       &self.status
@@ -287,10 +344,47 @@ impl Menu {
         } else {
           row.label
         };
-        format!("  {label}")
+        match (row.action, self.motion_enabled) {
+          (Action::ReduceMotion, Some(true)) => format!("[x] {label}"),
+          (Action::ReduceMotion, Some(false)) => format!("[ ] {label}"),
+          _ => format!("  {label}"),
+        }
       })
       .collect::<Vec<_>>();
     list(frame, body, theme, &rows, self.selected);
+  }
+}
+
+fn update_motion(toggle: bool, run: impl Fn(&[&str]) -> Result<String, String>) -> MotionResult {
+  const ARGS: &[&str] = &["accessibility", "motion"];
+  let read = || match run(ARGS)?.trim() {
+    "on" => Ok(true),
+    "off" => Ok(false),
+    other => Err(other.to_owned()),
+  };
+  let result = if toggle {
+    read().and_then(|enabled| {
+      run(&[
+        "accessibility",
+        "motion",
+        if enabled { "off" } else { "on" },
+      ])?;
+      read()
+    })
+  } else {
+    read()
+  };
+  match result {
+    Ok(enabled) => MotionResult {
+      enabled: Some(enabled),
+      error: None,
+      applied: toggle,
+    },
+    Err(error) => MotionResult {
+      enabled: if toggle { read().ok() } else { None },
+      error: Some(error),
+      applied: false,
+    },
   }
 }
 
@@ -305,7 +399,7 @@ fn run(action: Action) -> Result<String, String> {
       output(&command)
     }
     Action::Launch(args) => {
-      let mut child = Command::new("argvus")
+      let mut child = command("argvus")
         .args(args)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
@@ -325,12 +419,12 @@ fn run(action: Action) -> Result<String, String> {
         Err(status.to_string())
       }
     }
-    Action::Section(_) | Action::Link(_) => Ok(String::new()),
+    Action::Section(_) | Action::ReduceMotion => Ok(String::new()),
   }
 }
 
 fn output(args: &[&str]) -> Result<String, String> {
-  let output = Command::new("argvus")
+  let output = command("argvus")
     .args(args)
     .output()
     .map_err(|error| error.to_string())?;
@@ -349,6 +443,75 @@ fn output(args: &[&str]) -> Result<String, String> {
 #[cfg(test)]
 mod tests {
   use super::*;
+
+  #[test]
+  fn checkbox_renders_the_loaded_motion_state() {
+    let lang = Lang::for_locale("en-US");
+    let theme = Theme::load();
+    for (enabled, expected) in [(true, "[x] Reduce Motion"), (false, "[ ] Reduce Motion")] {
+      let menu = Menu {
+        motion_enabled: Some(enabled),
+        ..Menu::default()
+      };
+      let mut terminal =
+        ratatui::Terminal::new(ratatui::backend::TestBackend::new(100, 24)).unwrap();
+      terminal
+        .draw(|frame| menu.draw(Page::Accessibility, frame, lang, &theme, frame.area()))
+        .unwrap();
+      let screen: String = terminal
+        .backend()
+        .buffer()
+        .content()
+        .iter()
+        .map(|cell| cell.symbol())
+        .collect();
+      assert!(screen.contains(expected));
+    }
+  }
+
+  #[test]
+  fn accessibility_contains_only_the_two_effects() {
+    let rows = Page::Accessibility.rows();
+    assert_eq!(
+      rows.iter().map(|row| row.label).collect::<Vec<_>>(),
+      [
+        "control_center.high_contrast",
+        "control_center.reduced_motion"
+      ]
+    );
+  }
+
+  #[test]
+  fn reduced_motion_reads_and_toggles_the_effect() {
+    let enabled = std::cell::Cell::new(false);
+    let backend = |args: &[&str]| {
+      match args {
+        ["accessibility", "motion"] => {}
+        ["accessibility", "motion", value] => enabled.set(*value == "on"),
+        _ => panic!("unexpected command: {args:?}"),
+      }
+      Ok(if enabled.get() { "on" } else { "off" }.to_owned())
+    };
+    assert_eq!(update_motion(false, backend).enabled, Some(false));
+    assert_eq!(update_motion(true, backend).enabled, Some(true));
+    assert_eq!(update_motion(true, backend).enabled, Some(false));
+  }
+
+  #[test]
+  fn reduced_motion_reads_back_after_partial_failure() {
+    let enabled = std::cell::Cell::new(false);
+    let result = update_motion(true, |args| {
+      if args.ends_with(&["on"]) {
+        enabled.set(true);
+        Err("reload failed".into())
+      } else {
+        Ok(if enabled.get() { "on" } else { "off" }.into())
+      }
+    });
+    assert_eq!(result.enabled, Some(true));
+    assert_eq!(result.error.as_deref(), Some("reload failed"));
+    assert!(!result.applied);
+  }
 
   #[test]
   fn home_search_and_cli_share_the_same_page() {

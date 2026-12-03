@@ -565,20 +565,25 @@ fn dock_has_its_preferences_and_returns_to_desktop_style() {
 }
 
 #[test]
-fn password_generator_opens_from_application_interfaces() {
-  let mut application = app(AppearancePage::ApplicationInterfaces);
-  assert_eq!(Item::PasswordGenerator.icon(), Some("󰌆"));
-  select(&mut application, Item::PasswordGenerator);
-  application.handle(KeyCode::Enter);
-  assert_eq!(application.page, AppearancePage::PasswordGenerator);
-  assert_eq!(labels(&application), ["TUI", "GTK"]);
-  assert!(
-    application
-      .breadcrumb()
-      .ends_with("Application Style > Application Interfaces > Password Generator")
+fn password_generator_is_an_inline_interface_value() {
+  use crate::model::Application;
+  use argvus_config_core::password_generator::Interface;
+
+  let mut app = app(AppearancePage::ApplicationInterfaces);
+  let item = Item::ToggleApplicationInterface(Application::PasswordGenerator);
+  select(&mut app, item);
+  let rows = app.page_rows();
+  let row = rows.iter().find(|row| row.id() == Some(&item)).unwrap();
+  assert_eq!(row.kind(), RowKind::Value { step: Some(1) });
+  assert_eq!(row.detail_text(), Some("TUI"));
+  assert_eq!(
+    app.menu.handle(KeyCode::Enter, &rows, 24),
+    MenuEvent::Activate(item)
   );
-  assert!(!application.navigate_back());
-  assert_eq!(application.page, AppearancePage::ApplicationInterfaces);
+  app.state.application_interfaces[Application::PasswordGenerator as usize] = Interface::Gtk;
+  let rows = app.page_rows();
+  let row = rows.iter().find(|row| row.id() == Some(&item)).unwrap();
+  assert_eq!(row.detail_text(), Some("GTK"));
 }
 
 #[test]
@@ -589,6 +594,7 @@ fn direct_application_interface_pages_return_to_the_interfaces_hub() {
     (Application::AiAgents, "AI Agents"),
     (Application::RemovableDevices, "Removable devices"),
     (Application::WebApps, "ARGVUS Web Apps"),
+    (Application::PasswordGenerator, "Password Generator"),
   ] {
     let mut app = app(AppearancePage::ApplicationStyle);
     app.open(AppearancePage::ApplicationInterface(application));

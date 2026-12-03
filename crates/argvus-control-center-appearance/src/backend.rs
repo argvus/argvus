@@ -104,6 +104,12 @@ use argvus_config_core::{ConfigStore, password_generator::Interface};
 fn read_application_interfaces(store: &ConfigStore) -> [Interface; Application::ALL.len()] {
   let config = store.load_effective().ok();
   Application::ALL.map(|application| {
+    if application == Application::PasswordGenerator {
+      return config
+        .as_ref()
+        .map(Interface::from_document)
+        .unwrap_or_default();
+    }
     if config
       .as_ref()
       .and_then(|config| config.get(application.pointer()))
@@ -122,9 +128,10 @@ pub(crate) fn set_application_interface(
   application: Application,
   interface: Interface,
 ) -> Result<(), String> {
-  let value = match interface {
-    Interface::Tui => "tui",
-    Interface::Gtk => "gui",
+  let value = match (application, interface) {
+    (Application::PasswordGenerator, _) => interface.value(),
+    (_, Interface::Gtk) => "gui",
+    (_, Interface::Tui) => "tui",
   };
   store
     .update(application.pointer(), value.into())
@@ -144,15 +151,6 @@ pub fn load_page(
   ) {
     if let Ok(store) = ConfigStore::from_environment() {
       state.application_interfaces = read_application_interfaces(&store);
-    }
-    return state;
-  }
-  if page == AppearancePage::PasswordGenerator {
-    if let Ok(config) =
-      argvus_config_core::ConfigStore::from_environment().and_then(|store| store.load_effective())
-    {
-      state.password_generator_interface =
-        argvus_config_core::password_generator::Interface::from_document(&config);
     }
     return state;
   }
@@ -343,6 +341,35 @@ mod tests {
   use super::themes::discovered_default_accent_in;
   use super::wallpapers::classify_wallpaper;
   use super::*;
+
+  #[test]
+  fn password_generator_uses_its_existing_preference() {
+    let directory = tempfile::tempdir().unwrap();
+    let store = ConfigStore::at(directory.path());
+    let generator = Application::PasswordGenerator;
+    assert_eq!(
+      read_application_interfaces(&store)[generator as usize],
+      Interface::Tui
+    );
+    for interface in [Interface::Gtk, Interface::Tui] {
+      set_application_interface(&store, generator, interface).unwrap();
+      let document = store.load_effective().unwrap();
+      assert_eq!(
+        document
+          .get(argvus_config_core::password_generator::INTERFACE_POINTER)
+          .and_then(serde_json::Value::as_str),
+        Some(interface.value())
+      );
+      assert_eq!(
+        read_application_interfaces(&store)[generator as usize],
+        interface
+      );
+      assert_eq!(
+        read_application_interfaces(&store)[Application::AiAgents as usize],
+        Interface::Gtk
+      );
+    }
+  }
 
   #[test]
   fn application_interface_preferences_are_stored_independently() {

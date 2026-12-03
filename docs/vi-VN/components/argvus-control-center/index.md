@@ -712,6 +712,8 @@ Chọn **ARGVUS Dark** hoặc **ARGVUS Light** trong Cài đặt Dock → Giao d
 - Control Center → Diện mạo → Thanh tác vụ → Biểu tượng → taskbar_optional_modules → Trình tạo mật khẩu · `/taskbar/icons/password_generator_enabled` = `true`
 - Control Center → Diện mạo → Kiểu ứng dụng → Giao diện ứng dụng → Trình tạo mật khẩu · TUI (Mặc định) / GTK
 
+Chuyển giữa GTK và TUI ngay trong danh sách.
+
 ## Đặc vụ / Thiết bị gỡ bỏ được
 
 - Control Center → Diện mạo → Kiểu ứng dụng → Giao diện ứng dụng → **Đặc vụ** · GTK / TUI · `argvus control-center appearance ai-agents`
@@ -734,6 +736,8 @@ argvus control-center appearance application-interfaces
 ### Trợ năng
 
 Nhập & vào màn hình nền → Trợ năng · `argvus control-center accessibility`
+
+Nhấn Enter hoặc Space để bật hoặc tắt ô giảm chuyển động.
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 

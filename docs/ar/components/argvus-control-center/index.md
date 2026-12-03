@@ -721,6 +721,8 @@ Quickshell: `launcher/Theme.qml`
 - Control Center → الإفادات → Taskbar → Icons → الوحدات الاختيارية → مولّد كلمات المرور · `/taskbar/icons/password_generator_enabled` = `true`
 - Control Center → الإفادات → نموذج التطبيق → واجهات التطبيقات → مولّد كلمات المرور · TUI (التقصير) / GTK
 
+بدّل بين GTK وTUI مباشرةً في القائمة.
+
 ## AIالعميلات / أجهزة نقل
 
 - Control Center → الإفادات → نموذج التطبيق → واجهات التطبيقات → **AIالعميلات** · GTK / TUI · `argvus control-center appearance ai-agents`
@@ -743,6 +745,8 @@ argvus control-center appearance application-interfaces
 ### إمكانية الوصول
 
 Desktop " Input → إمكانية الوصول · `argvus control-center accessibility`
+
+اضغط على Enter أو مفتاح المسافة لتبديل خيار تقليل الحركة.
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 

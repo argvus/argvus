@@ -137,10 +137,11 @@ pub enum Application {
   WebApps,
   Weather,
   SpeechRecognition,
+  PasswordGenerator,
 }
 
 impl Application {
-  pub(crate) const ALL: [Self; 10] = [
+  pub(crate) const ALL: [Self; 11] = [
     Self::Launcher,
     Self::Clipboard,
     Self::Emoji,
@@ -151,10 +152,20 @@ impl Application {
     Self::WebApps,
     Self::Weather,
     Self::SpeechRecognition,
+    Self::PasswordGenerator,
   ];
+
+  pub(crate) fn default_interface(self) -> argvus_config_core::password_generator::Interface {
+    use argvus_config_core::password_generator::Interface;
+    match self {
+      Self::PasswordGenerator => Interface::default(),
+      _ => Interface::Gtk,
+    }
+  }
 
   pub(crate) fn pointer(self) -> &'static str {
     match self {
+      Self::PasswordGenerator => argvus_config_core::password_generator::INTERFACE_POINTER,
       Self::Launcher => "/appearance/application_interfaces/launcher",
       Self::Clipboard => "/appearance/application_interfaces/clipboard",
       Self::Emoji => "/appearance/application_interfaces/emoji_picker",
@@ -171,6 +182,7 @@ impl Application {
   pub(crate) fn label(self, lang: argvus_i18n::Lang) -> &'static str {
     use argvus_i18n::{Lang, tr};
     match self {
+      Self::PasswordGenerator => tr(lang, "control_center.password_generator"),
       Self::Launcher => tr(lang, "control_center.launcher"),
       Self::Clipboard => tr(lang, "control_center.taskbar_clipboard"),
       Self::Emoji => tr(
@@ -201,7 +213,6 @@ pub enum AppearancePage {
   Desktop,
   /// Appearance > Application Style: Terminal and Launcher transparency.
   ApplicationStyle,
-  PasswordGenerator,
   ApplicationInterface(Application),
   ApplicationInterfaces,
   Themes,
@@ -524,7 +535,6 @@ pub const TASKBAR_BORDER_THICKNESSES: [u32; 3] = [1, 2, 3];
 pub struct AppearanceState {
   pub application_interfaces:
     [argvus_config_core::password_generator::Interface; Application::ALL.len()],
-  pub password_generator_interface: argvus_config_core::password_generator::Interface,
   pub theme: String,
   pub accent: String,
   pub wallpapers: Vec<WallpaperEntry>,
@@ -610,9 +620,7 @@ pub struct CustomTheme {
 impl Default for AppearanceState {
   fn default() -> Self {
     Self {
-      application_interfaces: [argvus_config_core::password_generator::Interface::Gtk;
-        Application::ALL.len()],
-      password_generator_interface: Default::default(),
+      application_interfaces: Application::ALL.map(Application::default_interface),
       theme: "argvus-dark".into(),
       accent: "#3590bd".into(),
       wallpapers: Vec::new(),

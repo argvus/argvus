@@ -13,7 +13,7 @@ pub const SEARCH_PAGES: &[(&str, AppearancePage)] = &[
   ),
   (
     "appearance/password-generator",
-    AppearancePage::PasswordGenerator,
+    AppearancePage::ApplicationInterface(Application::PasswordGenerator),
   ),
   (
     "appearance/ai-agents",

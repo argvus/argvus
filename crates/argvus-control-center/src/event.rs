@@ -220,7 +220,9 @@ fn handle_inner(app: &mut App, event: Event) {
       crate::settings_hub::HubAction::None => {}
     },
     Route::Accessibility | Route::AssistiveTools => {
-      if key.code == KeyCode::Esc {
+      if key.code == KeyCode::Esc
+        || (app.route == Route::Accessibility && key.code == KeyCode::Left)
+      {
         if !app.assistive.back_section() {
           app.back();
         }
@@ -230,9 +232,7 @@ fn handle_inner(app: &mut App, event: Event) {
         } else {
           crate::assistive::Page::AssistiveTools
         };
-        if let Some(route) = app.assistive.handle(page, key.code) {
-          app.open_search_route(route);
-        }
+        app.assistive.handle(page, key.code);
       }
     }
     Route::Launcher => {

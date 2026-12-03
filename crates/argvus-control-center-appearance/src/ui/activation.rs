@@ -47,20 +47,6 @@ impl AppearanceApp {
           );
         }
       }
-      Item::PasswordGenerator => self.go(AppearancePage::PasswordGenerator),
-      Item::PasswordGeneratorInterface(interface) => {
-        if self.state.password_generator_interface != interface {
-          self.apply(
-            tr(self.lang, "control_center.setting_applied").into(),
-            move || {
-              argvus_config_core::ConfigStore::from_environment()
-                .and_then(|store| store.update(INTERFACE_POINTER, interface.value().into()))
-                .map(|_| ())
-                .map_err(|error| error.to_string())
-            },
-          );
-        }
-      }
       Item::Themes => self.go(AppearancePage::Themes),
       Item::Accent => self.go(AppearancePage::Accents),
       Item::Wallpaper => self.go(AppearancePage::Wallpapers),

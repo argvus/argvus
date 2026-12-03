@@ -327,10 +327,11 @@ impl App {
       return;
     }
     if matches!(route, "accessibility" | "assistive-tools") {
-      self.assistive.reset();
       self.route = if route == "accessibility" {
+        self.assistive.open_accessibility();
         Route::Accessibility
       } else {
+        self.assistive.reset();
         Route::AssistiveTools
       };
       return;

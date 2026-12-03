@@ -37,11 +37,9 @@ pub(super) enum Item {
   DockReset,
   DockSettings,
   ApplicationStyle,
-  PasswordGenerator,
   ApplicationInterfaces,
   ToggleApplicationInterface(Application),
   ApplicationInterfaceChoice(Application, Interface),
-  PasswordGeneratorInterface(Interface),
   Themes,
   Accent,
   Wallpaper,
@@ -179,9 +177,6 @@ impl Item {
       Self::ApplicationInterfaces | Self::ToggleApplicationInterface(_) => icons::APPS,
       Self::ApplicationInterfaceChoice(_, Interface::Tui) => icons::TERMINAL,
       Self::ApplicationInterfaceChoice(_, Interface::Gtk) => icons::APPS,
-      Self::PasswordGenerator => icons::KEY,
-      Self::PasswordGeneratorInterface(Interface::Tui) => icons::TERMINAL,
-      Self::PasswordGeneratorInterface(Interface::Gtk) => icons::APPS,
       Self::Themes => icons::PALETTE,
       Self::Accent => icons::ACCENT,
       Self::Wallpaper => icons::WALLPAPER,
@@ -396,29 +391,24 @@ impl AppearanceApp {
       AppearancePage::Home => self.home_rows(),
       AppearancePage::Desktop => self.desktop_rows(),
       AppearancePage::ApplicationStyle => self.application_style_rows(),
-      AppearancePage::ApplicationInterfaces => {
-        std::iter::once(self.submenu(Item::PasswordGenerator, "control_center.password_generator"))
-          .chain(
-            Application::ALL
-              .into_iter()
-              .filter(|app| {
-                *app != Application::SpeechRecognition
-                  || argvus_config_core::keybindings::assistive_tools_available()
-              })
-              .map(|application| {
-                with_icon(
-                  Row::value(
-                    Item::ToggleApplicationInterface(application),
-                    application.label(self.lang),
-                    self.state.application_interfaces[application as usize].label(),
-                    Some(1),
-                  ),
-                  Some(icons::APPS),
-                )
-              }),
+      AppearancePage::ApplicationInterfaces => Application::ALL
+        .into_iter()
+        .filter(|app| {
+          *app != Application::SpeechRecognition
+            || argvus_config_core::keybindings::assistive_tools_available()
+        })
+        .map(|application| {
+          with_icon(
+            Row::value(
+              Item::ToggleApplicationInterface(application),
+              application.label(self.lang),
+              self.state.application_interfaces[application as usize].label(),
+              Some(1),
+            ),
+            Some(icons::APPS),
           )
-          .collect()
-      }
+        })
+        .collect(),
       AppearancePage::ApplicationInterface(application) => Interface::ALL
         .into_iter()
         .map(|interface| {
@@ -426,16 +416,6 @@ impl AppearanceApp {
             Item::ApplicationInterfaceChoice(application, interface),
             interface.label(),
             self.state.application_interfaces[application as usize] == interface,
-          )
-        })
-        .collect(),
-      AppearancePage::PasswordGenerator => Interface::ALL
-        .into_iter()
-        .map(|interface| {
-          self.choice_row(
-            Item::PasswordGeneratorInterface(interface),
-            interface.label(),
-            self.state.password_generator_interface == interface,
           )
         })
         .collect(),

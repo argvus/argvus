@@ -655,6 +655,8 @@ Quickshell: `launcher/Theme.qml`
 - Control Center → চেহারা → টাস্কবার → আইকন → ঐচ্ছিক মডিউল → পাসওয়ার্ড জেনারেটর · `/taskbar/icons/password_generator_enabled` = `true`
 - Control Center → চেহারা → অ্যাপ্লিকেশনের বিন্যাস → অ্যাপ্লিকেশনের ইন্টারফেস → পাসওয়ার্ড জেনারেটর · TUI (ডিফল্ট) / GTK
 
+তালিকা থেকেই GTK ও TUI-এর মধ্যে বদলান।
+
 ## এজেন্টরা / অপসারণযোগ্য ডিভাইস
 
 - Control Center → চেহারা → অ্যাপ্লিকেশনের বিন্যাস → অ্যাপ্লিকেশনের ইন্টারফেস → **এজেন্টরা** · GTK / TUI · `argvus control-center appearance ai-agents`
@@ -677,6 +679,8 @@ argvus control-center appearance application-interfaces
 ### অ্যাক্সেসিবিলিটি
 
 ডেস্কটপ & ইনপুট → অ্যাক্সেসিবিলিটি · `argvus control-center accessibility`
+
+গতি কমানোর চেকবক্স বদলাতে Enter বা Space চাপুন।
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 

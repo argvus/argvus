@@ -44,7 +44,6 @@ impl AppearanceApp {
     if matches!(
       page,
       AppearancePage::CustomThemes
-        | AppearancePage::PasswordGenerator
         | AppearancePage::ApplicationInterfaces
         | AppearancePage::ApplicationInterface(_)
     ) {
@@ -144,9 +143,7 @@ impl AppearanceApp {
       AppearancePage::Terminal | AppearancePage::ApplicationInterfaces => {
         self.go(AppearancePage::ApplicationStyle);
       }
-      AppearancePage::PasswordGenerator | AppearancePage::ApplicationInterface(_) => {
-        self.go(AppearancePage::ApplicationInterfaces)
-      }
+      AppearancePage::ApplicationInterface(_) => self.go(AppearancePage::ApplicationInterfaces),
       AppearancePage::OfficialThemes => self.go(AppearancePage::Themes),
       AppearancePage::ThemeFamilies { .. } => {
         self.go(AppearancePage::OfficialThemes);
@@ -312,10 +309,6 @@ impl AppearanceApp {
       AppearancePage::ApplicationInterface(application) => {
         format!("{interfaces_root} > {}", application.label(self.lang))
       }
-      AppearancePage::PasswordGenerator => format!(
-        "{interfaces_root} > {}",
-        tr(self.lang, "control_center.password_generator")
-      ),
       AppearancePage::Themes => {
         format!("{desktop_root} > {}", tr(self.lang, "control_center.theme"))
       }
