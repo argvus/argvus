@@ -137,28 +137,6 @@ fn exhausted_resource(output: &str) -> Option<&'static str> {
   None
 }
 
-#[cfg(test)]
-mod disk_space_tests {
-  use super::exhausted_resource;
-
-  #[test]
-  fn zero_free_inodes_requires_a_positive_inode_total() {
-    let header = "Avail Inodes IFree";
-    for (values, expected) in [
-      ("157556736 0 0", None),
-      ("157556736 - -", None),
-      ("157556736 4096 0", Some("inodes")),
-      ("157556736 4096 1", None),
-      ("0 0 0", Some("bytes")),
-    ] {
-      assert_eq!(
-        exhausted_resource(&format!("{header}\n{values}\n")),
-        expected
-      );
-    }
-  }
-}
-
 fn confirm(prompt: &str) -> Result<bool, String> {
   print!("{prompt} [y/N] ");
   io::stdout().flush().map_err(|error| error.to_string())?;
@@ -310,4 +288,26 @@ pub(super) fn apply(lang: Lang) -> Result<(), String> {
     version.trim()
   ))?;
   Ok(())
+}
+
+#[cfg(test)]
+mod disk_space_tests {
+  use super::exhausted_resource;
+
+  #[test]
+  fn zero_free_inodes_requires_a_positive_inode_total() {
+    let header = "Avail Inodes IFree";
+    for (values, expected) in [
+      ("157556736 0 0", None),
+      ("157556736 - -", None),
+      ("157556736 4096 0", Some("inodes")),
+      ("157556736 4096 1", None),
+      ("0 0 0", Some("bytes")),
+    ] {
+      assert_eq!(
+        exhausted_resource(&format!("{header}\n{values}\n")),
+        expected
+      );
+    }
+  }
 }

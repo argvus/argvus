@@ -487,7 +487,7 @@ fn draw_home_card(app: &App, frame: &mut Frame, area: Rect, card: &HomeCard) {
     let item_rect = Rect::new(item_area.x, item_area.y + row, item_area.width, 1);
     let is_selected = item.0 == app.home_selected;
     if is_selected {
-      argvus_tui::announcements::add(&item.1);
+      argvus_tui::announcements::add(item.1);
     }
     let style = if is_selected {
       Style::new()
