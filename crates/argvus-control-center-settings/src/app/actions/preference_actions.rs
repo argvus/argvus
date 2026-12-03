@@ -187,15 +187,29 @@ impl App {
       return;
     };
     let locale = info.locale.clone();
+    let previous = argvus_i18n::resolve_installed_locale(&argvus_i18n::user_locale());
     match locale::set_application_language(&locale) {
       Ok(()) => {
         self.lang = Lang::for_locale(&locale);
-        match locale::restart_control_panel() {
-          Ok(()) => self.success(tr(self.lang, "control_center.user_locale_applied").to_owned()),
-          Err(error) => {
-            eprintln!("could not reload the Control Panel locale in argvus-shell: {error}");
-            self.fail(tr(self.lang, "control_center.control_panel_restart_failed"));
-          }
+        let reader = if previous.as_deref() != Some(locale.as_str()) {
+          locale::restart_active_screen_reader()
+        } else {
+          Ok(())
+        };
+        let panel = locale::restart_control_panel();
+        if let Err(error) = &panel {
+          eprintln!("could not reload the Control Panel locale in argvus-shell: {error}");
+        }
+        if let Err(error) = reader {
+          eprintln!("could not restart Orca after a language change: {error}");
+          self.fail(tr(
+            self.lang,
+            "control_center.assistive_reader_restart_failed",
+          ));
+        } else if panel.is_err() {
+          self.fail(tr(self.lang, "control_center.control_panel_restart_failed"));
+        } else {
+          self.success(tr(self.lang, "control_center.user_locale_applied").to_owned());
         }
       }
       Err(error) => {

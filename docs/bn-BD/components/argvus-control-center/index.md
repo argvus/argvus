@@ -686,7 +686,7 @@ argvus control-center appearance application-interfaces
 
 Orca চালু থাকলে নতুন ARGVUS টার্মিনাল অ্যাপ অ্যাক্সেসযোগ্য VTE টার্মিনাল ব্যবহার করে। Control Center নেভিগেশন ও নির্বাচিত মেনু আইটেম ঘোষণা করে। টার্মিনাল ARGVUS থিম ব্যবহার করে। সক্রিয় উইন্ডো বন্ধ করলে বর্তমান পাঠ থেমে যায়।
 
-Orca চালু হলে তার কণ্ঠ ARGVUS ইন্টারফেসের ভাষা অনুসরণ করে।
+Orca চলমান থাকলে ARGVUS ইন্টারফেসের ভাষা বদলানোর সময় সেটি স্বয়ংক্রিয়ভাবে পুনরায় চালু হয়।
 
 `argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
 

@@ -675,7 +675,7 @@ argvus control-center appearance application-interfaces
 
 Orca가 실행 중이면 새 ARGVUS 터미널 앱에서 접근 가능한 VTE를 사용합니다. 제어 센터는 이동 경로와 선택한 메뉴 항목을 읽어 줍니다. 터미널은 ARGVUS 테마를 사용합니다. 활성 창을 닫으면 현재 읽기가 중단됩니다.
 
-Orca는 다음 시작 시 ARGVUS 인터페이스 언어를 사용합니다.
+Orca가 실행 중이면 ARGVUS 인터페이스 언어가 바뀔 때 자동으로 다시 시작됩니다.
 
 `argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
 

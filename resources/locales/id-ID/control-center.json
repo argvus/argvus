@@ -1,5 +1,6 @@
 {
-  "control_center.assistive_reader_language": "Orca menggunakan bahasa antarmuka ARGVUS saat dijalankan kembali.",
+  "control_center.assistive_reader_language": "Jika sedang berjalan, Orca otomatis dimulai ulang saat bahasa antarmuka ARGVUS berubah.",
+  "control_center.assistive_reader_restart_failed": "Bahasa disimpan, tetapi Orca tidak dapat dimulai ulang.",
   "control_center.dock_new_window_unavailable": "Tindakan jendela baru tidak tersedia. Pilih jendela yang sudah terbuka.",
   "control_center.dock_workspace_scope": "Cakupan ruang kerja",
   "control_center.dock_current_workspace_only": "Hanya ruang kerja saat ini",

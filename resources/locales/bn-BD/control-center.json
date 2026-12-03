@@ -1,5 +1,6 @@
 {
-  "control_center.assistive_reader_language": "Orca চালু হলে তার কণ্ঠ ARGVUS ইন্টারফেসের ভাষা অনুসরণ করে।",
+  "control_center.assistive_reader_language": "Orca চলমান থাকলে ARGVUS ইন্টারফেসের ভাষা বদলানোর সময় সেটি স্বয়ংক্রিয়ভাবে পুনরায় চালু হয়।",
+  "control_center.assistive_reader_restart_failed": "ভাষা সংরক্ষিত হয়েছে, কিন্তু Orca পুনরায় চালু করা যায়নি।",
   "control_center.dock_new_window_unavailable": "নতুন উইন্ডো খোলার ব্যবস্থা নেই। বিদ্যমান উইন্ডো বেছে নিন।",
   "control_center.dock_workspace_scope": "ওয়ার্কস্পেসের পরিসর",
   "control_center.dock_current_workspace_only": "শুধু বর্তমান ওয়ার্কস্পেস",

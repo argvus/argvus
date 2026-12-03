@@ -148,6 +148,30 @@ pub fn set_application_language(locale: &str) -> Result<(), UserLocaleError> {
   save_application_language(&path, locale, &installed)
 }
 
+pub fn restart_active_screen_reader() -> std::io::Result<()> {
+  const UNIT: &str = "argvus-screen-reader.service";
+  let active = argvus_control_center_core::process::command("systemctl")
+    .args(["--user", "is-active", "--quiet", UNIT])
+    .stdin(Stdio::null())
+    .output()?;
+  if !active.status.success() {
+    return Ok(());
+  }
+  let output = argvus_control_center_core::process::command("systemctl")
+    .args(["--user", "try-restart", UNIT])
+    .stdin(Stdio::null())
+    .output()?;
+  if output.status.success() {
+    return Ok(());
+  }
+  let detail = String::from_utf8_lossy(&output.stderr);
+  Err(std::io::Error::other(format!(
+    "systemctl {}: {}",
+    output.status,
+    detail.trim()
+  )))
+}
+
 pub fn restart_control_panel() -> std::io::Result<()> {
   let active = argvus_control_center_core::process::command("systemctl")
     .args(["--user", "is-active", "--quiet", "argvus-shell.service"])

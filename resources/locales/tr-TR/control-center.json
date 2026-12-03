@@ -1,5 +1,6 @@
 {
-  "control_center.assistive_reader_language": "Orca bir sonraki başlangıçta ARGVUS arayüz dilini kullanır.",
+  "control_center.assistive_reader_language": "Orca çalışıyorsa ARGVUS arayüz dili değiştiğinde otomatik olarak yeniden başlar.",
+  "control_center.assistive_reader_restart_failed": "Dil kaydedildi ancak Orca yeniden başlatılamadı.",
   "control_center.dock_new_window_unavailable": "Yeni pencere açma eylemi yok. Mevcut bir pencere seçin.",
   "control_center.dock_workspace_scope": "Çalışma alanı kapsamı",
   "control_center.dock_current_workspace_only": "Yalnızca mevcut çalışma alanı",

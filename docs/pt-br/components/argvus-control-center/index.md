@@ -785,6 +785,6 @@ Ferramentas e diagnóstico → Ferramentas assistivas · `argvus control-center 
 
 Com o Orca ativo, novas TUIs do ARGVUS usam o terminal acessível VTE. O Control Center anuncia a navegação e os itens de menu selecionados. O terminal usa o tema do ARGVUS. Fechar a janela em foco interrompe a leitura em andamento.
 
-Na próxima ativação, o Orca usará o idioma da interface do ARGVUS.
+Se o Orca estiver ativo, ele reinicia automaticamente ao mudar o idioma da interface do ARGVUS.
 
 Use **Atualizar tudo** ou execute `argvus update apply` em um console de texto para atualizar todos os repositórios do pacman. A operação mostra o espaço livre, os serviços do sistema com falha e se é possível criar um snapshot da raiz. Sem integração com o Snapper, é preciso confirmar para continuar. Mantenha um backup independente dos arquivos pessoais. Consulte `/usr/share/argvus/update-recovery.txt` para recuperação offline. · `argvus-assistive-tools`

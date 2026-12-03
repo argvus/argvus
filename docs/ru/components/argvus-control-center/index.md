@@ -676,7 +676,7 @@ argvus control-center appearance application-interfaces
 
 Когда Orca работает, новые терминальные приложения ARGVUS используют доступный терминал VTE. Центр управления озвучивает переходы и выбранные пункты меню. Терминал использует тему ARGVUS. Закрытие активного окна прерывает текущее чтение.
 
-При следующем запуске Orca использует язык интерфейса ARGVUS.
+Если Orca запущен, он автоматически перезапускается при смене языка интерфейса ARGVUS.
 
 `argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
 

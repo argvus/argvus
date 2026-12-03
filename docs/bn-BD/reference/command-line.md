@@ -282,4 +282,4 @@ argvus dictation status
 - স্ক্রিন রিডার (Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle`
 - কথা শনাক্তকরণ (Whisper) · `Super+Ctrl+D` · `argvus dictation toggle`
 
-Orca চালু হলে তার কণ্ঠ ARGVUS ইন্টারফেসের ভাষা অনুসরণ করে।
+Orca চলমান থাকলে ARGVUS ইন্টারফেসের ভাষা বদলানোর সময় সেটি স্বয়ংক্রিয়ভাবে পুনরায় চালু হয়।

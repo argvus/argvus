@@ -684,7 +684,7 @@ argvus control-center appearance application-interfaces
 
 Orca の実行中、新しく開く ARGVUS の端末アプリはアクセシブルな VTE を使います。コントロールセンターは移動先と選択項目を読み上げます。 端末は ARGVUS のテーマを使い、フォーカス中のウィンドウを閉じると読み上げを中断します。
 
-Orca は次回起動時に ARGVUS の表示言語を使用します。
+Orca が実行中の場合、ARGVUS の表示言語を変更すると自動で再起動します。
 
 `argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
 

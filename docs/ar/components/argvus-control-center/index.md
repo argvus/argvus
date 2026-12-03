@@ -752,7 +752,7 @@ Desktop " Input → إمكانية الوصول · `argvus control-center access
 
 عند تشغيل Orca، تستخدم تطبيقات ARGVUS الطرفية الجديدة طرفية VTE الميسّرة. يعلن مركز التحكم عن التنقل وعناصر القائمة المحددة. تستخدم الطرفية سمة ARGVUS. يؤدي إغلاق نافذتها النشطة إلى إيقاف القراءة الحالية.
 
-يتبع صوت Orca لغة واجهة ARGVUS عند تشغيله.
+يُعاد تشغيل Orca تلقائيًا عند تغيير لغة واجهة ARGVUS إذا كان يعمل.
 
 `argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
 

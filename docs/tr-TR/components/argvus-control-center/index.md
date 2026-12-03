@@ -736,7 +736,7 @@ Araçlar & Tanılar → Yardımcı Araçlar · `argvus control-center assistive-
 
 Orca çalışırken yeni ARGVUS terminal uygulamaları erişilebilir VTE terminalini kullanır. Denetim Merkezi gezinmeyi ve seçilen menü öğelerini duyurur. Terminal ARGVUS temasını kullanır. Etkin pencere kapatıldığında geçerli okuma durur.
 
-Orca bir sonraki başlangıçta ARGVUS arayüz dilini kullanır.
+Orca çalışıyorsa ARGVUS arayüz dili değiştiğinde otomatik olarak yeniden başlar.
 
 `argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
 

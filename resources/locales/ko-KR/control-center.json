@@ -1,5 +1,6 @@
 {
-  "control_center.assistive_reader_language": "Orca는 다음 시작 시 ARGVUS 인터페이스 언어를 사용합니다.",
+  "control_center.assistive_reader_language": "Orca가 실행 중이면 ARGVUS 인터페이스 언어가 바뀔 때 자동으로 다시 시작됩니다.",
+  "control_center.assistive_reader_restart_failed": "언어를 저장했지만 Orca를 다시 시작하지 못했습니다.",
   "control_center.dock_new_window_unavailable": "새 창을 여는 동작이 없습니다. 기존 창을 선택하세요.",
   "control_center.dock_workspace_scope": "작업 공간 범위",
   "control_center.dock_current_workspace_only": "현재 작업 공간만",

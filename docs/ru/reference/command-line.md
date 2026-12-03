@@ -296,4 +296,4 @@ argvus dictation status
 - Экранный диктор (Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle`
 - Распознавание речи (Whisper) · `Super+Ctrl+D` · `argvus dictation toggle`
 
-При следующем запуске Orca использует язык интерфейса ARGVUS.
+Если Orca запущен, он автоматически перезапускается при смене языка интерфейса ARGVUS.

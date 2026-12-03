@@ -296,4 +296,4 @@ El micrófono está silenciado. Actívalo para usar el dictado.
 - Lector de pantalla (Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle`
 - Reconocimiento de voz (Whisper) · `Super+Ctrl+D` · `argvus dictation toggle`
 
-Orca usa el idioma de la interfaz de ARGVUS al volver a iniciarse.
+Si Orca está activo, se reinicia automáticamente al cambiar el idioma de la interfaz de ARGVUS.

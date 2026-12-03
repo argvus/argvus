@@ -790,6 +790,6 @@ Tools & Diagnostics → Assistive Tools · `argvus control-center assistive-tool
 
 With Orca running, new ARGVUS terminal apps use the accessible VTE terminal. The Control Center announces navigation and selected menu items. The terminal uses the ARGVUS theme. Closing its focused window stops the current speech.
 
-Orca uses the ARGVUS interface language the next time it starts.
+If Orca is running, it restarts automatically when the ARGVUS interface language changes.
 
 Use **Upgrade all** or run `argvus update apply` from a text console for the assisted full pacman update. The operation reports free space, failed system services and whether a compatible root snapshot can be created. Without Snapper integration, proceeding requires explicit confirmation. Keep independent backups of personal files. See `/usr/share/argvus/update-recovery.txt` for offline recovery instructions. · `argvus-assistive-tools`

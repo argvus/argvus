@@ -693,7 +693,7 @@ Tools und Diagnose → Bedienungshilfen · `argvus control-center assistive-tool
 
 Bei aktivem Orca verwenden neue ARGVUS-Terminalanwendungen das barrierefreie VTE-Terminal. Das Control Center gibt Navigation und ausgewählte Menüeinträge aus. Das Terminal verwendet das ARGVUS-Design. Beim Schließen des aktiven Fensters endet die aktuelle Sprachausgabe.
 
-Beim Start folgt die Orca-Stimme der ARGVUS-Oberflächensprache.
+Wenn Orca läuft, wird es beim Wechsel der ARGVUS-Oberflächensprache automatisch neu gestartet.
 
 `argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
 

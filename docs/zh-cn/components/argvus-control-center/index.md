@@ -676,7 +676,7 @@ argvus control-center appearance application-interfaces
 
 Orca 运行时，新打开的 ARGVUS 终端应用会使用无障碍 VTE 终端。控制中心会播报导航位置和选中的菜单项。 终端使用 ARGVUS 主题。关闭当前聚焦的窗口会中断正在进行的朗读。
 
-Orca 下次启动时将使用 ARGVUS 的界面语言。
+如果 Orca 正在运行，更改 ARGVUS 界面语言时它会自动重启。
 
 `argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
 

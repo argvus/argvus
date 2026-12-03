@@ -743,7 +743,7 @@ Công cụ & chẩn đoán → Công cụ hỗ trợ · `argvus control-center a
 
 Khi Orca đang chạy, ứng dụng terminal ARGVUS mới dùng VTE hỗ trợ tiếp cận. Trung tâm Điều khiển đọc đường dẫn và mục menu đang chọn. Terminal dùng giao diện ARGVUS. Đóng cửa sổ đang được chọn sẽ dừng phần đang đọc.
 
-Orca dùng ngôn ngữ giao diện ARGVUS ở lần khởi động tiếp theo.
+Nếu Orca đang chạy, trình đọc sẽ tự khởi động lại khi ngôn ngữ giao diện ARGVUS thay đổi.
 
 `argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
 

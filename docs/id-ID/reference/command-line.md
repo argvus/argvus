@@ -297,4 +297,4 @@ Mikrofon dibisukan. Aktifkan kembali mikrofon untuk menggunakan dikte.
 - Pembaca layar (Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle`
 - Pengenalan suara (Whisper) · `Super+Ctrl+D` · `argvus dictation toggle`
 
-Orca menggunakan bahasa antarmuka ARGVUS saat dijalankan kembali.
+Jika sedang berjalan, Orca otomatis dimulai ulang saat bahasa antarmuka ARGVUS berubah.

@@ -740,7 +740,7 @@ argvus control-center appearance application-interfaces
 
 Orca चालू होने पर नए ARGVUS टर्मिनल ऐप सुलभ VTE टर्मिनल का उपयोग करते हैं। Control Center नेविगेशन और चुने गए मेनू आइटम की घोषणा करता है। टर्मिनल ARGVUS थीम का उपयोग करता है। सक्रिय विंडो बंद करने पर मौजूदा वाचन रुक जाता है।
 
-अगली बार शुरू होने पर Orca, ARGVUS इंटरफ़ेस की भाषा का उपयोग करता है।
+Orca चल रहा हो तो ARGVUS इंटरफ़ेस की भाषा बदलने पर वह अपने आप दोबारा शुरू होता है।
 
 `argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
 

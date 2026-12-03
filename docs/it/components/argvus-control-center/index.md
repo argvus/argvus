@@ -679,7 +679,7 @@ Strumenti e diagnostica → Strumenti assistivi · `argvus control-center assist
 
 Con Orca attivo, le nuove applicazioni da terminale ARGVUS usano VTE. Il Centro di controllo annuncia la navigazione e le voci selezionate. Il terminale usa il tema di ARGVUS. Chiudendo la finestra attiva si interrompe la lettura in corso.
 
-Al prossimo avvio Orca usa la lingua dell’interfaccia ARGVUS.
+Se Orca è in esecuzione, si riavvia automaticamente quando cambia la lingua dell’interfaccia ARGVUS.
 
 `argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
 

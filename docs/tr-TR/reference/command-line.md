@@ -299,4 +299,4 @@ Mikrofon sessize alınmış. Dikteyi kullanmak için mikrofonun sesini açın.
 - Ekran okuyucu (Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle`
 - Konuşma tanıma (Whisper) · `Super+Ctrl+D` · `argvus dictation toggle`
 
-Orca bir sonraki başlangıçta ARGVUS arayüz dilini kullanır.
+Orca çalışıyorsa ARGVUS arayüz dili değiştiğinde otomatik olarak yeniden başlar.

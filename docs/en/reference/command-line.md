@@ -305,4 +305,4 @@ The microphone is muted. Unmute it to use dictation.
 - Screen reader (by Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle`
 - Speech recognition (by Whisper) · `Super+Ctrl+D` · `argvus dictation toggle`
 
-Orca uses the ARGVUS interface language the next time it starts.
+If Orca is running, it restarts automatically when the ARGVUS interface language changes.

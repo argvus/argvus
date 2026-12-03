@@ -296,4 +296,4 @@ argvus dictation status
 - スクリーンリーダー (Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle`
 - 音声認識 (Whisper) · `Super+Ctrl+D` · `argvus dictation toggle`
 
-Orca は次回起動時に ARGVUS の表示言語を使用します。
+Orca が実行中の場合、ARGVUS の表示言語を変更すると自動で再起動します。

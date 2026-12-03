@@ -1,5 +1,6 @@
 {
-  "control_center.assistive_reader_language": "При следующем запуске Orca использует язык интерфейса ARGVUS.",
+  "control_center.assistive_reader_language": "Если Orca запущен, он автоматически перезапускается при смене языка интерфейса ARGVUS.",
+  "control_center.assistive_reader_restart_failed": "Язык сохранён, но перезапустить Orca не удалось.",
   "control_center.dock_new_window_unavailable": "Действие открытия нового окна недоступно. Выберите существующее окно.",
   "control_center.dock_workspace_scope": "Область рабочих пространств",
   "control_center.dock_current_workspace_only": "Только текущее рабочее пространство",
