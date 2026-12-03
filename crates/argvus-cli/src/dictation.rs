@@ -29,6 +29,14 @@ pub(crate) fn run(arguments: &[OsString]) -> Outcome {
   }
   crate::assistive_tools::require_package()?;
   match arguments {
+    [action] if action == "--result-tui" => {
+      let directory = runtime()?;
+      if fs::read_to_string(directory.join("status")).ok().as_deref() != Some("ready") {
+        return Err(Failure::new(USAGE));
+      }
+      let text = fs::read_to_string(directory.join("transcript.txt")).map_err(Failure::new)?;
+      return crate::dictation_result::tui(&text, lang());
+    }
     [action] if action == "--help" || action == "-h" => println!("{USAGE}"),
     [action] if action == "start" => start()?,
     [action] if action == "stop" => request_stop()?,
@@ -272,37 +280,46 @@ fn worker(microphone: &str) -> Result<(), Failure> {
   let locale = argvus_i18n::user_locale();
   let lang = lang();
   let common = Lang::for_domain(&locale, "common");
-  let indicator = gtk::Window::builder()
-    .title(lang.tr("title"))
-    .decorated(false)
-    .build();
-  indicator.init_layer_shell();
+  let title = crate::dictation_result::title(lang);
+  let indicator = argvus_theme_selector::picker::window("argvus-dictation", title, &locale);
+  indicator.set_default_size(420, -1);
+  indicator.set_resizable(false);
   indicator.set_layer(Layer::Overlay);
   indicator.set_anchor(Edge::Top, true);
+  // Respect the exclusive area reserved by the top taskbar.
+  indicator.set_exclusive_zone(0);
   indicator.set_margin(Edge::Top, 12);
   indicator.set_keyboard_mode(gtk4_layer_shell::KeyboardMode::OnDemand);
 
-  let label = gtk::Label::new(Some(&lang.tr("starting")));
-  let microphone_icon = gtk::Image::from_icon_name("audio-input-microphone-symbolic");
-  let stop = gtk::Button::with_label(&lang.tr("stop"));
-  let cancel = gtk::Button::with_label(&common.tr("cancel"));
-  let panel = gtk::Box::new(gtk::Orientation::Horizontal, 10);
-  panel.set_margin_top(12);
-  panel.set_margin_bottom(12);
-  panel.set_margin_start(12);
-  panel.set_margin_end(12);
-  panel.append(&microphone_icon);
-  panel.append(&label);
-  panel.append(&stop);
-  panel.append(&cancel);
-  indicator.set_child(Some(&panel));
+  let panel = argvus_theme_selector::picker::panel(&indicator, title);
+  let label = gtk::Label::builder()
+    .label(lang.tr("starting"))
+    .accessible_role(gtk::AccessibleRole::Status)
+    .build();
+  let status = gtk::Box::new(gtk::Orientation::Horizontal, 10);
+  status.append(&gtk::Image::from_icon_name(
+    "audio-input-microphone-symbolic",
+  ));
+  status.append(&label);
+  panel.append(&status);
+  let cancel_label = argvus_i18n::tr(common, "cancel");
+  let recording_keys = gtk::Box::new(gtk::Orientation::Vertical, 0);
+  argvus_theme_selector::picker::footer(
+    &recording_keys,
+    &[
+      ("Enter", argvus_i18n::tr(lang, "stop")),
+      ("Esc", cancel_label),
+    ],
+  );
+  recording_keys.set_visible(false);
+  let cancel_keys = gtk::Box::new(gtk::Orientation::Vertical, 0);
+  argvus_theme_selector::picker::footer(&cancel_keys, &[("Esc", cancel_label)]);
+  panel.append(&recording_keys);
+  panel.append(&cancel_keys);
 
   let stopped = Rc::new(Cell::new(false));
   let cancelled = Rc::new(Cell::new(false));
-  let flag = Rc::clone(&stopped);
-  stop.connect_clicked(move |_| flag.set(true));
-  let flag = Rc::clone(&cancelled);
-  cancel.connect_clicked(move |_| flag.set(true));
+  let can_stop = Rc::new(Cell::new(false));
   let flag = Rc::clone(&cancelled);
   indicator.connect_close_request(move |_| {
     flag.set(true);
@@ -310,9 +327,14 @@ fn worker(microphone: &str) -> Result<(), Failure> {
   });
   let keyboard = gtk::EventControllerKey::new();
   let flag = Rc::clone(&cancelled);
+  let stop = Rc::clone(&stopped);
+  let ready = Rc::clone(&can_stop);
   keyboard.connect_key_pressed(move |_, key, _, _| {
     if key == gtk::gdk::Key::Escape {
       flag.set(true);
+      gtk::glib::Propagation::Stop
+    } else if ready.get() && matches!(key, gtk::gdk::Key::Return | gtk::gdk::Key::KP_Enter) {
+      stop.set(true);
       gtk::glib::Propagation::Stop
     } else {
       gtk::glib::Propagation::Proceed
@@ -325,7 +347,10 @@ fn worker(microphone: &str) -> Result<(), Failure> {
   while !indicator.is_mapped() && !cancelled.get() && Instant::now() < deadline {
     tick(&context);
   }
-  if cancelled.get() || !indicator.is_mapped() {
+  if cancelled.get() {
+    return Ok(());
+  }
+  if !indicator.is_mapped() {
     return Err(Failure::new(lang.tr("failed")));
   }
 
@@ -360,6 +385,9 @@ fn worker(microphone: &str) -> Result<(), Failure> {
     if !recording_ready && fs::metadata(&audio).is_ok_and(|metadata| metadata.len() > 44) {
       recording_ready = true;
       label.set_text(&lang.tr("recording"));
+      can_stop.set(true);
+      recording_keys.set_visible(true);
+      cancel_keys.set_visible(false);
       write_status(&directory, "recording")?;
     }
     if !recording_ready && started.elapsed() > Duration::from_secs(5) {
@@ -398,7 +426,9 @@ fn worker(microphone: &str) -> Result<(), Failure> {
   }
 
   fs::remove_file(socket_path).map_err(Failure::new)?;
-  stop.set_sensitive(false);
+  can_stop.set(false);
+  recording_keys.set_visible(false);
+  cancel_keys.set_visible(true);
   label.set_text(&lang.tr("transcribing"));
   write_status(&directory, "transcribing")?;
   let mut inference = ChildGuard(
@@ -432,10 +462,13 @@ fn worker(microphone: &str) -> Result<(), Failure> {
   let text_file = transcript.with_extension("txt");
   let result = fs::read_to_string(&text_file).map_err(Failure::new)?;
   fs::remove_file(audio).map_err(Failure::new)?;
-  fs::remove_file(text_file).map_err(Failure::new)?;
   write_status(&directory, "ready")?;
-  indicator.close();
-  crate::ocr::show_result_with_title(&result, &lang.tr("title"))
+  indicator.set_visible(false);
+  // Flush the layer-surface unmap before handing keyboard focus to the viewer.
+  tick(&context);
+  let shown = crate::dictation_result::show(&result, lang);
+  let cleanup = fs::remove_file(text_file).map_err(Failure::new);
+  shown.and(cleanup)
 }
 
 fn tick(context: &gtk::glib::MainContext) {

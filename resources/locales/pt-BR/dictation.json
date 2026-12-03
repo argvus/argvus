@@ -1,4 +1,8 @@
 {
+  "confirm_uncopied": "Você não copiou o texto transcrito. Quer realmente sair?",
+  "window_title": "Reconhecimento de fala",
+  "copied": "Transcrição copiada.",
+  "empty_result": "Nenhuma fala foi reconhecida.",
   "reader_voice_unavailable": "A voz do leitor de tela não está disponível no idioma selecionado.",
   "title": "Ditado",
   "starting": "Iniciando gravação",

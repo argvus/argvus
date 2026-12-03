@@ -791,6 +791,12 @@ Alterar o tema ou a disposição mantém as preferências de interface guardadas
 
 Ferramentas e Diagnósticos → Ferramentas de acessibilidade · `argvus control-center assistive-tools`
 
+**Reconhecimento de fala** · GTK / TUI. Escolha a interface da transcrição em Interfaces de aplicações. O indicador de gravação usa sempre GTK.
+
+- GTK · `Enter` Parar · `Esc` Cancelar
+- GTK / TUI · `Enter` Copiar · `Esc` Fechar
+  > Ainda não copiou o texto transcrito. Pretende mesmo fechar a janela?
+
 Com o Orca ativo, as novas aplicações de terminal do ARGVUS usam o terminal acessível VTE. O Control Center anuncia a navegação e os itens selecionados. O terminal usa o tema do ARGVUS. Fechar a janela com foco interrompe a leitura em curso.
 
 Se o Orca estiver ativo, reinicia automaticamente ao alterar o idioma da interface do ARGVUS.

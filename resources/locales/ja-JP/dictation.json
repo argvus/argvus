@@ -1,4 +1,8 @@
 {
+  "confirm_uncopied": "文字起こしをコピーしていません。ウィンドウを閉じますか？",
+  "window_title": "音声認識",
+  "copied": "文字起こしをコピーしました。",
+  "empty_result": "音声を認識できませんでした。",
   "reader_voice_unavailable": "選択した言語のスクリーンリーダー音声は利用できません。",
   "title": "音声入力",
   "starting": "録音を開始しています",

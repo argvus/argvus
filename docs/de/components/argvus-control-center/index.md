@@ -691,6 +691,12 @@ Desktop & Eingabe → Barrierefreiheit · `argvus control-center accessibility`
 
 Tools und Diagnose → Bedienungshilfen · `argvus control-center assistive-tools`
 
+**Spracherkennung** · GTK / TUI. Die Ansicht für das Transkript lässt sich unter den Anwendungsschnittstellen auswählen. Die Aufnahmeanzeige bleibt in GTK.
+
+- GTK · `Enter` Stoppen · `Esc` Abbrechen
+- GTK / TUI · `Enter` Kopieren · `Esc` Schließen
+  > Sie haben das Transkript noch nicht kopiert. Möchten Sie das Fenster wirklich schließen?
+
 Bei aktivem Orca verwenden neue ARGVUS-Terminalanwendungen das barrierefreie VTE-Terminal. Das Control Center gibt Navigation und ausgewählte Menüeinträge aus. Das Terminal verwendet das ARGVUS-Design. Beim Schließen des aktiven Fensters endet die aktuelle Sprachausgabe.
 
 Wenn Orca läuft, wird es beim Wechsel der ARGVUS-Oberflächensprache automatisch neu gestartet.

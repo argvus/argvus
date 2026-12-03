@@ -1,4 +1,8 @@
 {
+  "confirm_uncopied": "Sie haben das Transkript noch nicht kopiert. Möchten Sie das Fenster wirklich schließen?",
+  "window_title": "Spracherkennung",
+  "copied": "Transkript kopiert.",
+  "empty_result": "Keine Sprache erkannt.",
   "reader_voice_unavailable": "Die Stimme für die gewählte Sprache ist nicht verfügbar.",
   "title": "Diktat",
   "starting": "Aufnahme wird gestartet",

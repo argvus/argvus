@@ -167,7 +167,7 @@ pub(crate) fn taskbar(reader: bool, state: &str) -> Outcome {
       _ => "off",
     };
     (
-      if state == "recording" { "󰍬" } else { "󰍭" },
+      if state == "recording" { "󱅰" } else { "󰍥" },
       lang.tr("speech_recognition"),
       lang.tr(key),
     )

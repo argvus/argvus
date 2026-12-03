@@ -674,6 +674,12 @@ argvus control-center appearance application-interfaces
 
 工具和诊断 → 辅助工具 · `argvus control-center assistive-tools`
 
+**语音识别** · GTK / TUI. 在应用程序界面设置中选择转写查看器。录音指示器始终使用 GTK。
+
+- GTK · `Enter` 停止 · `Esc` 取消
+- GTK / TUI · `Enter` 复制 · `Esc` 关闭
+  > 你还没有复制转写文本。确定要关闭窗口吗？
+
 Orca 运行时，新打开的 ARGVUS 终端应用会使用无障碍 VTE 终端。控制中心会播报导航位置和选中的菜单项。 终端使用 ARGVUS 主题。关闭当前聚焦的窗口会中断正在进行的朗读。
 
 如果 Orca 正在运行，更改 ARGVUS 界面语言时它会自动重启。

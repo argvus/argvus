@@ -1,4 +1,8 @@
 {
+  "confirm_uncopied": "Non hai copiato la trascrizione. Vuoi davvero chiudere la finestra?",
+  "window_title": "Riconoscimento vocale",
+  "copied": "Trascrizione copiata.",
+  "empty_result": "Nessun parlato riconosciuto.",
   "reader_voice_unavailable": "La voce del lettore di schermo non è disponibile nella lingua selezionata.",
   "title": "Dettatura",
   "starting": "Avvio della registrazione",

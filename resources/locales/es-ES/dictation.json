@@ -1,4 +1,8 @@
 {
+  "confirm_uncopied": "No has copiado la transcripción. ¿Seguro que quieres cerrar la ventana?",
+  "window_title": "Reconocimiento de voz",
+  "copied": "Transcripción copiada.",
+  "empty_result": "No se reconoció ninguna voz.",
   "reader_voice_unavailable": "La voz del lector de pantalla no está disponible en el idioma seleccionado.",
   "title": "Dictado",
   "starting": "Iniciando la grabación",

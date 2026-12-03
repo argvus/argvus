@@ -24,6 +24,14 @@ pub fn window(namespace: &str, title: &str, locale: &str) -> gtk::Window {
   window
 }
 
+/// Applies the picker theme to an ordinary, resizable application window.
+pub fn style_toplevel(window: &gtk::Window, locale: &str) {
+  let (width, height) = picker_size();
+  window.set_default_size(width, height);
+  window.add_css_class("argvus-picker");
+  apply_theme(window, locale);
+}
+
 /// Applies the shared full-screen themed backdrop used by desktop overlays.
 pub fn fullscreen_backdrop(window: &gtk::Window, content: &impl IsA<gtk::Widget>) {
   if window.is_layer_window() {
@@ -248,6 +256,7 @@ fn apply_theme(window: &gtk::Window, locale: &str) {
      .argvus-picker list row:selected {{ background: alpha({accent}, .23); border-color: {accent}; color: {fg}; }}
      .argvus-picker list.inactive-selection row:selected {{ background: transparent; border-color: transparent; border-bottom-color: alpha({fg}, .22); }}
      .argvus-picker list row:focus-visible {{ outline: 1px solid {accent}; outline-offset: -2px; }}
+     .argvus-picker .speech-transcript, .argvus-picker .speech-transcript text {{ background: transparent; color: {fg}; }}
      .argvus-picker .header {{ border-bottom: 1px solid alpha({fg}, .22); padding-bottom: 10px; }}
      .argvus-picker .row-title {{ font-weight: bold; }}
      .argvus-picker .detail {{ color: alpha({fg}, .8); }}

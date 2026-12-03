@@ -292,6 +292,12 @@ argvus dictation status
 
 `argvus dictation model import FILE`
 
+**Konuşma tanıma** · GTK / TUI. Döküm görüntüleyicisini Uygulama Arayüzleri bölümünden seçin. Kayıt göstergesi GTK kullanır.
+
+- GTK · `Enter` Durdur · `Esc` Cancel
+- GTK / TUI · `Enter` Kopyala · `Esc` Kapat
+  > Dökümü kopyalamadınız. Pencereyi gerçekten kapatmak istiyor musunuz?
+
 Mikrofon sessize alınmış. Dikteyi kullanmak için mikrofonun sesini açın.
 
 ### Yardımcı Araçlar · `argvus-assistive-tools`

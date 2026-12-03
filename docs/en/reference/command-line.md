@@ -298,6 +298,12 @@ argvus dictation status
 
 `argvus dictation model import FILE`
 
+**Speech Recognition** · GTK / TUI. Choose the transcript viewer in Application Interfaces. The recording indicator always uses GTK.
+
+- GTK · `Enter` Stop · `Esc` Cancel
+- GTK / TUI · `Enter` Copy · `Esc` Close
+  > You haven't copied the transcript. Do you really want to close the window?
+
 The microphone is muted. Unmute it to use dictation.
 
 ### Assistive Tools · `argvus-assistive-tools`

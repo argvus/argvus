@@ -1,4 +1,8 @@
 {
+  "confirm_uncopied": "Dökümü kopyalamadınız. Pencereyi gerçekten kapatmak istiyor musunuz?",
+  "window_title": "Konuşma tanıma",
+  "copied": "Döküm kopyalandı.",
+  "empty_result": "Konuşma tanınmadı.",
   "reader_voice_unavailable": "Seçilen dilde ekran okuyucu sesi kullanılamıyor.",
   "title": "Dikte",
   "starting": "Kayıt başlatılıyor",

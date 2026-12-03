@@ -673,6 +673,12 @@ argvus control-center appearance application-interfaces
 
 도구 및 진단 → 보조 도구 · `argvus control-center assistive-tools`
 
+**음성 인식** · GTK / TUI. 응용 프로그램 인터페이스에서 변환 결과 표시 방식을 선택합니다. 녹음 표시기는 GTK를 사용합니다.
+
+- GTK · `Enter` 중지 · `Esc` 취소
+- GTK / TUI · `Enter` 복사 · `Esc` 닫기
+  > 변환된 텍스트를 복사하지 않았습니다. 창을 닫으시겠습니까?
+
 Orca가 실행 중이면 새 ARGVUS 터미널 앱에서 접근 가능한 VTE를 사용합니다. 제어 센터는 이동 경로와 선택한 메뉴 항목을 읽어 줍니다. 터미널은 ARGVUS 테마를 사용합니다. 활성 창을 닫으면 현재 읽기가 중단됩니다.
 
 Orca가 실행 중이면 ARGVUS 인터페이스 언어가 바뀔 때 자동으로 다시 시작됩니다.

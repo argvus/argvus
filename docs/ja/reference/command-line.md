@@ -289,6 +289,12 @@ argvus dictation status
 
 `argvus dictation model import FILE`
 
+**音声認識** · GTK / TUI. 文字起こしの表示形式はアプリケーションインターフェースで選択できます。録音表示には GTK を使います。
+
+- GTK · `Enter` 停止 · `Esc` キャンセル
+- GTK / TUI · `Enter` コピー · `Esc` 閉じる
+  > 文字起こしをコピーしていません。ウィンドウを閉じますか？
+
 マイクがミュートされています。音声入力を使うにはミュートを解除してください。
 
 ### 支援ツール · `argvus-assistive-tools`

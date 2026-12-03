@@ -1,4 +1,8 @@
 {
+  "confirm_uncopied": "你还没有复制转写文本。确定要关闭窗口吗？",
+  "window_title": "语音识别",
+  "copied": "已复制转写文本。",
+  "empty_result": "未识别到语音。",
   "reader_voice_unavailable": "所选语言的屏幕阅读器语音不可用。",
   "title": "听写",
   "starting": "正在启动录音",

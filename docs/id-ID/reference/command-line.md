@@ -290,6 +290,12 @@ argvus dictation status
 
 `argvus dictation model import FILE`
 
+**Pengenalan ucapan** · GTK / TUI. Pilih penampil transkrip di Antarmuka Aplikasi. Indikator perekaman tetap menggunakan GTK.
+
+- GTK · `Enter` Hentikan · `Esc` Batal
+- GTK / TUI · `Enter` Salin · `Esc` Tutup
+  > Anda belum menyalin transkrip. Yakin ingin menutup jendela?
+
 Mikrofon dibisukan. Aktifkan kembali mikrofon untuk menggunakan dikte.
 
 ### Alat Bantu · `argvus-assistive-tools`

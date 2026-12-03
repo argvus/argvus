@@ -741,6 +741,12 @@ Nhập & vào màn hình nền → Trợ năng · `argvus control-center accessi
 
 Công cụ & chẩn đoán → Công cụ hỗ trợ · `argvus control-center assistive-tools`
 
+**Nhận dạng giọng nói** · GTK / TUI. Chọn giao diện xem bản chép lời trong Giao diện ứng dụng. Chỉ báo ghi âm luôn dùng GTK.
+
+- GTK · `Enter` Dừng · `Esc` Thôi
+- GTK / TUI · `Enter` Sao chép · `Esc` Đóng
+  > Bạn chưa sao chép bản chép lời. Bạn có chắc muốn đóng cửa sổ không?
+
 Khi Orca đang chạy, ứng dụng terminal ARGVUS mới dùng VTE hỗ trợ tiếp cận. Trung tâm Điều khiển đọc đường dẫn và mục menu đang chọn. Terminal dùng giao diện ARGVUS. Đóng cửa sổ đang được chọn sẽ dừng phần đang đọc.
 
 Nếu Orca đang chạy, trình đọc sẽ tự khởi động lại khi ngôn ngữ giao diện ARGVUS thay đổi.

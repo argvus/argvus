@@ -289,6 +289,12 @@ argvus dictation status
 
 `argvus dictation model import FILE`
 
+**Riconoscimento vocale** · GTK / TUI. Scegli il visualizzatore della trascrizione in Interfacce delle applicazioni. L’indicatore di registrazione usa GTK.
+
+- GTK · `Enter` Interrompi · `Esc` Annulla
+- GTK / TUI · `Enter` Copia · `Esc` Chiudi
+  > Non hai copiato la trascrizione. Vuoi davvero chiudere la finestra?
+
 Il microfono è silenziato. Riattivalo per usare la dettatura.
 
 ### Strumenti assistivi · `argvus-assistive-tools`

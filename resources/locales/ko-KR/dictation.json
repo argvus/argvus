@@ -1,4 +1,8 @@
 {
+  "confirm_uncopied": "변환된 텍스트를 복사하지 않았습니다. 창을 닫으시겠습니까?",
+  "window_title": "음성 인식",
+  "copied": "변환된 텍스트를 복사했습니다.",
+  "empty_result": "인식된 음성이 없습니다.",
   "reader_voice_unavailable": "선택한 언어의 화면 읽기 음성을 사용할 수 없습니다.",
   "title": "받아쓰기",
   "starting": "녹음 시작 중",

@@ -788,6 +788,12 @@ Desktop & Input → Accessibility · `argvus control-center accessibility`
 
 Tools & Diagnostics → Assistive Tools · `argvus control-center assistive-tools`
 
+**Speech Recognition** · GTK / TUI. Choose the transcript viewer in Application Interfaces. The recording indicator always uses GTK.
+
+- GTK · `Enter` Stop · `Esc` Cancel
+- GTK / TUI · `Enter` Copy · `Esc` Close
+  > You haven't copied the transcript. Do you really want to close the window?
+
 With Orca running, new ARGVUS terminal apps use the accessible VTE terminal. The Control Center announces navigation and selected menu items. The terminal uses the ARGVUS theme. Closing its focused window stops the current speech.
 
 If Orca is running, it restarts automatically when the ARGVUS interface language changes.

@@ -14,6 +14,7 @@ mod commands;
 mod control_center;
 mod copy;
 mod dictation;
+mod dictation_result;
 mod dispatch;
 mod exec;
 mod focus_status;

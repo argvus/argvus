@@ -556,7 +556,7 @@ fn terminal_allowed() -> Result<bool, Failure> {
   Ok(argvus_config_core::window_mode::allows_terminal_applications(&application_config()?))
 }
 
-fn prefers_terminal(app: &str) -> Result<bool, Failure> {
+pub(crate) fn prefers_terminal(app: &str) -> Result<bool, Failure> {
   let config = application_config()?;
   Ok(
     argvus_config_core::window_mode::allows_terminal_applications(&config)

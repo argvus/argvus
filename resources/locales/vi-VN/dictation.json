@@ -1,4 +1,8 @@
 {
+  "confirm_uncopied": "Bạn chưa sao chép bản chép lời. Bạn có chắc muốn đóng cửa sổ không?",
+  "window_title": "Nhận dạng giọng nói",
+  "copied": "Đã sao chép bản chép lời.",
+  "empty_result": "Không nhận dạng được lời nói.",
   "reader_voice_unavailable": "Không có giọng đọc màn hình cho ngôn ngữ đã chọn.",
   "title": "Đọc chính tả",
   "starting": "Đang bắt đầu ghi âm",

@@ -298,6 +298,12 @@ argvus dictation status
 
 `argvus dictation model import FILE`
 
+**Reconhecimento de fala** · GTK / TUI. Escolha a interface da transcrição em Interfaces de aplicativos. O indicador de gravação sempre usa GTK.
+
+- GTK · `Enter` Parar · `Esc` Cancelar
+- GTK / TUI · `Enter` Copiar · `Esc` Fechar
+  > Você não copiou o texto transcrito. Quer realmente sair?
+
 O microfone está silenciado. Tire-o do mudo para usar o ditado.
 
 ### Ferramentas assistivas · `argvus-assistive-tools`

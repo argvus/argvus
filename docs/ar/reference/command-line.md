@@ -290,6 +290,12 @@ argvus dictation status
 
 `argvus dictation model import FILE`
 
+**التعرّف على الكلام** · GTK / TUI. اختر واجهة عرض النص من إعدادات واجهات التطبيقات. تبقى نافذة التسجيل في GTK.
+
+- GTK · `Enter` إيقاف · `Esc` إلغاء
+- GTK / TUI · `Enter` نسخ · `Esc` إغلاق
+  > لم تنسخ النص المنسوخ. هل تريد الإغلاق؟
+
 الميكروفون مكتوم. ألغِ كتمه لاستخدام الإملاء.
 
 ### أدوات مساعدة · `argvus-assistive-tools`

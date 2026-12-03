@@ -1,4 +1,8 @@
 {
+  "confirm_uncopied": "Anda belum menyalin transkrip. Yakin ingin menutup jendela?",
+  "window_title": "Pengenalan ucapan",
+  "copied": "Transkrip disalin.",
+  "empty_result": "Tidak ada ucapan yang dikenali.",
   "reader_voice_unavailable": "Suara pembaca layar tidak tersedia untuk bahasa yang dipilih.",
   "title": "Dikte",
   "starting": "Memulai perekaman",

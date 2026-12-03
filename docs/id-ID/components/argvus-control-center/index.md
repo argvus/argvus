@@ -741,6 +741,12 @@ Mengganti tema atau tata letak mempertahankan preferensi antarmuka. Dalam Floati
 
 Perkakas & Diagnostik → Alat Bantu · `argvus control-center assistive-tools`
 
+**Pengenalan ucapan** · GTK / TUI. Pilih penampil transkrip di Antarmuka Aplikasi. Indikator perekaman tetap menggunakan GTK.
+
+- GTK · `Enter` Hentikan · `Esc` Batal
+- GTK / TUI · `Enter` Salin · `Esc` Tutup
+  > Anda belum menyalin transkrip. Yakin ingin menutup jendela?
+
 Saat Orca aktif, aplikasi terminal ARGVUS yang baru dibuka menggunakan VTE yang aksesibel. Control Center membacakan navigasi dan item menu terpilih. Terminal menggunakan tema ARGVUS. Menutup jendela aktif menghentikan pembacaan saat ini.
 
 Jika sedang berjalan, Orca otomatis dimulai ulang saat bahasa antarmuka ARGVUS berubah.

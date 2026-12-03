@@ -74,7 +74,8 @@
             "calculator": { "enum": ["gui", "tui"] },
             "snippets": { "enum": ["gui", "tui"] },
             "web_apps": { "enum": ["gui", "tui"] },
-            "weather": { "enum": ["gui", "tui"] }
+            "weather": { "enum": ["gui", "tui"] },
+            "speech_recognition": { "enum": ["gui", "tui"] }
           },
           "additionalProperties": false
         },

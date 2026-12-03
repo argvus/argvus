@@ -136,10 +136,11 @@ pub enum Application {
   Snippets,
   WebApps,
   Weather,
+  SpeechRecognition,
 }
 
 impl Application {
-  pub(crate) const ALL: [Self; 9] = [
+  pub(crate) const ALL: [Self; 10] = [
     Self::Launcher,
     Self::Clipboard,
     Self::Emoji,
@@ -149,6 +150,7 @@ impl Application {
     Self::Snippets,
     Self::WebApps,
     Self::Weather,
+    Self::SpeechRecognition,
   ];
 
   pub(crate) fn pointer(self) -> &'static str {
@@ -159,6 +161,7 @@ impl Application {
       Self::AiAgents => "/appearance/application_interfaces/ai_agents",
       Self::Calculator => "/appearance/application_interfaces/calculator",
       Self::Weather => "/appearance/application_interfaces/weather",
+      Self::SpeechRecognition => "/appearance/application_interfaces/speech_recognition",
       Self::WebApps => "/appearance/application_interfaces/web_apps",
       Self::Snippets => "/appearance/application_interfaces/snippets",
       Self::RemovableDevices => "/appearance/application_interfaces/removable_devices",
@@ -183,6 +186,10 @@ impl Application {
       ),
       Self::WebApps => tr(Lang::for_domain(&lang.locale(), "web-apps"), "title"),
       Self::Snippets => tr(lang, "control_center.snippets"),
+      Self::SpeechRecognition => tr(
+        Lang::for_domain(&lang.locale(), "dictation"),
+        "window_title",
+      ),
     }
   }
 }

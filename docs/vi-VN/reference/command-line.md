@@ -290,6 +290,12 @@ argvus dictation status
 
 `argvus dictation model import FILE`
 
+**Nhận dạng giọng nói** · GTK / TUI. Chọn giao diện xem bản chép lời trong Giao diện ứng dụng. Chỉ báo ghi âm luôn dùng GTK.
+
+- GTK · `Enter` Dừng · `Esc` Thôi
+- GTK / TUI · `Enter` Sao chép · `Esc` Đóng
+  > Bạn chưa sao chép bản chép lời. Bạn có chắc muốn đóng cửa sổ không?
+
 Micrô đang bị tắt tiếng. Hãy bật tiếng micrô để sử dụng tính năng đọc chính tả.
 
 ### Công cụ hỗ trợ · `argvus-assistive-tools`

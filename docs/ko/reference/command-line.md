@@ -289,6 +289,12 @@ argvus dictation status
 
 `argvus dictation model import FILE`
 
+**음성 인식** · GTK / TUI. 응용 프로그램 인터페이스에서 변환 결과 표시 방식을 선택합니다. 녹음 표시기는 GTK를 사용합니다.
+
+- GTK · `Enter` 중지 · `Esc` 취소
+- GTK / TUI · `Enter` 복사 · `Esc` 닫기
+  > 변환된 텍스트를 복사하지 않았습니다. 창을 닫으시겠습니까?
+
 마이크가 음소거되어 있습니다. 받아쓰기를 사용하려면 음소거를 해제하세요.
 
 ### 보조 도구 · `argvus-assistive-tools`

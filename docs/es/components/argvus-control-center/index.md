@@ -677,6 +677,12 @@ Escritorio y entrada → Accesibilidad · `argvus control-center accessibility`
 
 Herramientas y diagnóstico → Herramientas de accesibilidad · `argvus control-center assistive-tools`
 
+**Reconocimiento de voz** · GTK / TUI. Elige el visor de transcripciones en Interfaces de aplicaciones. El indicador de grabación usa GTK.
+
+- GTK · `Enter` Detener · `Esc` Cancelar
+- GTK / TUI · `Enter` Copiar · `Esc` Cerrar
+  > No has copiado la transcripción. ¿Seguro que quieres cerrar la ventana?
+
 Con Orca activo, las nuevas aplicaciones de terminal de ARGVUS usan VTE. El Centro de control anuncia la navegación y los elementos seleccionados. El terminal usa el tema de ARGVUS. Al cerrar su ventana activa se interrumpe la lectura en curso.
 
 Si Orca está activo, se reinicia automáticamente al cambiar el idioma de la interfaz de ARGVUS.

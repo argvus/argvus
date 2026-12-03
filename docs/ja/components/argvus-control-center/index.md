@@ -682,6 +682,12 @@ argvus control-center appearance application-interfaces
 
 ツールと診断 → 支援ツール · `argvus control-center assistive-tools`
 
+**音声認識** · GTK / TUI. 文字起こしの表示形式はアプリケーションインターフェースで選択できます。録音表示には GTK を使います。
+
+- GTK · `Enter` 停止 · `Esc` キャンセル
+- GTK / TUI · `Enter` コピー · `Esc` 閉じる
+  > 文字起こしをコピーしていません。ウィンドウを閉じますか？
+
 Orca の実行中、新しく開く ARGVUS の端末アプリはアクセシブルな VTE を使います。コントロールセンターは移動先と選択項目を読み上げます。 端末は ARGVUS のテーマを使い、フォーカス中のウィンドウを閉じると読み上げを中断します。
 
 Orca が実行中の場合、ARGVUS の表示言語を変更すると自動で再起動します。

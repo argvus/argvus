@@ -616,13 +616,14 @@ fn application_interfaces_hub_lists_all_independent_choices() {
   select(&mut app, Item::ApplicationInterfaces);
   app.handle(KeyCode::Enter);
   for application in crate::model::Application::ALL {
-    assert!(
+    let expected = application != crate::model::Application::SpeechRecognition
+      || argvus_config_core::keybindings::assistive_tools_available();
+    assert_eq!(
       app
         .page_rows()
         .iter()
-        .filter(|row| row.id() == Some(&Item::ToggleApplicationInterface(application)))
-        .count()
-        == 1
+        .any(|row| row.id() == Some(&Item::ToggleApplicationInterface(application))),
+      expected
     );
   }
   assert!(

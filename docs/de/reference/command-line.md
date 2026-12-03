@@ -291,6 +291,12 @@ argvus dictation status
 
 `argvus dictation model import FILE`
 
+**Spracherkennung** · GTK / TUI. Die Ansicht für das Transkript lässt sich unter den Anwendungsschnittstellen auswählen. Die Aufnahmeanzeige bleibt in GTK.
+
+- GTK · `Enter` Stoppen · `Esc` Abbrechen
+- GTK / TUI · `Enter` Kopieren · `Esc` Schließen
+  > Sie haben das Transkript noch nicht kopiert. Möchten Sie das Fenster wirklich schließen?
+
 Das Mikrofon ist stummgeschaltet. Heben Sie die Stummschaltung auf, um das Diktat zu verwenden.
 
 ### Bedienungshilfen · `argvus-assistive-tools`

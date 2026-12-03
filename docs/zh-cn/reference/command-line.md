@@ -289,6 +289,12 @@ argvus dictation status
 
 `argvus dictation model import FILE`
 
+**语音识别** · GTK / TUI. 在应用程序界面设置中选择转写查看器。录音指示器始终使用 GTK。
+
+- GTK · `Enter` 停止 · `Esc` 取消
+- GTK / TUI · `Enter` 复制 · `Esc` 关闭
+  > 你还没有复制转写文本。确定要关闭窗口吗？
+
 麦克风已静音。请取消静音后再使用听写。
 
 ### 辅助工具 · `argvus-assistive-tools`

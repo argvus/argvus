@@ -398,17 +398,25 @@ impl AppearanceApp {
       AppearancePage::ApplicationStyle => self.application_style_rows(),
       AppearancePage::ApplicationInterfaces => {
         std::iter::once(self.submenu(Item::PasswordGenerator, "control_center.password_generator"))
-          .chain(Application::ALL.into_iter().map(|application| {
-            with_icon(
-              Row::value(
-                Item::ToggleApplicationInterface(application),
-                application.label(self.lang),
-                self.state.application_interfaces[application as usize].label(),
-                Some(1),
-              ),
-              Some(icons::APPS),
-            )
-          }))
+          .chain(
+            Application::ALL
+              .into_iter()
+              .filter(|app| {
+                *app != Application::SpeechRecognition
+                  || argvus_config_core::keybindings::assistive_tools_available()
+              })
+              .map(|application| {
+                with_icon(
+                  Row::value(
+                    Item::ToggleApplicationInterface(application),
+                    application.label(self.lang),
+                    self.state.application_interfaces[application as usize].label(),
+                    Some(1),
+                  ),
+                  Some(icons::APPS),
+                )
+              }),
+          )
           .collect()
       }
       AppearancePage::ApplicationInterface(application) => Interface::ALL

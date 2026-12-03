@@ -62,6 +62,7 @@ pub(super) fn validate_appearance(document: &ConfigDocument) -> ConfigResult<()>
             | "snippets"
             | "web_apps"
             | "weather"
+            | "speech_recognition"
         ) && matches!(interface.as_str(), Some("gui" | "tui"))
       })
     });

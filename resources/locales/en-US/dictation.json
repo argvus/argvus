@@ -1,4 +1,8 @@
 {
+  "confirm_uncopied": "You haven't copied the transcript. Do you really want to close the window?",
+  "window_title": "Speech Recognition",
+  "copied": "Transcript copied.",
+  "empty_result": "No speech was recognized.",
   "reader_voice_unavailable": "The screen reader voice for the selected language is unavailable.",
   "title": "Dictation",
   "starting": "Starting recording",

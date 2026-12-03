@@ -1,4 +1,8 @@
 {
+  "confirm_uncopied": "Vous n’avez pas copié la transcription. Voulez-vous vraiment fermer la fenêtre ?",
+  "window_title": "Reconnaissance vocale",
+  "copied": "Transcription copiée.",
+  "empty_result": "Aucune parole reconnue.",
   "reader_voice_unavailable": "La voix du lecteur d’écran est indisponible dans la langue sélectionnée.",
   "title": "Dictée",
   "starting": "Démarrage de l’enregistrement",

@@ -734,6 +734,12 @@ Masaüstü & Access → Erişilebilirlik · `argvus control-center accessibility
 
 Araçlar & Tanılar → Yardımcı Araçlar · `argvus control-center assistive-tools`
 
+**Konuşma tanıma** · GTK / TUI. Döküm görüntüleyicisini Uygulama Arayüzleri bölümünden seçin. Kayıt göstergesi GTK kullanır.
+
+- GTK · `Enter` Durdur · `Esc` Cancel
+- GTK / TUI · `Enter` Kopyala · `Esc` Kapat
+  > Dökümü kopyalamadınız. Pencereyi gerçekten kapatmak istiyor musunuz?
+
 Orca çalışırken yeni ARGVUS terminal uygulamaları erişilebilir VTE terminalini kullanır. Denetim Merkezi gezinmeyi ve seçilen menü öğelerini duyurur. Terminal ARGVUS temasını kullanır. Etkin pencere kapatıldığında geçerli okuma durur.
 
 Orca çalışıyorsa ARGVUS arayüz dili değiştiğinde otomatik olarak yeniden başlar.
