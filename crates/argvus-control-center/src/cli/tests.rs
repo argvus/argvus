@@ -426,3 +426,24 @@ fn windows_routes_preserve_legacy_aliases() {
     parse(&args(&["appearance", "window-spaces"])).unwrap()
   );
 }
+
+#[cfg(feature = "audio")]
+#[test]
+fn microphone_test_cli_and_search_open_the_same_page() {
+  let lang = argvus_i18n::Lang::for_locale("en-US");
+  let registry = crate::app::search_catalog::build_search_registry(lang);
+  let entry = registry
+    .entries()
+    .iter()
+    .find(|entry| entry.id == "audio.microphone-test")
+    .unwrap();
+  assert_eq!(entry.category, "Hardware & Connectivity > Audio > Input");
+  let route = parse(&["audio".into(), "microphone-test".into()]).unwrap();
+  assert!(matches!(
+    route,
+    Some(InitialRoute::Audio(AudioPage::MicrophoneTest))
+  ));
+  let mut app = crate::app::App::new(InitialRoute::Home);
+  app.open_search_route(&entry.route);
+  assert_eq!(app.audio.page, AudioPage::MicrophoneTest);
+}

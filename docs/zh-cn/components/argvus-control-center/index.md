@@ -693,3 +693,13 @@ Orca 运行时，新打开的 ARGVUS 终端应用会使用无障碍 VTE 终端�
 `argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
 
 根快照涵盖根子卷。请单独备份个人文件。 通过 TTY 或 Arch 安装介质恢复。请参阅 `/usr/share/argvus/update-recovery.txt`. · `argvus-assistive-tools`
+
+## 麦克风测试
+
+**硬件和连接 > 声音的 > 输入 > 麦克风测试**
+
+用 `←/→` 选择输入，然后在测试控件上按 `Enter` 启动或停止实时电平测量（dBFS）。离开页面时测试结束。音频在内存中处理。此功能需要 `pipewire-audio` 软件包。
+
+测试期间，可通过默认音频输出听到麦克风的声音。请使用耳机以避免啸叫。
+
+`argvus control-center audio microphone-test`

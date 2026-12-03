@@ -2358,5 +2358,14 @@
   "update.session_checked": "Sesi saat ini telah diperiksa. Setelah memulai ulang atau masuk kembali, jalankan",
   "control_center.assistive_reader": "Pembaca layar (Orca)",
   "control_center.assistive_speech": "Pengenalan suara (Whisper)",
-  "control_center.assistive_reader_settings": "Pengaturan Orca"
+  "control_center.assistive_reader_settings": "Pengaturan Orca",
+  "control_center.microphone_test": "Uji mikrofon",
+  "control_center.microphone_test_start": "Mulai pengujian",
+  "control_center.microphone_test_stop": "Hentikan pengujian",
+  "control_center.microphone_test_stopping": "Menghentikan pengujian…",
+  "control_center.microphone_test_connecting": "Menunggu sinyal mikrofon…",
+  "control_center.microphone_test_discovery_failed": "Tidak dapat memuat masukan mikrofon.",
+  "control_center.microphone_test_capture_failed": "Pengambilan audio berakhir. Tekan r untuk menyegarkan masukan.",
+  "control_center.microphone_test_missing_recorder": "Pengujian memerlukan paket pipewire-audio.",
+  "control_center.microphone_test_keys": "↑/↓ Navigasi · ←/→ Pilih masukan · Enter Mulai/Hentikan · r Segarkan · Esc Kembali"
 }

@@ -4,7 +4,7 @@ use super::*;
 
 impl AudioApp {
   pub fn reload(&mut self) {
-    if self.job.is_some() || self.action.is_some() {
+    if self.page == AudioPage::MicrophoneTest || self.job.is_some() || self.action.is_some() {
       return;
     }
     let caps = self.capabilities.clone();
@@ -22,11 +22,12 @@ impl AudioApp {
   }
 
   pub fn poll(&mut self) -> bool {
-    let mut changed = false;
+    let mut changed = self.poll_microphone();
     if let Some(j) = &self.job
       && let JobState::Finished(r) = j.try_state()
     {
       self.job = None;
+      let status = self.status.clone();
       match r {
         Ok(Ok(s)) => {
           self.snapshot = s;
@@ -35,6 +36,9 @@ impl AudioApp {
         }
         Ok(Err(e)) | Err(e) => self.error(e),
       };
+      if self.page == AudioPage::MicrophoneTest {
+        self.status = status;
+      }
       changed = true;
     }
     if let Some(j) = &self.action

@@ -805,3 +805,13 @@ With Orca running, new ARGVUS terminal apps use the accessible VTE terminal. The
 If Orca is running, it restarts automatically when the ARGVUS interface language changes.
 
 Use **Upgrade all** or run `argvus update apply` from a text console for the assisted full pacman update. The operation reports free space, failed system services and whether a compatible root snapshot can be created. Without Snapper integration, proceeding requires explicit confirmation. Keep independent backups of personal files. See `/usr/share/argvus/update-recovery.txt` for offline recovery instructions. · `argvus-assistive-tools`
+
+## Microphone Test
+
+**Hardware & Connectivity > Audio > Input > Microphone Test**
+
+Select an input with `←/→` and use `Enter` on the test control to start or stop the live meter (dBFS). The test ends when you leave the page. Audio is processed in memory. The `pipewire-audio` package is required.
+
+During the test, you can hear the microphone through the default audio output. Use headphones to avoid feedback.
+
+`argvus control-center audio microphone-test`

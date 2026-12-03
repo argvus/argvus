@@ -680,6 +680,14 @@ pub fn build_search_registry(lang: Lang) -> SearchRegistry {
     ),
     #[cfg(feature = "audio")]
     (
+      "audio.microphone-test",
+      "audio",
+      "control_center.microphone_test",
+      "microphone mic input level test teste microfone",
+      "audio/microphone-test",
+    ),
+    #[cfg(feature = "audio")]
+    (
       "audio.devices",
       "audio",
       "control_center.devices",
@@ -1252,7 +1260,16 @@ pub fn build_search_registry(lang: Lang) -> SearchRegistry {
     }
     let _ = search_registry.register(SearchEntry {
       id: id.into(),
-      category: category.into(),
+      category: if route == "audio/microphone-test" {
+        [
+          argvus_control_center_core::navigation::HomeCardId::Hardware.label(lang),
+          tr(lang, "control_center.audio"),
+          tr(lang, "control_center.input"),
+        ]
+        .join(" > ")
+      } else {
+        category.into()
+      },
       title: tr(lang, title_key).into(),
       keywords: words,
       route: route.into(),
@@ -1851,6 +1868,7 @@ pub(super) const AUDIO_PAGES: &[(&str, AudioPage)] = &[
   ("audio/home", AudioPage::Home),
   ("audio/output", AudioPage::Output),
   ("audio/input", AudioPage::Input),
+  ("audio/microphone-test", AudioPage::MicrophoneTest),
   ("audio/devices", AudioPage::Devices),
 ];
 

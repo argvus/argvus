@@ -693,3 +693,13 @@ argvus control-center appearance application-interfaces
 `argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
 
 Снимок корня охватывает его подтом. Храните отдельную резервную копию личных файлов. Восстановление через TTY или установочный носитель Arch. См. `/usr/share/argvus/update-recovery.txt`. · `argvus-assistive-tools`
+
+## Проверка микрофона
+
+**Аппаратное обеспечение и подключение > Аудио > Вход > Проверка микрофона**
+
+Выберите вход клавишами `←/→` и нажмите `Enter` на кнопке проверки, чтобы запустить или остановить измерение уровня (dBFS). При выходе со страницы проверка прекращается. Звук обрабатывается в памяти. Требуется пакет `pipewire-audio`.
+
+Во время проверки микрофон слышен через аудиовыход по умолчанию. Используйте наушники, чтобы избежать обратной связи.
+
+`argvus control-center audio microphone-test`

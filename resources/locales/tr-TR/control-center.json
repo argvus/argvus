@@ -2358,5 +2358,14 @@
   "update.session_checked": "Geçerli oturum denetlendi. Yeniden başlattıktan veya oturum açtıktan sonra çalıştırın",
   "control_center.assistive_reader": "Ekran okuyucu (Orca)",
   "control_center.assistive_speech": "Konuşma tanıma (Whisper)",
-  "control_center.assistive_reader_settings": "Orca ayarları"
+  "control_center.assistive_reader_settings": "Orca ayarları",
+  "control_center.microphone_test": "Mikrofon testi",
+  "control_center.microphone_test_start": "Testi başlat",
+  "control_center.microphone_test_stop": "Testi durdur",
+  "control_center.microphone_test_stopping": "Test durduruluyor…",
+  "control_center.microphone_test_connecting": "Mikrofon sinyali bekleniyor…",
+  "control_center.microphone_test_discovery_failed": "Mikrofon girişleri yüklenemedi.",
+  "control_center.microphone_test_capture_failed": "Yakalama sona erdi. Girişleri yenilemek için r tuşuna basın.",
+  "control_center.microphone_test_missing_recorder": "Test için pipewire-audio paketi gerekir.",
+  "control_center.microphone_test_keys": "↑/↓ Gezin · ←/→ Giriş seç · Enter Başlat/Durdur · r Yenile · Esc Geri"
 }

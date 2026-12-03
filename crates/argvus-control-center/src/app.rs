@@ -423,8 +423,7 @@ impl App {
     }
     #[cfg(feature = "audio")]
     if let InitialRoute::Audio(page) = initial {
-      audio.page = page;
-      audio.reload();
+      audio.open(page);
     }
     #[cfg(feature = "bluetooth")]
     if let InitialRoute::Bluetooth(page) = initial {

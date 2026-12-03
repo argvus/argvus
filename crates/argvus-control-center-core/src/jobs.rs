@@ -59,6 +59,11 @@ impl<T> JobHandle<T> {
   pub fn cancel(&self) {
     self.cancel.store(true, Ordering::Release);
   }
+  /// Cancels the worker and waits for its resource cleanup during shutdown.
+  pub fn cancel_and_wait(self) {
+    self.cancel();
+    let _ = self.receiver.recv();
+  }
   pub fn try_state(&self) -> JobState<T> {
     match self.receiver.try_recv() {
       Ok(result) => JobState::Finished(result),

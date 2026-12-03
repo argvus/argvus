@@ -753,3 +753,13 @@ Orca çalışıyorsa ARGVUS arayüz dili değiştiğinde otomatik olarak yeniden
 `argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
 
 Kök anlık görüntüsü kendi alt birimini kapsar. Kişisel dosyalarınızı ayrıca yedekleyin. TTY veya Arch kurulum ortamından kurtarma. Bkz. `/usr/share/argvus/update-recovery.txt`. · `argvus-assistive-tools`
+
+## Mikrofon testi
+
+**Donanım & Connectivity > Audio > Giriş giriş > Mikrofon testi**
+
+`←/→` ile girişi seçin ve canlı ölçümü (dBFS) başlatmak veya durdurmak için test denetiminde `Enter` tuşuna basın. Sayfadan çıkıldığında test sona erer. Ses bellekte işlenir. `pipewire-audio` paketi gereklidir.
+
+Test sırasında mikrofonu varsayılan ses çıkışından duyabilirsiniz. Akustik geri beslemeyi önlemek için kulaklık kullanın.
+
+`argvus control-center audio microphone-test`

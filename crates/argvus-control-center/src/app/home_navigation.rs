@@ -172,8 +172,7 @@ impl App {
       }
       #[cfg(feature = "audio")]
       HomeDestination::Audio => {
-        self.route = Route::Audio;
-        self.audio.reload();
+        self.open_audio_page(AudioPage::Home);
       }
       #[cfg(feature = "snapshot")]
       HomeDestination::Snapshot => self.open_snapshot(),

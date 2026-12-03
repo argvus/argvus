@@ -769,3 +769,13 @@ Desktop " Input → إمكانية الوصول · `argvus control-center access
 `argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
 
 تغطي لقطة الجذر وحدته الفرعية. احتفظ بنسخة احتياطية مستقلة من ملفاتك الشخصية. للاسترداد عبر TTY أو وسيط تثبيت Arch، راجع `/usr/share/argvus/update-recovery.txt`. · `argvus-assistive-tools`
+
+## اختبار الميكروفون
+
+**الوصلية > Audio > الناتج > اختبار الميكروفون**
+
+اختر المدخل بمفتاحي `←/→` واضغط `Enter` على زر الاختبار لبدء قياس المستوى المباشر (dBFS) أو إيقافه. ينتهي الاختبار عند مغادرة الصفحة. يُعالَج الصوت في الذاكرة. يلزم تثبيت حزمة `pipewire-audio`.
+
+أثناء الاختبار، يمكنك سماع الميكروفون عبر مخرج الصوت الافتراضي. استخدم سماعات الرأس لتجنّب التغذية الراجعة الصوتية.
+
+`argvus control-center audio microphone-test`

@@ -2358,5 +2358,14 @@
   "update.session_checked": "বর্তমান সেশন যাচাই করা হয়েছে। পুনরায় চালু বা লগইন করার পর চালান",
   "control_center.assistive_reader": "স্ক্রিন রিডার (Orca)",
   "control_center.assistive_speech": "কথা শনাক্তকরণ (Whisper)",
-  "control_center.assistive_reader_settings": "Orca সেটিংস"
+  "control_center.assistive_reader_settings": "Orca সেটিংস",
+  "control_center.microphone_test": "মাইক্রোফোন পরীক্ষা",
+  "control_center.microphone_test_start": "পরীক্ষা শুরু করুন",
+  "control_center.microphone_test_stop": "পরীক্ষা বন্ধ করুন",
+  "control_center.microphone_test_stopping": "পরীক্ষা বন্ধ হচ্ছে…",
+  "control_center.microphone_test_connecting": "মাইক্রোফোন সংকেতের জন্য অপেক্ষা চলছে…",
+  "control_center.microphone_test_discovery_failed": "মাইক্রোফোন ইনপুট লোড করা যায়নি।",
+  "control_center.microphone_test_capture_failed": "অডিও ক্যাপচার শেষ হয়েছে। ইনপুট রিফ্রেশ করতে r চাপুন।",
+  "control_center.microphone_test_missing_recorder": "মাইক্রোফোন পরীক্ষার জন্য pipewire-audio প্যাকেজ প্রয়োজন।",
+  "control_center.microphone_test_keys": "↑/↓ নেভিগেট · ←/→ ইনপুট নির্বাচন · Enter শুরু/বন্ধ · r রিফ্রেশ · Esc ফিরে যান"
 }

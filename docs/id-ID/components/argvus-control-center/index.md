@@ -760,3 +760,13 @@ Jika sedang berjalan, Orca otomatis dimulai ulang saat bahasa antarmuka ARGVUS b
 `argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
 
 Snapshot root mencakup subvolumenya. Simpan cadangan terpisah untuk berkas pribadi. Pemulihan melalui TTY atau media instalasi Arch. Lihat `/usr/share/argvus/update-recovery.txt`. · `argvus-assistive-tools`
+
+## Uji mikrofon
+
+**Perangkat Keras & Konektivitas > Audio > Masukan > Uji mikrofon**
+
+Pilih masukan dengan `←/→` dan tekan `Enter` pada kontrol tes untuk memulai atau menghentikan pengukuran langsung (dBFS). Tes berakhir saat Anda meninggalkan halaman. Audio diproses di memori. Paket `pipewire-audio` diperlukan.
+
+Selama pengujian, suara mikrofon terdengar melalui keluaran audio bawaan. Gunakan headphone untuk menghindari umpan balik akustik.
+
+`argvus control-center audio microphone-test`

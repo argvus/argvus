@@ -698,3 +698,13 @@ Si Orca est actif, il redémarre automatiquement quand la langue de l’interfac
 `argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
 
 L’instantané de la racine couvre son sous-volume. Conservez une sauvegarde distincte de vos fichiers personnels. Récupération depuis un TTY ou le support d’installation d’Arch. Consultez `/usr/share/argvus/update-recovery.txt`. · `argvus-assistive-tools`
+
+## Test du microphone
+
+**Matériel et connectivité > Audio > Saisir > Test du microphone**
+
+Choisissez l’entrée avec `←/→` et utilisez `Entrée` sur la commande de test pour démarrer ou arrêter la mesure en direct (dBFS). Le test s’arrête lorsque vous quittez la page. Le son est traité en mémoire. Le paquet `pipewire-audio` est requis.
+
+Pendant le test, le microphone est audible dans la sortie audio par défaut. Utilisez un casque pour éviter l’effet Larsen.
+
+`argvus control-center audio microphone-test`

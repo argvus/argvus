@@ -2358,5 +2358,14 @@
   "update.session_checked": "Aktuelle Sitzung geprüft. Führen Sie nach einem Neustart oder einer erneuten Anmeldung folgenden Befehl aus",
   "control_center.assistive_reader": "Bildschirmleser (Orca)",
   "control_center.assistive_speech": "Spracherkennung (Whisper)",
-  "control_center.assistive_reader_settings": "Orca-Einstellungen"
+  "control_center.assistive_reader_settings": "Orca-Einstellungen",
+  "control_center.microphone_test": "Mikrofontest",
+  "control_center.microphone_test_start": "Test starten",
+  "control_center.microphone_test_stop": "Test stoppen",
+  "control_center.microphone_test_stopping": "Test wird beendet…",
+  "control_center.microphone_test_connecting": "Warte auf Mikrofonsignal…",
+  "control_center.microphone_test_discovery_failed": "Mikrofoneingänge konnten nicht geladen werden.",
+  "control_center.microphone_test_capture_failed": "Aufnahme beendet. Mit r die Eingänge aktualisieren.",
+  "control_center.microphone_test_missing_recorder": "Der Mikrofontest benötigt das Paket pipewire-audio.",
+  "control_center.microphone_test_keys": "↑/↓ Navigieren · ←/→ Eingang wählen · Enter Start/Stopp · r Aktualisieren · Esc Zurück"
 }

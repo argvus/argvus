@@ -31,8 +31,7 @@ impl App {
 
   #[cfg(feature = "audio")]
   pub(super) fn open_audio_page(&mut self, page: AudioPage) {
-    self.audio.page = page;
-    self.audio.reload();
+    self.audio.open(page);
     self.route = Route::Audio;
   }
 

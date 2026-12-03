@@ -2358,5 +2358,14 @@
   "update.session_checked": "Current session checked. After restarting or logging in again, run",
   "control_center.assistive_reader": "Screen reader (by Orca)",
   "control_center.assistive_speech": "Speech recognition (by Whisper)",
-  "control_center.assistive_reader_settings": "Orca settings"
+  "control_center.assistive_reader_settings": "Orca settings",
+  "control_center.microphone_test": "Microphone Test",
+  "control_center.microphone_test_start": "Start test",
+  "control_center.microphone_test_stop": "Stop test",
+  "control_center.microphone_test_stopping": "Stopping test…",
+  "control_center.microphone_test_connecting": "Waiting for microphone signal…",
+  "control_center.microphone_test_discovery_failed": "Could not load microphone inputs.",
+  "control_center.microphone_test_capture_failed": "Microphone capture ended. Press r to refresh inputs.",
+  "control_center.microphone_test_missing_recorder": "Microphone testing requires the pipewire-audio package.",
+  "control_center.microphone_test_keys": "↑/↓ Navigate · ←/→ Select input · Enter Start/Stop · r Refresh · Esc Back"
 }

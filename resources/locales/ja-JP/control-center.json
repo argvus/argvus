@@ -2358,5 +2358,14 @@
   "update.session_checked": "現在のセッションを確認しました。再起動または再ログイン後に次を実行してください",
   "control_center.assistive_reader": "スクリーンリーダー (Orca)",
   "control_center.assistive_speech": "音声認識 (Whisper)",
-  "control_center.assistive_reader_settings": "Orca の設定"
+  "control_center.assistive_reader_settings": "Orca の設定",
+  "control_center.microphone_test": "マイクテスト",
+  "control_center.microphone_test_start": "テスト開始",
+  "control_center.microphone_test_stop": "テスト停止",
+  "control_center.microphone_test_stopping": "テストを停止中…",
+  "control_center.microphone_test_connecting": "マイク信号を待機中…",
+  "control_center.microphone_test_discovery_failed": "マイク入力を読み込めませんでした。",
+  "control_center.microphone_test_capture_failed": "キャプチャが終了しました。r キーで入力を更新してください。",
+  "control_center.microphone_test_missing_recorder": "マイクテストには pipewire-audio パッケージが必要です。",
+  "control_center.microphone_test_keys": "↑/↓ 移動 · ←/→ 入力を選択 · Enter 開始/停止 · r 更新 · Esc 戻る"
 }

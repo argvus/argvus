@@ -2358,5 +2358,14 @@
   "update.session_checked": "تم التحقق من الجلسة الحالية. نفّذ بعد إعادة التشغيل أو تسجيل الدخول مجددًا",
   "control_center.assistive_reader": "قارئ الشاشة (Orca)",
   "control_center.assistive_speech": "التعرف على الكلام (Whisper)",
-  "control_center.assistive_reader_settings": "إعدادات Orca"
+  "control_center.assistive_reader_settings": "إعدادات Orca",
+  "control_center.microphone_test": "اختبار الميكروفون",
+  "control_center.microphone_test_start": "بدء الاختبار",
+  "control_center.microphone_test_stop": "إيقاف الاختبار",
+  "control_center.microphone_test_stopping": "جارٍ إيقاف الاختبار…",
+  "control_center.microphone_test_connecting": "في انتظار إشارة الميكروفون…",
+  "control_center.microphone_test_discovery_failed": "تعذّر تحميل مدخلات الميكروفون.",
+  "control_center.microphone_test_capture_failed": "انتهى الالتقاط. اضغط r لتحديث المدخلات.",
+  "control_center.microphone_test_missing_recorder": "يتطلب اختبار الميكروفون حزمة pipewire-audio.",
+  "control_center.microphone_test_keys": "↑/↓ تنقّل · ←/→ اختر المدخل · Enter بدء/إيقاف · r تحديث · Esc رجوع"
 }

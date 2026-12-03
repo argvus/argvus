@@ -4,9 +4,14 @@ use super::*;
 
 impl AudioApp {
   pub(super) fn selected_device(&self) -> Option<&AudioDevice> {
+    let index = if self.page == AudioPage::Input {
+      self.selected.index.checked_sub(1)?
+    } else {
+      self.selected.index
+    };
     self
       .devices()
-      .get(self.selected.index)
+      .get(index)
       .copied()
       .filter(|device| device.id > 0)
   }
@@ -37,7 +42,15 @@ impl AudioApp {
     if self.volume_input.is_some() {
       return self.handle_volume_input(key);
     }
-    if self.has_device_actions() {
+    if self.page == AudioPage::MicrophoneTest {
+      self.handle_microphone(key);
+      return false;
+    }
+    if key == KeyCode::Char('s') && self.has_device_actions() {
+      self.save();
+      return false;
+    }
+    if self.has_device_actions() && (self.page != AudioPage::Input || self.selected.index > 0) {
       match key {
         KeyCode::Left | KeyCode::Char('-') => {
           self.adjust_volume(-5);
@@ -53,10 +66,6 @@ impl AudioApp {
         }
         KeyCode::Char('v') => {
           self.volume_input = Some(String::new());
-          return false;
-        }
-        KeyCode::Char('s') => {
-          self.save();
           return false;
         }
         _ => {}

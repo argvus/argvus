@@ -14,7 +14,11 @@ impl AudioApp {
       self.lang,
       "control_center.navigate_enter_open_esc_back_r_refresh_help",
     );
-    if self.page == AudioPage::Home {
+    if self.page == AudioPage::MicrophoneTest {
+      tr(self.lang, "control_center.microphone_test_keys")
+    } else if self.page == AudioPage::Home
+      || (self.page == AudioPage::Input && self.selected.index == 0)
+    {
       home
     } else if self.has_device_actions() {
       devices
@@ -50,7 +54,9 @@ impl AudioApp {
       },
     );
     let rows = self.rows();
-    if matches!(self.page, AudioPage::Summary | AudioPage::Devices) {
+    if self.page == AudioPage::MicrophoneTest {
+      self.draw_microphone(frame, body);
+    } else if matches!(self.page, AudioPage::Summary | AudioPage::Devices) {
       readonly(
         frame,
         body,
@@ -104,7 +110,12 @@ impl AudioApp {
     if self.page == AudioPage::Home {
       root
     } else {
-      format!("{root} > {}", self.page_label())
+      let parent = if self.page == AudioPage::MicrophoneTest {
+        format!("{root} > {}", tr(self.lang, "control_center.input"))
+      } else {
+        root
+      };
+      format!("{parent} > {}", self.page_label())
     }
   }
 }

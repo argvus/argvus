@@ -2358,5 +2358,14 @@
   "update.session_checked": "वर्तमान सत्र की जाँच हो गई है। रीस्टार्ट या फिर से लॉग इन करने के बाद चलाएँ",
   "control_center.assistive_reader": "स्क्रीन रीडर (Orca)",
   "control_center.assistive_speech": "वाक् पहचान (Whisper)",
-  "control_center.assistive_reader_settings": "Orca सेटिंग"
+  "control_center.assistive_reader_settings": "Orca सेटिंग",
+  "control_center.microphone_test": "माइक्रोफ़ोन परीक्षण",
+  "control_center.microphone_test_start": "परीक्षण शुरू करें",
+  "control_center.microphone_test_stop": "परीक्षण रोकें",
+  "control_center.microphone_test_stopping": "परीक्षण रोका जा रहा है…",
+  "control_center.microphone_test_connecting": "माइक्रोफ़ोन सिग्नल की प्रतीक्षा…",
+  "control_center.microphone_test_discovery_failed": "माइक्रोफ़ोन इनपुट लोड नहीं हो सके।",
+  "control_center.microphone_test_capture_failed": "ऑडियो कैप्चर समाप्त हुआ। इनपुट रीफ़्रेश करने के लिए r दबाएँ।",
+  "control_center.microphone_test_missing_recorder": "माइक्रोफ़ोन परीक्षण के लिए pipewire-audio पैकेज चाहिए।",
+  "control_center.microphone_test_keys": "↑/↓ नेविगेट करें · ←/→ इनपुट चुनें · Enter शुरू/रोकें · r रीफ़्रेश · Esc वापस"
 }

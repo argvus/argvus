@@ -701,3 +701,13 @@ Orca が実行中の場合、ARGVUS の表示言語を変更すると自動で�
 `argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
 
 ルートのスナップショットはルートのサブボリュームを対象とします。個人ファイルは別途バックアップしてください。 TTY または Arch インストールメディアからの復旧手順を参照してください `/usr/share/argvus/update-recovery.txt`. · `argvus-assistive-tools`
+
+## マイクテスト
+
+**ハードウェアと接続性 > オーディオ > 入力 > マイクテスト**
+
+`←/→` で入力を選び、テスト操作にフォーカスして `Enter` を押すと、リアルタイムのレベル計測（dBFS）を開始または停止できます。ページを離れるとテストは終了します。音声はメモリ内で処理されます。`pipewire-audio` パッケージが必要です。
+
+テスト中は、既定のオーディオ出力からマイクの音が聞こえます。ハウリングを防ぐにはヘッドホンを使用してください。
+
+`argvus control-center audio microphone-test`

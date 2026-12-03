@@ -8,7 +8,8 @@ impl AudioApp {
       AudioPage::Home => 4,
       AudioPage::Summary => 1,
       AudioPage::Output => self.snapshot.outputs.len(),
-      AudioPage::Input => self.snapshot.inputs.len(),
+      AudioPage::Input => self.snapshot.inputs.len() + 1,
+      AudioPage::MicrophoneTest => 2,
       AudioPage::Devices => self.snapshot.outputs.len() + self.snapshot.inputs.len(),
     }
   }
@@ -17,7 +18,13 @@ impl AudioApp {
     match self.page {
       AudioPage::Home => self.home_rows(),
       AudioPage::Summary => self.summary_rows(),
-      AudioPage::Output | AudioPage::Input => self.device_rows(),
+      AudioPage::Output => self.device_rows(),
+      AudioPage::Input => {
+        let mut rows = self.device_rows();
+        rows.insert(0, tr(self.lang, microphone::LABEL).into());
+        rows
+      }
+      AudioPage::MicrophoneTest => self.microphone_rows(),
       AudioPage::Devices => self.all_devices_rows(),
     }
   }
@@ -299,6 +306,7 @@ impl AudioApp {
       AudioPage::Summary => tr(self.lang, "control_center.summary"),
       AudioPage::Output => tr(self.lang, "control_center.output"),
       AudioPage::Input => tr(self.lang, "control_center.input"),
+      AudioPage::MicrophoneTest => tr(self.lang, microphone::LABEL),
       AudioPage::Devices => tr(self.lang, "control_center.devices"),
     }
   }

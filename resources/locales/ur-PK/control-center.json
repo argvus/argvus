@@ -2358,5 +2358,14 @@
   "update.session_checked": "موجودہ سیشن کی جانچ ہو گئی ہے۔ دوبارہ شروع کرنے یا لاگ ان کرنے کے بعد چلائیں",
   "control_center.assistive_reader": "اسکرین ریڈر (Orca)",
   "control_center.assistive_speech": "گفتار کی شناخت (Whisper)",
-  "control_center.assistive_reader_settings": "Orca کی ترتیبات"
+  "control_center.assistive_reader_settings": "Orca کی ترتیبات",
+  "control_center.microphone_test": "مائیکروفون کی جانچ",
+  "control_center.microphone_test_start": "جانچ شروع کریں",
+  "control_center.microphone_test_stop": "جانچ روکیں",
+  "control_center.microphone_test_stopping": "جانچ رک رہی ہے…",
+  "control_center.microphone_test_connecting": "مائیکروفون سگنل کا انتظار…",
+  "control_center.microphone_test_discovery_failed": "مائیکروفون ان پٹس لوڈ نہیں ہو سکے۔",
+  "control_center.microphone_test_capture_failed": "آڈیو کیپچر ختم ہو گیا۔ ان پٹس تازہ کرنے کے لیے r دبائیں۔",
+  "control_center.microphone_test_missing_recorder": "مائیکروفون کی جانچ کے لیے pipewire-audio پیکیج ضروری ہے۔",
+  "control_center.microphone_test_keys": "↑/↓ نیویگیشن · ←/→ ان پٹ منتخب کریں · Enter شروع/روکیں · r تازہ کریں · Esc واپس"
 }

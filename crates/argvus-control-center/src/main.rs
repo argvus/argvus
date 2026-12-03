@@ -96,6 +96,10 @@ fn main() -> Result<()> {
     dirty |= app.poll_welcome_request();
     dirty |= app.launcher.poll();
     dirty |= app.poll_launcher_request();
+    #[cfg(feature = "audio")]
+    if app.route != argvus_control_center::app::Route::Audio {
+      app.audio.cancel_microphone_test();
+    }
     if dirty {
       argvus_tui::announcements::begin();
       terminal

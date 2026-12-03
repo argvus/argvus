@@ -5,6 +5,7 @@ pub enum AudioPage {
   Summary,
   Output,
   Input,
+  MicrophoneTest,
   Devices,
 }
 #[derive(Debug, Clone, Default, PartialEq)]

@@ -1980,3 +1980,11 @@ Both preferences are under **Appearance → Application Style → Application In
 The Wayland check opened the Control Center in Kitty. Orca's application list did not include that Kitty window. A GTK 4 VTE probe displayed output from the linear command, but its text could not be retrieved through AT-SPI in the test session. Keep auditory verification open for both terminal paths.
 
 An isolated Quickshell window exposed the taskbar button's name, push-button role, and press action over AT-SPI. Invoking the action reached the component's normal click handler. The wider check still covers focus order, focus restoration, and spoken feedback across the full shell.
+
+### Teste de microfone
+
+O caminho é **Hardware e conectividade > Áudio > Entrada > Teste de microfone**.
+A busca e o comando `argvus control-center audio microphone-test` abrem a
+mesma página. A seleção da entrada vale durante a visita. O medidor recebe
+apenas o pico do sinal em dBFS. O mesmo fluxo PCM alimenta a reprodução
+na saída padrão via `pw-play`. Sair da página encerra a captura e a reprodução.

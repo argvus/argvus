@@ -2358,5 +2358,14 @@
   "update.session_checked": "현재 세션을 확인했습니다. 재시작하거나 다시 로그인한 후 다음을 실행하세요",
   "control_center.assistive_reader": "화면 읽기 프로그램 (Orca)",
   "control_center.assistive_speech": "음성 인식 (Whisper)",
-  "control_center.assistive_reader_settings": "Orca 설정"
+  "control_center.assistive_reader_settings": "Orca 설정",
+  "control_center.microphone_test": "마이크 테스트",
+  "control_center.microphone_test_start": "테스트 시작",
+  "control_center.microphone_test_stop": "테스트 중지",
+  "control_center.microphone_test_stopping": "테스트 중지 중…",
+  "control_center.microphone_test_connecting": "마이크 신호를 기다리는 중…",
+  "control_center.microphone_test_discovery_failed": "마이크 입력을 불러오지 못했습니다.",
+  "control_center.microphone_test_capture_failed": "캡처가 종료되었습니다. r 키로 입력을 새로 고치세요.",
+  "control_center.microphone_test_missing_recorder": "마이크 테스트에는 pipewire-audio 패키지가 필요합니다.",
+  "control_center.microphone_test_keys": "↑/↓ 탐색 · ←/→ 입력 선택 · Enter 시작/중지 · r 새로 고침 · Esc 뒤로"
 }

@@ -2358,5 +2358,14 @@
   "update.session_checked": "已检查当前会话。请在重启或重新登录后运行",
   "control_center.assistive_reader": "屏幕阅读器 (Orca)",
   "control_center.assistive_speech": "语音识别 (Whisper)",
-  "control_center.assistive_reader_settings": "Orca 设置"
+  "control_center.assistive_reader_settings": "Orca 设置",
+  "control_center.microphone_test": "麦克风测试",
+  "control_center.microphone_test_start": "开始测试",
+  "control_center.microphone_test_stop": "停止测试",
+  "control_center.microphone_test_stopping": "正在停止测试…",
+  "control_center.microphone_test_connecting": "正在等待麦克风信号…",
+  "control_center.microphone_test_discovery_failed": "无法加载麦克风输入。",
+  "control_center.microphone_test_capture_failed": "采集已结束。按 r 刷新输入列表。",
+  "control_center.microphone_test_missing_recorder": "麦克风测试需要 pipewire-audio 软件包。",
+  "control_center.microphone_test_keys": "↑/↓ 导航 · ←/→ 选择输入 · Enter 开始/停止 · r 刷新 · Esc 返回"
 }

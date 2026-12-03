@@ -238,3 +238,29 @@ fn status_appears_below_footer_without_surface_background() {
     assert!(lines[status - 1].contains("Esc"));
   }
 }
+
+#[test]
+fn microphone_test_returns_to_input_with_draft_intact() {
+  let mut app = app_with_output(None);
+  app.page = AudioPage::Input;
+  app.snapshot.inputs.push(AudioDevice {
+    id: 20,
+    description: "Microphone".into(),
+    direction: "input".into(),
+    volume: Some(50),
+    ..Default::default()
+  });
+  app.handle(KeyCode::Down);
+  app.handle(KeyCode::Right);
+  app.handle(KeyCode::Up);
+  app.handle(KeyCode::Enter);
+  assert_eq!(app.page, AudioPage::MicrophoneTest);
+  assert_eq!(
+    app.breadcrumb(),
+    "Hardware & Connectivity > Audio > Input > Microphone Test"
+  );
+  app.handle(KeyCode::Esc);
+  assert_eq!(app.page, AudioPage::Input);
+  assert_eq!(app.draft.volumes.get(&20), Some(&55));
+  assert_eq!(app.selected.index, 0);
+}

@@ -2358,5 +2358,14 @@
   "update.session_checked": "Текущий сеанс проверен. После перезапуска или повторного входа выполните",
   "control_center.assistive_reader": "Экранный диктор (Orca)",
   "control_center.assistive_speech": "Распознавание речи (Whisper)",
-  "control_center.assistive_reader_settings": "Настройки Orca"
+  "control_center.assistive_reader_settings": "Настройки Orca",
+  "control_center.microphone_test": "Проверка микрофона",
+  "control_center.microphone_test_start": "Начать проверку",
+  "control_center.microphone_test_stop": "Остановить проверку",
+  "control_center.microphone_test_stopping": "Завершение проверки…",
+  "control_center.microphone_test_connecting": "Ожидание сигнала с микрофона…",
+  "control_center.microphone_test_discovery_failed": "Не удалось загрузить входы микрофонов.",
+  "control_center.microphone_test_capture_failed": "Захват завершён. Нажмите r, чтобы обновить входы.",
+  "control_center.microphone_test_missing_recorder": "Для проверки нужен пакет pipewire-audio.",
+  "control_center.microphone_test_keys": "↑/↓ Навигация · ←/→ Выбор входа · Enter Начать/Остановить · r Обновить · Esc Назад"
 }

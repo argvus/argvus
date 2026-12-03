@@ -2358,5 +2358,14 @@
   "update.session_checked": "Đã kiểm tra phiên hiện tại. Sau khi khởi động lại hoặc đăng nhập lại, chạy",
   "control_center.assistive_reader": "Trình đọc màn hình (Orca)",
   "control_center.assistive_speech": "Nhận dạng giọng nói (Whisper)",
-  "control_center.assistive_reader_settings": "Cài đặt Orca"
+  "control_center.assistive_reader_settings": "Cài đặt Orca",
+  "control_center.microphone_test": "Kiểm tra micrô",
+  "control_center.microphone_test_start": "Bắt đầu kiểm tra",
+  "control_center.microphone_test_stop": "Dừng kiểm tra",
+  "control_center.microphone_test_stopping": "Đang dừng kiểm tra…",
+  "control_center.microphone_test_connecting": "Đang chờ tín hiệu micrô…",
+  "control_center.microphone_test_discovery_failed": "Không thể tải các đầu vào micrô.",
+  "control_center.microphone_test_capture_failed": "Đã dừng thu âm. Nhấn r để làm mới đầu vào.",
+  "control_center.microphone_test_missing_recorder": "Tính năng kiểm tra cần gói pipewire-audio.",
+  "control_center.microphone_test_keys": "↑/↓ Điều hướng · ←/→ Chọn đầu vào · Enter Bắt đầu/Dừng · r Làm mới · Esc Quay lại"
 }

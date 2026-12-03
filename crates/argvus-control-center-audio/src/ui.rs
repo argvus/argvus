@@ -29,6 +29,7 @@ use std::collections::BTreeMap;
 
 mod input;
 mod jobs;
+mod microphone;
 mod render;
 mod rows;
 
@@ -62,6 +63,7 @@ impl Change {
 
 pub struct AudioApp {
   pub page: AudioPage,
+  microphone: microphone::MicrophoneTest,
   selected: Selection,
   snapshot: AudioSnapshot,
   job: Option<JobHandle<Result<AudioSnapshot, String>>>,
@@ -92,6 +94,7 @@ impl AudioApp {
   pub fn new(lang: Lang, theme: Theme, capabilities: Capabilities) -> Self {
     Self {
       page: AudioPage::Home,
+      microphone: Default::default(),
       selected: Selection::default(),
       snapshot: Default::default(),
       job: None,
@@ -133,7 +136,7 @@ impl AudioApp {
         .iter()
         .chain(self.snapshot.inputs.iter())
         .collect(),
-      AudioPage::Home | AudioPage::Summary => Vec::new(),
+      AudioPage::Home | AudioPage::Summary | AudioPage::MicrophoneTest => Vec::new(),
     }
   }
   /// Looks up a device from the last snapshot by its id, on either side.
@@ -278,6 +281,10 @@ impl AudioApp {
   }
 
   fn open_selected(&mut self) {
+    if self.page == AudioPage::Input && self.selected.index == 0 {
+      self.open(AudioPage::MicrophoneTest);
+      return;
+    }
     if self.page == AudioPage::Home {
       self.page = match self.selected.index {
         0 => AudioPage::Summary,

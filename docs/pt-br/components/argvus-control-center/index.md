@@ -800,3 +800,13 @@ Com o Orca ativo, novas TUIs do ARGVUS usam o terminal acessível VTE. O Control
 Se o Orca estiver ativo, ele reinicia automaticamente ao mudar o idioma da interface do ARGVUS.
 
 Use **Atualizar tudo** ou execute `argvus update apply` em um console de texto para atualizar todos os repositórios do pacman. A operação mostra o espaço livre, os serviços do sistema com falha e se é possível criar um snapshot da raiz. Sem integração com o Snapper, é preciso confirmar para continuar. Mantenha um backup independente dos arquivos pessoais. Consulte `/usr/share/argvus/update-recovery.txt` para recuperação offline. · `argvus-assistive-tools`
+
+## Teste de microfone
+
+**Hardware e conectividade > Áudio > Entrada > Teste de microfone**
+
+Escolha a entrada com `←/→` e use `Enter` no controle do teste para iniciar ou parar o medidor ao vivo (dBFS). O teste termina ao sair da página. O áudio é processado em memória. É necessário o pacote `pipewire-audio`.
+
+Durante o teste, você ouve o microfone pela saída de áudio padrão. Use fones de ouvido para evitar microfonia.
+
+`argvus control-center audio microphone-test`

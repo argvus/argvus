@@ -760,3 +760,13 @@ Nếu Orca đang chạy, trình đọc sẽ tự khởi động lại khi ngôn 
 `argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
 
 Ảnh chụp hệ thống gốc bao gồm phân vùng con của nó. Hãy sao lưu riêng các tệp cá nhân. Khôi phục từ TTY hoặc phương tiện cài đặt Arch. Xem `/usr/share/argvus/update-recovery.txt`. · `argvus-assistive-tools`
+
+## Kiểm tra micrô
+
+**& Kết nối phần cứng > Âm thanh > Nhập > Kiểm tra micrô**
+
+Dùng `←/→` để chọn đầu vào và nhấn `Enter` tại nút kiểm tra để bắt đầu hoặc dừng đo mức tín hiệu trực tiếp (dBFS). Phép thử kết thúc khi rời trang. Âm thanh được xử lý trong bộ nhớ. Cần gói `pipewire-audio`.
+
+Trong khi kiểm tra, bạn có thể nghe tiếng micrô qua đầu ra âm thanh mặc định. Hãy dùng tai nghe để tránh tiếng hú.
+
+`argvus control-center audio microphone-test`

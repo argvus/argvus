@@ -11,6 +11,7 @@ argvus-theme.workspace = true
 argvus-tui.workspace = true
 crossterm.workspace = true
 ratatui.workspace = true
+serde_json.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]

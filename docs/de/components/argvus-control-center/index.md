@@ -710,3 +710,13 @@ Wenn Orca läuft, wird es beim Wechsel der ARGVUS-Oberflächensprache automatisc
 `argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
 
 Der Schnappschuss des Wurzeldateisystems umfasst dessen Subvolume. Sichern Sie persönliche Dateien separat. Wiederherstellung über ein TTY oder ein Arch-Installationsmedium. Siehe `/usr/share/argvus/update-recovery.txt`. · `argvus-assistive-tools`
+
+## Mikrofontest
+
+**Hardware und Konnektivität > Audio > Eingang > Mikrofontest**
+
+Mit `←/→` den Eingang wählen und mit `Enter` auf der Testschaltfläche die Live-Pegelanzeige (dBFS) starten oder stoppen. Beim Verlassen der Seite endet der Test. Audio wird im Speicher verarbeitet. Das Paket `pipewire-audio` ist erforderlich.
+
+Während des Tests ist das Mikrofon über den Standard-Audioausgang hörbar. Verwende Kopfhörer, um Rückkopplungen zu vermeiden.
+
+`argvus control-center audio microphone-test`

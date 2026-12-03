@@ -2358,5 +2358,14 @@
   "update.session_checked": "Sessione corrente verificata. Dopo un riavvio o un nuovo accesso, esegui",
   "control_center.assistive_reader": "Lettore dello schermo (Orca)",
   "control_center.assistive_speech": "Riconoscimento vocale (Whisper)",
-  "control_center.assistive_reader_settings": "Impostazioni di Orca"
+  "control_center.assistive_reader_settings": "Impostazioni di Orca",
+  "control_center.microphone_test": "Test del microfono",
+  "control_center.microphone_test_start": "Avvia test",
+  "control_center.microphone_test_stop": "Interrompi test",
+  "control_center.microphone_test_stopping": "Interruzione del test…",
+  "control_center.microphone_test_connecting": "In attesa del segnale del microfono…",
+  "control_center.microphone_test_discovery_failed": "Impossibile caricare gli ingressi del microfono.",
+  "control_center.microphone_test_capture_failed": "Acquisizione terminata. Premi r per aggiornare gli ingressi.",
+  "control_center.microphone_test_missing_recorder": "Il test richiede il pacchetto pipewire-audio.",
+  "control_center.microphone_test_keys": "↑/↓ Naviga · ←/→ Scegli ingresso · Invio Avvia/Interrompi · r Aggiorna · Esc Indietro"
 }
