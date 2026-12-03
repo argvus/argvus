@@ -2337,5 +2337,9 @@
   "control_center.launcher_display_mode_classic": "クラシック — 現在のランチャー",
   "control_center.launcher_display_mode_windowed_grid": "ウィンドウグリッド — グリッドレイアウトのフローティングアプリケーションランチャー",
   "control_center.launcher_display_mode_fullscreen_grid": "フルスクリーングリッド — GNOME に着想を得たフルスクリーンのアプリケーショングリッド",
-  "control_center.launcher_sources": "検索ソース"
+  "control_center.launcher_sources": "検索ソース",
+  "control_center.accessibility": "アクセシビリティ",
+  "control_center.text_tools": "OCR と音声入力",
+  "control_center.high_contrast": "ハイコントラスト",
+  "control_center.reduced_motion": "動きを減らす"
 }

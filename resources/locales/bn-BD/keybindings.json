@@ -71,6 +71,8 @@
   "keybindings.action.exit": "প্রস্থান ব্যবস্থা",
   "keybindings.action.reload": "হাইপ্রল্যান্ড পুনরায় লোড করুন",
   "keybindings.action.screenshot_region": "নির্বাচিত এলাকা ক্যাপচার করুন",
+  "keybindings.action.ocr_region": "অঞ্চল থেকে লেখা বের করুন",
+  "keybindings.action.dictation_toggle": "শ্রুতিলিখন",
   "keybindings.action.screenshot_window": "ক্যাপচার ফোকাসড উইন্ডো",
   "keybindings.action.screenshot_fullscreen": "পুরো পর্দা ক্যাপচার করুন",
   "keybindings.action.record_toggle": "স্ক্রিন রেকর্ডিং শুরু/পজ/পুনরায় শুরু করুন",

@@ -71,6 +71,8 @@
   "keybindings.action.exit": "Sistemden çıkış",
   "keybindings.action.reload": "Hyprland'ı yeniden yükle",
   "keybindings.action.screenshot_region": "Seçilen alanı yakala",
+  "keybindings.action.ocr_region": "Bölgeden metin çıkar",
+  "keybindings.action.dictation_toggle": "Dikte",
   "keybindings.action.screenshot_window": "Odaklanılan pencereyi yakalayın",
   "keybindings.action.screenshot_fullscreen": "Tüm ekranı yakalayın",
   "keybindings.action.record_toggle": "Ekran kaydını Başlat/Duraklat/Devam Et",

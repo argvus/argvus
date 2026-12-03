@@ -739,3 +739,13 @@ argvus control-center appearance application-interfaces
 يحتفظ تغيير السمة أو التخطيط بتفضيلات الواجهة المحفوظة. في وضع Floating Windows تفتح التطبيقات بواجهة GTK. عند العودة إلى وضع التجانب تُستخدم التفضيلات المحفوظة مجددًا.
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`
+
+### إمكانية الوصول
+
+Desktop " Input → إمكانية الوصول · `argvus control-center accessibility`
+
+`argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
+
+### التعرّف على النص والإملاء
+
+تشخيص الأدوات → التعرّف على النص والإملاء · `argvus control-center text-tools`

@@ -671,3 +671,13 @@ argvus control-center appearance application-interfaces
 テーマやレイアウトを変更しても、保存済みのインターフェース設定は保持されます。Floating Windows ではアプリが GTK で開き、タイル表示に戻ると保存済みの設定が再び適用されます。
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`
+
+### アクセシビリティ
+
+デスクトップと入力 → アクセシビリティ · `argvus control-center accessibility`
+
+`argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
+
+### OCR と音声入力
+
+ツールと診断 → OCR と音声入力 · `argvus control-center text-tools`

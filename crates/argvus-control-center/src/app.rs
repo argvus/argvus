@@ -68,6 +68,8 @@ pub enum Route {
   Settings,
   Config,
   Launcher,
+  Accessibility,
+  TextTools,
   #[cfg(feature = "about")]
   About,
   #[cfg(feature = "hardware")]
@@ -114,6 +116,8 @@ pub enum InitialRoute {
   Welcome,
   Config,
   Launcher,
+  Accessibility,
+  TextTools,
   Settings(Page),
   #[cfg(feature = "apps")]
   Apps,
@@ -168,6 +172,8 @@ impl InitialRoute {
       InitialRoute::Welcome => Route::Welcome,
       InitialRoute::Config => Route::Config,
       InitialRoute::Launcher => Route::Launcher,
+      InitialRoute::Accessibility => Route::Accessibility,
+      InitialRoute::TextTools => Route::TextTools,
       InitialRoute::Settings(_) => Route::Settings,
       #[cfg(feature = "apps")]
       InitialRoute::Apps => Route::Settings,
@@ -256,6 +262,7 @@ pub struct App {
   pub settings: SettingsState,
   pub config: ConfigApp,
   pub launcher: crate::launcher::LauncherPage,
+  pub(crate) assistive: crate::assistive::Menu,
   #[cfg(feature = "about")]
   pub about: AboutState,
   /// Requests contextual help without replacing the current route.
@@ -470,6 +477,7 @@ impl App {
       settings: SettingsState::with_context(page, lang, theme.clone()),
       config: ConfigApp::new(lang, theme.clone()),
       launcher: crate::launcher::LauncherPage::default(),
+      assistive: crate::assistive::Menu::default(),
       #[cfg(feature = "about")]
       about: AboutState::with_context(tab, lang, theme),
       help: false,
@@ -547,6 +555,10 @@ impl App {
       _ => {}
     }
     app
+  }
+
+  pub fn poll_assistive(&mut self) -> bool {
+    self.assistive.poll(self.lang)
   }
 
   /// Reloads the semantic theme and propagates it to every page.
@@ -722,7 +734,7 @@ impl App {
       Route::Home => {}
       Route::AppSettings => self.route = Route::Home,
       Route::Config => self.route = Route::AppSettings,
-      Route::Launcher => self.route = Route::Home,
+      Route::Launcher | Route::Accessibility | Route::TextTools => self.route = Route::Home,
       #[cfg(feature = "about")]
       Route::About => self.route = Route::Home,
       #[cfg(feature = "hardware")]

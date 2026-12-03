@@ -127,6 +127,8 @@ impl App {
       HomeDestination::WidgetTelemetry => {
         self.open_appearance_surface(AppearancePage::WidgetTelemetry)
       }
+      HomeDestination::Accessibility => self.open_search_route("accessibility"),
+      HomeDestination::TextTools => self.open_search_route("text-tools"),
       HomeDestination::Hyprland => self.route = Route::Hyprland,
       #[cfg(feature = "displays")]
       HomeDestination::Displays => {

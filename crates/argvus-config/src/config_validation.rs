@@ -228,11 +228,11 @@ pub(super) fn validate_effects(document: &ConfigDocument) -> ConfigResult<()> {
       validate_shadow_color(value)?;
       continue;
     }
-    if key == "wobble_enabled" {
+    if matches!(key.as_str(), "wobble_enabled" | "high_contrast") {
       if !value.is_boolean() {
-        return Err(ConfigError::Invalid(
-          "effects.wobble_enabled must be a boolean".into(),
-        ));
+        return Err(ConfigError::Invalid(format!(
+          "effects.{key} must be a boolean"
+        )));
       }
       continue;
     }

@@ -5,12 +5,14 @@
 //! dispatcher replaces its own process with the target, so arguments, stdio,
 //! signals and the exit status pass through unchanged.
 
+mod accessibility;
 mod appearance_picker;
 mod apps;
 mod clipboard;
 mod commands;
 mod control_center;
 mod copy;
+mod dictation;
 mod dispatch;
 mod exec;
 mod focus_status;
@@ -18,6 +20,7 @@ mod launcher_picker;
 mod launcher_tui;
 mod lock_timeout;
 mod notifications_taskbar;
+mod ocr;
 mod password_generator;
 mod paths;
 mod recording_taskbar;

@@ -2337,5 +2337,9 @@
   "control_center.launcher_display_mode_classic": "Clásico — Lanzador actual",
   "control_center.launcher_display_mode_windowed_grid": "Cuadrícula en ventana — Lanzador de aplicaciones flotante con diseño de cuadrícula",
   "control_center.launcher_display_mode_fullscreen_grid": "Cuadrícula a pantalla completa — Cuadrícula de aplicaciones a pantalla completa inspirada en GNOME",
-  "control_center.launcher_sources": "Fuentes de búsqueda"
+  "control_center.launcher_sources": "Fuentes de búsqueda",
+  "control_center.accessibility": "Accesibilidad",
+  "control_center.text_tools": "OCR y dictado",
+  "control_center.high_contrast": "Contraste alto",
+  "control_center.reduced_motion": "Reducir movimiento"
 }

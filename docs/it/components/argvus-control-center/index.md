@@ -666,3 +666,13 @@ argvus control-center appearance application-interfaces
 Cambiare tema o disposizione conserva le preferenze di interfaccia. In Floating Windows le applicazioni si aprono in GTK. La modalità a riquadri ripristina le preferenze salvate.
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`
+
+### Accessibilità
+
+Desktop e input → Accessibilità · `argvus control-center accessibility`
+
+`argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
+
+### OCR e dettatura
+
+Strumenti e diagnostica → OCR e dettatura · `argvus control-center text-tools`

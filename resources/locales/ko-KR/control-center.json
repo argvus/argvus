@@ -2337,5 +2337,9 @@
   "control_center.launcher_display_mode_classic": "클래식 — 현재 런처",
   "control_center.launcher_display_mode_windowed_grid": "창 그리드 — 그리드 레이아웃의 떠 있는 애플리케이션 런처",
   "control_center.launcher_display_mode_fullscreen_grid": "전체 화면 그리드 — GNOME에서 영감을 받은 전체 화면 애플리케이션 그리드",
-  "control_center.launcher_sources": "검색 소스"
+  "control_center.launcher_sources": "검색 소스",
+  "control_center.accessibility": "접근성",
+  "control_center.text_tools": "OCR 및 받아쓰기",
+  "control_center.high_contrast": "고대비",
+  "control_center.reduced_motion": "동작 줄이기"
 }

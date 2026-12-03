@@ -1,0 +1,8 @@
+{
+  "title": "Dictation",
+  "starting": "Starting recording",
+  "recording": "Recording",
+  "stop": "Stop",
+  "transcribing": "Transcribing",
+  "failed": "Dictation could not finish"
+}

@@ -680,3 +680,13 @@ argvus control-center appearance application-interfaces
 Ein Wechsel des Themas oder Layouts erhält die gespeicherten Oberflächeneinstellungen. In Floating Windows öffnen Anwendungen in GTK. Im Kachelmodus gelten wieder die gespeicherten Einstellungen.
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`
+
+### Barrierefreiheit
+
+Desktop & Eingabe → Barrierefreiheit · `argvus control-center accessibility`
+
+`argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
+
+### OCR und Diktat
+
+Tools und Diagnose → OCR und Diktat · `argvus control-center text-tools`

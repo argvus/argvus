@@ -2337,5 +2337,9 @@
   "control_center.launcher_display_mode_classic": "Klasik — Peluncur saat ini",
   "control_center.launcher_display_mode_windowed_grid": "Kisi Jendela — Peluncur aplikasi mengambang dengan tata letak kisi",
   "control_center.launcher_display_mode_fullscreen_grid": "Kisi Layar Penuh — Kisi aplikasi layar penuh yang terinspirasi GNOME",
-  "control_center.launcher_sources": "Sumber pencarian"
+  "control_center.launcher_sources": "Sumber pencarian",
+  "control_center.accessibility": "Aksesibilitas",
+  "control_center.text_tools": "OCR dan Dikte",
+  "control_center.high_contrast": "Kontras Tinggi",
+  "control_center.reduced_motion": "Kurangi Gerakan"
 }

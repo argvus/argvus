@@ -71,6 +71,8 @@
   "keybindings.action.exit": "نظام الخروج",
   "keybindings.action.reload": "إعادة تحميل هايبرلاند",
   "keybindings.action.screenshot_region": "التقط المنطقة المحددة",
+  "keybindings.action.ocr_region": "استخراج النص من منطقة",
+  "keybindings.action.dictation_toggle": "الإملاء",
   "keybindings.action.screenshot_window": "التقط نافذة مركزة",
   "keybindings.action.screenshot_fullscreen": "التقاط الشاشة بأكملها",
   "keybindings.action.record_toggle": "بدء/إيقاف مؤقت/استئناف تسجيل الشاشة",

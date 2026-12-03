@@ -2337,5 +2337,9 @@
   "control_center.launcher_display_mode_classic": "كلاسيكي — المشغّل الحالي",
   "control_center.launcher_display_mode_windowed_grid": "شبكة في نافذة — مشغّل تطبيقات عائم بتخطيط شبكي",
   "control_center.launcher_display_mode_fullscreen_grid": "شبكة بملء الشاشة — شبكة تطبيقات بملء الشاشة مستوحاة من GNOME",
-  "control_center.launcher_sources": "مصادر البحث"
+  "control_center.launcher_sources": "مصادر البحث",
+  "control_center.accessibility": "إمكانية الوصول",
+  "control_center.text_tools": "التعرّف على النص والإملاء",
+  "control_center.high_contrast": "تباين عالٍ",
+  "control_center.reduced_motion": "تقليل الحركة"
 }

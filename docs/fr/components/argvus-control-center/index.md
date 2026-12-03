@@ -668,3 +668,13 @@ argvus control-center appearance application-interfaces
 Changer de thème ou de disposition conserve les préférences d’interface. En mode Floating Windows, les applications s’ouvrent en GTK. Le mode mosaïque réutilise les préférences enregistrées.
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`
+
+### Accessibilité
+
+Bureau et saisie → Accessibilité · `argvus control-center accessibility`
+
+`argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
+
+### OCR et dictée
+
+Outils et diagnostics → OCR et dictée · `argvus control-center text-tools`

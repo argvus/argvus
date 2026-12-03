@@ -1,0 +1,425 @@
+//! On-demand microphone capture and offline transcription.
+
+use std::{
+  ffi::OsString,
+  fs,
+  path::{Path, PathBuf},
+  process::{Child, Command, ExitCode, Stdio},
+  time::{Duration, Instant},
+};
+
+use argvus_config_core::ConfigStore;
+use argvus_i18n::Lang;
+use gtk::prelude::*;
+use gtk4_layer_shell::{Edge, Layer, LayerShell};
+
+use crate::exec::{Failure, Outcome, env_nonempty, find_on_path};
+
+const UNIT: &str = "argvus-dictation.service";
+const LANGUAGE: &str = "/extensions/dictation_language";
+const USAGE: &str =
+  "argvus dictation start|stop|toggle|cancel|status|language [auto|en|pt]|model import FILE";
+
+pub(crate) fn run(arguments: &[OsString]) -> Outcome {
+  match arguments {
+    [action] if action == "--help" || action == "-h" => println!("{USAGE}"),
+    [action] if action == "start" => start()?,
+    [action] if action == "stop" => request_stop()?,
+    [action] if action == "cancel" => systemctl("stop")?,
+    [action] if action == "toggle" => {
+      if runtime()?.join("capture.sock").exists() {
+        request_stop()?;
+      } else {
+        start()?;
+      }
+    }
+    [action] if action == "status" => {
+      let path = runtime()?.join("status");
+      match fs::read_to_string(path) {
+        Ok(status) => println!("{status}"),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => println!("idle"),
+        Err(error) => return Err(Failure::new(error)),
+      }
+    }
+    [action, code] if action == "language" => {
+      let code = code
+        .to_str()
+        .filter(|code| valid_language(code))
+        .ok_or_else(|| Failure::new(USAGE))?;
+      ConfigStore::from_environment()
+        .and_then(|store| store.update(LANGUAGE, serde_json::json!(code)))
+        .map_err(Failure::new)?;
+    }
+    [action, operation, file] if action == "model" && operation == "import" => {
+      import_model(Path::new(file))?;
+    }
+    [action] if action == "--worker" => {
+      if let Err(error) = worker() {
+        let lang = lang();
+        let _ = Command::new("notify-send")
+          .args([lang.tr("title"), lang.tr("failed")])
+          .status();
+        return Err(error);
+      }
+    }
+    _ => return Err(Failure::with_code(USAGE, 64)),
+  }
+  Ok(ExitCode::SUCCESS)
+}
+
+fn runtime() -> Result<PathBuf, Failure> {
+  env_nonempty("XDG_RUNTIME_DIR")
+    .map(PathBuf::from)
+    .filter(|path| path.is_absolute())
+    .map(|path| path.join("argvus-dictation"))
+    .ok_or_else(|| Failure::new("XDG_RUNTIME_DIR"))
+}
+
+fn model_path() -> Result<PathBuf, Failure> {
+  let data = env_nonempty("XDG_DATA_HOME")
+    .map(PathBuf::from)
+    .or_else(|| env_nonempty("HOME").map(|home| PathBuf::from(home).join(".local/share")))
+    .filter(|path| path.is_absolute())
+    .ok_or_else(|| Failure::new("XDG_DATA_HOME"))?;
+  Ok(data.join("argvus/dictation/ggml-base.bin"))
+}
+
+fn import_model(source: &Path) -> Result<(), Failure> {
+  use std::io::Read;
+  let mut input = fs::File::open(source).map_err(Failure::new)?;
+  let mut magic = [0; 4];
+  input.read_exact(&mut magic).map_err(Failure::new)?;
+  if magic != 0x67676d6cu32.to_le_bytes() {
+    return Err(Failure::new("ggml-base.bin"));
+  }
+  let destination = model_path()?;
+  let directory = destination
+    .parent()
+    .ok_or_else(|| Failure::new("XDG_DATA_HOME"))?;
+  fs::create_dir_all(directory).map_err(Failure::new)?;
+  let mut temporary = tempfile::NamedTempFile::new_in(directory).map_err(Failure::new)?;
+  use std::io::{Seek, SeekFrom};
+  input.seek(SeekFrom::Start(0)).map_err(Failure::new)?;
+  std::io::copy(&mut input, &mut temporary).map_err(Failure::new)?;
+  temporary.persist(destination).map_err(Failure::new)?;
+  Ok(())
+}
+
+fn valid_language(code: &str) -> bool {
+  matches!(code, "auto" | "en" | "pt")
+}
+
+fn start() -> Result<(), Failure> {
+  for program in ["pactl", "pw-record", "whisper-cli"] {
+    if find_on_path(program).is_none() {
+      return Err(Failure::new(program));
+    }
+  }
+  if !model_path()?.is_file() {
+    return Err(Failure::new("argvus dictation model import ggml-base.bin"));
+  }
+  runtime()?;
+  let executable = std::env::current_exe().map_err(Failure::new)?;
+  let mut command = Command::new("systemd-run");
+  command.args([
+    "--user",
+    "--quiet",
+    "--collect",
+    "--unit",
+    UNIT,
+    "--property=PartOf=graphical-session.target argvus-session.target",
+    "--property=RuntimeDirectory=argvus-dictation",
+    "--property=RuntimeDirectoryMode=0700",
+  ]);
+  for key in [
+    "WAYLAND_DISPLAY",
+    "XDG_RUNTIME_DIR",
+    "XDG_DATA_HOME",
+    "XDG_CONFIG_HOME",
+    "ARGVUS_CONFIG_HOME",
+    "ARGVUS_I18N_DIR",
+    "LANG",
+    "LC_ALL",
+    "PATH",
+  ] {
+    if let Some(value) = env_nonempty(key) {
+      let mut assignment = OsString::from(format!("--setenv={key}="));
+      assignment.push(value);
+      command.arg(assignment);
+    }
+  }
+  checked(command.arg(executable).args(["dictation", "--worker"]))
+}
+
+fn systemctl(action: &str) -> Result<(), Failure> {
+  checked(Command::new("systemctl").args(["--user", action, UNIT]))
+}
+
+fn checked(command: &mut Command) -> Result<(), Failure> {
+  let status = command.status().map_err(Failure::new)?;
+  if status.success() {
+    Ok(())
+  } else {
+    Err(Failure::new(status))
+  }
+}
+
+fn request_stop() -> Result<(), Failure> {
+  let path = runtime()?.join("capture.sock");
+  std::os::unix::net::UnixDatagram::unbound()
+    .and_then(|socket| socket.send_to(b"stop", path))
+    .map_err(Failure::new)?;
+  Ok(())
+}
+
+fn default_microphone() -> Result<String, Failure> {
+  let output = Command::new("pactl")
+    .arg("get-default-source")
+    .output()
+    .map_err(Failure::new)?;
+  let source = String::from_utf8_lossy(&output.stdout).trim().to_owned();
+  if !output.status.success() || source.is_empty() || source.ends_with(".monitor") {
+    return Err(Failure::new("pactl get-default-source"));
+  }
+  let inputs = Command::new("pactl")
+    .args(["--format=json", "list", "sources"])
+    .output()
+    .map_err(Failure::new)?;
+  if !inputs.status.success() {
+    return Err(Failure::new(inputs.status));
+  }
+  let inputs: Vec<serde_json::Value> =
+    serde_json::from_slice(&inputs.stdout).map_err(Failure::new)?;
+  if !inputs
+    .iter()
+    .any(|input| input["name"] == source && input["mute"] == false)
+  {
+    return Err(Failure::new(lang().tr("failed")));
+  }
+  Ok(source)
+}
+
+fn lang() -> Lang {
+  Lang::for_domain(&argvus_i18n::user_locale(), "dictation")
+}
+
+fn worker() -> Result<(), Failure> {
+  use std::{cell::Cell, os::unix::net::UnixDatagram, rc::Rc};
+
+  let directory = runtime()?;
+  if env_nonempty("RUNTIME_DIRECTORY").as_deref() != Some(directory.as_os_str()) {
+    return Err(Failure::new(UNIT));
+  }
+  let microphone = default_microphone()?;
+  let model = model_path()?;
+  let document = ConfigStore::from_environment()
+    .and_then(|store| store.load_effective())
+    .map_err(Failure::new)?;
+  let language = document
+    .get(LANGUAGE)
+    .and_then(serde_json::Value::as_str)
+    .filter(|code| valid_language(code))
+    .unwrap_or("auto");
+  let audio = directory.join("audio.wav");
+  let transcript = directory.join("transcript");
+  let socket_path = directory.join("capture.sock");
+  let socket = UnixDatagram::bind(&socket_path).map_err(Failure::new)?;
+  socket.set_nonblocking(true).map_err(Failure::new)?;
+
+  gtk::init().map_err(Failure::new)?;
+  if !gtk4_layer_shell::is_supported() {
+    return Err(Failure::new("gtk4-layer-shell"));
+  }
+  let locale = argvus_i18n::user_locale();
+  let lang = lang();
+  let common = Lang::for_domain(&locale, "common");
+  let indicator = gtk::Window::builder()
+    .title(lang.tr("title"))
+    .decorated(false)
+    .build();
+  indicator.init_layer_shell();
+  indicator.set_layer(Layer::Overlay);
+  indicator.set_anchor(Edge::Top, true);
+  indicator.set_margin(Edge::Top, 12);
+  indicator.set_keyboard_mode(gtk4_layer_shell::KeyboardMode::OnDemand);
+
+  let label = gtk::Label::new(Some(&lang.tr("starting")));
+  let microphone_icon = gtk::Image::from_icon_name("audio-input-microphone-symbolic");
+  let stop = gtk::Button::with_label(&lang.tr("stop"));
+  let cancel = gtk::Button::with_label(&common.tr("cancel"));
+  let panel = gtk::Box::new(gtk::Orientation::Horizontal, 10);
+  panel.set_margin_top(12);
+  panel.set_margin_bottom(12);
+  panel.set_margin_start(12);
+  panel.set_margin_end(12);
+  panel.append(&microphone_icon);
+  panel.append(&label);
+  panel.append(&stop);
+  panel.append(&cancel);
+  indicator.set_child(Some(&panel));
+
+  let stopped = Rc::new(Cell::new(false));
+  let cancelled = Rc::new(Cell::new(false));
+  let flag = Rc::clone(&stopped);
+  stop.connect_clicked(move |_| flag.set(true));
+  let flag = Rc::clone(&cancelled);
+  cancel.connect_clicked(move |_| flag.set(true));
+  let flag = Rc::clone(&cancelled);
+  indicator.connect_close_request(move |_| {
+    flag.set(true);
+    gtk::glib::Propagation::Proceed
+  });
+  let keyboard = gtk::EventControllerKey::new();
+  let flag = Rc::clone(&cancelled);
+  keyboard.connect_key_pressed(move |_, key, _, _| {
+    if key == gtk::gdk::Key::Escape {
+      flag.set(true);
+      gtk::glib::Propagation::Stop
+    } else {
+      gtk::glib::Propagation::Proceed
+    }
+  });
+  indicator.add_controller(keyboard);
+  indicator.present();
+  let context = gtk::glib::MainContext::default();
+  let deadline = Instant::now() + Duration::from_secs(5);
+  while !indicator.is_mapped() && !cancelled.get() && Instant::now() < deadline {
+    tick(&context);
+  }
+  if cancelled.get() || !indicator.is_mapped() {
+    return Err(Failure::new(lang.tr("failed")));
+  }
+
+  write_status(&directory, "starting")?;
+  let mut recording = ChildGuard(
+    Command::new("pw-record")
+      .args([
+        "--target",
+        &microphone,
+        "--rate",
+        "16000",
+        "--channels",
+        "1",
+        "--format",
+        "s16",
+      ])
+      .arg(&audio)
+      .spawn()
+      .map_err(Failure::new)?,
+  );
+  let started = Instant::now();
+  let mut recording_ready = false;
+  while !stopped.get()
+    && !cancelled.get()
+    && indicator.is_mapped()
+    && started.elapsed() < Duration::from_secs(120)
+  {
+    if recording.0.try_wait().map_err(Failure::new)?.is_some() {
+      return Err(Failure::new(lang.tr("failed")));
+    }
+    if !recording_ready && fs::metadata(&audio).is_ok_and(|metadata| metadata.len() > 44) {
+      recording_ready = true;
+      label.set_text(&lang.tr("recording"));
+      write_status(&directory, "recording")?;
+    }
+    if !recording_ready && started.elapsed() > Duration::from_secs(5) {
+      return Err(Failure::new(lang.tr("failed")));
+    }
+    let mut request = [0; 4];
+    if socket
+      .recv(&mut request)
+      .is_ok_and(|count| count == 4 && &request == b"stop")
+    {
+      stopped.set(true);
+    }
+    tick(&context);
+  }
+  if cancelled.get() || !indicator.is_mapped() || !recording_ready {
+    return Ok(());
+  }
+  // The recorder is still our unreaped child. SIGINT asks it to finish the WAV header.
+  let result = unsafe { libc::kill(recording.0.id() as libc::pid_t, libc::SIGINT) };
+  if result != 0 {
+    return Err(Failure::new(std::io::Error::last_os_error()));
+  }
+  let deadline = Instant::now() + Duration::from_secs(5);
+  while recording.0.try_wait().map_err(Failure::new)?.is_none() {
+    if cancelled.get() {
+      return Ok(());
+    }
+    if Instant::now() > deadline {
+      return Err(Failure::new(lang.tr("failed")));
+    }
+    tick(&context);
+  }
+
+  fs::remove_file(socket_path).map_err(Failure::new)?;
+  stop.set_sensitive(false);
+  label.set_text(&lang.tr("transcribing"));
+  write_status(&directory, "transcribing")?;
+  let mut inference = ChildGuard(
+    Command::new("whisper-cli")
+      .arg("-m")
+      .arg(model)
+      .arg("-f")
+      .arg(&audio)
+      .args(["-l", language, "-ng", "-nt", "-np", "-otxt", "-of"])
+      .arg(&transcript)
+      .stdout(Stdio::null())
+      .spawn()
+      .map_err(Failure::new)?,
+  );
+  let deadline = Instant::now() + Duration::from_secs(300);
+  loop {
+    if cancelled.get() {
+      return Ok(());
+    }
+    if let Some(result) = inference.0.try_wait().map_err(Failure::new)? {
+      if !result.success() {
+        return Err(Failure::new(lang.tr("failed")));
+      }
+      break;
+    }
+    if Instant::now() > deadline {
+      return Err(Failure::new(lang.tr("failed")));
+    }
+    tick(&context);
+  }
+  let text_file = transcript.with_extension("txt");
+  let result = fs::read_to_string(&text_file).map_err(Failure::new)?;
+  fs::remove_file(audio).map_err(Failure::new)?;
+  fs::remove_file(text_file).map_err(Failure::new)?;
+  write_status(&directory, "ready")?;
+  indicator.close();
+  crate::ocr::show_result_with_title(&result, &lang.tr("title"))
+}
+
+fn tick(context: &gtk::glib::MainContext) {
+  while context.pending() {
+    context.iteration(false);
+  }
+  std::thread::sleep(Duration::from_millis(25));
+}
+
+fn write_status(directory: &Path, value: &str) -> Result<(), Failure> {
+  use std::io::Write;
+  let mut temporary = tempfile::NamedTempFile::new_in(directory).map_err(Failure::new)?;
+  temporary
+    .write_all(value.as_bytes())
+    .map_err(Failure::new)?;
+  temporary
+    .persist(directory.join("status"))
+    .map_err(Failure::new)?;
+  Ok(())
+}
+
+struct ChildGuard(Child);
+
+impl Drop for ChildGuard {
+  fn drop(&mut self) {
+    if self.0.try_wait().is_ok_and(|state| state.is_none()) {
+      let _ = self.0.kill();
+      let _ = self.0.wait();
+    }
+  }
+}

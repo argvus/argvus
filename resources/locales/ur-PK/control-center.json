@@ -2337,5 +2337,9 @@
   "control_center.launcher_display_mode_classic": "کلاسک — موجودہ لانچر",
   "control_center.launcher_display_mode_windowed_grid": "ونڈو گرڈ — گرڈ ترتیب کے ساتھ تیرتا ایپلیکیشن لانچر",
   "control_center.launcher_display_mode_fullscreen_grid": "فل اسکرین گرڈ — GNOME سے متاثر فل اسکرین ایپلیکیشن گرڈ",
-  "control_center.launcher_sources": "تلاش کے ذرائع"
+  "control_center.launcher_sources": "تلاش کے ذرائع",
+  "control_center.accessibility": "رسائی",
+  "control_center.text_tools": "او سی آر اور املا",
+  "control_center.high_contrast": "زیادہ کنٹراسٹ",
+  "control_center.reduced_motion": "حرکت کم کریں"
 }

@@ -2337,5 +2337,9 @@
   "control_center.launcher_display_mode_classic": "Classica — Lanciatore attuale",
   "control_center.launcher_display_mode_windowed_grid": "Griglia in finestra — Lanciatore di applicazioni fluttuante con layout a griglia",
   "control_center.launcher_display_mode_fullscreen_grid": "Griglia a schermo intero — Griglia di applicazioni a schermo intero ispirata a GNOME",
-  "control_center.launcher_sources": "Origini di ricerca"
+  "control_center.launcher_sources": "Origini di ricerca",
+  "control_center.accessibility": "Accessibilità",
+  "control_center.text_tools": "OCR e dettatura",
+  "control_center.high_contrast": "Contrasto elevato",
+  "control_center.reduced_motion": "Riduci movimento"
 }

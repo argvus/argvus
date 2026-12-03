@@ -11,6 +11,20 @@ pub fn build_search_registry(lang: Lang) -> SearchRegistry {
   let mut search_registry = SearchRegistry::default();
   let english = Lang::for_locale("en-US");
   let entries: [(&str, &str, &str, &str, &str); _] = [
+    (
+      "accessibility",
+      "card_desktop_input",
+      "control_center.accessibility",
+      "contrast motion accessibility Orca",
+      "accessibility",
+    ),
+    (
+      "text-tools",
+      "card_tools",
+      "control_center.text_tools",
+      "OCR dictation ditado Whisper Tesseract",
+      "text-tools",
+    ),
     #[cfg(feature = "appearance")]
     (
       "appearance.desktop_style",

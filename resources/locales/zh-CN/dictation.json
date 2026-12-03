@@ -1,0 +1,8 @@
+{
+  "title": "听写",
+  "starting": "正在启动录音",
+  "recording": "正在录音",
+  "stop": "停止",
+  "transcribing": "正在转写",
+  "failed": "无法完成听写"
+}

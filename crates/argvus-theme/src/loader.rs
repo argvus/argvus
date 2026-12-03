@@ -200,6 +200,7 @@ impl Loader {
     ThemeStamp {
       build: fs::read_link(&self.current_build).ok(),
       active: self.active_name(),
+      high_contrast: high_contrast(),
     }
   }
 }
@@ -209,6 +210,14 @@ impl Loader {
 pub struct ThemeStamp {
   build: Option<PathBuf>,
   active: String,
+  high_contrast: bool,
+}
+
+pub(crate) fn high_contrast() -> bool {
+  fs::read(argvus_config_home().join("config/effects.json"))
+    .ok()
+    .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok())
+    .is_some_and(|effects| effects["high_contrast"] == true)
 }
 
 /// Returns whether `name` is an official ARGVUS theme identifier.

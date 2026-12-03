@@ -723,3 +723,13 @@ argvus control-center appearance application-interfaces
 Tema veya düzen değişiklikleri kayıtlı arayüz tercihlerini korur. Floating Windows modunda uygulamalar GTK ile açılır. Döşeme moduna dönünce kayıtlı tercihler yeniden kullanılır.
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`
+
+### Erişilebilirlik
+
+Masaüstü & Access → Erişilebilirlik · `argvus control-center accessibility`
+
+`argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
+
+### OCR ve Dikte
+
+Araçlar & Tanılar → OCR ve Dikte · `argvus control-center text-tools`

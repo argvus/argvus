@@ -235,6 +235,13 @@ pub(crate) fn status_code(status: ExitStatus) -> u8 {
 
 /// Uses the per-user runtime directory; the request contains IDs, never commands.
 fn request_launcher_navigation(arguments: &[OsString]) -> Result<(), Failure> {
+  let route = match arguments {
+    [route] if route == "accessibility" || route == "text-tools" => {
+      Some([OsString::from("--search-id"), route.clone()])
+    }
+    _ => None,
+  };
+  let arguments = route.as_ref().map_or(arguments, |route| route.as_slice());
   if !(arguments.first().is_some_and(|arg| arg == "--search-id")
     || arguments == [OsString::from("launcher")])
   {

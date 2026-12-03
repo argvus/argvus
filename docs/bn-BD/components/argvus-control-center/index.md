@@ -673,3 +673,13 @@ argvus control-center appearance application-interfaces
 থিম বা লেআউট বদলালেও সংরক্ষিত ইন্টারফেস পছন্দ অক্ষুণ্ণ থাকে। Floating Windows মোডে অ্যাপগুলো GTK-তে খোলে। টাইল মোডে ফিরলে সংরক্ষিত পছন্দ আবার প্রযোজ্য হয়।
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`
+
+### অ্যাক্সেসিবিলিটি
+
+ডেস্কটপ & ইনপুট → অ্যাক্সেসিবিলিটি · `argvus control-center accessibility`
+
+`argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
+
+### ওসিআর ও শ্রুতিলিখন
+
+ডায়াগনস্টিক → ওসিআর ও শ্রুতিলিখন · `argvus control-center text-tools`

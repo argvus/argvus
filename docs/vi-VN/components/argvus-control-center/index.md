@@ -730,3 +730,13 @@ argvus control-center appearance application-interfaces
 Đổi chủ đề hoặc bố cục vẫn giữ tùy chọn giao diện đã lưu. Trong Floating Windows, ứng dụng mở bằng GTK. Chế độ xếp ô sẽ dùng lại tùy chọn đã lưu.
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`
+
+### Trợ năng
+
+Nhập & vào màn hình nền → Trợ năng · `argvus control-center accessibility`
+
+`argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
+
+### OCR và đọc chính tả
+
+Công cụ & chẩn đoán → OCR và đọc chính tả · `argvus control-center text-tools`

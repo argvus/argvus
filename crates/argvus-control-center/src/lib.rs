@@ -3,6 +3,7 @@
 //! External tool dependencies remain in backend layers;
 //! the UI consumes normalized models and results.
 pub mod app;
+mod assistive;
 pub mod cli;
 pub mod config_app;
 pub mod event;

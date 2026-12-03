@@ -233,6 +233,7 @@ dependencies = [
  "chrono",
  "crossterm",
  "gtk4",
+ "gtk4-layer-shell",
  "libc",
  "ratatui",
  "serde",
@@ -944,6 +945,7 @@ dependencies = [
  "argvus-theme-core",
  "ratatui",
  "serde",
+ "serde_json",
  "toml 0.8.23",
 ]
 

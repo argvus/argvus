@@ -1,0 +1,8 @@
+{
+  "title": "Dictée",
+  "starting": "Démarrage de l’enregistrement",
+  "recording": "Enregistrement en cours",
+  "stop": "Arrêter",
+  "transcribing": "Transcription en cours",
+  "failed": "La dictée a échoué"
+}

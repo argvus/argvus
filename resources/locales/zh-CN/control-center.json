@@ -2337,5 +2337,9 @@
   "control_center.launcher_display_mode_classic": "经典 — 当前启动器",
   "control_center.launcher_display_mode_windowed_grid": "窗口网格 — 网格布局的浮动应用程序启动器",
   "control_center.launcher_display_mode_fullscreen_grid": "全屏网格 — 灵感来自 GNOME 的全屏应用程序网格",
-  "control_center.launcher_sources": "搜索来源"
+  "control_center.launcher_sources": "搜索来源",
+  "control_center.accessibility": "辅助功能",
+  "control_center.text_tools": "OCR 和听写",
+  "control_center.high_contrast": "高对比度",
+  "control_center.reduced_motion": "减少动态效果"
 }

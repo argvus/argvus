@@ -71,6 +71,8 @@
   "keybindings.action.exit": "Exit-System",
   "keybindings.action.reload": "Hyprland neu laden",
   "keybindings.action.screenshot_region": "Ausgewählten Bereich erfassen",
+  "keybindings.action.ocr_region": "Text aus Bereich extrahieren",
+  "keybindings.action.dictation_toggle": "Diktat",
   "keybindings.action.screenshot_window": "Fokussiertes Fenster erfassen",
   "keybindings.action.screenshot_fullscreen": "Erfassen Sie den gesamten Bildschirm",
   "keybindings.action.record_toggle": "Bildschirmaufnahme starten/anhalten/fortsetzen",

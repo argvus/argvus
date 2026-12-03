@@ -1,0 +1,8 @@
+{
+  "title": "받아쓰기",
+  "starting": "녹음 시작 중",
+  "recording": "녹음 중",
+  "stop": "중지",
+  "transcribing": "텍스트로 변환 중",
+  "failed": "받아쓰기를 완료하지 못했습니다"
+}

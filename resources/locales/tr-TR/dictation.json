@@ -1,0 +1,8 @@
+{
+  "title": "Dikte",
+  "starting": "Kayıt başlatılıyor",
+  "recording": "Kayıt yapılıyor",
+  "stop": "Durdur",
+  "transcribing": "Metne dönüştürülüyor",
+  "failed": "Dikte tamamlanamadı"
+}

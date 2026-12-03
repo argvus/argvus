@@ -730,3 +730,13 @@ argvus control-center appearance application-interfaces
 Mengganti tema atau tata letak mempertahankan preferensi antarmuka. Dalam Floating Windows, aplikasi dibuka dengan GTK. Mode ubin kembali menggunakan preferensi tersimpan.
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`
+
+### Aksesibilitas
+
+& Masukan Desktop → Aksesibilitas · `argvus control-center accessibility`
+
+`argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
+
+### OCR dan Dikte
+
+Perkakas & Diagnostik → OCR dan Dikte · `argvus control-center text-tools`

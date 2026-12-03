@@ -2337,5 +2337,9 @@
   "control_center.launcher_display_mode_classic": "Klasik — Geçerli başlatıcı",
   "control_center.launcher_display_mode_windowed_grid": "Pencere Izgarası — Izgara düzenli yüzen uygulama başlatıcı",
   "control_center.launcher_display_mode_fullscreen_grid": "Tam Ekran Izgarası — GNOME'dan esinlenen tam ekran uygulama ızgarası",
-  "control_center.launcher_sources": "Arama kaynakları"
+  "control_center.launcher_sources": "Arama kaynakları",
+  "control_center.accessibility": "Erişilebilirlik",
+  "control_center.text_tools": "OCR ve Dikte",
+  "control_center.high_contrast": "Yüksek Kontrast",
+  "control_center.reduced_motion": "Hareketi Azalt"
 }

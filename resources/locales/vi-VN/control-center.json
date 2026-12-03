@@ -2337,5 +2337,9 @@
   "control_center.launcher_display_mode_classic": "Cổ điển — Trình khởi chạy hiện tại",
   "control_center.launcher_display_mode_windowed_grid": "Lưới cửa sổ — Trình khởi chạy ứng dụng nổi với bố cục lưới",
   "control_center.launcher_display_mode_fullscreen_grid": "Lưới toàn màn hình — Lưới ứng dụng toàn màn hình lấy cảm hứng từ GNOME",
-  "control_center.launcher_sources": "Nguồn tìm kiếm"
+  "control_center.launcher_sources": "Nguồn tìm kiếm",
+  "control_center.accessibility": "Trợ năng",
+  "control_center.text_tools": "OCR và đọc chính tả",
+  "control_center.high_contrast": "Độ tương phản cao",
+  "control_center.reduced_motion": "Giảm chuyển động"
 }

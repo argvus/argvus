@@ -2337,5 +2337,9 @@
   "control_center.launcher_display_mode_classic": "Классический — Текущее средство запуска",
   "control_center.launcher_display_mode_windowed_grid": "Сетка в окне — Плавающее средство запуска приложений с сеточным макетом",
   "control_center.launcher_display_mode_fullscreen_grid": "Сетка на весь экран — Полноэкранная сетка приложений в стиле GNOME",
-  "control_center.launcher_sources": "Источники поиска"
+  "control_center.launcher_sources": "Источники поиска",
+  "control_center.accessibility": "Специальные возможности",
+  "control_center.text_tools": "Распознавание текста и диктовка",
+  "control_center.high_contrast": "Высокая контрастность",
+  "control_center.reduced_motion": "Уменьшить движение"
 }

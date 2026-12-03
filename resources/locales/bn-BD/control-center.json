@@ -2337,5 +2337,9 @@
   "control_center.launcher_display_mode_classic": "ক্লাসিক — বর্তমান লঞ্চার",
   "control_center.launcher_display_mode_windowed_grid": "উইন্ডো গ্রিড — গ্রিড লেআউটসহ ভাসমান অ্যাপ্লিকেশন লঞ্চার",
   "control_center.launcher_display_mode_fullscreen_grid": "ফুলস্ক্রিন গ্রিড — GNOME অনুপ্রাণিত ফুলস্ক্রিন অ্যাপ্লিকেশন গ্রিড",
-  "control_center.launcher_sources": "অনুসন্ধান উৎস"
+  "control_center.launcher_sources": "অনুসন্ধান উৎস",
+  "control_center.accessibility": "অ্যাক্সেসিবিলিটি",
+  "control_center.text_tools": "ওসিআর ও শ্রুতিলিখন",
+  "control_center.high_contrast": "উচ্চ কনট্রাস্ট",
+  "control_center.reduced_motion": "গতি কমান"
 }

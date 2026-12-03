@@ -71,6 +71,8 @@
   "keybindings.action.exit": "ایگزٹ سسٹم",
   "keybindings.action.reload": "Hyprland کو دوبارہ لوڈ کریں۔",
   "keybindings.action.screenshot_region": "منتخب علاقے پر قبضہ کریں۔",
+  "keybindings.action.ocr_region": "علاقے سے متن نکالیں",
+  "keybindings.action.dictation_toggle": "املا",
   "keybindings.action.screenshot_window": "کیپچر فوکسڈ ونڈو",
   "keybindings.action.screenshot_fullscreen": "پوری اسکرین پر قبضہ کریں۔",
   "keybindings.action.record_toggle": "اسکرین ریکارڈنگ شروع/توقف/دوبارہ شروع کریں۔",

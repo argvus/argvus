@@ -777,3 +777,13 @@ argvus control-center appearance application-interfaces
 Changing the theme or layout keeps your saved interface preferences. In Floating Windows, applications open in GTK. Tiling uses your saved preferences again.
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`
+
+### Accessibility
+
+Desktop & Input → Accessibility · `argvus control-center accessibility`
+
+`argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
+
+### OCR and Dictation
+
+Tools & Diagnostics → OCR and Dictation · `argvus control-center text-tools`

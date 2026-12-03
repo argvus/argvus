@@ -1,0 +1,8 @@
+{
+  "title": "Ditado",
+  "starting": "A iniciar a gravação",
+  "recording": "A gravar",
+  "stop": "Parar",
+  "transcribing": "A transcrever",
+  "failed": "Não foi possível concluir o ditado"
+}

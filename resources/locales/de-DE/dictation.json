@@ -1,0 +1,8 @@
+{
+  "title": "Diktat",
+  "starting": "Aufnahme wird gestartet",
+  "recording": "Aufnahme läuft",
+  "stop": "Stoppen",
+  "transcribing": "Transkription läuft",
+  "failed": "Diktat konnte nicht abgeschlossen werden"
+}

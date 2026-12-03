@@ -365,6 +365,12 @@ pub fn run(arguments: &[String]) -> i32 {
         rest.first().map(String::as_str).unwrap_or("status"),
       )
     }
+    "high-contrast" => {
+      effects.contrast_command(rest.first().map(String::as_str).unwrap_or("status"))
+    }
+    "reduced-motion" => {
+      effects.reduced_motion_command(rest.first().map(String::as_str).unwrap_or("status"))
+    }
     "transparency-value" | "blur-value" => {
       let kind = arguments[0].trim_end_matches("-value");
       let surface = rest.first().map(String::as_str).unwrap_or("");

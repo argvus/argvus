@@ -101,6 +101,15 @@ install=argvus.install
 
 # Optional runtime integrations and companion tools.
 optdepends=(
+	'pipewire-audio: microphone capture for local dictation'
+	'libpulse: default microphone discovery for local dictation'
+	'whisper-cpp: offline dictation transcription'
+	'tesseract: local screen OCR'
+	'tesseract-data-eng: English OCR language data'
+	'tesseract-data-por: Portuguese OCR language data'
+	'grim: screen capture for OCR'
+	'slurp: region selection for OCR'
+	'orca: screen reader and accessibility diagnostics'
 	'chromium: run websites in application mode with ARGVUS Web Apps'
 	'git: install custom themes from Git repositories'
 	'openssh: install custom themes over SSH'

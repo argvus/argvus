@@ -323,6 +323,15 @@ impl App {
   }
 
   pub fn open_search_route(&mut self, route: &str) {
+    if matches!(route, "accessibility" | "text-tools") {
+      self.assistive.reset();
+      self.route = if route == "accessibility" {
+        Route::Accessibility
+      } else {
+        Route::TextTools
+      };
+      return;
+    }
     #[cfg(feature = "appearance")]
     if let Some((_, page)) = search_catalog::APPEARANCE_PAGES
       .iter()

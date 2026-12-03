@@ -39,7 +39,35 @@ impl Theme {
 
   /// Loads the shared palette and any Control Center-specific colors.
   pub fn load_for_control_center() -> Self {
-    resolver::resolve(&loader::Loader::new().for_control_center())
+    let mut theme = resolver::resolve(&loader::Loader::new().for_control_center());
+    if loader::high_contrast() {
+      theme.apply_high_contrast();
+    }
+    theme
+  }
+
+  fn apply_high_contrast(&mut self) {
+    let background = Color::Rgb(0, 0, 0);
+    let surface = Color::Rgb(32, 32, 32);
+    let foreground = Color::Rgb(255, 255, 255);
+    let accent = Color::Rgb(255, 223, 112);
+    self.is_light = false;
+    self.background = background;
+    self.foreground = foreground;
+    self.accent = accent;
+    self.tab_active = accent;
+    self.tab_inactive = foreground;
+    self.selected_background = accent;
+    self.selected_foreground = background;
+    self.border = foreground;
+    self.border_active = accent;
+    self.muted = Color::Rgb(205, 205, 205);
+    self.link = accent;
+    self.success = Color::Rgb(166, 255, 180);
+    self.warning = accent;
+    self.error = Color::Rgb(255, 172, 172);
+    self.surface = surface;
+    self.accent_alpha = surface;
   }
 
   /// The identity of the user's active palette: when it changes, `load`

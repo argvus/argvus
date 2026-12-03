@@ -79,6 +79,16 @@ pub fn draw(app: &mut App, frame: &mut Frame) {
       .draw_in(frame, app.lang, &app.theme, content),
     Route::Config => app.config.draw_in(frame, content),
     Route::Launcher => app.launcher.draw_in(frame, app.lang, &app.theme, content),
+    Route::Accessibility | Route::TextTools => {
+      let page = if app.route == Route::Accessibility {
+        crate::assistive::Page::Accessibility
+      } else {
+        crate::assistive::Page::TextTools
+      };
+      app
+        .assistive
+        .draw(page, frame, app.lang, &app.theme, content);
+    }
     Route::Settings => {
       argvus_control_center_settings::ui::draw_in(&mut app.settings, frame, content)
     }

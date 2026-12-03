@@ -247,3 +247,44 @@ Las aplicaciones TUI de ARGVUS se abren en ventanas flotantes centradas y sin pe
 **ARGVUS Emoji (TUI)** · 100 × 25 celdas
 
 `Enter` Insertar · `Ctrl+C` Copiar
+
+## OCR · Tesseract
+
+```text
+argvus ocr
+argvus ocr --active-window --stdout
+argvus ocr --region '0,0 800x600' --stdout
+argvus ocr languages
+argvus ocr language por
+```
+
+`tesseract` · `tesseract-data-eng` · `tesseract-data-por` · `grim` · `slurp`
+
+## Orca · AT-SPI
+
+```text
+argvus accessibility reader
+argvus accessibility reader start
+argvus accessibility scale
+argvus accessibility scale MONITOR VALUE
+argvus accessibility contrast on
+argvus accessibility contrast off
+argvus accessibility motion on
+argvus accessibility motion off
+argvus accessibility motion
+```
+
+## Dictado · whisper.cpp
+
+```text
+argvus dictation model import ggml-base.bin
+argvus dictation language pt
+argvus dictation toggle
+argvus dictation stop
+argvus dictation cancel
+argvus dictation status
+```
+
+`auto` · `en` · `pt`
+
+[ggml-base.bin](https://huggingface.co/ggerganov/whisper.cpp/blob/main/ggml-base.bin) · `pipewire-audio` · `whisper-cpp`

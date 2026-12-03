@@ -247,3 +247,44 @@ ARGVUS TUI 앱은 탭이 없는 플로팅 창으로 화면 가운데에 열립�
 **ARGVUS Emoji (TUI)** · 100 × 25 셀
 
 `Enter` 삽입 · `Ctrl+C` 복사
+
+## OCR · Tesseract
+
+```text
+argvus ocr
+argvus ocr --active-window --stdout
+argvus ocr --region '0,0 800x600' --stdout
+argvus ocr languages
+argvus ocr language por
+```
+
+`tesseract` · `tesseract-data-eng` · `tesseract-data-por` · `grim` · `slurp`
+
+## Orca · AT-SPI
+
+```text
+argvus accessibility reader
+argvus accessibility reader start
+argvus accessibility scale
+argvus accessibility scale MONITOR VALUE
+argvus accessibility contrast on
+argvus accessibility contrast off
+argvus accessibility motion on
+argvus accessibility motion off
+argvus accessibility motion
+```
+
+## 받아쓰기 · whisper.cpp
+
+```text
+argvus dictation model import ggml-base.bin
+argvus dictation language pt
+argvus dictation toggle
+argvus dictation stop
+argvus dictation cancel
+argvus dictation status
+```
+
+`auto` · `en` · `pt`
+
+[ggml-base.bin](https://huggingface.co/ggerganov/whisper.cpp/blob/main/ggml-base.bin) · `pipewire-audio` · `whisper-cpp`

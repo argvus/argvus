@@ -662,3 +662,13 @@ argvus control-center appearance application-interfaces
 테마나 레이아웃을 변경해도 저장된 인터페이스 설정은 유지됩니다. Floating Windows에서는 앱이 GTK로 열립니다. 타일 모드로 돌아가면 저장된 설정이 다시 적용됩니다.
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`
+
+### 접근성
+
+데스크탑 및 입력 → 접근성 · `argvus control-center accessibility`
+
+`argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
+
+### OCR 및 받아쓰기
+
+도구 및 진단 → OCR 및 받아쓰기 · `argvus control-center text-tools`

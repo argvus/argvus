@@ -71,6 +71,8 @@
   "keybindings.action.exit": "출구 시스템",
   "keybindings.action.reload": "하이프랜드 재장전",
   "keybindings.action.screenshot_region": "선택 영역 캡처",
+  "keybindings.action.ocr_region": "영역에서 텍스트 추출",
+  "keybindings.action.dictation_toggle": "받아쓰기",
   "keybindings.action.screenshot_window": "포커스된 창 캡처",
   "keybindings.action.screenshot_fullscreen": "전체 화면 캡처",
   "keybindings.action.record_toggle": "화면 녹화 시작/일시 중지/다시 시작",

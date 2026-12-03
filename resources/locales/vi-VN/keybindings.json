@@ -71,6 +71,8 @@
   "keybindings.action.exit": "Hệ thống thoát hiểm",
   "keybindings.action.reload": "Tải lại Hyprland",
   "keybindings.action.screenshot_region": "Chụp vùng được chọn",
+  "keybindings.action.ocr_region": "Trích xuất văn bản từ vùng chọn",
+  "keybindings.action.dictation_toggle": "Đọc chính tả",
   "keybindings.action.screenshot_window": "Chụp cửa sổ lấy nét",
   "keybindings.action.screenshot_fullscreen": "Chụp toàn bộ màn hình",
   "keybindings.action.record_toggle": "Bắt đầu/Tạm dừng/Tiếp tục ghi màn hình",

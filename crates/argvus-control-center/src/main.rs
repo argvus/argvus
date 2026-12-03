@@ -122,6 +122,9 @@ fn main() -> Result<()> {
     if app.poll_search_cursor() {
       dirty = true;
     }
+    if app.poll_assistive() {
+      dirty = true;
+    }
     if app.poll_theme_change() {
       dirty = true;
     }

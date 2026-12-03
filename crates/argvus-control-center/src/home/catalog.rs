@@ -81,6 +81,8 @@ pub enum HomeDestination {
   About,
   Settings,
   Launcher,
+  Accessibility,
+  TextTools,
   Welcome,
 }
 
@@ -100,6 +102,8 @@ impl HomeDestination {
       #[cfg(feature = "appearance")]
       Self::WidgetTelemetry => icons::TELEMETRY,
       Self::Hyprland => icons::LAYOUT,
+      Self::Accessibility => icons::USER,
+      Self::TextTools => icons::MICROPHONE,
       #[cfg(feature = "displays")]
       Self::Displays => icons::MONITOR,
       Self::KeyboardAndShortcuts => icons::KEYBOARD,
@@ -334,6 +338,11 @@ fn desktop_input_card_items(
     "control_center.hyprland",
     HomeDestination::Hyprland,
   ));
+  items.push(item(
+    lang,
+    "control_center.accessibility",
+    HomeDestination::Accessibility,
+  ));
   #[cfg(feature = "displays")]
   if availability.hyprctl {
     items.push(item(
@@ -514,7 +523,11 @@ fn tools_card_items(
 ) -> Vec<HomeRow> {
   // Every push may be compiled out, which leaves `items` unmodified.
   #[allow(unused_mut)]
-  let mut items = Vec::new();
+  let mut items = vec![item(
+    lang,
+    "control_center.text_tools",
+    HomeDestination::TextTools,
+  )];
   items.push(item(
     lang,
     "control_center.open_welcome",

@@ -836,6 +836,7 @@ impl ConfigStore {
       let interface_preferences = [
         "/appearance/application_interfaces",
         password_generator::INTERFACE_POINTER,
+        "/effects/high_contrast",
       ]
       .map(|pointer| (pointer, document.get(pointer).cloned()));
       let current_variant = document

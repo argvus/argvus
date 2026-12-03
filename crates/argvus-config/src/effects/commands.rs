@@ -5,6 +5,12 @@ use super::*;
 
 impl Effects {
   pub(super) fn set_status(&self, component: &str, status: &str) -> Result<(), Failure> {
+    self.apply_status(component, status)?;
+    println!("{status}");
+    Ok(())
+  }
+
+  fn apply_status(&self, component: &str, status: &str) -> Result<(), Failure> {
     self.require_store()?;
     match component {
       "blur" => self
@@ -23,8 +29,48 @@ impl Effects {
     self
       .apply_surfaces(transparency, animations)
       .map_err(|_| 1)?;
-    println!("{status}");
     spawn_runtime();
+    Ok(())
+  }
+
+  pub(super) fn contrast_command(&self, operation: &str) -> Result<(), Failure> {
+    const POINTER: &str = "/effects/high_contrast";
+    let enabled = match operation {
+      "status" => self.store_status(POINTER) == Some("enabled"),
+      "on" | "off" => {
+        self.require_store()?;
+        let enabled = operation == "on";
+        self
+          .write_flag(POINTER, if enabled { "enabled" } else { "disabled" })
+          .map_err(|_| 1)?;
+        enabled
+      }
+      _ => return Err(64),
+    };
+    println!("{}", if enabled { "on" } else { "off" });
+    Ok(())
+  }
+
+  pub(super) fn reduced_motion_command(&self, operation: &str) -> Result<(), Failure> {
+    let value = match operation {
+      "status" => {
+        if self.status("animations") == "disabled" {
+          "on"
+        } else {
+          "off"
+        }
+      }
+      "on" => {
+        self.apply_status("animations", "disabled")?;
+        "on"
+      }
+      "off" => {
+        self.apply_status("animations", "enabled")?;
+        "off"
+      }
+      _ => return Err(64),
+    };
+    println!("{value}");
     Ok(())
   }
 

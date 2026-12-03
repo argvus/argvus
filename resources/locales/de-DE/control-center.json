@@ -2337,5 +2337,9 @@
   "control_center.launcher_display_mode_classic": "Klassisch — Aktueller Starter",
   "control_center.launcher_display_mode_windowed_grid": "Fenstergitter — Schwebender Anwendungsstarter mit Rasterlayout",
   "control_center.launcher_display_mode_fullscreen_grid": "Vollbildgitter — Vollbild-Anwendungsraster im GNOME-Stil",
-  "control_center.launcher_sources": "Suchquellen"
+  "control_center.launcher_sources": "Suchquellen",
+  "control_center.accessibility": "Barrierefreiheit",
+  "control_center.text_tools": "OCR und Diktat",
+  "control_center.high_contrast": "Hoher Kontrast",
+  "control_center.reduced_motion": "Bewegung reduzieren"
 }

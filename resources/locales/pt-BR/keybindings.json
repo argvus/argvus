@@ -71,6 +71,8 @@
   "keybindings.action.exit": "Sair do sistema",
   "keybindings.action.reload": "Recarregar Hyprland",
   "keybindings.action.screenshot_region": "Capturar área selecionada",
+  "keybindings.action.ocr_region": "Extrair texto de uma região",
+  "keybindings.action.dictation_toggle": "Ditado",
   "keybindings.action.screenshot_window": "Capturar janela em foco",
   "keybindings.action.screenshot_fullscreen": "Capturar tela inteira",
   "keybindings.action.record_toggle": "Iniciar/Pausar/Retomar gravação de tela",

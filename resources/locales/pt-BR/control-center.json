@@ -2337,5 +2337,9 @@
   "control_center.launcher_display_mode_classic": "Clássico — Lançador atual",
   "control_center.launcher_display_mode_windowed_grid": "Grade em janela — Lançador de aplicativos flutuante com layout em grade",
   "control_center.launcher_display_mode_fullscreen_grid": "Grade em tela cheia — Grade de aplicativos em tela cheia inspirada no GNOME",
-  "control_center.launcher_sources": "Fontes de pesquisa"
+  "control_center.launcher_sources": "Fontes de pesquisa",
+  "control_center.accessibility": "Acessibilidade",
+  "control_center.text_tools": "OCR e ditado",
+  "control_center.high_contrast": "Alto contraste",
+  "control_center.reduced_motion": "Reduzir movimento"
 }

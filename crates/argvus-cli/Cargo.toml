@@ -20,6 +20,7 @@ argvus-tui.workspace = true
 crossterm.workspace = true
 ratatui.workspace = true
 gtk.workspace = true
+gtk4-layer-shell.workspace = true
 argvus-theme-selector = { path = "../argvus-theme-selector" }
 argvus-session-actions = { path = "../argvus-session-actions" }
 argvus-launcher-core.workspace = true

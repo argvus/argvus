@@ -668,3 +668,13 @@ argvus control-center appearance application-interfaces
 تھیم یا لے آؤٹ بدلنے سے محفوظ انٹرفیس ترجیحات برقرار رہتی ہیں۔ Floating Windows میں ایپس GTK میں کھلتی ہیں۔ ٹائل موڈ میں واپس آنے پر محفوظ ترجیحات دوبارہ لاگو ہوتی ہیں۔
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`
+
+### رسائی
+
+نقل و حمل اور اندراج → رسائی · `argvus control-center accessibility`
+
+`argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
+
+### او سی آر اور املا
+
+آلات اور ڈگری → او سی آر اور املا · `argvus control-center text-tools`

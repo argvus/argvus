@@ -663,3 +663,13 @@ argvus control-center appearance application-interfaces
 Смена темы или раскладки сохраняет настройки интерфейса. В режиме Floating Windows приложения открываются в GTK. При возврате к плиточной раскладке снова применяются сохранённые настройки.
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`
+
+### Специальные возможности
+
+Рабочий стол и ввод → Специальные возможности · `argvus control-center accessibility`
+
+`argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
+
+### Распознавание текста и диктовка
+
+Инструменты и диагностика → Распознавание текста и диктовка · `argvus control-center text-tools`

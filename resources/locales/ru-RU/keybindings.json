@@ -71,6 +71,8 @@
   "keybindings.action.exit": "Система выхода",
   "keybindings.action.reload": "Перезагрузить Гипрландию",
   "keybindings.action.screenshot_region": "Захватить выбранную область",
+  "keybindings.action.ocr_region": "Извлечь текст из области",
+  "keybindings.action.dictation_toggle": "Диктовка",
   "keybindings.action.screenshot_window": "Захват окна в фокусе",
   "keybindings.action.screenshot_fullscreen": "Захват всего экрана",
   "keybindings.action.record_toggle": "Запуск/пауза/возобновление записи экрана",

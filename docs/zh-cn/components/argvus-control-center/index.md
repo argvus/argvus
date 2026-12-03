@@ -663,3 +663,13 @@ argvus control-center appearance application-interfaces
 切换主题或布局会保留已保存的界面偏好。使用 Floating Windows 时，应用以 GTK 界面打开。切回平铺模式后，将重新使用已保存的偏好。
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`
+
+### 辅助功能
+
+桌面和输入 → 辅助功能 · `argvus control-center accessibility`
+
+`argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
+
+### OCR 和听写
+
+工具和诊断 → OCR 和听写 · `argvus control-center text-tools`

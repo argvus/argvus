@@ -727,3 +727,13 @@ argvus control-center appearance application-interfaces
 थीम या लेआउट बदलने पर सहेजी गई इंटरफ़ेस प्राथमिकताएँ बनी रहती हैं। Floating Windows में ऐप GTK में खुलते हैं। टाइल मोड में लौटने पर सहेजी गई प्राथमिकताएँ फिर लागू होती हैं।
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`
+
+### सुलभता
+
+डेस्कटॉप और इनपुट → सुलभता · `argvus control-center accessibility`
+
+`argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
+
+### ओसीआर और श्रुतलेख
+
+उपकरण और निदान → ओसीआर और श्रुतलेख · `argvus control-center text-tools`

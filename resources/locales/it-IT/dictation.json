@@ -1,0 +1,8 @@
+{
+  "title": "Dettatura",
+  "starting": "Avvio della registrazione",
+  "recording": "Registrazione in corso",
+  "stop": "Interrompi",
+  "transcribing": "Trascrizione in corso",
+  "failed": "Impossibile completare la dettatura"
+}

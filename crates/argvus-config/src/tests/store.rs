@@ -288,6 +288,7 @@ fn apply_theme_replaces_independent_appearance_overrides() {
     Value::String("User Icons".into()),
   );
   patch.insert("/effects/animations".into(), Value::Bool(false));
+  patch.insert("/effects/high_contrast".into(), Value::Bool(true));
   patch.insert("/fonts/legacy".into(), Value::String("User Font".into()));
   patch.insert(
     "/taskbar/workspaces/presentation".into(),
@@ -361,6 +362,12 @@ fn apply_theme_replaces_independent_appearance_overrides() {
   );
   assert_eq!(
     document.get("/effects/animations").and_then(Value::as_bool),
+    Some(true)
+  );
+  assert_eq!(
+    document
+      .get("/effects/high_contrast")
+      .and_then(Value::as_bool),
     Some(true)
   );
   assert_ne!(
