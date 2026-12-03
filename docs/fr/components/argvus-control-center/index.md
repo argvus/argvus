@@ -677,6 +677,8 @@ Bureau et saisie → Accessibilité · `argvus control-center accessibility`
 
 Appuyez sur Entrée ou Espace pour cocher ou décocher la case de réduction des animations.
 
+- `[ ]` **Contraste élevé** · `Enter` / `Space`
+
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
 ### Outils d’accessibilité

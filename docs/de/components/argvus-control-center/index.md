@@ -689,6 +689,8 @@ Desktop & Eingabe → Barrierefreiheit · `argvus control-center accessibility`
 
 Schalten Sie das Kontrollkästchen zum Reduzieren von Bewegungen mit Eingabe oder Leertaste um.
 
+- `[ ]` **Hoher Kontrast** · `Enter` / `Space`
+
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
 ### Bedienungshilfen

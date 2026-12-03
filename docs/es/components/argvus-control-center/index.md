@@ -675,6 +675,8 @@ Escritorio y entrada → Accesibilidad · `argvus control-center accessibility`
 
 Pulsa Intro o Espacio para cambiar el estado de la casilla **Reducir movimiento**.
 
+- `[ ]` **Contraste alto** · `Enter` / `Space`
+
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
 ### Herramientas de accesibilidad

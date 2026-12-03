@@ -672,6 +672,8 @@ argvus control-center appearance application-interfaces
 
 按 Enter 或空格键切换“减少动态效果”复选框。
 
+- `[ ]` **高对比度** · `Enter` / `Space`
+
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
 ### 辅助工具

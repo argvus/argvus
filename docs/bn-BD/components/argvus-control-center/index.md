@@ -682,6 +682,8 @@ argvus control-center appearance application-interfaces
 
 গতি কমানোর চেকবক্স বদলাতে Enter বা Space চাপুন।
 
+- `[ ]` **উচ্চ কনট্রাস্ট** · `Enter` / `Space`
+
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
 ### সহায়ক সরঞ্জাম

@@ -739,6 +739,8 @@ Nhập & vào màn hình nền → Trợ năng · `argvus control-center accessi
 
 Nhấn Enter hoặc Space để bật hoặc tắt ô giảm chuyển động.
 
+- `[ ]` **Độ tương phản cao** · `Enter` / `Space`
+
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
 ### Công cụ hỗ trợ

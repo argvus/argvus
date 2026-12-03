@@ -672,6 +672,8 @@ argvus control-center appearance application-interfaces
 
 Нажмите Enter или пробел, чтобы переключить флажок уменьшения движения.
 
+- `[ ]` **Высокая контрастность** · `Enter` / `Space`
+
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
 ### Вспомогательные инструменты

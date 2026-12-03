@@ -680,6 +680,8 @@ argvus control-center appearance application-interfaces
 
 Enter または Space で動きを減らすチェックボックスを切り替えます。
 
+- `[ ]` **ハイコントラスト** · `Enter` / `Space`
+
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
 ### 支援ツール

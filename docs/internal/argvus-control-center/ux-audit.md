@@ -1973,7 +1973,7 @@ Both preferences are under **Appearance → Application Style → Application In
 
 ### Accessibility and text tools
 
-- Desktop & Input → Accessibility via Home, search, or `argvus control-center accessibility`. Check High Contrast and the Reduce Motion checkbox. Use the canonical Fonts, Keyboard Shortcuts and Displays pages for their respective settings.
+- Desktop & Input → Accessibility via Home, search, or `argvus control-center accessibility`. Check that High Contrast and Reduce Motion each display their saved state and toggle with Enter or Space. Use the canonical Fonts, Keyboard Shortcuts and Displays pages for their respective settings.
 - Tools & Diagnostics → Assistive Tools via Home, search, or `argvus control-center assistive-tools`.
 - Check the keyboard order, focus, last action, and Escape behavior with each route. Check Orca separately in Kitty and in a VTE terminal running the line-oriented `argvus accessibility` commands.
 

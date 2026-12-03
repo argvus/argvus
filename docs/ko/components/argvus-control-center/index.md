@@ -671,6 +671,8 @@ argvus control-center appearance application-interfaces
 
 Enter 또는 Space를 눌러 움직임 줄이기 확인란을 전환합니다.
 
+- `[ ]` **고대비** · `Enter` / `Space`
+
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
 ### 보조 도구

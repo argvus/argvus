@@ -748,6 +748,8 @@ Desktop " Input → إمكانية الوصول · `argvus control-center access
 
 اضغط على Enter أو مفتاح المسافة لتبديل خيار تقليل الحركة.
 
+- `[ ]` **تباين عالٍ** · `Enter` / `Space`
+
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
 ### أدوات مساعدة

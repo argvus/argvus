@@ -789,6 +789,8 @@ Alterar o tema ou a disposição mantém as preferências de interface guardadas
 
 Prima Enter ou Espaço para marcar ou desmarcar a caixa de redução de movimento.
 
+- `[ ]` **Contraste elevado** · `Enter` / `Space`
+
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
 ### Ferramentas de acessibilidade

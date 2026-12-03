@@ -58,13 +58,13 @@ impl Page {
 
   fn rows(self) -> &'static [Row] {
     const ACCESSIBILITY: &[Row] = &[
-      Row::toggle(
-        "control_center.high_contrast",
-        &["accessibility", "contrast"],
-      ),
+      Row {
+        label: "control_center.high_contrast",
+        action: Action::Toggle(Effect::Contrast),
+      },
       Row {
         label: "control_center.reduced_motion",
-        action: Action::ReduceMotion,
+        action: Action::Toggle(Effect::Motion),
       },
     ];
     const TOOLS: &[Row] = &[
@@ -124,9 +124,8 @@ impl Page {
 #[derive(Clone, Copy)]
 enum Action {
   Section(Page),
-  ReduceMotion,
   Run(&'static [&'static str]),
-  Toggle(&'static [&'static str]),
+  Toggle(Effect),
   Launch(&'static [&'static str]),
 }
 
@@ -143,13 +142,6 @@ impl Row {
     }
   }
 
-  const fn toggle(label: &'static str, args: &'static [&'static str]) -> Self {
-    Self {
-      label,
-      action: Action::Toggle(args),
-    }
-  }
-
   const fn launch(label: &'static str, args: &'static [&'static str]) -> Self {
     Self {
       label,
@@ -158,7 +150,28 @@ impl Row {
   }
 }
 
-struct MotionResult {
+#[derive(Clone, Copy)]
+enum Effect {
+  Contrast,
+  Motion,
+}
+
+impl Effect {
+  fn command(self) -> &'static str {
+    match self {
+      Self::Contrast => "contrast",
+      Self::Motion => "motion",
+    }
+  }
+}
+
+#[derive(Default)]
+struct EffectState {
+  enabled: Option<bool>,
+  pending: Option<Receiver<EffectResult>>,
+}
+
+struct EffectResult {
   enabled: Option<bool>,
   error: Option<String>,
   applied: bool,
@@ -170,9 +183,8 @@ pub(crate) struct Menu {
   section: Option<Page>,
   pending: Option<Receiver<Result<String, String>>>,
   status: String,
-  motion_enabled: Option<bool>,
-  motion_pending: Option<Receiver<MotionResult>>,
-  motion_status: String,
+  effects: [EffectState; 2],
+  effect_status: String,
 }
 
 impl Menu {
@@ -184,20 +196,23 @@ impl Menu {
 
   pub(crate) fn open_accessibility(&mut self) {
     self.reset();
-    self.motion_enabled = None;
-    self.motion_status.clear();
-    self.start_motion(false);
+    self.effect_status.clear();
+    for effect in [Effect::Contrast, Effect::Motion] {
+      self.effects[effect as usize].enabled = None;
+      self.start_effect(effect, false);
+    }
   }
 
-  fn start_motion(&mut self, toggle: bool) {
-    if self.motion_pending.is_some() {
+  fn start_effect(&mut self, effect: Effect, toggle: bool) {
+    let state = &mut self.effects[effect as usize];
+    if state.pending.is_some() {
       return;
     }
-    self.motion_status.clear();
+    self.effect_status.clear();
     let (sender, receiver) = mpsc::channel();
-    self.motion_pending = Some(receiver);
+    state.pending = Some(receiver);
     std::thread::spawn(move || {
-      let _ = sender.send(update_motion(toggle, output));
+      let _ = sender.send(update_effect(effect, toggle, output));
     });
   }
 
@@ -218,13 +233,16 @@ impl Menu {
   }
 
   pub(crate) fn poll(&mut self, lang: Lang) -> bool {
-    let motion_updated = self.poll_motion(lang);
+    let mut effects_updated = false;
+    for effect in [Effect::Contrast, Effect::Motion] {
+      effects_updated |= self.poll_effect(effect, lang);
+    }
     let Some(pending) = &self.pending else {
-      return motion_updated;
+      return effects_updated;
     };
     let result = match pending.try_recv() {
       Ok(result) => result,
-      Err(mpsc::TryRecvError::Empty) => return motion_updated,
+      Err(mpsc::TryRecvError::Empty) => return effects_updated,
       Err(error) => Err(error.to_string()),
     };
     self.pending = None;
@@ -243,32 +261,31 @@ impl Menu {
     true
   }
 
-  fn poll_motion(&mut self, lang: Lang) -> bool {
-    let Some(pending) = &self.motion_pending else {
+  fn poll_effect(&mut self, effect: Effect, lang: Lang) -> bool {
+    let state = &mut self.effects[effect as usize];
+    let Some(pending) = &state.pending else {
       return false;
     };
     let result = match pending.try_recv() {
       Ok(result) => result,
       Err(mpsc::TryRecvError::Empty) => return false,
-      Err(error) => MotionResult {
+      Err(error) => EffectResult {
         enabled: None,
         error: Some(error.to_string()),
         applied: false,
       },
     };
-    self.motion_pending = None;
-    self.motion_enabled = result.enabled;
-    self.motion_status = if let Some(error) = result.error {
-      format!(
+    state.pending = None;
+    state.enabled = result.enabled;
+    if let Some(error) = result.error {
+      self.effect_status = format!(
         "{} {}",
         tr(lang, "control_center.error"),
         terminal_text(&error).trim()
-      )
+      );
     } else if result.applied {
-      tr(lang, "control_center.setting_applied").into()
-    } else {
-      String::new()
-    };
+      self.effect_status = tr(lang, "control_center.setting_applied").into();
+    }
     true
   }
 
@@ -301,12 +318,11 @@ impl Menu {
           }
           return;
         }
-        if matches!(action, Action::ReduceMotion) {
+        if let Action::Toggle(effect) = action {
           self.status.clear();
-          self.start_motion(true);
+          self.start_effect(effect, true);
           return;
         }
-        self.motion_status.clear();
         let (sender, receiver) = mpsc::channel();
         self.pending = Some(receiver);
         std::thread::spawn(move || {
@@ -320,10 +336,12 @@ impl Menu {
   pub(crate) fn draw(&self, page: Page, frame: &mut Frame, lang: Lang, theme: &Theme, area: Rect) {
     let page = self.current_page(page);
     let breadcrumb = page.breadcrumb(lang);
-    let hint = if matches!(page, Page::Accessibility) && self.motion_pending.is_some() {
+    let hint = if matches!(page, Page::Accessibility)
+      && self.effects.iter().any(|state| state.pending.is_some())
+    {
       tr(lang, "control_center.loading")
-    } else if matches!(page, Page::Accessibility) && !self.motion_status.is_empty() {
-      &self.motion_status
+    } else if matches!(page, Page::Accessibility) && !self.effect_status.is_empty() {
+      &self.effect_status
     } else if matches!(page, Page::Accessibility) && self.status.is_empty() {
       tr(
         lang,
@@ -344,10 +362,14 @@ impl Menu {
         } else {
           row.label
         };
-        match (row.action, self.motion_enabled) {
-          (Action::ReduceMotion, Some(true)) => format!("[x] {label}"),
-          (Action::ReduceMotion, Some(false)) => format!("[ ] {label}"),
-          _ => format!("  {label}"),
+        let enabled = match row.action {
+          Action::Toggle(effect) => self.effects[effect as usize].enabled,
+          _ => None,
+        };
+        match enabled {
+          Some(true) => format!("[x] {label}"),
+          Some(false) => format!("[ ] {label}"),
+          None => format!("  {label}"),
         }
       })
       .collect::<Vec<_>>();
@@ -355,32 +377,32 @@ impl Menu {
   }
 }
 
-fn update_motion(toggle: bool, run: impl Fn(&[&str]) -> Result<String, String>) -> MotionResult {
-  const ARGS: &[&str] = &["accessibility", "motion"];
-  let read = || match run(ARGS)?.trim() {
+fn update_effect(
+  effect: Effect,
+  toggle: bool,
+  run: impl Fn(&[&str]) -> Result<String, String>,
+) -> EffectResult {
+  let command = effect.command();
+  let read = || match run(&["accessibility", command])?.trim() {
     "on" => Ok(true),
     "off" => Ok(false),
     other => Err(other.to_owned()),
   };
   let result = if toggle {
     read().and_then(|enabled| {
-      run(&[
-        "accessibility",
-        "motion",
-        if enabled { "off" } else { "on" },
-      ])?;
+      run(&["accessibility", command, if enabled { "off" } else { "on" }])?;
       read()
     })
   } else {
     read()
   };
   match result {
-    Ok(enabled) => MotionResult {
+    Ok(enabled) => EffectResult {
       enabled: Some(enabled),
       error: None,
       applied: toggle,
     },
-    Err(error) => MotionResult {
+    Err(error) => EffectResult {
       enabled: if toggle { read().ok() } else { None },
       error: Some(error),
       applied: false,
@@ -391,13 +413,6 @@ fn update_motion(toggle: bool, run: impl Fn(&[&str]) -> Result<String, String>) 
 fn run(action: Action) -> Result<String, String> {
   match action {
     Action::Run(args) => output(args),
-    Action::Toggle(args) => {
-      let value = output(args)?;
-      let next = if value.trim() == "on" { "off" } else { "on" };
-      let mut command = args.to_vec();
-      command.push(next);
-      output(&command)
-    }
     Action::Launch(args) => {
       let mut child = command("argvus")
         .args(args)
@@ -419,7 +434,7 @@ fn run(action: Action) -> Result<String, String> {
         Err(status.to_string())
       }
     }
-    Action::Section(_) | Action::ReduceMotion => Ok(String::new()),
+    Action::Section(_) | Action::Toggle(_) => Ok(String::new()),
   }
 }
 
@@ -445,14 +460,16 @@ mod tests {
   use super::*;
 
   #[test]
-  fn checkbox_renders_the_loaded_motion_state() {
+  fn checkboxes_render_independent_states() {
     let lang = Lang::for_locale("en-US");
     let theme = Theme::load();
-    for (enabled, expected) in [(true, "[x] Reduce Motion"), (false, "[ ] Reduce Motion")] {
-      let menu = Menu {
-        motion_enabled: Some(enabled),
-        ..Menu::default()
-      };
+    for (enabled, contrast, motion) in [
+      (true, "[x] High Contrast", "[ ] Reduce Motion"),
+      (false, "[ ] High Contrast", "[x] Reduce Motion"),
+    ] {
+      let mut menu = Menu::default();
+      menu.effects[Effect::Contrast as usize].enabled = Some(enabled);
+      menu.effects[Effect::Motion as usize].enabled = Some(!enabled);
       let mut terminal =
         ratatui::Terminal::new(ratatui::backend::TestBackend::new(100, 24)).unwrap();
       terminal
@@ -465,7 +482,8 @@ mod tests {
         .iter()
         .map(|cell| cell.symbol())
         .collect();
-      assert!(screen.contains(expected));
+      assert!(screen.contains(contrast));
+      assert!(screen.contains(motion));
     }
   }
 
@@ -482,25 +500,29 @@ mod tests {
   }
 
   #[test]
-  fn reduced_motion_reads_and_toggles_the_effect() {
-    let enabled = std::cell::Cell::new(false);
-    let backend = |args: &[&str]| {
-      match args {
-        ["accessibility", "motion"] => {}
-        ["accessibility", "motion", value] => enabled.set(*value == "on"),
-        _ => panic!("unexpected command: {args:?}"),
-      }
-      Ok(if enabled.get() { "on" } else { "off" }.to_owned())
-    };
-    assert_eq!(update_motion(false, backend).enabled, Some(false));
-    assert_eq!(update_motion(true, backend).enabled, Some(true));
-    assert_eq!(update_motion(true, backend).enabled, Some(false));
+  fn reads_and_toggles_each_effect() {
+    for effect in [Effect::Contrast, Effect::Motion] {
+      let enabled = std::cell::Cell::new(false);
+      let backend = |args: &[&str]| {
+        match args {
+          ["accessibility", name] if *name == effect.command() => {}
+          ["accessibility", name, value] if *name == effect.command() => {
+            enabled.set(*value == "on")
+          }
+          _ => panic!("unexpected command: {args:?}"),
+        }
+        Ok(if enabled.get() { "on" } else { "off" }.to_owned())
+      };
+      assert_eq!(update_effect(effect, false, backend).enabled, Some(false));
+      assert_eq!(update_effect(effect, true, backend).enabled, Some(true));
+      assert_eq!(update_effect(effect, true, backend).enabled, Some(false));
+    }
   }
 
   #[test]
   fn reduced_motion_reads_back_after_partial_failure() {
     let enabled = std::cell::Cell::new(false);
-    let result = update_motion(true, |args| {
+    let result = update_effect(Effect::Motion, true, |args| {
       if args.ends_with(&["on"]) {
         enabled.set(true);
         Err("reload failed".into())

@@ -736,6 +736,8 @@ argvus control-center appearance application-interfaces
 
 गति कम करने वाले चेकबॉक्स को बदलने के लिए Enter या Space दबाएँ।
 
+- `[ ]` **उच्च कंट्रास्ट** · `Enter` / `Space`
+
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
 ### सहायक उपकरण

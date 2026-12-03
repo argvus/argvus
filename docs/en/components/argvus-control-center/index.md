@@ -786,6 +786,8 @@ Desktop & Input → Accessibility · `argvus control-center accessibility`
 
 Press Enter or Space to toggle the **Reduce Motion** checkbox.
 
+- `[ ]` **High Contrast** · `Enter` / `Space`
+
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
 ### Assistive Tools

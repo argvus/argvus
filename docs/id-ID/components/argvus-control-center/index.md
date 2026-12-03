@@ -739,6 +739,8 @@ Mengganti tema atau tata letak mempertahankan preferensi antarmuka. Dalam Floati
 
 Tekan Enter atau Spasi untuk mengubah kotak centang pengurangan gerakan.
 
+- `[ ]` **Kontras Tinggi** · `Enter` / `Space`
+
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
 ### Alat Bantu

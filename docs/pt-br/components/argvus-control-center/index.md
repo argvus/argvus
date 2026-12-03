@@ -781,6 +781,8 @@ Desktop e entrada → Acessibilidade · `argvus control-center accessibility`
 
 Pressione Enter ou Espaço para marcar ou desmarcar **Reduzir movimento**.
 
+- `[ ]` **Alto contraste** · `Enter` / `Space`
+
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
 ### Ferramentas assistivas

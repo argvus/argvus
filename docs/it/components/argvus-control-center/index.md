@@ -675,6 +675,8 @@ Desktop e input → Accessibilità · `argvus control-center accessibility`
 
 Premi Invio o Spazio per attivare o disattivare la casella di riduzione del movimento.
 
+- `[ ]` **Contrasto elevato** · `Enter` / `Space`
+
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
 ### Strumenti assistivi

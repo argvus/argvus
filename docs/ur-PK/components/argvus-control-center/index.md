@@ -677,6 +677,8 @@ argvus control-center appearance application-interfaces
 
 حرکت کم کرنے کا چیک باکس بدلنے کے لیے Enter یا Space دبائیں۔
 
+- `[ ]` **زیادہ کنٹراسٹ** · `Enter` / `Space`
+
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
 ### معاون ٹولز

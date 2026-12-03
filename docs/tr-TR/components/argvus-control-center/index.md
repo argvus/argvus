@@ -732,6 +732,8 @@ Masaüstü & Access → Erişilebilirlik · `argvus control-center accessibility
 
 Hareketi azaltma onay kutusunu değiştirmek için Enter veya Boşluk tuşuna basın.
 
+- `[ ]` **Yüksek Kontrast** · `Enter` / `Space`
+
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
 ### Yardımcı Araçlar
