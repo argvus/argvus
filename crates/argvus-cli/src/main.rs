@@ -18,6 +18,7 @@ mod dictation_result;
 mod dispatch;
 mod exec;
 mod focus_status;
+mod launcher_desktop;
 mod launcher_picker;
 mod launcher_tui;
 mod lock_timeout;

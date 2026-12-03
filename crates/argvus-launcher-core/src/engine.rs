@@ -100,12 +100,13 @@ fn refresh(sender: mpsc::Sender<Message>, settings: Settings, stop: Arc<AtomicBo
   });
 }
 
-pub fn run_command(arguments: Vec<String>) -> ExitCode {
+/// Runs the launcher engine with the host's desktop metadata resolver.
+pub fn run_command(arguments: Vec<String>, localize: fn(&mut [Entry], &str)) -> ExitCode {
   if arguments.first().map(String::as_str) != Some("serve") {
     eprintln!("usage: argvus launcher-engine serve");
     return ExitCode::FAILURE;
   }
-  match serve() {
+  match serve(localize) {
     Ok(()) => ExitCode::SUCCESS,
     Err(error) => {
       eprintln!("launcher engine: {error}");
@@ -114,7 +115,7 @@ pub fn run_command(arguments: Vec<String>) -> ExitCode {
   }
 }
 
-fn serve() -> Result<(), String> {
+fn serve(localize: fn(&mut [Entry], &str)) -> Result<(), String> {
   let executable_path = std::env::current_exe().ok();
   let running_executable = std::fs::metadata("/proc/self/exe").ok();
   let mut settings = Settings::load()?;
@@ -142,6 +143,7 @@ fn serve() -> Result<(), String> {
     let _ = input.send(Message::End);
   });
   let mut sources: BTreeMap<String, Vec<Entry>> = BTreeMap::new();
+  let mut raw_applications = Vec::new();
   let mut language = providers::language();
   refresh_builtin(&mut sources, language);
   let mut active_stop = Arc::new(AtomicBool::new(false));
@@ -192,6 +194,9 @@ fn serve() -> Result<(), String> {
         pending = true;
         sources.remove("settings");
         sources.remove("ssh");
+        let mut applications = raw_applications.clone();
+        localize(&mut applications, &language.locale());
+        sources.insert("applications".into(), applications);
         refresh_builtin(&mut sources, language);
         ready(&settings, language);
       }
@@ -364,7 +369,7 @@ fn serve() -> Result<(), String> {
         "clients" => {
           let mut changed = false;
           for source in ["applications", "windows"] {
-            let entries: Vec<_> = request
+            let mut entries: Vec<_> = request
               .entries
               .iter()
               .filter(|entry| {
@@ -377,6 +382,13 @@ fn serve() -> Result<(), String> {
               .take(20000)
               .cloned()
               .collect();
+            if source == "applications" {
+              if entries == raw_applications {
+                continue;
+              }
+              raw_applications.clone_from(&entries);
+              localize(&mut entries, &language.locale());
+            }
             if sources.get(source) != Some(&entries) {
               sources.insert(source.into(), entries);
               changed = true;

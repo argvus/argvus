@@ -189,7 +189,10 @@ pub fn run(arguments: &[OsString]) -> Outcome {
     },
     "launcher-picker" => crate::launcher_picker::run(rest),
     "--launcher-activate-application" => Ok(crate::launcher_tui::activate_application(rest)),
-    "launcher-engine" => Ok(argvus_launcher_core::run_command(owned_arguments(rest)?)),
+    "launcher-engine" => Ok(argvus_launcher_core::run_command(
+      owned_arguments(rest)?,
+      crate::launcher_desktop::localize,
+    )),
     "projects" => Ok(argvus_projects::run_command(owned_arguments(rest)?)),
     "widget-telemetry" => widget_telemetry(rest),
     "loading-theme" => exec_program(Path::new(LOADING_THEME_BINARY), rest),

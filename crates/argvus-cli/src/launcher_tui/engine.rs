@@ -16,6 +16,7 @@ use std::{
 pub(super) enum Event {
   Ready {
     settings: Box<Settings>,
+    locale: String,
   },
   Results {
     sequence: u64,

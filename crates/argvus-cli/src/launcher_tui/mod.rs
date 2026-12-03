@@ -130,10 +130,10 @@ pub(crate) fn activate_application(arguments: &[std::ffi::OsString]) -> std::pro
 }
 
 pub(crate) fn run() -> io::Result<()> {
-  let locale = argvus_i18n::user_locale();
-  let lang = Lang::for_domain(&locale, "launcher");
-  let hints = Lang::for_domain(&locale, "clipboard");
-  let settings = Lang::for_domain(&locale, "control-center");
+  let mut locale = argvus_i18n::user_locale();
+  let mut lang = Lang::for_domain(&locale, "launcher");
+  let mut hints = Lang::for_domain(&locale, "clipboard");
+  let mut settings_labels = Lang::for_domain(&locale, "control-center");
   let theme = Theme::load();
   let engine = Engine::start()?;
   let mut state = State::new();
@@ -169,12 +169,26 @@ pub(crate) fn run() -> io::Result<()> {
         }
       };
       match message {
-        Event::Ready { settings } => {
+        Event::Ready {
+          settings,
+          locale: next_locale,
+        } => {
+          let locale_changed = locale != next_locale;
+          if locale_changed {
+            locale = next_locale;
+            lang = Lang::for_domain(&locale, "launcher");
+            hints = Lang::for_domain(&locale, "clipboard");
+            settings_labels = Lang::for_domain(&locale, "control-center");
+            state.status.clear();
+          }
           if state.settings.is_none() {
             state.category.clone_from(&settings.selected_category);
+          }
+          let initial = state.settings.is_none();
+          state.settings = Some(settings);
+          if initial || locale_changed {
             state.search(&engine);
           }
-          state.settings = Some(settings);
         }
         Event::Results { sequence, entries } => state.receive_results(sequence, entries),
         Event::Activate {
@@ -203,7 +217,7 @@ pub(crate) fn run() -> io::Result<()> {
     if dirty {
       terminal
         .terminal_mut()
-        .draw(|frame| view::draw(frame, &theme, &state, lang, hints, settings))?;
+        .draw(|frame| view::draw(frame, &theme, &state, lang, hints, settings_labels))?;
       dirty = false;
     }
     if !event::poll(Duration::from_millis(70))? {
