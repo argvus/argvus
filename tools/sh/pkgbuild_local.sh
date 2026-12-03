@@ -68,8 +68,9 @@ else
   flags=(--nodeps --noconfirm --needed --cleanbuild --clean --force)
 fi
 
-# Cargo writes its objects outside the makepkg source tree, so --cleanbuild (which
-# removes $srcdir before each build) does not discard compiled dependencies.
+# Build and test from the checkout so Cargo sees the real source mtimes.
+# Keep its artifacts outside the source tree that --cleanbuild removes.
+export ARGVUS_LOCAL_CARGO_ROOT="$ROOT_DIR"
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$ROOT_DIR/build/cargo-target}"
 
 cd "$PACKAGING_DIR"

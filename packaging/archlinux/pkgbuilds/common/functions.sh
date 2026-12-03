@@ -60,7 +60,7 @@ arch_normalize_source_tree() {
 
 arch_build_argvus_workspace() {
 	local source_root
-	source_root="$(arch_source_root)"
+	source_root="${1:-$(arch_source_root)}"
 	cd -- "$source_root" || return 1
 
 	cargo build --release --locked \
@@ -92,7 +92,7 @@ arch_build_argvus_workspace() {
 
 arch_check_argvus_workspace() {
 	local source_root
-	source_root="$(arch_source_root)"
+	source_root="${1:-$(arch_source_root)}"
 	cd -- "$source_root" || return 1
 
 	test -x "$(arch_cargo_target_dir)/release/argvus" || return 1

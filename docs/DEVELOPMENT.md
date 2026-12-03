@@ -55,7 +55,7 @@ changes in the owning module repository.
 
 | Target | What it does |
 |--------|--------------|
-| `make build` (`make package`) | Runs `tools/sh/pkgbuild_local.sh`, writing archives to `build/artifacts/` and the package (`argvus`) to `build/dist/`. The helper verifies declared `makedepends` with `pacman -T`, then uses `makepkg --nodeps` so runtime dependencies do not need to be installed. The build tools must already be present; the helper does not install packages. |
+| `make build` (`make package`) | Runs `tools/sh/pkgbuild_local.sh`, writing archives to `build/artifacts/` and the package (`argvus`) to `build/dist/`. Cargo builds and tests the checkout with a persistent cache in `build/cargo-target/` by default. The helper verifies declared `makedepends` with `pacman -T`, then uses `makepkg --nodeps` so runtime dependencies do not need to be installed. The build tools must already be present; the helper does not install packages. |
 | `make install` | Installs the newest package in `build/dist/` with `sudo pacman -U <package> --overwrite="*"`; pacman resolves required runtime dependencies from configured repositories as part of installation. |
 | `make validate` | Checks the workspace version, then runs `cargo fmt --check`, `cargo clippy -D warnings` and `cargo test --locked` for the workspace (the greeter included), then `tools/sh/validate.sh`. |
 | `make set-permissions` | Makes the shell scripts executable. |

@@ -128,19 +128,19 @@ _functions_file="${startdir:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 prepare() {
 	arch_normalize_source_tree || return 1
 
-	# The tarball preserves source mtimes, but the local build reuses Cargo's
-	# target directory. An old timestamp can make Cargo reuse a stale test
-	# binary after the source tree is replaced. Refresh the extracted files
-	# so Cargo checks the workspace again while retaining cached dependencies.
-	find "$(arch_source_root)" -type f -exec touch -m -- {} +
+	# Direct makepkg builds use the tarball, whose preserved mtimes may predate
+	# cached binaries even when the extracted source has changed.
+	if [[ -z "${ARGVUS_LOCAL_CARGO_ROOT:-}" ]]; then
+		find "$(arch_source_root)" -type f -exec touch -m -- {} +
+	fi
 }
 
 build() {
-	arch_build_argvus_workspace
+	arch_build_argvus_workspace "${ARGVUS_LOCAL_CARGO_ROOT:-$(arch_source_root)}"
 }
 
 check() {
-	arch_check_argvus_workspace
+	arch_check_argvus_workspace "${ARGVUS_LOCAL_CARGO_ROOT:-$(arch_source_root)}"
 }
 
 package() {
