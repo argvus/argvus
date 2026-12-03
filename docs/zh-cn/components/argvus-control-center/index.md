@@ -674,6 +674,8 @@ argvus control-center appearance application-interfaces
 
 工具和诊断 → 辅助工具 · `argvus control-center assistive-tools`
 
+Orca 下次启动时将使用 ARGVUS 的界面语言。
+
 `argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
 
 根快照涵盖根子卷。请单独备份个人文件。 通过 TTY 或 Arch 安装介质恢复。请参阅 `/usr/share/argvus/update-recovery.txt`. · `argvus-assistive-tools`

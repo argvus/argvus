@@ -296,3 +296,5 @@ Micrô đang bị tắt tiếng. Hãy bật tiếng micrô để sử dụng tí
 
 - Trình đọc màn hình (Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle`
 - Nhận dạng giọng nói (Whisper) · `Super+Ctrl+D` · `argvus dictation toggle`
+
+Orca dùng ngôn ngữ giao diện ARGVUS ở lần khởi động tiếp theo.

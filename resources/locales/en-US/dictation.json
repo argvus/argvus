@@ -1,4 +1,5 @@
 {
+  "reader_voice_unavailable": "The screen reader voice for the selected language is unavailable.",
   "title": "Dictation",
   "starting": "Starting recording",
   "recording": "Recording",

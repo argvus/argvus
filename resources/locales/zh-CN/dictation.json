@@ -1,4 +1,5 @@
 {
+  "reader_voice_unavailable": "所选语言的屏幕阅读器语音不可用。",
   "title": "听写",
   "starting": "正在启动录音",
   "recording": "正在录音",

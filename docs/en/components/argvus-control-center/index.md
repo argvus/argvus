@@ -788,4 +788,6 @@ Desktop & Input → Accessibility · `argvus control-center accessibility`
 
 Tools & Diagnostics → Assistive Tools · `argvus control-center assistive-tools`
 
+Orca uses the ARGVUS interface language the next time it starts.
+
 Use **Upgrade all** or run `argvus update apply` from a text console for the assisted full pacman update. The operation reports free space, failed system services and whether a compatible root snapshot can be created. Without Snapper integration, proceeding requires explicit confirmation. Keep independent backups of personal files. See `/usr/share/argvus/update-recovery.txt` for offline recovery instructions. · `argvus-assistive-tools`

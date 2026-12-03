@@ -1,4 +1,5 @@
 {
+  "control_center.assistive_reader_language": "Beim Start folgt die Orca-Stimme der ARGVUS-Oberflächensprache.",
   "control_center.dock_new_window_unavailable": "Keine Aktion für ein neues Fenster verfügbar. Wählen Sie ein vorhandenes Fenster.",
   "control_center.dock_workspace_scope": "Arbeitsflächenbereich",
   "control_center.dock_current_workspace_only": "Nur aktuelle Arbeitsfläche",

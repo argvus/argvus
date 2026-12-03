@@ -677,6 +677,8 @@ Desktop e input → Accessibilità · `argvus control-center accessibility`
 
 Strumenti e diagnostica → Strumenti assistivi · `argvus control-center assistive-tools`
 
+Al prossimo avvio Orca usa la lingua dell’interfaccia ARGVUS.
+
 `argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
 
 L’istantanea della radice copre il suo sottovolume. Conserva un backup separato dei file personali. Ripristino da TTY o dal supporto di installazione di Arch. Consulta `/usr/share/argvus/update-recovery.txt`. · `argvus-assistive-tools`

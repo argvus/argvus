@@ -304,3 +304,5 @@ O microfone está silenciado. Reative-o para utilizar o ditado.
 
 - Leitor de ecrã (Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle`
 - Reconhecimento de fala (Whisper) · `Super+Ctrl+D` · `argvus dictation toggle`
+
+Na próxima ativação, o Orca usará o idioma da interface do ARGVUS.

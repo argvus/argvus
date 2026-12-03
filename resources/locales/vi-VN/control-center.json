@@ -1,4 +1,5 @@
 {
+  "control_center.assistive_reader_language": "Orca dùng ngôn ngữ giao diện ARGVUS ở lần khởi động tiếp theo.",
   "control_center.dock_new_window_unavailable": "Không có thao tác mở cửa sổ mới. Hãy chọn một cửa sổ hiện có.",
   "control_center.dock_workspace_scope": "Phạm vi không gian làm việc",
   "control_center.dock_current_workspace_only": "Chỉ không gian làm việc hiện tại",

@@ -1,4 +1,5 @@
 {
+  "control_center.assistive_reader_language": "Orca utilise la langue de l’interface ARGVUS à son prochain démarrage.",
   "control_center.dock_new_window_unavailable": "Aucune action pour ouvrir une nouvelle fenêtre. Choisissez une fenêtre existante.",
   "control_center.dock_workspace_scope": "Périmètre des espaces de travail",
   "control_center.dock_current_workspace_only": "Espace de travail actuel uniquement",

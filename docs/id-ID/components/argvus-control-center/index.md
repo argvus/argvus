@@ -741,6 +741,8 @@ Mengganti tema atau tata letak mempertahankan preferensi antarmuka. Dalam Floati
 
 Perkakas & Diagnostik → Alat Bantu · `argvus control-center assistive-tools`
 
+Orca menggunakan bahasa antarmuka ARGVUS saat dijalankan kembali.
+
 `argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
 
 Snapshot root mencakup subvolumenya. Simpan cadangan terpisah untuk berkas pribadi. Pemulihan melalui TTY atau media instalasi Arch. Lihat `/usr/share/argvus/update-recovery.txt`. · `argvus-assistive-tools`

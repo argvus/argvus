@@ -734,6 +734,8 @@ Masaüstü & Access → Erişilebilirlik · `argvus control-center accessibility
 
 Araçlar & Tanılar → Yardımcı Araçlar · `argvus control-center assistive-tools`
 
+Orca bir sonraki başlangıçta ARGVUS arayüz dilini kullanır.
+
 `argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
 
 Kök anlık görüntüsü kendi alt birimini kapsar. Kişisel dosyalarınızı ayrıca yedekleyin. TTY veya Arch kurulum ortamından kurtarma. Bkz. `/usr/share/argvus/update-recovery.txt`. · `argvus-assistive-tools`

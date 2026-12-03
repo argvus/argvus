@@ -1,4 +1,5 @@
 {
+  "control_center.assistive_reader_language": "Na próxima ativação, o Orca usará o idioma da interface do ARGVUS.",
   "control_center.dock_new_window_unavailable": "Sem ação de nova janela. Escolha uma janela existente.",
   "control_center.dock_workspace_scope": "Escopo de workspaces",
   "control_center.dock_current_workspace_only": "Somente o workspace atual",

@@ -1,4 +1,5 @@
 {
+  "control_center.assistive_reader_language": "يتبع صوت Orca لغة واجهة ARGVUS عند تشغيله.",
   "control_center.dock_new_window_unavailable": "لا يوجد إجراء لفتح نافذة جديدة. اختر نافذة موجودة.",
   "control_center.dock_workspace_scope": "نطاق مساحات العمل",
   "control_center.dock_current_workspace_only": "مساحة العمل الحالية فقط",

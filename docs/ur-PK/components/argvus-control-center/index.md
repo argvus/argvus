@@ -679,6 +679,8 @@ argvus control-center appearance application-interfaces
 
 آلات اور ڈگری → معاون ٹولز · `argvus control-center assistive-tools`
 
+Orca اگلی بار شروع ہونے پر ARGVUS انٹرفیس کی زبان استعمال کرے گا۔
+
 `argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
 
 روٹ اسنیپ شاٹ اس کے ذیلی والیوم کا احاطہ کرتا ہے۔ ذاتی فائلوں کا الگ بیک اپ رکھیں۔ TTY یا Arch انسٹالیشن میڈیا سے بحالی کے لیے دیکھیں `/usr/share/argvus/update-recovery.txt`. · `argvus-assistive-tools`

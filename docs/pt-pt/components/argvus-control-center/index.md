@@ -791,6 +791,8 @@ Alterar o tema ou a disposição mantém as preferências de interface guardadas
 
 Ferramentas e Diagnósticos → Ferramentas de acessibilidade · `argvus control-center assistive-tools`
 
+Na próxima ativação, o Orca usará o idioma da interface do ARGVUS.
+
 `argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
 
 A captura da raiz abrange o respetivo subvolume. Guarde uma cópia de segurança separada dos ficheiros pessoais. Recuperação por TTY ou pelo suporte de instalação do Arch. Consulte `/usr/share/argvus/update-recovery.txt`. · `argvus-assistive-tools`

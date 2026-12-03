@@ -29,6 +29,15 @@ fn lang() -> Lang {
   Lang::for_domain(&argvus_i18n::user_locale(), "dictation")
 }
 
+pub(crate) fn notify_voice_unavailable() {
+  let lang = lang();
+  let message = lang.tr("reader_voice_unavailable");
+  eprintln!("Orca: {message}");
+  let _ = Command::new("notify-send")
+    .args([lang.tr("screen_reader"), message])
+    .status();
+}
+
 fn reader_running() -> bool {
   Command::new("systemctl")
     .args(["--user", "is-active", "--quiet", READER_UNIT])
@@ -51,6 +60,7 @@ pub(crate) fn reader(args: &[OsString]) -> Outcome {
     None
   };
   match args {
+    [action] if action == "language" => println!("{}", crate::reader_voice::locale()),
     [action] if action == "status" => println!("{}", if reader_running() { "on" } else { "off" }),
     [action] if action == "stop" || (action == "toggle" && reader_running()) => {
       checked(Command::new("systemctl").args(["--user", "stop", READER_UNIT]))?;
@@ -67,7 +77,14 @@ pub(crate) fn reader(args: &[OsString]) -> Outcome {
           READER_UNIT,
           "--property=PartOf=graphical-session.target argvus-session.target",
         ]);
-        for key in ["ARGVUS_SYSTEM_CONFIG", "WAYLAND_DISPLAY", "PATH"] {
+        for key in [
+          "ARGVUS_SYSTEM_CONFIG",
+          "ARGVUS_CONFIG_HOME",
+          "ARGVUS_I18N_DIR",
+          "XDG_CONFIG_HOME",
+          "WAYLAND_DISPLAY",
+          "PATH",
+        ] {
           if let Some(value) = std::env::var_os(key) {
             let mut assignment = OsString::from(format!("--setenv={key}="));
             assignment.push(value);
@@ -86,7 +103,11 @@ pub(crate) fn reader(args: &[OsString]) -> Outcome {
     [action, options @ ..]
       if action == "--worker" && (options.is_empty() || options == ["--setup"]) =>
     {
-      let mut child = Command::new("orca")
+      let mut command = Command::new("orca");
+      if crate::reader_voice::configure() {
+        command.args(["--profile", crate::reader_voice::PROFILE]);
+      }
+      let mut child = command
         .args(options)
         .stdin(Stdio::null())
         .spawn()
@@ -102,7 +123,7 @@ pub(crate) fn reader(args: &[OsString]) -> Outcome {
     }
     _ => {
       return Err(Failure::with_code(
-        "argvus screen-reader start|stop|toggle|status|settings",
+        "argvus screen-reader start|stop|toggle|status|settings|language",
         64,
       ));
     }

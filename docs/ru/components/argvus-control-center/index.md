@@ -674,6 +674,8 @@ argvus control-center appearance application-interfaces
 
 Инструменты и диагностика → Вспомогательные инструменты · `argvus control-center assistive-tools`
 
+При следующем запуске Orca использует язык интерфейса ARGVUS.
+
 `argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
 
 Снимок корня охватывает его подтом. Храните отдельную резервную копию личных файлов. Восстановление через TTY или установочный носитель Arch. См. `/usr/share/argvus/update-recovery.txt`. · `argvus-assistive-tools`

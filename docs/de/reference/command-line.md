@@ -297,3 +297,5 @@ Das Mikrofon ist stummgeschaltet. Heben Sie die Stummschaltung auf, um das Dikta
 
 - Bildschirmleser (Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle`
 - Spracherkennung (Whisper) · `Super+Ctrl+D` · `argvus dictation toggle`
+
+Beim Start folgt die Orca-Stimme der ARGVUS-Oberflächensprache.

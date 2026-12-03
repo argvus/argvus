@@ -1,4 +1,5 @@
 {
+  "reader_voice_unavailable": "選択した言語のスクリーンリーダー音声は利用できません。",
   "title": "音声入力",
   "starting": "録音を開始しています",
   "recording": "録音中",

@@ -1,4 +1,5 @@
 {
+  "control_center.assistive_reader_language": "अगली बार शुरू होने पर Orca, ARGVUS इंटरफ़ेस की भाषा का उपयोग करता है।",
   "control_center.dock_new_window_unavailable": "नई विंडो खोलने की क्रिया उपलब्ध नहीं है। मौजूदा विंडो चुनें।",
   "control_center.dock_workspace_scope": "कार्यस्थान का दायरा",
   "control_center.dock_current_workspace_only": "केवल वर्तमान कार्यस्थान",

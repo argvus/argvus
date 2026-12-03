@@ -682,6 +682,8 @@ argvus control-center appearance application-interfaces
 
 ツールと診断 → 支援ツール · `argvus control-center assistive-tools`
 
+Orca は次回起動時に ARGVUS の表示言語を使用します。
+
 `argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
 
 ルートのスナップショットはルートのサブボリュームを対象とします。個人ファイルは別途バックアップしてください。 TTY または Arch インストールメディアからの復旧手順を参照してください `/usr/share/argvus/update-recovery.txt`. · `argvus-assistive-tools`

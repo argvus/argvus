@@ -1,4 +1,5 @@
 {
+  "reader_voice_unavailable": "La voix du lecteur d’écran est indisponible dans la langue sélectionnée.",
   "title": "Dictée",
   "starting": "Démarrage de l’enregistrement",
   "recording": "Enregistrement en cours",

@@ -691,6 +691,8 @@ Desktop & Eingabe → Barrierefreiheit · `argvus control-center accessibility`
 
 Tools und Diagnose → Bedienungshilfen · `argvus control-center assistive-tools`
 
+Beim Start folgt die Orca-Stimme der ARGVUS-Oberflächensprache.
+
 `argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
 
 Der Schnappschuss des Wurzeldateisystems umfasst dessen Subvolume. Sichern Sie persönliche Dateien separat. Wiederherstellung über ein TTY oder ein Arch-Installationsmedium. Siehe `/usr/share/argvus/update-recovery.txt`. · `argvus-assistive-tools`

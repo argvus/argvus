@@ -738,6 +738,8 @@ argvus control-center appearance application-interfaces
 
 उपकरण और निदान → सहायक उपकरण · `argvus control-center assistive-tools`
 
+अगली बार शुरू होने पर Orca, ARGVUS इंटरफ़ेस की भाषा का उपयोग करता है।
+
 `argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
 
 रूट स्नैपशॉट उसके सबवॉल्यूम को कवर करता है। निजी फ़ाइलों का अलग बैकअप रखें। TTY या Arch इंस्टॉलेशन मीडिया से रिकवरी के लिए देखें `/usr/share/argvus/update-recovery.txt`. · `argvus-assistive-tools`

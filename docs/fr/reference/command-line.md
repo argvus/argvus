@@ -297,3 +297,5 @@ Le microphone est désactivé. Réactivez-le pour utiliser la dictée.
 
 - Lecteur d’écran (Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle`
 - Reconnaissance vocale (Whisper) · `Super+Ctrl+D` · `argvus dictation toggle`
+
+Orca utilise la langue de l’interface ARGVUS à son prochain démarrage.

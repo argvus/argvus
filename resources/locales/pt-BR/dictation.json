@@ -1,4 +1,5 @@
 {
+  "reader_voice_unavailable": "A voz do leitor de tela não está disponível no idioma selecionado.",
   "title": "Ditado",
   "starting": "Iniciando gravação",
   "recording": "Gravando",

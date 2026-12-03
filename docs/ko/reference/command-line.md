@@ -295,3 +295,5 @@ argvus dictation status
 
 - 화면 읽기 프로그램 (Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle`
 - 음성 인식 (Whisper) · `Super+Ctrl+D` · `argvus dictation toggle`
+
+Orca는 다음 시작 시 ARGVUS 인터페이스 언어를 사용합니다.

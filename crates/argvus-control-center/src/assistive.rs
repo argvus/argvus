@@ -95,6 +95,10 @@ impl Page {
         "control_center.assistive_reader_settings",
         &["screen-reader", "settings"],
       ),
+      Row::run(
+        "control_center.assistive_reader_language",
+        &["screen-reader", "language"],
+      ),
       Row::run("Orca · AT-SPI", &["accessibility", "reader"]),
       Row::run("control_center.status_b853ab", &["screen-reader", "status"]),
     ];

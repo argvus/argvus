@@ -296,3 +296,5 @@ argvus dictation status
 
 - قارئ الشاشة (Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle`
 - التعرف على الكلام (Whisper) · `Super+Ctrl+D` · `argvus dictation toggle`
+
+يتبع صوت Orca لغة واجهة ARGVUS عند تشغيله.

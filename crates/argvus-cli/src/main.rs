@@ -24,6 +24,7 @@ mod notifications_taskbar;
 mod ocr;
 mod password_generator;
 mod paths;
+mod reader_voice;
 mod recording_taskbar;
 mod script;
 mod setup;

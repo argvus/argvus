@@ -750,6 +750,8 @@ Desktop " Input → إمكانية الوصول · `argvus control-center access
 
 تشخيص الأدوات → أدوات مساعدة · `argvus control-center assistive-tools`
 
+يتبع صوت Orca لغة واجهة ARGVUS عند تشغيله.
+
 `argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
 
 تغطي لقطة الجذر وحدته الفرعية. احتفظ بنسخة احتياطية مستقلة من ملفاتك الشخصية. للاسترداد عبر TTY أو وسيط تثبيت Arch، راجع `/usr/share/argvus/update-recovery.txt`. · `argvus-assistive-tools`

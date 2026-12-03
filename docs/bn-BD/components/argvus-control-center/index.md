@@ -684,6 +684,8 @@ argvus control-center appearance application-interfaces
 
 ডায়াগনস্টিক → সহায়ক সরঞ্জাম · `argvus control-center assistive-tools`
 
+Orca চালু হলে তার কণ্ঠ ARGVUS ইন্টারফেসের ভাষা অনুসরণ করে।
+
 `argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
 
 রুট স্ন্যাপশটে রুট সাবভলিউম থাকে। ব্যক্তিগত ফাইলের আলাদা ব্যাকআপ রাখুন। TTY বা Arch ইনস্টলেশন মিডিয়া থেকে পুনরুদ্ধারের জন্য দেখুন `/usr/share/argvus/update-recovery.txt`. · `argvus-assistive-tools`

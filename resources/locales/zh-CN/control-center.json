@@ -1,4 +1,5 @@
 {
+  "control_center.assistive_reader_language": "Orca 下次启动时将使用 ARGVUS 的界面语言。",
   "control_center.dock_new_window_unavailable": "没有可用的新建窗口操作。请选择已有窗口。",
   "control_center.dock_workspace_scope": "工作区范围",
   "control_center.dock_current_workspace_only": "仅当前工作区",

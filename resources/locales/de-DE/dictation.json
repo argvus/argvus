@@ -1,4 +1,5 @@
 {
+  "reader_voice_unavailable": "Die Stimme für die gewählte Sprache ist nicht verfügbar.",
   "title": "Diktat",
   "starting": "Aufnahme wird gestartet",
   "recording": "Aufnahme läuft",
