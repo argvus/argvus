@@ -19,5 +19,6 @@ and `arch_package_argvus_greeter`.
 
 The local builder writes archives to `build/artifacts/` and packages to
 `build/dist/`. Run `make validate` before building.
+The package test step disables rustc incremental compilation because local builds reuse the Cargo target directory.
 
 The separate `argvus-assistive-tools` package supplies the optional screen reader, Whisper model and OCR dependencies.

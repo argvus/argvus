@@ -172,7 +172,7 @@ fn home_global_search_accepts_j_and_k_and_uses_arrows_for_navigation() {
 #[cfg(feature = "language")]
 #[test]
 fn global_language_search_opens_the_preferences_language_page() {
-  let mut app = App::new(InitialRoute::Home);
+  let mut app = App::with_lang(InitialRoute::Home, argvus_i18n::Lang::for_locale("en-US"));
   let entry = app
     .search_registry
     .entries()

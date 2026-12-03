@@ -97,7 +97,9 @@ arch_check_argvus_workspace() {
 
 	test -x "$(arch_cargo_target_dir)/release/argvus" || return 1
 	test -x "$(arch_cargo_target_dir)/release/argvus-lifecycle" || return 1
-	cargo test --workspace --locked
+	# Packaging reuses the target directory across builds. Avoid reading stale
+	# rustc incremental query data when compiling the package tests.
+	CARGO_INCREMENTAL=0 cargo test --workspace --locked
 }
 
 # Installs the files of the package payload (`packaging/archlinux/src/`) at their
