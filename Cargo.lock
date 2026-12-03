@@ -1027,6 +1027,7 @@ dependencies = [
 name = "argvus-tui-terminal"
 version = "0.1.0"
 dependencies = [
+ "argvus-i18n-core",
  "argvus-theme",
  "argvus-tui",
  "argvus-tui-terminal-core",

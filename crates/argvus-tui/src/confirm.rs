@@ -99,6 +99,13 @@ pub fn draw_confirm(
   dialog: ConfirmDialog<'_>,
   state: &ConfirmState,
 ) {
+  crate::announcements::add(dialog.title);
+  crate::announcements::add(dialog.message);
+  crate::announcements::add(if state.confirm_focused {
+    dialog.confirm
+  } else {
+    dialog.cancel
+  });
   let mut lines = message_lines(dialog.message, dialog.deadline, theme);
   let accent = if dialog.danger {
     theme.error

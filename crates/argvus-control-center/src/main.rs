@@ -97,9 +97,11 @@ fn main() -> Result<()> {
     dirty |= app.launcher.poll();
     dirty |= app.poll_launcher_request();
     if dirty {
+      argvus_tui::announcements::begin();
       terminal
         .terminal_mut()
         .draw(|frame| ui::draw(&mut app, frame))?;
+      argvus_tui::announcements::finish();
       dirty = false;
     }
     if crossterm::event::poll(Duration::from_millis(100))? {

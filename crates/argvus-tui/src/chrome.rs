@@ -116,6 +116,7 @@ pub fn draw_control_center_header(
   breadcrumb: &str,
   version: Option<(&str, &str)>,
 ) {
+  crate::announcements::add(breadcrumb);
   if compact_control_center_header() {
     if !breadcrumb.is_empty() {
       frame.render_widget(
@@ -247,6 +248,7 @@ pub fn draw_footer(
     Layout::vertical([Constraint::Length(0), Constraint::Length(1)]).split(area)
   };
   if let Some((text, kind)) = status {
+    crate::announcements::add(text);
     let color = match kind {
       MessageKind::Info => theme.muted,
       MessageKind::Success => theme.success,

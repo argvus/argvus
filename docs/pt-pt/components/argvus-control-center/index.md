@@ -791,6 +791,8 @@ Alterar o tema ou a disposição mantém as preferências de interface guardadas
 
 Ferramentas e Diagnósticos → Ferramentas de acessibilidade · `argvus control-center assistive-tools`
 
+Com o Orca ativo, as novas aplicações de terminal do ARGVUS usam o terminal acessível VTE. O Control Center anuncia a navegação e os itens selecionados. O terminal usa o tema do ARGVUS. Fechar a janela com foco interrompe a leitura em curso.
+
 Na próxima ativação, o Orca usará o idioma da interface do ARGVUS.
 
 `argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`

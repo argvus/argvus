@@ -679,6 +679,8 @@ argvus control-center appearance application-interfaces
 
 آلات اور ڈگری → معاون ٹولز · `argvus control-center assistive-tools`
 
+Orca فعال ہو تو نئی ARGVUS ٹرمینل ایپس قابلِ رسائی VTE استعمال کرتی ہیں۔ کنٹرول سینٹر نیویگیشن اور منتخب مینو آئٹم پڑھتا ہے۔ ٹرمینل ARGVUS تھیم استعمال کرتا ہے۔ فعال ونڈو بند کرنے سے موجودہ پڑھائی رک جاتی ہے۔
+
 Orca اگلی بار شروع ہونے پر ARGVUS انٹرفیس کی زبان استعمال کرے گا۔
 
 `argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`

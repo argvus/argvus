@@ -99,6 +99,24 @@ pub fn draw_menu<Id>(
     return;
   }
   state.fit_viewport(rows, viewport);
+  if let Some(row) = state.selected_index().and_then(|index| rows.get(index)) {
+    crate::announcements::add(row.label());
+    if let RowKind::Toggle { on } = row.kind()
+      && crate::announcements::active()
+    {
+      let key = if on {
+        "control_center.enabled"
+      } else {
+        "control_center.disabled"
+      };
+      crate::announcements::add(argvus_i18n::tr(argvus_i18n::Lang::detect(), key));
+    }
+    if matches!(row.kind(), RowKind::Value { .. })
+      && let Some(value) = row.detail_text()
+    {
+      crate::announcements::add(value);
+    }
+  }
   let columns = Columns::for_rows(rows, style);
   let width = usize::from(area.width);
   let lines = rows

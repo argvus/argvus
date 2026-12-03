@@ -684,6 +684,8 @@ argvus control-center appearance application-interfaces
 
 ডায়াগনস্টিক → সহায়ক সরঞ্জাম · `argvus control-center assistive-tools`
 
+Orca চালু থাকলে নতুন ARGVUS টার্মিনাল অ্যাপ অ্যাক্সেসযোগ্য VTE টার্মিনাল ব্যবহার করে। Control Center নেভিগেশন ও নির্বাচিত মেনু আইটেম ঘোষণা করে। টার্মিনাল ARGVUS থিম ব্যবহার করে। সক্রিয় উইন্ডো বন্ধ করলে বর্তমান পাঠ থেমে যায়।
+
 Orca চালু হলে তার কণ্ঠ ARGVUS ইন্টারফেসের ভাষা অনুসরণ করে।
 
 `argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`

@@ -252,6 +252,7 @@ impl ClockWindow {
     card.append(&notice);
     card.append(&outer);
     window.set_child(Some(&card));
+    gtk::prelude::GtkWindowExt::set_focus(&window, Some(&settings_button));
 
     let controller = PopupController::new();
     let weak = Rc::downgrade(app);

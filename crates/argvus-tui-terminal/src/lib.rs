@@ -87,7 +87,7 @@ pub fn open_application_window_with_args(
   run(Options {
     class: class.into(),
     title: Some(title.strip_prefix("ARGVUS ").unwrap_or(title).into()),
-    term: Some("kitty".into()),
+    term: None,
     profile: "tui-app".into(),
     tab_title: None,
     materialize: false,
@@ -103,8 +103,47 @@ fn run(options: Options) -> ExitCode {
       Err(code) => code,
     };
   }
-  let backend = options.term.clone().unwrap_or_else(|| "kitty".to_string());
-  let mut command = match backend.as_str() {
+  let root = env::var_os("ARGVUS_SYSTEM_CONFIG")
+    .map(PathBuf::from)
+    .unwrap_or_else(|| PathBuf::from("/usr/share/argvus"));
+  let helper = root.join("assistive-tools/accessible-terminal");
+  let backend = options.term.as_deref().unwrap_or_else(|| {
+    if options.profile != "greeter"
+      && helper.is_file()
+      && Command::new("systemctl")
+        .args([
+          "--user",
+          "is-active",
+          "--quiet",
+          "argvus-screen-reader.service",
+        ])
+        .status()
+        .is_ok_and(|status| status.success())
+    {
+      "accessible"
+    } else {
+      "kitty"
+    }
+  });
+  let mut command = match backend {
+    "accessible" => {
+      if !helper.is_file() {
+        eprintln!(
+          "{}",
+          argvus_i18n::Lang::for_domain(&argvus_i18n::user_locale(), "dictation")
+            .tr("package_required")
+        );
+        return ExitCode::from(127);
+      }
+      let mut command = Command::new(helper);
+      if let Ok(style) = runtime_kitty_config(&options, selection) {
+        command.env("ARGVUS_ACCESSIBLE_TERMINAL_STYLE", style);
+      }
+      command
+        .arg(&options.class)
+        .arg(options.title.as_deref().unwrap_or(&options.class));
+      command
+    }
     "argvus-terminal" => {
       let mut command = Command::new("argvus");
       command.args([
@@ -329,30 +368,29 @@ fn runtime_kitty_config(options: &Options, selection: Selection) -> Result<PathB
   let size = fonts.size(selection);
   let cache = cache_home();
 
-  let source = match options.profile.as_str() {
-    "greeter" | "control-center" | "ai-agents" | "password-generator" if argvus_on_path() => {
-      let output = Command::new("argvus")
-        .args(["terminal", "--print-tui-config"])
-        .stderr(Stdio::inherit())
-        .output()
-        .map_err(|_| ExitCode::from(1))?;
-      if !output.status.success() {
-        return Err(ExitCode::from(output.status.code().unwrap_or(1) as u8));
-      }
-      PathBuf::from(
-        String::from_utf8_lossy(&output.stdout)
-          .trim_end_matches('\n')
-          .to_string(),
-      )
+  let runtime = cache.join("argvus-terminal/kitty-tui-apps.conf");
+  let terminal_profile = matches!(
+    options.profile.as_str(),
+    "greeter" | "control-center" | "ai-agents" | "password-generator"
+  );
+  let source = if (terminal_profile || !runtime.is_file()) && argvus_on_path() {
+    let output = Command::new("argvus")
+      .args(["terminal", "--print-tui-config"])
+      .stderr(Stdio::inherit())
+      .output()
+      .map_err(|_| ExitCode::from(1))?;
+    if !output.status.success() {
+      return Err(ExitCode::from(1));
     }
-    _ => {
-      let runtime = cache.join("argvus-terminal/kitty-tui-apps.conf");
-      if runtime.is_file() {
-        runtime
-      } else {
-        packaged_config("terminal/config/kitty-tui/kitty.conf")
-      }
-    }
+    PathBuf::from(
+      String::from_utf8_lossy(&output.stdout)
+        .trim_end_matches('\n')
+        .to_string(),
+    )
+  } else if runtime.is_file() && !terminal_profile {
+    runtime
+  } else {
+    packaged_config("terminal/config/kitty-tui/kitty.conf")
   };
 
   let destination = match options.profile.as_str() {

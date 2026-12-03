@@ -185,15 +185,7 @@ fn spawn_terminal(
   Command::new(argvus)
     .arg("tui-terminal")
     .env("ARGVUS_ICON_SCALE", ICON_SCALE)
-    .args([
-      "--class",
-      WINDOW_CLASS,
-      "--term",
-      "kitty",
-      "--profile",
-      "control-center",
-      "--",
-    ])
+    .args(["--class", WINDOW_CLASS, "--profile", "control-center", "--"])
     .arg(control_center)
     .args(arguments)
     .spawn()

@@ -3,6 +3,7 @@
 //! External tool dependencies remain in backend layers;
 //! the UI consumes normalized models and results.
 pub mod action_buttons;
+pub mod announcements;
 pub mod buttons;
 pub mod chrome;
 pub mod components;

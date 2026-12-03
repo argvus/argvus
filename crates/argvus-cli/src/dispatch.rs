@@ -519,8 +519,6 @@ fn picker_terminal(name: &str, args: &[OsString]) -> Outcome {
     &class,
     "--title",
     title.strip_prefix("ARGVUS ").unwrap_or(title),
-    "--term",
-    "kitty",
     "--profile",
     profile,
     "--",

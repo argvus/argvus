@@ -193,6 +193,13 @@ pub fn draw_confirmation(
   theme: &Theme,
   dialog: ConfirmationDialog<'_>,
 ) {
+  crate::announcements::add(dialog.title);
+  crate::announcements::add(dialog.message);
+  crate::announcements::add(if dialog.confirm_selected {
+    dialog.confirm_label
+  } else {
+    dialog.cancel_label
+  });
   let popup_width = area.width.saturating_sub(8).clamp(36, 72);
   let content_width = popup_width.saturating_sub(2).max(1) as usize;
   let message_lines: Vec<Line> = dialog.message.lines().map(Line::from).collect();

@@ -679,6 +679,8 @@ Bureau et saisie → Accessibilité · `argvus control-center accessibility`
 
 Outils et diagnostics → Outils d’accessibilité · `argvus control-center assistive-tools`
 
+Quand Orca est actif, les nouvelles applications en terminal ARGVUS utilisent VTE. Le Centre de contrôle annonce la navigation et les éléments sélectionnés. Le terminal utilise le thème ARGVUS. Fermer sa fenêtre active interrompt la lecture en cours.
+
 Orca utilise la langue de l’interface ARGVUS à son prochain démarrage.
 
 `argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`

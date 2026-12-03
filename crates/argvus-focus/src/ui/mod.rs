@@ -120,6 +120,7 @@ impl FocusWindow {
     card.append(&header);
     card.append(&stack);
     window.set_child(Some(&card));
+    gtk::prelude::GtkWindowExt::set_focus(&window, Some(&history_button));
 
     let controller = PopupController::new();
     let weak = Rc::downgrade(app);

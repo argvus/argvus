@@ -54,8 +54,6 @@ pub fn open(arguments: &[OsString]) -> Outcome {
       CLASS,
       "--title",
       TITLE,
-      "--term",
-      "kitty",
       "--profile",
       "password-generator",
       "--",

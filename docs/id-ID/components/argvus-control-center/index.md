@@ -741,6 +741,8 @@ Mengganti tema atau tata letak mempertahankan preferensi antarmuka. Dalam Floati
 
 Perkakas & Diagnostik → Alat Bantu · `argvus control-center assistive-tools`
 
+Saat Orca aktif, aplikasi terminal ARGVUS yang baru dibuka menggunakan VTE yang aksesibel. Control Center membacakan navigasi dan item menu terpilih. Terminal menggunakan tema ARGVUS. Menutup jendela aktif menghentikan pembacaan saat ini.
+
 Orca menggunakan bahasa antarmuka ARGVUS saat dijalankan kembali.
 
 `argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`

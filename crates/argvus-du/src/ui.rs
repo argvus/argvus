@@ -90,14 +90,7 @@ impl Picker {
       );
       let mut command = if tui {
         let mut command = Command::new("argvus");
-        command.args([
-          "tui-terminal",
-          "--class",
-          "argvus-du-picker",
-          "--term",
-          "kitty",
-          "--",
-        ]);
+        command.args(["tui-terminal", "--class", "argvus-du-picker", "--"]);
         command.args(&words);
         command
       } else {
@@ -140,14 +133,7 @@ impl Picker {
       .tempfile_in(cache)?;
     let executable = std::env::current_exe()?;
     let child = Command::new("argvus")
-      .args([
-        "tui-terminal",
-        "--class",
-        "argvus-du-picker",
-        "--term",
-        "kitty",
-        "--",
-      ])
+      .args(["tui-terminal", "--class", "argvus-du-picker", "--"])
       .arg(executable)
       .arg("--directory-picker")
       .arg(selection.path())

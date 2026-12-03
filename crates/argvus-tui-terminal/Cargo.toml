@@ -15,6 +15,7 @@ name = "argvus-tui-terminal"
 path = "src/main.rs"
 
 [dependencies]
+argvus-i18n.workspace = true
 argvus-tui-terminal-core.workspace = true
 
 argvus-theme.workspace = true
