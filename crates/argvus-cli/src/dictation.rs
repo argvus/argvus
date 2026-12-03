@@ -61,11 +61,16 @@ pub(crate) fn run(arguments: &[OsString]) -> Outcome {
       import_model(Path::new(file))?;
     }
     [action] if action == "--worker" => {
-      if let Err(error) = worker() {
-        let lang = lang();
-        let _ = Command::new("notify-send")
-          .args([lang.tr("title"), lang.tr("failed")])
-          .status();
+      let microphone = match default_microphone() {
+        Ok(Some(microphone)) => microphone,
+        Ok(None) => return Err(notify_failure("microphone_muted")),
+        Err(error) => {
+          notify_failure("failed");
+          return Err(error);
+        }
+      };
+      if let Err(error) = worker(&microphone) {
+        notify_failure("failed");
         return Err(error);
       }
     }
@@ -194,7 +199,7 @@ fn request_stop() -> Result<(), Failure> {
   Ok(())
 }
 
-fn default_microphone() -> Result<String, Failure> {
+fn default_microphone() -> Result<Option<String>, Failure> {
   let output = Command::new("pactl")
     .arg("get-default-source")
     .output()
@@ -212,27 +217,39 @@ fn default_microphone() -> Result<String, Failure> {
   }
   let inputs: Vec<serde_json::Value> =
     serde_json::from_slice(&inputs.stdout).map_err(Failure::new)?;
-  if !inputs
+  match inputs
     .iter()
-    .any(|input| input["name"] == source && input["mute"] == false)
+    .find(|input| input["name"] == source)
+    .and_then(|input| input["mute"].as_bool())
   {
-    return Err(Failure::new(lang().tr("failed")));
+    Some(false) => Ok(Some(source)),
+    Some(true) => Ok(None),
+    None => Err(Failure::new(
+      "pactl: default microphone is missing from the source list",
+    )),
   }
-  Ok(source)
 }
 
 fn lang() -> Lang {
   Lang::for_domain(&argvus_i18n::user_locale(), "dictation")
 }
 
-fn worker() -> Result<(), Failure> {
+fn notify_failure(key: &str) -> Failure {
+  let lang = lang();
+  let message = lang.tr(key);
+  let _ = Command::new("notify-send")
+    .args([lang.tr("title"), message.clone()])
+    .status();
+  Failure::new(message)
+}
+
+fn worker(microphone: &str) -> Result<(), Failure> {
   use std::{cell::Cell, os::unix::net::UnixDatagram, rc::Rc};
 
   let directory = runtime()?;
   if env_nonempty("RUNTIME_DIRECTORY").as_deref() != Some(directory.as_os_str()) {
     return Err(Failure::new(UNIT));
   }
-  let microphone = default_microphone()?;
   let model = model_path()?;
   let document = ConfigStore::from_environment()
     .and_then(|store| store.load_effective())
@@ -317,7 +334,7 @@ fn worker() -> Result<(), Failure> {
     Command::new("pw-record")
       .args([
         "--target",
-        &microphone,
+        microphone,
         "--rate",
         "16000",
         "--channels",

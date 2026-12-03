@@ -4,6 +4,7 @@
   "recording": "रिकॉर्ड हो रहा है",
   "stop": "रोकें",
   "transcribing": "लिप्यंतरण हो रहा है",
+  "microphone_muted": "माइक्रोफ़ोन म्यूट है। बोलकर लिखने के लिए इसे अनम्यूट करें।",
   "failed": "श्रुतलेख पूरा नहीं हो सका",
   "package_required": "argvus-assistive-tools पैकेज इंस्टॉल करें।",
   "screen_reader": "स्क्रीन रीडर (Orca)",

@@ -285,6 +285,8 @@ argvus dictation status
 
 `argvus dictation model import FILE`
 
+माइक्रोफ़ोन म्यूट है। बोलकर लिखने के लिए इसे अनम्यूट करें।
+
 ### सहायक उपकरण · `argvus-assistive-tools`
 
 - स्क्रीन रीडर (Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle`

@@ -292,6 +292,8 @@ argvus dictation status
 
 `argvus dictation model import FILE`
 
+Mikrofon sessize alınmış. Dikteyi kullanmak için mikrofonun sesini açın.
+
 ### Yardımcı Araçlar · `argvus-assistive-tools`
 
 - Ekran okuyucu (Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle`

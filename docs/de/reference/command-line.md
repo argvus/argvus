@@ -291,6 +291,8 @@ argvus dictation status
 
 `argvus dictation model import FILE`
 
+Das Mikrofon ist stummgeschaltet. Heben Sie die Stummschaltung auf, um das Diktat zu verwenden.
+
 ### Bedienungshilfen · `argvus-assistive-tools`
 
 - Bildschirmleser (Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle`

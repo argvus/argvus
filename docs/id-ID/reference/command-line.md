@@ -290,6 +290,8 @@ argvus dictation status
 
 `argvus dictation model import FILE`
 
+Mikrofon dibisukan. Aktifkan kembali mikrofon untuk menggunakan dikte.
+
 ### Alat Bantu · `argvus-assistive-tools`
 
 - Pembaca layar (Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle`

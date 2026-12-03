@@ -4,6 +4,7 @@
   "recording": "Enregistrement en cours",
   "stop": "Arrêter",
   "transcribing": "Transcription en cours",
+  "microphone_muted": "Le microphone est désactivé. Réactivez-le pour utiliser la dictée.",
   "failed": "La dictée a échoué",
   "package_required": "Installez le paquet argvus-assistive-tools.",
   "screen_reader": "Lecteur d’écran (Orca)",

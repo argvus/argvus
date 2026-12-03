@@ -4,6 +4,7 @@
   "recording": "Sedang merekam",
   "stop": "Hentikan",
   "transcribing": "Mentranskripsikan",
+  "microphone_muted": "Mikrofon dibisukan. Aktifkan kembali mikrofon untuk menggunakan dikte.",
   "failed": "Dikte gagal diselesaikan",
   "package_required": "Pasang paket argvus-assistive-tools.",
   "screen_reader": "Pembaca layar (Orca)",

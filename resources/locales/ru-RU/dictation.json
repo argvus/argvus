@@ -4,6 +4,7 @@
   "recording": "Идёт запись",
   "stop": "Остановить",
   "transcribing": "Распознавание речи",
+  "microphone_muted": "Микрофон отключён. Включите его, чтобы воспользоваться диктовкой.",
   "failed": "Не удалось завершить диктовку",
   "package_required": "Установите пакет argvus-assistive-tools.",
   "screen_reader": "Экранный диктор (Orca)",

@@ -4,6 +4,7 @@
   "recording": "Gravando",
   "stop": "Parar",
   "transcribing": "Transcrevendo",
+  "microphone_muted": "O microfone está silenciado. Tire-o do mudo para usar o ditado.",
   "failed": "Não foi possível concluir o ditado",
   "package_required": "Instale o pacote argvus-assistive-tools.",
   "screen_reader": "Leitor de tela (Orca)",

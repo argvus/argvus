@@ -289,6 +289,8 @@ argvus dictation status
 
 `argvus dictation model import FILE`
 
+El micrófono está silenciado. Actívalo para usar el dictado.
+
 ### Herramientas de accesibilidad · `argvus-assistive-tools`
 
 - Lector de pantalla (Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle`

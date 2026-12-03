@@ -291,6 +291,8 @@ argvus dictation status
 
 `argvus dictation model import FILE`
 
+Le microphone est désactivé. Réactivez-le pour utiliser la dictée.
+
 ### Outils d’accessibilité · `argvus-assistive-tools`
 
 - Lecteur d’écran (Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle`

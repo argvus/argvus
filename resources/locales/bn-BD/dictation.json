@@ -4,6 +4,7 @@
   "recording": "রেকর্ড হচ্ছে",
   "stop": "থামান",
   "transcribing": "লেখায় রূপান্তর হচ্ছে",
+  "microphone_muted": "মাইক্রোফোনটি মিউট করা আছে। ডিক্টেশন ব্যবহার করতে মিউট বন্ধ করুন।",
   "failed": "শ্রুতিলিখন সম্পন্ন করা যায়নি",
   "package_required": "argvus-assistive-tools প্যাকেজটি ইনস্টল করুন।",
   "screen_reader": "স্ক্রিন রিডার (Orca)",

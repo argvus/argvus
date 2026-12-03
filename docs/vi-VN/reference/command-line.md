@@ -290,6 +290,8 @@ argvus dictation status
 
 `argvus dictation model import FILE`
 
+Micrô đang bị tắt tiếng. Hãy bật tiếng micrô để sử dụng tính năng đọc chính tả.
+
 ### Công cụ hỗ trợ · `argvus-assistive-tools`
 
 - Trình đọc màn hình (Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle`

@@ -298,6 +298,8 @@ argvus dictation status
 
 `argvus dictation model import FILE`
 
+The microphone is muted. Unmute it to use dictation.
+
 ### Assistive Tools · `argvus-assistive-tools`
 
 - Screen reader (by Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle`

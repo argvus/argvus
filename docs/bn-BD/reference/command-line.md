@@ -275,6 +275,8 @@ argvus dictation status
 
 `argvus dictation model import FILE`
 
+মাইক্রোফোনটি মিউট করা আছে। ডিক্টেশন ব্যবহার করতে মিউট বন্ধ করুন।
+
 ### সহায়ক সরঞ্জাম · `argvus-assistive-tools`
 
 - স্ক্রিন রিডার (Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle`

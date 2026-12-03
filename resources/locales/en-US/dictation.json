@@ -4,6 +4,7 @@
   "recording": "Recording",
   "stop": "Stop",
   "transcribing": "Transcribing",
+  "microphone_muted": "The microphone is muted. Unmute it to use dictation.",
   "failed": "Dictation could not finish",
   "package_required": "Install the argvus-assistive-tools package.",
   "screen_reader": "Screen reader (by Orca)",

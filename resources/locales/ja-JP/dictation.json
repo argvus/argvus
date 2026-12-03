@@ -4,6 +4,7 @@
   "recording": "録音中",
   "stop": "停止",
   "transcribing": "文字起こし中",
+  "microphone_muted": "マイクがミュートされています。音声入力を使うにはミュートを解除してください。",
   "failed": "音声入力を完了できませんでした",
   "package_required": "argvus-assistive-tools パッケージをインストールしてください。",
   "screen_reader": "スクリーンリーダー (Orca)",

@@ -4,6 +4,7 @@
   "recording": "Đang ghi âm",
   "stop": "Dừng",
   "transcribing": "Đang chuyển thành văn bản",
+  "microphone_muted": "Micrô đang bị tắt tiếng. Hãy bật tiếng micrô để sử dụng tính năng đọc chính tả.",
   "failed": "Không thể hoàn tất đọc chính tả",
   "package_required": "Cài đặt gói argvus-assistive-tools.",
   "screen_reader": "Trình đọc màn hình (Orca)",

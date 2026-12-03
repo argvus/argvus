@@ -4,6 +4,7 @@
   "recording": "Aufnahme läuft",
   "stop": "Stoppen",
   "transcribing": "Transkription läuft",
+  "microphone_muted": "Das Mikrofon ist stummgeschaltet. Heben Sie die Stummschaltung auf, um das Diktat zu verwenden.",
   "failed": "Diktat konnte nicht abgeschlossen werden",
   "package_required": "Installieren Sie das Paket argvus-assistive-tools.",
   "screen_reader": "Bildschirmleser (Orca)",

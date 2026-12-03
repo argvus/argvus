@@ -289,6 +289,8 @@ argvus dictation status
 
 `argvus dictation model import FILE`
 
+Микрофон отключён. Включите его, чтобы воспользоваться диктовкой.
+
 ### Вспомогательные инструменты · `argvus-assistive-tools`
 
 - Экранный диктор (Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle`

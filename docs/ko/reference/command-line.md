@@ -289,6 +289,8 @@ argvus dictation status
 
 `argvus dictation model import FILE`
 
+마이크가 음소거되어 있습니다. 받아쓰기를 사용하려면 음소거를 해제하세요.
+
 ### 보조 도구 · `argvus-assistive-tools`
 
 - 화면 읽기 프로그램 (Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle`

@@ -289,6 +289,8 @@ argvus dictation status
 
 `argvus dictation model import FILE`
 
+マイクがミュートされています。音声入力を使うにはミュートを解除してください。
+
 ### 支援ツール · `argvus-assistive-tools`
 
 - スクリーンリーダー (Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle`

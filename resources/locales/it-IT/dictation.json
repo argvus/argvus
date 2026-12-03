@@ -4,6 +4,7 @@
   "recording": "Registrazione in corso",
   "stop": "Interrompi",
   "transcribing": "Trascrizione in corso",
+  "microphone_muted": "Il microfono è silenziato. Riattivalo per usare la dettatura.",
   "failed": "Impossibile completare la dettatura",
   "package_required": "Installa il pacchetto argvus-assistive-tools.",
   "screen_reader": "Lettore dello schermo (Orca)",

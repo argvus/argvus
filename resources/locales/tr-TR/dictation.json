@@ -4,6 +4,7 @@
   "recording": "Kayıt yapılıyor",
   "stop": "Durdur",
   "transcribing": "Metne dönüştürülüyor",
+  "microphone_muted": "Mikrofon sessize alınmış. Dikteyi kullanmak için mikrofonun sesini açın.",
   "failed": "Dikte tamamlanamadı",
   "package_required": "argvus-assistive-tools paketini kurun.",
   "screen_reader": "Ekran okuyucu (Orca)",

@@ -4,6 +4,7 @@
   "recording": "녹음 중",
   "stop": "중지",
   "transcribing": "텍스트로 변환 중",
+  "microphone_muted": "마이크가 음소거되어 있습니다. 받아쓰기를 사용하려면 음소거를 해제하세요.",
   "failed": "받아쓰기를 완료하지 못했습니다",
   "package_required": "argvus-assistive-tools 패키지를 설치하세요.",
   "screen_reader": "화면 읽기 프로그램 (Orca)",

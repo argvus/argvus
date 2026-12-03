@@ -289,6 +289,8 @@ argvus dictation status
 
 `argvus dictation model import FILE`
 
+麦克风已静音。请取消静音后再使用听写。
+
 ### 辅助工具 · `argvus-assistive-tools`
 
 - 屏幕阅读器 (Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle`

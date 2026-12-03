@@ -4,6 +4,7 @@
   "recording": "ریکارڈنگ جاری ہے",
   "stop": "روکیں",
   "transcribing": "متن میں تبدیل ہو رہا ہے",
+  "microphone_muted": "مائیکروفون خاموش ہے۔ املا استعمال کرنے کے لیے اسے دوبارہ فعال کریں۔",
   "failed": "املا مکمل نہیں ہو سکا",
   "package_required": "argvus-assistive-tools پیکیج انسٹال کریں۔",
   "screen_reader": "اسکرین ریڈر (Orca)",

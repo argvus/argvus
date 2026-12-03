@@ -277,6 +277,8 @@ argvus dictation status
 
 `argvus dictation model import FILE`
 
+مائیکروفون خاموش ہے۔ املا استعمال کرنے کے لیے اسے دوبارہ فعال کریں۔
+
 ### معاون ٹولز · `argvus-assistive-tools`
 
 - اسکرین ریڈر (Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle`

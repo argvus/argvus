@@ -4,6 +4,7 @@
   "recording": "جارٍ التسجيل",
   "stop": "إيقاف",
   "transcribing": "جارٍ النسخ",
+  "microphone_muted": "الميكروفون مكتوم. ألغِ كتمه لاستخدام الإملاء.",
   "failed": "تعذّر إكمال الإملاء",
   "package_required": "ثبّت الحزمة argvus-assistive-tools.",
   "screen_reader": "قارئ الشاشة (Orca)",

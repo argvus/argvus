@@ -290,6 +290,8 @@ argvus dictation status
 
 `argvus dictation model import FILE`
 
+الميكروفون مكتوم. ألغِ كتمه لاستخدام الإملاء.
+
 ### أدوات مساعدة · `argvus-assistive-tools`
 
 - قارئ الشاشة (Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle`
