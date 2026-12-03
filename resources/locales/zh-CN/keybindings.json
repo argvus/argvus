@@ -72,7 +72,7 @@
   "keybindings.action.reload": "重新装填海普兰德",
   "keybindings.action.screenshot_region": "捕获选定区域",
   "keybindings.action.ocr_region": "从区域提取文本",
-  "keybindings.action.dictation_toggle": "听写",
+  "keybindings.action.dictation_toggle": "语音识别 (Whisper)",
   "keybindings.action.screenshot_window": "捕获聚焦窗口",
   "keybindings.action.screenshot_fullscreen": "捕获整个屏幕",
   "keybindings.action.record_toggle": "开始/暂停/恢复屏幕录制",
@@ -130,5 +130,6 @@
   "navigate": "导航",
   "switch_panel": "切换面板",
   "close": "关闭",
-  "shortcuts": "条快捷键"
+  "shortcuts": "条快捷键",
+  "keybindings.action.screen_reader_toggle": "屏幕阅读器 (Orca)"
 }

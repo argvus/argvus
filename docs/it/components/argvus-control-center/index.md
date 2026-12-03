@@ -673,6 +673,10 @@ Desktop e input → Accessibilità · `argvus control-center accessibility`
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
-### OCR e dettatura
+### Strumenti assistivi
 
-Strumenti e diagnostica → OCR e dettatura · `argvus control-center text-tools`
+Strumenti e diagnostica → Strumenti assistivi · `argvus control-center assistive-tools`
+
+`argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
+
+L’istantanea della radice copre il suo sottovolume. Conserva un backup separato dei file personali. Ripristino da TTY o dal supporto di installazione di Arch. Consulta `/usr/share/argvus/update-recovery.txt`. · `argvus-assistive-tools`

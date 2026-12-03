@@ -678,6 +678,10 @@ argvus control-center appearance application-interfaces
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
-### OCR と音声入力
+### 支援ツール
 
-ツールと診断 → OCR と音声入力 · `argvus control-center text-tools`
+ツールと診断 → 支援ツール · `argvus control-center assistive-tools`
+
+`argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
+
+ルートのスナップショットはルートのサブボリュームを対象とします。個人ファイルは別途バックアップしてください。 TTY または Arch インストールメディアからの復旧手順を参照してください `/usr/share/argvus/update-recovery.txt`. · `argvus-assistive-tools`

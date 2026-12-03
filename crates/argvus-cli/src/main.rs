@@ -8,6 +8,7 @@
 mod accessibility;
 mod appearance_picker;
 mod apps;
+mod assistive_tools;
 mod clipboard;
 mod commands;
 mod control_center;
@@ -27,6 +28,7 @@ mod recording_taskbar;
 mod script;
 mod setup;
 mod snippets_tui;
+mod update;
 mod usage;
 mod weather;
 mod welcome;

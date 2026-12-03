@@ -4,5 +4,11 @@
   "recording": "正在录音",
   "stop": "停止",
   "transcribing": "正在转写",
-  "failed": "无法完成听写"
+  "failed": "无法完成听写",
+  "package_required": "请安装 argvus-assistive-tools 软件包。",
+  "screen_reader": "屏幕阅读器 (Orca)",
+  "speech_recognition": "语音识别 (Whisper)",
+  "on": "已启用",
+  "off": "已禁用",
+  "ready": "准备好"
 }

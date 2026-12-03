@@ -72,7 +72,7 @@
   "keybindings.action.reload": "हाइप्रलैंड को पुनः लोड करें",
   "keybindings.action.screenshot_region": "चयनित क्षेत्र पर कब्जा करें",
   "keybindings.action.ocr_region": "क्षेत्र से पाठ निकालें",
-  "keybindings.action.dictation_toggle": "श्रुतलेख",
+  "keybindings.action.dictation_toggle": "वाक् पहचान (Whisper)",
   "keybindings.action.screenshot_window": "फोकस्ड विंडो कैप्चर करें",
   "keybindings.action.screenshot_fullscreen": "संपूर्ण स्क्रीन कैप्चर करें",
   "keybindings.action.record_toggle": "स्क्रीन रिकॉर्डिंग प्रारंभ/रोकें/फिर से शुरू करें",
@@ -130,5 +130,6 @@
   "navigate": "नेविगेट करें",
   "switch_panel": "पैनल बदलें",
   "close": "बंद करें",
-  "shortcuts": "शॉर्टकट"
+  "shortcuts": "शॉर्टकट",
+  "keybindings.action.screen_reader_toggle": "स्क्रीन रीडर (Orca)"
 }

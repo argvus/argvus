@@ -16,6 +16,8 @@
     "battery_enabled": true,
     "tray_enabled": true,
     "ai_agents_enabled": true,
+    "screen_reader_enabled": true,
+    "speech_recognition_enabled": true,
     "password_generator_enabled": true,
     "clipboard_enabled": true,
     "notifications_enabled": true,

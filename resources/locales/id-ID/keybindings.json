@@ -72,7 +72,7 @@
   "keybindings.action.reload": "Muat ulang Hyprland",
   "keybindings.action.screenshot_region": "Tangkap area yang dipilih",
   "keybindings.action.ocr_region": "Ekstrak teks dari area",
-  "keybindings.action.dictation_toggle": "Dikte",
+  "keybindings.action.dictation_toggle": "Pengenalan suara (Whisper)",
   "keybindings.action.screenshot_window": "Tangkap jendela yang terfokus",
   "keybindings.action.screenshot_fullscreen": "Tangkap seluruh layar",
   "keybindings.action.record_toggle": "Mulai/Jeda/Lanjutkan perekaman layar",
@@ -130,5 +130,6 @@
   "navigate": "Navigasi",
   "switch_panel": "Ganti panel",
   "close": "Tutup",
-  "shortcuts": "pintasan"
+  "shortcuts": "pintasan",
+  "keybindings.action.screen_reader_toggle": "Pembaca layar (Orca)"
 }

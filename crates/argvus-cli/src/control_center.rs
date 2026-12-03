@@ -30,6 +30,9 @@ const ICON_SCALE: &str = "3/3";
 /// Opens the Control Center with `arguments`, after the page alias is mapped to
 /// the page name the Control Center understands.
 pub fn run(arguments: Vec<OsString>) -> Outcome {
+  if matches!(arguments.as_slice(), [page] if page == "assistive-tools" || page == "text-tools") {
+    crate::assistive_tools::require_package()?;
+  }
   let control_center = required_executable(CONTROL_CENTER)?;
   if arguments.as_slice() == [OsString::from("--search-catalog")] {
     return Err(crate::exec::replace_process(
@@ -236,8 +239,15 @@ pub(crate) fn status_code(status: ExitStatus) -> u8 {
 /// Uses the per-user runtime directory; the request contains IDs, never commands.
 fn request_launcher_navigation(arguments: &[OsString]) -> Result<(), Failure> {
   let route = match arguments {
-    [route] if route == "accessibility" || route == "text-tools" => {
-      Some([OsString::from("--search-id"), route.clone()])
+    [route] if route == "accessibility" || route == "text-tools" || route == "assistive-tools" => {
+      Some([
+        OsString::from("--search-id"),
+        if route == "text-tools" {
+          OsString::from("assistive-tools")
+        } else {
+          route.clone()
+        },
+      ])
     }
     _ => None,
   };

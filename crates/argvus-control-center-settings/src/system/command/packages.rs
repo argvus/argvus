@@ -6,6 +6,9 @@ use std::fs::{File, OpenOptions};
 use std::os::fd::AsRawFd;
 use std::os::unix::fs::OpenOptionsExt;
 
+#[path = "packages_update.rs"]
+mod update;
+
 struct PackageUpdateLock {
   file: File,
 }
@@ -62,6 +65,12 @@ pub(super) fn validate_package(action: &str, values: &[String]) -> Result<(), St
   match action {
     repository if repository.starts_with("repo-") => pacman_repositories::validate(action, values),
     "upgrade" if values.is_empty() => Ok(()),
+    "assisted-check" | "assisted-upgrade"
+      if matches!(values, [locale] if !locale.is_empty() && locale.len() <= 35
+        && locale.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')) =>
+    {
+      Ok(())
+    }
     "upgrade-package" if values.len() == 1 && valid_package_name(&values[0]) => Ok(()),
     "refresh-db" if values.is_empty() => Ok(()),
     "install" | "remove" | "remove-only" | "remove-cascade" | "reinstall" => {
@@ -133,6 +142,16 @@ fn run_package_mode(
   lock_path: &Path,
   io: CommandIo,
 ) -> Result<(), String> {
+  if action == "assisted-check" {
+    return update::check(argvus_i18n::Lang::for_domain(&values[0], "control-center"));
+  }
+  if action == "assisted-upgrade" {
+    if !matches!(io, CommandIo::Terminal) || super::privileges::effective_uid() != 0 {
+      return Err("assisted upgrade requires an authenticated root terminal".into());
+    }
+    let _lock = PackageUpdateLock::acquire(lock_path)?;
+    return update::apply(argvus_i18n::Lang::for_domain(&values[0], "control-center"));
+  }
   // Serialize every package mutation with selective restore. Keep the guard
   // through the package command; no filesystem or snapshot checks are needed.
   let _lock = PackageUpdateLock::acquire(lock_path)?;

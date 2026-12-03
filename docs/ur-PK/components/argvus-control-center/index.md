@@ -675,6 +675,10 @@ argvus control-center appearance application-interfaces
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
-### او سی آر اور املا
+### معاون ٹولز
 
-آلات اور ڈگری → او سی آر اور املا · `argvus control-center text-tools`
+آلات اور ڈگری → معاون ٹولز · `argvus control-center assistive-tools`
+
+`argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
+
+روٹ اسنیپ شاٹ اس کے ذیلی والیوم کا احاطہ کرتا ہے۔ ذاتی فائلوں کا الگ بیک اپ رکھیں۔ TTY یا Arch انسٹالیشن میڈیا سے بحالی کے لیے دیکھیں `/usr/share/argvus/update-recovery.txt`. · `argvus-assistive-tools`

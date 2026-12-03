@@ -19,3 +19,5 @@ and `arch_package_argvus_greeter`.
 
 The local builder writes archives to `build/artifacts/` and packages to
 `build/dist/`. Run `make validate` before building.
+
+The separate `argvus-assistive-tools` package supplies the optional screen reader, Whisper model and OCR dependencies.

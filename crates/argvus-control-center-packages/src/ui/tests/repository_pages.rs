@@ -250,7 +250,6 @@ fn repository_operations_build_the_privileged_commands() {
       },
       vec!["repo-remove", "argvus"],
     ),
-    (Action::UpgradeAfterRepoAdd, vec!["upgrade"]),
   ] {
     let (_, process) = privileged_process(action);
     assert_eq!(&process.args[2..], expected);

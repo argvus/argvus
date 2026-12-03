@@ -75,7 +75,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sudo -u builder env GITHUB_WORKSPACE="$GITHUB_WORKSPACE" HOME=/home/builder bash -lc 'cd "$GITHUB_WORKSPACE/packaging/archlinux/pkgbuilds/remote" && updpkgsums'
+          sudo -u builder env GITHUB_WORKSPACE="$GITHUB_WORKSPACE" HOME=/home/builder bash -lc 'cd "$GITHUB_WORKSPACE/packaging/archlinux/pkgbuilds/remote" && makepkg --verifysource --nodeps && updpkgsums'
 
       - name: Validate repository
         shell: bash
@@ -102,6 +102,11 @@ jobs:
           if [[ "${#pkg_files[@]}" -ne 1 ]]; then
             printf 'Expected 1 package, found %s:\n' "${#pkg_files[@]}" >&2
             printf '  %s\n' "${pkg_files[@]}" >&2
+            exit 1
+          fi
+
+          if (( $(stat -c %s "${pkg_files[0]}") > 100 * 1024 * 1024 )); then
+            echo "::error::The package exceeds GitHub's 100 MiB limit for the package repository"
             exit 1
           fi
 

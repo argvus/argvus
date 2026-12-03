@@ -687,6 +687,10 @@ Desktop & Eingabe → Barrierefreiheit · `argvus control-center accessibility`
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
-### OCR und Diktat
+### Bedienungshilfen
 
-Tools und Diagnose → OCR und Diktat · `argvus control-center text-tools`
+Tools und Diagnose → Bedienungshilfen · `argvus control-center assistive-tools`
+
+`argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
+
+Der Schnappschuss des Wurzeldateisystems umfasst dessen Subvolume. Sichern Sie persönliche Dateien separat. Wiederherstellung über ein TTY oder ein Arch-Installationsmedium. Siehe `/usr/share/argvus/update-recovery.txt`. · `argvus-assistive-tools`

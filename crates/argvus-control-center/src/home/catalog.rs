@@ -82,7 +82,7 @@ pub enum HomeDestination {
   Settings,
   Launcher,
   Accessibility,
-  TextTools,
+  AssistiveTools,
   Welcome,
 }
 
@@ -103,7 +103,7 @@ impl HomeDestination {
       Self::WidgetTelemetry => icons::TELEMETRY,
       Self::Hyprland => icons::LAYOUT,
       Self::Accessibility => icons::USER,
-      Self::TextTools => icons::MICROPHONE,
+      Self::AssistiveTools => icons::MICROPHONE,
       #[cfg(feature = "displays")]
       Self::Displays => icons::MONITOR,
       Self::KeyboardAndShortcuts => icons::KEYBOARD,
@@ -200,6 +200,7 @@ pub struct HomeAvailability {
   pub systemd: bool,
   pub podman: bool,
   pub docker: bool,
+  pub assistive_tools: bool,
 }
 
 /// Builds the Home catalog for a language and the detected availability. The
@@ -523,11 +524,14 @@ fn tools_card_items(
 ) -> Vec<HomeRow> {
   // Every push may be compiled out, which leaves `items` unmodified.
   #[allow(unused_mut)]
-  let mut items = vec![item(
-    lang,
-    "control_center.text_tools",
-    HomeDestination::TextTools,
-  )];
+  let mut items = Vec::new();
+  if availability.assistive_tools {
+    items.push(item(
+      lang,
+      "control_center.assistive_tools",
+      HomeDestination::AssistiveTools,
+    ));
+  }
   items.push(item(
     lang,
     "control_center.open_welcome",
@@ -623,6 +627,7 @@ mod tests {
       systemd: true,
       podman: true,
       docker: true,
+      assistive_tools: true,
     }
   }
 

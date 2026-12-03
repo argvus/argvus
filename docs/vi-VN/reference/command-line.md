@@ -277,8 +277,8 @@ argvus accessibility motion
 
 ## Đọc chính tả · whisper.cpp
 
+
 ```text
-argvus dictation model import ggml-base.bin
 argvus dictation language pt
 argvus dictation toggle
 argvus dictation stop
@@ -288,4 +288,9 @@ argvus dictation status
 
 `auto` · `en` · `pt`
 
-[ggml-base.bin](https://huggingface.co/ggerganov/whisper.cpp/blob/main/ggml-base.bin) · `pipewire-audio` · `whisper-cpp`
+`argvus dictation model import FILE`
+
+### Công cụ hỗ trợ · `argvus-assistive-tools`
+
+- Trình đọc màn hình (Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle`
+- Nhận dạng giọng nói (Whisper) · `Super+Ctrl+D` · `argvus dictation toggle`

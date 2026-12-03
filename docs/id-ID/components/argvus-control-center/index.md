@@ -737,6 +737,10 @@ Mengganti tema atau tata letak mempertahankan preferensi antarmuka. Dalam Floati
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
-### OCR dan Dikte
+### Alat Bantu
 
-Perkakas & Diagnostik → OCR dan Dikte · `argvus control-center text-tools`
+Perkakas & Diagnostik → Alat Bantu · `argvus control-center assistive-tools`
+
+`argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
+
+Snapshot root mencakup subvolumenya. Simpan cadangan terpisah untuk berkas pribadi. Pemulihan melalui TTY atau media instalasi Arch. Lihat `/usr/share/argvus/update-recovery.txt`. · `argvus-assistive-tools`

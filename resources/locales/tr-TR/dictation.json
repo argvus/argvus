@@ -4,5 +4,11 @@
   "recording": "Kayıt yapılıyor",
   "stop": "Durdur",
   "transcribing": "Metne dönüştürülüyor",
-  "failed": "Dikte tamamlanamadı"
+  "failed": "Dikte tamamlanamadı",
+  "package_required": "argvus-assistive-tools paketini kurun.",
+  "screen_reader": "Ekran okuyucu (Orca)",
+  "speech_recognition": "Konuşma tanıma (Whisper)",
+  "on": "Enabled",
+  "off": "Engelliler",
+  "ready": "Hazır"
 }

@@ -6,6 +6,8 @@
     "audio_player_enabled": true,
     "focus_enabled": true,
     "ai_agents_enabled": true,
+    "screen_reader_enabled": true,
+    "speech_recognition_enabled": true,
     "password_generator_enabled": true,
     "clipboard_enabled": true,
     "launcher_enabled": false,

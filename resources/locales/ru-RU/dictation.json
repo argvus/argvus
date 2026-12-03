@@ -4,5 +4,11 @@
   "recording": "Идёт запись",
   "stop": "Остановить",
   "transcribing": "Распознавание речи",
-  "failed": "Не удалось завершить диктовку"
+  "failed": "Не удалось завершить диктовку",
+  "package_required": "Установите пакет argvus-assistive-tools.",
+  "screen_reader": "Экранный диктор (Orca)",
+  "speech_recognition": "Распознавание речи (Whisper)",
+  "on": "Включено",
+  "off": "Отключено",
+  "ready": "Готовый"
 }

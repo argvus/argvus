@@ -326,12 +326,6 @@ fn package_operations_build_the_privileged_system_settings_command() {
       "$ pacman -S zsh",
       vec!["reinstall", "zsh"],
     ),
-    (Action::Upgrade, "$ pacman -Syyu", vec!["upgrade"]),
-    (
-      Action::UpgradeAfterRepoAdd,
-      "$ pacman -Syyu",
-      vec!["upgrade"],
-    ),
     (
       Action::UpgradePackage("linux".into()),
       "$ pacman -S linux",
@@ -591,5 +585,21 @@ fn successful_package_operations_show_done_in_both_languages_when_reopened() {
       assert_eq!(text.matches("Done!").count(), 1, "{text}");
       assert!(!text.contains("control_center."), "{text}");
     }
+  }
+}
+
+#[test]
+fn full_upgrade_routes_use_the_assisted_update() {
+  for action in [Action::Upgrade, Action::UpgradeAfterRepoAdd] {
+    let command = super::super::actions::action_command(
+      action,
+      &argvus_control_center_core::capabilities::Capabilities::default(),
+    )
+    .unwrap();
+    let super::super::actions::ActionCommand::User { process, .. } = command else {
+      panic!("expected the shared user entry point");
+    };
+    assert_eq!(process.program, "/usr/bin/argvus");
+    assert_eq!(process.args, ["update", "apply"]);
   }
 }

@@ -72,7 +72,7 @@
   "keybindings.action.reload": "Tải lại Hyprland",
   "keybindings.action.screenshot_region": "Chụp vùng được chọn",
   "keybindings.action.ocr_region": "Trích xuất văn bản từ vùng chọn",
-  "keybindings.action.dictation_toggle": "Đọc chính tả",
+  "keybindings.action.dictation_toggle": "Nhận dạng giọng nói (Whisper)",
   "keybindings.action.screenshot_window": "Chụp cửa sổ lấy nét",
   "keybindings.action.screenshot_fullscreen": "Chụp toàn bộ màn hình",
   "keybindings.action.record_toggle": "Bắt đầu/Tạm dừng/Tiếp tục ghi màn hình",
@@ -130,5 +130,6 @@
   "navigate": "Di chuyển",
   "switch_panel": "Đổi bảng",
   "close": "Đóng",
-  "shortcuts": "phím tắt"
+  "shortcuts": "phím tắt",
+  "keybindings.action.screen_reader_toggle": "Trình đọc màn hình (Orca)"
 }

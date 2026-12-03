@@ -4,5 +4,11 @@
   "recording": "Enregistrement en cours",
   "stop": "Arrêter",
   "transcribing": "Transcription en cours",
-  "failed": "La dictée a échoué"
+  "failed": "La dictée a échoué",
+  "package_required": "Installez le paquet argvus-assistive-tools.",
+  "screen_reader": "Lecteur d’écran (Orca)",
+  "speech_recognition": "Reconnaissance vocale (Whisper)",
+  "on": "Activé",
+  "off": "Désactivé",
+  "ready": "Prêt"
 }

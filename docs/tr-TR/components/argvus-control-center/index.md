@@ -730,6 +730,10 @@ Masaüstü & Access → Erişilebilirlik · `argvus control-center accessibility
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
-### OCR ve Dikte
+### Yardımcı Araçlar
 
-Araçlar & Tanılar → OCR ve Dikte · `argvus control-center text-tools`
+Araçlar & Tanılar → Yardımcı Araçlar · `argvus control-center assistive-tools`
+
+`argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
+
+Kök anlık görüntüsü kendi alt birimini kapsar. Kişisel dosyalarınızı ayrıca yedekleyin. TTY veya Arch kurulum ortamından kurtarma. Bkz. `/usr/share/argvus/update-recovery.txt`. · `argvus-assistive-tools`

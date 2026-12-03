@@ -4,5 +4,11 @@
   "recording": "جارٍ التسجيل",
   "stop": "إيقاف",
   "transcribing": "جارٍ النسخ",
-  "failed": "تعذّر إكمال الإملاء"
+  "failed": "تعذّر إكمال الإملاء",
+  "package_required": "ثبّت الحزمة argvus-assistive-tools.",
+  "screen_reader": "قارئ الشاشة (Orca)",
+  "speech_recognition": "التعرف على الكلام (Whisper)",
+  "on": "Enabled",
+  "off": "المعوقين",
+  "ready": "جاهز"
 }

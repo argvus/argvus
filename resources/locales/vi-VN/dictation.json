@@ -4,5 +4,11 @@
   "recording": "Đang ghi âm",
   "stop": "Dừng",
   "transcribing": "Đang chuyển thành văn bản",
-  "failed": "Không thể hoàn tất đọc chính tả"
+  "failed": "Không thể hoàn tất đọc chính tả",
+  "package_required": "Cài đặt gói argvus-assistive-tools.",
+  "screen_reader": "Trình đọc màn hình (Orca)",
+  "speech_recognition": "Nhận dạng giọng nói (Whisper)",
+  "on": "Bật",
+  "off": "Tắt",
+  "ready": "Chào"
 }

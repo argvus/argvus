@@ -72,6 +72,7 @@ language = []
 system = []
 
 [dependencies]
+argvus-config.workspace = true
 serde_json.workspace = true
 argvus-launcher-core.workspace = true
 argvus-welcome.workspace = true

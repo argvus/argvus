@@ -670,6 +670,10 @@ argvus control-center appearance application-interfaces
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
-### OCR 和听写
+### 辅助工具
 
-工具和诊断 → OCR 和听写 · `argvus control-center text-tools`
+工具和诊断 → 辅助工具 · `argvus control-center assistive-tools`
+
+`argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
+
+根快照涵盖根子卷。请单独备份个人文件。 通过 TTY 或 Arch 安装介质恢复。请参阅 `/usr/share/argvus/update-recovery.txt`. · `argvus-assistive-tools`

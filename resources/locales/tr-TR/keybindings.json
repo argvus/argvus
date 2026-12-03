@@ -72,7 +72,7 @@
   "keybindings.action.reload": "Hyprland'ı yeniden yükle",
   "keybindings.action.screenshot_region": "Seçilen alanı yakala",
   "keybindings.action.ocr_region": "Bölgeden metin çıkar",
-  "keybindings.action.dictation_toggle": "Dikte",
+  "keybindings.action.dictation_toggle": "Konuşma tanıma (Whisper)",
   "keybindings.action.screenshot_window": "Odaklanılan pencereyi yakalayın",
   "keybindings.action.screenshot_fullscreen": "Tüm ekranı yakalayın",
   "keybindings.action.record_toggle": "Ekran kaydını Başlat/Duraklat/Devam Et",
@@ -130,5 +130,6 @@
   "navigate": "Gezin",
   "switch_panel": "Panel değiştir",
   "close": "Kapat",
-  "shortcuts": "kısayol"
+  "shortcuts": "kısayol",
+  "keybindings.action.screen_reader_toggle": "Ekran okuyucu (Orca)"
 }

@@ -272,7 +272,7 @@ pub(super) fn shortcut_binding_ids() -> std::collections::BTreeMap<String, Strin
   let Ok(manifest) = serde_json::from_str::<Value>(&contents) else {
     return std::collections::BTreeMap::new();
   };
-  manifest
+  let mut ids: std::collections::BTreeMap<_, _> = manifest
     .get("bindings")
     .and_then(Value::as_array)
     .into_iter()
@@ -286,7 +286,11 @@ pub(super) fn shortcut_binding_ids() -> std::collections::BTreeMap<String, Strin
         .unwrap_or_else(|| crate::config_key_for_binding(binding_id));
       Some((config_key, binding_id.to_owned()))
     })
-    .collect()
+    .collect();
+  for id in ["ocr.region", "dictation.toggle", "screen_reader.toggle"] {
+    ids.insert(crate::config_key_for_binding(id), id.to_owned());
+  }
+  ids
 }
 
 pub(super) fn project_displays(document: &ConfigDocument, paths: &ArgvusPaths) -> ConfigResult<()> {

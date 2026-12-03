@@ -297,6 +297,8 @@ fn taskbar_module_icon(module: TaskbarModule) -> &'static str {
     TaskbarModule::AudioOutput => icons::AUDIO,
     TaskbarModule::KeepAwake => icons::POWER,
     TaskbarModule::AiAgents => icons::ROBOT,
+    TaskbarModule::ScreenReader => icons::INFO,
+    TaskbarModule::SpeechRecognition => icons::MICROPHONE,
     TaskbarModule::PasswordGenerator => icons::KEY,
   }
 }
@@ -892,6 +894,9 @@ impl AppearanceApp {
     TaskbarModule::ALL
       .into_iter()
       .filter(|module| match module {
+        TaskbarModule::ScreenReader | TaskbarModule::SpeechRecognition => {
+          argvus_config_core::keybindings::assistive_tools_available()
+        }
         TaskbarModule::Battery => self.state.taskbar_modules.battery_available,
         TaskbarModule::Bluetooth => self.state.taskbar_modules.bluetooth_available,
         _ => true,

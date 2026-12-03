@@ -219,14 +219,16 @@ fn handle_inner(app: &mut App, event: Event) {
       crate::settings_hub::HubAction::Style => app.route = Route::Config,
       crate::settings_hub::HubAction::None => {}
     },
-    Route::Accessibility | Route::TextTools => {
+    Route::Accessibility | Route::AssistiveTools => {
       if key.code == KeyCode::Esc {
-        app.back();
+        if !app.assistive.back_section() {
+          app.back();
+        }
       } else {
         let page = if app.route == Route::Accessibility {
           crate::assistive::Page::Accessibility
         } else {
-          crate::assistive::Page::TextTools
+          crate::assistive::Page::AssistiveTools
         };
         if let Some(route) = app.assistive.handle(page, key.code) {
           app.open_search_route(route);

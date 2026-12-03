@@ -21,16 +21,23 @@ const USAGE: &str =
   "argvus dictation start|stop|toggle|cancel|status|language [auto|en|pt]|model import FILE";
 
 pub(crate) fn run(arguments: &[OsString]) -> Outcome {
+  if arguments == ["status", "--taskbar"] {
+    let state = runtime()
+      .ok()
+      .and_then(|path| fs::read_to_string(path.join("status")).ok());
+    return crate::assistive_tools::taskbar(false, state.as_deref().unwrap_or("idle"));
+  }
+  crate::assistive_tools::require_package()?;
   match arguments {
     [action] if action == "--help" || action == "-h" => println!("{USAGE}"),
     [action] if action == "start" => start()?,
     [action] if action == "stop" => request_stop()?,
     [action] if action == "cancel" => systemctl("stop")?,
     [action] if action == "toggle" => {
-      if runtime()?.join("capture.sock").exists() {
-        request_stop()?;
-      } else {
-        start()?;
+      match fs::read_to_string(runtime()?.join("status")).as_deref() {
+        Ok("recording") => request_stop()?,
+        Ok("starting" | "transcribing" | "ready") => {}
+        _ => start()?,
       }
     }
     [action] if action == "status" => {
@@ -75,13 +82,29 @@ fn runtime() -> Result<PathBuf, Failure> {
     .ok_or_else(|| Failure::new("XDG_RUNTIME_DIR"))
 }
 
-fn model_path() -> Result<PathBuf, Failure> {
+fn user_model_path() -> Result<PathBuf, Failure> {
   let data = env_nonempty("XDG_DATA_HOME")
     .map(PathBuf::from)
     .or_else(|| env_nonempty("HOME").map(|home| PathBuf::from(home).join(".local/share")))
     .filter(|path| path.is_absolute())
     .ok_or_else(|| Failure::new("XDG_DATA_HOME"))?;
   Ok(data.join("argvus/dictation/ggml-base.bin"))
+}
+
+fn model_path() -> Result<PathBuf, Failure> {
+  let system_model =
+    crate::paths::Layout::from_environment()?.system_config("assistive-tools/models/ggml-base.bin");
+  select_model(user_model_path().ok(), system_model)
+}
+
+fn select_model(user_model: Option<PathBuf>, system_model: PathBuf) -> Result<PathBuf, Failure> {
+  if let Some(path) = user_model.filter(|path| path.is_file()) {
+    return Ok(path);
+  }
+  if system_model.is_file() {
+    return Ok(system_model);
+  }
+  Err(Failure::new(system_model.display()))
 }
 
 fn import_model(source: &Path) -> Result<(), Failure> {
@@ -92,7 +115,7 @@ fn import_model(source: &Path) -> Result<(), Failure> {
   if magic != 0x67676d6cu32.to_le_bytes() {
     return Err(Failure::new("ggml-base.bin"));
   }
-  let destination = model_path()?;
+  let destination = user_model_path()?;
   let directory = destination
     .parent()
     .ok_or_else(|| Failure::new("XDG_DATA_HOME"))?;
@@ -115,9 +138,7 @@ fn start() -> Result<(), Failure> {
       return Err(Failure::new(program));
     }
   }
-  if !model_path()?.is_file() {
-    return Err(Failure::new("argvus dictation model import ggml-base.bin"));
-  }
+  model_path()?;
   runtime()?;
   let executable = std::env::current_exe().map_err(Failure::new)?;
   let mut command = Command::new("systemd-run");
@@ -137,6 +158,7 @@ fn start() -> Result<(), Failure> {
     "XDG_DATA_HOME",
     "XDG_CONFIG_HOME",
     "ARGVUS_CONFIG_HOME",
+    "ARGVUS_SYSTEM_CONFIG",
     "ARGVUS_I18N_DIR",
     "LANG",
     "LC_ALL",
@@ -309,7 +331,8 @@ fn worker() -> Result<(), Failure> {
   );
   let started = Instant::now();
   let mut recording_ready = false;
-  while !stopped.get()
+  while argvus_config_core::keybindings::assistive_tools_available()
+    && !stopped.get()
     && !cancelled.get()
     && indicator.is_mapped()
     && started.elapsed() < Duration::from_secs(120)
@@ -334,7 +357,11 @@ fn worker() -> Result<(), Failure> {
     }
     tick(&context);
   }
-  if cancelled.get() || !indicator.is_mapped() || !recording_ready {
+  if cancelled.get()
+    || !argvus_config_core::keybindings::assistive_tools_available()
+    || !indicator.is_mapped()
+    || !recording_ready
+  {
     return Ok(());
   }
   // The recorder is still our unreaped child. SIGINT asks it to finish the WAV header.
@@ -344,7 +371,7 @@ fn worker() -> Result<(), Failure> {
   }
   let deadline = Instant::now() + Duration::from_secs(5);
   while recording.0.try_wait().map_err(Failure::new)?.is_none() {
-    if cancelled.get() {
+    if cancelled.get() || !argvus_config_core::keybindings::assistive_tools_available() {
       return Ok(());
     }
     if Instant::now() > deadline {
@@ -371,7 +398,7 @@ fn worker() -> Result<(), Failure> {
   );
   let deadline = Instant::now() + Duration::from_secs(300);
   loop {
-    if cancelled.get() {
+    if cancelled.get() || !argvus_config_core::keybindings::assistive_tools_available() {
       return Ok(());
     }
     if let Some(result) = inference.0.try_wait().map_err(Failure::new)? {
@@ -421,5 +448,31 @@ impl Drop for ChildGuard {
       let _ = self.0.kill();
       let _ = self.0.wait();
     }
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  #[test]
+  fn uses_packaged_model_on_first_run_and_preserves_imported_models() {
+    let directory = tempfile::tempdir().unwrap();
+    let user_model = directory.path().join("user-model.bin");
+    let system_model = directory.path().join("system-model.bin");
+
+    assert!(select_model(Some(user_model.clone()), system_model.clone()).is_err());
+    fs::write(&system_model, b"packaged").unwrap();
+    assert_eq!(
+      select_model(Some(user_model.clone()), system_model.clone()).unwrap(),
+      system_model
+    );
+    assert!(!user_model.exists());
+
+    fs::write(&user_model, b"imported").unwrap();
+    assert_eq!(
+      select_model(Some(user_model.clone()), system_model).unwrap(),
+      user_model
+    );
   }
 }

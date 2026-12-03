@@ -276,8 +276,8 @@ argvus accessibility motion
 
 ## 받아쓰기 · whisper.cpp
 
+
 ```text
-argvus dictation model import ggml-base.bin
 argvus dictation language pt
 argvus dictation toggle
 argvus dictation stop
@@ -287,4 +287,9 @@ argvus dictation status
 
 `auto` · `en` · `pt`
 
-[ggml-base.bin](https://huggingface.co/ggerganov/whisper.cpp/blob/main/ggml-base.bin) · `pipewire-audio` · `whisper-cpp`
+`argvus dictation model import FILE`
+
+### 보조 도구 · `argvus-assistive-tools`
+
+- 화면 읽기 프로그램 (Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle`
+- 음성 인식 (Whisper) · `Super+Ctrl+D` · `argvus dictation toggle`

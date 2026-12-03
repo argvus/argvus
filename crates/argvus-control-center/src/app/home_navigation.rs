@@ -32,6 +32,7 @@ impl App {
       systemd: self.capabilities.has_systemd,
       podman: self.capabilities.has_podman,
       docker: self.capabilities.has_docker,
+      assistive_tools: argvus_config_core::keybindings::assistive_tools_available(),
     }
   }
 
@@ -128,7 +129,7 @@ impl App {
         self.open_appearance_surface(AppearancePage::WidgetTelemetry)
       }
       HomeDestination::Accessibility => self.open_search_route("accessibility"),
-      HomeDestination::TextTools => self.open_search_route("text-tools"),
+      HomeDestination::AssistiveTools => self.open_search_route("assistive-tools"),
       HomeDestination::Hyprland => self.route = Route::Hyprland,
       #[cfg(feature = "displays")]
       HomeDestination::Displays => {

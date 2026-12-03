@@ -680,6 +680,10 @@ argvus control-center appearance application-interfaces
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
-### ওসিআর ও শ্রুতিলিখন
+### সহায়ক সরঞ্জাম
 
-ডায়াগনস্টিক → ওসিআর ও শ্রুতিলিখন · `argvus control-center text-tools`
+ডায়াগনস্টিক → সহায়ক সরঞ্জাম · `argvus control-center assistive-tools`
+
+`argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
+
+রুট স্ন্যাপশটে রুট সাবভলিউম থাকে। ব্যক্তিগত ফাইলের আলাদা ব্যাকআপ রাখুন। TTY বা Arch ইনস্টলেশন মিডিয়া থেকে পুনরুদ্ধারের জন্য দেখুন `/usr/share/argvus/update-recovery.txt`. · `argvus-assistive-tools`

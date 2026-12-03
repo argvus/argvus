@@ -72,7 +72,7 @@
   "keybindings.action.reload": "Recharger Hyprland",
   "keybindings.action.screenshot_region": "Capturer la zone sélectionnée",
   "keybindings.action.ocr_region": "Extraire le texte d’une zone",
-  "keybindings.action.dictation_toggle": "Dictée",
+  "keybindings.action.dictation_toggle": "Reconnaissance vocale (Whisper)",
   "keybindings.action.screenshot_window": "Fenêtre axée sur la capture",
   "keybindings.action.screenshot_fullscreen": "Capturer tout l'écran",
   "keybindings.action.record_toggle": "Démarrer/Pause/Reprendre l'enregistrement d'écran",
@@ -130,5 +130,6 @@
   "navigate": "Naviguer",
   "switch_panel": "Changer de panneau",
   "close": "Fermer",
-  "shortcuts": "raccourcis"
+  "shortcuts": "raccourcis",
+  "keybindings.action.screen_reader_toggle": "Lecteur d’écran (Orca)"
 }

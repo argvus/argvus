@@ -673,6 +673,10 @@ Escritorio y entrada → Accesibilidad · `argvus control-center accessibility`
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
-### OCR y dictado
+### Herramientas de accesibilidad
 
-Herramientas y diagnóstico → OCR y dictado · `argvus control-center text-tools`
+Herramientas y diagnóstico → Herramientas de accesibilidad · `argvus control-center assistive-tools`
+
+`argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
+
+La instantánea de la raíz abarca su subvolumen. Guarda una copia de seguridad aparte de tus archivos personales. Recuperación desde una TTY o el medio de instalación de Arch. Consulta `/usr/share/argvus/update-recovery.txt`. · `argvus-assistive-tools`

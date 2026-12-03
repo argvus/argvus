@@ -1,0 +1,38 @@
+ARGVUS update recovery
+
+Save the path and root snapshot number printed by the updater somewhere
+accessible outside the affected system. Update records are in
+/var/log/argvus-update and pacman's usual log is /var/log/pacman.log.
+
+If the desktop fails but Linux boots, switch to a text console with
+Ctrl+Alt+F3 and sign in. Use journalctl -b -p err, systemctl --failed,
+journalctl --user -b, and argvus update verify to diagnose the failure.
+Check pacman's log for failed hooks or an unfinished transaction. If no
+package manager is active, repair the failure and complete a full package
+upgrade, then check the database with pacman -Dk. Run argvus update resume
+as the desktop user after a successful recorded assisted update if the
+user migration is still pending.
+
+If Linux cannot reach a console, boot Arch installation media. Identify
+the installed system with lsblk -f. Unlock any encrypted volumes and mount
+the installed root at /mnt, using its actual subvolume if applicable. Read
+/mnt/etc/fstab and mount the required separate filesystems, including the
+package database and boot filesystems, under /mnt before running
+arch-chroot /mnt. Inspect the logs. Repair the package transaction and
+reinstall the affected kernel package if its hook failed. Verify that the
+boot filesystem has the expected kernel and initramfs or UKI before
+rebooting. A cached package can help only when the available versions
+form a compatible set. Avoid partial upgrades.
+
+If your boot menu already exposes the recorded snapshot, confirm the
+entry targets that snapshot and has matching kernel and initramfs
+artifacts. Booting an entry is distinct from persistent restoration.
+Keep the original root available. Before permanent restoration, verify
+that the package database and boot artifacts are consistent with the
+chosen root. Follow your bootloader and Snapper setup's documented
+procedure. Snapper rollback changes the Btrfs default subvolume, which
+an explicit rootflags=subvol selection can override.
+
+A snapshot covers the root subvolume, including personal files stored
+directly in it. Separately mounted filesystems and nested subvolumes
+are outside its coverage. Keep an independent backup of personal files.

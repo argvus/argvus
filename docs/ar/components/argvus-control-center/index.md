@@ -746,6 +746,10 @@ Desktop " Input → إمكانية الوصول · `argvus control-center access
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
-### التعرّف على النص والإملاء
+### أدوات مساعدة
 
-تشخيص الأدوات → التعرّف على النص والإملاء · `argvus control-center text-tools`
+تشخيص الأدوات → أدوات مساعدة · `argvus control-center assistive-tools`
+
+`argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
+
+تغطي لقطة الجذر وحدته الفرعية. احتفظ بنسخة احتياطية مستقلة من ملفاتك الشخصية. للاسترداد عبر TTY أو وسيط تثبيت Arch، راجع `/usr/share/argvus/update-recovery.txt`. · `argvus-assistive-tools`

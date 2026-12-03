@@ -4,5 +4,11 @@
   "recording": "Sedang merekam",
   "stop": "Hentikan",
   "transcribing": "Mentranskripsikan",
-  "failed": "Dikte gagal diselesaikan"
+  "failed": "Dikte gagal diselesaikan",
+  "package_required": "Pasang paket argvus-assistive-tools.",
+  "screen_reader": "Pembaca layar (Orca)",
+  "speech_recognition": "Pengenalan suara (Whisper)",
+  "on": "Diaktifkan",
+  "off": "Dinonaktifkan",
+  "ready": "Siap"
 }

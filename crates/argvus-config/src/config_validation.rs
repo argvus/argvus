@@ -375,6 +375,8 @@ pub(super) fn validate_taskbar(document: &ConfigDocument) -> ConfigResult<()> {
     ));
   }
   for module in [
+    "screen_reader",
+    "speech_recognition",
     "audio_player",
     "mode",
     "focus",

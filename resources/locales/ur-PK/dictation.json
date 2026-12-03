@@ -4,5 +4,11 @@
   "recording": "ریکارڈنگ جاری ہے",
   "stop": "روکیں",
   "transcribing": "متن میں تبدیل ہو رہا ہے",
-  "failed": "املا مکمل نہیں ہو سکا"
+  "failed": "املا مکمل نہیں ہو سکا",
+  "package_required": "argvus-assistive-tools پیکیج انسٹال کریں۔",
+  "screen_reader": "اسکرین ریڈر (Orca)",
+  "speech_recognition": "گفتار کی شناخت (Whisper)",
+  "on": "فعال کریں",
+  "off": "بند",
+  "ready": "تیار"
 }

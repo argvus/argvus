@@ -43,6 +43,7 @@ pub(crate) fn run(arguments: &[OsString]) -> Outcome {
       set_scale(monitor, value)
     }
     [command] if command == "reader" => {
+      crate::assistive_tools::require_package()?;
       let output = Command::new("orca")
         .arg("--version")
         .output()
@@ -58,7 +59,7 @@ pub(crate) fn run(arguments: &[OsString]) -> Outcome {
       Ok(ExitCode::from(status.code().unwrap_or(1) as u8))
     }
     [command, action] if command == "reader" && action == "start" => {
-      Err(crate::exec::replace_process(&mut Command::new("orca")))
+      crate::assistive_tools::reader(&[OsString::from("start")])
     }
     _ => Err(Failure::with_code(USAGE, 64)),
   }

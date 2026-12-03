@@ -8,6 +8,7 @@ pub const TEXT: &str = r#"Usage:
   argvus --system-monitor [btop options]
   argvus sensors
   argvus --control-center [page]
+  argvus update <check|apply|resume|verify>
   argvus welcome [--if-needed]
   argvus --terminal [terminal options]
   argvus --spf [superfile options]
@@ -19,6 +20,7 @@ pub const TEXT: &str = r#"Usage:
   argvus focus status --taskbar [--follow]
   argvus notifications taskbar --follow
   argvus hypr-screenshot status --taskbar --follow
+  argvus screen-reader start|stop|toggle|status|settings
   argvus dictation start|stop|toggle|cancel|status|language|model
   argvus ocr [--region GEOMETRY | --active-window] [--lang LANGUAGE] [--stdout] | ocr languages
   argvus accessibility [motion [on|off] | contrast [on|off] | scale [MONITOR VALUE] | reader [start]]

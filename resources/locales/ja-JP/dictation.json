@@ -4,5 +4,11 @@
   "recording": "録音中",
   "stop": "停止",
   "transcribing": "文字起こし中",
-  "failed": "音声入力を完了できませんでした"
+  "failed": "音声入力を完了できませんでした",
+  "package_required": "argvus-assistive-tools パッケージをインストールしてください。",
+  "screen_reader": "スクリーンリーダー (Orca)",
+  "speech_recognition": "音声認識 (Whisper)",
+  "on": "有効",
+  "off": "無効",
+  "ready": "準備ができて"
 }

@@ -737,6 +737,10 @@ Nhập & vào màn hình nền → Trợ năng · `argvus control-center accessi
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
-### OCR và đọc chính tả
+### Công cụ hỗ trợ
 
-Công cụ & chẩn đoán → OCR và đọc chính tả · `argvus control-center text-tools`
+Công cụ & chẩn đoán → Công cụ hỗ trợ · `argvus control-center assistive-tools`
+
+`argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
+
+Ảnh chụp hệ thống gốc bao gồm phân vùng con của nó. Hãy sao lưu riêng các tệp cá nhân. Khôi phục từ TTY hoặc phương tiện cài đặt Arch. Xem `/usr/share/argvus/update-recovery.txt`. · `argvus-assistive-tools`

@@ -15,26 +15,45 @@ use ratatui::{Frame, layout::Rect};
 #[derive(Clone, Copy)]
 pub(crate) enum Page {
   Accessibility,
-  TextTools,
+  AssistiveTools,
+  Reader,
+  Speech,
+  Ocr,
 }
 
 impl Page {
   fn title(self) -> &'static str {
     match self {
       Self::Accessibility => "control_center.accessibility",
-      Self::TextTools => "control_center.text_tools",
+      Self::AssistiveTools => "control_center.assistive_tools",
+      Self::Reader => "control_center.assistive_reader",
+      Self::Speech => "control_center.assistive_speech",
+      Self::Ocr => "OCR",
     }
   }
 
   fn card(self) -> &'static str {
     match self {
       Self::Accessibility => "control_center.card_desktop_input",
-      Self::TextTools => "control_center.card_tools",
+      _ => "control_center.card_tools",
     }
   }
 
   fn breadcrumb(self, lang: Lang) -> String {
-    format!("{} > {}", tr(lang, self.card()), tr(lang, self.title()))
+    let title = if matches!(self, Self::Ocr) {
+      self.title()
+    } else {
+      tr(lang, self.title())
+    };
+    if matches!(self, Self::Reader | Self::Speech | Self::Ocr) {
+      format!(
+        "{} > {} > {title}",
+        tr(lang, self.card()),
+        tr(lang, Self::AssistiveTools.title())
+      )
+    } else {
+      format!("{} > {title}", tr(lang, self.card()))
+    }
   }
 
   fn rows(self) -> &'static [Row] {
@@ -52,15 +71,41 @@ impl Page {
         &["accessibility", "motion"],
       ),
       Row::link("control_center.keyboard_shortcuts", "settings/keybindings"),
-      Row::run("Orca · AT-SPI", &["accessibility", "reader"]),
-      Row::launch("Orca", &["accessibility", "reader", "start"]),
     ];
-    const TEXT_TOOLS: &[Row] = &[
+    const TOOLS: &[Row] = &[
+      Row {
+        label: "control_center.assistive_reader",
+        action: Action::Section(Page::Reader),
+      },
+      Row {
+        label: "control_center.assistive_speech",
+        action: Action::Section(Page::Speech),
+      },
+      Row {
+        label: "OCR",
+        action: Action::Section(Page::Ocr),
+      },
+    ];
+    const READER: &[Row] = &[
+      Row::run(
+        "control_center.assistive_reader",
+        &["screen-reader", "toggle"],
+      ),
+      Row::launch(
+        "control_center.assistive_reader_settings",
+        &["screen-reader", "settings"],
+      ),
+      Row::run("Orca · AT-SPI", &["accessibility", "reader"]),
+      Row::run("control_center.status_b853ab", &["screen-reader", "status"]),
+    ];
+    const OCR: &[Row] = &[
       Row::launch("OCR · Super+Ctrl+Print", &["ocr"]),
       Row::run("OCR · eng", &["ocr", "language", "eng"]),
       Row::run("OCR · por", &["ocr", "language", "por"]),
       Row::run("control_center.language", &["ocr", "languages"]),
-      Row::run("Super+Ctrl+D · Whisper", &["dictation", "toggle"]),
+    ];
+    const SPEECH: &[Row] = &[
+      Row::run("control_center.assistive_speech", &["dictation", "toggle"]),
       Row::run("control_center.cancel", &["dictation", "cancel"]),
       Row::run("Whisper · auto", &["dictation", "language", "auto"]),
       Row::run("Whisper · en", &["dictation", "language", "en"]),
@@ -69,13 +114,17 @@ impl Page {
     ];
     match self {
       Self::Accessibility => ACCESSIBILITY,
-      Self::TextTools => TEXT_TOOLS,
+      Self::AssistiveTools => TOOLS,
+      Self::Reader => READER,
+      Self::Speech => SPEECH,
+      Self::Ocr => OCR,
     }
   }
 }
 
 #[derive(Clone, Copy)]
 enum Action {
+  Section(Page),
   Link(&'static str),
   Run(&'static [&'static str]),
   Toggle(&'static [&'static str]),
@@ -120,6 +169,7 @@ impl Row {
 #[derive(Default)]
 pub(crate) struct Menu {
   selected: usize,
+  section: Option<Page>,
   pending: Option<Receiver<Result<String, String>>>,
   status: String,
 }
@@ -127,7 +177,24 @@ pub(crate) struct Menu {
 impl Menu {
   pub(crate) fn reset(&mut self) {
     self.selected = 0;
+    self.section = None;
     self.status.clear();
+  }
+
+  pub(crate) fn back_section(&mut self) -> bool {
+    if self.section.is_none() {
+      return false;
+    }
+    self.reset();
+    true
+  }
+
+  fn current_page(&self, page: Page) -> Page {
+    if matches!(page, Page::AssistiveTools) {
+      self.section.unwrap_or(page)
+    } else {
+      page
+    }
   }
 
   pub(crate) fn poll(&mut self, lang: Lang) -> bool {
@@ -156,7 +223,7 @@ impl Menu {
   }
 
   pub(crate) fn handle(&mut self, page: Page, key: KeyCode) -> Option<&'static str> {
-    let rows = page.rows();
+    let rows = self.current_page(page).rows();
     match key {
       KeyCode::Up | KeyCode::BackTab | KeyCode::Char('k') => {
         self.selected = self.selected.saturating_sub(1)
@@ -166,6 +233,24 @@ impl Menu {
       }
       KeyCode::Enter | KeyCode::Right | KeyCode::Char(' ') if self.pending.is_none() => {
         let action = rows[self.selected].action;
+        if let Action::Section(section) = action {
+          self.section = Some(section);
+          self.selected = 0;
+          self.status.clear();
+          let args: Option<&'static [&'static str]> = match section {
+            Page::Reader => Some(&["screen-reader", "status"]),
+            Page::Speech => Some(&["dictation", "status"]),
+            _ => None,
+          };
+          if let Some(args) = args {
+            let (sender, receiver) = mpsc::channel();
+            self.pending = Some(receiver);
+            std::thread::spawn(move || {
+              let _ = sender.send(output(args));
+            });
+          }
+          return None;
+        }
         if let Action::Link(route) = action {
           return Some(route);
         }
@@ -181,6 +266,7 @@ impl Menu {
   }
 
   pub(crate) fn draw(&self, page: Page, frame: &mut Frame, lang: Lang, theme: &Theme, area: Rect) {
+    let page = self.current_page(page);
     let breadcrumb = page.breadcrumb(lang);
     let hint = if self.status.is_empty() {
       tr(lang, "control_center.navigate_enter_open_esc_back_help")
@@ -235,7 +321,7 @@ fn run(action: Action) -> Result<String, String> {
         Err(status.to_string())
       }
     }
-    Action::Link(_) => Ok(String::new()),
+    Action::Section(_) | Action::Link(_) => Ok(String::new()),
   }
 }
 
@@ -279,14 +365,19 @@ mod tests {
         "Desktop & Input > Accessibility",
       ),
       (
-        Page::TextTools,
-        "text-tools",
-        InitialRoute::TextTools,
-        HomeDestination::TextTools,
-        "Tools & Diagnostics > OCR and Dictation",
+        Page::AssistiveTools,
+        "assistive-tools",
+        InitialRoute::AssistiveTools,
+        HomeDestination::AssistiveTools,
+        "Tools & Diagnostics > Assistive Tools",
       ),
     ] {
       assert_eq!(page.breadcrumb(lang), breadcrumb);
+      if route == "assistive-tools" && !argvus_config_core::keybindings::assistive_tools_available()
+      {
+        assert!(cli::parse(&[route.to_owned()]).is_err());
+        continue;
+      }
       assert_eq!(cli::parse(&[route.to_owned()]).unwrap(), Some(initial));
       assert!(
         registry

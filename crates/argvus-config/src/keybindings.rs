@@ -31,12 +31,24 @@ struct Manifest {
   version: u32,
   bindings: Vec<Binding>,
 }
-pub fn manifest_path() -> PathBuf {
+fn system_root() -> PathBuf {
   std::env::var_os("ARGVUS_SYSTEM_CONFIG")
     .map(PathBuf::from)
     .unwrap_or_else(|| PathBuf::from("/usr/share/argvus"))
-    .join("hyprland/keybindings.json")
 }
+
+pub fn manifest_path() -> PathBuf {
+  system_root().join("hyprland/keybindings.json")
+}
+
+pub fn assistive_tools_manifest_path() -> PathBuf {
+  system_root().join("assistive-tools/keybindings.json")
+}
+
+pub fn assistive_tools_available() -> bool {
+  assistive_tools_manifest_path().is_file()
+}
+
 pub fn custom_binding(id: String, mut shortcut: CustomShortcut) -> Binding {
   shortcut.keys = normalize_keys(&shortcut.keys).unwrap_or(shortcut.keys);
   Binding {
@@ -212,7 +224,15 @@ pub fn display_keys(keys: &str) -> String {
   output.join(" + ")
 }
 pub fn defaults() -> Result<Vec<Binding>, String> {
-  let path = manifest_path();
+  let mut bindings = read_manifest(manifest_path())?;
+  let optional = assistive_tools_manifest_path();
+  if optional.is_file() {
+    bindings.extend(read_manifest(optional)?);
+  }
+  Ok(bindings)
+}
+
+fn read_manifest(path: PathBuf) -> Result<Vec<Binding>, String> {
   let raw = fs::read_to_string(&path).map_err(|error| format!("{}: {error}", path.display()))?;
   serde_json::from_str::<Manifest>(&raw)
     .map(|manifest| manifest.bindings)

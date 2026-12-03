@@ -734,6 +734,10 @@ argvus control-center appearance application-interfaces
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
-### ओसीआर और श्रुतलेख
+### सहायक उपकरण
 
-उपकरण और निदान → ओसीआर और श्रुतलेख · `argvus control-center text-tools`
+उपकरण और निदान → सहायक उपकरण · `argvus control-center assistive-tools`
+
+`argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
+
+रूट स्नैपशॉट उसके सबवॉल्यूम को कवर करता है। निजी फ़ाइलों का अलग बैकअप रखें। TTY या Arch इंस्टॉलेशन मीडिया से रिकवरी के लिए देखें `/usr/share/argvus/update-recovery.txt`. · `argvus-assistive-tools`

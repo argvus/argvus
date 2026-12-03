@@ -4,5 +4,11 @@
   "recording": "A gravar",
   "stop": "Parar",
   "transcribing": "A transcrever",
-  "failed": "Não foi possível concluir o ditado"
+  "failed": "Não foi possível concluir o ditado",
+  "package_required": "Instale o pacote argvus-assistive-tools.",
+  "screen_reader": "Leitor de ecrã (Orca)",
+  "speech_recognition": "Reconhecimento de fala (Whisper)",
+  "on": "Activado",
+  "off": "Desactivado",
+  "ready": "Pronto"
 }

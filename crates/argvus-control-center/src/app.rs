@@ -69,7 +69,7 @@ pub enum Route {
   Config,
   Launcher,
   Accessibility,
-  TextTools,
+  AssistiveTools,
   #[cfg(feature = "about")]
   About,
   #[cfg(feature = "hardware")]
@@ -117,7 +117,7 @@ pub enum InitialRoute {
   Config,
   Launcher,
   Accessibility,
-  TextTools,
+  AssistiveTools,
   Settings(Page),
   #[cfg(feature = "apps")]
   Apps,
@@ -173,7 +173,7 @@ impl InitialRoute {
       InitialRoute::Config => Route::Config,
       InitialRoute::Launcher => Route::Launcher,
       InitialRoute::Accessibility => Route::Accessibility,
-      InitialRoute::TextTools => Route::TextTools,
+      InitialRoute::AssistiveTools => Route::AssistiveTools,
       InitialRoute::Settings(_) => Route::Settings,
       #[cfg(feature = "apps")]
       InitialRoute::Apps => Route::Settings,
@@ -558,6 +558,19 @@ impl App {
   }
 
   pub fn poll_assistive(&mut self) -> bool {
+    let installed = argvus_config_core::keybindings::assistive_tools_available();
+    let listed = self
+      .search_registry
+      .entries()
+      .iter()
+      .any(|entry| entry.id == "assistive-tools");
+    if installed != listed {
+      self.refresh_search_catalog();
+      if !installed && self.route == Route::AssistiveTools {
+        self.route = Route::Home;
+      }
+      return true;
+    }
     self.assistive.poll(self.lang)
   }
 
@@ -734,7 +747,7 @@ impl App {
       Route::Home => {}
       Route::AppSettings => self.route = Route::Home,
       Route::Config => self.route = Route::AppSettings,
-      Route::Launcher | Route::Accessibility | Route::TextTools => self.route = Route::Home,
+      Route::Launcher | Route::Accessibility | Route::AssistiveTools => self.route = Route::Home,
       #[cfg(feature = "about")]
       Route::About => self.route = Route::Home,
       #[cfg(feature = "hardware")]

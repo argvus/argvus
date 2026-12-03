@@ -670,6 +670,10 @@ argvus control-center appearance application-interfaces
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
-### Распознавание текста и диктовка
+### Вспомогательные инструменты
 
-Инструменты и диагностика → Распознавание текста и диктовка · `argvus control-center text-tools`
+Инструменты и диагностика → Вспомогательные инструменты · `argvus control-center assistive-tools`
+
+`argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
+
+Снимок корня охватывает его подтом. Храните отдельную резервную копию личных файлов. Восстановление через TTY или установочный носитель Arch. См. `/usr/share/argvus/update-recovery.txt`. · `argvus-assistive-tools`

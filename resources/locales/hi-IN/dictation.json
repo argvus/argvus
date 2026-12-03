@@ -4,5 +4,11 @@
   "recording": "रिकॉर्ड हो रहा है",
   "stop": "रोकें",
   "transcribing": "लिप्यंतरण हो रहा है",
-  "failed": "श्रुतलेख पूरा नहीं हो सका"
+  "failed": "श्रुतलेख पूरा नहीं हो सका",
+  "package_required": "argvus-assistive-tools पैकेज इंस्टॉल करें।",
+  "screen_reader": "स्क्रीन रीडर (Orca)",
+  "speech_recognition": "वाक् पहचान (Whisper)",
+  "on": "सक्षम",
+  "off": "विकलांग",
+  "ready": "रेडी"
 }

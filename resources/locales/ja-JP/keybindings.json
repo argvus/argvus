@@ -72,7 +72,7 @@
   "keybindings.action.reload": "ハイプラランドをリロードする",
   "keybindings.action.screenshot_region": "選択範囲をキャプチャする",
   "keybindings.action.ocr_region": "範囲からテキストを抽出",
-  "keybindings.action.dictation_toggle": "音声入力",
+  "keybindings.action.dictation_toggle": "音声認識 (Whisper)",
   "keybindings.action.screenshot_window": "フォーカスされたウィンドウをキャプチャする",
   "keybindings.action.screenshot_fullscreen": "画面全体をキャプチャする",
   "keybindings.action.record_toggle": "画面録画の開始/一時停止/再開",
@@ -130,5 +130,6 @@
   "navigate": "移動",
   "switch_panel": "パネル切替",
   "close": "閉じる",
-  "shortcuts": "件"
+  "shortcuts": "件",
+  "keybindings.action.screen_reader_toggle": "スクリーンリーダー (Orca)"
 }

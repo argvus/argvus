@@ -72,7 +72,7 @@
   "keybindings.action.reload": "Перезагрузить Гипрландию",
   "keybindings.action.screenshot_region": "Захватить выбранную область",
   "keybindings.action.ocr_region": "Извлечь текст из области",
-  "keybindings.action.dictation_toggle": "Диктовка",
+  "keybindings.action.dictation_toggle": "Распознавание речи (Whisper)",
   "keybindings.action.screenshot_window": "Захват окна в фокусе",
   "keybindings.action.screenshot_fullscreen": "Захват всего экрана",
   "keybindings.action.record_toggle": "Запуск/пауза/возобновление записи экрана",
@@ -130,5 +130,6 @@
   "navigate": "Навигация",
   "switch_panel": "Сменить панель",
   "close": "Закрыть",
-  "shortcuts": "результатов"
+  "shortcuts": "результатов",
+  "keybindings.action.screen_reader_toggle": "Экранный диктор (Orca)"
 }

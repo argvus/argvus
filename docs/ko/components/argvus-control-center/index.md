@@ -669,6 +669,10 @@ argvus control-center appearance application-interfaces
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
-### OCR 및 받아쓰기
+### 보조 도구
 
-도구 및 진단 → OCR 및 받아쓰기 · `argvus control-center text-tools`
+도구 및 진단 → 보조 도구 · `argvus control-center assistive-tools`
+
+`argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
+
+루트 스냅샷은 해당 하위 볼륨을 포함합니다. 개인 파일은 별도로 백업하세요. TTY 또는 Arch 설치 미디어를 통한 복구 방법은 다음을 참조하세요 `/usr/share/argvus/update-recovery.txt`. · `argvus-assistive-tools`

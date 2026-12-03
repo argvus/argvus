@@ -160,7 +160,7 @@ the last line or character cannot keep scrolling through empty content.
 
 ## Automatic snapshot retention (S5)
 
-Pre-upgrade and selective-restore safety snapshots are created with
+Selective-restore safety snapshots are created with
 `--cleanup-algorithm number`. Snapper number retention settings and its cleanup
 execution determine when they become eligible for deletion. Manual creation
 does not force an algorithm. Existing snapshots without a cleanup algorithm
@@ -231,12 +231,20 @@ Text and styled rows are cached between state changes, keyed by language; idle
 polls reuse them. Input, completed replies, reloads and theme changes invalidate
 the cache. Scroll offsets remain bounded by the rendered content.
 
-## Package independence
+## Assisted full update
 
-Package operations do not inspect the filesystem or Snapper configuration and
-never create pre-update snapshots. Full upgrades execute `pacman -Syyu` and
-individual upgrades execute `pacman -S <package>` through the privileged helper.
-Snapshot inspection and configuration selection belong only to the Snapshots page.
+The full-upgrade action in Packages uses `argvus update apply`. It opens the
+validated interactive settings helper, which holds the existing package lock
+through preflight, snapshot creation and `pacman -Syu`. The snapshot is
+read-only and carries the attempt identifier in its description. It has no
+automatic cleanup algorithm. Snapper failures stop the update before invoking
+pacman. An incompatible root can proceed after explicit confirmation.
+
+Attempt records are stored under `/var/log/argvus-update`. User configuration
+migration and projection run outside the privileged package helper. The CLI
+checks the latest package result against the installed ARGVUS package before
+running migration. Ordinary individual package operations keep their current
+executor.
 
 ## Package mutation exclusion (H6)
 

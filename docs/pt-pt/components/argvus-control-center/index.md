@@ -787,6 +787,10 @@ Alterar o tema ou a disposição mantém as preferências de interface guardadas
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
-### OCR e ditado
+### Ferramentas de acessibilidade
 
-Ferramentas e Diagnósticos → OCR e ditado · `argvus control-center text-tools`
+Ferramentas e Diagnósticos → Ferramentas de acessibilidade · `argvus control-center assistive-tools`
+
+`argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
+
+A captura da raiz abrange o respetivo subvolume. Guarde uma cópia de segurança separada dos ficheiros pessoais. Recuperação por TTY ou pelo suporte de instalação do Arch. Consulte `/usr/share/argvus/update-recovery.txt`. · `argvus-assistive-tools`

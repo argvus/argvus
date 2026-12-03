@@ -78,7 +78,7 @@ impl App {
     }
   }
 
-  fn refresh_search_catalog(&mut self) {
+  pub(super) fn refresh_search_catalog(&mut self) {
     self.search_registry = build_search_registry(self.lang);
     #[cfg(feature = "audio")]
     for &(route, page) in search_catalog::AUDIO_PAGES {
@@ -323,12 +323,15 @@ impl App {
   }
 
   pub fn open_search_route(&mut self, route: &str) {
-    if matches!(route, "accessibility" | "text-tools") {
+    if route == "assistive-tools" && !argvus_config_core::keybindings::assistive_tools_available() {
+      return;
+    }
+    if matches!(route, "accessibility" | "assistive-tools") {
       self.assistive.reset();
       self.route = if route == "accessibility" {
         Route::Accessibility
       } else {
-        Route::TextTools
+        Route::AssistiveTools
       };
       return;
     }

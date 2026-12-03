@@ -1974,7 +1974,7 @@ Both preferences are under **Appearance → Application Style → Application In
 ### Accessibility and text tools
 
 - Desktop & Input → Accessibility via Home, search, or `argvus control-center accessibility`.
-- Tools & Diagnostics → OCR and Dictation via Home, search, or `argvus control-center text-tools`.
+- Tools & Diagnostics → Assistive Tools via Home, search, or `argvus control-center assistive-tools`.
 - Check the keyboard order, focus, last action, and Escape behavior with each route. Check Orca separately in Kitty and in a VTE terminal running the line-oriented `argvus accessibility` commands.
 
 The Wayland check opened the Control Center in Kitty. Orca's application list did not include that Kitty window. A GTK 4 VTE probe displayed output from the linear command, but its text could not be retrieved through AT-SPI in the test session. Keep auditory verification open for both terminal paths.

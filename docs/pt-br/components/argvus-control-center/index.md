@@ -779,6 +779,8 @@ Desktop e entrada → Acessibilidade · `argvus control-center accessibility`
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
-### OCR e ditado
+### Ferramentas assistivas
 
-Ferramentas e diagnóstico → OCR e ditado · `argvus control-center text-tools`
+Ferramentas e diagnóstico → Ferramentas assistivas · `argvus control-center assistive-tools`
+
+Use **Atualizar tudo** ou execute `argvus update apply` em um console de texto para atualizar todos os repositórios do pacman. A operação mostra o espaço livre, os serviços do sistema com falha e se é possível criar um snapshot da raiz. Sem integração com o Snapper, é preciso confirmar para continuar. Mantenha um backup independente dos arquivos pessoais. Consulte `/usr/share/argvus/update-recovery.txt` para recuperação offline. · `argvus-assistive-tools`

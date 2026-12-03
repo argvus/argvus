@@ -4,5 +4,11 @@
   "recording": "Recording",
   "stop": "Stop",
   "transcribing": "Transcribing",
-  "failed": "Dictation could not finish"
+  "failed": "Dictation could not finish",
+  "package_required": "Install the argvus-assistive-tools package.",
+  "screen_reader": "Screen reader (by Orca)",
+  "speech_recognition": "Speech recognition (by Whisper)",
+  "on": "Enabled",
+  "off": "Disabled",
+  "ready": "Ready"
 }

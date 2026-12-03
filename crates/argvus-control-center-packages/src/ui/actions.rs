@@ -401,6 +401,15 @@ pub(super) enum ActionCommand {
   },
 }
 
+fn assisted_upgrade_command() -> ActionCommand {
+  ActionCommand::User {
+    echo: "$ argvus update apply".into(),
+    process: ProcessRequest::new("/usr/bin/argvus")
+      .arg("update")
+      .arg("apply"),
+  }
+}
+
 /// Builds the command of `a` without running it.
 pub(super) fn action_command(a: Action, caps: &Capabilities) -> Result<ActionCommand, String> {
   let privileged = |echo: String, name: &str, args: Vec<String>| {
@@ -423,7 +432,7 @@ pub(super) fn action_command(a: Action, caps: &Capabilities) -> Result<ActionCom
       packages,
     ),
     Action::Reinstall(v) => privileged(format!("$ pacman -S {v}"), "reinstall", vec![v]),
-    Action::Upgrade => privileged("$ pacman -Syyu".into(), "upgrade", vec![]),
+    Action::Upgrade => Ok(assisted_upgrade_command()),
     Action::UpgradePackage(v) => privileged(format!("$ pacman -S {v}"), "upgrade-package", vec![v]),
     Action::RefreshDatabase => privileged("$ pacman -Syy".into(), "refresh-db", vec![]),
     Action::CleanCache(v) => privileged("$ paccache -r".into(), "clean-cache", vec![v.into()]),
@@ -445,7 +454,7 @@ pub(super) fn action_command(a: Action, caps: &Capabilities) -> Result<ActionCom
       }
       privileged(echo, "repo-add", arguments)
     }
-    Action::UpgradeAfterRepoAdd => privileged("$ pacman -Syyu".into(), "upgrade", vec![]),
+    Action::UpgradeAfterRepoAdd => Ok(assisted_upgrade_command()),
     Action::RepoEnable(name) => privileged(
       format!("$ enable [{name}] in /etc/pacman.conf"),
       "repo-enable",

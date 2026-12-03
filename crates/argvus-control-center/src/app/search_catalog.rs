@@ -15,15 +15,15 @@ pub fn build_search_registry(lang: Lang) -> SearchRegistry {
       "accessibility",
       "card_desktop_input",
       "control_center.accessibility",
-      "contrast motion accessibility Orca",
+      "contrast motion accessibility",
       "accessibility",
     ),
     (
-      "text-tools",
+      "assistive-tools",
       "card_tools",
-      "control_center.text_tools",
-      "OCR dictation ditado Whisper Tesseract",
-      "text-tools",
+      "control_center.assistive_tools",
+      "OCR dictation ditado Whisper Tesseract Orca screen reader speech recognition",
+      "assistive-tools",
     ),
     #[cfg(feature = "appearance")]
     (
@@ -1240,6 +1240,9 @@ pub fn build_search_registry(lang: Lang) -> SearchRegistry {
     ),
   ];
   for (id, category, title_key, keywords, route) in entries {
+    if route == "assistive-tools" && !argvus_config_core::keybindings::assistive_tools_available() {
+      continue;
+    }
     let mut words: Vec<String> = keywords.split_whitespace().map(str::to_owned).collect();
     words.push(tr(english, title_key).to_owned());
     for key in page_content_keys(route) {

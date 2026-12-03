@@ -4,5 +4,11 @@
   "recording": "녹음 중",
   "stop": "중지",
   "transcribing": "텍스트로 변환 중",
-  "failed": "받아쓰기를 완료하지 못했습니다"
+  "failed": "받아쓰기를 완료하지 못했습니다",
+  "package_required": "argvus-assistive-tools 패키지를 설치하세요.",
+  "screen_reader": "화면 읽기 프로그램 (Orca)",
+  "speech_recognition": "음성 인식 (Whisper)",
+  "on": "활성화됨",
+  "off": "비활성화됨",
+  "ready": "준비가 된"
 }

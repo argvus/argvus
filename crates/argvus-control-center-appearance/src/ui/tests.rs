@@ -101,7 +101,13 @@ fn home_has_categories_and_spacing_is_nested() {
   assert_eq!(app(AppearancePage::TaskbarIcons).page_rows().len(), 4);
   assert_eq!(
     app(AppearancePage::TaskbarModules).page_rows().len(),
-    TaskbarModule::ALL.len() - 2
+    TaskbarModule::ALL.len()
+      - 2
+      - if argvus_config_core::keybindings::assistive_tools_available() {
+        0
+      } else {
+        2
+      }
   );
   assert_eq!(app(AppearancePage::TaskbarWorkspaces).page_rows().len(), 2);
   assert_eq!(app(AppearancePage::TaskbarDate).page_rows().len(), 1);
@@ -503,7 +509,15 @@ fn taskbar_hardware_options_follow_detected_devices() {
       app.state.taskbar_modules.bluetooth_available = bluetooth;
       assert_eq!(
         app.page_rows().len(),
-        TaskbarModule::ALL.len() - 2 + usize::from(battery) + usize::from(bluetooth)
+        TaskbarModule::ALL.len()
+          - 2
+          - if argvus_config_core::keybindings::assistive_tools_available() {
+            0
+          } else {
+            2
+          }
+          + usize::from(battery)
+          + usize::from(bluetooth)
       );
     }
   }

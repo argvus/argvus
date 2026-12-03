@@ -280,6 +280,7 @@ dependencies = [
 name = "argvus-control-center"
 version = "0.1.0"
 dependencies = [
+ "argvus-config",
  "anyhow",
  "argvus-control-center-about",
  "argvus-control-center-appearance",

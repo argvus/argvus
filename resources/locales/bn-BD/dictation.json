@@ -4,5 +4,11 @@
   "recording": "রেকর্ড হচ্ছে",
   "stop": "থামান",
   "transcribing": "লেখায় রূপান্তর হচ্ছে",
-  "failed": "শ্রুতিলিখন সম্পন্ন করা যায়নি"
+  "failed": "শ্রুতিলিখন সম্পন্ন করা যায়নি",
+  "package_required": "argvus-assistive-tools প্যাকেজটি ইনস্টল করুন।",
+  "screen_reader": "স্ক্রিন রিডার (Orca)",
+  "speech_recognition": "কথা শনাক্তকরণ (Whisper)",
+  "on": "সক্রিয়",
+  "off": "নিষ্ক্রিয়",
+  "ready": "প্রস্তুত"
 }

@@ -93,7 +93,16 @@ pub fn parse(args: &[String]) -> Result<Option<InitialRoute>, String> {
     #[cfg(feature = "language")]
     "language" if args.len() == 1 => Ok(settings_route(Page::Language)),
     "accessibility" if args.len() == 1 => Ok(Some(InitialRoute::Accessibility)),
-    "text-tools" if args.len() == 1 => Ok(Some(InitialRoute::TextTools)),
+    "assistive-tools" | "text-tools" if args.len() == 1 => {
+      if argvus_config_core::keybindings::assistive_tools_available() {
+        Ok(Some(InitialRoute::AssistiveTools))
+      } else {
+        Err(
+          argvus_i18n::Lang::for_domain(&argvus_i18n::user_locale(), "dictation")
+            .tr("package_required"),
+        )
+      }
+    }
     "launcher" if args.len() == 1 => Ok(Some(InitialRoute::Launcher)),
     "welcome" if args.len() == 1 => Ok(Some(InitialRoute::Welcome)),
     "config" if args.len() == 1 => Ok(Some(InitialRoute::Config)),

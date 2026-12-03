@@ -79,11 +79,11 @@ pub fn draw(app: &mut App, frame: &mut Frame) {
       .draw_in(frame, app.lang, &app.theme, content),
     Route::Config => app.config.draw_in(frame, content),
     Route::Launcher => app.launcher.draw_in(frame, app.lang, &app.theme, content),
-    Route::Accessibility | Route::TextTools => {
+    Route::Accessibility | Route::AssistiveTools => {
       let page = if app.route == Route::Accessibility {
         crate::assistive::Page::Accessibility
       } else {
-        crate::assistive::Page::TextTools
+        crate::assistive::Page::AssistiveTools
       };
       app
         .assistive
