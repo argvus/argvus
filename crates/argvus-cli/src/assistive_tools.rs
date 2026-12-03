@@ -63,7 +63,14 @@ pub(crate) fn reader(args: &[OsString]) -> Outcome {
     [action] if action == "language" => println!("{}", crate::reader_voice::locale()),
     [action] if action == "status" => println!("{}", if reader_running() { "on" } else { "off" }),
     [action] if action == "stop" || (action == "toggle" && reader_running()) => {
-      checked(Command::new("systemctl").args(["--user", "stop", READER_UNIT]))?;
+      let output = Command::new("systemctl")
+        .args(["--user", "stop", READER_UNIT])
+        .output()
+        .map_err(Failure::new)?;
+      // The transient unit is collected after Orca has stopped.
+      if !output.status.success() && output.status.code() != Some(5) {
+        return Err(Failure::new(String::from_utf8_lossy(&output.stderr).trim()));
+      }
     }
     [action] if action == "start" || action == "toggle" || action == "settings" => {
       if !reader_running() {
@@ -104,6 +111,7 @@ pub(crate) fn reader(args: &[OsString]) -> Outcome {
       if action == "--worker" && (options.is_empty() || options == ["--setup"]) =>
     {
       let mut command = Command::new("orca");
+      command.env("LANGUAGE", crate::reader_voice::locale().replace('-', "_"));
       if crate::reader_voice::configure() {
         command.args(["--profile", crate::reader_voice::PROFILE]);
       }
