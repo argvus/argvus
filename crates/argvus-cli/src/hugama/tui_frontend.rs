@@ -34,6 +34,102 @@ const COMMANDS: &[(&str, &str)] = &[
   ("/workspace", "directory"),
 ];
 
+fn draw_help(
+  frame: &mut ratatui::Frame,
+  area: ratatui::layout::Rect,
+  theme: &argvus_theme::Theme,
+  scroll: &mut u16,
+) {
+  use ratatui::{
+    layout::Rect,
+    style::{Modifier, Style},
+    text::Line,
+    widgets::Paragraph,
+  };
+  let description = |key: &str| {
+    tr("tui_keys")
+      .lines()
+      .filter_map(|line| line.split_once("  "))
+      .find(|(k, _)| *k == key)
+      .map_or("", |(_, v)| v)
+  };
+  let compose = [
+    ("/", "/help"),
+    ("@", tr("read")),
+    ("!", tr("help_shell")),
+    ("Enter", description("Enter")),
+    (
+      "Shift+Enter",
+      description("Shift+Enter / Alt+Enter / Ctrl+J"),
+    ),
+    ("↑ ↓", description("↑ ↓")),
+    ("Home / End", "⇤ / ⇥"),
+  ];
+  let session = [
+    ("←", tr("history")),
+    ("Alt+M", tr("models")),
+    ("Shift+Tab", "Plan / Build"),
+    ("F2", description("F2")),
+    ("Ctrl+D × 2", tr("session_delete")),
+    ("Ctrl+C × 2", description("Ctrl+C × 2")),
+  ];
+  let transcript = [
+    ("Ctrl+T", tr("help_transcript")),
+    ("F3", tr("help_find")),
+    ("PgUp / PgDn", "↑ / ↓"),
+    ("Ctrl+O", description("Ctrl+O")),
+    ("Esc", tr("cancel")),
+  ];
+  let groups = [
+    (tr("help_compose"), compose.as_slice()),
+    (tr("help_session"), session.as_slice()),
+    (tr("help_transcript"), transcript.as_slice()),
+  ];
+  let columns = usize::from((area.width / 32).clamp(1, 3));
+  let mut rows = vec![(0usize, 0usize, tr("help_title"), "", true)];
+  let mut height = 2usize;
+  for group_row in groups.chunks(columns) {
+    for (column, (heading, entries)) in group_row.iter().enumerate() {
+      rows.push((height, column, *heading, "", true));
+      for (i, (key, label)) in entries.iter().enumerate() {
+        rows.push((height + i + 1, column, *key, *label, false));
+      }
+    }
+    height += 2
+      + group_row
+        .iter()
+        .map(|(_, entries)| entries.len())
+        .max()
+        .unwrap_or(0);
+  }
+  let visible = area.height.min(height as u16);
+  *scroll = (*scroll).min(height as u16 - visible);
+  let top = area.bottom() - visible;
+  let width = area.width / columns as u16;
+  for (row, column, key, label, heading) in rows {
+    let Some(offset) = (row as u16).checked_sub(*scroll).filter(|n| *n < visible) else {
+      continue;
+    };
+    let x = area.x + column as u16 * width;
+    let y = top + offset;
+    let key_width = if heading { width } else { width.min(13) };
+    let style = if heading {
+      Style::default()
+        .fg(theme.foreground)
+        .add_modifier(Modifier::BOLD)
+    } else {
+      Style::default().fg(theme.accent)
+    };
+    frame.render_widget(Line::styled(key, style), Rect::new(x, y, key_width, 1));
+    if !heading {
+      frame.render_widget(
+        Paragraph::new(label).style(Style::default().fg(theme.foreground)),
+        Rect::new(x + key_width, y, width - key_width, 1),
+      );
+    }
+  }
+}
+
 fn command_description(name: &str) -> &str {
   match name {
     "/sessions" | "/resume" => tr("history"),
@@ -232,6 +328,11 @@ fn terminal_loop(
   let mut delete_pending = None;
   let mut thread_index = 0usize;
   let mut info = None::<bool>; // true for commands and warnings, false for shortcut help
+  let mut transcript_end = 0u16;
+  let mut transcript_page = 1u16;
+  let mut transcript_open = false;
+  let mut search = None::<String>;
+  let mut match_index = 0usize;
   let mut info_scroll = 0u16;
   let mut exit_armed = None::<std::time::Instant>;
   let mut recalled = None::<(usize, String)>;
@@ -282,6 +383,41 @@ fn terminal_loop(
       }
       skills.sort();
     }
+    if let Some(path) = token.strip_prefix('@')
+      && dismissed.as_ref() != Some(&input)
+    {
+      let (directory, prefix) = path.rsplit_once('/').unwrap_or(("", path));
+      let relative = std::path::Path::new(directory);
+      if relative
+        .components()
+        .all(|part| matches!(part, std::path::Component::Normal(_)))
+        && let Ok(target) = chat.cwd.join(relative).canonicalize()
+        && let Ok(root) = chat.cwd.canonicalize()
+        && target.starts_with(root)
+        && let Ok(entries) = std::fs::read_dir(target)
+      {
+        for entry in entries.flatten() {
+          let name = entry.file_name().to_string_lossy().into_owned();
+          if name.starts_with(prefix)
+            && !name.contains(char::is_whitespace)
+            && !name.starts_with('.')
+          {
+            let directory = if directory.is_empty() {
+              String::new()
+            } else {
+              format!("{directory}/")
+            };
+            let suffix = if entry.file_type().is_ok_and(|kind| kind.is_dir()) {
+              "/"
+            } else {
+              ""
+            };
+            skills.push(format!("@{directory}{name}{suffix}"));
+          }
+        }
+        skills.sort();
+      }
+    }
     let suggestions: Vec<_> = COMMANDS
       .iter()
       .copied()
@@ -310,6 +446,24 @@ fn terminal_loop(
         chat.generation.as_ref().map(|job| job.started.elapsed()),
         &theme,
       );
+      let mut search_scroll = None;
+      let mut transcript_row = 0usize;
+      let mut hits = Vec::new();
+      if let Some(query) = &search
+        && !query.is_empty()
+      {
+        let query = query.to_lowercase();
+        for line in &text.lines {
+          if line.to_string().to_lowercase().contains(&query) {
+            hits.push(transcript_row);
+          }
+          transcript_row += line
+            .width()
+            .max(1)
+            .div_ceil(usize::from(areas[1].width.max(1)));
+        }
+        search_scroll = hits.get(match_index % hits.len().max(1)).copied();
+      }
       let last_scroll = text
         .lines
         .iter()
@@ -323,7 +477,14 @@ fn terminal_loop(
         .sum::<usize>()
         .saturating_sub(usize::from(areas[1].height))
         .min(usize::from(u16::MAX)) as u16;
-      frame.render_widget(transcript.scroll((scroll.min(last_scroll), 0)), areas[1]);
+      transcript_end = last_scroll;
+      transcript_page = areas[1].height.max(1);
+      if info == Some(false) {
+        draw_help(frame, areas[1], &theme, &mut info_scroll);
+      } else {
+        let position = search_scroll.map_or(scroll, |row| row.min(usize::from(u16::MAX)) as u16);
+        frame.render_widget(transcript.scroll((position.min(last_scroll), 0)), areas[1]);
+      }
       let model_label = if model.is_empty() {
         tr("no_model_selected")
       } else if model.starts_with('/') {
@@ -432,7 +593,7 @@ fn terminal_loop(
         available - first - second
       };
       for (index, (value, color)) in [
-        (model_label, theme.foreground),
+        (model_label, ratatui::style::Color::Rgb(0xed, 0xd9, 0xb0)),
         (path.as_ref(), theme.success),
         (title, theme.accent),
       ]
@@ -460,7 +621,10 @@ fn terminal_loop(
       frame.render_widget(Line::from(metadata), meta);
       let warning = format!("⚠ {} · F2", chat.warnings.len());
       let mode = Line::from(vec![
-        Span::styled("Plan", base.fg(theme.accent)),
+        Span::styled(
+          "Plan mode",
+          base.fg(ratatui::style::Color::Rgb(0xcb, 0x1e, 0xd1)),
+        ),
         Span::styled(" (Shift+Tab) · ", base.fg(theme.muted)),
       ]);
       let mode_width = if chat.build_mode {
@@ -475,7 +639,21 @@ fn terminal_loop(
       ])
       .areas(hints);
       frame.render_widget(
-        Paragraph::new(tr("navigation_hint")).style(base.fg(theme.muted)),
+        Paragraph::new(Line::from(
+          tr("navigation_hint")
+            .chars()
+            .map(|character| {
+              let style = if matches!(character, '←' | '?') {
+                base
+                  .fg(theme.muted)
+                  .add_modifier(ratatui::style::Modifier::BOLD)
+              } else {
+                base.fg(theme.muted)
+              };
+              Span::styled(character.to_string(), style)
+            })
+            .collect::<Vec<_>>(),
+        )),
         navigation,
       );
       if !chat.build_mode {
@@ -490,10 +668,17 @@ fn terminal_loop(
         alerts,
       );
       frame.render_widget(
-        Paragraph::new(chat.status.as_str()).style(base.fg(theme.muted)),
+        Paragraph::new(if let Some(query) = &search {
+          format!("F3 / {query} · Enter ↵ · Esc")
+        } else if transcript_open {
+          "Ctrl+T · PgUp / PgDn · F3".into()
+        } else {
+          chat.status.clone()
+        })
+        .style(base.fg(theme.muted)),
         status,
       );
-      if info.is_some() || threads.is_some() {
+      if info == Some(true) || threads.is_some() {
         use ratatui::{
           layout::Rect,
           widgets::{Clear, List, ListState},
@@ -661,6 +846,8 @@ fn terminal_loop(
     if info.is_some() {
       match key.code {
         KeyCode::Esc | KeyCode::F(2) | KeyCode::Char('?') => info = None,
+        KeyCode::PageDown => info_scroll = info_scroll.saturating_add(10),
+        KeyCode::PageUp => info_scroll = info_scroll.saturating_sub(10),
         KeyCode::Down => info_scroll = info_scroll.saturating_add(1),
         KeyCode::Up => info_scroll = info_scroll.saturating_sub(1),
         _ => {}
@@ -783,6 +970,58 @@ fn terminal_loop(
       }
       continue;
     }
+    if key.code == KeyCode::Char('t') && key.modifiers == KeyModifiers::CONTROL {
+      transcript_open = !transcript_open;
+      search = None;
+      continue;
+    }
+    if key.code == KeyCode::F(3) {
+      transcript_open = true;
+      search = Some(String::new());
+      match_index = 0;
+      continue;
+    }
+    if let Some(query) = &mut search {
+      match key.code {
+        KeyCode::Esc => search = None,
+        KeyCode::Enter => match_index = match_index.wrapping_add(1),
+        KeyCode::Backspace => {
+          query.pop();
+          match_index = 0;
+        }
+        KeyCode::Char(c)
+          if !key
+            .modifiers
+            .intersects(KeyModifiers::CONTROL | KeyModifiers::ALT) =>
+        {
+          query.push(c);
+          match_index = 0;
+        }
+        _ => {}
+      }
+      continue;
+    }
+    if transcript_open
+      && !matches!(key.code, KeyCode::PageUp | KeyCode::PageDown)
+      && !(key.code == KeyCode::Char('c') && key.modifiers == KeyModifiers::CONTROL)
+    {
+      if key.code == KeyCode::Esc {
+        transcript_open = false;
+      }
+      continue;
+    }
+    if key.code == KeyCode::Char('m')
+      && key.modifiers == KeyModifiers::ALT
+      && chat.generation.is_none()
+    {
+      filter.clear();
+      chat.available_models.clear();
+      match chat.submit(&model, "/models") {
+        Ok(()) => choosing_model = Some(0),
+        Err(error) => chat.warn(error.message().into()),
+      }
+      continue;
+    }
     if let Some(&(name, usage)) = suggestions.get(suggestion) {
       match key.code {
         KeyCode::Up => {
@@ -798,12 +1037,13 @@ fn terminal_loop(
           continue;
         }
         KeyCode::Tab | KeyCode::Enter if key.modifiers.is_empty() => {
-          if name.starts_with('$') {
+          if name.starts_with(['$', '@']) {
             let end = input[cursor..]
               .find(char::is_whitespace)
               .map_or(input.len(), |n| cursor + n);
-            input.replace_range(start..end, &format!("{name} "));
-            cursor = start + name.len() + 1;
+            let suffix = if name.ends_with('/') { "" } else { " " };
+            input.replace_range(start..end, &format!("{name}{suffix}"));
+            cursor = start + name.len() + suffix.len();
             continue;
           }
           let complete =
@@ -880,13 +1120,7 @@ fn terminal_loop(
         cursor = input.len();
       }
       (KeyCode::BackTab, _) if chat.generation.is_none() => chat.build_mode = !chat.build_mode,
-      (KeyCode::Esc, _) => {
-        if chat.generation.is_some() {
-          chat.cancel();
-        } else {
-          return Ok(());
-        }
-      }
+      (KeyCode::Esc, _) if chat.generation.is_some() => chat.cancel(),
       (KeyCode::F(2), _) => {
         info = Some(true);
         info_scroll = 0;
@@ -918,14 +1152,8 @@ fn terminal_loop(
         input.insert(cursor, '\n');
         cursor += 1;
       }
-      (KeyCode::PageUp, _) => {
-        scroll = if scroll == u16::MAX {
-          0
-        } else {
-          scroll.saturating_sub(10)
-        }
-      }
-      (KeyCode::PageDown, _) => scroll = scroll.saturating_add(10),
+      (KeyCode::PageUp, _) => scroll = scroll.min(transcript_end).saturating_sub(transcript_page),
+      (KeyCode::PageDown, _) => scroll = scroll.saturating_add(transcript_page).min(transcript_end),
       (KeyCode::Enter, KeyModifiers::NONE) if chat.generation.is_none() => {
         let open_models = input.trim() == "/models";
         if open_models {

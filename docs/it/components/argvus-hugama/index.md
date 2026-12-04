@@ -23,4 +23,6 @@ Ogni avvio apre una nuova conversazione. Usa `/sessions` per riprenderne una. In
 
 Digita `/` per filtrare i comandi e premi Tab per completare. Un comando come `!pwd` usa la shell locale. Il risultato (fino a 32 KiB) viene salvato nella conversazione e inviato al modello con il messaggio successivo. Esc interrompe il comando.
 
-Il testo va a capo automaticamente fino a sei righe visibili. Durante la pianificazione, Plan appare accanto agli avvisi. Shift+Tab cambia modalità.
+Il testo va a capo automaticamente fino a sei righe visibili. Durante la pianificazione, Plan mode appare accanto agli avvisi. Shift+Tab cambia modalità.
+
+`?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)

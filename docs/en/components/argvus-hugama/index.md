@@ -28,4 +28,6 @@ Each launch opens a new thread. Use `/sessions` to resume one. Confirm with Ente
 
 Type `/` to filter commands and Tab to complete. A shell command such as `!pwd` runs locally. Its output (up to 32 KiB) is saved in the conversation and sent as context with your next message. Use Esc to interrupt it.
 
-The prompt wraps automatically and grows to six visible lines. The footer shows Plan beside the warnings while planning is active. Shift+Tab switches modes.
+The prompt wraps automatically and grows to six visible lines. The footer shows Plan mode beside the warnings while planning is active. Shift+Tab switches modes.
+
+`?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)

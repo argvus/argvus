@@ -81,5 +81,11 @@
   "forget": "Esquecer modelo",
   "read": "Ler ficheiro",
   "rename": "Mudar nome da conversa",
-  "retry": "Reenviar mensagem"
+  "retry": "Reenviar mensagem",
+  "help_title": "Atalhos de teclado",
+  "help_compose": "Composição",
+  "help_session": "Sessão",
+  "help_transcript": "Transcrição",
+  "help_find": "Procurar texto",
+  "help_shell": "Comando shell"
 }

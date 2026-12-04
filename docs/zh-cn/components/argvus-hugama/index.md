@@ -24,3 +24,5 @@ argvus hugama --workspace /path/to/project
 输入 `/` 筛选命令，按 Tab 补全。`!pwd` 等命令在本地 shell 中执行。输出（最多 32 KiB）保存在会话中，并随下一条消息作为上下文发送给模型。按 Esc 中断。
 
 输入框自动换行，最多显示六行。规划时，警告旁会显示 Plan。按 Shift+Tab 切换模式。
+
+`?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)

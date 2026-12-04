@@ -81,5 +81,11 @@
   "forget": "Dimentica modello",
   "read": "Leggi file",
   "rename": "Rinomina conversazione",
-  "retry": "Invia di nuovo"
+  "retry": "Invia di nuovo",
+  "help_title": "Scorciatoie da tastiera",
+  "help_compose": "Composizione",
+  "help_session": "Sessione",
+  "help_transcript": "Trascrizione",
+  "help_find": "Cerca testo",
+  "help_shell": "Comando shell"
 }

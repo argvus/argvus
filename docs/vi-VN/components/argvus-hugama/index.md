@@ -23,4 +23,6 @@ Mỗi lần mở ứng dụng sẽ bắt đầu cuộc trò chuyện mới. Dùn
 
 Nhập `/` để lọc lệnh và nhấn Tab để hoàn thành. Các lệnh như `!pwd` chạy trong shell cục bộ. Đầu ra (tối đa 32 KiB) được lưu vào cuộc trò chuyện và gửi cho mô hình cùng tin nhắn tiếp theo. Nhấn Esc để ngắt.
 
-Văn bản tự xuống dòng và ô nhập mở rộng tối đa sáu dòng. Khi lập kế hoạch, Plan xuất hiện cạnh cảnh báo. Nhấn Shift+Tab để đổi chế độ.
+Văn bản tự xuống dòng và ô nhập mở rộng tối đa sáu dòng. Khi lập kế hoạch, Plan mode xuất hiện cạnh cảnh báo. Nhấn Shift+Tab để đổi chế độ.
+
+`?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)

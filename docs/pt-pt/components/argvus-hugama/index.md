@@ -27,4 +27,6 @@ Cada arranque inicia uma conversa nova. Use `/sessions` para retomar outra. Conf
 
 Escreva `/` para filtrar os comandos e use Tab para completar. Um comando como `!pwd` é executado na shell local. O resultado (até 32 KiB) fica na conversa e é enviado como contexto com a mensagem seguinte. Use Esc para interromper.
 
-O texto do prompt muda de linha automaticamente, até seis linhas visíveis. O rodapé mostra Plan junto dos avisos durante o planeamento. Shift+Tab alterna o modo.
+O texto do prompt muda de linha automaticamente, até seis linhas visíveis. O rodapé mostra Plan mode junto dos avisos durante o planeamento. Shift+Tab alterna o modo.
+
+`?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)

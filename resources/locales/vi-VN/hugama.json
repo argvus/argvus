@@ -81,5 +81,11 @@
   "forget": "Xóa tham chiếu mô hình",
   "read": "Đọc tệp",
   "rename": "Đổi tên cuộc trò chuyện",
-  "retry": "Gửi lại"
+  "retry": "Gửi lại",
+  "help_title": "Phím tắt",
+  "help_compose": "Soạn thảo",
+  "help_session": "Phiên",
+  "help_transcript": "Bản ghi",
+  "help_find": "Tìm văn bản",
+  "help_shell": "Lệnh shell"
 }

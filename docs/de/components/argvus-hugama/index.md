@@ -23,4 +23,6 @@ Jeder Start öffnet einen neuen Chat. Mit `/sessions` lässt sich ein Chat forts
 
 Mit `/` lassen sich Befehle filtern und mit Tab vervollständigen. Befehle wie `!pwd` laufen in der lokalen Shell. Die Ausgabe (bis zu 32 KiB) wird im Chat gespeichert und mit der nächsten Nachricht als Kontext gesendet. Esc bricht den Befehl ab.
 
-Die Eingabe bricht automatisch um und wächst auf bis zu sechs sichtbare Zeilen. Bei aktiver Planung steht Plan neben den Warnungen. Umschalt+Tab wechselt den Modus.
+Die Eingabe bricht automatisch um und wächst auf bis zu sechs sichtbare Zeilen. Bei aktiver Planung steht Plan mode neben den Warnungen. Umschalt+Tab wechselt den Modus.
+
+`?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)

@@ -23,4 +23,6 @@ Setiap kali dibuka, Hugama memulai percakapan baru. Gunakan `/sessions` untuk me
 
 Ketik `/` untuk memfilter perintah dan tekan Tab untuk melengkapi. Perintah seperti `!pwd` berjalan di shell lokal. Keluarannya (hingga 32 KiB) disimpan dalam percakapan dan dikirim sebagai konteks bersama pesan berikutnya. Tekan Esc untuk menghentikannya.
 
-Teks otomatis beralih baris dan kolom masukan menampilkan hingga enam baris. Saat perencanaan aktif, Plan muncul di samping peringatan. Shift+Tab mengganti mode.
+Teks otomatis beralih baris dan kolom masukan menampilkan hingga enam baris. Saat perencanaan aktif, Plan mode muncul di samping peringatan. Shift+Tab mengganti mode.
+
+`?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)

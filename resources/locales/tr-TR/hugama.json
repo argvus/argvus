@@ -81,5 +81,11 @@
   "forget": "Modeli unut",
   "read": "Dosyayı oku",
   "rename": "Sohbeti yeniden adlandır",
-  "retry": "Yeniden gönder"
+  "retry": "Yeniden gönder",
+  "help_title": "Klavye kısayolları",
+  "help_compose": "Yazma",
+  "help_session": "Oturum",
+  "help_transcript": "Döküm",
+  "help_find": "Metin ara",
+  "help_shell": "Kabuk komutu"
 }

@@ -23,4 +23,6 @@ Cada inicio abre una conversación nueva. Usa `/sessions` para retomar otra. Ent
 
 Escribe `/` para filtrar comandos y pulsa Tab para completar. Un comando como `!pwd` se ejecuta en el shell local. Su salida (hasta 32 KiB) se guarda en la conversación y se envía como contexto con el siguiente mensaje. Esc interrumpe la ejecución.
 
-El texto se ajusta automáticamente hasta seis líneas visibles. Durante la planificación aparece Plan junto a los avisos. Shift+Tab cambia de modo.
+El texto se ajusta automáticamente hasta seis líneas visibles. Durante la planificación aparece Plan mode junto a los avisos. Shift+Tab cambia de modo.
+
+`?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)

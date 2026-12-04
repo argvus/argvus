@@ -81,5 +81,11 @@
   "forget": "मॉडल संदर्भ हटाएँ",
   "read": "फ़ाइल पढ़ें",
   "rename": "बातचीत का नाम बदलें",
-  "retry": "फिर भेजें"
+  "retry": "फिर भेजें",
+  "help_title": "कीबोर्ड शॉर्टकट",
+  "help_compose": "लेखन",
+  "help_session": "सत्र",
+  "help_transcript": "वार्तालाप",
+  "help_find": "पाठ खोजें",
+  "help_shell": "शेल कमांड"
 }

@@ -27,4 +27,6 @@ Cada abertura inicia uma conversa nova. Use `/sessions` para retomar outra. Conf
 
 Digite `/` para filtrar os comandos e use Tab para completar. Um comando como `!pwd` roda no shell local. A saída (até 32 KiB) fica na conversa e segue como contexto na próxima mensagem ao modelo. Use Esc para interromper.
 
-O prompt quebra o texto automaticamente e cresce até seis linhas visíveis. No rodapé, Plan aparece ao lado dos avisos enquanto o planejamento está ativo. Shift+Tab alterna o modo.
+O prompt quebra o texto automaticamente e cresce até seis linhas visíveis. No rodapé, Plan mode aparece ao lado dos avisos enquanto o planejamento está ativo. Shift+Tab alterna o modo.
+
+`?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)

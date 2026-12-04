@@ -81,5 +81,11 @@
   "forget": "모델 등록 해제",
   "read": "파일 읽기",
   "rename": "대화 이름 변경",
-  "retry": "다시 보내기"
+  "retry": "다시 보내기",
+  "help_title": "키보드 단축키",
+  "help_compose": "입력",
+  "help_session": "세션",
+  "help_transcript": "대화 기록",
+  "help_find": "텍스트 검색",
+  "help_shell": "셸 명령"
 }

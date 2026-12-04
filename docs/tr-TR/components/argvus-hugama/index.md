@@ -23,4 +23,6 @@ Her açılışta yeni bir sohbet başlar. Bir sohbeti sürdürmek için `/sessio
 
 Komutları süzmek için `/` yazın ve tamamlamak için Tab tuşuna basın. `!pwd` gibi komutlar yerel kabukta çalışır. Çıktı (en çok 32 KiB) sohbete kaydedilir ve sonraki mesajla birlikte modele iletilir. Durdurmak için Esc tuşuna basın.
 
-Metin otomatik olarak alt satıra kayar ve giriş alanı altı satıra kadar genişler. Planlama sırasında uyarıların yanında Plan görünür. Shift+Tab ile kip değiştirilir.
+Metin otomatik olarak alt satıra kayar ve giriş alanı altı satıra kadar genişler. Planlama sırasında uyarıların yanında Plan mode görünür. Shift+Tab ile kip değiştirilir.
+
+`?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)

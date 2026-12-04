@@ -81,5 +81,11 @@
   "forget": "移除模型记录",
   "read": "读取文件",
   "rename": "重命名会话",
-  "retry": "重新发送"
+  "retry": "重新发送",
+  "help_title": "键盘快捷键",
+  "help_compose": "输入",
+  "help_session": "会话",
+  "help_transcript": "对话记录",
+  "help_find": "查找文本",
+  "help_shell": "Shell 命令"
 }

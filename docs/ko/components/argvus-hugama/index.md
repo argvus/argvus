@@ -24,3 +24,5 @@ argvus hugama --workspace /path/to/project
 `/`를 입력해 명령을 필터링하고 Tab으로 완성하세요. `!pwd` 같은 명령은 로컬 셸에서 실행됩니다. 출력은 최대 32 KiB까지 대화에 저장되며 다음 메시지와 함께 모델로 전송됩니다. Esc로 중단할 수 있습니다.
 
 입력란은 자동으로 줄을 바꾸며 최대 여섯 줄까지 표시합니다. 계획 중에는 경고 옆에 Plan이 표시됩니다. Shift+Tab으로 모드를 전환합니다.
+
+`?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)

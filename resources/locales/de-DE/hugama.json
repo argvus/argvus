@@ -81,5 +81,11 @@
   "forget": "Modell entfernen",
   "read": "Datei lesen",
   "rename": "Chat umbenennen",
-  "retry": "Nachricht erneut senden"
+  "retry": "Nachricht erneut senden",
+  "help_title": "Tastenkürzel",
+  "help_compose": "Eingabe",
+  "help_session": "Sitzung",
+  "help_transcript": "Verlauf",
+  "help_find": "Text suchen",
+  "help_shell": "Shell-Befehl"
 }

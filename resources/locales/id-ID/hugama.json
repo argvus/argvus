@@ -81,5 +81,11 @@
   "forget": "Lupakan model",
   "read": "Baca berkas",
   "rename": "Ganti nama percakapan",
-  "retry": "Kirim ulang"
+  "retry": "Kirim ulang",
+  "help_title": "Pintasan papan ketik",
+  "help_compose": "Penulisan",
+  "help_session": "Sesi",
+  "help_transcript": "Transkrip",
+  "help_find": "Cari teks",
+  "help_shell": "Perintah shell"
 }

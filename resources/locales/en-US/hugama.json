@@ -81,5 +81,11 @@
   "forget": "Forget model",
   "read": "Read file",
   "rename": "Rename conversation",
-  "retry": "Retry last message"
+  "retry": "Retry last message",
+  "help_title": "Keyboard shortcuts",
+  "help_compose": "Compose",
+  "help_session": "Session",
+  "help_transcript": "Transcript",
+  "help_find": "Find text",
+  "help_shell": "Shell command"
 }

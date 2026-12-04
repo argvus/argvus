@@ -23,4 +23,6 @@ Chaque lancement ouvre une nouvelle conversation. Utilisez `/sessions` pour en r
 
 Tapez `/` pour filtrer les commandes et Tab pour compléter. Une commande comme `!pwd` utilise le shell local. Sa sortie (32 Kio au maximum) est conservée dans la conversation et transmise au modèle avec le message suivant. Échap interrompt la commande.
 
-La saisie revient automatiquement à la ligne et affiche jusqu’à six lignes. Plan apparaît à côté des avertissements pendant la planification. Maj+Tab change de mode.
+La saisie revient automatiquement à la ligne et affiche jusqu’à six lignes. Plan mode apparaît à côté des avertissements pendant la planification. Maj+Tab change de mode.
+
+`?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)

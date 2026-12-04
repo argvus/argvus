@@ -331,8 +331,13 @@ impl Chat {
     } else {
       return Err(Failure::new(tr("choose_model")));
     };
-    let mut skills = Vec::new();
+    let mut references = Vec::new();
     for word in input.split_whitespace() {
+      if let Some(path) = word.strip_prefix('@').filter(|path| !path.is_empty()) {
+        let body = argvus_hugama::workspace::read_text(&self.cwd, Path::new(path), 32 * 1024)
+          .map_err(Failure::new)?;
+        references.push(format!("File {path}\n{body}"));
+      }
       if let Some(name) = word.strip_prefix('$')
         && !name.is_empty()
         && name
@@ -342,7 +347,7 @@ impl Chat {
         let relative = Path::new(".agents/skills").join(name).join("SKILL.md");
         let body =
           argvus_hugama::workspace::read_text(&self.cwd, &relative, 32768).map_err(Failure::new)?;
-        skills.push(format!("Skill {name}\n{body}"));
+        references.push(format!("Skill {name}\n{body}"));
       }
     }
     let original = self.conversation.clone();
@@ -369,12 +374,12 @@ impl Chat {
     }
     self.reasoning.clear();
     let mut messages = self.conversation.messages.clone();
-    if !skills.is_empty() {
+    if !references.is_empty() {
       messages.insert(
         0,
         Message {
           role: Role::System,
-          content: skills.join("\n\n"),
+          content: references.join("\n\n"),
         },
       );
     }
