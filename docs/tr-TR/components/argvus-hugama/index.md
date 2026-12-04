@@ -12,3 +12,15 @@ argvus hugama --workspace /path/to/project
 ```
 
 `Enter` gönder · `Shift+Enter` yeni satır · `F2` komutlar ve uyarılar · `?` kısayollar · `← / /resume` sohbetler.
+
+Her açılışta yeni bir sohbet başlar. Bir sohbeti sürdürmek için `/sessions` kullanın. Dizin değişimini Enter ile onaylayın veya Esc ile iptal edin.
+
+- Çalışma dizini — `/cd ../` · `!pwd`
+- Sohbeti sil — `/sessions` → `Ctrl+D` → `Ctrl+D`
+- Girdi geçmişi — `↑` / `↓`
+- Temizle / Çık — `Ctrl+C` / `Ctrl+C Ctrl+C`
+- `.agents/skills/example/SKILL.md` → `$example`
+
+Komutları süzmek için `/` yazın ve tamamlamak için Tab tuşuna basın. `!pwd` gibi komutlar yerel kabukta çalışır. Çıktı (en çok 32 KiB) sohbete kaydedilir ve sonraki mesajla birlikte modele iletilir. Durdurmak için Esc tuşuna basın.
+
+Metin otomatik olarak alt satıra kayar ve giriş alanı altı satıra kadar genişler. Planlama sırasında uyarıların yanında Plan görünür. Shift+Tab ile kip değiştirilir.

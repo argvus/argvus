@@ -12,3 +12,15 @@ argvus hugama --workspace /path/to/project
 ```
 
 `Enter` senden · `Shift+Enter` Zeilenumbruch · `F2` Befehle und Warnungen · `?` Tastenkürzel · `← / /resume` Unterhaltungen.
+
+Jeder Start öffnet einen neuen Chat. Mit `/sessions` lässt sich ein Chat fortsetzen. Enter bestätigt den Verzeichniswechsel, Esc bricht ab.
+
+- Arbeitsverzeichnis — `/cd ../` · `!pwd`
+- Chat löschen — `/sessions` → `Ctrl+D` → `Ctrl+D`
+- Eingabeverlauf — `↑` / `↓`
+- Leeren / Beenden — `Ctrl+C` / `Ctrl+C Ctrl+C`
+- `.agents/skills/example/SKILL.md` → `$example`
+
+Mit `/` lassen sich Befehle filtern und mit Tab vervollständigen. Befehle wie `!pwd` laufen in der lokalen Shell. Die Ausgabe (bis zu 32 KiB) wird im Chat gespeichert und mit der nächsten Nachricht als Kontext gesendet. Esc bricht den Befehl ab.
+
+Die Eingabe bricht automatisch um und wächst auf bis zu sechs sichtbare Zeilen. Bei aktiver Planung steht Plan neben den Warnungen. Umschalt+Tab wechselt den Modus.

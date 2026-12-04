@@ -1,0 +1,89 @@
+use std::io::{self, Read};
+use std::os::fd::OwnedFd;
+use std::os::unix::{net::UnixStream, process::CommandExt};
+use std::path::Path;
+use std::process::{Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
+
+pub(super) fn run(cwd: &Path, command: &str, canceled: &AtomicBool) -> io::Result<String> {
+  let (mut output, writer) = UnixStream::pair()?;
+  output.set_nonblocking(true)?;
+  let mut child = Command::new(std::env::var_os("SHELL").unwrap_or_else(|| "/bin/sh".into()))
+    .args(["-c", command])
+    .current_dir(cwd)
+    .process_group(0)
+    .stdin(Stdio::null())
+    .stdout(OwnedFd::from(writer.try_clone()?))
+    .stderr(OwnedFd::from(writer))
+    .spawn()?;
+  let mut bytes = Vec::new();
+  let mut truncated = false;
+  let mut buffer = [0; 8192];
+  let mut status = None;
+  loop {
+    if canceled.load(Ordering::Relaxed) && status.is_none() {
+      // SAFETY: the child leads its own process group and has not been reaped.
+      unsafe {
+        libc::kill(-(child.id() as i32), libc::SIGKILL);
+      }
+    }
+    if status.is_none() {
+      status = child.try_wait()?;
+    }
+    let count = match output.read(&mut buffer) {
+      Ok(size) => size,
+      Err(error) if error.kind() == io::ErrorKind::WouldBlock => 0,
+      Err(error) => return Err(error),
+    };
+    let keep = count.min(32768 - bytes.len());
+    bytes.extend_from_slice(&buffer[..keep]);
+    truncated |= keep < count;
+    if let Some(status) = status
+      && (count == 0 || truncated)
+    {
+      let text = String::from_utf8_lossy(&bytes);
+      return Ok(format!(
+        "{text}{}\n[{status}]",
+        if truncated { "\n[…]" } else { "" }
+      ));
+    }
+    if count == 0 {
+      std::thread::sleep(Duration::from_millis(15));
+    }
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+  #[test]
+  fn bounds_combined_output() {
+    let output = run(
+      Path::new("/tmp"),
+      "head -c 40000 /dev/zero | tr '\\0' x",
+      &AtomicBool::new(false),
+    )
+    .unwrap();
+    assert_eq!(output.chars().take_while(|c| *c == 'x').count(), 32768);
+    assert!(output.contains("[…]"));
+  }
+
+  #[test]
+  fn cancels_process_group() {
+    let result = run(Path::new("/tmp"), "sleep 60 | cat", &AtomicBool::new(true)).unwrap();
+    assert!(result.contains("signal"));
+  }
+
+  #[test]
+  fn captures_stderr_and_status() {
+    let text = run(
+      Path::new("/tmp"),
+      "pwd; echo diagnostic >&2; exit 3",
+      &AtomicBool::new(false),
+    )
+    .unwrap();
+    assert!(text.contains("/tmp\ndiagnostic"));
+    assert!(text.contains("3"));
+  }
+}

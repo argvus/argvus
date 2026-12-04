@@ -1,4 +1,5 @@
 {
+  "confirm_exit": "クリア / 終了 · Ctrl+C",
   "requires_ai": "ARGVUS Hugama にはオプションの argvus-ai パッケージが必要です。インストールするには次を実行してください: sudo pacman -S argvus-ai",
   "missing_home": "Home directory unavailable",
   "changed": "Conversation changed in another session",
@@ -15,7 +16,7 @@
   "new": "新規",
   "history": "履歴",
   "cancel": "キャンセル",
-  "tui_keys": "Enter  送信\nShift+Enter / Alt+Enter / Ctrl+J  改行\nShift+Tab  Plan / Build\n←  スレッド\nF2  コマンドと警告\nCtrl+O  Response copied\nHome / Ctrl+A  ⇤     End / Ctrl+E  ⇥\nPgUp / PgDn  ↑ ↓\nEsc  キャンセル",
+  "tui_keys": "Enter  送信\nShift+Enter / Alt+Enter / Ctrl+J  改行\nShift+Tab  Plan / Build\n←  スレッド\nF2  コマンドと警告\nCtrl+O  Response copied\nHome / Ctrl+A  ⇤     End / Ctrl+E  ⇥\nPgUp / PgDn  ↑ ↓\nEsc  キャンセル\n↑ ↓  入力履歴\nCtrl+C × 2  クリア / 終了\nCtrl+D × 2  会話を削除",
   "actions_hint": "Type /help for model management and settings",
   "actions": "/models · /set · /new · /resume · /rename · /plan · /build · /workspace · /read\n/inspect · /import · /forget · /devices · /retry · /edit · /system · /export",
   "settings_hint": "/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -",
@@ -72,5 +73,13 @@
   "composer_hint": "Ask Hugama to do abything",
   "model_filter": "Type to filter",
   "no_matching_models": "No models match the filter.",
-  "navigation_hint": "← スレッド · ? ショートカット"
+  "navigation_hint": "← スレッド · ? ショートカット",
+  "session_delete": "会話を削除",
+  "cwd": "作業ディレクトリ",
+  "edit": "メッセージを編集",
+  "export": "会話をエクスポート",
+  "forget": "モデル登録を解除",
+  "read": "ファイルを読む",
+  "rename": "会話名を変更",
+  "retry": "再送信"
 }

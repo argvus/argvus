@@ -1,4 +1,5 @@
 {
+  "confirm_exit": "Очистить / Выйти · Ctrl+C",
   "requires_ai": "Для ARGVUS Hugama требуется необязательный пакет argvus-ai. Установите его командой: sudo pacman -S argvus-ai",
   "missing_home": "Home directory unavailable",
   "changed": "Conversation changed in another session",
@@ -15,7 +16,7 @@
   "new": "Новый",
   "history": "История",
   "cancel": "Отмена",
-  "tui_keys": "Enter  отправить\nShift+Enter / Alt+Enter / Ctrl+J  новая строка\nShift+Tab  Plan / Build\n←  диалоги\nF2  команды и предупреждения\nCtrl+O  Response copied\nHome / Ctrl+A  ⇤     End / Ctrl+E  ⇥\nPgUp / PgDn  ↑ ↓\nEsc  Отмена",
+  "tui_keys": "Enter  отправить\nShift+Enter / Alt+Enter / Ctrl+J  новая строка\nShift+Tab  Plan / Build\n←  диалоги\nF2  команды и предупреждения\nCtrl+O  Response copied\nHome / Ctrl+A  ⇤     End / Ctrl+E  ⇥\nPgUp / PgDn  ↑ ↓\nEsc  Отмена\n↑ ↓  История ввода\nCtrl+C × 2  Очистить / Выйти\nCtrl+D × 2  Удалить чат",
   "actions_hint": "Type /help for model management and settings",
   "actions": "/models · /set · /new · /resume · /rename · /plan · /build · /workspace · /read\n/inspect · /import · /forget · /devices · /retry · /edit · /system · /export",
   "settings_hint": "/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -",
@@ -72,5 +73,13 @@
   "composer_hint": "Ask Hugama to do abything",
   "model_filter": "Type to filter",
   "no_matching_models": "No models match the filter.",
-  "navigation_hint": "← диалоги · ? сочетания клавиш"
+  "navigation_hint": "← диалоги · ? сочетания клавиш",
+  "session_delete": "Удалить чат",
+  "cwd": "Рабочий каталог",
+  "edit": "Изменить сообщение",
+  "export": "Экспортировать чат",
+  "forget": "Забыть модель",
+  "read": "Прочитать файл",
+  "rename": "Переименовать чат",
+  "retry": "Повторить сообщение"
 }

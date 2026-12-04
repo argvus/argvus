@@ -20,6 +20,8 @@ pub struct Message {
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 pub struct Conversation {
+  #[serde(default)]
+  pub directory: Option<std::path::PathBuf>,
   pub title: String,
   pub model: Option<String>,
   pub messages: Vec<Message>,
@@ -164,6 +166,7 @@ mod tests {
   fn stale_edits_do_not_overwrite_latest_revision() -> rusqlite::Result<()> {
     let history = History::open(Path::new(":memory:"))?;
     let mut conversation = Conversation {
+      directory: None,
       title: "First".into(),
       model: None,
       messages: Vec::new(),
@@ -180,6 +183,13 @@ mod tests {
     assert!(history.delete(id, 1)?);
     assert!(history.list_ids()?.is_empty());
     Ok(())
+  }
+
+  #[test]
+  fn legacy_conversation_has_unknown_directory() {
+    let conversation: Conversation =
+      serde_json::from_str(r#"{"title":"older","messages":[],"model":null}"#).unwrap();
+    assert_eq!(conversation.directory, None);
   }
 
   #[test]

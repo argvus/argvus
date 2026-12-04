@@ -12,3 +12,15 @@ argvus hugama --workspace /path/to/project
 ```
 
 `Enter` 送信 · `Shift+Enter` 改行 · `F2` コマンドと警告 · `?` ショートカット · `← / /resume` スレッド.
+
+起動時は新しい会話が開きます。`/sessions` で会話を再開できます。ディレクトリの変更は Enter で確定、Esc で取り消します。
+
+- 作業ディレクトリ — `/cd ../` · `!pwd`
+- 会話を削除 — `/sessions` → `Ctrl+D` → `Ctrl+D`
+- 入力履歴 — `↑` / `↓`
+- クリア / 終了 — `Ctrl+C` / `Ctrl+C Ctrl+C`
+- `.agents/skills/example/SKILL.md` → `$example`
+
+`/` でコマンドを絞り込み、Tab で補完できます。`!pwd` などのコマンドはローカルのシェルで実行されます。出力は最大 32 KiB まで会話に保存され、次のメッセージとともにモデルに渡されます。Esc で中断できます。
+
+入力欄は自動で折り返し、最大 6 行まで広がります。計画中は警告の横に Plan と表示されます。Shift+Tab でモードを切り替えます。

@@ -12,3 +12,15 @@ argvus hugama --workspace /path/to/project
 ```
 
 `Enter` 发送 · `Shift+Enter` 换行 · `F2` 命令和警告 · `?` 快捷键 · `← / /resume` 会话.
+
+每次启动都会打开新会话。使用 `/sessions` 恢复会话。按 Enter 确认切换目录，按 Esc 取消。
+
+- 工作目录 — `/cd ../` · `!pwd`
+- 删除会话 — `/sessions` → `Ctrl+D` → `Ctrl+D`
+- 输入历史 — `↑` / `↓`
+- 清空 / 退出 — `Ctrl+C` / `Ctrl+C Ctrl+C`
+- `.agents/skills/example/SKILL.md` → `$example`
+
+输入 `/` 筛选命令，按 Tab 补全。`!pwd` 等命令在本地 shell 中执行。输出（最多 32 KiB）保存在会话中，并随下一条消息作为上下文发送给模型。按 Esc 中断。
+
+输入框自动换行，最多显示六行。规划时，警告旁会显示 Plan。按 Shift+Tab 切换模式。

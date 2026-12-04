@@ -1,4 +1,5 @@
 {
+  "confirm_exit": "साफ़ करें / बाहर निकलें · Ctrl+C",
   "requires_ai": "ARGVUS Hugama के लिए वैकल्पिक argvus-ai पैकेज आवश्यक है। इसे स्थापित करें: sudo pacman -S argvus-ai",
   "missing_home": "Home directory unavailable",
   "changed": "Conversation changed in another session",
@@ -15,7 +16,7 @@
   "new": "नई",
   "history": "इतिहास",
   "cancel": "रद्द करें",
-  "tui_keys": "Enter  भेजें\nShift+Enter / Alt+Enter / Ctrl+J  नई पंक्ति\nShift+Tab  Plan / Build\n←  बातचीत\nF2  कमांड और चेतावनियाँ\nCtrl+O  Response copied\nHome / Ctrl+A  ⇤     End / Ctrl+E  ⇥\nPgUp / PgDn  ↑ ↓\nEsc  रद्द करें",
+  "tui_keys": "Enter  भेजें\nShift+Enter / Alt+Enter / Ctrl+J  नई पंक्ति\nShift+Tab  Plan / Build\n←  बातचीत\nF2  कमांड और चेतावनियाँ\nCtrl+O  Response copied\nHome / Ctrl+A  ⇤     End / Ctrl+E  ⇥\nPgUp / PgDn  ↑ ↓\nEsc  रद्द करें\n↑ ↓  इनपुट इतिहास\nCtrl+C × 2  साफ़ करें / बाहर निकलें\nCtrl+D × 2  बातचीत हटाएँ",
   "actions_hint": "Type /help for model management and settings",
   "actions": "/models · /set · /new · /resume · /rename · /plan · /build · /workspace · /read\n/inspect · /import · /forget · /devices · /retry · /edit · /system · /export",
   "settings_hint": "/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -",
@@ -72,5 +73,13 @@
   "composer_hint": "Ask Hugama to do abything",
   "model_filter": "Type to filter",
   "no_matching_models": "No models match the filter.",
-  "navigation_hint": "← बातचीत · ? शॉर्टकट"
+  "navigation_hint": "← बातचीत · ? शॉर्टकट",
+  "session_delete": "बातचीत हटाएँ",
+  "cwd": "कार्य निर्देशिका",
+  "edit": "संदेश संपादित करें",
+  "export": "बातचीत निर्यात करें",
+  "forget": "मॉडल संदर्भ हटाएँ",
+  "read": "फ़ाइल पढ़ें",
+  "rename": "बातचीत का नाम बदलें",
+  "retry": "फिर भेजें"
 }

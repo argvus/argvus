@@ -1,4 +1,5 @@
 {
+  "confirm_exit": "Xóa / Thoát · Ctrl+C",
   "requires_ai": "ARGVUS Hugama cần gói tùy chọn argvus-ai. Cài đặt bằng lệnh: sudo pacman -S argvus-ai",
   "missing_home": "Home directory unavailable",
   "changed": "Conversation changed in another session",
@@ -15,7 +16,7 @@
   "new": "Mới",
   "history": "Lịch sử",
   "cancel": "Hủy",
-  "tui_keys": "Enter  gửi\nShift+Enter / Alt+Enter / Ctrl+J  xuống dòng\nShift+Tab  Plan / Build\n←  hội thoại\nF2  lệnh và cảnh báo\nCtrl+O  Response copied\nHome / Ctrl+A  ⇤     End / Ctrl+E  ⇥\nPgUp / PgDn  ↑ ↓\nEsc  Hủy",
+  "tui_keys": "Enter  gửi\nShift+Enter / Alt+Enter / Ctrl+J  xuống dòng\nShift+Tab  Plan / Build\n←  hội thoại\nF2  lệnh và cảnh báo\nCtrl+O  Response copied\nHome / Ctrl+A  ⇤     End / Ctrl+E  ⇥\nPgUp / PgDn  ↑ ↓\nEsc  Hủy\n↑ ↓  Lịch sử nhập\nCtrl+C × 2  Xóa / Thoát\nCtrl+D × 2  Xóa cuộc trò chuyện",
   "actions_hint": "Type /help for model management and settings",
   "actions": "/models · /set · /new · /resume · /rename · /plan · /build · /workspace · /read\n/inspect · /import · /forget · /devices · /retry · /edit · /system · /export",
   "settings_hint": "/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -",
@@ -72,5 +73,13 @@
   "composer_hint": "Ask Hugama to do abything",
   "model_filter": "Type to filter",
   "no_matching_models": "No models match the filter.",
-  "navigation_hint": "← hội thoại · ? phím tắt"
+  "navigation_hint": "← hội thoại · ? phím tắt",
+  "session_delete": "Xóa cuộc trò chuyện",
+  "cwd": "Thư mục làm việc",
+  "edit": "Sửa tin nhắn",
+  "export": "Xuất cuộc trò chuyện",
+  "forget": "Xóa tham chiếu mô hình",
+  "read": "Đọc tệp",
+  "rename": "Đổi tên cuộc trò chuyện",
+  "retry": "Gửi lại"
 }

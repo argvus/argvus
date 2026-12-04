@@ -1,4 +1,5 @@
 {
+  "confirm_exit": "صاف کریں / بند کریں · Ctrl+C",
   "requires_ai": "ARGVUS Hugama کے لیے اختیاری argvus-ai پیکیج درکار ہے۔ اسے اس کمانڈ سے انسٹال کریں: sudo pacman -S argvus-ai",
   "missing_home": "Home directory unavailable",
   "changed": "Conversation changed in another session",
@@ -15,7 +16,7 @@
   "new": "نئی",
   "history": "سرگزشت",
   "cancel": "منسوخ",
-  "tui_keys": "Enter  بھیجیں\nShift+Enter / Alt+Enter / Ctrl+J  نئی سطر\nShift+Tab  Plan / Build\n←  گفتگو\nF2  احکامات اور انتباہات\nCtrl+O  Response copied\nHome / Ctrl+A  ⇤     End / Ctrl+E  ⇥\nPgUp / PgDn  ↑ ↓\nEsc  منسوخ",
+  "tui_keys": "Enter  بھیجیں\nShift+Enter / Alt+Enter / Ctrl+J  نئی سطر\nShift+Tab  Plan / Build\n←  گفتگو\nF2  احکامات اور انتباہات\nCtrl+O  Response copied\nHome / Ctrl+A  ⇤     End / Ctrl+E  ⇥\nPgUp / PgDn  ↑ ↓\nEsc  منسوخ\n↑ ↓  اندراج کی تاریخ\nCtrl+C × 2  صاف کریں / بند کریں\nCtrl+D × 2  گفتگو حذف کریں",
   "actions_hint": "Type /help for model management and settings",
   "actions": "/models · /set · /new · /resume · /rename · /plan · /build · /workspace · /read\n/inspect · /import · /forget · /devices · /retry · /edit · /system · /export",
   "settings_hint": "/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -",
@@ -72,5 +73,13 @@
   "composer_hint": "Ask Hugama to do abything",
   "model_filter": "Type to filter",
   "no_matching_models": "No models match the filter.",
-  "navigation_hint": "← گفتگو · ? شارٹ کٹس"
+  "navigation_hint": "← گفتگو · ? شارٹ کٹس",
+  "session_delete": "گفتگو حذف کریں",
+  "cwd": "موجودہ فولڈر",
+  "edit": "پیغام بدلیں",
+  "export": "گفتگو برآمد کریں",
+  "forget": "ماڈل کا حوالہ ہٹائیں",
+  "read": "فائل پڑھیں",
+  "rename": "گفتگو کا نام بدلیں",
+  "retry": "دوبارہ بھیجیں"
 }

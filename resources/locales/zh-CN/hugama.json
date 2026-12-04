@@ -1,4 +1,5 @@
 {
+  "confirm_exit": "清空 / 退出 · Ctrl+C",
   "requires_ai": "ARGVUS Hugama 需要可选软件包 argvus-ai。请使用以下命令安装: sudo pacman -S argvus-ai",
   "missing_home": "Home directory unavailable",
   "changed": "Conversation changed in another session",
@@ -15,7 +16,7 @@
   "new": "新建",
   "history": "历史",
   "cancel": "取消",
-  "tui_keys": "Enter  发送\nShift+Enter / Alt+Enter / Ctrl+J  换行\nShift+Tab  Plan / Build\n←  会话\nF2  命令和警告\nCtrl+O  Response copied\nHome / Ctrl+A  ⇤     End / Ctrl+E  ⇥\nPgUp / PgDn  ↑ ↓\nEsc  取消",
+  "tui_keys": "Enter  发送\nShift+Enter / Alt+Enter / Ctrl+J  换行\nShift+Tab  Plan / Build\n←  会话\nF2  命令和警告\nCtrl+O  Response copied\nHome / Ctrl+A  ⇤     End / Ctrl+E  ⇥\nPgUp / PgDn  ↑ ↓\nEsc  取消\n↑ ↓  输入历史\nCtrl+C × 2  清空 / 退出\nCtrl+D × 2  删除会话",
   "actions_hint": "Type /help for model management and settings",
   "actions": "/models · /set · /new · /resume · /rename · /plan · /build · /workspace · /read\n/inspect · /import · /forget · /devices · /retry · /edit · /system · /export",
   "settings_hint": "/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -",
@@ -72,5 +73,13 @@
   "composer_hint": "Ask Hugama to do abything",
   "model_filter": "Type to filter",
   "no_matching_models": "No models match the filter.",
-  "navigation_hint": "← 会话 · ? 快捷键"
+  "navigation_hint": "← 会话 · ? 快捷键",
+  "session_delete": "删除会话",
+  "cwd": "工作目录",
+  "edit": "编辑消息",
+  "export": "导出会话",
+  "forget": "移除模型记录",
+  "read": "读取文件",
+  "rename": "重命名会话",
+  "retry": "重新发送"
 }

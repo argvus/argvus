@@ -1,4 +1,5 @@
 {
+  "confirm_exit": "مسح / خروج · Ctrl+C",
   "requires_ai": "يتطلب ARGVUS Hugama الحزمة الاختيارية argvus-ai. ثبّتها باستخدام: sudo pacman -S argvus-ai",
   "missing_home": "Home directory unavailable",
   "changed": "Conversation changed in another session",
@@ -15,7 +16,7 @@
   "new": "جديد",
   "history": "السجل",
   "cancel": "إلغاء",
-  "tui_keys": "Enter  إرسال\nShift+Enter / Alt+Enter / Ctrl+J  سطر جديد\nShift+Tab  Plan / Build\n←  المحادثات\nF2  الأوامر والتنبيهات\nCtrl+O  Response copied\nHome / Ctrl+A  ⇤     End / Ctrl+E  ⇥\nPgUp / PgDn  ↑ ↓\nEsc  إلغاء",
+  "tui_keys": "Enter  إرسال\nShift+Enter / Alt+Enter / Ctrl+J  سطر جديد\nShift+Tab  Plan / Build\n←  المحادثات\nF2  الأوامر والتنبيهات\nCtrl+O  Response copied\nHome / Ctrl+A  ⇤     End / Ctrl+E  ⇥\nPgUp / PgDn  ↑ ↓\nEsc  إلغاء\n↑ ↓  سجل الإدخال\nCtrl+C × 2  مسح / خروج\nCtrl+D × 2  حذف المحادثة",
   "actions_hint": "Type /help for model management and settings",
   "actions": "/models · /set · /new · /resume · /rename · /plan · /build · /workspace · /read\n/inspect · /import · /forget · /devices · /retry · /edit · /system · /export",
   "settings_hint": "/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -",
@@ -72,5 +73,13 @@
   "composer_hint": "Ask Hugama to do abything",
   "model_filter": "Type to filter",
   "no_matching_models": "No models match the filter.",
-  "navigation_hint": "← المحادثات · ? الاختصارات"
+  "navigation_hint": "← المحادثات · ? الاختصارات",
+  "session_delete": "حذف المحادثة",
+  "cwd": "مجلد العمل",
+  "edit": "تعديل الرسالة",
+  "export": "تصدير المحادثة",
+  "forget": "إزالة مرجع النموذج",
+  "read": "قراءة ملف",
+  "rename": "تغيير اسم المحادثة",
+  "retry": "إعادة الإرسال"
 }

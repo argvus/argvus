@@ -18,6 +18,9 @@ fn picker_exits_while_agent_is_running() -> io::Result<()> {
     root.join("en-US/ai.json"),
     r#"{"title":"AI lifetime test"}"#,
   )?;
+  for domain in ["clipboard", "control-center"] {
+    fs::write(root.join("en-US").join(format!("{domain}.json")), "{}")?;
+  }
   let launcher = root.join("argvus-ai");
   fs::write(
     &launcher,
@@ -77,6 +80,8 @@ exit 1
     .args(["--tui", "--selector", "codex"])
     .env("ARGVUS_APP_WINDOW", "argvus-ai-agents-tui")
     .env("ARGVUS_AI_I18N_DIR", root)
+    .env("ARGVUS_I18N_DIR", root)
+    .env("NO_COLOR", "1")
     .env("ARGVUS_CONFIG_HOME", root)
     .env("XDG_CONFIG_HOME", root)
     .env("XDG_CACHE_HOME", root)
@@ -107,6 +112,12 @@ exit 1
         Err(error) => return Err(error),
       }
       Ok(String::from_utf8_lossy(&screen).contains("OpenAI Codex"))
+    })
+    .map_err(|error| {
+      io::Error::other(format!(
+        "{error}; PTY output: {:?}",
+        String::from_utf8_lossy(&screen)
+      ))
     })?;
     terminal.write_all(b"\r")?;
     wait_for("picker to exit before the agent", || {

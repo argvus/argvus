@@ -7,6 +7,69 @@ use std::time::Duration;
 use super::{Chat, tr};
 use crate::exec::{Failure, Outcome};
 
+const COMMANDS: &[(&str, &str)] = &[
+  ("/build", ""),
+  ("/cd", "[directory]"),
+  ("/default", "model"),
+  ("/delete", "confirm"),
+  ("/devices", ""),
+  ("/edit", "message"),
+  ("/export", "path"),
+  ("/forget", "path"),
+  ("/gguf", ""),
+  ("/help", ""),
+  ("/import", "path"),
+  ("/inspect", "path"),
+  ("/models", ""),
+  ("/new", ""),
+  ("/plan", ""),
+  ("/read", "path"),
+  ("/rename", "title"),
+  ("/resume", ""),
+  ("/retry", ""),
+  ("/sessions", ""),
+  ("/set", "parameters"),
+  ("/storage", "directory"),
+  ("/system", "message"),
+  ("/workspace", "directory"),
+];
+
+fn command_description(name: &str) -> &str {
+  match name {
+    "/sessions" | "/resume" => tr("history"),
+    "/new" => tr("new"),
+    "/cd" | "/workspace" => tr("cwd"),
+    "/delete" => tr("session_delete"),
+    "/models" => tr("models"),
+    "/devices" => tr("probe"),
+    "/gguf" => tr("gguf"),
+    "/default" => tr("default_model"),
+    "/import" => tr("import"),
+    "/inspect" => tr("diagnostics"),
+    "/storage" => tr("model_storage"),
+    "/set" => tr("settings"),
+    "/system" => tr("system"),
+    "/plan" => "Plan",
+    "/build" => "Build",
+    "/help" => "F2",
+    "/edit" => tr("edit"),
+    "/export" => tr("export"),
+    "/forget" => tr("forget"),
+    "/read" => tr("read"),
+    "/rename" => tr("rename"),
+    "/retry" => tr("retry"),
+    _ => "",
+  }
+}
+
+pub(super) fn command_help() -> String {
+  COMMANDS
+    .iter()
+    .map(|(name, args)| format!("{name} {args}"))
+    .collect::<Vec<_>>()
+    .join("\n")
+}
+
 fn render_tui_transcript(text: &str, theme: &argvus_theme::Theme) -> ratatui::text::Text<'static> {
   use ratatui::style::{Modifier, Style};
   use ratatui::text::{Line, Span};
@@ -38,6 +101,58 @@ fn render_tui_transcript(text: &str, theme: &argvus_theme::Theme) -> ratatui::te
     }
   });
   ratatui::text::Text::from(output)
+}
+
+fn conversation_text(
+  messages: &[super::Message],
+  pending: &str,
+  elapsed: Option<Duration>,
+  theme: &argvus_theme::Theme,
+) -> ratatui::text::Text<'static> {
+  use ratatui::text::Line;
+  let base = ratatui::style::Style::default()
+    .fg(theme.foreground)
+    .bg(theme.background);
+  let mut text = ratatui::text::Text::default();
+  for message in messages {
+    match message.role {
+      super::Role::User => {
+        for (i, line) in message.content.split('\n').enumerate() {
+          text.lines.push(Line::styled(
+            format!("{} {line}", if i == 0 { "›" } else { " " }),
+            base.bg(theme.surface),
+          ));
+        }
+      }
+      super::Role::Assistant => text
+        .lines
+        .extend(render_tui_transcript(&message.content, theme).lines),
+      super::Role::System => {
+        text
+          .lines
+          .push(Line::styled(tr("system"), base.fg(theme.muted)));
+        text
+          .lines
+          .extend(render_tui_transcript(&message.content, theme).lines);
+      }
+    }
+    text.lines.push(Line::default());
+  }
+  text
+    .lines
+    .extend(render_tui_transcript(pending, theme).lines);
+  if let Some(elapsed) = elapsed {
+    let color = if elapsed.as_millis() % 1000 < 500 {
+      theme.foreground
+    } else {
+      theme.muted
+    };
+    text.lines.push(Line::styled(
+      format!("• Working ({}s · Esc)", elapsed.as_secs()),
+      base.fg(color),
+    ));
+  }
+  text
 }
 
 /// Wrap the draft and map its UTF-8 insertion point to terminal cells.
@@ -112,14 +227,14 @@ fn terminal_loop(
     )?;
     mode.0 = true;
   }
-  let directory = std::env::var_os("HOME")
-    .and_then(|home| origin.strip_prefix(home).ok())
-    .map(|relative| std::path::Path::new("~").join(relative))
-    .unwrap_or_else(|| origin.to_owned());
+  let mut resume_pending = None;
   let mut threads = None::<Vec<(i64, String)>>;
+  let mut delete_pending = None;
   let mut thread_index = 0usize;
   let mut info = None::<bool>; // true for commands and warnings, false for shortcut help
   let mut info_scroll = 0u16;
+  let mut exit_armed = None::<std::time::Instant>;
+  let mut recalled = None::<(usize, String)>;
   let mut cursor = 0usize;
   let mut model = chat
     .conversation
@@ -128,12 +243,20 @@ fn terminal_loop(
     .or_else(|| chat.default_model.clone())
     .unwrap_or_default();
   let mut input = String::new();
+  let mut suggestion = 0usize;
+  let mut dismissed = None::<String>;
   let mut scroll = u16::MAX;
   let mut theme = argvus_theme::LiveTheme::default();
   let mut choosing_model = None::<usize>;
   let mut filter = String::new();
   loop {
     chat.poll();
+    if exit_armed.is_some_and(|time| time.elapsed() > Duration::from_secs(2)) {
+      exit_armed = None;
+      if chat.status == tr("confirm_exit") {
+        chat.status.clear();
+      }
+    }
     theme.refresh();
     let query = filter.to_lowercase();
     let choices: Vec<_> = chat
@@ -141,25 +264,52 @@ fn terminal_loop(
       .iter()
       .filter(|name| name.to_lowercase().contains(&query))
       .collect();
+    let prefix = &input[..cursor];
+    let start = prefix
+      .rfind(char::is_whitespace)
+      .map_or(0, |i| i + prefix[i..].chars().next().unwrap().len_utf8());
+    let token = &prefix[start..];
+    let mut skills = Vec::new();
+    if token.starts_with('$')
+      && dismissed.as_ref() != Some(&input)
+      && let Ok(entries) = std::fs::read_dir(chat.cwd.join(".agents/skills"))
+    {
+      for entry in entries.flatten() {
+        let name = format!("${}", entry.file_name().to_string_lossy());
+        if name.starts_with(token) && entry.path().join("SKILL.md").is_file() {
+          skills.push(name);
+        }
+      }
+      skills.sort();
+    }
+    let suggestions: Vec<_> = COMMANDS
+      .iter()
+      .copied()
+      .filter(|(name, _)| {
+        input.starts_with('/') && name.starts_with(&input) && dismissed.as_ref() != Some(&input)
+      })
+      .chain(skills.iter().map(|name| (name.as_str(), "")))
+      .collect();
+    suggestion = suggestion.min(suggestions.len().saturating_sub(1));
     terminal.draw(|frame| {
       let base = Style::default().fg(theme.foreground).bg(theme.background);
       frame.render_widget(Block::default().style(base), frame.area());
+      let width = frame.area().width.saturating_sub(2).max(1);
+      let (lines, (row, column)) = draft_lines(&input, cursor, usize::from(width));
       let areas = Layout::vertical([
         Constraint::Length(1),
         Constraint::Min(1),
-        Constraint::Length((input.split('\n').count().min(6) as u16 + 2).clamp(3, 8)),
+        Constraint::Length(lines.len().min(6) as u16 + 2),
         Constraint::Length(3),
       ])
       .split(frame.area());
-      argvus_tui::chrome::draw_live_header(
-        frame,
-        areas[0],
+      argvus_tui::chrome::draw_live_header(frame, areas[0], &theme, "Hugama", None);
+      let text = conversation_text(
+        &chat.conversation.messages,
+        &chat.pending_transcript(),
+        chat.generation.as_ref().map(|job| job.started.elapsed()),
         &theme,
-        "Hugama",
-        Some(if chat.build_mode { "Build" } else { "Plan" }),
       );
-      let text = chat.transcript();
-      let text = render_tui_transcript(&text, &theme);
       let last_scroll = text
         .lines
         .iter()
@@ -195,7 +345,6 @@ fn terminal_loop(
       let [marker, draft] =
         Layout::horizontal([Constraint::Length(2), Constraint::Min(1)]).areas(body);
       frame.render_widget(Paragraph::new("›").style(composer.fg(theme.accent)), marker);
-      let (lines, (row, column)) = draft_lines(&input, cursor, usize::from(draft.width.max(1)));
       let offset = row.saturating_sub(usize::from(draft.height.saturating_sub(1)));
       if input.is_empty() {
         frame.render_widget(
@@ -208,11 +357,52 @@ fn terminal_loop(
             lines
               .into_iter()
               .skip(offset)
-              .map(ratatui::text::Line::raw)
+              .map(|line| {
+                if line.starts_with('/') {
+                  let end = line.find(char::is_whitespace).unwrap_or(line.len());
+                  Line::from(vec![
+                    Span::styled(line[..end].to_owned(), composer.fg(theme.accent)),
+                    Span::raw(line[end..].to_owned()),
+                  ])
+                } else {
+                  Line::raw(line)
+                }
+              })
               .collect::<Vec<_>>(),
           )
           .style(composer),
           draft,
+        );
+      }
+      if !suggestions.is_empty() && choosing_model.is_none() && threads.is_none() && info.is_none()
+      {
+        use ratatui::{
+          layout::Rect,
+          widgets::{Clear, List, ListState},
+        };
+        let height = areas[1].height.min(10).min(suggestions.len() as u16);
+        let area = Rect::new(
+          areas[1].x,
+          areas[2].y.saturating_sub(height),
+          areas[1].width,
+          height,
+        );
+        frame.render_widget(Clear, area);
+        let list = List::new(
+          suggestions
+            .iter()
+            .map(|(name, usage)| format!("{name:<14} {} {usage}", command_description(name))),
+        )
+        .style(base.bg(theme.surface))
+        .highlight_style(
+          base
+            .bg(theme.selected_background)
+            .fg(theme.selected_foreground),
+        );
+        frame.render_stateful_widget(
+          list,
+          area,
+          &mut ListState::default().with_selected(Some(suggestion)),
         );
       }
       if choosing_model.is_none() && threads.is_none() && info.is_none() && !draft.is_empty() {
@@ -228,7 +418,7 @@ fn terminal_loop(
       };
       use ratatui::text::{Line, Span};
       let [meta, hints, status] = Layout::vertical([Constraint::Length(1); 3]).areas(areas[3]);
-      let path = directory.to_string_lossy();
+      let path = chat.cwd.to_string_lossy();
       let mut metadata = Vec::new();
       let available = usize::from(meta.width.saturating_sub(6));
       let natural = [model_label, path.as_ref(), title].map(|v| Line::raw(v).width());
@@ -269,8 +459,18 @@ fn terminal_loop(
       }
       frame.render_widget(Line::from(metadata), meta);
       let warning = format!("⚠ {} · F2", chat.warnings.len());
-      let [navigation, alerts] = Layout::horizontal([
+      let mode = Line::from(vec![
+        Span::styled("Plan", base.fg(theme.accent)),
+        Span::styled(" (Shift+Tab) · ", base.fg(theme.muted)),
+      ]);
+      let mode_width = if chat.build_mode {
+        0
+      } else {
+        mode.width() as u16
+      };
+      let [navigation, mode_area, alerts] = Layout::horizontal([
         Constraint::Min(0),
+        Constraint::Length(mode_width.min(hints.width.saturating_sub(warning.len() as u16))),
         Constraint::Length(Line::raw(warning.as_str()).width() as u16),
       ])
       .areas(hints);
@@ -278,6 +478,9 @@ fn terminal_loop(
         Paragraph::new(tr("navigation_hint")).style(base.fg(theme.muted)),
         navigation,
       );
+      if !chat.build_mode {
+        frame.render_widget(mode, mode_area);
+      }
       frame.render_widget(
         Paragraph::new(warning).style(base.fg(if chat.warnings.is_empty() {
           theme.muted
@@ -315,6 +518,15 @@ fn terminal_loop(
           .block(
             block
               .title(tr("history"))
+              .title_top(if delete_pending.is_some() {
+                format!(
+                  " {} «{}»? Ctrl+D ",
+                  tr("session_delete"),
+                  rows.get(thread_index).map_or("", |(_, title)| title)
+                )
+              } else {
+                format!(" Ctrl+D · {} ", tr("session_delete"))
+              })
               .title_bottom(tr("model_picker_keys")),
           )
           .highlight_style(
@@ -331,7 +543,7 @@ fn terminal_loop(
           let content = if info == Some(true) {
             format!(
               "{}\n\n{}\n{} · {}\n\n⚠ {}\n{}",
-              tr("actions"),
+              command_help(),
               origin.display(),
               model_label,
               title,
@@ -426,6 +638,8 @@ fn terminal_loop(
       Event::Key(key) => key,
       Event::Paste(text) if choosing_model.is_none() && info.is_none() && threads.is_none() => {
         let text = text.replace("\r\n", "\n").replace('\r', "\n");
+        recalled = None;
+        exit_armed = None;
         input.insert_str(cursor, &text);
         cursor += text.len();
         continue;
@@ -434,6 +648,15 @@ fn terminal_loop(
     };
     if key.kind == KeyEventKind::Release {
       continue;
+    }
+    if !(key.code == KeyCode::Char('c') && key.modifiers == KeyModifiers::CONTROL) {
+      exit_armed = None;
+      if chat.status == tr("confirm_exit") {
+        chat.status.clear();
+      }
+    }
+    if !matches!(key.code, KeyCode::Up | KeyCode::Down) {
+      recalled = None;
     }
     if info.is_some() {
       match key.code {
@@ -445,6 +668,36 @@ fn terminal_loop(
       continue;
     }
     if let Some(rows) = &threads {
+      if key.code != KeyCode::Enter && resume_pending.take().is_some() {
+        chat.status.clear();
+      }
+      if key.code == KeyCode::Char('d') && key.modifiers == KeyModifiers::CONTROL {
+        if key.kind != KeyEventKind::Press {
+          continue;
+        }
+        if let Some((id, _)) = rows.get(thread_index) {
+          if let Some((target, revision)) = delete_pending.take() {
+            if target == *id {
+              match chat.history.delete(target, revision) {
+                Ok(true) => {
+                  if chat.id == Some(target) {
+                    chat.clear();
+                  }
+                  threads = Some(chat.history.titles().map_err(io::Error::other)?);
+                  thread_index =
+                    thread_index.min(threads.as_ref().map_or(0, |r| r.len().saturating_sub(1)));
+                }
+                Ok(false) => chat.warn(tr("changed").into()),
+                Err(error) => chat.warn(error.to_string()),
+              }
+            }
+          } else if let Some((revision, _)) = chat.history.load(*id).map_err(io::Error::other)? {
+            delete_pending = Some((*id, revision));
+          }
+        }
+        continue;
+      }
+      delete_pending = None;
       match key.code {
         KeyCode::Esc => threads = None,
         KeyCode::Up => thread_index = thread_index.saturating_sub(1),
@@ -453,6 +706,34 @@ fn terminal_loop(
           if let Some((id, _)) = rows.get(thread_index) {
             match chat.history.load(*id) {
               Ok(Some((revision, conversation))) => {
+                if (conversation.directory.as_ref() != Some(&chat.cwd) || !chat.cwd.is_dir())
+                  && resume_pending != Some((*id, revision))
+                {
+                  let saved = conversation.directory.as_deref();
+                  let destination = saved.filter(|path| path.is_dir()).unwrap_or(&chat.cwd);
+                  let origin = match saved {
+                    Some(path) if !path.is_dir() => {
+                      format!("{} ({})", path.display(), tr("invalid_workspace"))
+                    }
+                    Some(_) => chat.cwd.display().to_string(),
+                    None => "?".into(),
+                  };
+                  chat.status = format!(
+                    "{}: {origin} → {} · Enter / Esc",
+                    tr("cwd"),
+                    destination.display()
+                  );
+                  resume_pending = Some((*id, revision));
+                  continue;
+                }
+                resume_pending = None;
+                chat.status.clear();
+                if let Some(path) = &conversation.directory
+                  && path.is_dir()
+                {
+                  chat.cwd.clone_from(path);
+                  chat.workspace = Some(path.clone());
+                }
                 if chat.id != Some(*id) {
                   chat.clear();
                 }
@@ -502,8 +783,52 @@ fn terminal_loop(
       }
       continue;
     }
-    let resume_command =
-      key.code == KeyCode::Enter && key.modifiers.is_empty() && input.trim() == "/resume";
+    if let Some(&(name, usage)) = suggestions.get(suggestion) {
+      match key.code {
+        KeyCode::Up => {
+          suggestion = suggestion.saturating_sub(1);
+          continue;
+        }
+        KeyCode::Down => {
+          suggestion = (suggestion + 1).min(suggestions.len() - 1);
+          continue;
+        }
+        KeyCode::Esc => {
+          dismissed = Some(input.clone());
+          continue;
+        }
+        KeyCode::Tab | KeyCode::Enter if key.modifiers.is_empty() => {
+          if name.starts_with('$') {
+            let end = input[cursor..]
+              .find(char::is_whitespace)
+              .map_or(input.len(), |n| cursor + n);
+            input.replace_range(start..end, &format!("{name} "));
+            cursor = start + name.len() + 1;
+            continue;
+          }
+          let complete =
+            key.code == KeyCode::Tab || !(usage.is_empty() || name == "/cd" && input == "/cd");
+          input = name.to_owned();
+          if complete {
+            if !usage.is_empty() {
+              input.push(' ');
+            }
+            cursor = input.len();
+            continue;
+          }
+          cursor = input.len();
+        }
+        _ => {
+          dismissed = None;
+          suggestion = 0;
+        }
+      }
+    } else if key.code != KeyCode::Esc {
+      dismissed = None;
+    }
+    let resume_command = key.code == KeyCode::Enter
+      && key.modifiers.is_empty()
+      && matches!(input.trim(), "/resume" | "/sessions");
     if chat.generation.is_none()
       && (resume_command || (key.code == KeyCode::Left && input.is_empty()))
     {
@@ -524,6 +849,36 @@ fn terminal_loop(
       continue;
     }
     match (key.code, key.modifiers) {
+      (KeyCode::Char('c'), KeyModifiers::CONTROL) if key.kind == KeyEventKind::Press => {
+        if exit_armed.is_some_and(|time| time.elapsed() <= Duration::from_secs(2)) {
+          chat.cancel();
+          return Ok(());
+        }
+        input.clear();
+        cursor = 0;
+        exit_armed = Some(std::time::Instant::now());
+        chat.status = tr("confirm_exit").into();
+      }
+      (KeyCode::Up | KeyCode::Down, KeyModifiers::NONE) => {
+        let entries: Vec<_> = chat
+          .conversation
+          .messages
+          .iter()
+          .filter(|message| message.role == super::Role::User)
+          .collect();
+        let (index, draft) = recalled.get_or_insert_with(|| (entries.len(), input.clone()));
+        *index = if key.code == KeyCode::Up {
+          index.saturating_sub(1)
+        } else {
+          (*index + 1).min(entries.len())
+        };
+        input.clone_from(
+          entries
+            .get(*index)
+            .map_or(&*draft, |message| &message.content),
+        );
+        cursor = input.len();
+      }
       (KeyCode::BackTab, _) if chat.generation.is_none() => chat.build_mode = !chat.build_mode,
       (KeyCode::Esc, _) => {
         if chat.generation.is_some() {
@@ -611,6 +966,43 @@ fn terminal_loop(
 #[cfg(test)]
 mod tests {
   use super::draft_lines;
+
+  #[test]
+  fn conversation_roles_and_activity_render_in_the_transcript() {
+    use crate::hugama::{Message, Role};
+    use ratatui::{Terminal, backend::TestBackend, widgets::Paragraph};
+    let theme = argvus_theme::Theme::load();
+    let messages = [
+      Message {
+        role: Role::User,
+        content: "question".into(),
+      },
+      Message {
+        role: Role::Assistant,
+        content: "reply".into(),
+      },
+    ];
+    let text = super::conversation_text(
+      &messages,
+      "",
+      Some(std::time::Duration::from_secs(2)),
+      &theme,
+    );
+    let mut terminal = Terminal::new(TestBackend::new(60, 10)).unwrap();
+    terminal
+      .draw(|frame| frame.render_widget(Paragraph::new(text), frame.area()))
+      .unwrap();
+    let buffer = terminal.backend().buffer();
+    assert_eq!(buffer[(0, 0)].symbol(), "›");
+    assert_eq!(buffer[(0, 0)].bg, theme.surface);
+    let rows = buffer
+      .content
+      .chunks(60)
+      .map(|row| row.iter().map(|cell| cell.symbol()).collect::<String>())
+      .collect::<Vec<_>>();
+    assert!(rows.iter().any(|row| row.trim() == "reply"));
+    assert!(rows.iter().any(|row| row.contains("Working (2s")));
+  }
 
   #[test]
   fn multiline_cursor_tracks_wide_cells_and_trailing_newline() {

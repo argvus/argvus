@@ -1,4 +1,5 @@
 {
+  "confirm_exit": "Temizle / Çık · Ctrl+C",
   "requires_ai": "ARGVUS Hugama, isteğe bağlı argvus-ai paketini gerektirir. Kurulum komutu: sudo pacman -S argvus-ai",
   "missing_home": "Home directory unavailable",
   "changed": "Conversation changed in another session",
@@ -15,7 +16,7 @@
   "new": "Yeni",
   "history": "Geçmiş",
   "cancel": "İptal",
-  "tui_keys": "Enter  gönder\nShift+Enter / Alt+Enter / Ctrl+J  yeni satır\nShift+Tab  Plan / Build\n←  sohbetler\nF2  komutlar ve uyarılar\nCtrl+O  Response copied\nHome / Ctrl+A  ⇤     End / Ctrl+E  ⇥\nPgUp / PgDn  ↑ ↓\nEsc  İptal",
+  "tui_keys": "Enter  gönder\nShift+Enter / Alt+Enter / Ctrl+J  yeni satır\nShift+Tab  Plan / Build\n←  sohbetler\nF2  komutlar ve uyarılar\nCtrl+O  Response copied\nHome / Ctrl+A  ⇤     End / Ctrl+E  ⇥\nPgUp / PgDn  ↑ ↓\nEsc  İptal\n↑ ↓  Girdi geçmişi\nCtrl+C × 2  Temizle / Çık\nCtrl+D × 2  Sohbeti sil",
   "actions_hint": "Type /help for model management and settings",
   "actions": "/models · /set · /new · /resume · /rename · /plan · /build · /workspace · /read\n/inspect · /import · /forget · /devices · /retry · /edit · /system · /export",
   "settings_hint": "/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -",
@@ -72,5 +73,13 @@
   "composer_hint": "Ask Hugama to do abything",
   "model_filter": "Type to filter",
   "no_matching_models": "No models match the filter.",
-  "navigation_hint": "← sohbetler · ? kısayollar"
+  "navigation_hint": "← sohbetler · ? kısayollar",
+  "session_delete": "Sohbeti sil",
+  "cwd": "Çalışma dizini",
+  "edit": "Mesajı düzenle",
+  "export": "Sohbeti dışa aktar",
+  "forget": "Modeli unut",
+  "read": "Dosyayı oku",
+  "rename": "Sohbeti yeniden adlandır",
+  "retry": "Yeniden gönder"
 }

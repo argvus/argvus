@@ -1,4 +1,5 @@
 {
+  "confirm_exit": "Bersihkan / Keluar · Ctrl+C",
   "requires_ai": "ARGVUS Hugama memerlukan paket opsional argvus-ai. Pasang dengan: sudo pacman -S argvus-ai",
   "missing_home": "Home directory unavailable",
   "changed": "Conversation changed in another session",
@@ -15,7 +16,7 @@
   "new": "Baru",
   "history": "Riwayat",
   "cancel": "Batal",
-  "tui_keys": "Enter  kirim\nShift+Enter / Alt+Enter / Ctrl+J  baris baru\nShift+Tab  Plan / Build\n←  percakapan\nF2  perintah dan peringatan\nCtrl+O  Response copied\nHome / Ctrl+A  ⇤     End / Ctrl+E  ⇥\nPgUp / PgDn  ↑ ↓\nEsc  Batal",
+  "tui_keys": "Enter  kirim\nShift+Enter / Alt+Enter / Ctrl+J  baris baru\nShift+Tab  Plan / Build\n←  percakapan\nF2  perintah dan peringatan\nCtrl+O  Response copied\nHome / Ctrl+A  ⇤     End / Ctrl+E  ⇥\nPgUp / PgDn  ↑ ↓\nEsc  Batal\n↑ ↓  Riwayat masukan\nCtrl+C × 2  Bersihkan / Keluar\nCtrl+D × 2  Hapus percakapan",
   "actions_hint": "Type /help for model management and settings",
   "actions": "/models · /set · /new · /resume · /rename · /plan · /build · /workspace · /read\n/inspect · /import · /forget · /devices · /retry · /edit · /system · /export",
   "settings_hint": "/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -",
@@ -72,5 +73,13 @@
   "composer_hint": "Ask Hugama to do abything",
   "model_filter": "Type to filter",
   "no_matching_models": "No models match the filter.",
-  "navigation_hint": "← percakapan · ? pintasan"
+  "navigation_hint": "← percakapan · ? pintasan",
+  "session_delete": "Hapus percakapan",
+  "cwd": "Direktori kerja",
+  "edit": "Edit pesan",
+  "export": "Ekspor percakapan",
+  "forget": "Lupakan model",
+  "read": "Baca berkas",
+  "rename": "Ganti nama percakapan",
+  "retry": "Kirim ulang"
 }

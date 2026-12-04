@@ -1,4 +1,5 @@
 {
+  "confirm_exit": "মুছুন / বন্ধ করুন · Ctrl+C",
   "requires_ai": "ARGVUS Hugama-এর জন্য ঐচ্ছিক argvus-ai প্যাকেজ প্রয়োজন। ইনস্টল করুন: sudo pacman -S argvus-ai",
   "missing_home": "Home directory unavailable",
   "changed": "Conversation changed in another session",
@@ -15,7 +16,7 @@
   "new": "নতুন",
   "history": "ইতিহাস",
   "cancel": "বাতিল",
-  "tui_keys": "Enter  পাঠান\nShift+Enter / Alt+Enter / Ctrl+J  নতুন লাইন\nShift+Tab  Plan / Build\n←  কথোপকথন\nF2  কমান্ড ও সতর্কতা\nCtrl+O  Response copied\nHome / Ctrl+A  ⇤     End / Ctrl+E  ⇥\nPgUp / PgDn  ↑ ↓\nEsc  বাতিল",
+  "tui_keys": "Enter  পাঠান\nShift+Enter / Alt+Enter / Ctrl+J  নতুন লাইন\nShift+Tab  Plan / Build\n←  কথোপকথন\nF2  কমান্ড ও সতর্কতা\nCtrl+O  Response copied\nHome / Ctrl+A  ⇤     End / Ctrl+E  ⇥\nPgUp / PgDn  ↑ ↓\nEsc  বাতিল\n↑ ↓  ইনপুটের ইতিহাস\nCtrl+C × 2  মুছুন / বন্ধ করুন\nCtrl+D × 2  কথোপকথন মুছুন",
   "actions_hint": "Type /help for model management and settings",
   "actions": "/models · /set · /new · /resume · /rename · /plan · /build · /workspace · /read\n/inspect · /import · /forget · /devices · /retry · /edit · /system · /export",
   "settings_hint": "/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -",
@@ -72,5 +73,13 @@
   "composer_hint": "Ask Hugama to do abything",
   "model_filter": "Type to filter",
   "no_matching_models": "No models match the filter.",
-  "navigation_hint": "← কথোপকথন · ? শর্টকাট"
+  "navigation_hint": "← কথোপকথন · ? শর্টকাট",
+  "session_delete": "কথোপকথন মুছুন",
+  "cwd": "কাজের ডিরেক্টরি",
+  "edit": "বার্তা সম্পাদনা",
+  "export": "কথোপকথন রপ্তানি",
+  "forget": "মডেলের রেফারেন্স সরান",
+  "read": "ফাইল পড়ুন",
+  "rename": "কথোপকথনের নাম বদলান",
+  "retry": "আবার পাঠান"
 }

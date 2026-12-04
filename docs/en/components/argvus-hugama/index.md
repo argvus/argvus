@@ -17,3 +17,15 @@ For the GTX 750 Ti configuration using Qwen2.5 3B Q4_K_M, use Settings to select
 Use `/models` and Enter to open the picker. Browse with the arrow keys, select with Enter and close with Esc. The picker lists local GGUF files, including those in the Hugging Face cache, and models from an already-running Ollama instance.
 
 `Enter` send · `Shift+Enter` new line · `F2` commands and warnings · `?` shortcuts · `← / /resume` threads.
+
+Each launch opens a new thread. Use `/sessions` to resume one. Confirm with Enter to switch directories, or cancel with Esc.
+
+- Working directory — `/cd ../` · `!pwd`
+- Delete thread — `/sessions` → `Ctrl+D` → `Ctrl+D`
+- Prompt history — `↑` / `↓`
+- Clear / Exit — `Ctrl+C` / `Ctrl+C Ctrl+C`
+- `.agents/skills/example/SKILL.md` → `$example`
+
+Type `/` to filter commands and Tab to complete. A shell command such as `!pwd` runs locally. Its output (up to 32 KiB) is saved in the conversation and sent as context with your next message. Use Esc to interrupt it.
+
+The prompt wraps automatically and grows to six visible lines. The footer shows Plan beside the warnings while planning is active. Shift+Tab switches modes.

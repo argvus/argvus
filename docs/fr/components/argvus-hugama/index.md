@@ -12,3 +12,15 @@ argvus hugama --workspace /path/to/project
 ```
 
 `Enter` envoyer · `Shift+Enter` saut de ligne · `F2` commandes et avertissements · `?` raccourcis · `← / /resume` conversations.
+
+Chaque lancement ouvre une nouvelle conversation. Utilisez `/sessions` pour en reprendre une. Entrée confirme le changement de dossier et Échap annule.
+
+- Dossier de travail — `/cd ../` · `!pwd`
+- Supprimer la conversation — `/sessions` → `Ctrl+D` → `Ctrl+D`
+- Historique de saisie — `↑` / `↓`
+- Effacer / Quitter — `Ctrl+C` / `Ctrl+C Ctrl+C`
+- `.agents/skills/example/SKILL.md` → `$example`
+
+Tapez `/` pour filtrer les commandes et Tab pour compléter. Une commande comme `!pwd` utilise le shell local. Sa sortie (32 Kio au maximum) est conservée dans la conversation et transmise au modèle avec le message suivant. Échap interrompt la commande.
+
+La saisie revient automatiquement à la ligne et affiche jusqu’à six lignes. Plan apparaît à côté des avertissements pendant la planification. Maj+Tab change de mode.

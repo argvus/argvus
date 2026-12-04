@@ -6,6 +6,12 @@ The CLI links `argvus-hugama` as a library. The Ratatui interface uses the share
 
 llama.cpp uses a private loopback server and the model's chat template. Ollama uses the loopback API and an explicit local model reference. Hugama starts its own Ollama process on demand when the default endpoint is unavailable. Owned processes die with the application and are reaped after use. A per-user lock serializes active inference across terminal sessions.
 
+## Interactive sessions
+
+A new window starts with an unsaved conversation. Each saved conversation can carry its working directory in the JSON body. Older bodies deserialize with an unknown directory. The picker checks the selected revision before deleting a conversation.
+
+Shell submissions use a separate process group with noninteractive stdin. The worker drains combined stdout and stderr and retains at most 32 KiB, plus a truncation marker and exit status. The command and its result become conversation context. Skill references resolve against the current directory at submission time through the bounded workspace reader.
+
 ## Verification
 
 Run `make validate` in the main and optional repositories. The Hugama tests exercise SQLite revision conflicts, endpoint validation, SSE fragmentation and cancellation, Markdown and catalog parsing. The ignored tests exercise installed runtimes and public catalogs.

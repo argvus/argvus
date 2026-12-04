@@ -12,3 +12,15 @@ argvus hugama --workspace /path/to/project
 ```
 
 `Enter` invia · `Shift+Enter` nuova riga · `F2` comandi e avvisi · `?` scorciatoie · `← / /resume` conversazioni.
+
+Ogni avvio apre una nuova conversazione. Usa `/sessions` per riprenderne una. Invio conferma il cambio di directory ed Esc annulla.
+
+- Directory di lavoro — `/cd ../` · `!pwd`
+- Elimina conversazione — `/sessions` → `Ctrl+D` → `Ctrl+D`
+- Cronologia di input — `↑` / `↓`
+- Cancella / Esci — `Ctrl+C` / `Ctrl+C Ctrl+C`
+- `.agents/skills/example/SKILL.md` → `$example`
+
+Digita `/` per filtrare i comandi e premi Tab per completare. Un comando come `!pwd` usa la shell locale. Il risultato (fino a 32 KiB) viene salvato nella conversazione e inviato al modello con il messaggio successivo. Esc interrompe il comando.
+
+Il testo va a capo automaticamente fino a sei righe visibili. Durante la pianificazione, Plan appare accanto agli avvisi. Shift+Tab cambia modalità.

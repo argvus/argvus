@@ -14,6 +14,7 @@ use argvus_hugama::{Conversation, History, Message, Role};
 
 use crate::exec::{Failure, Outcome, is_executable};
 
+mod shell;
 mod tui_frontend;
 
 const USAGE: &str = "argvus hugama [--workspace DIRECTORY]";
@@ -62,6 +63,7 @@ pub fn run(args: &[OsString]) -> Outcome {
 }
 
 enum Update {
+  Shell(String, io::Result<String>),
   Token(String),
   Reasoning(String),
   Progress(String),
@@ -71,6 +73,8 @@ enum Update {
 }
 
 struct Generation {
+  shell_worker: Option<thread::JoinHandle<()>>,
+  started: std::time::Instant,
   events: Receiver<Update>,
   canceled: Arc<AtomicBool>,
 }
@@ -78,11 +82,15 @@ struct Generation {
 impl Drop for Generation {
   fn drop(&mut self) {
     self.canceled.store(true, Ordering::Relaxed);
+    if let Some(worker) = self.shell_worker.take() {
+      let _ = worker.join();
+    }
   }
 }
 
 struct Chat {
   build_mode: bool,
+  cwd: PathBuf,
   workspace: Option<PathBuf>,
   history: History,
   directory: PathBuf,
@@ -103,6 +111,7 @@ struct Chat {
 
 fn blank() -> Conversation {
   Conversation {
+    directory: None,
     title: String::new(),
     model: None,
     messages: Vec::new(),
@@ -145,6 +154,7 @@ impl Chat {
       .and_then(serde_json::Value::as_str)
       .filter(|name| !name.is_empty())
       .map(str::to_owned);
+    let cwd = workspace.clone().unwrap_or_else(|| origin.to_owned());
     let workspace = workspace.or_else(|| {
       let current = origin.to_path_buf();
       if current.parent().is_none()
@@ -166,9 +176,10 @@ impl Chat {
     {
       return Err(Failure::new(tr("invalid_workspace")));
     }
-    let mut chat = Self {
+    Ok(Self {
       build_mode: false,
       workspace,
+      cwd,
       history,
       directory,
       model_directory,
@@ -184,12 +195,11 @@ impl Chat {
       reasoning: String::new(),
       status: String::new(),
       warnings: Vec::new(),
-    };
-    chat.previous();
-    Ok(chat)
+    })
   }
 
   fn save(&mut self) -> Result<(), Failure> {
+    self.conversation.directory = Some(self.cwd.clone());
     if let Some(id) = self.id {
       if !self
         .history
@@ -225,37 +235,6 @@ impl Chat {
   fn warn(&mut self, error: String) {
     self.status.clone_from(&error);
     self.warnings.push(error);
-  }
-
-  fn previous(&mut self) {
-    if self.generation.is_some() {
-      return;
-    }
-    let result = (|| -> Result<_, Failure> {
-      let ids = self.history.list_ids().map_err(Failure::new)?;
-      let position = ids.iter().position(|id| Some(*id) == self.id);
-      let Some(id) = ids.get(position.map_or(0, |index| (index + 1) % ids.len())) else {
-        return Ok(None);
-      };
-      Ok(
-        self
-          .history
-          .load(*id)
-          .map_err(Failure::new)?
-          .map(|(revision, body)| (*id, revision, body)),
-      )
-    })();
-    match result {
-      Ok(Some((id, revision, body))) => {
-        self.id = Some(id);
-        self.revision = revision;
-        self.conversation = body;
-        self.reasoning.clear();
-        self.status.clear();
-      }
-      Ok(None) => {}
-      Err(error) => self.warn(error.message().into()),
-    }
   }
 
   fn copy_response(&mut self) {
@@ -296,6 +275,27 @@ impl Chat {
     if self.generation.is_some() || input.trim().is_empty() {
       return Ok(());
     }
+    if let Some(command) = input.strip_prefix('!') {
+      if command.trim().is_empty() {
+        return Ok(());
+      }
+      let cwd = self.cwd.clone();
+      let command = command.to_owned();
+      let canceled = Arc::new(AtomicBool::new(false));
+      let worker = Arc::clone(&canceled);
+      let (sender, events) = mpsc::channel();
+      let worker = thread::spawn(move || {
+        let result = shell::run(&cwd, &command, &worker);
+        let _ = sender.send(Update::Shell(command, result));
+      });
+      self.generation = Some(Generation {
+        shell_worker: Some(worker),
+        started: std::time::Instant::now(),
+        events,
+        canceled,
+      });
+      return Ok(());
+    }
     let command = input.split_whitespace().next().unwrap_or_default();
     let edit = input.strip_prefix("/edit ");
     if command == "/retry" || edit.is_some() {
@@ -331,6 +331,20 @@ impl Chat {
     } else {
       return Err(Failure::new(tr("choose_model")));
     };
+    let mut skills = Vec::new();
+    for word in input.split_whitespace() {
+      if let Some(name) = word.strip_prefix('$')
+        && !name.is_empty()
+        && name
+          .chars()
+          .all(|c| c.is_alphanumeric() || matches!(c, '-' | '_'))
+      {
+        let relative = Path::new(".agents/skills").join(name).join("SKILL.md");
+        let body =
+          argvus_hugama::workspace::read_text(&self.cwd, &relative, 32768).map_err(Failure::new)?;
+        skills.push(format!("Skill {name}\n{body}"));
+      }
+    }
     let original = self.conversation.clone();
     if let Some(index) = replace {
       self.conversation.messages.truncate(index);
@@ -355,6 +369,15 @@ impl Chat {
     }
     self.reasoning.clear();
     let mut messages = self.conversation.messages.clone();
+    if !skills.is_empty() {
+      messages.insert(
+        0,
+        Message {
+          role: Role::System,
+          content: skills.join("\n\n"),
+        },
+      );
+    }
     if let Some(root) = &self.workspace
       && let Ok(instructions) =
         argvus_hugama::workspace::read_text(root, Path::new("AGENTS.md"), 16 * 1024)
@@ -453,8 +476,13 @@ impl Chat {
       });
       let _ = sender.send(Update::Finished(result.map_err(|error| error.to_string())));
     });
-    self.generation = Some(Generation { events, canceled });
-    self.status = tr("generating").into();
+    self.generation = Some(Generation {
+      shell_worker: None,
+      started: std::time::Instant::now(),
+      events,
+      canceled,
+    });
+    self.status.clear();
     Ok(())
   }
 
@@ -462,11 +490,7 @@ impl Chat {
     match input {
       "/plan" | "/build" => {
         self.build_mode = input == "/build";
-        self.status = if self.build_mode {
-          "Build".into()
-        } else {
-          "Plan".into()
-        };
+        self.status.clear();
         return Ok(());
       }
       "/new" => {
@@ -476,13 +500,44 @@ impl Chat {
       }
       _ => {}
     }
+    if input == "/cd" {
+      self.model_output = self.cwd.display().to_string();
+      return Ok(());
+    }
+    if let Some(argument) = input.strip_prefix("/cd ") {
+      let argument = Path::new(argument.trim());
+      let path = if let Ok(tail) = argument.strip_prefix("~") {
+        PathBuf::from(std::env::var_os("HOME").ok_or_else(|| Failure::new(tr("missing_home")))?)
+          .join(tail)
+      } else {
+        self.cwd.join(argument)
+      }
+      .canonicalize()
+      .map_err(Failure::new)?;
+      if !path.is_dir() {
+        return Err(Failure::new(tr("invalid_workspace")));
+      }
+      let previous = std::mem::replace(&mut self.cwd, path.clone());
+      if self.id.is_some()
+        && let Err(error) = self.save()
+      {
+        self.cwd = previous;
+        self.conversation.directory = Some(self.cwd.clone());
+        return Err(error);
+      }
+      self.workspace = Some(path);
+      return Ok(());
+    }
     if let Some(path) = input.strip_prefix("/workspace ") {
-      let path = Path::new(path.trim())
+      let path = self
+        .cwd
+        .join(path.trim())
         .canonicalize()
         .map_err(Failure::new)?;
       if !path.is_dir() || path.parent().is_none() {
         return Err(Failure::new(tr("invalid_workspace")));
       }
+      self.cwd = path.clone();
       self.workspace = Some(path);
       self.clear();
       self.build_mode = false;
@@ -499,7 +554,7 @@ impl Chat {
       return Ok(());
     }
     if input == "/help" {
-      self.model_output = tr("actions").into();
+      self.model_output = tui_frontend::command_help();
       return Ok(());
     }
     if let Some(title) = input.strip_prefix("/rename ") {
@@ -543,7 +598,7 @@ impl Chat {
         .create_new(true)
         .write(true)
         .mode(0o600)
-        .open(path.trim())
+        .open(self.cwd.join(path.trim()))
         .map_err(Failure::new)?;
       writeln!(file, "# {}\n", self.conversation.title).map_err(Failure::new)?;
       for message in &self.conversation.messages {
@@ -704,8 +759,13 @@ impl Chat {
         selectable,
       ));
     });
-    self.generation = Some(Generation { events, canceled });
-    self.status = tr("working").into();
+    self.generation = Some(Generation {
+      shell_worker: None,
+      started: std::time::Instant::now(),
+      events,
+      canceled,
+    });
+    self.status.clear();
     Ok(())
   }
 
@@ -720,6 +780,29 @@ impl Chat {
     let mut changed = false;
     while let Some(generation) = &self.generation {
       match generation.events.try_recv() {
+        Ok(Update::Shell(command, result)) => {
+          self.generation = None;
+          match result {
+            Ok(output) => {
+              if self.conversation.title.is_empty() {
+                self.conversation.title = command.chars().take(72).collect();
+              }
+              self.conversation.messages.push(Message {
+                role: Role::User,
+                content: format!("!{command}"),
+              });
+              self.conversation.messages.push(Message {
+                role: Role::Assistant,
+                content: format!("```text\n{output}\n```"),
+              });
+              if let Err(error) = self.save() {
+                self.warn(error.message().into());
+              }
+            }
+            Err(error) => self.warn(error.to_string()),
+          }
+          changed = true;
+        }
         Ok(Update::Token(text)) => {
           changed = true;
           self.response.push_str(&text);
@@ -790,21 +873,13 @@ impl Chat {
     changed
   }
 
-  fn transcript(&self) -> String {
+  fn pending_transcript(&self) -> String {
     let mut output = String::new();
-    for message in &self.conversation.messages {
-      let role = match message.role {
-        Role::User => tr("user"),
-        Role::Assistant => tr("assistant"),
-        Role::System => tr("system"),
-      };
-      output.push_str(&format!("**{role}**\n{}\n\n", message.content));
-    }
     if !self.reasoning.is_empty() {
       output.push_str(&format!("{}\n{}\n\n", tr("reasoning"), self.reasoning));
     }
     if !self.response.is_empty() {
-      output.push_str(&format!("**{}**\n{}", tr("assistant"), self.response));
+      output.push_str(&self.response);
     }
     if !self.model_output.is_empty() {
       output.push_str(&self.model_output);

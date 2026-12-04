@@ -12,3 +12,15 @@ argvus hugama --workspace /path/to/project
 ```
 
 `Enter` gửi · `Shift+Enter` xuống dòng · `F2` lệnh và cảnh báo · `?` phím tắt · `← / /resume` hội thoại.
+
+Mỗi lần mở ứng dụng sẽ bắt đầu cuộc trò chuyện mới. Dùng `/sessions` để tiếp tục cuộc trò chuyện cũ. Nhấn Enter để xác nhận đổi thư mục hoặc Esc để hủy.
+
+- Thư mục làm việc — `/cd ../` · `!pwd`
+- Xóa cuộc trò chuyện — `/sessions` → `Ctrl+D` → `Ctrl+D`
+- Lịch sử nhập — `↑` / `↓`
+- Xóa / Thoát — `Ctrl+C` / `Ctrl+C Ctrl+C`
+- `.agents/skills/example/SKILL.md` → `$example`
+
+Nhập `/` để lọc lệnh và nhấn Tab để hoàn thành. Các lệnh như `!pwd` chạy trong shell cục bộ. Đầu ra (tối đa 32 KiB) được lưu vào cuộc trò chuyện và gửi cho mô hình cùng tin nhắn tiếp theo. Nhấn Esc để ngắt.
+
+Văn bản tự xuống dòng và ô nhập mở rộng tối đa sáu dòng. Khi lập kế hoạch, Plan xuất hiện cạnh cảnh báo. Nhấn Shift+Tab để đổi chế độ.

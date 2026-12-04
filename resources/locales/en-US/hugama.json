@@ -1,4 +1,5 @@
 {
+  "confirm_exit": "Clear / Exit · Ctrl+C",
   "requires_ai": "ARGVUS Hugama requires the optional argvus-ai package. Install it with: sudo pacman -S argvus-ai",
   "missing_home": "Home directory unavailable",
   "changed": "Conversation changed in another session",
@@ -15,7 +16,7 @@
   "new": "New",
   "history": "History",
   "cancel": "Cancel",
-  "tui_keys": "Enter  send\nShift+Enter / Alt+Enter / Ctrl+J  new line\nShift+Tab  Plan / Build\n←  threads\nF2  commands and warnings\nCtrl+O  Response copied\nHome / Ctrl+A  ⇤     End / Ctrl+E  ⇥\nPgUp / PgDn  ↑ ↓\nEsc  Cancel",
+  "tui_keys": "Enter  send\nShift+Enter / Alt+Enter / Ctrl+J  new line\nShift+Tab  Plan / Build\n←  threads\nF2  commands and warnings\nCtrl+O  Response copied\nHome / Ctrl+A  ⇤     End / Ctrl+E  ⇥\nPgUp / PgDn  ↑ ↓\nEsc  Cancel\n↑ ↓  Prompt history\nCtrl+C × 2  Clear / Exit\nCtrl+D × 2  Delete thread",
   "actions_hint": "Type /help for model management and settings",
   "actions": "/models · /set · /new · /resume · /rename · /plan · /build · /workspace · /read\n/inspect · /import · /forget · /devices · /retry · /edit · /system · /export",
   "settings_hint": "/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -",
@@ -72,5 +73,13 @@
   "composer_hint": "Ask Hugama to do abything",
   "model_filter": "Type to filter",
   "no_matching_models": "No models match the filter.",
-  "navigation_hint": "← for threads · ? for shortcuts"
+  "navigation_hint": "← for threads · ? for shortcuts",
+  "session_delete": "Delete thread",
+  "cwd": "Working directory",
+  "edit": "Edit message",
+  "export": "Export conversation",
+  "forget": "Forget model",
+  "read": "Read file",
+  "rename": "Rename conversation",
+  "retry": "Retry last message"
 }

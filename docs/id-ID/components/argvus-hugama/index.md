@@ -12,3 +12,15 @@ argvus hugama --workspace /path/to/project
 ```
 
 `Enter` kirim · `Shift+Enter` baris baru · `F2` perintah dan peringatan · `?` pintasan · `← / /resume` percakapan.
+
+Setiap kali dibuka, Hugama memulai percakapan baru. Gunakan `/sessions` untuk melanjutkan percakapan. Enter mengonfirmasi perubahan direktori dan Esc membatalkannya.
+
+- Direktori kerja — `/cd ../` · `!pwd`
+- Hapus percakapan — `/sessions` → `Ctrl+D` → `Ctrl+D`
+- Riwayat masukan — `↑` / `↓`
+- Bersihkan / Keluar — `Ctrl+C` / `Ctrl+C Ctrl+C`
+- `.agents/skills/example/SKILL.md` → `$example`
+
+Ketik `/` untuk memfilter perintah dan tekan Tab untuk melengkapi. Perintah seperti `!pwd` berjalan di shell lokal. Keluarannya (hingga 32 KiB) disimpan dalam percakapan dan dikirim sebagai konteks bersama pesan berikutnya. Tekan Esc untuk menghentikannya.
+
+Teks otomatis beralih baris dan kolom masukan menampilkan hingga enam baris. Saat perencanaan aktif, Plan muncul di samping peringatan. Shift+Tab mengganti mode.

@@ -1,4 +1,5 @@
 {
+  "confirm_exit": "Leeren / Beenden · Ctrl+C",
   "requires_ai": "ARGVUS Hugama benötigt das optionale Paket argvus-ai. Installation mit: sudo pacman -S argvus-ai",
   "missing_home": "Home directory unavailable",
   "changed": "Conversation changed in another session",
@@ -15,7 +16,7 @@
   "new": "Neu",
   "history": "Verlauf",
   "cancel": "Abbrechen",
-  "tui_keys": "Enter  senden\nShift+Enter / Alt+Enter / Ctrl+J  Zeilenumbruch\nShift+Tab  Plan / Build\n←  Unterhaltungen\nF2  Befehle und Warnungen\nCtrl+O  Response copied\nHome / Ctrl+A  ⇤     End / Ctrl+E  ⇥\nPgUp / PgDn  ↑ ↓\nEsc  Abbrechen",
+  "tui_keys": "Enter  senden\nShift+Enter / Alt+Enter / Ctrl+J  Zeilenumbruch\nShift+Tab  Plan / Build\n←  Unterhaltungen\nF2  Befehle und Warnungen\nCtrl+O  Response copied\nHome / Ctrl+A  ⇤     End / Ctrl+E  ⇥\nPgUp / PgDn  ↑ ↓\nEsc  Abbrechen\n↑ ↓  Eingabeverlauf\nCtrl+C × 2  Leeren / Beenden\nCtrl+D × 2  Chat löschen",
   "actions_hint": "Type /help for model management and settings",
   "actions": "/models · /set · /new · /resume · /rename · /plan · /build · /workspace · /read\n/inspect · /import · /forget · /devices · /retry · /edit · /system · /export",
   "settings_hint": "/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -",
@@ -72,5 +73,13 @@
   "composer_hint": "Ask Hugama to do abything",
   "model_filter": "Type to filter",
   "no_matching_models": "No models match the filter.",
-  "navigation_hint": "← Unterhaltungen · ? Tastenkürzel"
+  "navigation_hint": "← Unterhaltungen · ? Tastenkürzel",
+  "session_delete": "Chat löschen",
+  "cwd": "Arbeitsverzeichnis",
+  "edit": "Nachricht bearbeiten",
+  "export": "Chat exportieren",
+  "forget": "Modell entfernen",
+  "read": "Datei lesen",
+  "rename": "Chat umbenennen",
+  "retry": "Nachricht erneut senden"
 }

@@ -16,3 +16,15 @@ Na GTX 750 Ti com Qwen2.5 3B Q4_K_M, selecione `Vulkan0`, três camadas de GPU, 
 Use `/models` e Enter para abrir o seletor. Navegue com as setas, selecione com Enter e feche com Esc. A lista mostra modelos do Ollama já em execução e arquivos GGUF locais, incluindo o cache do Hugging Face.
 
 `Enter` enviar · `Shift+Enter` nova linha · `F2` comandos e avisos · `?` atalhos · `← / /resume` conversas.
+
+Cada arranque inicia uma conversa nova. Use `/sessions` para retomar outra. Confirme com Enter para mudar de diretório ou cancele com Esc.
+
+- Diretório de trabalho — `/cd ../` · `!pwd`
+- Eliminar conversa — `/sessions` → `Ctrl+D` → `Ctrl+D`
+- Histórico do prompt — `↑` / `↓`
+- Limpar / Sair — `Ctrl+C` / `Ctrl+C Ctrl+C`
+- `.agents/skills/example/SKILL.md` → `$example`
+
+Escreva `/` para filtrar os comandos e use Tab para completar. Um comando como `!pwd` é executado na shell local. O resultado (até 32 KiB) fica na conversa e é enviado como contexto com a mensagem seguinte. Use Esc para interromper.
+
+O texto do prompt muda de linha automaticamente, até seis linhas visíveis. O rodapé mostra Plan junto dos avisos durante o planeamento. Shift+Tab alterna o modo.
