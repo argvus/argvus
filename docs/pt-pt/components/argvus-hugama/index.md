@@ -30,3 +30,5 @@ Escreva `/` para filtrar os comandos e use Tab para completar. Um comando como `
 O texto do prompt muda de linha automaticamente, até seis linhas visíveis. O rodapé mostra Plan mode junto dos avisos durante o planeamento. Shift+Tab alterna o modo.
 
 `?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)
+
+O seletor de modelos abre no rodapé. Um ponto assinala o modelo atual. A segunda coluna apresenta os metadados GGUF ou os detalhes do Ollama disponíveis.

@@ -5,7 +5,11 @@ use argvus_hugama::inference::Runtime;
 
 type Error = Box<dyn std::error::Error + Send + Sync>;
 
-pub(super) fn run(directory: &Path, input: &str) -> Result<String, Error> {
+pub(super) fn run(
+  directory: &Path,
+  input: &str,
+  descriptions: &mut std::collections::HashMap<String, String>,
+) -> Result<String, Error> {
   let (action, argument) = input.split_once(char::is_whitespace).unwrap_or((input, ""));
   let argument = argument.trim();
   match action {
@@ -41,7 +45,12 @@ pub(super) fn run(directory: &Path, input: &str) -> Result<String, Error> {
         })
       });
       if action == "/models" {
-        results.extend(Runtime::running_ollama_models().unwrap_or_default());
+        for (name, summary) in Runtime::running_ollama_catalog().unwrap_or_default() {
+          if !summary.is_empty() {
+            descriptions.insert(name.clone(), summary);
+          }
+          results.push(name);
+        }
       }
       Ok(results.join("\n"))
     }

@@ -26,3 +26,5 @@ Komutları süzmek için `/` yazın ve tamamlamak için Tab tuşuna basın. `!pw
 Metin otomatik olarak alt satıra kayar ve giriş alanı altı satıra kadar genişler. Planlama sırasında uyarıların yanında Plan mode görünür. Shift+Tab ile kip değiştirilir.
 
 `?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)
+
+Model listesi altta açılır. Etkin model bir noktayla işaretlenir. İkinci sütunda kullanılabilir GGUF üst verileri veya Ollama ayrıntıları gösterilir.

@@ -26,3 +26,5 @@ argvus hugama --workspace /path/to/project
 输入框自动换行，最多显示六行。规划时，警告旁会显示 Plan。按 Shift+Tab 切换模式。
 
 `?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)
+
+模型选择器在底部打开。圆点标记当前模型，右栏显示可用的 GGUF 元数据或 Ollama 模型信息。

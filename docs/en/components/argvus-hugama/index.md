@@ -31,3 +31,5 @@ Type `/` to filter commands and Tab to complete. A shell command such as `!pwd` 
 The prompt wraps automatically and grows to six visible lines. The footer shows Plan mode beside the warnings while planning is active. Shift+Tab switches modes.
 
 `?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)
+
+The model picker opens at the bottom. A dot marks the current model. The second column shows available GGUF metadata or Ollama model details.

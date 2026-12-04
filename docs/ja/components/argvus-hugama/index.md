@@ -26,3 +26,5 @@ argvus hugama --workspace /path/to/project
 入力欄は自動で折り返し、最大 6 行まで広がります。計画中は警告の横に Plan mode と表示されます。Shift+Tab でモードを切り替えます。
 
 `?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)
+
+画面下部のモデル一覧では、現在のモデルに点が付きます。右の列には取得できた GGUF メタデータまたは Ollama の情報が表示されます。

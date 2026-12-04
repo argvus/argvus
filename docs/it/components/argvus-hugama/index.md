@@ -26,3 +26,5 @@ Digita `/` per filtrare i comandi e premi Tab per completare. Un comando come `!
 Il testo va a capo automaticamente fino a sei righe visibili. Durante la pianificazione, Plan mode appare accanto agli avvisi. Shift+Tab cambia modalità.
 
 `?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)
+
+Il selettore si apre in basso. Un punto indica il modello attivo. La seconda colonna mostra i metadati GGUF o i dettagli Ollama disponibili.

@@ -26,3 +26,5 @@ Mit `/` lassen sich Befehle filtern und mit Tab vervollständigen. Befehle wie `
 Die Eingabe bricht automatisch um und wächst auf bis zu sechs sichtbare Zeilen. Bei aktiver Planung steht Plan mode neben den Warnungen. Umschalt+Tab wechselt den Modus.
 
 `?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)
+
+Die Modellauswahl öffnet sich unten. Ein Punkt kennzeichnet das aktuelle Modell. Die zweite Spalte zeigt verfügbare GGUF-Metadaten oder Ollama-Details.

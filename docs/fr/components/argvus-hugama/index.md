@@ -26,3 +26,5 @@ Tapez `/` pour filtrer les commandes et Tab pour compléter. Une commande comme 
 La saisie revient automatiquement à la ligne et affiche jusqu’à six lignes. Plan mode apparaît à côté des avertissements pendant la planification. Maj+Tab change de mode.
 
 `?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)
+
+Le sélecteur s’ouvre en bas de l’écran. Un point indique le modèle actif. La deuxième colonne affiche les métadonnées GGUF ou les détails Ollama disponibles.

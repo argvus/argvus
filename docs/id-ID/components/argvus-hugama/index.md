@@ -26,3 +26,5 @@ Ketik `/` untuk memfilter perintah dan tekan Tab untuk melengkapi. Perintah sepe
 Teks otomatis beralih baris dan kolom masukan menampilkan hingga enam baris. Saat perencanaan aktif, Plan mode muncul di samping peringatan. Shift+Tab mengganti mode.
 
 `?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)
+
+Pemilih model terbuka di bagian bawah. Titik menandai model aktif. Kolom kedua menampilkan metadata GGUF atau detail Ollama yang tersedia.

@@ -26,3 +26,5 @@ argvus hugama --workspace /path/to/project
 입력란은 자동으로 줄을 바꾸며 최대 여섯 줄까지 표시합니다. 계획 중에는 경고 옆에 Plan이 표시됩니다. Shift+Tab으로 모드를 전환합니다.
 
 `?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)
+
+화면 아래 모델 목록에서 점은 현재 모델을 나타냅니다. 오른쪽 열에는 사용 가능한 GGUF 메타데이터 또는 Ollama 정보가 표시됩니다.

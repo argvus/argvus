@@ -26,3 +26,5 @@ Nhập `/` để lọc lệnh và nhấn Tab để hoàn thành. Các lệnh nh�
 Văn bản tự xuống dòng và ô nhập mở rộng tối đa sáu dòng. Khi lập kế hoạch, Plan mode xuất hiện cạnh cảnh báo. Nhấn Shift+Tab để đổi chế độ.
 
 `?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)
+
+Danh sách mô hình mở ở phía dưới. Dấu chấm đánh dấu mô hình hiện tại. Cột thứ hai hiển thị siêu dữ liệu GGUF hoặc thông tin Ollama nếu có.

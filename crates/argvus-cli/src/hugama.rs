@@ -62,13 +62,15 @@ pub fn run(args: &[OsString]) -> Outcome {
   }
 }
 
+type ModelDescriptions = std::collections::HashMap<String, String>;
+
 enum Update {
   Shell(String, io::Result<String>),
   Token(String),
   Reasoning(String),
   Progress(String),
   Warning(String),
-  ModelResult(Result<String, String>, bool),
+  ModelResult(Result<String, String>, bool, ModelDescriptions),
   Finished(Result<(), String>),
 }
 
@@ -98,6 +100,7 @@ struct Chat {
   default_model: Option<String>,
   model_output: String,
   available_models: Vec<String>,
+  model_descriptions: ModelDescriptions,
   options: Options,
   id: Option<i64>,
   revision: i64,
@@ -186,6 +189,7 @@ impl Chat {
       default_model,
       model_output: String::new(),
       available_models: Vec::new(),
+      model_descriptions: ModelDescriptions::new(),
       options,
       id: None,
       revision: 0,
@@ -743,7 +747,8 @@ impl Chat {
     let (sender, events) = mpsc::channel();
     let canceled = Arc::new(AtomicBool::new(false));
     thread::spawn(move || {
-      let result = crate::hugama_actions::run(&directory, &input);
+      let mut descriptions = ModelDescriptions::new();
+      let result = crate::hugama_actions::run(&directory, &input, &mut descriptions);
       let result = result.map(|output| {
         if imported.is_empty() {
           output
@@ -759,9 +764,30 @@ impl Chat {
           entries.join("\n")
         }
       });
+      if selectable && let Ok(output) = &result {
+        for path in output.lines().filter(|path| Path::new(path).is_absolute()) {
+          if let Ok(metadata) = argvus_hugama::gguf::inspect(Path::new(path)) {
+            let description = [
+              "general.description",
+              "general.name",
+              "general.architecture",
+            ]
+            .iter()
+            .filter_map(|key| metadata[key].as_str())
+            .find(|value| !value.trim().is_empty());
+            if let Some(value) = description {
+              descriptions.insert(
+                path.to_owned(),
+                value.split_whitespace().collect::<Vec<_>>().join(" "),
+              );
+            }
+          }
+        }
+      }
       let _ = sender.send(Update::ModelResult(
         result.map_err(|error| error.to_string()),
         selectable,
+        descriptions,
       ));
     });
     self.generation = Some(Generation {
@@ -824,7 +850,7 @@ impl Chat {
           self.status = progress;
           changed = true;
         }
-        Ok(Update::ModelResult(result, selectable)) => {
+        Ok(Update::ModelResult(result, selectable, descriptions)) => {
           let canceled = generation.canceled.load(Ordering::Relaxed);
           self.generation = None;
           self.status.clear();
@@ -834,6 +860,7 @@ impl Chat {
             match result {
               Ok(output) => {
                 if selectable {
+                  self.model_descriptions = descriptions;
                   self.available_models = output.lines().map(str::to_owned).collect();
                 } else {
                   self.model_output = output;

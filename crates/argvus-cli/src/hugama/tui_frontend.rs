@@ -750,23 +750,17 @@ fn terminal_loop(
       if let Some(index) = choosing_model {
         use ratatui::{
           layout::Rect,
-          widgets::{Clear, List, ListItem, ListState},
+          widgets::{Clear, Padding, Row, Table, TableState},
         };
         let screen = frame.area();
-        let width = screen.width.saturating_sub(2).min(76);
-        let height = screen.height.saturating_sub(2).min(16);
-        let area = Rect::new(
-          screen.x + (screen.width - width) / 2,
-          screen.y + (screen.height - height) / 2,
-          width,
-          height,
-        );
+        let height = (choices.len().clamp(1, 12) as u16 + 4).min(screen.height);
+        let area = Rect::new(screen.x, screen.bottom() - height, screen.width, height);
         frame.render_widget(Clear, area);
-        let block = Block::bordered()
-          .style(Style::default().fg(theme.foreground).bg(theme.surface))
-          .border_style(Style::default().fg(theme.accent))
+        let block = Block::default()
+          .style(base.bg(theme.surface))
+          .padding(Padding::new(1, 1, 1, 1))
           .title(format!(
-            "{} · {}",
+            " {} · {}",
             tr("models"),
             if filter.is_empty() {
               tr("model_filter")
@@ -790,28 +784,36 @@ fn terminal_loop(
             area,
           );
         } else {
-          let rows = choices.iter().map(|model| {
-            if let Some(name) = std::path::Path::new(model)
-              .file_name()
-              .filter(|_| model.starts_with('/'))
-            {
-              ListItem::new(format!("GGUF · {}", name.to_string_lossy()))
+          let rows = choices.iter().enumerate().map(|(i, id)| {
+            let local = id.starts_with('/');
+            let name = if local {
+              std::path::Path::new(id)
+                .file_name()
+                .and_then(|s| s.to_str())
+                .unwrap_or(id)
             } else {
-              ListItem::new(format!("Ollama · {model}"))
-            }
+              id
+            };
+            let marker = if *id == &model { " ●" } else { "" };
+            let summary = chat
+              .model_descriptions
+              .get(*id)
+              .map(String::as_str)
+              .unwrap_or(if local { "GGUF" } else { "Ollama" });
+            Row::new([format!("{}. {name}{marker}", i + 1), summary.to_owned()])
           });
-          let list = List::new(rows)
+          let table = Table::new(rows, [Constraint::Percentage(48), Constraint::Fill(1)])
             .block(block)
-            .highlight_symbol("▶ ")
-            .highlight_style(
-              Style::default()
+            .highlight_symbol("› ")
+            .row_highlight_style(
+              base
                 .fg(theme.selected_foreground)
                 .bg(theme.selected_background),
             );
           frame.render_stateful_widget(
-            list,
+            table,
             area,
-            &mut ListState::default().with_selected(Some(index)),
+            &mut TableState::default().with_selected(Some(index)),
           );
         }
       }

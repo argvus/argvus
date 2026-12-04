@@ -241,6 +241,15 @@ impl Runtime {
 
   /// Query an already-running local Ollama without starting a runtime.
   pub fn running_ollama_models() -> Result<Vec<String>> {
+    Ok(
+      Self::running_ollama_catalog()?
+        .into_iter()
+        .map(|(name, _)| name)
+        .collect(),
+    )
+  }
+
+  pub fn running_ollama_catalog() -> Result<Vec<(String, String)>> {
     let endpoint = loopback_endpoint(OLLAMA_ENDPOINT).ok_or("Invalid Ollama endpoint")?;
     let client = Client::builder()
       .no_proxy()
@@ -254,10 +263,20 @@ impl Runtime {
       ollama: true,
       api_key: None,
     }
-    .ollama_models()
+    .ollama_catalog()
   }
 
   pub fn ollama_models(&self) -> Result<Vec<String>> {
+    Ok(
+      self
+        .ollama_catalog()?
+        .into_iter()
+        .map(|(name, _)| name)
+        .collect(),
+    )
+  }
+
+  fn ollama_catalog(&self) -> Result<Vec<(String, String)>> {
     let body: Value = self
       .request(reqwest::Method::GET, "/api/tags")
       .send()?
@@ -270,9 +289,18 @@ impl Runtime {
         .flatten()
         .filter(|model| model["remote_host"].as_str().is_none_or(str::is_empty))
         .filter(|model| model["remote_model"].as_str().is_none_or(str::is_empty))
-        .filter_map(|model| model["name"].as_str())
-        .filter(|name| explicit_local(name).is_ok())
-        .map(str::to_owned)
+        .filter_map(|model| {
+          let name = model["name"].as_str()?;
+          explicit_local(name).ok()?;
+          let details = &model["details"];
+          let summary = ["family", "parameter_size", "quantization_level"]
+            .iter()
+            .filter_map(|key| details[key].as_str())
+            .filter(|s| !s.is_empty())
+            .collect::<Vec<_>>()
+            .join(" · ");
+          Some((name.to_owned(), summary))
+        })
         .collect(),
     )
   }
