@@ -224,6 +224,8 @@ argvus removable-devices --tui
 argvus removable-devices --tui devices
 ```
 
+Enter mở tác nhân trong cửa sổ riêng và đóng trình chọn.
+
 ### ARGVUS Calculator (TUI)
 
 ```sh

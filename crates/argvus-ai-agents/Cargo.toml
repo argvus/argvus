@@ -20,3 +20,7 @@ gtk4-layer-shell.workspace = true
 serde_json.workspace = true
 resvg.workspace = true
 image.workspace = true
+libc.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

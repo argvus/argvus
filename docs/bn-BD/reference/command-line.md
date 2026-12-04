@@ -209,6 +209,8 @@ argvus removable-devices --tui
 argvus removable-devices --tui devices
 ```
 
+Enter এজেন্টকে আলাদা উইন্ডোতে খোলে এবং নির্বাচক বন্ধ করে।
+
 ### ARGVUS Calculator (TUI)
 
 ```sh

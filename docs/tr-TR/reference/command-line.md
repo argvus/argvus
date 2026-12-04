@@ -226,6 +226,8 @@ argvus removable-devices --tui
 argvus removable-devices --tui devices
 ```
 
+Enter, aracıyı ayrı bir pencerede açar ve seçiciyi kapatır.
+
 ### ARGVUS Calculator (TUI)
 
 ```sh

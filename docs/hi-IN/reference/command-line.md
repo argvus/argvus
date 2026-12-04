@@ -219,6 +219,8 @@ argvus removable-devices --tui
 argvus removable-devices --tui devices
 ```
 
+Enter एजेंट को अलग विंडो में खोलता है और चयनकर्ता को बंद करता है।
+
 ### ARGVUS Calculator (TUI)
 
 ```sh

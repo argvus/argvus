@@ -182,9 +182,11 @@ dependencies = [
  "gtk4",
  "gtk4-layer-shell",
  "image",
+ "libc",
  "ratatui",
  "resvg",
  "serde_json",
+ "tempfile",
 ]
 
 [[package]]

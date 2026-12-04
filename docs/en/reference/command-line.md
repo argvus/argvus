@@ -232,6 +232,8 @@ argvus removable-devices --tui
 argvus removable-devices --tui devices
 ```
 
+Enter opens the agent in a separate window and closes the picker.
+
 ### ARGVUS Calculator (TUI)
 
 ```sh

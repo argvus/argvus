@@ -223,6 +223,8 @@ argvus removable-devices --tui
 argvus removable-devices --tui devices
 ```
 
+Enter キーを押すと、エージェントが別ウィンドウで開き、セレクターが閉じます。
+
 ### ARGVUS Calculator (TUI)
 
 ```sh

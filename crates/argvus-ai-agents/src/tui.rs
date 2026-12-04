@@ -8,6 +8,7 @@ use crossterm::event::{self, Event, KeyCode, KeyEventKind, KeyModifiers};
 use ratatui::{style::Style, text::Line, widgets::Paragraph};
 use std::{
   io::{self, IsTerminal},
+  os::unix::process::CommandExt,
   process::{Command, Stdio},
   thread::{self, JoinHandle},
   time::Duration,
@@ -150,14 +151,29 @@ pub(super) fn run(agents: &[Agent], ai: &I18n, uninstall: bool) -> io::Result<()
         if let Some(agent) = confirmation.take().or(agent.filter(|_| !uninstall)) {
           let id = agent.id;
           job = Some(thread::spawn(move || {
-            Command::new("argvus-ai")
+            let mut command = Command::new("argvus-ai");
+            command
               .args([if uninstall { "uninstall" } else { "launch" }, id])
               .env("ARGVUS_AI_GRAPHICAL", "0")
               .stdin(Stdio::null())
               .stdout(Stdio::null())
-              .stderr(Stdio::null())
-              .status()
-              .map(|status| status.success())
+              .stderr(Stdio::null());
+            if uninstall {
+              return command.status().map(|status| status.success());
+            }
+
+            command.env_remove("ARGVUS_APP_WINDOW");
+            // SAFETY: setsid is async-signal-safe. The child needs its own
+            // session so closing the picker terminal cannot hang it up.
+            unsafe {
+              command.pre_exec(|| {
+                if libc::setsid() == -1 {
+                  return Err(io::Error::last_os_error());
+                }
+                Ok(())
+              });
+            }
+            command.spawn().map(|_| true)
           }));
         } else {
           confirmation = agent;

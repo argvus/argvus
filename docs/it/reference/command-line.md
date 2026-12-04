@@ -223,6 +223,8 @@ argvus removable-devices --tui
 argvus removable-devices --tui devices
 ```
 
+Invio apre l’agente in una finestra separata e chiude il selettore.
+
 ### ARGVUS Calculator (TUI)
 
 ```sh

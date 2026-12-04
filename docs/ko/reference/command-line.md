@@ -223,6 +223,8 @@ argvus removable-devices --tui
 argvus removable-devices --tui devices
 ```
 
+Enter를 누르면 에이전트가 별도 창에서 열리고 선택기가 닫힙니다.
+
 ### ARGVUS Calculator (TUI)
 
 ```sh

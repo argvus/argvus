@@ -224,6 +224,8 @@ argvus removable-devices --tui
 argvus removable-devices --tui devices
 ```
 
+يفتح Enter الوكيل في نافذة منفصلة ويغلق المحدد.
+
 ### ARGVUS Calculator (TUI)
 
 ```sh

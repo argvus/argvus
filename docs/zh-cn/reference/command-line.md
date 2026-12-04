@@ -223,6 +223,8 @@ argvus removable-devices --tui
 argvus removable-devices --tui devices
 ```
 
+按 Enter 在独立窗口中打开代理并关闭选择器。
+
 ### ARGVUS Calculator (TUI)
 
 ```sh
