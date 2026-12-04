@@ -28,3 +28,5 @@ Il testo va a capo automaticamente fino a sei righe visibili. Durante la pianifi
 `?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)
 
 Il selettore si apre in basso. Un punto indica il modello attivo. La seconda colonna mostra i metadati GGUF o i dettagli Ollama disponibili.
+
+L’output della shell appare compresso sotto il comando. Ctrl+T lo espande. I suggerimenti usano AGENTS.md e la cartella delle skill del progetto.

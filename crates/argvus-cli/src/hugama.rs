@@ -112,6 +112,20 @@ struct Chat {
   warnings: Vec<String>,
 }
 
+fn skill_file(root: &Path, name: &str) -> io::Result<String> {
+  let root = root.canonicalize()?;
+  if !root.join("AGENTS.md").is_file() {
+    return Err(io::Error::new(io::ErrorKind::NotFound, "AGENTS.md"));
+  }
+  let path = root
+    .join(".agents/skills")
+    .join(name)
+    .join("SKILL.md")
+    .canonicalize()?;
+  let relative = path.strip_prefix(&root).map_err(io::Error::other)?;
+  argvus_hugama::workspace::read_text(&root, relative, 32768)
+}
+
 fn blank() -> Conversation {
   Conversation {
     directory: None,
@@ -348,9 +362,7 @@ impl Chat {
           .chars()
           .all(|c| c.is_alphanumeric() || matches!(c, '-' | '_'))
       {
-        let relative = Path::new(".agents/skills").join(name).join("SKILL.md");
-        let body =
-          argvus_hugama::workspace::read_text(&self.cwd, &relative, 32768).map_err(Failure::new)?;
+        let body = skill_file(&self.cwd, name).map_err(Failure::new)?;
         references.push(format!("Skill {name}\n{body}"));
       }
     }
@@ -910,9 +922,7 @@ impl Chat {
     if !self.reasoning.is_empty() {
       output.push_str(&format!("{}\n{}\n\n", tr("reasoning"), self.reasoning));
     }
-    if !self.response.is_empty() {
-      output.push_str(&self.response);
-    }
+
     if !self.model_output.is_empty() {
       output.push_str(&self.model_output);
     }

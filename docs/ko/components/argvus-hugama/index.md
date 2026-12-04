@@ -28,3 +28,5 @@ argvus hugama --workspace /path/to/project
 `?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)
 
 화면 아래 모델 목록에서 점은 현재 모델을 나타냅니다. 오른쪽 열에는 사용 가능한 GGUF 메타데이터 또는 Ollama 정보가 표시됩니다.
+
+명령 출력은 접혀 있으며 Ctrl+T로 펼칩니다. 스킬 제안은 프로젝트의 AGENTS.md와 스킬 폴더를 사용합니다.

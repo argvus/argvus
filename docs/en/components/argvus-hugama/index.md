@@ -33,3 +33,5 @@ The prompt wraps automatically and grows to six visible lines. The footer shows 
 `?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)
 
 The model picker opens at the bottom. A dot marks the current model. The second column shows available GGUF metadata or Ollama model details.
+
+Shell output is folded under the command. Ctrl+T expands it. Skill suggestions use AGENTS.md and the project’s skill directory.

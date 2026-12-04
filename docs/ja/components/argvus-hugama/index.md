@@ -28,3 +28,5 @@ argvus hugama --workspace /path/to/project
 `?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)
 
 画面下部のモデル一覧では、現在のモデルに点が付きます。右の列には取得できた GGUF メタデータまたは Ollama の情報が表示されます。
+
+コマンド出力は折りたたんで表示され、Ctrl+T で展開できます。スキル候補にはプロジェクトの AGENTS.md とスキルフォルダーを使用します。

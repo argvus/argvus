@@ -28,3 +28,5 @@ La saisie revient automatiquement à la ligne et affiche jusqu’à six lignes. 
 `?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)
 
 Le sélecteur s’ouvre en bas de l’écran. Un point indique le modèle actif. La deuxième colonne affiche les métadonnées GGUF ou les détails Ollama disponibles.
+
+La sortie du shell est repliée sous la commande. Ctrl+T la développe. Les suggestions utilisent AGENTS.md et le dossier de skills du projet.

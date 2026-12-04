@@ -28,3 +28,5 @@ Teks otomatis beralih baris dan kolom masukan menampilkan hingga enam baris. Saa
 `?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)
 
 Pemilih model terbuka di bagian bawah. Titik menandai model aktif. Kolom kedua menampilkan metadata GGUF atau detail Ollama yang tersedia.
+
+Keluaran perintah tampil ringkas. Ctrl+T membukanya. Saran skill menggunakan AGENTS.md dan direktori skill proyek.

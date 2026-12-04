@@ -28,3 +28,5 @@ El texto se ajusta automáticamente hasta seis líneas visibles. Durante la plan
 `?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)
 
 El selector se abre al pie de la pantalla. Un punto marca el modelo actual. La segunda columna muestra los metadatos GGUF o los detalles de Ollama disponibles.
+
+La salida del shell aparece contraída bajo el comando. Ctrl+T la expande. Las sugerencias usan AGENTS.md y la carpeta de skills del proyecto.

@@ -32,3 +32,5 @@ O prompt quebra o texto automaticamente e cresce até seis linhas visíveis. No 
 `?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)
 
 O seletor de modelos abre no rodapé. Um ponto marca o modelo atual. A segunda coluna mostra os metadados disponíveis do GGUF ou os detalhes informados pelo Ollama.
+
+A saída do shell fica recolhida sob o comando. Ctrl+T expande a saída. As sugestões de skills usam o AGENTS.md e a pasta de skills do projeto.

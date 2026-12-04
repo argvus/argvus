@@ -28,3 +28,5 @@ Văn bản tự xuống dòng và ô nhập mở rộng tối đa sáu dòng. Kh
 `?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)
 
 Danh sách mô hình mở ở phía dưới. Dấu chấm đánh dấu mô hình hiện tại. Cột thứ hai hiển thị siêu dữ liệu GGUF hoặc thông tin Ollama nếu có.
+
+Đầu ra lệnh được thu gọn. Nhấn Ctrl+T để mở rộng. Gợi ý kỹ năng dùng AGENTS.md và thư mục kỹ năng của dự án.

@@ -28,3 +28,5 @@ argvus hugama --workspace /path/to/project
 `?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)
 
 模型选择器在底部打开。圆点标记当前模型，右栏显示可用的 GGUF 元数据或 Ollama 模型信息。
+
+命令输出默认折叠，按 Ctrl+T 展开。技能建议使用项目的 AGENTS.md 和技能目录。

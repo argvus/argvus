@@ -28,3 +28,5 @@ Metin otomatik olarak alt satıra kayar ve giriş alanı altı satıra kadar gen
 `?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)
 
 Model listesi altta açılır. Etkin model bir noktayla işaretlenir. İkinci sütunda kullanılabilir GGUF üst verileri veya Ollama ayrıntıları gösterilir.
+
+Komut çıktısı daraltılmış görünür. Ctrl+T çıktıyı genişletir. Beceri önerileri projenin AGENTS.md dosyasını ve beceri dizinini kullanır.

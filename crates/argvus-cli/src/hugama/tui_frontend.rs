@@ -166,6 +166,17 @@ pub(super) fn command_help() -> String {
     .join("\n")
 }
 
+fn code_tokens(mut line: &str) -> impl Iterator<Item = &str> {
+  std::iter::from_fn(move || {
+    let first = line.chars().next()?;
+    let word = |c: char| c.is_alphanumeric() || c == '_';
+    let end = line.find(|c| word(c) != word(first)).unwrap_or(line.len());
+    let (token, rest) = line.split_at(end);
+    line = rest;
+    Some(token)
+  })
+}
+
 fn render_tui_transcript(text: &str, theme: &argvus_theme::Theme) -> ratatui::text::Text<'static> {
   use ratatui::style::{Modifier, Style};
   use ratatui::text::{Line, Span};
@@ -180,7 +191,7 @@ fn render_tui_transcript(text: &str, theme: &argvus_theme::Theme) -> ratatui::te
       style = style.add_modifier(Modifier::ITALIC);
     }
     if format.code {
-      style = style.bg(theme.surface);
+      style = style.bg(theme.surface).fg(theme.link);
     }
     if format.link {
       style = style.fg(theme.link).add_modifier(Modifier::UNDERLINED);
@@ -192,7 +203,23 @@ fn render_tui_transcript(text: &str, theme: &argvus_theme::Theme) -> ratatui::te
       if !part.is_empty()
         && let Some(line) = output.last_mut()
       {
-        line.spans.push(Span::styled(part.to_owned(), style));
+        if format.code {
+          for token in code_tokens(part) {
+            let color = match token {
+              "fn" | "let" | "mut" | "pub" | "struct" | "impl" | "if" | "else" | "return"
+              | "class" | "def" | "import" | "from" | "const" | "function" | "for" | "while"
+              | "match" | "use" | "async" | "await" => theme.accent,
+              "true" | "false" | "None" | "null" => theme.warning,
+              value if value.parse::<f64>().is_ok() => theme.success,
+              _ => theme.link,
+            };
+            line
+              .spans
+              .push(Span::styled(token.to_owned(), style.fg(color)));
+          }
+        } else {
+          line.spans.push(Span::styled(part.to_owned(), style));
+        }
       }
     }
   });
@@ -202,6 +229,8 @@ fn render_tui_transcript(text: &str, theme: &argvus_theme::Theme) -> ratatui::te
 fn conversation_text(
   messages: &[super::Message],
   pending: &str,
+  response: &str,
+  expanded: bool,
   elapsed: Option<Duration>,
   theme: &argvus_theme::Theme,
 ) -> ratatui::text::Text<'static> {
@@ -210,7 +239,52 @@ fn conversation_text(
     .fg(theme.foreground)
     .bg(theme.background);
   let mut text = ratatui::text::Text::default();
-  for message in messages {
+  let assistant = |body: &str| {
+    let mut rendered = render_tui_transcript(body, theme);
+    if let Some(line) = rendered.lines.first_mut() {
+      line
+        .spans
+        .insert(0, ratatui::text::Span::styled("• ", base.fg(theme.muted)));
+    }
+    rendered.lines
+  };
+  let mut messages = messages.iter().peekable();
+  while let Some(message) = messages.next() {
+    if message.role == super::Role::User
+      && let Some(command) = message.content.strip_prefix('!')
+      && let Some(result) = messages.peek().filter(|m| m.role == super::Role::Assistant)
+      && let Some(output) = result
+        .content
+        .strip_prefix("```text\n")
+        .and_then(|s| s.strip_suffix("\n```"))
+    {
+      let title = if expanded {
+        command
+      } else {
+        command.lines().next().unwrap_or(command)
+      };
+      for (i, line) in title.lines().enumerate() {
+        text.lines.push(Line::styled(
+          format!("{} {line}", if i == 0 { "• Ran" } else { "  " }),
+          base.fg(theme.accent),
+        ));
+      }
+      let count = output.lines().count();
+      for line in output.lines().take(if expanded { usize::MAX } else { 2 }) {
+        text
+          .lines
+          .push(Line::styled(format!("  {line}"), base.fg(theme.muted)));
+      }
+      if !expanded && (count > 2 || command.contains('\n')) {
+        text.lines.push(Line::styled(
+          format!("  +{} · Ctrl+T", count.saturating_sub(2)),
+          base.fg(theme.muted),
+        ));
+      }
+      messages.next();
+      text.lines.push(Line::default());
+      continue;
+    }
     match message.role {
       super::Role::User => {
         for (i, line) in message.content.split('\n').enumerate() {
@@ -220,9 +294,7 @@ fn conversation_text(
           ));
         }
       }
-      super::Role::Assistant => text
-        .lines
-        .extend(render_tui_transcript(&message.content, theme).lines),
+      super::Role::Assistant => text.lines.extend(assistant(&message.content)),
       super::Role::System => {
         text
           .lines
@@ -237,6 +309,9 @@ fn conversation_text(
   text
     .lines
     .extend(render_tui_transcript(pending, theme).lines);
+  if !response.is_empty() {
+    text.lines.extend(assistant(response));
+  }
   if let Some(elapsed) = elapsed {
     let color = if elapsed.as_millis() % 1000 < 500 {
       theme.foreground
@@ -349,6 +424,8 @@ fn terminal_loop(
   let mut scroll = u16::MAX;
   let mut theme = argvus_theme::LiveTheme::default();
   let mut choosing_model = None::<usize>;
+  let mut skill_catalog = std::collections::BTreeMap::new();
+  let mut catalog_root = None;
   let mut filter = String::new();
   loop {
     chat.poll();
@@ -371,17 +448,37 @@ fn terminal_loop(
       .map_or(0, |i| i + prefix[i..].chars().next().unwrap().len_utf8());
     let token = &prefix[start..];
     let mut skills = Vec::new();
-    if token.starts_with('$')
-      && dismissed.as_ref() != Some(&input)
-      && let Ok(entries) = std::fs::read_dir(chat.cwd.join(".agents/skills"))
-    {
-      for entry in entries.flatten() {
-        let name = format!("${}", entry.file_name().to_string_lossy());
-        if name.starts_with(token) && entry.path().join("SKILL.md").is_file() {
-          skills.push(name);
+    if token.starts_with('$') && dismissed.as_ref() != Some(&input) {
+      if catalog_root.as_ref() != Some(&chat.cwd) {
+        skill_catalog.clear();
+        if chat.cwd.join("AGENTS.md").is_file()
+          && let Ok(entries) = std::fs::read_dir(chat.cwd.join(".agents/skills"))
+        {
+          for entry in entries.flatten() {
+            let name = entry.file_name().to_string_lossy().into_owned();
+            if let Ok(body) = super::skill_file(&chat.cwd, &name) {
+              let desc = body
+                .lines()
+                .skip(1)
+                .take_while(|line| line.trim() != "---")
+                .find_map(|line| line.strip_prefix("description:"))
+                .unwrap_or("")
+                .trim()
+                .trim_matches('"');
+              skill_catalog.insert(format!("${name}"), desc.to_owned());
+            }
+          }
         }
+        catalog_root = Some(chat.cwd.clone());
       }
-      skills.sort();
+      skills.extend(
+        skill_catalog
+          .keys()
+          .filter(|name| name.starts_with(token))
+          .cloned(),
+      );
+    } else {
+      catalog_root = None;
     }
     if let Some(path) = token.strip_prefix('@')
       && dismissed.as_ref() != Some(&input)
@@ -443,6 +540,8 @@ fn terminal_loop(
       let text = conversation_text(
         &chat.conversation.messages,
         &chat.pending_transcript(),
+        &chat.response,
+        transcript_open,
         chat.generation.as_ref().map(|job| job.started.elapsed()),
         &theme,
       );
@@ -549,11 +648,13 @@ fn terminal_loop(
           height,
         );
         frame.render_widget(Clear, area);
-        let list = List::new(
-          suggestions
-            .iter()
-            .map(|(name, usage)| format!("{name:<14} {} {usage}", command_description(name))),
-        )
+        let list = List::new(suggestions.iter().map(|(name, usage)| {
+          if let Some(desc) = skill_catalog.get(*name).filter(|_| name.starts_with('$')) {
+            format!("{:<28} [Skill] {desc}", &name[1..])
+          } else {
+            format!("{name:<14} {} {usage}", command_description(name))
+          }
+        }))
         .style(base.bg(theme.surface))
         .highlight_style(
           base
@@ -1215,6 +1316,8 @@ mod tests {
     let text = super::conversation_text(
       &messages,
       "",
+      "",
+      false,
       Some(std::time::Duration::from_secs(2)),
       &theme,
     );
@@ -1230,7 +1333,7 @@ mod tests {
       .chunks(60)
       .map(|row| row.iter().map(|cell| cell.symbol()).collect::<String>())
       .collect::<Vec<_>>();
-    assert!(rows.iter().any(|row| row.trim() == "reply"));
+    assert!(rows.iter().any(|row| row.trim() == "• reply"));
     assert!(rows.iter().any(|row| row.contains("Working (2s")));
   }
 
