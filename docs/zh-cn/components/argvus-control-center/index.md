@@ -680,6 +680,12 @@ argvus control-center appearance application-interfaces
 
 工具和诊断 → 辅助工具 · `argvus control-center assistive-tools`
 
+**ARGVUS OCR** · `Super+Ctrl+Print` · `argvus control-center assistive-tools ocr`
+
+在辅助工具中选择已安装的语言，下次捕获时生效。在应用程序界面中选择 GTK 或 TUI 结果查看器。
+
+`argvus control-center appearance ocr` · GTK / TUI
+
 **语音识别** · GTK / TUI. 在应用程序界面设置中选择转写查看器。录音指示器始终使用 GTK。
 
 - GTK · `Enter` 停止 · `Esc` 取消

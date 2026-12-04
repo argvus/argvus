@@ -756,6 +756,12 @@ Desktop " Input → إمكانية الوصول · `argvus control-center access
 
 تشخيص الأدوات → أدوات مساعدة · `argvus control-center assistive-tools`
 
+**ARGVUS OCR** · `Super+Ctrl+Print` · `argvus control-center assistive-tools ocr`
+
+اختر لغة مثبّتة من الأدوات المساعدة. يُطبّق الاختيار على الالتقاط التالي. اختر عارض GTK أو TUI من واجهات التطبيقات.
+
+`argvus control-center appearance ocr` · GTK / TUI
+
 **التعرّف على الكلام** · GTK / TUI. اختر واجهة عرض النص من إعدادات واجهات التطبيقات. تبقى نافذة التسجيل في GTK.
 
 - GTK · `Enter` إيقاف · `Esc` إلغاء

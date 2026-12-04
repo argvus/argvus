@@ -137,11 +137,12 @@ pub enum Application {
   WebApps,
   Weather,
   SpeechRecognition,
+  Ocr,
   PasswordGenerator,
 }
 
 impl Application {
-  pub(crate) const ALL: [Self; 11] = [
+  pub(crate) const ALL: [Self; 12] = [
     Self::Launcher,
     Self::Clipboard,
     Self::Emoji,
@@ -152,6 +153,7 @@ impl Application {
     Self::WebApps,
     Self::Weather,
     Self::SpeechRecognition,
+    Self::Ocr,
     Self::PasswordGenerator,
   ];
 
@@ -172,6 +174,7 @@ impl Application {
       Self::AiAgents => "/appearance/application_interfaces/ai_agents",
       Self::Calculator => "/appearance/application_interfaces/calculator",
       Self::Weather => "/appearance/application_interfaces/weather",
+      Self::Ocr => "/appearance/application_interfaces/ocr",
       Self::SpeechRecognition => "/appearance/application_interfaces/speech_recognition",
       Self::WebApps => "/appearance/application_interfaces/web_apps",
       Self::Snippets => "/appearance/application_interfaces/snippets",
@@ -198,6 +201,7 @@ impl Application {
       ),
       Self::WebApps => tr(Lang::for_domain(&lang.locale(), "web-apps"), "title"),
       Self::Snippets => tr(lang, "control_center.snippets"),
+      Self::Ocr => "ARGVUS OCR",
       Self::SpeechRecognition => tr(
         Lang::for_domain(&lang.locale(), "dictation"),
         "window_title",

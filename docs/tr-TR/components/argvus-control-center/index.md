@@ -740,6 +740,12 @@ Hareketi azaltma onay kutusunu değiştirmek için Enter veya Boşluk tuşuna ba
 
 Araçlar & Tanılar → Yardımcı Araçlar · `argvus control-center assistive-tools`
 
+**ARGVUS OCR** · `Super+Ctrl+Print` · `argvus control-center assistive-tools ocr`
+
+Yardımcı araçlarda kurulu bir dil seçin. Sonraki yakalamada kullanılır. Uygulama Arayüzleri bölümünde GTK veya TUI görüntüleyiciyi seçin.
+
+`argvus control-center appearance ocr` · GTK / TUI
+
 **Konuşma tanıma** · GTK / TUI. Döküm görüntüleyicisini Uygulama Arayüzleri bölümünden seçin. Kayıt göstergesi GTK kullanır.
 
 - GTK · `Enter` Durdur · `Esc` Cancel

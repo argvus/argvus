@@ -679,6 +679,12 @@ Enter 또는 Space를 눌러 움직임 줄이기 확인란을 전환합니다.
 
 도구 및 진단 → 보조 도구 · `argvus control-center assistive-tools`
 
+**ARGVUS OCR** · `Super+Ctrl+Print` · `argvus control-center assistive-tools ocr`
+
+보조 도구에서 설치된 언어를 선택하면 다음 캡처에 적용됩니다. 애플리케이션 인터페이스에서 GTK 또는 TUI 결과 뷰어를 선택하세요.
+
+`argvus control-center appearance ocr` · GTK / TUI
+
 **음성 인식** · GTK / TUI. 응용 프로그램 인터페이스에서 변환 결과 표시 방식을 선택합니다. 녹음 표시기는 GTK를 사용합니다.
 
 - GTK · `Enter` 중지 · `Esc` 취소

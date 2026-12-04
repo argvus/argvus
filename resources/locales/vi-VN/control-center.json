@@ -2367,5 +2367,16 @@
   "control_center.microphone_test_discovery_failed": "Không thể tải các đầu vào micrô.",
   "control_center.microphone_test_capture_failed": "Đã dừng thu âm. Nhấn r để làm mới đầu vào.",
   "control_center.microphone_test_missing_recorder": "Tính năng kiểm tra cần gói pipewire-audio.",
-  "control_center.microphone_test_keys": "↑/↓ Điều hướng · ←/→ Chọn đầu vào · Enter Bắt đầu/Dừng · r Làm mới · Esc Quay lại"
+  "control_center.microphone_test_keys": "↑/↓ Điều hướng · ←/→ Chọn đầu vào · Enter Bắt đầu/Dừng · r Làm mới · Esc Quay lại",
+  "control_center.ocr": "OCR",
+  "control_center.ocr_capture": "Chụp vùng",
+  "control_center.ocr_language": "Ngôn ngữ OCR",
+  "control_center.ocr_english": "Tiếng Anh",
+  "control_center.ocr_portuguese": "Tiếng Bồ Đào Nha",
+  "control_center.ocr_no_models": "Chưa cài mô hình ngôn ngữ Tesseract nào.",
+  "control_center.ocr_model_missing": "Mô hình đã lưu không khả dụng. Hãy chọn ngôn ngữ khác.",
+  "control_center.ocr_applied": "Đã áp dụng ngôn ngữ.",
+  "control_center.ocr_save_failed": "Không thể lưu ngôn ngữ. Hãy chọn lại.",
+  "control_center.ocr_load_failed": "Không tải được ngôn ngữ. Hãy mở lại bộ chọn.",
+  "control_center.ocr_saving": "Đang lưu ngôn ngữ…"
 }

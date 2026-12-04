@@ -794,6 +794,12 @@ Press Enter or Space to toggle the **Reduce Motion** checkbox.
 
 Tools & Diagnostics → Assistive Tools · `argvus control-center assistive-tools`
 
+**ARGVUS OCR** · `Super+Ctrl+Print` · `argvus control-center assistive-tools ocr`
+
+Choose an installed language in Assistive Tools. It applies to the next capture. Use Application Interfaces to choose the GTK or TUI result viewer.
+
+`argvus control-center appearance ocr` · GTK / TUI
+
 **Speech Recognition** · GTK / TUI. Choose the transcript viewer in Application Interfaces. The recording indicator always uses GTK.
 
 - GTK · `Enter` Stop · `Esc` Cancel

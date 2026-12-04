@@ -2367,5 +2367,16 @@
   "control_center.microphone_test_discovery_failed": "Mikrofon girişleri yüklenemedi.",
   "control_center.microphone_test_capture_failed": "Yakalama sona erdi. Girişleri yenilemek için r tuşuna basın.",
   "control_center.microphone_test_missing_recorder": "Test için pipewire-audio paketi gerekir.",
-  "control_center.microphone_test_keys": "↑/↓ Gezin · ←/→ Giriş seç · Enter Başlat/Durdur · r Yenile · Esc Geri"
+  "control_center.microphone_test_keys": "↑/↓ Gezin · ←/→ Giriş seç · Enter Başlat/Durdur · r Yenile · Esc Geri",
+  "control_center.ocr": "OCR",
+  "control_center.ocr_capture": "Bölgeyi yakala",
+  "control_center.ocr_language": "OCR dili",
+  "control_center.ocr_english": "İngilizce",
+  "control_center.ocr_portuguese": "Portekizce",
+  "control_center.ocr_no_models": "Tesseract dil modeli yüklü değil.",
+  "control_center.ocr_model_missing": "Kaydedilen model kullanılamıyor. Başka bir dil seçin.",
+  "control_center.ocr_applied": "Dil uygulandı.",
+  "control_center.ocr_save_failed": "Dil kaydedilemedi. Yeniden seçin.",
+  "control_center.ocr_load_failed": "Diller yüklenemedi. Seçiciyi yeniden açın.",
+  "control_center.ocr_saving": "Dil kaydediliyor…"
 }

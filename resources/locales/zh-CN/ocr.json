@@ -1,0 +1,6 @@
+{
+  "window_title": "OCR",
+  "empty_result": "未识别到文本。",
+  "copied": "已复制文本。",
+  "confirm_uncopied": "关闭窗口而不复制识别出的文本？"
+}

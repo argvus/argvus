@@ -789,6 +789,12 @@ Pressione Enter ou Espaço para marcar ou desmarcar **Reduzir movimento**.
 
 Ferramentas e diagnóstico → Ferramentas assistivas · `argvus control-center assistive-tools`
 
+**ARGVUS OCR** · `Super+Ctrl+Print` · `argvus control-center assistive-tools ocr`
+
+Escolha um idioma instalado em Ferramentas Assistivas. A escolha vale na próxima captura. Em Interfaces de Aplicativos, escolha o visualizador GTK ou TUI.
+
+`argvus control-center appearance ocr` · GTK / TUI
+
 **Reconhecimento de fala** · GTK / TUI. Escolha a interface da transcrição em Interfaces de aplicativos. O indicador de gravação sempre usa GTK.
 
 - GTK · `Enter` Parar · `Esc` Cancelar

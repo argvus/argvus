@@ -744,6 +744,12 @@ argvus control-center appearance application-interfaces
 
 उपकरण और निदान → सहायक उपकरण · `argvus control-center assistive-tools`
 
+**ARGVUS OCR** · `Super+Ctrl+Print` · `argvus control-center assistive-tools ocr`
+
+सहायक उपकरणों में स्थापित भाषा चुनें। वह अगले कैप्चर पर लागू होगी। अनुप्रयोग इंटरफ़ेस में GTK या TUI परिणाम दर्शक चुनें।
+
+`argvus control-center appearance ocr` · GTK / TUI
+
 **वाक् पहचान** · GTK / TUI. ऐप्लिकेशन इंटरफ़ेस में प्रतिलेख की विंडो चुनें। रिकॉर्डिंग संकेतक GTK में रहता है।
 
 - GTK · `Enter` रोकें · `Esc` रद्द करना

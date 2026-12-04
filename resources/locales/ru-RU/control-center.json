@@ -2367,5 +2367,16 @@
   "control_center.microphone_test_discovery_failed": "Не удалось загрузить входы микрофонов.",
   "control_center.microphone_test_capture_failed": "Захват завершён. Нажмите r, чтобы обновить входы.",
   "control_center.microphone_test_missing_recorder": "Для проверки нужен пакет pipewire-audio.",
-  "control_center.microphone_test_keys": "↑/↓ Навигация · ←/→ Выбор входа · Enter Начать/Остановить · r Обновить · Esc Назад"
+  "control_center.microphone_test_keys": "↑/↓ Навигация · ←/→ Выбор входа · Enter Начать/Остановить · r Обновить · Esc Назад",
+  "control_center.ocr": "OCR",
+  "control_center.ocr_capture": "Захватить область",
+  "control_center.ocr_language": "Язык OCR",
+  "control_center.ocr_english": "Английский",
+  "control_center.ocr_portuguese": "Португальский",
+  "control_center.ocr_no_models": "Языковые модели Tesseract не установлены.",
+  "control_center.ocr_model_missing": "Сохранённая модель недоступна. Выберите другой язык.",
+  "control_center.ocr_applied": "Язык применён.",
+  "control_center.ocr_save_failed": "Не удалось сохранить язык. Выберите его снова.",
+  "control_center.ocr_load_failed": "Не удалось загрузить языки. Откройте список снова.",
+  "control_center.ocr_saving": "Сохранение языка…"
 }

@@ -323,15 +323,26 @@ impl App {
   }
 
   pub fn open_search_route(&mut self, route: &str) {
-    if route == "assistive-tools" && !argvus_config_core::keybindings::assistive_tools_available() {
+    if matches!(
+      route,
+      "assistive-tools" | "assistive-tools/ocr" | "appearance/ocr"
+    ) && !argvus_config_core::keybindings::assistive_tools_available()
+    {
       return;
     }
-    if matches!(route, "accessibility" | "assistive-tools") {
+    if matches!(
+      route,
+      "accessibility" | "assistive-tools" | "assistive-tools/ocr"
+    ) {
       self.route = if route == "accessibility" {
         self.assistive.open_accessibility();
         Route::Accessibility
       } else {
-        self.assistive.reset();
+        if route == "assistive-tools/ocr" {
+          self.assistive.open_ocr();
+        } else {
+          self.assistive.reset();
+        }
         Route::AssistiveTools
       };
       return;

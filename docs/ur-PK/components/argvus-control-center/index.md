@@ -685,6 +685,12 @@ argvus control-center appearance application-interfaces
 
 آلات اور ڈگری → معاون ٹولز · `argvus control-center assistive-tools`
 
+**ARGVUS OCR** · `Super+Ctrl+Print` · `argvus control-center assistive-tools ocr`
+
+معاون ٹولز میں نصب شدہ زبان منتخب کریں۔ یہ اگلے کیپچر پر لاگو ہوگی۔ ایپلیکیشن انٹرفیس میں GTK یا TUI نتائج کا ویور منتخب کریں۔
+
+`argvus control-center appearance ocr` · GTK / TUI
+
 **تقریر کی شناخت** · GTK / TUI. نقل شدہ متن کا انٹرفیس ایپلیکیشن انٹرفیسز میں منتخب کریں۔ ریکارڈنگ اشارہ GTK استعمال کرتا ہے۔
 
 - GTK · `Enter` روکیں · `Esc` منسوخ

@@ -2367,5 +2367,16 @@
   "control_center.microphone_test_discovery_failed": "マイク入力を読み込めませんでした。",
   "control_center.microphone_test_capture_failed": "キャプチャが終了しました。r キーで入力を更新してください。",
   "control_center.microphone_test_missing_recorder": "マイクテストには pipewire-audio パッケージが必要です。",
-  "control_center.microphone_test_keys": "↑/↓ 移動 · ←/→ 入力を選択 · Enter 開始/停止 · r 更新 · Esc 戻る"
+  "control_center.microphone_test_keys": "↑/↓ 移動 · ←/→ 入力を選択 · Enter 開始/停止 · r 更新 · Esc 戻る",
+  "control_center.ocr": "OCR",
+  "control_center.ocr_capture": "範囲をキャプチャ",
+  "control_center.ocr_language": "OCR の言語",
+  "control_center.ocr_english": "英語",
+  "control_center.ocr_portuguese": "ポルトガル語",
+  "control_center.ocr_no_models": "Tesseract の言語モデルがインストールされていません。",
+  "control_center.ocr_model_missing": "保存済みのモデルは利用できません。別の言語を選んでください。",
+  "control_center.ocr_applied": "言語を適用しました。",
+  "control_center.ocr_save_failed": "言語を保存できませんでした。もう一度選択してください。",
+  "control_center.ocr_load_failed": "言語を読み込めませんでした。選択画面を開き直してください。",
+  "control_center.ocr_saving": "言語を保存中…"
 }

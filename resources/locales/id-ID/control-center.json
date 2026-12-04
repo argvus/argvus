@@ -2367,5 +2367,16 @@
   "control_center.microphone_test_discovery_failed": "Tidak dapat memuat masukan mikrofon.",
   "control_center.microphone_test_capture_failed": "Pengambilan audio berakhir. Tekan r untuk menyegarkan masukan.",
   "control_center.microphone_test_missing_recorder": "Pengujian memerlukan paket pipewire-audio.",
-  "control_center.microphone_test_keys": "↑/↓ Navigasi · ←/→ Pilih masukan · Enter Mulai/Hentikan · r Segarkan · Esc Kembali"
+  "control_center.microphone_test_keys": "↑/↓ Navigasi · ←/→ Pilih masukan · Enter Mulai/Hentikan · r Segarkan · Esc Kembali",
+  "control_center.ocr": "OCR",
+  "control_center.ocr_capture": "Tangkap area",
+  "control_center.ocr_language": "Bahasa OCR",
+  "control_center.ocr_english": "Inggris",
+  "control_center.ocr_portuguese": "Portugis",
+  "control_center.ocr_no_models": "Tidak ada model bahasa Tesseract yang terpasang.",
+  "control_center.ocr_model_missing": "Model tersimpan tidak tersedia. Pilih bahasa lain.",
+  "control_center.ocr_applied": "Bahasa diterapkan.",
+  "control_center.ocr_save_failed": "Bahasa tidak dapat disimpan. Pilih lagi.",
+  "control_center.ocr_load_failed": "Bahasa tidak dapat dimuat. Buka kembali pemilih.",
+  "control_center.ocr_saving": "Menyimpan bahasa…"
 }

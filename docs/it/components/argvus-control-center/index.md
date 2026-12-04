@@ -683,6 +683,12 @@ Premi Invio o Spazio per attivare o disattivare la casella di riduzione del movi
 
 Strumenti e diagnostica → Strumenti assistivi · `argvus control-center assistive-tools`
 
+**ARGVUS OCR** · `Super+Ctrl+Print` · `argvus control-center assistive-tools ocr`
+
+Scegli una lingua installata negli strumenti assistivi. Verrà usata per la prossima cattura. Nelle interfacce delle applicazioni, scegli il visualizzatore GTK o TUI.
+
+`argvus control-center appearance ocr` · GTK / TUI
+
 **Riconoscimento vocale** · GTK / TUI. Scegli il visualizzatore della trascrizione in Interfacce delle applicazioni. L’indicatore di registrazione usa GTK.
 
 - GTK · `Enter` Interrompi · `Esc` Annulla

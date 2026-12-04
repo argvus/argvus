@@ -697,6 +697,12 @@ Schalten Sie das Kontrollkästchen zum Reduzieren von Bewegungen mit Eingabe ode
 
 Tools und Diagnose → Bedienungshilfen · `argvus control-center assistive-tools`
 
+**ARGVUS OCR** · `Super+Ctrl+Print` · `argvus control-center assistive-tools ocr`
+
+Wählen Sie in den Bedienungshilfen eine installierte Sprache. Sie gilt für die nächste Aufnahme. Unter Anwendungsoberflächen wählen Sie GTK oder TUI.
+
+`argvus control-center appearance ocr` · GTK / TUI
+
 **Spracherkennung** · GTK / TUI. Die Ansicht für das Transkript lässt sich unter den Anwendungsschnittstellen auswählen. Die Aufnahmeanzeige bleibt in GTK.
 
 - GTK · `Enter` Stoppen · `Esc` Abbrechen

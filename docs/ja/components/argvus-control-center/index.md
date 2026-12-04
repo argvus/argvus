@@ -688,6 +688,12 @@ Enter または Space で動きを減らすチェックボックスを切り替�
 
 ツールと診断 → 支援ツール · `argvus control-center assistive-tools`
 
+**ARGVUS OCR** · `Super+Ctrl+Print` · `argvus control-center assistive-tools ocr`
+
+支援ツールでインストール済みの言語を選択します。次回のキャプチャから適用されます。アプリケーションインターフェースで結果表示を GTK または TUI に切り替えます。
+
+`argvus control-center appearance ocr` · GTK / TUI
+
 **音声認識** · GTK / TUI. 文字起こしの表示形式はアプリケーションインターフェースで選択できます。録音表示には GTK を使います。
 
 - GTK · `Enter` 停止 · `Esc` キャンセル

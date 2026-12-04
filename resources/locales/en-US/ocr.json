@@ -1,0 +1,6 @@
+{
+  "window_title": "OCR",
+  "empty_result": "No text was recognized.",
+  "copied": "Text copied.",
+  "confirm_uncopied": "Close without copying the recognized text?"
+}

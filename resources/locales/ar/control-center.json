@@ -2367,5 +2367,16 @@
   "control_center.microphone_test_discovery_failed": "تعذّر تحميل مدخلات الميكروفون.",
   "control_center.microphone_test_capture_failed": "انتهى الالتقاط. اضغط r لتحديث المدخلات.",
   "control_center.microphone_test_missing_recorder": "يتطلب اختبار الميكروفون حزمة pipewire-audio.",
-  "control_center.microphone_test_keys": "↑/↓ تنقّل · ←/→ اختر المدخل · Enter بدء/إيقاف · r تحديث · Esc رجوع"
+  "control_center.microphone_test_keys": "↑/↓ تنقّل · ←/→ اختر المدخل · Enter بدء/إيقاف · r تحديث · Esc رجوع",
+  "control_center.ocr": "OCR",
+  "control_center.ocr_capture": "التقاط منطقة",
+  "control_center.ocr_language": "لغة OCR",
+  "control_center.ocr_english": "الإنجليزية",
+  "control_center.ocr_portuguese": "البرتغالية",
+  "control_center.ocr_no_models": "لم تُثبّت نماذج لغات Tesseract.",
+  "control_center.ocr_model_missing": "النموذج المحفوظ غير متاح. اختر لغة أخرى.",
+  "control_center.ocr_applied": "تم تطبيق اللغة.",
+  "control_center.ocr_save_failed": "تعذر حفظ اللغة. اخترها مجددًا.",
+  "control_center.ocr_load_failed": "تعذر تحميل اللغات. افتح قائمة الاختيار مجددًا.",
+  "control_center.ocr_saving": "جارٍ حفظ اللغة…"
 }

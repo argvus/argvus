@@ -680,6 +680,12 @@ argvus control-center appearance application-interfaces
 
 Инструменты и диагностика → Вспомогательные инструменты · `argvus control-center assistive-tools`
 
+**ARGVUS OCR** · `Super+Ctrl+Print` · `argvus control-center assistive-tools ocr`
+
+Выберите установленный язык в специальных инструментах. Он применяется при следующем захвате. В интерфейсах приложений выберите просмотр GTK или TUI.
+
+`argvus control-center appearance ocr` · GTK / TUI
+
 **Распознавание речи** · GTK / TUI. Выберите интерфейс просмотра текста в разделе интерфейсов приложений. Индикатор записи использует GTK.
 
 - GTK · `Enter` Остановить · `Esc` Отмена

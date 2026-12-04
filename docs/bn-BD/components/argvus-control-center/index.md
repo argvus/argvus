@@ -690,6 +690,12 @@ argvus control-center appearance application-interfaces
 
 ডায়াগনস্টিক → সহায়ক সরঞ্জাম · `argvus control-center assistive-tools`
 
+**ARGVUS OCR** · `Super+Ctrl+Print` · `argvus control-center assistive-tools ocr`
+
+সহায়ক সরঞ্জাম থেকে ইনস্টল করা ভাষা বেছে নিন। এটি পরবর্তী ক্যাপচারে প্রয়োগ হবে। অ্যাপ্লিকেশন ইন্টারফেসে GTK বা TUI ফলাফল প্রদর্শক বেছে নিন।
+
+`argvus control-center appearance ocr` · GTK / TUI
+
 **বাক্‌ শনাক্তকরণ** · GTK / TUI. অ্যাপ্লিকেশন ইন্টারফেসে প্রতিলিপি দেখার ধরন বেছে নিন। রেকর্ডিং সূচক GTK-তেই থাকে।
 
 - GTK · `Enter` থামান · `Esc` বাতিল

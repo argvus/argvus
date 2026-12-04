@@ -2367,5 +2367,16 @@
   "control_center.microphone_test_discovery_failed": "Não foi possível carregar as entradas de microfone.",
   "control_center.microphone_test_capture_failed": "A captura foi encerrada. Pressione r para atualizar as entradas.",
   "control_center.microphone_test_missing_recorder": "O teste de microfone requer o pacote pipewire-audio.",
-  "control_center.microphone_test_keys": "↑/↓ Navegar · ←/→ Selecionar entrada · Enter Iniciar/Parar · r Atualizar · Esc Voltar"
+  "control_center.microphone_test_keys": "↑/↓ Navegar · ←/→ Selecionar entrada · Enter Iniciar/Parar · r Atualizar · Esc Voltar",
+  "control_center.ocr": "OCR",
+  "control_center.ocr_capture": "Capturar região",
+  "control_center.ocr_language": "Idioma do OCR",
+  "control_center.ocr_english": "Inglês",
+  "control_center.ocr_portuguese": "Português",
+  "control_center.ocr_no_models": "Nenhum modelo de idioma do Tesseract instalado.",
+  "control_center.ocr_model_missing": "O modelo salvo está indisponível. Escolha outro idioma.",
+  "control_center.ocr_applied": "Idioma aplicado.",
+  "control_center.ocr_save_failed": "Não foi possível salvar o idioma. Selecione-o novamente para tentar de novo.",
+  "control_center.ocr_load_failed": "Não foi possível carregar os idiomas. Abra o seletor para tentar de novo.",
+  "control_center.ocr_saving": "Salvando idioma…"
 }

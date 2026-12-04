@@ -683,6 +683,12 @@ Pulsa Intro o Espacio para cambiar el estado de la casilla **Reducir movimiento*
 
 Herramientas y diagnóstico → Herramientas de accesibilidad · `argvus control-center assistive-tools`
 
+**ARGVUS OCR** · `Super+Ctrl+Print` · `argvus control-center assistive-tools ocr`
+
+Elige un idioma instalado en Herramientas de asistencia. Se aplicará a la próxima captura. En Interfaces de aplicaciones, elige el visor GTK o TUI.
+
+`argvus control-center appearance ocr` · GTK / TUI
+
 **Reconocimiento de voz** · GTK / TUI. Elige el visor de transcripciones en Interfaces de aplicaciones. El indicador de grabación usa GTK.
 
 - GTK · `Enter` Detener · `Esc` Cancelar

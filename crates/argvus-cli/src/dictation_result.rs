@@ -39,7 +39,7 @@ pub(crate) fn show(text: &str, lang: Lang) -> Result<(), Failure> {
       return Ok(());
     }
   }
-  show_gtk(text, lang)
+  show_gtk(text, lang, false)
 }
 
 fn copy_to_clipboard(text: &str) -> Result<(), Failure> {
@@ -95,21 +95,28 @@ fn copy_feedback(text: &str, lang: Lang) -> (String, bool) {
   }
 }
 
-fn show_gtk(text: &str, lang: Lang) -> Result<(), Failure> {
-  let application = gtk::Application::builder()
-    .application_id("sh.argvus.SpeechRecognition")
-    .flags(gtk::gio::ApplicationFlags::NON_UNIQUE)
-    .build();
-  application
-    .register(None::<&gtk::gio::Cancellable>)
-    .map_err(Failure::new)?;
-  let window: gtk::Window = gtk::ApplicationWindow::builder()
-    .application(&application)
-    .title(format!("ARGVUS {}", title(lang)))
-    .decorated(false)
-    .build()
-    .upcast();
-  picker::style_toplevel(&window, &lang.locale());
+pub(crate) fn show_gtk(text: &str, lang: Lang, layer_shell: bool) -> Result<(), Failure> {
+  let application;
+  let window = if layer_shell {
+    gtk::init().map_err(Failure::new)?;
+    picker::window("argvus-ocr", "ARGVUS OCR", &lang.locale())
+  } else {
+    application = gtk::Application::builder()
+      .application_id("sh.argvus.SpeechRecognition")
+      .flags(gtk::gio::ApplicationFlags::NON_UNIQUE)
+      .build();
+    application
+      .register(None::<&gtk::gio::Cancellable>)
+      .map_err(Failure::new)?;
+    let window: gtk::Window = gtk::ApplicationWindow::builder()
+      .application(&application)
+      .title(format!("ARGVUS {}", title(lang)))
+      .decorated(false)
+      .build()
+      .upcast();
+    picker::style_toplevel(&window, &lang.locale());
+    window
+  };
   let panel = picker::panel(&window, title(lang));
   panel.set_direction(match lang.direction() {
     argvus_i18n::TextDirection::LeftToRight => gtk::TextDirection::Ltr,
@@ -223,6 +230,9 @@ fn show_gtk(text: &str, lang: Lang) -> Result<(), Failure> {
   keys.set_propagation_phase(gtk::PropagationPhase::Capture);
   let weak = window.downgrade();
   let copy = text.to_owned();
+  if layer_shell {
+    choices.set_activate_on_single_click(true);
+  }
   let transcript = view.clone();
   keys.connect_key_pressed(move |_, key, _, _| {
     if pages.visible_child_name().as_deref() == Some("confirm") {

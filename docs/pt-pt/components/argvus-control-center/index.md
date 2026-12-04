@@ -797,6 +797,12 @@ Prima Enter ou Espaço para marcar ou desmarcar a caixa de redução de moviment
 
 Ferramentas e Diagnósticos → Ferramentas de acessibilidade · `argvus control-center assistive-tools`
 
+**ARGVUS OCR** · `Super+Ctrl+Print` · `argvus control-center assistive-tools ocr`
+
+Escolha um idioma instalado em Ferramentas de Assistência. A escolha aplica-se à próxima captura. Em Interfaces de Aplicações, escolha o visualizador GTK ou TUI.
+
+`argvus control-center appearance ocr` · GTK / TUI
+
 **Reconhecimento de fala** · GTK / TUI. Escolha a interface da transcrição em Interfaces de aplicações. O indicador de gravação usa sempre GTK.
 
 - GTK · `Enter` Parar · `Esc` Cancelar

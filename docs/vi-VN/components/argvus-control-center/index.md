@@ -747,6 +747,12 @@ Nhấn Enter hoặc Space để bật hoặc tắt ô giảm chuyển động.
 
 Công cụ & chẩn đoán → Công cụ hỗ trợ · `argvus control-center assistive-tools`
 
+**ARGVUS OCR** · `Super+Ctrl+Print` · `argvus control-center assistive-tools ocr`
+
+Chọn ngôn ngữ đã cài đặt trong Công cụ hỗ trợ. Lựa chọn áp dụng cho lần chụp tiếp theo. Chọn trình xem GTK hoặc TUI trong Giao diện ứng dụng.
+
+`argvus control-center appearance ocr` · GTK / TUI
+
 **Nhận dạng giọng nói** · GTK / TUI. Chọn giao diện xem bản chép lời trong Giao diện ứng dụng. Chỉ báo ghi âm luôn dùng GTK.
 
 - GTK · `Enter` Dừng · `Esc` Thôi

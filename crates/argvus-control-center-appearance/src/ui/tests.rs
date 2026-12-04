@@ -592,6 +592,7 @@ fn direct_application_interface_pages_return_to_the_interfaces_hub() {
 
   for (application, title) in [
     (Application::AiAgents, "AI Agents"),
+    (Application::Ocr, "ARGVUS OCR"),
     (Application::RemovableDevices, "Removable devices"),
     (Application::WebApps, "ARGVUS Web Apps"),
     (Application::PasswordGenerator, "Password Generator"),
@@ -622,8 +623,10 @@ fn application_interfaces_hub_lists_all_independent_choices() {
   select(&mut app, Item::ApplicationInterfaces);
   app.handle(KeyCode::Enter);
   for application in crate::model::Application::ALL {
-    let expected = application != crate::model::Application::SpeechRecognition
-      || argvus_config_core::keybindings::assistive_tools_available();
+    let expected = !matches!(
+      application,
+      crate::model::Application::SpeechRecognition | crate::model::Application::Ocr
+    ) || argvus_config_core::keybindings::assistive_tools_available();
     assert_eq!(
       app
         .page_rows()

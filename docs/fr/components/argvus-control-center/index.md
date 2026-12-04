@@ -685,6 +685,12 @@ Appuyez sur Entrée ou Espace pour cocher ou décocher la case de réduction des
 
 Outils et diagnostics → Outils d’accessibilité · `argvus control-center assistive-tools`
 
+**ARGVUS OCR** · `Super+Ctrl+Print` · `argvus control-center assistive-tools ocr`
+
+Choisissez une langue installée dans les outils d’assistance. Elle s’applique à la prochaine capture. Dans Interfaces des applications, choisissez le visualiseur GTK ou TUI.
+
+`argvus control-center appearance ocr` · GTK / TUI
+
 **Reconnaissance vocale** · GTK / TUI. Choisissez la visionneuse de transcription dans Interfaces des applications. L’indicateur d’enregistrement utilise GTK.
 
 - GTK · `Enter` Arrêter · `Esc` Annuler

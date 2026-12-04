@@ -394,7 +394,7 @@ impl AppearanceApp {
       AppearancePage::ApplicationInterfaces => Application::ALL
         .into_iter()
         .filter(|app| {
-          *app != Application::SpeechRecognition
+          !matches!(app, Application::SpeechRecognition | Application::Ocr)
             || argvus_config_core::keybindings::assistive_tools_available()
         })
         .map(|application| {

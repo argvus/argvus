@@ -25,6 +25,13 @@ pub fn build_search_registry(lang: Lang) -> SearchRegistry {
       "OCR dictation ditado Whisper Tesseract Orca screen reader speech recognition",
       "assistive-tools",
     ),
+    (
+      "assistive-tools.ocr",
+      "card_tools",
+      "control_center.ocr",
+      "ocr tesseract language idioma capture",
+      "assistive-tools/ocr",
+    ),
     #[cfg(feature = "appearance")]
     (
       "appearance.desktop_style",
@@ -1248,7 +1255,9 @@ pub fn build_search_registry(lang: Lang) -> SearchRegistry {
     ),
   ];
   for (id, category, title_key, keywords, route) in entries {
-    if route == "assistive-tools" && !argvus_config_core::keybindings::assistive_tools_available() {
+    if matches!(route, "assistive-tools" | "assistive-tools/ocr")
+      && !argvus_config_core::keybindings::assistive_tools_available()
+    {
       continue;
     }
     let mut words: Vec<String> = keywords.split_whitespace().map(str::to_owned).collect();
@@ -1267,6 +1276,12 @@ pub fn build_search_registry(lang: Lang) -> SearchRegistry {
           tr(lang, "control_center.input"),
         ]
         .join(" > ")
+      } else if route == "assistive-tools/ocr" {
+        format!(
+          "{} > {}",
+          tr(lang, "control_center.card_tools"),
+          tr(lang, "control_center.assistive_tools")
+        )
       } else {
         category.into()
       },
@@ -1279,6 +1294,10 @@ pub fn build_search_registry(lang: Lang) -> SearchRegistry {
   {
     let mut model = argvus_control_center_appearance::AppearanceApp::new(lang, Theme::load());
     for &(route, page) in APPEARANCE_PAGES {
+      if route == "appearance/ocr" && !argvus_config_core::keybindings::assistive_tools_available()
+      {
+        continue;
+      }
       model.page = page;
       model.lang = english;
       let (english_path, mut words) = model.search_content();

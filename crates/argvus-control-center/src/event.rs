@@ -438,6 +438,8 @@ fn handle_mouse(app: &mut App, mouse: crossterm::event::MouseEvent) {
     app.begin_global_search();
   } else if filter.contains(point) && app.can_focus_search() {
     focus_filter(app);
+  } else if app.route == Route::AssistiveTools && !app.search_active {
+    app.assistive.click_ocr(mouse.column, mouse.row);
   }
 }
 

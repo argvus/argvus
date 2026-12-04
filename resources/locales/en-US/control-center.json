@@ -2367,5 +2367,16 @@
   "control_center.microphone_test_discovery_failed": "Could not load microphone inputs.",
   "control_center.microphone_test_capture_failed": "Microphone capture ended. Press r to refresh inputs.",
   "control_center.microphone_test_missing_recorder": "Microphone testing requires the pipewire-audio package.",
-  "control_center.microphone_test_keys": "↑/↓ Navigate · ←/→ Select input · Enter Start/Stop · r Refresh · Esc Back"
+  "control_center.microphone_test_keys": "↑/↓ Navigate · ←/→ Select input · Enter Start/Stop · r Refresh · Esc Back",
+  "control_center.ocr": "OCR",
+  "control_center.ocr_capture": "Capture region",
+  "control_center.ocr_language": "OCR language",
+  "control_center.ocr_english": "English",
+  "control_center.ocr_portuguese": "Portuguese",
+  "control_center.ocr_no_models": "No Tesseract language models installed.",
+  "control_center.ocr_model_missing": "The saved language model is unavailable. Choose another language.",
+  "control_center.ocr_applied": "Language applied.",
+  "control_center.ocr_save_failed": "Could not save the language. Select it again to retry.",
+  "control_center.ocr_load_failed": "Could not load OCR languages. Open the selector to retry.",
+  "control_center.ocr_saving": "Saving language…"
 }

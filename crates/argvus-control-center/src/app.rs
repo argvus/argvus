@@ -118,6 +118,7 @@ pub enum InitialRoute {
   Launcher,
   Accessibility,
   AssistiveTools,
+  Ocr,
   Settings(Page),
   #[cfg(feature = "apps")]
   Apps,
@@ -173,7 +174,7 @@ impl InitialRoute {
       InitialRoute::Config => Route::Config,
       InitialRoute::Launcher => Route::Launcher,
       InitialRoute::Accessibility => Route::Accessibility,
-      InitialRoute::AssistiveTools => Route::AssistiveTools,
+      InitialRoute::AssistiveTools | InitialRoute::Ocr => Route::AssistiveTools,
       InitialRoute::Settings(_) => Route::Settings,
       #[cfg(feature = "apps")]
       InitialRoute::Apps => Route::Settings,
@@ -538,6 +539,7 @@ impl App {
     match initial {
       InitialRoute::Launcher => app.open_launcher(),
       InitialRoute::Accessibility => app.assistive.open_accessibility(),
+      InitialRoute::Ocr => app.assistive.open_ocr(),
       InitialRoute::HyprlandWindows => crate::hyprland::open_windows(&mut app),
       #[cfg(feature = "apps")]
       InitialRoute::Settings(Page::WindowRules) => {

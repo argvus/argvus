@@ -2367,5 +2367,16 @@
   "control_center.microphone_test_discovery_failed": "مائیکروفون ان پٹس لوڈ نہیں ہو سکے۔",
   "control_center.microphone_test_capture_failed": "آڈیو کیپچر ختم ہو گیا۔ ان پٹس تازہ کرنے کے لیے r دبائیں۔",
   "control_center.microphone_test_missing_recorder": "مائیکروفون کی جانچ کے لیے pipewire-audio پیکیج ضروری ہے۔",
-  "control_center.microphone_test_keys": "↑/↓ نیویگیشن · ←/→ ان پٹ منتخب کریں · Enter شروع/روکیں · r تازہ کریں · Esc واپس"
+  "control_center.microphone_test_keys": "↑/↓ نیویگیشن · ←/→ ان پٹ منتخب کریں · Enter شروع/روکیں · r تازہ کریں · Esc واپس",
+  "control_center.ocr": "OCR",
+  "control_center.ocr_capture": "علاقہ کیپچر کریں",
+  "control_center.ocr_language": "OCR کی زبان",
+  "control_center.ocr_english": "انگریزی",
+  "control_center.ocr_portuguese": "پرتگالی",
+  "control_center.ocr_no_models": "کوئی Tesseract زبان ماڈل نصب نہیں ہے۔",
+  "control_center.ocr_model_missing": "محفوظ ماڈل دستیاب نہیں۔ دوسری زبان منتخب کریں۔",
+  "control_center.ocr_applied": "زبان لاگو ہو گئی۔",
+  "control_center.ocr_save_failed": "زبان محفوظ نہیں ہوئی۔ دوبارہ منتخب کریں۔",
+  "control_center.ocr_load_failed": "زبانیں لوڈ نہیں ہو سکیں۔ فہرست دوبارہ کھولیں۔",
+  "control_center.ocr_saving": "زبان محفوظ ہو رہی ہے…"
 }

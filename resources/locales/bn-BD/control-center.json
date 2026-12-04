@@ -2367,5 +2367,16 @@
   "control_center.microphone_test_discovery_failed": "মাইক্রোফোন ইনপুট লোড করা যায়নি।",
   "control_center.microphone_test_capture_failed": "অডিও ক্যাপচার শেষ হয়েছে। ইনপুট রিফ্রেশ করতে r চাপুন।",
   "control_center.microphone_test_missing_recorder": "মাইক্রোফোন পরীক্ষার জন্য pipewire-audio প্যাকেজ প্রয়োজন।",
-  "control_center.microphone_test_keys": "↑/↓ নেভিগেট · ←/→ ইনপুট নির্বাচন · Enter শুরু/বন্ধ · r রিফ্রেশ · Esc ফিরে যান"
+  "control_center.microphone_test_keys": "↑/↓ নেভিগেট · ←/→ ইনপুট নির্বাচন · Enter শুরু/বন্ধ · r রিফ্রেশ · Esc ফিরে যান",
+  "control_center.ocr": "OCR",
+  "control_center.ocr_capture": "অঞ্চল ক্যাপচার করুন",
+  "control_center.ocr_language": "OCR-এর ভাষা",
+  "control_center.ocr_english": "ইংরেজি",
+  "control_center.ocr_portuguese": "পর্তুগিজ",
+  "control_center.ocr_no_models": "কোনো Tesseract ভাষা মডেল ইনস্টল করা নেই।",
+  "control_center.ocr_model_missing": "সংরক্ষিত মডেলটি নেই। অন্য ভাষা বেছে নিন।",
+  "control_center.ocr_applied": "ভাষা প্রয়োগ হয়েছে।",
+  "control_center.ocr_save_failed": "ভাষা সংরক্ষণ করা যায়নি। আবার নির্বাচন করুন।",
+  "control_center.ocr_load_failed": "ভাষার তালিকা লোড করা যায়নি। নির্বাচন তালিকা আবার খুলুন।",
+  "control_center.ocr_saving": "ভাষা সংরক্ষণ হচ্ছে…"
 }

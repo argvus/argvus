@@ -1975,6 +1975,7 @@ Both preferences are under **Appearance → Application Style → Application In
 
 - Desktop & Input → Accessibility via Home, search, or `argvus control-center accessibility`. Check that High Contrast and Reduce Motion each display their saved state and toggle with Enter or Space. Use the canonical Fonts, Keyboard Shortcuts and Displays pages for their respective settings.
 - Tools & Diagnostics → Assistive Tools via Home, search, or `argvus control-center assistive-tools`.
+- Tools & Diagnostics → Assistive Tools → OCR via the Assistive Tools menu, search or `argvus control-center assistive-tools ocr`. Check language readback, the active model marker and cancellation. Appearance → Application Style → Application Interfaces → ARGVUS OCR chooses the result viewer.
 - Check the keyboard order, focus, last action, and Escape behavior with each route. Check Orca separately in Kitty and in a VTE terminal running the line-oriented `argvus accessibility` commands.
 
 The Wayland check opened the Control Center in Kitty. Orca's application list did not include that Kitty window. A GTK 4 VTE probe displayed output from the linear command, but its text could not be retrieved through AT-SPI in the test session. Keep auditory verification open for both terminal paths.

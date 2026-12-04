@@ -1,0 +1,6 @@
+{
+  "window_title": "OCR",
+  "empty_result": "No se reconoció ningún texto.",
+  "copied": "Texto copiado.",
+  "confirm_uncopied": "¿Cerrar sin copiar el texto reconocido?"
+}

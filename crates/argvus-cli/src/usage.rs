@@ -22,7 +22,7 @@ pub const TEXT: &str = r#"Usage:
   argvus hypr-screenshot status --taskbar --follow
   argvus screen-reader start|stop|toggle|status|settings|language
   argvus dictation start|stop|toggle|cancel|status|language|model
-  argvus ocr [--region GEOMETRY | --active-window] [--lang LANGUAGE] [--stdout] | ocr languages
+  argvus ocr [--region GEOMETRY | --active-window] [--lang LANGUAGE] [--stdout] | ocr languages [--json] | ocr language LANGUAGE
   argvus accessibility [motion [on|off] | contrast [on|off] | scale [MONITOR VALUE] | reader [start]]
   argvus --clock [argvus clock options]
   argvus --default-apps [control center Apps options]

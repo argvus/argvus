@@ -2367,5 +2367,16 @@
   "control_center.microphone_test_discovery_failed": "माइक्रोफ़ोन इनपुट लोड नहीं हो सके।",
   "control_center.microphone_test_capture_failed": "ऑडियो कैप्चर समाप्त हुआ। इनपुट रीफ़्रेश करने के लिए r दबाएँ।",
   "control_center.microphone_test_missing_recorder": "माइक्रोफ़ोन परीक्षण के लिए pipewire-audio पैकेज चाहिए।",
-  "control_center.microphone_test_keys": "↑/↓ नेविगेट करें · ←/→ इनपुट चुनें · Enter शुरू/रोकें · r रीफ़्रेश · Esc वापस"
+  "control_center.microphone_test_keys": "↑/↓ नेविगेट करें · ←/→ इनपुट चुनें · Enter शुरू/रोकें · r रीफ़्रेश · Esc वापस",
+  "control_center.ocr": "OCR",
+  "control_center.ocr_capture": "क्षेत्र कैप्चर करें",
+  "control_center.ocr_language": "OCR की भाषा",
+  "control_center.ocr_english": "अंग्रेज़ी",
+  "control_center.ocr_portuguese": "पुर्तगाली",
+  "control_center.ocr_no_models": "कोई Tesseract भाषा मॉडल स्थापित नहीं है।",
+  "control_center.ocr_model_missing": "सहेजा गया मॉडल उपलब्ध नहीं है। दूसरी भाषा चुनें।",
+  "control_center.ocr_applied": "भाषा लागू हो गई।",
+  "control_center.ocr_save_failed": "भाषा सहेजी नहीं जा सकी। फिर चुनें।",
+  "control_center.ocr_load_failed": "भाषाएँ लोड नहीं हुईं। चयन सूची फिर खोलें।",
+  "control_center.ocr_saving": "भाषा सहेजी जा रही है…"
 }

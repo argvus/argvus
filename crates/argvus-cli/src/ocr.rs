@@ -8,15 +8,23 @@ use std::{
 
 use argvus_config_core::ConfigStore;
 use argvus_i18n::Lang;
-use gtk::prelude::*;
 
 use crate::exec::{Failure, Outcome};
 
 const LANGUAGE: &str = "/extensions/ocr_language";
 
-const USAGE: &str = "argvus ocr [--region GEOMETRY | --active-window] [--lang LANGUAGE] [--stdout] | argvus ocr languages | argvus ocr language LANGUAGE";
+const USAGE: &str = "argvus ocr [--region GEOMETRY | --active-window] [--lang LANGUAGE] [--stdout] | argvus ocr languages [--json] | argvus ocr language LANGUAGE";
 
 pub(crate) fn run(arguments: &[OsString]) -> Outcome {
+  if let [flag, path] = arguments
+    && flag == "--result-tui"
+  {
+    let text = std::fs::read_to_string(path).map_err(Failure::new)?;
+    return crate::dictation_result::tui(
+      &text,
+      Lang::for_domain(&argvus_i18n::user_locale(), "ocr"),
+    );
+  }
   let arguments = arguments
     .iter()
     .map(|argument| argument.to_str().ok_or_else(|| Failure::new(USAGE)))
@@ -24,6 +32,16 @@ pub(crate) fn run(arguments: &[OsString]) -> Outcome {
   match arguments.as_slice() {
     ["--help" | "-h"] => {
       println!("{USAGE}");
+      return Ok(ExitCode::SUCCESS);
+    }
+    ["languages", "--json"] => {
+      let installed = languages()?;
+      let saved = saved_language()?;
+      let effective = effective_language(&installed, saved.as_deref(), &argvus_i18n::user_locale());
+      println!(
+        "{}",
+        serde_json::json!({"installed": installed, "saved": saved, "effective": effective})
+      );
       return Ok(ExitCode::SUCCESS);
     }
     ["languages"] => {
@@ -44,10 +62,7 @@ pub(crate) fn run(arguments: &[OsString]) -> Outcome {
 
   let locale = argvus_i18n::user_locale();
   let installed = languages()?;
-  let document = ConfigStore::from_environment()
-    .and_then(|store| store.load_effective())
-    .map_err(Failure::new)?;
-  let saved_language = document.get(LANGUAGE).and_then(serde_json::Value::as_str);
+  let saved_language = saved_language()?;
   let mut language = None;
   let mut geometry = None;
   let mut active_window = false;
@@ -71,12 +86,14 @@ pub(crate) fn run(arguments: &[OsString]) -> Outcome {
       _ => return Err(Failure::new(USAGE)),
     }
   }
-  let default_language = if locale.starts_with("pt") && installed.iter().any(|code| code == "por") {
-    "por"
-  } else {
-    "eng"
-  };
-  let language = language.or(saved_language).unwrap_or(default_language);
+  let language = language
+    .or_else(|| effective_language(&installed, saved_language.as_deref(), &locale))
+    .ok_or_else(|| {
+      Failure::new(saved_language.as_deref().map_or_else(
+        || "No Tesseract language models installed".to_owned(),
+        |code| format!("Tesseract language model unavailable: {code}"),
+      ))
+    })?;
   require_language(&installed, language)?;
 
   let geometry = match geometry {
@@ -108,6 +125,40 @@ pub(crate) fn run(arguments: &[OsString]) -> Outcome {
     show_result(&text)?;
   }
   Ok(ExitCode::SUCCESS)
+}
+
+fn saved_language() -> Result<Option<String>, Failure> {
+  ConfigStore::from_environment()
+    .and_then(|store| store.load_effective())
+    .map(|document| {
+      document
+        .get(LANGUAGE)
+        .and_then(serde_json::Value::as_str)
+        .map(str::to_owned)
+    })
+    .map_err(Failure::new)
+}
+
+fn effective_language<'a>(
+  installed: &'a [String],
+  saved: Option<&str>,
+  locale: &str,
+) -> Option<&'a str> {
+  let find = |code: &str| {
+    installed
+      .iter()
+      .find(|model| *model == code)
+      .map(String::as_str)
+  };
+  match saved {
+    Some(code) => find(code),
+    None => locale
+      .starts_with("pt")
+      .then(|| find("por"))
+      .flatten()
+      .or_else(|| find("eng"))
+      .or_else(|| installed.iter().map(String::as_str).min()),
+  }
 }
 
 fn command_error(program: &str, error: impl std::fmt::Display) -> Failure {
@@ -210,100 +261,57 @@ fn recognize(geometry: &str, language: &str) -> Result<String, Failure> {
 }
 
 fn show_result(text: &str) -> Result<(), Failure> {
-  show_result_with_title(text, "OCR")
-}
-
-pub(crate) fn show_result_with_title(text: &str, title: &str) -> Result<(), Failure> {
-  gtk::init().map_err(Failure::new)?;
-  let locale = argvus_i18n::user_locale();
-  let lang = Lang::for_domain(&locale, "clipboard");
-  let result = gtk::TextView::builder()
-    .editable(false)
-    .wrap_mode(gtk::WrapMode::WordChar)
-    .build();
-  result.buffer().set_text(text);
-  let scroll = gtk::ScrolledWindow::builder()
-    .child(&result)
-    .vexpand(true)
-    .build();
-  let copy = gtk::Button::with_label(&lang.tr("copy"));
-  copy.set_sensitive(!text.trim().is_empty());
-  let close = gtk::Button::with_label(&lang.tr("close"));
-  let controls = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-  controls.append(&copy);
-  controls.append(&close);
-  let content = gtk::Box::new(gtk::Orientation::Vertical, 8);
-  content.append(&scroll);
-  content.append(&controls);
-  let window = gtk::Window::builder()
-    .title(title)
-    .default_width(600)
-    .default_height(340)
-    .child(&content)
-    .build();
-  let buffer = result.buffer();
-  copy.connect_clicked(move |button| {
-    let text = buffer.text(&buffer.start_iter(), &buffer.end_iter(), false);
-    if let Err(error) = copy_text(&text) {
-      eprintln!("{}", error.message());
-      button.set_tooltip_text(Some(error.message()));
+  let lang = Lang::for_domain(&argvus_i18n::user_locale(), "ocr");
+  if crate::dispatch::prefers_terminal("ocr")? {
+    let launch = || -> Result<bool, Failure> {
+      let runtime = crate::exec::env_nonempty("XDG_RUNTIME_DIR")
+        .ok_or_else(|| Failure::new("XDG_RUNTIME_DIR"))?;
+      let mut file = tempfile::NamedTempFile::new_in(runtime).map_err(Failure::new)?;
+      file.write_all(text.as_bytes()).map_err(Failure::new)?;
+      let executable = std::env::current_exe().map_err(Failure::new)?;
+      Command::new(&executable)
+        .args([
+          "tui-terminal",
+          "--class",
+          "argvus-ocr-tui",
+          "--profile",
+          "tui-app",
+          "--title",
+          "ARGVUS OCR",
+          "--",
+        ])
+        .arg(&executable)
+        .args(["ocr", "--result-tui"])
+        .arg(file.path())
+        .status()
+        .map(|status| status.success())
+        .map_err(Failure::new)
+    };
+    if launch().unwrap_or(false) {
+      return Ok(());
     }
-  });
-  let weak_window = window.downgrade();
-  close.connect_clicked(move |_| {
-    if let Some(window) = weak_window.upgrade() {
-      window.close();
-    }
-  });
-  let keyboard = gtk::EventControllerKey::new();
-  let weak_window = window.downgrade();
-  keyboard.connect_key_pressed(move |_, key, _, _| {
-    if key == gtk::gdk::Key::Escape {
-      if let Some(window) = weak_window.upgrade() {
-        window.close();
-      }
-      gtk::glib::Propagation::Stop
-    } else {
-      gtk::glib::Propagation::Proceed
-    }
-  });
-  window.add_controller(keyboard);
-  let event_loop = gtk::glib::MainLoop::new(None, false);
-  let running = event_loop.clone();
-  window.connect_close_request(move |_| {
-    running.quit();
-    gtk::glib::Propagation::Proceed
-  });
-  window.present();
-  result.grab_focus();
-  event_loop.run();
-  Ok(())
-}
-
-fn copy_text(text: &str) -> Result<(), Failure> {
-  let mut clipboard = Command::new("wl-copy")
-    .args(["--type", "text/plain;charset=utf-8"])
-    .stdin(Stdio::piped())
-    .spawn()
-    .map_err(|error| command_error("wl-copy", error))?;
-  let written = clipboard
-    .stdin
-    .take()
-    .ok_or_else(|| command_error("wl-copy", "stdin"))
-    .and_then(|mut input| input.write_all(text.as_bytes()).map_err(Failure::new));
-  let status = clipboard
-    .wait()
-    .map_err(|error| command_error("wl-copy", error))?;
-  written?;
-  if !status.success() {
-    return Err(command_error("wl-copy", status));
   }
-  Ok(())
+  crate::dictation_result::show_gtk(text, lang, true)
 }
 
 #[cfg(test)]
 mod tests {
   use super::parse_geometry;
+
+  #[test]
+  fn resolves_installed_defaults_and_keeps_explicit_preferences() {
+    use super::effective_language;
+    let models = ["por", "fra", "eng"].map(str::to_owned);
+    assert_eq!(effective_language(&models, None, "pt-BR"), Some("por"));
+    assert_eq!(effective_language(&models, None, "de-DE"), Some("eng"));
+    assert_eq!(effective_language(&models[..2], None, "en-US"), Some("fra"));
+    assert_eq!(
+      effective_language(&models, Some("fra"), "pt-BR"),
+      Some("fra")
+    );
+    assert_eq!(effective_language(&models, Some("deu"), "pt-BR"), None);
+    assert_eq!(effective_language(&[], None, "en-US"), None);
+  }
 
   #[test]
   fn validates_regions_with_negative_monitor_offsets() {

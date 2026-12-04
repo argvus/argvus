@@ -98,10 +98,11 @@ impl Page {
       Row::run("control_center.status_b853ab", &["screen-reader", "status"]),
     ];
     const OCR: &[Row] = &[
-      Row::launch("OCR · Super+Ctrl+Print", &["ocr"]),
-      Row::run("OCR · eng", &["ocr", "language", "eng"]),
-      Row::run("OCR · por", &["ocr", "language", "por"]),
-      Row::run("control_center.language", &["ocr", "languages"]),
+      Row::launch("control_center.ocr_capture", &["ocr"]),
+      Row {
+        label: "control_center.ocr_language",
+        action: Action::OcrLanguage,
+      },
     ];
     const SPEECH: &[Row] = &[
       Row::run("control_center.assistive_speech", &["dictation", "toggle"]),
@@ -124,6 +125,7 @@ impl Page {
 #[derive(Clone, Copy)]
 enum Action {
   Section(Page),
+  OcrLanguage,
   Run(&'static [&'static str]),
   Toggle(Effect),
   Launch(&'static [&'static str]),
@@ -178,6 +180,49 @@ struct EffectResult {
 }
 
 #[derive(Default)]
+struct OcrStatus {
+  installed: Vec<String>,
+  saved: Option<String>,
+  effective: Option<String>,
+  shortcut: Option<String>,
+}
+
+impl OcrStatus {
+  fn load() -> Result<Self, String> {
+    let payload: serde_json::Value =
+      serde_json::from_str(&output(&["ocr", "languages", "--json"])?)
+        .map_err(|error| error.to_string())?;
+    let mut installed: Vec<String> =
+      serde_json::from_value(payload["installed"].clone()).map_err(|error| error.to_string())?;
+    installed.sort();
+    installed.dedup();
+    Ok(Self {
+      installed,
+      saved: payload["saved"].as_str().map(str::to_owned),
+      effective: payload["effective"].as_str().map(str::to_owned),
+      shortcut: argvus_config_core::keybindings::load()
+        .ok()
+        .and_then(|bindings| {
+          bindings
+            .into_iter()
+            .find(|binding| binding.id == "ocr.region" && binding.enabled)
+            .map(|binding| argvus_config_core::keybindings::display_keys(&binding.keys))
+        }),
+    })
+  }
+}
+
+fn ocr_language_label(lang: Lang, code: &str) -> String {
+  match code {
+    "eng" => format!("{} (eng)", tr(lang, "control_center.ocr_english")),
+    "por" => format!("{} (por)", tr(lang, "control_center.ocr_portuguese")),
+    _ => terminal_text(code),
+  }
+}
+
+type OcrJob = Receiver<Result<OcrStatus, String>>;
+
+#[derive(Default)]
 pub(crate) struct Menu {
   selected: usize,
   section: Option<Page>,
@@ -185,11 +230,18 @@ pub(crate) struct Menu {
   status: String,
   effects: [EffectState; 2],
   effect_status: String,
+  ocr: Option<OcrStatus>,
+  ocr_job: Option<OcrJob>,
+  ocr_choice: bool,
+  ocr_saving: bool,
+  ocr_status: Option<&'static str>,
+  ocr_area: Rect,
 }
 
 impl Menu {
   pub(crate) fn reset(&mut self) {
     self.selected = 0;
+    self.ocr_choice = false;
     self.section = None;
     self.status.clear();
   }
@@ -216,7 +268,105 @@ impl Menu {
     });
   }
 
+  pub(crate) fn open_ocr(&mut self) {
+    self.reset();
+    self.section = Some(Page::Ocr);
+    self.ocr_status = None;
+    if self.ocr_job.is_none() {
+      self.start_ocr_job(None);
+    }
+  }
+
+  fn start_ocr_job(&mut self, language: Option<String>) {
+    self.ocr_saving = language.is_some();
+    let (sender, receiver) = mpsc::channel();
+    self.ocr_job = Some(receiver);
+    std::thread::spawn(move || {
+      let result = (|| {
+        if let Some(code) = &language {
+          output(&["ocr", "language", code])?;
+        }
+        let status = OcrStatus::load()?;
+        if let Some(code) = &language
+          && status.effective.as_ref() != Some(code)
+        {
+          return Err(format!("OCR language readback differs from {code}"));
+        }
+        Ok(status)
+      })();
+      let _ = sender.send(result);
+    });
+  }
+
+  fn poll_ocr(&mut self) -> bool {
+    let Some(job) = &self.ocr_job else {
+      return false;
+    };
+    let result = match job.try_recv() {
+      Ok(result) => result,
+      Err(mpsc::TryRecvError::Empty) => return false,
+      Err(error) => Err(error.to_string()),
+    };
+    self.ocr_job = None;
+    match result {
+      Ok(status) => {
+        self.ocr_status = if status.installed.is_empty() {
+          Some("control_center.ocr_no_models")
+        } else if status.effective.is_none() && status.saved.is_some() {
+          Some("control_center.ocr_model_missing")
+        } else if self.ocr_saving {
+          Some("control_center.ocr_applied")
+        } else {
+          None
+        };
+        self.ocr = Some(status);
+        if self.ocr_saving && self.ocr_choice {
+          self.ocr_choice = false;
+          self.selected = 1;
+        }
+      }
+      Err(error) => {
+        eprintln!("OCR: {error}");
+        self.ocr_status = Some(if self.ocr_saving {
+          "control_center.ocr_save_failed"
+        } else {
+          "control_center.ocr_load_failed"
+        });
+      }
+    }
+    self.ocr_saving = false;
+    true
+  }
+
+  pub(crate) fn click_ocr(&mut self, column: u16, row: u16) {
+    if !matches!(self.section, Some(Page::Ocr)) || !self.ocr_area.contains((column, row).into()) {
+      return;
+    }
+    let count = if self.ocr_choice {
+      self.ocr.as_ref().map_or(0, |status| status.installed.len())
+    } else {
+      Page::Ocr.rows().len()
+    };
+    let height = usize::from(self.ocr_area.height).max(1);
+    let offset = self
+      .selected
+      .saturating_sub(height - 1)
+      .min(count.saturating_sub(height));
+    let index = offset + usize::from(row - self.ocr_area.y);
+    if index < count {
+      self.selected = index;
+      self.handle(Page::AssistiveTools, KeyCode::Enter);
+    }
+  }
+
   pub(crate) fn back_section(&mut self) -> bool {
+    if self.ocr_choice {
+      if !self.ocr_saving {
+        self.ocr_choice = false;
+        self.selected = 1;
+      }
+      return true;
+    }
     if self.section.is_none() {
       return false;
     }
@@ -233,7 +383,7 @@ impl Menu {
   }
 
   pub(crate) fn poll(&mut self, lang: Lang) -> bool {
-    let mut effects_updated = false;
+    let mut effects_updated = self.poll_ocr();
     for effect in [Effect::Contrast, Effect::Motion] {
       effects_updated |= self.poll_effect(effect, lang);
     }
@@ -290,6 +440,25 @@ impl Menu {
   }
 
   pub(crate) fn handle(&mut self, page: Page, key: KeyCode) {
+    if self.ocr_choice {
+      let Some(status) = &self.ocr else { return };
+      let count = status.installed.len();
+      match key {
+        KeyCode::Up | KeyCode::BackTab | KeyCode::Char('k') => {
+          self.selected = self.selected.saturating_sub(1)
+        }
+        KeyCode::Down | KeyCode::Tab | KeyCode::Char('j') => {
+          self.selected = (self.selected + 1).min(count.saturating_sub(1))
+        }
+        KeyCode::Enter | KeyCode::Right | KeyCode::Char(' ') if self.ocr_job.is_none() => {
+          if let Some(code) = status.installed.get(self.selected).cloned() {
+            self.start_ocr_job(Some(code));
+          }
+        }
+        _ => {}
+      }
+      return;
+    }
     let rows = self.current_page(page).rows();
     match key {
       KeyCode::Up | KeyCode::BackTab | KeyCode::Char('k') => {
@@ -300,7 +469,30 @@ impl Menu {
       }
       KeyCode::Enter | KeyCode::Right | KeyCode::Char(' ') if self.pending.is_none() => {
         let action = rows[self.selected].action;
+        if matches!(action, Action::OcrLanguage) {
+          if self.ocr_job.is_none() {
+            if let Some(status) = self
+              .ocr
+              .as_ref()
+              .filter(|status| !status.installed.is_empty())
+            {
+              self.ocr_choice = true;
+              self.selected = status
+                .effective
+                .as_ref()
+                .and_then(|code| status.installed.iter().position(|item| item == code))
+                .unwrap_or(0);
+            } else {
+              self.start_ocr_job(None);
+            }
+          }
+          return;
+        }
         if let Action::Section(section) = action {
+          if matches!(section, Page::Ocr) {
+            self.open_ocr();
+            return;
+          }
           self.section = Some(section);
           self.selected = 0;
           self.status.clear();
@@ -333,9 +525,88 @@ impl Menu {
     }
   }
 
-  pub(crate) fn draw(&self, page: Page, frame: &mut Frame, lang: Lang, theme: &Theme, area: Rect) {
+  pub(crate) fn draw(
+    &mut self,
+    page: Page,
+    frame: &mut Frame,
+    lang: Lang,
+    theme: &Theme,
+    area: Rect,
+  ) {
     let page = self.current_page(page);
     let breadcrumb = page.breadcrumb(lang);
+    if matches!(page, Page::Ocr) {
+      use argvus_tui::{
+        components::{StatusKind, StatusMessage},
+        page::{PageStatus, shell_with_status},
+      };
+      let language_label = tr(lang, "control_center.ocr_language");
+      let status_key = if self.ocr_job.is_some() {
+        Some(if self.ocr_saving {
+          "control_center.ocr_saving"
+        } else {
+          "control_center.loading"
+        })
+      } else {
+        self.ocr_status
+      };
+      let status = status_key
+        .map(|key| tr(lang, key))
+        .or_else(|| (!self.status.is_empty()).then_some(self.status.as_str()))
+        .map(|message| StatusMessage {
+          kind: StatusKind::Info,
+          text: message.to_owned(),
+        });
+      let breadcrumb = if self.ocr_choice {
+        format!("{breadcrumb} > {language_label}")
+      } else {
+        breadcrumb
+      };
+      let body = shell_with_status(
+        frame,
+        area,
+        theme,
+        lang,
+        &breadcrumb,
+        tr(lang, "control_center.navigate_enter_open_esc_back_help"),
+        PageStatus {
+          message: status.as_ref(),
+          admin_required: false,
+        },
+      );
+      self.ocr_area = body;
+      let mut rows = Vec::new();
+      if self.ocr_choice {
+        if let Some(status) = &self.ocr {
+          rows.extend(status.installed.iter().map(|code| {
+            let mark = if status.effective.as_ref() == Some(code) {
+              "✓"
+            } else {
+              " "
+            };
+            format!("{mark} {}", ocr_language_label(lang, code))
+          }));
+        }
+      } else {
+        let capture = tr(lang, "control_center.ocr_capture");
+        let shortcut = self
+          .ocr
+          .as_ref()
+          .and_then(|state| state.shortcut.as_deref());
+        rows
+          .push(shortcut.map_or_else(|| capture.to_owned(), |keys| format!("{capture} · {keys}")));
+        let code = self
+          .ocr
+          .as_ref()
+          .and_then(|state| state.effective.as_ref().or(state.saved.as_ref()));
+        rows.push(code.map_or_else(
+          || language_label.to_owned(),
+          |code| format!("{language_label} · {}", ocr_language_label(lang, code)),
+        ));
+      }
+      list(frame, body, theme, &rows, self.selected);
+      return;
+    }
     let hint = if matches!(page, Page::Accessibility)
       && self.effects.iter().any(|state| state.pending.is_some())
     {
@@ -413,6 +684,7 @@ fn update_effect(
 fn run(action: Action) -> Result<String, String> {
   match action {
     Action::Run(args) => output(args),
+    Action::Launch(&["ocr"]) => output(&["ocr"]),
     Action::Launch(args) => {
       let mut child = command("argvus")
         .args(args)
@@ -434,7 +706,7 @@ fn run(action: Action) -> Result<String, String> {
         Err(status.to_string())
       }
     }
-    Action::Section(_) | Action::Toggle(_) => Ok(String::new()),
+    Action::Section(_) | Action::Toggle(_) | Action::OcrLanguage => Ok(String::new()),
   }
 }
 
@@ -458,6 +730,57 @@ fn output(args: &[&str]) -> Result<String, String> {
 #[cfg(test)]
 mod tests {
   use super::*;
+
+  #[test]
+  fn ocr_only_marks_a_language_after_successful_readback() {
+    let mut menu = Menu {
+      section: Some(Page::Ocr),
+      ocr_choice: true,
+      ocr: Some(OcrStatus {
+        effective: Some("eng".into()),
+        ..OcrStatus::default()
+      }),
+      ..Menu::default()
+    };
+    for response in [
+      Err("write refused".into()),
+      Ok(OcrStatus {
+        installed: vec!["eng".into(), "por".into()],
+        saved: Some("por".into()),
+        effective: Some("por".into()),
+        ..OcrStatus::default()
+      }),
+    ] {
+      let (send, job) = mpsc::channel();
+      let succeeded = response.is_ok();
+      send.send(response).unwrap();
+      menu.ocr_job = Some(job);
+      menu.ocr_saving = true;
+      assert!(menu.poll_ocr());
+      assert_eq!(menu.ocr_choice, !succeeded);
+      assert_eq!(
+        menu.ocr.as_ref().unwrap().effective.as_deref(),
+        Some(if succeeded { "por" } else { "eng" })
+      );
+    }
+  }
+
+  #[test]
+  fn escaping_the_ocr_selector_keeps_the_ocr_page() {
+    let mut menu = Menu {
+      section: Some(Page::Ocr),
+      ocr_choice: true,
+      ..Menu::default()
+    };
+    assert!(menu.back_section());
+    assert!(!menu.ocr_choice);
+    assert_eq!(menu.selected, 1);
+    assert!(matches!(menu.section, Some(Page::Ocr)));
+    assert_eq!(
+      Page::Ocr.breadcrumb(Lang::for_locale("en-US")),
+      "Tools & Diagnostics > Assistive Tools > OCR"
+    );
+  }
 
   #[test]
   fn checkboxes_render_independent_states() {

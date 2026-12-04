@@ -264,6 +264,7 @@ argvus ocr
 argvus ocr --active-window --stdout
 argvus ocr --region '0,0 800x600' --stdout
 argvus ocr languages
+argvus ocr languages --json
 argvus ocr language por
 ```
 

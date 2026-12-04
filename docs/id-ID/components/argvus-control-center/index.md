@@ -747,6 +747,12 @@ Tekan Enter atau Spasi untuk mengubah kotak centang pengurangan gerakan.
 
 Perkakas & Diagnostik → Alat Bantu · `argvus control-center assistive-tools`
 
+**ARGVUS OCR** · `Super+Ctrl+Print` · `argvus control-center assistive-tools ocr`
+
+Pilih bahasa yang terpasang di Alat Bantu. Bahasa diterapkan pada tangkapan berikutnya. Pilih penampil GTK atau TUI di Antarmuka Aplikasi.
+
+`argvus control-center appearance ocr` · GTK / TUI
+
 **Pengenalan ucapan** · GTK / TUI. Pilih penampil transkrip di Antarmuka Aplikasi. Indikator perekaman tetap menggunakan GTK.
 
 - GTK · `Enter` Hentikan · `Esc` Batal
