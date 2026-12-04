@@ -63,6 +63,7 @@ pub(super) fn validate_appearance(document: &ConfigDocument) -> ConfigResult<()>
             | "web_apps"
             | "weather"
             | "speech_recognition"
+            | "prompt"
             | "ocr"
         ) && matches!(interface.as_str(), Some("gui" | "tui"))
       })

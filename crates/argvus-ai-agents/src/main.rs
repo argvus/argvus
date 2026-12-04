@@ -12,11 +12,14 @@ use std::{
   process::{Command, ExitCode},
 };
 
-const CATALOG: [(&str, &str, &str); 9] = [
+const CATALOG: [(&str, &str, &str); 12] = [
   ("opencode", "OpenCode", "opencode.svg"),
   ("codex", "OpenAI Codex", "codex.png"),
   ("agy", "Google Antigravity", "antigravity.svg"),
   ("qwen", "Qwen Code", "qwen.svg"),
+  ("hugama", "ARGVUS Hugama", "prompt.svg"),
+  ("mind", "ARGVUS Hugama", "prompt.svg"),
+  ("prompt", "ARGVUS Hugama", "prompt.svg"),
   ("gemini", "Gemini CLI", "gemini.svg"),
   ("claude", "Claude Code", "claude.svg"),
   ("hermes", "Hermes", "hermes.svg"),
@@ -116,8 +119,12 @@ fn main() -> ExitCode {
     .into_iter()
     .filter(|entry| ids.iter().any(|id| id == entry.0))
     .map(|(id, name, icon)| {
-      let description = i18n.tr(&format!("selector.description.{id}"));
-      let keywords = i18n.tr(&format!("selector.keywords.{id}"));
+      let translation_id = match id {
+        "hugama" | "mind" => "prompt",
+        other => other,
+      };
+      let description = i18n.tr(&format!("selector.description.{translation_id}"));
+      let keywords = i18n.tr(&format!("selector.keywords.{translation_id}"));
       let searchable = search_key(&format!("{name} {description} {keywords}"));
       Agent {
         id,

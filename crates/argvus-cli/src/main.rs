@@ -18,6 +18,8 @@ mod dictation_result;
 mod dispatch;
 mod exec;
 mod focus_status;
+mod hugama;
+mod hugama_actions;
 mod launcher_desktop;
 mod launcher_picker;
 mod launcher_tui;

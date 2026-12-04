@@ -212,6 +212,7 @@ name = "argvus-cli"
 version = "0.1.0"
 dependencies = [
  "argvus-config",
+ "argvus-hugama",
  "argvus-i18n",
  "argvus-i18n-core",
  "argvus-keys",
@@ -680,6 +681,20 @@ dependencies = [
  "libc",
  "wayland-client",
  "wayland-protocols-wlr",
+]
+
+[[package]]
+name = "argvus-hugama"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "pulldown-cmark",
+ "reqwest",
+ "rusqlite",
+ "scraper",
+ "serde",
+ "serde_json",
+ "tokio",
 ]
 
 [[package]]
@@ -4770,6 +4785,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "pulldown-cmark"
+version = "0.13.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3db2be46835f013dd3f4fa7f5f7402c537787b54ebb6fe2b94bbdd7e2669bb7b"
+dependencies = [
+ "bitflags 2.13.2",
+ "memchr",
+ "unicase",
+]
+
+[[package]]
 name = "pulp"
 version = "0.22.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5353,6 +5379,8 @@ dependencies = [
  "rustls",
  "rustls-pki-types",
  "rustls-platform-verifier",
+ "serde",
+ "serde_json",
  "sync_wrapper",
  "tokio",
  "tokio-rustls",
@@ -6771,6 +6799,12 @@ dependencies = [
  "tempfile",
  "windows-sys 0.61.2",
 ]
+
+[[package]]
+name = "unicase"
+version = "2.10.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "357cc3acc6a036009fd6c973ed009037c732d60d0b4f6c673e9041497482a28f"
 
 [[package]]
 name = "unicode-bidi"

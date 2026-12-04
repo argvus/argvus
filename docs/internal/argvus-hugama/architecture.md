@@ -1,0 +1,20 @@
+# ARGVUS Hugama
+
+The CLI links `argvus-hugama` as a library. The Ratatui interface uses the shared conversation controller, storage and runtime adapters. The optional `argvus-ai` package owns desktop and menu discovery. The CLI checks the packaged helper before opening history or a runtime.
+
+`ConfigStore` owns the existing /extensions/prompt settings. SQLite stores conversation revisions under `$XDG_DATA_HOME/argvus/prompt`. A guarded revision prevents a stale window from replacing a newer conversation. The model directory can be selected independently. GGUF files in external caches are referenced by path. The model picker reads the local Hugging Face cache and queries an already-running local Ollama. It lists only the first shard of complete split GGUF models.
+
+llama.cpp uses a private loopback server and the model's chat template. Ollama uses the loopback API and an explicit local model reference. Hugama starts its own Ollama process on demand when the default endpoint is unavailable. Owned processes die with the application and are reaped after use. A per-user lock serializes active inference across terminal sessions.
+
+## Verification
+
+Run `make validate` in the main and optional repositories. The Hugama tests exercise SQLite revision conflicts, endpoint validation, SSE fragmentation and cancellation, Markdown and catalog parsing. The ignored tests exercise installed runtimes and public catalogs.
+
+```bash
+ARGVUS_TEST_GGUF=/absolute/model.gguf cargo test --locked -p argvus-hugama local_llama_stream -- --ignored
+ARGVUS_TEST_GGUF=/absolute/model.gguf ARGVUS_TEST_GPU=Vulkan0 cargo test --locked -p argvus-hugama local_llama_stream -- --ignored
+ARGVUS_TEST_OLLAMA_MODEL=qwen2.5:0.5b cargo test --locked -p argvus-hugama local_ollama_stream -- --ignored
+ARGVUS_TEST_MODEL_DIRECTORY=/tmp/argvus/prompt-model-test cargo test --locked -p argvus-hugama live_catalogs_and_gguf_resume -- --ignored
+```
+
+The Hugging Face credential is optional and comes from `HF_TOKEN`. Child inference runtimes do not inherit it. The remote Ollama catalog adapter uses a cached HTML view. Direct tags remain usable through the Ollama pull API.
