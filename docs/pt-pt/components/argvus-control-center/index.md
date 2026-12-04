@@ -777,6 +777,8 @@ Control Center → Aparência → Estilo de Aplicação → **Interfaces das apl
 argvus control-center appearance application-interfaces
 ```
 
+GTK abre uma janela gráfica. TUI abre uma interface no terminal. A preferência é individual e aplica-se na próxima abertura da aplicação.
+
 - ARGVUS Tempo · GTK / TUI · `argvus weather`
 
 Alterar o tema ou a disposição mantém as preferências de interface guardadas. Em Floating Windows, as aplicações abrem em GTK. Ao voltar às janelas em mosaico, as preferências guardadas voltam a ser usadas.
@@ -801,13 +803,21 @@ Ferramentas e Diagnósticos → Ferramentas de acessibilidade · `argvus control
 
 Escolha um idioma instalado em Ferramentas de Assistência. A escolha aplica-se à próxima captura. Em Interfaces de Aplicações, escolha o visualizador GTK ou TUI.
 
+Prima o atalho e arraste para selecionar uma região. `Enter` copia o resultado e `Esc` fecha a janela. O OCR pede confirmação ao fechar antes de copiar.
+
+Sem uma escolha guardada, o OCR usa português quando a interface está em português e o modelo está instalado. Caso contrário, usa inglês ou o primeiro modelo instalado por ordem de código. Se o modelo guardado estiver indisponível, selecione outro.
+
 `argvus control-center appearance ocr` · GTK / TUI
+
+- Reconhecimento de fala (Whisper) · `Super+Ctrl+D` · `argvus dictation toggle` · `argvus dictation status`
 
 **Reconhecimento de fala** · GTK / TUI. Escolha a interface da transcrição em Interfaces de aplicações. O indicador de gravação usa sempre GTK.
 
 - GTK · `Enter` Parar · `Esc` Cancelar
 - GTK / TUI · `Enter` Copiar · `Esc` Fechar
   > Ainda não copiou o texto transcrito. Pretende mesmo fechar a janela?
+
+- Leitor de ecrã (Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle` · `argvus screen-reader status` · `argvus screen-reader settings`
 
 Com o Orca ativo, as novas aplicações de terminal do ARGVUS usam o terminal acessível VTE. O Control Center anuncia a navegação e os itens selecionados. O terminal usa o tema do ARGVUS. Fechar a janela com foco interrompe a leitura em curso.
 

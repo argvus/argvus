@@ -720,6 +720,8 @@ Control Center → Görünüm görünümü → Uygulama Style → **Uygulama ara
 argvus control-center appearance application-interfaces
 ```
 
+GTK grafik pencere açar. TUI terminal arayüzü açar. Tercih her uygulama için ayrı kaydedilir ve sonraki açılışta uygulanır.
+
 - ARGVUS Hava · GTK / TUI · `argvus weather`
 
 Tema veya düzen değişiklikleri kayıtlı arayüz tercihlerini korur. Floating Windows modunda uygulamalar GTK ile açılır. Döşeme moduna dönünce kayıtlı tercihler yeniden kullanılır.
@@ -744,13 +746,21 @@ Araçlar & Tanılar → Yardımcı Araçlar · `argvus control-center assistive-
 
 Yardımcı araçlarda kurulu bir dil seçin. Sonraki yakalamada kullanılır. Uygulama Arayüzleri bölümünde GTK veya TUI görüntüleyiciyi seçin.
 
+Kısayola basın ve sürükleyerek bölgeyi seçin. `Enter` sonucu kopyalar, `Esc` pencereyi kapatır. Kopyalamadan kapatırken onay istenir.
+
+Kayıtlı seçim yoksa Portekizce arayüzde model kurulu olduğunda Portekizce kullanılır. Aksi durumda İngilizce veya kod sırasındaki ilk kurulu model kullanılır. Kayıtlı model yoksa başka bir model seçin.
+
 `argvus control-center appearance ocr` · GTK / TUI
+
+- Konuşma tanıma (Whisper) · `Super+Ctrl+D` · `argvus dictation toggle` · `argvus dictation status`
 
 **Konuşma tanıma** · GTK / TUI. Döküm görüntüleyicisini Uygulama Arayüzleri bölümünden seçin. Kayıt göstergesi GTK kullanır.
 
 - GTK · `Enter` Durdur · `Esc` Cancel
 - GTK / TUI · `Enter` Kopyala · `Esc` Kapat
   > Dökümü kopyalamadınız. Pencereyi gerçekten kapatmak istiyor musunuz?
+
+- Ekran okuyucu (Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle` · `argvus screen-reader status` · `argvus screen-reader settings`
 
 Orca çalışırken yeni ARGVUS terminal uygulamaları erişilebilir VTE terminalini kullanır. Denetim Merkezi gezinmeyi ve seçilen menü öğelerini duyurur. Terminal ARGVUS temasını kullanır. Etkin pencere kapatıldığında geçerli okuma durur.
 

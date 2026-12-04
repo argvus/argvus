@@ -185,7 +185,7 @@ Use **Limpar histórico** ou pressione **Delete** na lista e confirme. A limpeza
 **ARGVUS Clima** · `argvus weather` · `Super + Shift + W` · Agora · Próximas 24 horas · 7 dias
 
 - `argvus weather --gui` · Por hora / Diária · Tab Abas · ←/→ Navegar · R Atualizar · L Local · U Unidade de temperatura · Esc Fechar
-- `argvus weather --tui`
+- `argvus weather --tui` · Agora / Próximas 24 horas / 7 dias · `Tab` / `← →` Abas · `↑ ↓` Rolar · `R` Atualizar · `L` Local · `Esc` Fechar
 
 Local · `argvus weather-location`
 
@@ -262,11 +262,14 @@ As aplicações TUI do ARGVUS abrem em janelas flutuantes centralizadas e sem ab
 ```text
 argvus ocr
 argvus ocr --active-window --stdout
+argvus ocr --lang por
 argvus ocr --region '0,0 800x600' --stdout
 argvus ocr languages
 argvus ocr languages --json
 argvus ocr language por
 ```
+
+Para usar outro idioma em uma única captura, passe o código do modelo com `--lang`. A preferência salva continua valendo para as próximas capturas.
 
 `tesseract` · `tesseract-data-eng` · `tesseract-data-por` · `grim` · `slurp`
 

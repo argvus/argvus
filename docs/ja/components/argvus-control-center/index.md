@@ -668,6 +668,8 @@ Control Center → 外観 → 申請スタイル → **アプリケーション�
 argvus control-center appearance application-interfaces
 ```
 
+GTK はグラフィカルなウィンドウを開きます。TUI はターミナルで表示します。アプリごとに設定でき、次回の起動に適用されます。
+
 - ARGVUS 天気 · GTK / TUI · `argvus weather`
 
 テーマやレイアウトを変更しても、保存済みのインターフェース設定は保持されます。Floating Windows ではアプリが GTK で開き、タイル表示に戻ると保存済みの設定が再び適用されます。
@@ -692,13 +694,21 @@ Enter または Space で動きを減らすチェックボックスを切り替�
 
 支援ツールでインストール済みの言語を選択します。次回のキャプチャから適用されます。アプリケーションインターフェースで結果表示を GTK または TUI に切り替えます。
 
+ショートカットを押してドラッグで範囲を選択します。`Enter` で結果をコピーし、`Esc` で閉じます。コピーする前に閉じると確認が表示されます。
+
+設定が未保存の場合、ポルトガル語の UI で対応モデルがインストール済みならポルトガル語を使います。それ以外は英語、またはコード順で最初のインストール済みモデルを使います。保存したモデルが利用できない場合は別のモデルを選択します。
+
 `argvus control-center appearance ocr` · GTK / TUI
+
+- 音声認識 (Whisper) · `Super+Ctrl+D` · `argvus dictation toggle` · `argvus dictation status`
 
 **音声認識** · GTK / TUI. 文字起こしの表示形式はアプリケーションインターフェースで選択できます。録音表示には GTK を使います。
 
 - GTK · `Enter` 停止 · `Esc` キャンセル
 - GTK / TUI · `Enter` コピー · `Esc` 閉じる
   > 文字起こしをコピーしていません。ウィンドウを閉じますか？
+
+- スクリーンリーダー (Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle` · `argvus screen-reader status` · `argvus screen-reader settings`
 
 Orca の実行中、新しく開く ARGVUS の端末アプリはアクセシブルな VTE を使います。コントロールセンターは移動先と選択項目を読み上げます。 端末は ARGVUS のテーマを使い、フォーカス中のウィンドウを閉じると読み上げを中断します。
 

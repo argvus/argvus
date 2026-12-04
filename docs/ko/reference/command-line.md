@@ -178,7 +178,7 @@ Lifecycle이 열려 있는 동안 모든 모니터에서 바탕 화면 클릭과
 **ARGVUS 날씨** · `argvus weather` · `Super + Shift + W` · 현재 · 앞으로 24시간 · 7일
 
 - `argvus weather --gui` · 시간별 / 일별 · Tab 탭 · ←/→ 이동 · R 새로고침 · L 위치 · U 온도 단위 · Esc 닫기
-- `argvus weather --tui`
+- `argvus weather --tui` · 현재 / 앞으로 24시간 / 7일 · `Tab` / `← →` 탭 · `↑ ↓` 스크롤 · `R` 새로고침 · `L` 위치 · `Esc` 닫기
 
 위치 · `argvus weather-location`
 
@@ -253,11 +253,14 @@ ARGVUS TUI 앱은 탭이 없는 플로팅 창으로 화면 가운데에 열립�
 ```text
 argvus ocr
 argvus ocr --active-window --stdout
+argvus ocr --lang por
 argvus ocr --region '0,0 800x600' --stdout
 argvus ocr languages
 argvus ocr languages --json
 argvus ocr language por
 ```
+
+모델 코드를 `--lang`에 지정하면 한 번의 캡처에만 적용됩니다. 저장된 설정은 유지됩니다.
 
 `tesseract` · `tesseract-data-eng` · `tesseract-data-por` · `grim` · `slurp`
 

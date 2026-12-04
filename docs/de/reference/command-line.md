@@ -180,7 +180,7 @@ Die Ecken übernehmen die Rundung aus dem Control Center oder der Modusauswahl.
 **ARGVUS Wetter** · `argvus weather` · `Super + Shift + W` · Jetzt · Nächste 24 Stunden · 7 Tage
 
 - `argvus weather --gui` · Stündlich / Täglich · Tab Tabs · ←/→ Navigieren · R Neu laden · L Ort · U Temperatureinheit · Esc Schließen
-- `argvus weather --tui`
+- `argvus weather --tui` · Jetzt / Nächste 24 Stunden / 7 Tage · `Tab` / `← →` Tabs · `↑ ↓` Scrollen · `R` Aktualisieren · `L` Ort · `Esc` Schließen
 
 Ort · `argvus weather-location`
 
@@ -255,11 +255,14 @@ Die ARGVUS-TUI-Anwendungen öffnen sich in zentrierten, schwebenden Fenstern ohn
 ```text
 argvus ocr
 argvus ocr --active-window --stdout
+argvus ocr --lang por
 argvus ocr --region '0,0 800x600' --stdout
 argvus ocr languages
 argvus ocr languages --json
 argvus ocr language por
 ```
+
+Mit `--lang` und dem Modellcode wählen Sie die Sprache für eine einzelne Aufnahme. Die gespeicherte Auswahl bleibt erhalten.
 
 `tesseract` · `tesseract-data-eng` · `tesseract-data-por` · `grim` · `slurp`
 

@@ -179,7 +179,7 @@ argvus setup --copy <app> --dry-run
 **ARGVUS الطقس** · `argvus weather` · `Super + Shift + W` · الآن · الساعات الـ24 القادمة · 7 أيام
 
 - `argvus weather --gui` · بالساعة / يوميًا · Tab علامات التبويب · ←/→ التنقل · R التجديد · L الموقع · U وحدة درجة الحرارة · Esc إغلاق
-- `argvus weather --tui`
+- `argvus weather --tui` · الآن / الساعات الـ24 القادمة / 7 أيام · `Tab` / `← →` علامات التبويب · `↑ ↓` تمرير · `R` تحديث · `L` الموقع · `Esc` إغلاق
 
 الموقع · `argvus weather-location`
 
@@ -254,11 +254,14 @@ argvus snippets --gui
 ```text
 argvus ocr
 argvus ocr --active-window --stdout
+argvus ocr --lang por
 argvus ocr --region '0,0 800x600' --stdout
 argvus ocr languages
 argvus ocr languages --json
 argvus ocr language por
 ```
+
+مرّر رمز النموذج مع `--lang` لعملية التقاط واحدة. يبقى التفضيل المحفوظ كما هو.
 
 `tesseract` · `tesseract-data-eng` · `tesseract-data-por` · `grim` · `slurp`
 

@@ -774,6 +774,8 @@ Control Center → Appearance → Application Style → **Application Interfaces
 argvus control-center appearance application-interfaces
 ```
 
+GTK opens a graphical window. TUI opens a terminal interface. Set the preference separately for each application; it applies the next time you open it.
+
 - ARGVUS Weather · GTK / TUI · `argvus weather`
 
 Changing the theme or layout keeps your saved interface preferences. In Floating Windows, applications open in GTK. Tiling uses your saved preferences again.
@@ -798,13 +800,21 @@ Tools & Diagnostics → Assistive Tools · `argvus control-center assistive-tool
 
 Choose an installed language in Assistive Tools. It applies to the next capture. Use Application Interfaces to choose the GTK or TUI result viewer.
 
+Press the shortcut and drag to select a region. `Enter` copies the result and `Esc` closes it. Closing before copying asks for confirmation.
+
+Without a saved choice, OCR uses Portuguese for a Portuguese interface when available, then English or the first installed model in code order. If the saved model is unavailable, select another installed model.
+
 `argvus control-center appearance ocr` · GTK / TUI
+
+- Speech recognition (by Whisper) · `Super+Ctrl+D` · `argvus dictation toggle` · `argvus dictation status`
 
 **Speech Recognition** · GTK / TUI. Choose the transcript viewer in Application Interfaces. The recording indicator always uses GTK.
 
 - GTK · `Enter` Stop · `Esc` Cancel
 - GTK / TUI · `Enter` Copy · `Esc` Close
   > You haven't copied the transcript. Do you really want to close the window?
+
+- Screen reader (by Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle` · `argvus screen-reader status` · `argvus screen-reader settings`
 
 With Orca running, new ARGVUS terminal apps use the accessible VTE terminal. The Control Center announces navigation and selected menu items. The terminal uses the ARGVUS theme. Closing its focused window stops the current speech.
 

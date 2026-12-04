@@ -185,7 +185,7 @@ Use **Clear history** or press **Delete** in the list, then confirm. Clearing th
 **ARGVUS Weather** · `argvus weather` · `Super + Shift + W` · Now · Next 24 hours · 7 days
 
 - `argvus weather --gui` · Hourly / Daily · Tab Tabs · ←/→ Navigate · R Refresh · L Location · U Temperature unit · Esc Close
-- `argvus weather --tui`
+- `argvus weather --tui` · Now / Next 24 hours / 7 days · `Tab` / `← →` Tabs · `↑ ↓` Scroll · `R` Refresh · `L` Location · `Esc` Close
 
 Location · `argvus weather-location`
 
@@ -262,11 +262,14 @@ ARGVUS TUI applications open in centered floating windows without tabs. The Laun
 ```text
 argvus ocr
 argvus ocr --active-window --stdout
+argvus ocr --lang por
 argvus ocr --region '0,0 800x600' --stdout
 argvus ocr languages
 argvus ocr languages --json
 argvus ocr language por
 ```
+
+For one capture, pass a model code with `--lang`; this leaves the saved language unchanged.
 
 `tesseract` · `tesseract-data-eng` · `tesseract-data-por` · `grim` · `slurp`
 

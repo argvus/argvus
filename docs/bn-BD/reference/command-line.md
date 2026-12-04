@@ -162,7 +162,7 @@ Lifecycle খোলা থাকলে সব মনিটরে ডেস্ক
 **ARGVUS আবহাওয়া** · `argvus weather` · `Super + Shift + W` · এখন · আগামী ২৪ ঘণ্টা · ৭ দিন
 
 - `argvus weather --gui` · ঘণ্টাভিত্তিক / দৈনিক · Tab ট্যাব · ←/→ নেভিগেট করুন · R নতুন করে প্রদর্শন · L অবস্থান · U তাপমাত্রার একক · Esc বন্ধ করুন
-- `argvus weather --tui`
+- `argvus weather --tui` · এখন / আগামী ২৪ ঘণ্টা / ৭ দিন · `Tab` / `← →` ট্যাব · `↑ ↓` স্ক্রল · `R` রিফ্রেশ · `L` অবস্থান · `Esc` বন্ধ
 
 অবস্থান · `argvus weather-location`
 
@@ -239,11 +239,14 @@ ARGVUS TUI অ্যাপগুলো ট্যাব ছাড়া মাঝ
 ```text
 argvus ocr
 argvus ocr --active-window --stdout
+argvus ocr --lang por
 argvus ocr --region '0,0 800x600' --stdout
 argvus ocr languages
 argvus ocr languages --json
 argvus ocr language por
 ```
+
+একবারের ক্যাপচারের জন্য `--lang` দিয়ে মডেলের কোড দিন। সংরক্ষিত পছন্দ অপরিবর্তিত থাকে।
 
 `tesseract` · `tesseract-data-eng` · `tesseract-data-por` · `grim` · `slurp`
 

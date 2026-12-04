@@ -663,6 +663,8 @@ Control Center → Aspetto → Stile dell'applicazione → **Interfacce delle ap
 argvus control-center appearance application-interfaces
 ```
 
+GTK apre una finestra grafica. TUI apre un’interfaccia nel terminale. La preferenza è specifica per ogni applicazione e vale dalla prossima apertura.
+
 - ARGVUS Tempo atmosferico · GTK / TUI · `argvus weather`
 
 Cambiare tema o disposizione conserva le preferenze di interfaccia. In Floating Windows le applicazioni si aprono in GTK. La modalità a riquadri ripristina le preferenze salvate.
@@ -687,13 +689,21 @@ Strumenti e diagnostica → Strumenti assistivi · `argvus control-center assist
 
 Scegli una lingua installata negli strumenti assistivi. Verrà usata per la prossima cattura. Nelle interfacce delle applicazioni, scegli il visualizzatore GTK o TUI.
 
+Premi la scorciatoia e trascina per selezionare un’area. Invio copia il risultato ed `Esc` chiude la finestra. Se chiudi prima di copiare, l’OCR chiede conferma.
+
+Senza una scelta salvata, l’OCR usa il portoghese se l’interfaccia è in portoghese e il modello è installato. Altrimenti usa l’inglese o il primo modello installato in ordine di codice. Se il modello salvato non è disponibile, scegline un altro.
+
 `argvus control-center appearance ocr` · GTK / TUI
+
+- Riconoscimento vocale (Whisper) · `Super+Ctrl+D` · `argvus dictation toggle` · `argvus dictation status`
 
 **Riconoscimento vocale** · GTK / TUI. Scegli il visualizzatore della trascrizione in Interfacce delle applicazioni. L’indicatore di registrazione usa GTK.
 
 - GTK · `Enter` Interrompi · `Esc` Annulla
 - GTK / TUI · `Enter` Copia · `Esc` Chiudi
   > Non hai copiato la trascrizione. Vuoi davvero chiudere la finestra?
+
+- Lettore dello schermo (Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle` · `argvus screen-reader status` · `argvus screen-reader settings`
 
 Con Orca attivo, le nuove applicazioni da terminale ARGVUS usano VTE. Il Centro di controllo annuncia la navigazione e le voci selezionate. Il terminale usa il tema di ARGVUS. Chiudendo la finestra attiva si interrompe la lettura in corso.
 

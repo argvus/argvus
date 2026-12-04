@@ -178,7 +178,7 @@ Lifecycle を開いている間は、すべてのモニターでデスクトッ�
 **ARGVUS 天気** · `argvus weather` · `Super + Shift + W` · 現在 · 今後24時間 · 7日間
 
 - `argvus weather --gui` · 時間別 / 日別 · Tab タブ · ←/→ 移動 · R 更新 · L 場所 · U 温度の単位 · Esc 閉じる
-- `argvus weather --tui`
+- `argvus weather --tui` · 現在 / 今後24時間 / 7日間 · `Tab` / `← →` タブ · `↑ ↓` スクロール · `R` 更新 · `L` 場所 · `Esc` 閉じる
 
 場所 · `argvus weather-location`
 
@@ -253,11 +253,14 @@ ARGVUS の TUI アプリは、タブのないフローティングウィンド�
 ```text
 argvus ocr
 argvus ocr --active-window --stdout
+argvus ocr --lang por
 argvus ocr --region '0,0 800x600' --stdout
 argvus ocr languages
 argvus ocr languages --json
 argvus ocr language por
 ```
+
+モデルコードを `--lang` に指定すると、そのキャプチャにのみ適用されます。保存済みの設定は変わりません。
 
 `tesseract` · `tesseract-data-eng` · `tesseract-data-por` · `grim` · `slurp`
 

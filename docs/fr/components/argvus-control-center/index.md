@@ -665,6 +665,8 @@ Control Center → Apparence → Style d'application → **Interfaces des applic
 argvus control-center appearance application-interfaces
 ```
 
+GTK ouvre une fenêtre graphique. TUI ouvre une interface dans le terminal. Le choix se fait par application et s’applique à la prochaine ouverture.
+
 - ARGVUS Météo · GTK / TUI · `argvus weather`
 
 Changer de thème ou de disposition conserve les préférences d’interface. En mode Floating Windows, les applications s’ouvrent en GTK. Le mode mosaïque réutilise les préférences enregistrées.
@@ -689,13 +691,21 @@ Outils et diagnostics → Outils d’accessibilité · `argvus control-center as
 
 Choisissez une langue installée dans les outils d’assistance. Elle s’applique à la prochaine capture. Dans Interfaces des applications, choisissez le visualiseur GTK ou TUI.
 
+Utilisez le raccourci et faites glisser pour sélectionner une zone. Entrée copie le résultat et Échap ferme la fenêtre. Une confirmation s’affiche avant de fermer sans copier.
+
+Sans choix enregistré, l’OCR utilise le portugais si l’interface est en portugais et que le modèle est installé. Sinon, il utilise l’anglais ou le premier modèle installé par ordre de code. Si le modèle enregistré est indisponible, choisissez-en un autre.
+
 `argvus control-center appearance ocr` · GTK / TUI
+
+- Reconnaissance vocale (Whisper) · `Super+Ctrl+D` · `argvus dictation toggle` · `argvus dictation status`
 
 **Reconnaissance vocale** · GTK / TUI. Choisissez la visionneuse de transcription dans Interfaces des applications. L’indicateur d’enregistrement utilise GTK.
 
 - GTK · `Enter` Arrêter · `Esc` Annuler
 - GTK / TUI · `Enter` Copier · `Esc` Fermer
   > Vous n’avez pas copié la transcription. Voulez-vous vraiment fermer la fenêtre ?
+
+- Lecteur d’écran (Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle` · `argvus screen-reader status` · `argvus screen-reader settings`
 
 Quand Orca est actif, les nouvelles applications en terminal ARGVUS utilisent VTE. Le Centre de contrôle annonce la navigation et les éléments sélectionnés. Le terminal utilise le thème ARGVUS. Fermer sa fenêtre active interrompt la lecture en cours.
 

@@ -727,6 +727,8 @@ Control Center → Diện mạo → Kiểu ứng dụng → **Giao diện ứng 
 argvus control-center appearance application-interfaces
 ```
 
+GTK mở cửa sổ đồ họa. TUI mở giao diện trong thiết bị đầu cuối. Tùy chọn được lưu riêng cho từng ứng dụng và áp dụng từ lần mở sau.
+
 - ARGVUS Comment · GTK / TUI · `argvus weather`
 
 Đổi chủ đề hoặc bố cục vẫn giữ tùy chọn giao diện đã lưu. Trong Floating Windows, ứng dụng mở bằng GTK. Chế độ xếp ô sẽ dùng lại tùy chọn đã lưu.
@@ -751,13 +753,21 @@ Công cụ & chẩn đoán → Công cụ hỗ trợ · `argvus control-center a
 
 Chọn ngôn ngữ đã cài đặt trong Công cụ hỗ trợ. Lựa chọn áp dụng cho lần chụp tiếp theo. Chọn trình xem GTK hoặc TUI trong Giao diện ứng dụng.
 
+Nhấn phím tắt và kéo để chọn vùng. `Enter` sao chép kết quả, `Esc` đóng cửa sổ. Khi đóng trước khi sao chép, OCR yêu cầu xác nhận.
+
+Nếu chưa lưu lựa chọn, OCR dùng tiếng Bồ Đào Nha khi giao diện dùng tiếng này và đã cài mô hình tương ứng. Nếu không, OCR dùng tiếng Anh hoặc mô hình đã cài đầu tiên theo thứ tự mã. Nếu mô hình đã lưu không khả dụng, hãy chọn mô hình khác.
+
 `argvus control-center appearance ocr` · GTK / TUI
+
+- Nhận dạng giọng nói (Whisper) · `Super+Ctrl+D` · `argvus dictation toggle` · `argvus dictation status`
 
 **Nhận dạng giọng nói** · GTK / TUI. Chọn giao diện xem bản chép lời trong Giao diện ứng dụng. Chỉ báo ghi âm luôn dùng GTK.
 
 - GTK · `Enter` Dừng · `Esc` Thôi
 - GTK / TUI · `Enter` Sao chép · `Esc` Đóng
   > Bạn chưa sao chép bản chép lời. Bạn có chắc muốn đóng cửa sổ không?
+
+- Trình đọc màn hình (Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle` · `argvus screen-reader status` · `argvus screen-reader settings`
 
 Khi Orca đang chạy, ứng dụng terminal ARGVUS mới dùng VTE hỗ trợ tiếp cận. Trung tâm Điều khiển đọc đường dẫn và mục menu đang chọn. Terminal dùng giao diện ARGVUS. Đóng cửa sổ đang được chọn sẽ dừng phần đang đọc.
 

@@ -164,7 +164,7 @@ Lifecycle کھلا ہو تو تمام مانیٹروں پر ڈیسک ٹاپ کے
 **ARGVUS موسم** · `argvus weather` · `Super + Shift + W` · ابھی · اگلے 24 گھنٹے · 7 دن
 
 - `argvus weather --gui` · فی گھنٹہ / روزانہ · Tab ٹیب · ←/→ نیویگیٹ کریں · R خوشی · L جگہ · U درجہ حرارت کی اکائی · Esc بند کریں
-- `argvus weather --tui`
+- `argvus weather --tui` · ابھی / اگلے 24 گھنٹے / 7 دن · `Tab` / `← →` ٹیب · `↑ ↓` اسکرول · `R` تازہ کریں · `L` مقام · `Esc` بند کریں
 
 جگہ · `argvus weather-location`
 
@@ -241,11 +241,14 @@ ARGVUS TUI ایپس مرکز میں تیرتی ہوئی، بغیر ٹیب وال
 ```text
 argvus ocr
 argvus ocr --active-window --stdout
+argvus ocr --lang por
 argvus ocr --region '0,0 800x600' --stdout
 argvus ocr languages
 argvus ocr languages --json
 argvus ocr language por
 ```
+
+ایک کیپچر کے لیے `--lang` کے ساتھ ماڈل کا کوڈ دیں۔ محفوظ ترجیح برقرار رہتی ہے۔
 
 `tesseract` · `tesseract-data-eng` · `tesseract-data-por` · `grim` · `slurp`
 

@@ -659,6 +659,8 @@ Control Center → 모양 → 신청 스타일 → **애플리케이션 인터�
 argvus control-center appearance application-interfaces
 ```
 
+GTK는 그래픽 창을 엽니다. TUI는 터미널 인터페이스를 엽니다. 앱마다 설정할 수 있으며 다음 실행부터 적용됩니다.
+
 - ARGVUS 날씨 · GTK / TUI · `argvus weather`
 
 테마나 레이아웃을 변경해도 저장된 인터페이스 설정은 유지됩니다. Floating Windows에서는 앱이 GTK로 열립니다. 타일 모드로 돌아가면 저장된 설정이 다시 적용됩니다.
@@ -683,13 +685,21 @@ Enter 또는 Space를 눌러 움직임 줄이기 확인란을 전환합니다.
 
 보조 도구에서 설치된 언어를 선택하면 다음 캡처에 적용됩니다. 애플리케이션 인터페이스에서 GTK 또는 TUI 결과 뷰어를 선택하세요.
 
+단축키를 누르고 드래그하여 영역을 선택합니다. `Enter`로 결과를 복사하고 `Esc`로 창을 닫습니다. 복사하기 전에 닫으면 확인 메시지가 나타납니다.
+
+저장된 선택이 없으면 포르투갈어 인터페이스에서 모델이 설치된 경우 포르투갈어를 사용합니다. 그 외에는 영어 또는 코드순 첫 번째 설치 모델을 사용합니다. 저장된 모델을 사용할 수 없으면 다른 모델을 선택합니다.
+
 `argvus control-center appearance ocr` · GTK / TUI
+
+- 음성 인식 (Whisper) · `Super+Ctrl+D` · `argvus dictation toggle` · `argvus dictation status`
 
 **음성 인식** · GTK / TUI. 응용 프로그램 인터페이스에서 변환 결과 표시 방식을 선택합니다. 녹음 표시기는 GTK를 사용합니다.
 
 - GTK · `Enter` 중지 · `Esc` 취소
 - GTK / TUI · `Enter` 복사 · `Esc` 닫기
   > 변환된 텍스트를 복사하지 않았습니다. 창을 닫으시겠습니까?
+
+- 화면 읽기 프로그램 (Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle` · `argvus screen-reader status` · `argvus screen-reader settings`
 
 Orca가 실행 중이면 새 ARGVUS 터미널 앱에서 접근 가능한 VTE를 사용합니다. 제어 센터는 이동 경로와 선택한 메뉴 항목을 읽어 줍니다. 터미널은 ARGVUS 테마를 사용합니다. 활성 창을 닫으면 현재 읽기가 중단됩니다.
 

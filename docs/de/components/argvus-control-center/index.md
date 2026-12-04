@@ -677,6 +677,8 @@ Control Center → Erscheinungsbild → Anwendungsstil → **Anwendungsoberfläc
 argvus control-center appearance application-interfaces
 ```
 
+GTK öffnet ein grafisches Fenster. TUI öffnet eine Terminaloberfläche. Die Einstellung gilt pro Anwendung ab dem nächsten Start.
+
 - ARGVUS Wetter · GTK / TUI · `argvus weather`
 
 Ein Wechsel des Themas oder Layouts erhält die gespeicherten Oberflächeneinstellungen. In Floating Windows öffnen Anwendungen in GTK. Im Kachelmodus gelten wieder die gespeicherten Einstellungen.
@@ -701,13 +703,21 @@ Tools und Diagnose → Bedienungshilfen · `argvus control-center assistive-tool
 
 Wählen Sie in den Bedienungshilfen eine installierte Sprache. Sie gilt für die nächste Aufnahme. Unter Anwendungsoberflächen wählen Sie GTK oder TUI.
 
+Drücken Sie das Tastenkürzel und ziehen Sie einen Bereich auf. Eingabe kopiert das Ergebnis und `Esc` schließt das Fenster. Beim Schließen vor dem Kopieren erscheint eine Bestätigung.
+
+Ohne gespeicherte Auswahl nutzt OCR Portugiesisch, wenn die Oberfläche auf Portugiesisch eingestellt und das Modell installiert ist. Sonst nutzt es Englisch oder das erste installierte Modell nach Modellcode. Fehlt das gespeicherte Modell, wählen Sie ein anderes.
+
 `argvus control-center appearance ocr` · GTK / TUI
+
+- Spracherkennung (Whisper) · `Super+Ctrl+D` · `argvus dictation toggle` · `argvus dictation status`
 
 **Spracherkennung** · GTK / TUI. Die Ansicht für das Transkript lässt sich unter den Anwendungsschnittstellen auswählen. Die Aufnahmeanzeige bleibt in GTK.
 
 - GTK · `Enter` Stoppen · `Esc` Abbrechen
 - GTK / TUI · `Enter` Kopieren · `Esc` Schließen
   > Sie haben das Transkript noch nicht kopiert. Möchten Sie das Fenster wirklich schließen?
+
+- Bildschirmleser (Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle` · `argvus screen-reader status` · `argvus screen-reader settings`
 
 Bei aktivem Orca verwenden neue ARGVUS-Terminalanwendungen das barrierefreie VTE-Terminal. Das Control Center gibt Navigation und ausgewählte Menüeinträge aus. Das Terminal verwendet das ARGVUS-Design. Beim Schließen des aktiven Fensters endet die aktuelle Sprachausgabe.
 

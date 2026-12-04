@@ -769,9 +769,11 @@ Control Center → Aparência → Estilo dos aplicativos → **Interfaces dos ap
 argvus control-center appearance application-interfaces
 ```
 
+GTK abre uma janela gráfica. TUI abre uma interface no terminal. A preferência é individual e vale na próxima vez que você abrir o aplicativo.
+
 - ARGVUS Clima · GTK / TUI · `argvus weather`
 
-Trocar o tema ou o layout mantém as preferências de interface salvas. Em Floating Windows, os aplicativos abrem em GTK. Ao voltar para janelas em mosaico, as preferências salvas voltam a valer.
+Trocar o tema ou o layout mantém as preferências de interface salvas. No modo Janelas flutuantes, os aplicativos abrem em GTK. Ao voltar para janelas em mosaico, as preferências salvas voltam a valer.
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`
 
@@ -791,15 +793,23 @@ Ferramentas e diagnóstico → Ferramentas assistivas · `argvus control-center 
 
 **ARGVUS OCR** · `Super+Ctrl+Print` · `argvus control-center assistive-tools ocr`
 
-Escolha um idioma instalado em Ferramentas Assistivas. A escolha vale na próxima captura. Em Interfaces de Aplicativos, escolha o visualizador GTK ou TUI.
+Escolha um idioma instalado em **Idioma do OCR**. O idioma ativo fica marcado, e a mudança vale na próxima captura. Em **Interfaces dos aplicativos**, escolha o visualizador GTK ou TUI.
+
+Pressione o atalho e arraste para selecionar uma região. `Enter` copia o resultado e `Esc` fecha a janela. Se você fechar antes de copiar, o OCR pede confirmação.
+
+Sem uma escolha salva, o OCR usa português quando a interface está em português e o modelo está instalado. Caso contrário, usa inglês ou o primeiro modelo instalado em ordem de código. Se o modelo salvo estiver indisponível, selecione outro modelo instalado.
 
 `argvus control-center appearance ocr` · GTK / TUI
+
+- Reconhecimento de fala (Whisper) · `Super+Ctrl+D` · `argvus dictation toggle` · `argvus dictation status`
 
 **Reconhecimento de fala** · GTK / TUI. Escolha a interface da transcrição em Interfaces de aplicativos. O indicador de gravação sempre usa GTK.
 
 - GTK · `Enter` Parar · `Esc` Cancelar
 - GTK / TUI · `Enter` Copiar · `Esc` Fechar
   > Você não copiou o texto transcrito. Quer realmente sair?
+
+- Leitor de tela (Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle` · `argvus screen-reader status` · `argvus screen-reader settings`
 
 Com o Orca ativo, novas TUIs do ARGVUS usam o terminal acessível VTE. O Control Center anuncia a navegação e os itens de menu selecionados. O terminal usa o tema do ARGVUS. Fechar a janela em foco interrompe a leitura em andamento.
 

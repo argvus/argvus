@@ -178,7 +178,7 @@ Las esquinas del panel siguen el redondeo configurado en el Centro de control o 
 **ARGVUS Clima** · `argvus weather` · `Super + Shift + W` · Ahora · Próximas 24 horas · 7 días
 
 - `argvus weather --gui` · Por hora / Diaria · Tab Pestañas · ←/→ Navegar · R Actualizar · L Ubicación · U Unidad de temperatura · Esc Cerrar
-- `argvus weather --tui`
+- `argvus weather --tui` · Ahora / Próximas 24 horas / 7 días · `Tab` / `← →` Pestañas · `↑ ↓` Desplazar · `R` Actualizar · `L` Ubicación · `Esc` Cerrar
 
 Ubicación · `argvus weather-location`
 
@@ -253,11 +253,14 @@ Las aplicaciones TUI de ARGVUS se abren en ventanas flotantes centradas y sin pe
 ```text
 argvus ocr
 argvus ocr --active-window --stdout
+argvus ocr --lang por
 argvus ocr --region '0,0 800x600' --stdout
 argvus ocr languages
 argvus ocr languages --json
 argvus ocr language por
 ```
+
+Usa `--lang` con el código del modelo para una sola captura, sin cambiar la preferencia guardada.
 
 `tesseract` · `tesseract-data-eng` · `tesseract-data-por` · `grim` · `slurp`
 

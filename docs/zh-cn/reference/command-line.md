@@ -178,7 +178,7 @@ Lifecycle 打开时，会阻止所有显示器上的桌面点击和滚动，并�
 **ARGVUS 天气** · `argvus weather` · `Super + Shift + W` · 当前 · 未来24小时 · 7天
 
 - `argvus weather --gui` · 逐小时 / 逐日 · Tab 选项卡 · ←/→ 导航 · R 刷新 · L 位置 · U 温度单位 · Esc 关闭
-- `argvus weather --tui`
+- `argvus weather --tui` · 当前 / 未来24小时 / 7天 · `Tab` / `← →` 标签页 · `↑ ↓` 滚动 · `R` 刷新 · `L` 位置 · `Esc` 关闭
 
 位置 · `argvus weather-location`
 
@@ -253,11 +253,14 @@ ARGVUS TUI 应用在居中的无标签页浮动窗口中打开。启用透明和
 ```text
 argvus ocr
 argvus ocr --active-window --stdout
+argvus ocr --lang por
 argvus ocr --region '0,0 800x600' --stdout
 argvus ocr languages
 argvus ocr languages --json
 argvus ocr language por
 ```
+
+通过 `--lang` 指定模型代码只影响本次捕获，已保存的设置保持不变。
 
 `tesseract` · `tesseract-data-eng` · `tesseract-data-por` · `grim` · `slurp`
 

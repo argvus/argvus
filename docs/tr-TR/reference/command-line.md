@@ -181,7 +181,7 @@ Panel köşeleri, Denetim Merkezi veya mod seçicide ayarlanan yuvarlaklığı k
 **ARGVUS Hava** · `argvus weather` · `Super + Shift + W` · Şimdi · Sonraki 24 saat · 7 gün
 
 - `argvus weather --gui` · Saatlik / Günlük · Tab Sekmeler · ←/→ Gezin · R Yenileme · L Konum Location · U Sıcaklık birimi · Esc Kapat
-- `argvus weather --tui`
+- `argvus weather --tui` · Şimdi / Sonraki 24 saat / 7 gün · `Tab` / `← →` Sekmeler · `↑ ↓` Kaydır · `R` Yenile · `L` Konum · `Esc` Kapat
 
 Konum Location · `argvus weather-location`
 
@@ -256,11 +256,14 @@ ARGVUS TUI uygulamaları sekmesiz, ortalanmış yüzen pencerelerde açılır. S
 ```text
 argvus ocr
 argvus ocr --active-window --stdout
+argvus ocr --lang por
 argvus ocr --region '0,0 800x600' --stdout
 argvus ocr languages
 argvus ocr languages --json
 argvus ocr language por
 ```
+
+Tek bir yakalama için model kodunu `--lang` ile verin. Kayıtlı tercih değişmez.
 
 `tesseract` · `tesseract-data-eng` · `tesseract-data-por` · `grim` · `slurp`
 

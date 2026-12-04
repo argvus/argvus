@@ -178,7 +178,7 @@ ARGVUS Lifecycle использует действующий радиус скр
 **ARGVUS Погода** · `argvus weather` · `Super + Shift + W` · Сейчас · Следующие 24 часа · 7 дней
 
 - `argvus weather --gui` · По часам / По дням · Tab Вкладки · ←/→ Навигация · R Обновить · L Место · U Единица измерения температуры · Esc Закрыть
-- `argvus weather --tui`
+- `argvus weather --tui` · Сейчас / Следующие 24 часа / 7 дней · `Tab` / `← →` Вкладки · `↑ ↓` Прокрутка · `R` Обновить · `L` Местоположение · `Esc` Закрыть
 
 Место · `argvus weather-location`
 
@@ -253,11 +253,14 @@ argvus snippets --gui
 ```text
 argvus ocr
 argvus ocr --active-window --stdout
+argvus ocr --lang por
 argvus ocr --region '0,0 800x600' --stdout
 argvus ocr languages
 argvus ocr languages --json
 argvus ocr language por
 ```
+
+Передайте код модели через `--lang` для одного захвата. Сохранённый язык не изменится.
 
 `tesseract` · `tesseract-data-eng` · `tesseract-data-por` · `grim` · `slurp`
 

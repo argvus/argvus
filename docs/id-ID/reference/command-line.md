@@ -179,7 +179,7 @@ Sudut panel mengikuti pengaturan pembulatan di Pusat Kontrol atau pemilih mode.
 **ARGVUS Cuaca** · `argvus weather` · `Super + Shift + W` · Sekarang · 24 jam berikutnya · 7 hari
 
 - `argvus weather --gui` · Per jam / Harian · Tab Tab · ←/→ Navigasi · R Segarkan · L Lokasi · U Satuan suhu · Esc Tutup
-- `argvus weather --tui`
+- `argvus weather --tui` · Sekarang / 24 jam berikutnya / 7 hari · `Tab` / `← →` Tab · `↑ ↓` Gulir · `R` Muat ulang · `L` Lokasi · `Esc` Tutup
 
 Lokasi · `argvus weather-location`
 
@@ -254,11 +254,14 @@ Aplikasi TUI ARGVUS terbuka di jendela mengambang yang terpusat tanpa tab. Latar
 ```text
 argvus ocr
 argvus ocr --active-window --stdout
+argvus ocr --lang por
 argvus ocr --region '0,0 800x600' --stdout
 argvus ocr languages
 argvus ocr languages --json
 argvus ocr language por
 ```
+
+Gunakan kode model dengan `--lang` untuk satu tangkapan. Preferensi tersimpan tetap berlaku.
 
 `tesseract` · `tesseract-data-eng` · `tesseract-data-por` · `grim` · `slurp`
 

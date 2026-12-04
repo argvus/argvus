@@ -179,7 +179,7 @@ Các góc của bảng dùng độ bo góc được đặt trong Trung tâm đi�
 **ARGVUS Comment** · `argvus weather` · `Super + Shift + W` · Bây giờ · 24 giờ tới · 7 ngày
 
 - `argvus weather --gui` · Theo giờ / Theo ngày · Tab Thẻ · ←/→ Điều hướng · R Cập nhật · L Địa điểm · U Đơn vị nhiệt độ · Esc Đóng
-- `argvus weather --tui`
+- `argvus weather --tui` · Bây giờ / 24 giờ tới / 7 ngày · `Tab` / `← →` Thẻ · `↑ ↓` Cuộn · `R` Làm mới · `L` Vị trí · `Esc` Đóng
 
 Địa điểm · `argvus weather-location`
 
@@ -254,11 +254,14 @@ Các ứng dụng TUI của ARGVUS mở trong cửa sổ nổi ở giữa màn h
 ```text
 argvus ocr
 argvus ocr --active-window --stdout
+argvus ocr --lang por
 argvus ocr --region '0,0 800x600' --stdout
 argvus ocr languages
 argvus ocr languages --json
 argvus ocr language por
 ```
+
+Dùng `--lang` kèm mã mô hình cho một lần chụp. Tùy chọn đã lưu được giữ nguyên.
 
 `tesseract` · `tesseract-data-eng` · `tesseract-data-por` · `grim` · `slurp`
 

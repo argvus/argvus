@@ -727,6 +727,8 @@ Control Center → Penampilan → Gaya Aplikasi → **Antarmuka aplikasi**
 argvus control-center appearance application-interfaces
 ```
 
+GTK membuka jendela grafis. TUI membuka antarmuka terminal. Preferensi disimpan per aplikasi dan berlaku saat aplikasi dibuka lagi.
+
 - ARGVUS Cuaca · GTK / TUI · `argvus weather`
 
 Mengganti tema atau tata letak mempertahankan preferensi antarmuka. Dalam Floating Windows, aplikasi dibuka dengan GTK. Mode ubin kembali menggunakan preferensi tersimpan.
@@ -751,13 +753,21 @@ Perkakas & Diagnostik → Alat Bantu · `argvus control-center assistive-tools`
 
 Pilih bahasa yang terpasang di Alat Bantu. Bahasa diterapkan pada tangkapan berikutnya. Pilih penampil GTK atau TUI di Antarmuka Aplikasi.
 
+Tekan pintasan dan seret untuk memilih area. `Enter` menyalin hasil dan `Esc` menutup jendela. Konfirmasi muncul jika Anda menutup sebelum menyalin.
+
+Jika belum ada pilihan, OCR menggunakan bahasa Portugis pada antarmuka berbahasa Portugis jika modelnya terpasang. Jika tidak, OCR menggunakan bahasa Inggris atau model terpasang pertama menurut urutan kode. Jika model tersimpan tidak tersedia, pilih model lain.
+
 `argvus control-center appearance ocr` · GTK / TUI
+
+- Pengenalan suara (Whisper) · `Super+Ctrl+D` · `argvus dictation toggle` · `argvus dictation status`
 
 **Pengenalan ucapan** · GTK / TUI. Pilih penampil transkrip di Antarmuka Aplikasi. Indikator perekaman tetap menggunakan GTK.
 
 - GTK · `Enter` Hentikan · `Esc` Batal
 - GTK / TUI · `Enter` Salin · `Esc` Tutup
   > Anda belum menyalin transkrip. Yakin ingin menutup jendela?
+
+- Pembaca layar (Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle` · `argvus screen-reader status` · `argvus screen-reader settings`
 
 Saat Orca aktif, aplikasi terminal ARGVUS yang baru dibuka menggunakan VTE yang aksesibel. Control Center membacakan navigasi dan item menu terpilih. Terminal menggunakan tema ARGVUS. Menutup jendela aktif menghentikan pembacaan saat ini.
 

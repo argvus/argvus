@@ -178,7 +178,7 @@ Gli angoli del pannello seguono l’arrotondamento impostato nel Centro di contr
 **ARGVUS Tempo atmosferico** · `argvus weather` · `Super + Shift + W` · Ora · Prossime 24 ore · 7 giorni
 
 - `argvus weather --gui` · Oraria / Giornaliera · Tab Schede · ←/→ Naviga · R Aggiorna · L Località · U Unità di temperatura · Esc Chiudi
-- `argvus weather --tui`
+- `argvus weather --tui` · Ora / Prossime 24 ore / 7 giorni · `Tab` / `← →` Schede · `↑ ↓` Scorri · `R` Aggiorna · `L` Località · `Esc` Chiudi
 
 Località · `argvus weather-location`
 
@@ -253,11 +253,14 @@ Le applicazioni TUI di ARGVUS si aprono in finestre flottanti centrate e senza s
 ```text
 argvus ocr
 argvus ocr --active-window --stdout
+argvus ocr --lang por
 argvus ocr --region '0,0 800x600' --stdout
 argvus ocr languages
 argvus ocr languages --json
 argvus ocr language por
 ```
+
+Usa `--lang` con il codice del modello per una singola cattura, senza modificare la preferenza salvata.
 
 `tesseract` · `tesseract-data-eng` · `tesseract-data-por` · `grim` · `slurp`
 

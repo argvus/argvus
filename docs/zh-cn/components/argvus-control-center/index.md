@@ -660,6 +660,8 @@ Control Center → 外观 → 应用风格 → **应用程序界面**
 argvus control-center appearance application-interfaces
 ```
 
+GTK 打开图形窗口，TUI 打开终端界面。每个应用可单独选择，下次打开时生效。
+
 - ARGVUS 天气 · GTK / TUI · `argvus weather`
 
 切换主题或布局会保留已保存的界面偏好。使用 Floating Windows 时，应用以 GTK 界面打开。切回平铺模式后，将重新使用已保存的偏好。
@@ -684,13 +686,21 @@ argvus control-center appearance application-interfaces
 
 在辅助工具中选择已安装的语言，下次捕获时生效。在应用程序界面中选择 GTK 或 TUI 结果查看器。
 
+按快捷键后拖动选择区域。`Enter` 复制结果，`Esc` 关闭窗口。复制前关闭时会请求确认。
+
+如果没有保存的选择，葡萄牙语界面会优先使用已安装的葡萄牙语模型。否则使用英语模型，或按代码排序后的首个已安装模型。已保存的模型不可用时，请选择其他模型。
+
 `argvus control-center appearance ocr` · GTK / TUI
+
+- 语音识别 (Whisper) · `Super+Ctrl+D` · `argvus dictation toggle` · `argvus dictation status`
 
 **语音识别** · GTK / TUI. 在应用程序界面设置中选择转写查看器。录音指示器始终使用 GTK。
 
 - GTK · `Enter` 停止 · `Esc` 取消
 - GTK / TUI · `Enter` 复制 · `Esc` 关闭
   > 你还没有复制转写文本。确定要关闭窗口吗？
+
+- 屏幕阅读器 (Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle` · `argvus screen-reader status` · `argvus screen-reader settings`
 
 Orca 运行时，新打开的 ARGVUS 终端应用会使用无障碍 VTE 终端。控制中心会播报导航位置和选中的菜单项。 终端使用 ARGVUS 主题。关闭当前聚焦的窗口会中断正在进行的朗读。
 

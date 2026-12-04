@@ -185,7 +185,7 @@ Use **Limpar histórico** ou pressione **Delete** na lista e confirme. A limpeza
 **ARGVUS Tempo** · `argvus weather` · `Super + Shift + W` · Agora · Próximas 24 horas · 7 dias
 
 - `argvus weather --gui` · Por hora / Diária · Tab Separadores · ←/→ Navegar · R Atualizar · L Localização · U Unidade de temperatura · Esc Fechar
-- `argvus weather --tui`
+- `argvus weather --tui` · Agora / Próximas 24 horas / 7 dias · `Tab` / `← →` Separadores · `↑ ↓` Deslocar · `R` Atualizar · `L` Localização · `Esc` Fechar
 
 Localização · `argvus weather-location`
 
@@ -262,11 +262,14 @@ As aplicações TUI do ARGVUS abrem em janelas flutuantes centradas e sem separa
 ```text
 argvus ocr
 argvus ocr --active-window --stdout
+argvus ocr --lang por
 argvus ocr --region '0,0 800x600' --stdout
 argvus ocr languages
 argvus ocr languages --json
 argvus ocr language por
 ```
+
+Use `--lang` com o código do modelo para uma única captura, sem alterar a preferência guardada.
 
 `tesseract` · `tesseract-data-eng` · `tesseract-data-por` · `grim` · `slurp`
 

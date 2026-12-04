@@ -663,6 +663,8 @@ Control Center → Apariencia → Estilo de aplicación → **Interfaces de apli
 argvus control-center appearance application-interfaces
 ```
 
+GTK abre una ventana gráfica. TUI abre una interfaz de terminal. La preferencia se guarda para cada aplicación y se aplica al abrirla de nuevo.
+
 - ARGVUS Clima · GTK / TUI · `argvus weather`
 
 Cambiar el tema o la disposición conserva las preferencias de interfaz. En Floating Windows, las aplicaciones se abren en GTK. Al volver al modo mosaico, se usan las preferencias guardadas.
@@ -687,13 +689,21 @@ Herramientas y diagnóstico → Herramientas de accesibilidad · `argvus control
 
 Elige un idioma instalado en Herramientas de asistencia. Se aplicará a la próxima captura. En Interfaces de aplicaciones, elige el visor GTK o TUI.
 
+Pulsa el atajo y arrastra para seleccionar una región. `Enter` copia el resultado y `Esc` cierra la ventana. Si cierras antes de copiar, el OCR pide confirmación.
+
+Sin una elección guardada, el OCR usa portugués si la interfaz está en portugués y el modelo está instalado. En otro caso usa inglés o el primer modelo instalado por orden de código. Si el modelo guardado no está disponible, elige otro.
+
 `argvus control-center appearance ocr` · GTK / TUI
+
+- Reconocimiento de voz (Whisper) · `Super+Ctrl+D` · `argvus dictation toggle` · `argvus dictation status`
 
 **Reconocimiento de voz** · GTK / TUI. Elige el visor de transcripciones en Interfaces de aplicaciones. El indicador de grabación usa GTK.
 
 - GTK · `Enter` Detener · `Esc` Cancelar
 - GTK / TUI · `Enter` Copiar · `Esc` Cerrar
   > No has copiado la transcripción. ¿Seguro que quieres cerrar la ventana?
+
+- Lector de pantalla (Orca) · `Super+Ctrl+S` · `argvus screen-reader toggle` · `argvus screen-reader status` · `argvus screen-reader settings`
 
 Con Orca activo, las nuevas aplicaciones de terminal de ARGVUS usan VTE. El Centro de control anuncia la navegación y los elementos seleccionados. El terminal usa el tema de ARGVUS. Al cerrar su ventana activa se interrumpe la lectura en curso.
 
