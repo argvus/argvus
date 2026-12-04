@@ -6,6 +6,7 @@ license.workspace = true
 rust-version.workspace = true
 
 [dependencies]
+argvus-theme-selector = { path = "../argvus-theme-selector" }
 argvus-session-actions = { path = "../argvus-session-actions" }
 gtk.workspace = true
 gtk4-layer-shell.workspace = true

@@ -14,6 +14,7 @@ pub mod resolver;
 pub struct Theme {
   pub name: String,
   pub is_light: bool,
+  pub high_contrast: bool,
   pub background: Color,
   pub foreground: Color,
   pub accent: Color,
@@ -34,13 +35,17 @@ pub struct Theme {
 
 impl Theme {
   pub fn load() -> Self {
-    resolver::resolve(&loader::Loader::new())
+    Self::load_session(&loader::Loader::new())
   }
 
   /// Loads the shared palette and any Control Center-specific colors.
   pub fn load_for_control_center() -> Self {
-    let mut theme = resolver::resolve(&loader::Loader::new().for_control_center());
-    if loader::high_contrast() {
+    Self::load_session(&loader::Loader::new().for_control_center())
+  }
+
+  fn load_session(loader: &loader::Loader) -> Self {
+    let mut theme = resolver::resolve(loader);
+    if argvus_theme_core::accessibility::high_contrast() {
       theme.apply_high_contrast();
     }
     theme
@@ -52,6 +57,7 @@ impl Theme {
     let foreground = Color::Rgb(255, 255, 255);
     let accent = Color::Rgb(255, 223, 112);
     self.is_light = false;
+    self.high_contrast = true;
     self.background = background;
     self.foreground = foreground;
     self.accent = accent;
@@ -90,6 +96,48 @@ impl Theme {
       loader = loader.with_accent_override(value);
     }
     resolver::resolve(&loader)
+  }
+}
+
+/// A session palette that can be refreshed from a UI event loop.
+pub struct LiveTheme {
+  theme: Theme,
+  stamp: loader::ThemeStamp,
+  checked: std::time::Instant,
+}
+
+impl Default for LiveTheme {
+  fn default() -> Self {
+    Self {
+      stamp: Theme::active_stamp(),
+      theme: Theme::load(),
+      checked: std::time::Instant::now(),
+    }
+  }
+}
+
+impl LiveTheme {
+  /// Returns true when a new palette needs to be drawn.
+  pub fn refresh(&mut self) -> bool {
+    if self.checked.elapsed() < std::time::Duration::from_millis(250) {
+      return false;
+    }
+    self.checked = std::time::Instant::now();
+    let stamp = Theme::active_stamp();
+    if stamp == self.stamp {
+      return false;
+    }
+    self.theme = Theme::load();
+    self.stamp = stamp;
+    true
+  }
+}
+
+impl std::ops::Deref for LiveTheme {
+  type Target = Theme;
+
+  fn deref(&self) -> &Theme {
+    &self.theme
   }
 }
 

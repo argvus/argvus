@@ -575,11 +575,12 @@ pub(crate) fn run() -> io::Result<()> {
   let controls = Lang::for_domain(&locale, "control-center");
   let clipboard = Lang::for_domain(&locale, "clipboard");
   let mut app = App::load();
-  let theme = Theme::load();
+  let mut theme = argvus_theme::LiveTheme::default();
   install_panic_hook();
   let mut terminal = TerminalGuard::new()?;
   let mut dirty = true;
   loop {
+    dirty |= theme.refresh();
     dirty |= app.poll();
     if dirty {
       terminal

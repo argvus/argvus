@@ -1,7 +1,6 @@
 //! Themed Snippets picker using the same configuration as the graphical picker.
 use argvus_config_core::ConfigStore;
 use argvus_i18n::{Lang, tr};
-use argvus_theme::Theme;
 use argvus_tui::{
   picker,
   terminal::{TerminalGuard, install_panic_hook},
@@ -187,10 +186,11 @@ pub(crate) fn run() -> Result<(), Box<dyn std::error::Error>> {
   let mut selected = None;
   let mut status = None;
   let mut job = None::<JoinHandle<Result<(), &'static str>>>;
-  let theme = Theme::load();
+  let mut theme = argvus_theme::LiveTheme::default();
   install_panic_hook();
   let mut terminal = TerminalGuard::new()?;
   loop {
+    theme.refresh();
     if job.as_ref().is_some_and(JoinHandle::is_finished)
       && let Some(finished) = job.take()
     {
@@ -272,7 +272,7 @@ pub(crate) fn run() -> Result<(), Box<dyn std::error::Error>> {
       actions.push(("Esc", tr(clipboard, "close")));
       picker::footer(frame, view.footer, &theme, &actions);
     })?;
-    if job.is_some() && !event::poll(Duration::from_millis(100))? {
+    if !event::poll(Duration::from_millis(100))? {
       continue;
     }
     match event::read()? {

@@ -8,7 +8,6 @@ use crate::{
   monitor::Monitor,
 };
 use argvus_i18n::{Lang, tr};
-use argvus_theme::Theme;
 use argvus_tui::{
   picker,
   terminal::{TerminalGuard, install_panic_hook},
@@ -153,7 +152,7 @@ fn run_view(
   let locale = argvus_i18n::user_locale();
   let hints = Lang::for_domain(&locale, "clipboard");
   let controls = Lang::for_domain(&locale, "control-center");
-  let theme = Theme::load();
+  let mut theme = argvus_theme::LiveTheme::default();
   let mut state = State::default();
   let mut job = None::<(ActionKind, mpsc::Receiver<Result<(), String>>)>;
   let loading = tr(hints, "loading");
@@ -162,6 +161,7 @@ fn run_view(
   install_panic_hook();
   let mut terminal = TerminalGuard::new()?;
   loop {
+    dirty |= theme.refresh();
     while let Ok(update) = updates.try_recv() {
       match update {
         Update::Devices(devices) => {

@@ -105,11 +105,17 @@ fn open(app: &gtk::Application, preview: bool) {
   modal::connect(&window, &monitors, &primary);
 
   let effects = compositor_css();
-  let _theme = argvus_time_ui::theme::ThemeStyle::install(&format!(
+  let theme = argvus_time_ui::theme::ThemeStyle::install(&format!(
     "{}\n{effects}",
     include_str!("style.css")
   ));
+  theme.watch(&window);
   window.add_css_class("lifecycle");
+  argvus_theme_selector::accessibility::watch(
+    &window,
+    ".lifecycle",
+    ".lifecycle .lifecycle-backdrop",
+  );
   let frame = gtk::Overlay::new();
   frame.add_css_class("lifecycle-frame");
   let surface = gtk::Overlay::new();

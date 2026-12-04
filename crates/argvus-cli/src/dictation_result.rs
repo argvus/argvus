@@ -290,7 +290,7 @@ fn render_tui(text: &str, lang: Lang) -> std::io::Result<()> {
     return Err(std::io::Error::other("TTY required"));
   }
   let clipboard = Lang::for_domain(&lang.locale(), "clipboard");
-  let theme = argvus_theme::Theme::load();
+  let mut theme = argvus_theme::LiveTheme::default();
   let has_text = !text.trim().is_empty();
   let display: String = if has_text {
     text
@@ -307,6 +307,7 @@ fn render_tui(text: &str, lang: Lang) -> std::io::Result<()> {
   let mut copied = false;
   let mut confirmation: Option<ConfirmState> = None;
   loop {
+    theme.refresh();
     terminal.terminal_mut().draw(|frame| {
       let area = frame.area().inner(Margin::new(1, 0));
       let [header, body, feedback, footer] = Layout::vertical([

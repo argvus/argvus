@@ -87,6 +87,11 @@ pub fn apply_theme(window: &gtk::ApplicationWindow, locale: &str) {
     ""
   };
   let provider = gtk::CssProvider::new();
+  argvus_theme_selector::accessibility::watch(
+    window,
+    ".emoji-picker",
+    ".emoji-picker .window-backdrop, .emoji-picker .panel",
+  );
   provider.load_from_string(&format!(
     "window.emoji-picker {{ background: transparent; color: {fg}; font: 15px monospace; }}
      .emoji-picker .panel {{ background: alpha({bg}, {opacity}); {blur} border: {border}px solid alpha({fg}, .38); border-radius: {radius}px; padding: 20px; }}

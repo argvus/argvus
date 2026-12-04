@@ -745,6 +745,8 @@ Nhấn Enter hoặc Space để bật hoặc tắt ô giảm chuyển động.
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
+Các ứng dụng đang mở cập nhật khi chế độ tương phản cao thay đổi. Tắt chế độ này sẽ khôi phục giao diện đã cấu hình.
+
 ### Công cụ hỗ trợ
 
 Công cụ & chẩn đoán → Công cụ hỗ trợ · `argvus control-center assistive-tools`

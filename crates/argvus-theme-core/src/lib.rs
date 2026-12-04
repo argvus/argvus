@@ -9,6 +9,7 @@
 //!
 //! This crate holds no TUI code; `argvus-theme` resolves the TUI palette.
 
+pub mod accessibility;
 pub mod build;
 pub mod cli;
 pub mod color;

@@ -795,6 +795,8 @@ Prima Enter ou Espaço para marcar ou desmarcar a caixa de redução de moviment
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
+As aplicações abertas são atualizadas ao alternar o Alto contraste. Desativá-lo repõe a aparência configurada.
+
 ### Ferramentas de acessibilidade
 
 Ferramentas e Diagnósticos → Ferramentas de acessibilidade · `argvus control-center assistive-tools`

@@ -686,6 +686,8 @@ Enter または Space で動きを減らすチェックボックスを切り替�
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
+ハイコントラストを切り替えると、開いているアプリの表示が更新されます。無効にすると設定済みの外観に戻ります。
+
 ### 支援ツール
 
 ツールと診断 → 支援ツール · `argvus control-center assistive-tools`

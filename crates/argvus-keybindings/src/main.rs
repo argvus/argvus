@@ -171,6 +171,11 @@ fn open(app: &gtk::Application, i18n: &I18n) {
     .build();
   window.add_css_class("keybindings");
   apply_theme(&window, i18n.locale());
+  argvus_theme_selector::accessibility::watch(
+    &window,
+    ".keybindings",
+    ".keybindings .window-backdrop, .keybindings .header, .keybindings .browser",
+  );
   window.set_default_size(760, 560);
   if gtk4_layer_shell::is_supported() {
     window.init_layer_shell();

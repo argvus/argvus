@@ -6,6 +6,7 @@ license.workspace = true
 rust-version.workspace = true
 
 [dependencies]
+argvus-theme-selector = { path = "../argvus-theme-selector" }
 argvus-config.workspace = true
 argvus-i18n.workspace = true
 argvus-taskbar-popup.workspace = true

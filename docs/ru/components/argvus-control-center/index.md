@@ -678,6 +678,8 @@ GTK открывает графическое окно. TUI открывает �
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
+Открытые приложения обновляются при переключении высокой контрастности. Отключение восстанавливает настроенный внешний вид.
+
 ### Вспомогательные инструменты
 
 Инструменты и диагностика → Вспомогательные инструменты · `argvus control-center assistive-tools`

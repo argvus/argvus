@@ -159,6 +159,14 @@ fn paint_icon(cr: &Context, sky: Sky, light: bool) -> Result<(), gtk::cairo::Err
   Ok(())
 }
 
+#[allow(deprecated)]
+fn high_contrast(area: &gtk::DrawingArea) -> bool {
+  area
+    .style_context()
+    .lookup_color("argvus_high_contrast_accent")
+    .is_some()
+}
+
 fn icon(size: i32, light: bool, weather: &Value, lang: Lang) -> gtk::DrawingArea {
   let area = gtk::DrawingArea::new();
   area.set_content_width(size);
@@ -173,11 +181,11 @@ fn icon(size: i32, light: bool, weather: &Value, lang: Lang) -> gtk::DrawingArea
     weather["weatherCode"].as_i64().unwrap_or(-1),
   ))]);
   let sky = sky(weather);
-  area.set_draw_func(move |_, cr, width, height| {
+  area.set_draw_func(move |area, cr, width, height| {
     let scale = f64::from(width.min(height)) / 64.0;
     cr.translate((f64::from(width) - 64.0 * scale) / 2.0, 0.0);
     cr.scale(scale, scale);
-    let _ = paint_icon(cr, sky, light);
+    let _ = paint_icon(cr, sky, light && !high_contrast(area));
   });
   area
 }
@@ -220,10 +228,16 @@ fn curve(entries: &[&Value], light: bool) -> gtk::DrawingArea {
   let area = gtk::DrawingArea::new();
   area.set_content_height(98);
   area.set_can_target(false);
-  area.set_draw_func(move |_, cr, width, height| {
+  area.set_draw_func(move |area, cr, width, height| {
     let step = f64::from(width) / points.len().max(1) as f64;
     let bottom = f64::from(height);
-    let (red, green) = if light { (0.68, 0.43) } else { (1.0, 0.75) };
+    let (red, green) = if high_contrast(area) {
+      (1.0, 0.875)
+    } else if light {
+      (0.68, 0.43)
+    } else {
+      (1.0, 0.75)
+    };
     let mut index = 0;
     while index < points.len() {
       let Some(point) = points[index] else {
@@ -411,7 +425,8 @@ pub(in crate::weather) fn open(files: Files, locale: &str, lang: Lang) -> Result
     gtk::TextDirection::Ltr
   });
   let app = Rc::new(RefCell::new(Dashboard::new(files, locale, lang)));
-  let light = Theme::load().is_light;
+  let active = argvus_theme::loader::Loader::new().active_name();
+  let light = argvus_theme::Theme::load_for_theme_name(&active).is_light;
   let title = label(lang, "weather.notification.title");
   let window = picker::window("argvus-weather", &format!("ARGVUS {title}"), locale);
   let panel = gtk::Box::new(gtk::Orientation::Vertical, 14);

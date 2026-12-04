@@ -677,6 +677,8 @@ Enter 또는 Space를 눌러 움직임 줄이기 확인란을 전환합니다.
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
+고대비를 전환하면 열려 있는 앱의 표시가 갱신됩니다. 끄면 설정된 모양으로 돌아갑니다.
+
 ### 보조 도구
 
 도구 및 진단 → 보조 도구 · `argvus control-center assistive-tools`

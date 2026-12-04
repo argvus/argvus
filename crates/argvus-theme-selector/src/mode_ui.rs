@@ -390,6 +390,11 @@ pub fn open(app: &gtk::Application, i18n: Arc<I18n>) {
     gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
   );
   window.add_css_class("layout-mode-selector");
+  crate::accessibility::watch(
+    &window,
+    ".layout-mode-selector",
+    ".layout-mode-selector .mode-content",
+  );
 
   let content = gtk::Box::new(gtk::Orientation::Vertical, 14);
   content.set_valign(gtk::Align::Center);

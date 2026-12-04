@@ -695,6 +695,8 @@ Schalten Sie das Kontrollkästchen zum Reduzieren von Bewegungen mit Eingabe ode
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
+Geöffnete Anwendungen werden beim Umschalten des hohen Kontrasts aktualisiert. Beim Ausschalten wird das konfigurierte Erscheinungsbild wiederhergestellt.
+
 ### Bedienungshilfen
 
 Tools und Diagnose → Bedienungshilfen · `argvus control-center assistive-tools`

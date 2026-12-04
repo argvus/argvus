@@ -681,6 +681,8 @@ Pulsa Intro o Espacio para cambiar el estado de la casilla **Reducir movimiento*
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
+Las aplicaciones abiertas se actualizan al cambiar el alto contraste. Al desactivarlo se restaura la apariencia configurada.
+
 ### Herramientas de accesibilidad
 
 Herramientas y diagnóstico → Herramientas de accesibilidad · `argvus control-center assistive-tools`

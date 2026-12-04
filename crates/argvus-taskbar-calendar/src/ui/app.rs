@@ -333,6 +333,11 @@ impl SimpleComponent for AppModel {
     serve_ipc(&model.paths, &sender);
 
     window.add_css_class("argvus-calendar-window");
+    argvus_theme_selector::accessibility::watch(
+      &window,
+      ".argvus-calendar-window",
+      ".argvus-calendar",
+    );
 
     let stack = gtk::Stack::new();
     stack.add_css_class("content-stack");

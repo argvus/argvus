@@ -232,6 +232,11 @@ fn apply_theme(window: &gtk::Window, locale: &str) {
     ""
   };
   let provider = gtk::CssProvider::new();
+  crate::accessibility::watch(
+    window,
+    ".argvus-picker",
+    ".argvus-picker .window-backdrop, .argvus-picker .panel, .argvus-picker .weather-dashboard",
+  );
   provider.load_from_string(&format!(
     "window.argvus-picker {{ background: transparent; color: {fg}; font: 15px monospace; }}
      .argvus-picker .window-backdrop {{ background: alpha({bg}, {opacity}); {blur} }}

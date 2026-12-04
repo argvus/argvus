@@ -1,6 +1,5 @@
 use crate::{FIELDS, Form, choice_label};
 use argvus_i18n::{Lang, tr};
-use argvus_theme::Theme;
 use argvus_tui::{
   confirm::{ConfirmDialog, ConfirmOutcome, ConfirmState, draw_confirm},
   picker,
@@ -69,8 +68,9 @@ fn event_loop(store: Store, lang: Lang, stopped: &AtomicBool) -> Result<(), Erro
     status: "loading",
   };
   let mut job = Some(start(&store, |store| store.list().map(Update::Apps)));
-  let theme = Theme::load();
+  let mut theme = argvus_theme::LiveTheme::default();
   while !stopped.load(Ordering::Relaxed) {
+    theme.refresh();
     if job.as_ref().is_some_and(|job| job.is_finished())
       && let Some(job) = job.take()
     {

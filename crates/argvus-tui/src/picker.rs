@@ -46,7 +46,12 @@ pub fn layout(
   }
   // Kitty supplies the themed default background and the compositor draws
   // the window frame. Leave default-background cells translucent.
-  frame.render_widget(Block::new().style(Style::new().fg(theme.foreground)), area);
+  let background = if theme.high_contrast {
+    base
+  } else {
+    Style::new().fg(theme.foreground)
+  };
+  frame.render_widget(Block::new().style(background), area);
   let inner = area.inner(Margin::new(1, u16::from(area.height >= 19)));
   let [header, controls, body, footer] = Layout::vertical([
     Constraint::Length(2),

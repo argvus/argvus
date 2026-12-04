@@ -61,6 +61,7 @@ impl BuildDescription {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Fingerprint {
+  high_contrast: bool,
   build: Option<PathBuf>,
   consumer_modified: Option<SystemTime>,
   is_sticky: bool,
@@ -133,7 +134,9 @@ impl ThemeStyle {
     if self.fingerprint.borrow().as_ref() == Some(&fingerprint) {
       return;
     }
-    self.colors.load_from_string(&self.load_colors());
+    self
+      .colors
+      .load_from_string(&self.load_colors(fingerprint.high_contrast));
     *self.fingerprint.borrow_mut() = Some(fingerprint);
   }
 
@@ -147,6 +150,7 @@ impl ThemeStyle {
       .and_then(|build| fs::metadata(build.join(CONSUMER_OUTPUT)).ok())
       .and_then(|metadata| metadata.modified().ok());
     Fingerprint {
+      high_contrast: argvus_theme_core::accessibility::high_contrast(),
       build,
       consumer_modified,
       is_sticky: self
@@ -172,7 +176,23 @@ impl ThemeStyle {
 
   /// The rendered colour rules, or rules derived from the build. GTK's own
   /// widgets follow the system colour scheme, which the ARGVUS theme sets.
-  fn load_colors(&self) -> String {
+  fn load_colors(&self, high_contrast: bool) -> String {
+    if high_contrast {
+      return "@define-color time_bg #000000;
+        @define-color time_fg #ffffff;
+        @define-color time_accent #ffdf70;
+        @define-color time_on_accent #000000;
+        @define-color time_surface #202020;
+        @define-color time_surface_strong #404040;
+        @define-color time_muted #cdcdcd;
+        @define-color time_border #ffffff;
+        @define-color time_focus #ffdf70;
+        @define-color time_track #606060;
+        @define-color time_break #a6ffb4;
+        @define-color time_long_break #d0ddff;
+        @define-color time_danger #ffacac;"
+        .to_owned();
+    }
     let rendered = self
       .current
       .as_deref()

@@ -792,6 +792,8 @@ Press Enter or Space to toggle the **Reduce Motion** checkbox.
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
+Open applications update when you toggle High Contrast. Turning it off restores the configured appearance.
+
 ### Assistive Tools
 
 Tools & Diagnostics → Assistive Tools · `argvus control-center assistive-tools`

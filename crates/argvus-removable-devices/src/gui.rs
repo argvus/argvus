@@ -139,6 +139,11 @@ pub fn run(
   fixed.set_size_request(position.area.width, position.area.height);
   fixed.set_widget_name("storage-click-catcher");
   overlay.set_child(Some(&fixed));
+  argvus_theme_selector::accessibility::watch(
+    &overlay,
+    "#storage-menu-overlay",
+    ".storage-popup-menu",
+  );
 
   let main_menu = gtk::Box::new(gtk::Orientation::Vertical, 0);
   main_menu.set_size_request(MENU_WIDTH, -1);

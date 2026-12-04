@@ -745,6 +745,8 @@ Tekan Enter atau Spasi untuk mengubah kotak centang pengurangan gerakan.
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
+Aplikasi yang terbuka diperbarui saat kontras tinggi diubah. Menonaktifkannya memulihkan tampilan yang telah dikonfigurasi.
+
 ### Alat Bantu
 
 Perkakas & Diagnostik → Alat Bantu · `argvus control-center assistive-tools`

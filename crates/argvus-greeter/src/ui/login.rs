@@ -194,7 +194,7 @@ impl LoginApp {
       commands,
       events,
       // Theme::load is the shared ARGVUS source of semantic UI colors.
-      theme: Theme::load(),
+      theme: Theme::load_for_theme_name(DEFAULT_THEME),
       theme_user_uid: None,
       theme_name: String::new(),
       theme_accent: None,

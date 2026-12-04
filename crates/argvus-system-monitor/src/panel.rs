@@ -157,7 +157,6 @@ struct PanelOptions<'a> {
   heading: &'a str,
   title: &'a str,
   catalog: &'a Catalog,
-  theme: &'a Theme,
 }
 
 fn run_panel(
@@ -168,7 +167,6 @@ fn run_panel(
   catalog: Catalog,
 ) -> Result<ExitCode, String> {
   argvus_tui::terminal::install_panic_hook();
-  let theme = Theme::load();
   let mut guard = TerminalGuard::new().map_err(|error| format!("cannot open TUI: {error}"))?;
   let terminal = guard.terminal_mut();
   let initial_size = terminal
@@ -189,7 +187,6 @@ fn run_panel(
       heading: &heading,
       title: &title,
       catalog: &catalog,
-      theme: &theme,
     },
     &mut state,
   );
@@ -218,7 +215,9 @@ fn event_loop(
   state: &mut PanelState,
 ) -> Result<(), String> {
   let started_at = std::time::Instant::now();
+  let mut theme = argvus_theme::LiveTheme::default();
   loop {
+    theme.refresh();
     if let Some(running) = child.as_mut() {
       while let Ok(output) = running.output.try_recv() {
         view.process(&output);
@@ -244,7 +243,7 @@ fn event_loop(
       *state = PanelState::MetricsUnavailable;
     }
     terminal
-      .draw(|frame| draw(frame, view, &options, state))
+      .draw(|frame| draw(frame, view, &options, state, &theme))
       .map_err(|error| format!("cannot render btop panel: {error}"))?;
     if event::poll(EVENT_POLL).map_err(|error| format!("cannot read TUI events: {error}"))? {
       match event::read().map_err(|error| format!("cannot read TUI event: {error}"))? {
@@ -292,12 +291,17 @@ fn gpu_box_is_visible(view: &TerminalView) -> bool {
   view.contains_text(GPU_BOX_MARKER)
 }
 
-fn draw(frame: &mut Frame, view: &TerminalView, options: &PanelOptions<'_>, state: &PanelState) {
+fn draw(
+  frame: &mut Frame,
+  view: &TerminalView,
+  options: &PanelOptions<'_>,
+  state: &PanelState,
+  theme: &Theme,
+) {
   let PanelOptions {
     heading,
     title,
     catalog,
-    theme,
     ..
   } = *options;
   let areas = Layout::vertical([

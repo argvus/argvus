@@ -754,6 +754,8 @@ Desktop " Input → إمكانية الوصول · `argvus control-center access
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
+تتحدث التطبيقات المفتوحة عند تبديل التباين العالي. يؤدي إيقافه إلى استعادة المظهر المهيأ.
+
 ### أدوات مساعدة
 
 تشخيص الأدوات → أدوات مساعدة · `argvus control-center assistive-tools`

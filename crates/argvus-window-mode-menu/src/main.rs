@@ -93,6 +93,11 @@ fn open(app: &gtk::Application, i18n: Arc<I18n>) {
     .resizable(false)
     .build();
   window.add_css_class("argvus-window-mode");
+  argvus_theme_selector::accessibility::watch(
+    &window,
+    ".argvus-window-mode",
+    ".argvus-window-mode",
+  );
   let colors = gtk::CssProvider::new();
   if let Some(display) = gtk::gdk::Display::default() {
     gtk::style_context_add_provider_for_display(

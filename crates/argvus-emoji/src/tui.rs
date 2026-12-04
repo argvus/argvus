@@ -1,6 +1,5 @@
 use crate::{CATEGORIES, catalog, state::History, wayland};
 use argvus_i18n::I18n;
-use argvus_theme::Theme;
 use argvus_tui::picker;
 use argvus_tui::terminal::{TerminalGuard, install_panic_hook};
 use crossterm::event::{self, Event, KeyCode, KeyEventKind, KeyModifiers};
@@ -24,7 +23,7 @@ pub(crate) fn run(target: Option<&str>) -> Result<(), Box<dyn std::error::Error>
   let history_read = History::load();
   let writable = history_read.is_ok();
   let mut history = history_read.unwrap_or_default();
-  let theme = Theme::load();
+  let mut theme = argvus_theme::LiveTheme::default();
   let locale = i18n.locale();
   let hints = argvus_i18n::Lang::for_domain(locale, "clipboard");
   let settings = argvus_i18n::Lang::for_domain(locale, "control-center");
@@ -37,6 +36,7 @@ pub(crate) fn run(target: Option<&str>) -> Result<(), Box<dyn std::error::Error>
   install_panic_hook();
   let mut terminal = TerminalGuard::new()?;
   loop {
+    theme.refresh();
     if delivery.as_ref().is_some_and(|(_, job)| job.is_finished())
       && let Some((sequence, job)) = delivery.take()
     {
@@ -164,7 +164,7 @@ pub(crate) fn run(target: Option<&str>) -> Result<(), Box<dyn std::error::Error>
       actions.push(("Esc", argvus_i18n::tr(hints, "close")));
       picker::footer(frame, view.footer, &theme, &actions);
     })?;
-    if delivery.is_some() && !event::poll(Duration::from_millis(100))? {
+    if !event::poll(Duration::from_millis(100))? {
       continue;
     }
     let Event::Key(key) = event::read()? else {

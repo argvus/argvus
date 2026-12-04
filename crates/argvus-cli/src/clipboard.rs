@@ -575,7 +575,7 @@ fn run_terminal(lang: Lang) -> std::io::Result<()> {
   if !std::io::stdin().is_terminal() || !std::io::stdout().is_terminal() {
     return Err(std::io::Error::other("TTY required"));
   }
-  let theme = argvus_theme::Theme::load();
+  let mut theme = argvus_theme::LiveTheme::default();
   let settings = Lang::for_domain(&lang.locale(), "control-center");
   let mut records = Vec::new();
   let mut status = "loading";
@@ -588,6 +588,7 @@ fn run_terminal(lang: Lang) -> std::io::Result<()> {
   install_panic_hook();
   let mut terminal = TerminalGuard::new()?;
   loop {
+    theme.refresh();
     if worker
       .as_ref()
       .is_some_and(std::thread::JoinHandle::is_finished)

@@ -5,6 +5,7 @@ mod gtk_view;
 mod view;
 
 use argvus_i18n::Lang;
+#[cfg(test)]
 use argvus_theme::Theme;
 use argvus_tui::terminal::{TerminalGuard, install_panic_hook};
 use crossterm::event::{self, Event, KeyCode, KeyEventKind, KeyModifiers};
@@ -166,9 +167,10 @@ fn run() -> io::Result<()> {
   install_panic_hook();
   let mut terminal = TerminalGuard::new()?;
   let mut generator = Generator::new();
-  let theme = Theme::load();
+  let mut theme = argvus_theme::LiveTheme::default();
   let mut dirty = true;
   loop {
+    dirty |= theme.refresh();
     if dirty {
       terminal
         .terminal_mut()

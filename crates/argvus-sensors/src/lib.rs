@@ -176,7 +176,6 @@ pub fn run_command(arguments: Vec<String>) -> std::process::ExitCode {
 fn run_tui() -> Result<(), Box<dyn std::error::Error>> {
   let (sender, receiver) = mpsc::channel();
   let catalog = Catalog::load();
-  let theme = Theme::load();
   thread::Builder::new().name("sensors-poll".into()).spawn({
     let catalog = catalog.clone();
     move || poll_loop(sender, catalog)
@@ -186,7 +185,7 @@ fn run_tui() -> Result<(), Box<dyn std::error::Error>> {
   execute!(stdout, EnterAlternateScreen)?;
   let backend = CrosstermBackend::new(stdout);
   let mut terminal = Terminal::new(backend)?;
-  let result = event_loop(&mut terminal, &receiver, &catalog, &theme);
+  let result = event_loop(&mut terminal, &receiver, &catalog);
   disable_raw_mode()?;
   execute!(terminal.backend_mut(), LeaveAlternateScreen)?;
   terminal.show_cursor()?;
@@ -223,14 +222,15 @@ fn event_loop(
   terminal: &mut Terminal<CrosstermBackend<io::Stdout>>,
   receiver: &Receiver<SensorsState>,
   catalog: &Catalog,
-  theme: &Theme,
 ) -> io::Result<()> {
+  let mut theme = argvus_theme::LiveTheme::default();
   let mut state = SensorsState::Loading;
   loop {
+    theme.refresh();
     while let Ok(next) = receiver.try_recv() {
       state = next;
     }
-    terminal.draw(|frame| draw(frame, &state, catalog, theme))?;
+    terminal.draw(|frame| draw(frame, &state, catalog, &theme))?;
     if event::poll(Duration::from_millis(100))? {
       match event::read()? {
         Event::Key(key) if key.kind != KeyEventKind::Release && closes_panel(key.code) => {

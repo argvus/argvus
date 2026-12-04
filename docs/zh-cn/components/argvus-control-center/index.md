@@ -678,6 +678,8 @@ GTK 打开图形窗口，TUI 打开终端界面。每个应用可单独选择，
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
+切换高对比度时，已打开的应用会更新。关闭后恢复已配置的外观。
+
 ### 辅助工具
 
 工具和诊断 → 辅助工具 · `argvus control-center assistive-tools`

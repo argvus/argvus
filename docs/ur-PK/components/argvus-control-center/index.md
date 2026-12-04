@@ -683,6 +683,8 @@ GTK گرافیکل ونڈو کھولتا ہے۔ TUI ٹرمینل انٹرفیس 
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
+زیادہ کنٹراسٹ کی ترتیب بدلنے پر کھلی ایپس کی ظاہری صورت اپ ڈیٹ ہوتی ہے۔ اسے بند کرنے پر ترتیب دیا گیا انداز واپس آ جاتا ہے۔
+
 ### معاون ٹولز
 
 آلات اور ڈگری → معاون ٹولز · `argvus control-center assistive-tools`

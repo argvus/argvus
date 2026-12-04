@@ -787,6 +787,8 @@ Pressione Enter ou Espaço para marcar ou desmarcar **Reduzir movimento**.
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
+Os aplicativos abertos são atualizados ao alternar o Alto contraste. Desativá-lo restaura a aparência configurada.
+
 ### Ferramentas assistivas
 
 Ferramentas e diagnóstico → Ferramentas assistivas · `argvus control-center assistive-tools`

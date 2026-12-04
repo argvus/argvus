@@ -681,6 +681,8 @@ Premi Invio o Spazio per attivare o disattivare la casella di riduzione del movi
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
+Le applicazioni aperte si aggiornano quando si cambia il contrasto elevato. Disattivandolo si ripristina l’aspetto configurato.
+
 ### Strumenti assistivi
 
 Strumenti e diagnostica → Strumenti assistivi · `argvus control-center assistive-tools`

@@ -61,6 +61,7 @@ impl Manager {
     }
     window.add_css_class("web-apps");
     apply_theme(&window);
+    argvus_theme_selector::accessibility::watch(&window, ".web-apps", ".web-apps");
     let panel = gtk::Box::new(gtk::Orientation::Vertical, 12);
     panel.add_css_class("panel");
     let header = gtk::Box::new(gtk::Orientation::Horizontal, 8);

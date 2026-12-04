@@ -86,6 +86,7 @@ fn build(app: &gtk::Application, i18n: &I18n) -> Widgets {
     );
   }
   window.add_css_class("theme-selector");
+  crate::accessibility::watch(&window, ".theme-selector", ".theme-selector");
   let content = gtk::Box::new(gtk::Orientation::Vertical, 10);
   content.set_valign(gtk::Align::Center);
   content.set_margin_top(24);

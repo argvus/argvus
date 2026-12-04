@@ -683,6 +683,8 @@ Appuyez sur Entrée ou Espace pour cocher ou décocher la case de réduction des
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
+Les applications ouvertes se mettent à jour lorsque le contraste élevé change. Sa désactivation rétablit l’apparence configurée.
+
 ### Outils d’accessibilité
 
 Outils et diagnostics → Outils d’accessibilité · `argvus control-center assistive-tools`

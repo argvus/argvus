@@ -688,6 +688,8 @@ GTK গ্রাফিক্যাল উইন্ডো খোলে। TUI ট
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
+উচ্চ কনট্রাস্টের সেটিং বদলালে খোলা অ্যাপগুলি হালনাগাদ হয়। এটি বন্ধ করলে নির্ধারিত চেহারা ফিরে আসে।
+
 ### সহায়ক সরঞ্জাম
 
 ডায়াগনস্টিক → সহায়ক সরঞ্জাম · `argvus control-center assistive-tools`

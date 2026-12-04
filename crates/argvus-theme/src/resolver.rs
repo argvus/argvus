@@ -61,6 +61,7 @@ pub fn resolve(loader: &Loader) -> Theme {
   Theme {
     name: loader.active_name(),
     is_light: light,
+    high_contrast: false,
     background: color(bg),
     foreground: color(fg),
     accent: color(accent),

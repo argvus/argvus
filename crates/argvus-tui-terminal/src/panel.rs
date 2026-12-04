@@ -115,7 +115,6 @@ pub fn run(
 struct PanelOptions<'a> {
   title: &'a str,
   footer: &'a str,
-  theme: &'a Theme,
 }
 
 fn run_panel(
@@ -125,7 +124,6 @@ fn run_panel(
   footer: String,
 ) -> Result<ExitCode, String> {
   argvus_tui::terminal::install_panic_hook();
-  let theme = Theme::load();
   let mut guard = TerminalGuard::new().map_err(|error| format!("cannot open TUI: {error}"))?;
   let terminal = guard.terminal_mut();
   let initial_size = terminal
@@ -141,7 +139,6 @@ fn run_panel(
     PanelOptions {
       title: &title,
       footer: &footer,
-      theme: &theme,
     },
   );
   result.map(|()| ExitCode::SUCCESS)
@@ -153,7 +150,9 @@ fn event_loop(
   view: &mut TerminalView,
   options: PanelOptions<'_>,
 ) -> Result<(), String> {
+  let mut theme = argvus_theme::LiveTheme::default();
   loop {
+    theme.refresh();
     if let Some(running) = child.as_mut() {
       while let Ok(output) = running.output.try_recv() {
         view.process(&output);
@@ -168,7 +167,7 @@ fn event_loop(
       }
     }
     terminal
-      .draw(|frame| draw(frame, view, options.title, options.footer, options.theme))
+      .draw(|frame| draw(frame, view, options.title, options.footer, &theme))
       .map_err(|error| format!("cannot render child command panel: {error}"))?;
     if event::poll(EVENT_POLL).map_err(|error| format!("cannot read TUI events: {error}"))? {
       match event::read().map_err(|error| format!("cannot read TUI event: {error}"))? {

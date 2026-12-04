@@ -1,6 +1,5 @@
 use super::{Agent, matching};
 use argvus_i18n::{I18n, Lang, tr};
-use argvus_theme::Theme;
 use argvus_tui::{
   picker,
   terminal::{TerminalGuard, install_panic_hook},
@@ -20,7 +19,7 @@ pub(super) fn run(agents: &[Agent], ai: &I18n, uninstall: bool) -> io::Result<()
   }
   let hints = Lang::for_domain(ai.locale(), "clipboard");
   let controls = Lang::for_domain(ai.locale(), "control-center");
-  let theme = Theme::load();
+  let mut theme = argvus_theme::LiveTheme::default();
   let title = ai.tr(if uninstall {
     "uninstall_title"
   } else {
@@ -37,6 +36,7 @@ pub(super) fn run(agents: &[Agent], ai: &I18n, uninstall: bool) -> io::Result<()
   install_panic_hook();
   let mut terminal = TerminalGuard::new()?;
   loop {
+    theme.refresh();
     if job.as_ref().is_some_and(JoinHandle::is_finished)
       && let Some(finished) = job.take()
     {
@@ -133,7 +133,7 @@ pub(super) fn run(agents: &[Agent], ai: &I18n, uninstall: bool) -> io::Result<()
         },
       );
     })?;
-    if job.is_some() && !event::poll(Duration::from_millis(100))? {
+    if !event::poll(Duration::from_millis(100))? {
       continue;
     }
     let Event::Key(key) = event::read()? else {

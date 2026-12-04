@@ -738,6 +738,8 @@ Hareketi azaltma onay kutusunu değiştirmek için Enter veya Boşluk tuşuna ba
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
+Yüksek kontrast değiştirildiğinde açık uygulamalar güncellenir. Kapatıldığında yapılandırılmış görünüm geri yüklenir.
+
 ### Yardımcı Araçlar
 
 Araçlar & Tanılar → Yardımcı Araçlar · `argvus control-center assistive-tools`

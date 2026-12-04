@@ -742,6 +742,8 @@ GTK ग्राफ़िकल विंडो खोलता है। TUI �
 
 `argvus accessibility contrast on|off` · `argvus accessibility motion on|off` · `argvus accessibility reader`
 
+उच्च कंट्रास्ट बदलने पर खुले ऐप अपडेट होते हैं। इसे बंद करने पर कॉन्फ़िगर किया गया रूप वापस आता है।
+
 ### सहायक उपकरण
 
 उपकरण और निदान → सहायक उपकरण · `argvus control-center assistive-tools`

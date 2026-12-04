@@ -8,7 +8,6 @@ use argvus_launcher_core::{
   search::{Action, Entry},
   settings::{SOURCES, Settings},
 };
-use argvus_theme::Theme;
 use argvus_tui::terminal::{TerminalGuard, install_panic_hook};
 use crossterm::event::{self, Event as TerminalEvent, KeyCode, KeyEventKind, KeyModifiers};
 use engine::{Engine, Event};
@@ -134,7 +133,7 @@ pub(crate) fn run() -> io::Result<()> {
   let mut lang = Lang::for_domain(&locale, "launcher");
   let mut hints = Lang::for_domain(&locale, "clipboard");
   let mut settings_labels = Lang::for_domain(&locale, "control-center");
-  let theme = Theme::load();
+  let mut theme = argvus_theme::LiveTheme::default();
   let engine = Engine::start()?;
   let mut state = State::new();
   let mut client_refresh = engine.refresh_clients();
@@ -144,6 +143,7 @@ pub(crate) fn run() -> io::Result<()> {
   let mut terminal = TerminalGuard::new()?;
   let mut dirty = true;
   loop {
+    dirty |= theme.refresh();
     if refreshed_at.elapsed() >= Duration::from_secs(2) && client_refresh.is_finished() {
       client_refresh = engine.refresh_clients();
       refreshed_at = Instant::now();

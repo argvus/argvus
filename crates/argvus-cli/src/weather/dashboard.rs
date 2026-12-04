@@ -1,5 +1,4 @@
 use super::*;
-use argvus_theme::Theme;
 use argvus_tui::{
   picker as tui_picker,
   terminal::{TerminalGuard, install_panic_hook},
@@ -295,13 +294,14 @@ pub(super) fn tui(files: Files, locale: &str, lang: Lang) -> io::Result<()> {
   let mut locations = None::<Locations>;
   let mut tab = 0;
   let mut index = 0;
-  let theme = Theme::load();
+  let mut theme = argvus_theme::LiveTheme::default();
   install_panic_hook();
   let mut terminal = TerminalGuard::new()?;
   let controls = Lang::for_domain(locale, "control-center");
   let hints = Lang::for_domain(locale, "clipboard");
   let settings = Lang::for_domain(locale, "weather-picker");
   loop {
+    theme.refresh();
     app.poll();
     if let Some(page) = &mut locations
       && let Some(job) = &page.job

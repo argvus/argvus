@@ -746,6 +746,7 @@ version = "0.1.0"
 dependencies = [
  "argvus-i18n-core",
  "argvus-session-actions",
+ "argvus-theme-selector",
  "argvus-time-ui",
  "gtk4",
  "gtk4-layer-shell",
@@ -893,6 +894,7 @@ version = "0.1.0"
 dependencies = [
  "argvus-i18n-core",
  "argvus-taskbar-popup",
+ "argvus-theme-selector",
  "chrono",
  "chrono-tz",
  "clap",
@@ -1134,6 +1136,7 @@ dependencies = [
  "argvus-config",
  "argvus-i18n-core",
  "argvus-taskbar-popup",
+ "argvus-theme-selector",
  "gtk4",
  "serde_json",
 ]
