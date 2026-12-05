@@ -6,6 +6,7 @@
 //! the final reply.
 
 pub mod policy;
+pub mod profile;
 pub mod shell;
 mod strategy;
 pub mod tools;

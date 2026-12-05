@@ -59,6 +59,25 @@ pub fn read_text(root: &Path, path: &Path, limit: u64) -> io::Result<String> {
   Ok(text)
 }
 
+/// Read `relative` below the `.agents` directory of `root`, as skills and
+/// agent profiles are read: only in a project with `AGENTS.md`, never
+/// outside `root` and never through a link at the last step.
+///
+/// # Errors
+///
+/// `NotFound` when the project has no `AGENTS.md` or the file is missing;
+/// any other error when the file escapes the project, is not a regular file
+/// or exceeds `limit`.
+pub fn agents_file(root: &Path, relative: &Path, limit: u64) -> io::Result<String> {
+  let root = root.canonicalize()?;
+  if !root.join("AGENTS.md").is_file() {
+    return Err(io::Error::new(io::ErrorKind::NotFound, "AGENTS.md"));
+  }
+  let path = root.join(".agents").join(relative).canonicalize()?;
+  let relative = path.strip_prefix(&root).map_err(io::Error::other)?;
+  read_text(&root, relative, limit)
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;

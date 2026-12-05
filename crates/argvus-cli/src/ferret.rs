@@ -333,17 +333,8 @@ struct Chat {
 }
 
 fn skill_file(root: &Path, name: &str) -> io::Result<String> {
-  let root = root.canonicalize()?;
-  if !root.join("AGENTS.md").is_file() {
-    return Err(io::Error::new(io::ErrorKind::NotFound, "AGENTS.md"));
-  }
-  let path = root
-    .join(".agents/skills")
-    .join(name)
-    .join("SKILL.md")
-    .canonicalize()?;
-  let relative = path.strip_prefix(&root).map_err(io::Error::other)?;
-  argvus_ferret::workspace::read_text(&root, relative, 32768)
+  let relative = Path::new("skills").join(name).join("SKILL.md");
+  argvus_ferret::workspace::agents_file(root, &relative, 32768)
 }
 
 fn blank() -> Conversation {
