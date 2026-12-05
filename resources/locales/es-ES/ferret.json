@@ -16,6 +16,7 @@
   "turn_stopped": "Turno detenido",
   "step_limit": "Detenido tras {steps} pasos. Aumenta el límite con /set max_steps.",
   "repeated_call": "Detenido: el modelo repitió la misma llamada a {tool} tres veces",
+  "diff_more_lines": "… {lines} líneas más",
   "context_small": "Un contexto de {context} tokens es pequeño para Plan y Build. Usa 8192 o más (Alt+S abre la configuración).",
   "settings_global_only": "Este ajuste se aplica a todos los modelos",
   "settings_group_agent": "Agente · Plan y Build",

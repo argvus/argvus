@@ -16,6 +16,7 @@
   "turn_stopped": "টার্ন থামানো হয়েছে",
   "step_limit": "{steps} ধাপের পরে থামানো হয়েছে। /set max_steps দিয়ে সীমা বাড়ান।",
   "repeated_call": "থামানো হয়েছে: মডেল একই {tool} কল তিনবার পুনরাবৃত্তি করেছে",
+  "diff_more_lines": "… আরও {lines}টি লাইন",
   "context_small": "{context} টোকেনের কনটেক্সট Plan ও Build-এর জন্য ছোট। 8192 বা তার বেশি ব্যবহার করুন (Alt+S সেটিংস খোলে)।",
   "settings_global_only": "এই সেটিং সব মডেলে প্রযোজ্য",
   "settings_group_agent": "এজেন্ট · Plan ও Build",

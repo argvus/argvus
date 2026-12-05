@@ -16,6 +16,7 @@
   "turn_stopped": "टर्न रोका गया",
   "step_limit": "{steps} चरणों के बाद रोका गया। /set max_steps से सीमा बढ़ाएँ।",
   "repeated_call": "रोका गया: मॉडल ने {tool} की वही कॉल तीन बार दोहराई",
+  "diff_more_lines": "… {lines} और पंक्तियाँ",
   "context_small": "{context} टोकन का संदर्भ Plan और Build के लिए छोटा है। 8192 या अधिक उपयोग करें (Alt+S सेटिंग्स खोलता है)।",
   "settings_global_only": "यह सेटिंग सभी मॉडलों पर लागू होती है",
   "settings_group_agent": "एजेंट · Plan और Build",

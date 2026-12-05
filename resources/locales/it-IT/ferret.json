@@ -16,6 +16,7 @@
   "turn_stopped": "Turno interrotto",
   "step_limit": "Interrotto dopo {steps} passi. Aumenta il limite con /set max_steps.",
   "repeated_call": "Interrotto: il modello ha ripetuto tre volte la stessa chiamata a {tool}",
+  "diff_more_lines": "… altre {lines} righe",
   "context_small": "Un contesto di {context} token è piccolo per Plan e Build. Usa 8192 o più (Alt+S apre le impostazioni).",
   "settings_global_only": "Questa impostazione vale per tutti i modelli",
   "settings_group_agent": "Agente · Plan e Build",

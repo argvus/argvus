@@ -127,7 +127,11 @@ struct ChannelApprover<'a> {
 impl Approver for ChannelApprover<'_> {
   fn ask(&self, prompt: &ApprovalPrompt<'_>, canceled: &AtomicBool) -> ApprovalReply {
     let (reply, wait) = mpsc::channel();
-    let text = format!("{}  {}", approval_text(prompt), tr("approval_keys"));
+    let mut text = format!("{}  {}", approval_text(prompt), tr("approval_keys"));
+    if let Some(preview) = &prompt.preview {
+      text.push('\n');
+      text.push_str(&approval_preview(preview));
+    }
     if self.sender.send(Update::Approval(text, reply)).is_err() {
       return ApprovalReply::Canceled;
     }
@@ -177,6 +181,23 @@ fn approval_text(prompt: &ApprovalPrompt<'_>) -> String {
   }
 }
 
+/// Diff lines an approval shows before the rest is summarized.
+const PREVIEW_LINES: usize = 40;
+
+/// The diff of an approval, cut to [`PREVIEW_LINES`] lines.
+fn approval_preview(diff: &str) -> String {
+  let lines: Vec<&str> = diff.lines().collect();
+  if lines.len() <= PREVIEW_LINES {
+    return lines.join("\n");
+  }
+  let more = lines.len() - PREVIEW_LINES;
+  format!(
+    "{}\n{}",
+    lines[..PREVIEW_LINES].join("\n"),
+    tr("diff_more_lines").replace("{lines}", &more.to_string())
+  )
+}
+
 fn argument<'a>(call: &'a ToolCall, field: &str) -> &'a str {
   call
     .arguments
@@ -188,13 +209,22 @@ fn argument<'a>(call: &'a ToolCall, field: &str) -> &'a str {
 /// One line naming a tool call, as the transcript and approvals show it.
 fn tool_title(call: &ToolCall) -> String {
   let path = argument(call, "path");
+  let pattern = argument(call, "pattern").escape_default();
   match call.name.as_str() {
     "delete" => format!("{} {path}", tr("delete_file")),
-    "search" => format!("Search {path}"),
-    "read" => format!("Read {path}"),
+    "read" => match call.arguments.get("offset") {
+      Some(offset) => format!("Read {path} @{}", offset.to_string().trim_matches('"')),
+      None => format!("Read {path}"),
+    },
+    "grep" if path.is_empty() => format!("Grep {pattern}"),
+    "grep" => format!("Grep {pattern} in {path}"),
+    "glob" => format!("Glob {pattern}"),
     "list" => format!("List {path}"),
+    "edit" => format!("Edit {path}"),
     "write" => format!("Write {path}"),
     "shell" => format!("Shell {}", argument(call, "command").escape_default()),
+    // Calls stored by earlier versions.
+    "search" => format!("Search {path}"),
     name => name.to_owned(),
   }
 }
@@ -203,7 +233,7 @@ fn tool_title(call: &ToolCall) -> String {
 /// result unless the call changed a file successfully.
 fn tool_log(call: &ToolCall, result: &Message) -> String {
   let title = tool_title(call);
-  if matches!(call.name.as_str(), "write" | "delete") && !result.is_error {
+  if matches!(call.name.as_str(), "edit" | "write" | "delete") && !result.is_error {
     title
   } else {
     format!("{title}\n{}", result.content)
@@ -1436,6 +1466,7 @@ mod tests {
         ("context_small", "{context}"),
         ("step_limit", "{steps}"),
         ("repeated_call", "{tool}"),
+        ("diff_more_lines", "{lines}"),
       ] {
         let text = catalog[key].as_str().unwrap_or_default();
         assert!(text.contains(placeholder), "{} {key}", path.display());
@@ -1506,6 +1537,38 @@ mod tests {
     );
     let shell = call("shell", serde_json::json!({"command": "a\nb"}));
     assert_eq!(tool_title(&shell), "Shell a\\nb");
+    let edit = call(
+      "edit",
+      serde_json::json!({"path": "c.rs", "old_string": "a", "new_string": "b"}),
+    );
+    assert_eq!(
+      tool_log(
+        &edit,
+        &Message::tool_result("call_0", "Edited c.rs\n-a\n+b", false)
+      ),
+      "Edit c.rs"
+    );
+    let page = call("read", serde_json::json!({"path": "a.txt", "offset": "41"}));
+    assert_eq!(tool_title(&page), "Read a.txt @41");
+    let grep = call(
+      "grep",
+      serde_json::json!({"pattern": "fn\tmain", "path": "src"}),
+    );
+    assert_eq!(tool_title(&grep), "Grep fn\\tmain in src");
+    assert_eq!(
+      tool_title(&call("glob", serde_json::json!({"pattern": "**/*.rs"}))),
+      "Glob **/*.rs"
+    );
+  }
+
+  #[test]
+  fn approval_diffs_are_cut_after_forty_lines() {
+    let short = "--- a/x\n+++ b/x\n-a\n+b\n";
+    assert_eq!(approval_preview(short), short.trim_end());
+    let long: String = (0..50).map(|line| format!("+{line}\n")).collect();
+    let preview = approval_preview(&long);
+    assert_eq!(preview.lines().count(), PREVIEW_LINES + 1);
+    assert!(preview.lines().nth(PREVIEW_LINES - 1).unwrap() == "+39");
   }
 }
 

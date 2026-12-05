@@ -16,6 +16,7 @@
   "turn_stopped": "باری روک دی گئی",
   "step_limit": "{steps} مراحل کے بعد روک دیا گیا۔ /set max_steps سے حد بڑھائیں۔",
   "repeated_call": "روک دیا گیا: ماڈل نے {tool} کی ایک ہی کال تین بار دہرائی",
+  "diff_more_lines": "… مزید {lines} سطریں",
   "context_small": "{context} ٹوکن کا سیاق Plan اور Build کے لیے چھوٹا ہے۔ 8192 یا زیادہ استعمال کریں (Alt+S ترتیبات کھولتا ہے)۔",
   "settings_global_only": "یہ ترتیب تمام ماڈلز پر لاگو ہوتی ہے",
   "settings_group_agent": "ایجنٹ · Plan اور Build",

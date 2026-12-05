@@ -772,9 +772,28 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
       }
       let mut search_scroll = None;
       if let Some(approval) = &chat.approval {
-        text
-          .lines
-          .push(ratatui::text::Line::raw(approval.prompt.clone()));
+        let mut prompt = approval.prompt.lines();
+        if let Some(question) = prompt.next() {
+          text
+            .lines
+            .push(ratatui::text::Line::raw(question.to_owned()));
+        }
+        // The rest is the diff of the change being approved.
+        for line in prompt {
+          let color =
+            if line.starts_with("+++") || line.starts_with("---") || line.starts_with("@@") {
+              theme.muted
+            } else if line.starts_with('+') {
+              theme.success
+            } else if line.starts_with('-') {
+              theme.warning
+            } else {
+              theme.foreground
+            };
+          text
+            .lines
+            .push(ratatui::text::Line::styled(line.to_owned(), base.fg(color)));
+        }
         if let Some(reason) = &approval.reason {
           text.lines.push(ratatui::text::Line::styled(
             format!(

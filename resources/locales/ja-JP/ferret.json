@@ -16,6 +16,7 @@
   "turn_stopped": "ターンを停止しました",
   "step_limit": "{steps} ステップで停止しました。/set max_steps で上限を上げられます。",
   "repeated_call": "停止: モデルが同じ {tool} の呼び出しを 3 回繰り返しました",
+  "diff_more_lines": "… ほか {lines} 行",
   "context_small": "{context} トークンのコンテキストは Plan と Build には小さすぎます。8192 以上を使用してください（Alt+S で設定を開きます）。",
   "settings_global_only": "この設定はすべてのモデルに適用されます",
   "settings_group_agent": "エージェント · Plan と Build",

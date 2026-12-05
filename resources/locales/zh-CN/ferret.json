@@ -16,6 +16,7 @@
   "turn_stopped": "本轮已停止",
   "step_limit": "已在 {steps} 步后停止。可用 /set max_steps 提高上限。",
   "repeated_call": "已停止：模型三次重复了同一个 {tool} 调用",
+  "diff_more_lines": "… 还有 {lines} 行",
   "context_small": "{context} 个令牌的上下文对 Plan 和 Build 来说太小。请使用 8192 或更多（Alt+S 打开设置）。",
   "settings_global_only": "此设置适用于所有模型",
   "settings_group_agent": "智能体 · Plan 与 Build",

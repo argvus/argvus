@@ -16,6 +16,7 @@
   "turn_stopped": "Durchlauf gestoppt",
   "step_limit": "Nach {steps} Schritten gestoppt. Das Limit lässt sich mit /set max_steps erhöhen.",
   "repeated_call": "Gestoppt: Das Modell hat denselben {tool}-Aufruf dreimal wiederholt",
+  "diff_more_lines": "… {lines} weitere Zeilen",
   "context_small": "Ein Kontext von {context} Tokens ist für Plan und Build klein. Empfohlen sind 8192 oder mehr (Alt+S öffnet die Einstellungen).",
   "settings_global_only": "Diese Einstellung gilt für alle Modelle",
   "settings_group_agent": "Agent · Plan und Build",

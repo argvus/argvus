@@ -16,6 +16,7 @@
   "turn_stopped": "Turn stopped",
   "step_limit": "Stopped after {steps} steps. Raise the limit with /set max_steps.",
   "repeated_call": "Stopped: the model repeated the same {tool} call three times",
+  "diff_more_lines": "… {lines} more lines",
   "context_small": "A {context}-token context is small for Plan and Build. Use 8192 or more (Alt+S opens the settings).",
   "settings_global_only": "This setting applies to every model",
   "settings_group_agent": "Agent · Plan and Build",

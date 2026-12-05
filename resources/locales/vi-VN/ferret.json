@@ -16,6 +16,7 @@
   "turn_stopped": "Đã dừng lượt",
   "step_limit": "Đã dừng sau {steps} bước. Tăng giới hạn bằng /set max_steps.",
   "repeated_call": "Đã dừng: mô hình lặp lại cùng một lệnh gọi {tool} ba lần",
+  "diff_more_lines": "… còn {lines} dòng",
   "context_small": "Ngữ cảnh {context} token là nhỏ cho Plan và Build. Hãy dùng 8192 trở lên (Alt+S mở phần cài đặt).",
   "settings_global_only": "Cài đặt này áp dụng cho mọi mô hình",
   "settings_group_agent": "Tác tử · Plan và Build",

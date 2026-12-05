@@ -16,6 +16,7 @@
   "turn_stopped": "أُوقف الدور",
   "step_limit": "توقف بعد {steps} من الخطوات. ارفع الحد باستخدام /set max_steps.",
   "repeated_call": "توقف: كرر النموذج استدعاء {tool} نفسه ثلاث مرات",
+  "diff_more_lines": "… {lines} سطرًا إضافيًا",
   "context_small": "سياق من {context} رمز صغير على Plan وBuild. استخدم 8192 أو أكثر (Alt+S يفتح الإعدادات).",
   "settings_global_only": "ينطبق هذا الإعداد على كل النماذج",
   "settings_group_agent": "الوكيل · Plan وBuild",

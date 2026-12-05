@@ -16,6 +16,7 @@
   "turn_stopped": "턴이 중지되었습니다",
   "step_limit": "{steps}단계 후 중지되었습니다. /set max_steps로 한도를 늘리세요.",
   "repeated_call": "중지됨: 모델이 같은 {tool} 호출을 세 번 반복했습니다",
+  "diff_more_lines": "… {lines}줄 더 있음",
   "context_small": "{context} 토큰 컨텍스트는 Plan과 Build에 작습니다. 8192 이상을 사용하세요(Alt+S로 설정 열기).",
   "settings_global_only": "이 설정은 모든 모델에 적용됩니다",
   "settings_group_agent": "에이전트 · Plan 및 Build",
