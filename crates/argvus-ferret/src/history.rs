@@ -29,8 +29,33 @@ pub enum Permission {
   ReadOnly,
 }
 
+/// How Ferret answers a message. Chat sends the conversation as typed, Plan
+/// may only inspect the project, and Build may change it.
+#[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum Mode {
+  #[default]
+  Chat,
+  Plan,
+  Build,
+}
+
+impl Mode {
+  /// The next mode in the Shift+Tab cycle.
+  pub fn next(self) -> Self {
+    match self {
+      Self::Chat => Self::Plan,
+      Self::Plan => Self::Build,
+      Self::Build => Self::Chat,
+    }
+  }
+}
+
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 pub struct Conversation {
+  /// Conversations saved before modes were stored open in Chat.
+  #[serde(default)]
+  pub mode: Mode,
   #[serde(default)]
   pub permission: Permission,
   #[serde(default)]
@@ -203,6 +228,7 @@ mod tests {
   fn stale_edits_do_not_overwrite_latest_revision() -> rusqlite::Result<()> {
     let history = History::open(Path::new(":memory:"))?;
     let mut conversation = Conversation {
+      mode: Mode::Build,
       permission: Permission::Ask,
       directory: None,
       title: "First".into(),
@@ -230,6 +256,20 @@ mod tests {
       serde_json::from_str(r#"{"title":"older","messages":[],"model":null}"#).unwrap();
     assert_eq!(conversation.directory, None);
     assert_eq!(conversation.permission, Permission::Ask);
+    assert_eq!(conversation.mode, Mode::Chat);
+  }
+
+  #[test]
+  fn modes_are_stored_and_cycle() -> rusqlite::Result<()> {
+    let history = History::open(Path::new(":memory:"))?;
+    let conversation: Conversation =
+      serde_json::from_str(r#"{"mode":"plan","title":"t","messages":[],"model":null}"#).unwrap();
+    let id = history.create(&conversation)?;
+    assert_eq!(history.load(id)?.unwrap().1.mode, Mode::Plan);
+    assert_eq!(Mode::Chat.next(), Mode::Plan);
+    assert_eq!(Mode::Plan.next(), Mode::Build);
+    assert_eq!(Mode::Build.next(), Mode::Chat);
+    Ok(())
   }
 
   #[test]

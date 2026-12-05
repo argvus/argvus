@@ -10,7 +10,7 @@ use std::sync::mpsc::{self, Receiver};
 use std::thread;
 
 use argvus_ferret::inference::{Model, Options, Runtime, StreamEvent};
-use argvus_ferret::{Conversation, History, Message, Role};
+use argvus_ferret::{Conversation, History, Message, Mode, Role};
 
 use crate::exec::{Failure, Outcome, is_executable};
 
@@ -103,7 +103,6 @@ type InferenceJob = Box<dyn FnOnce(&mut Option<CachedRuntime>) + Send>;
 struct Chat {
   inference_worker: mpsc::Sender<InferenceJob>,
   approval: Option<(String, mpsc::Sender<bool>)>,
-  build_mode: bool,
   cwd: PathBuf,
   workspace: Option<PathBuf>,
   history: History,
@@ -139,6 +138,7 @@ fn skill_file(root: &Path, name: &str) -> io::Result<String> {
 
 fn blank() -> Conversation {
   Conversation {
+    mode: Mode::Chat,
     permission: Permission::Ask,
     directory: None,
     title: String::new(),
@@ -246,7 +246,6 @@ impl Chat {
     Ok(Self {
       inference_worker,
       approval: None,
-      build_mode: true,
       workspace,
       cwd,
       history,
@@ -300,6 +299,20 @@ impl Chat {
     }
   }
 
+  /// Switch modes and keep the choice with a saved conversation.
+  fn set_mode(&mut self, mode: Mode) {
+    if self.generation.is_some() || self.conversation.mode == mode {
+      return;
+    }
+    self.conversation.mode = mode;
+    self.status.clear();
+    if self.id.is_some()
+      && let Err(error) = self.save()
+    {
+      self.warn(error.message().into());
+    }
+  }
+
   fn warn(&mut self, error: String) {
     self.status.clone_from(&error);
     self.warnings.push(error);
@@ -346,8 +359,8 @@ impl Chat {
       return Ok(());
     }
     if let Some(command) = input.strip_prefix('!') {
-      if !self.build_mode {
-        return Err(Failure::new("Read-only Plan mode"));
+      if self.conversation.mode == Mode::Plan {
+        return Err(Failure::new(tr("plan_read_only")));
       }
       if command.trim().is_empty() {
         return Ok(());
@@ -371,7 +384,7 @@ impl Chat {
     }
     let command = input.split_whitespace().next().unwrap_or_default();
     let edit = input.strip_prefix("/edit ");
-    if command == "/retry" || edit.is_some() {
+    if matches!(command, "/retry" | "/regen") || edit.is_some() {
       let index = self
         .conversation
         .messages
@@ -410,7 +423,7 @@ impl Chat {
       "Implement the proposed plan inside {}. Resolve relative filenames against that directory. Follow the filenames and requirements in the original request:\n{request}",
       self.cwd.display()
     );
-    self.build_mode = true;
+    self.conversation.mode = Mode::Build;
     self.send_message(model, &input, None, true)
   }
 
@@ -469,12 +482,17 @@ impl Chat {
       self.conversation = original;
       return Err(error);
     }
-    let mut messages = self.conversation.messages.clone();
-    for m in &mut messages {
-      if m.role == Role::Plan {
-        m.role = Role::Assistant;
-      }
+    if self.conversation.mode == Mode::Chat {
+      let messages =
+        argvus_ferret::context::chat_messages(&self.conversation.messages, &references);
+      return self.start_chat(model, model_name, messages);
     }
+    let mut messages: Vec<_> = self
+      .conversation
+      .messages
+      .iter()
+      .map(argvus_ferret::context::project)
+      .collect();
     if !references.is_empty() {
       messages.insert(
         0,
@@ -497,7 +515,7 @@ impl Chat {
       );
     }
     let format_guidance = "By default, answer in Markdown. Use inline backticks for commands and identifiers. Put code examples inside triple-backtick fences with the language when known. Follow explicit requests for a different output format.";
-    let build = self.build_mode;
+    let build = self.conversation.mode == Mode::Build;
     let permission = self.conversation.permission;
     let root = self.cwd.clone();
     let mode = if build {
@@ -534,8 +552,6 @@ impl Chat {
         ensure_runtime(cache, &model, &options, &worker_cancel)?;
         let (_, _, runtime) = cache.as_ref().ok_or("Runtime unavailable")?;
 
-        let exact = matches!(model, Model::Gguf(_));
-        let budget = reply_budget(&options, &model);
         let mut project_reads = std::collections::HashMap::new();
         let mut external_reads = std::collections::HashMap::new();
         let mut current_turn = messages.len() - 1;
@@ -548,57 +564,10 @@ impl Chat {
           if structured {
             messages.push(Message{role:Role::User,content:"Choose the appropriate tool for the requested task. Return JSON of the form {\"tool\":\"write\",\"arguments\":{\"path\":\"filename\",\"content\":\"file contents\"}} for file creation. Never prefix a relative filename with a slash. For other operations choose the corresponding tool.".into()});
           }
-          let mut omitted = 0;
-          loop {
-            if worker_cancel.load(Ordering::Relaxed) {
-              return Ok(());
-            }
-            let tokens = if exact {
-              runtime.llama_chat_tokens(&messages)?
-            } else {
-              // The Ollama API reports actual usage after evaluation. Before
-              // sending, use a conservative byte-based estimate including roles.
-              16 + messages
-                .iter()
-                .map(|message| message.content.len().div_ceil(2) + 8)
-                .sum::<usize>()
-            };
-            if tokens <= budget {
-              let key = if exact {
-                "context"
-              } else {
-                "estimated_context"
-              };
-              if omitted > 0 {
-                let _ = sender.send(Update::Warning(format!("{}: {omitted}", tr("omitted"))));
-              }
-              let _ = sender.send(Update::Progress(format!(
-                "{}: {tokens}/{budget} · {}: {omitted}",
-                tr(key),
-                tr("omitted"),
-              )));
-              break;
-            }
-            let Some(first) = messages
-              .iter()
-              .position(|message| message.role == Role::User)
-            else {
-              return Err(tr("context_full").into());
-            };
-            let Some(next) = messages[first + 1..]
-              .iter()
-              .position(|message| message.role == Role::User)
-            else {
-              return Err(tr("context_full").into());
-            };
-            let end = first + next + 1;
-            if end > current_turn {
-              return Err(tr("context_full").into());
-            }
-            current_turn -= end - first;
-            messages.drain(first..end);
-            omitted += 1;
+          if worker_cancel.load(Ordering::Relaxed) {
+            return Ok(());
           }
+          fit_context(runtime, &model, &options, &mut messages, &mut current_turn, &sender)?;
           let mut answer = String::new();
           let mut native = None;
           let mut streamed_plan = false;
@@ -627,22 +596,10 @@ impl Chat {
                   return;
                 }
                 StreamEvent::Reasoning(_) => return,
-                StreamEvent::Metrics(metrics) => {
-                  let mut values = Vec::new();
-                  if let Some(tokens) = metrics.prompt_tokens {
-                    values.push(format!("{}: {tokens}", tr("prompt_tokens")));
-                  }
-                  if let Some(tokens) = metrics.output_tokens {
-                    values.push(format!("{}: {tokens}", tr("output_tokens")));
-                  }
-                  if let Some(rate) = metrics.output_tokens_per_second {
-                    values.push(format!("{rate:.1} tokens/s"));
-                  }
-                  if values.is_empty() {
-                    return;
-                  }
-                  Update::Progress(values.join(" · "))
-                }
+                StreamEvent::Metrics(metrics) => match metrics_progress(&metrics) {
+                  Some(progress) => Update::Progress(progress),
+                  None => return,
+                },
               };
               if sender.send(update).is_err() {
                 worker_cancel.store(true, Ordering::Relaxed);
@@ -788,6 +745,61 @@ impl Chat {
     Ok(())
   }
 
+  /// Stream a Chat reply: the request carries the messages and the values
+  /// the user set, without tools, schema or Ferret instructions.
+  fn start_chat(
+    &mut self,
+    model: Model,
+    model_name: &str,
+    mut messages: Vec<Message>,
+  ) -> Result<(), Failure> {
+    let options = self.settings.layers(model_name).effective();
+    let model_lock = self.directory.join("inference.lock");
+    let (sender, events) = mpsc::channel();
+    let canceled = Arc::new(AtomicBool::new(false));
+    let worker_cancel = Arc::clone(&canceled);
+    self
+      .inference_worker
+      .send(Box::new(move |cache| {
+        let result = inference_lock(&model_lock).and_then(|_lease| {
+          ensure_runtime(cache, &model, &options, &worker_cancel)?;
+          let (_, _, runtime) = cache.as_ref().ok_or("Runtime unavailable")?;
+          let mut current = messages.len() - 1;
+          fit_context(
+            runtime,
+            &model,
+            &options,
+            &mut messages,
+            &mut current,
+            &sender,
+          )?;
+          runtime.chat_events(&model, &options, &messages, &worker_cancel, |event| {
+            let update = match event {
+              StreamEvent::Text(text) => Update::Token(text.to_owned()),
+              StreamEvent::Metrics(metrics) => match metrics_progress(&metrics) {
+                Some(progress) => Update::Progress(progress),
+                None => return,
+              },
+              StreamEvent::Reasoning(_) | StreamEvent::ToolCall(_) => return,
+            };
+            if sender.send(update).is_err() {
+              worker_cancel.store(true, Ordering::Relaxed);
+            }
+          })
+        });
+        let _ = sender.send(Update::Finished(result.map_err(|error| error.to_string())));
+      }))
+      .map_err(|_| Failure::new(tr("disconnected")))?;
+    self.generation = Some(Generation {
+      shell_worker: None,
+      started: std::time::Instant::now(),
+      events,
+      canceled,
+    });
+    self.status.clear();
+    Ok(())
+  }
+
   /// Apply `/set` to the global settings. Without arguments it shows the
   /// effective settings as the equivalent command.
   fn set(&mut self, model_name: &str, arguments: &str) -> Result<(), Failure> {
@@ -842,14 +854,16 @@ impl Chat {
 
   fn action(&mut self, model_name: &str, input: &str) -> Result<(), Failure> {
     match input {
-      "/plan" | "/build" => {
-        self.build_mode = input == "/build";
-        self.status.clear();
+      "/chat" | "/plan" | "/build" => {
+        self.set_mode(match input {
+          "/chat" => Mode::Chat,
+          "/plan" => Mode::Plan,
+          _ => Mode::Build,
+        });
         return Ok(());
       }
-      "/new" => {
+      "/new" | "/clear" => {
         self.clear();
-        self.build_mode = true;
         return Ok(());
       }
       _ => {}
@@ -899,7 +913,6 @@ impl Chat {
       self.cwd = path.clone();
       self.workspace = Some(path);
       self.clear();
-      self.build_mode = true;
       return Ok(());
     }
     if let Some(path) = input.strip_prefix("/read ") {
@@ -1178,7 +1191,7 @@ impl Chat {
           if !self.response.is_empty() {
             self.conversation.messages.push(Message {
               role: if completed
-                && !self.build_mode
+                && self.conversation.mode == Mode::Plan
                 && !canceled
                 && !self.response.trim_end().ends_with('?')
               {
@@ -1249,6 +1262,64 @@ fn ensure_runtime(
   Ok(())
 }
 
+/// Drop old turns until the request fits the prompt budget and report the
+/// context use. GGUF models are counted exactly; Ollama reports usage only
+/// after evaluation, so its prompt is estimated.
+fn fit_context(
+  runtime: &Runtime,
+  model: &Model,
+  options: &Options,
+  messages: &mut Vec<Message>,
+  current: &mut usize,
+  sender: &mpsc::Sender<Update>,
+) -> Result<(), WorkerError> {
+  let exact = matches!(model, Model::Gguf(_));
+  let budget = reply_budget(options, model);
+  let fit = argvus_ferret::context::fit(messages, current, budget, |messages| {
+    if exact {
+      runtime.llama_chat_tokens(messages)
+    } else {
+      Ok(argvus_ferret::context::estimate_tokens(messages))
+    }
+  })?
+  .ok_or_else(|| WorkerError::from(tr("context_full")))?;
+  if fit.omitted > 0 {
+    let _ = sender.send(Update::Warning(format!(
+      "{}: {}",
+      tr("omitted"),
+      fit.omitted
+    )));
+  }
+  let key = if exact {
+    "context"
+  } else {
+    "estimated_context"
+  };
+  let _ = sender.send(Update::Progress(format!(
+    "{}: {}/{budget} · {}: {}",
+    tr(key),
+    fit.tokens,
+    tr("omitted"),
+    fit.omitted,
+  )));
+  Ok(())
+}
+
+/// Token counts and speed reported after a response.
+fn metrics_progress(metrics: &argvus_ferret::inference::Metrics) -> Option<String> {
+  let mut values = Vec::new();
+  if let Some(tokens) = metrics.prompt_tokens {
+    values.push(format!("{}: {tokens}", tr("prompt_tokens")));
+  }
+  if let Some(tokens) = metrics.output_tokens {
+    values.push(format!("{}: {tokens}", tr("output_tokens")));
+  }
+  if let Some(rate) = metrics.output_tokens_per_second {
+    values.push(format!("{rate:.1} tokens/s"));
+  }
+  (!values.is_empty()).then(|| values.join(" · "))
+}
+
 /// Prompt tokens available after reserving room for the reply: `max_tokens`
 /// when set, otherwise a quarter of the context.
 fn reply_budget(options: &Options, model: &Model) -> usize {
@@ -1312,7 +1383,7 @@ mod live_agent_tests {
         chat.conversation.messages.last()
       );
     };
-    assert!(chat.build_mode);
+    assert_eq!(chat.conversation.mode, Mode::Chat);
     chat.action(&model, "/plan").unwrap();
     run(
       &mut chat,

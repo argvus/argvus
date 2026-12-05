@@ -4,12 +4,14 @@ use std::io;
 use std::process::ExitCode;
 use std::time::Duration;
 
-use super::{Chat, tr};
+use super::{Chat, Mode, tr};
 use crate::exec::{Failure, Outcome};
 
 const COMMANDS: &[(&str, &str)] = &[
   ("/build", ""),
   ("/cd", "[directory]"),
+  ("/chat", ""),
+  ("/clear", ""),
   ("/default", "model"),
   ("/delete", "confirm"),
   ("/devices", ""),
@@ -24,6 +26,7 @@ const COMMANDS: &[(&str, &str)] = &[
   ("/new", ""),
   ("/plan", ""),
   ("/read", "path"),
+  ("/regen", ""),
   ("/rename", "title"),
   ("/resume", ""),
   ("/retry", ""),
@@ -68,7 +71,7 @@ fn draw_help(
   let session = [
     ("←", tr("history")),
     ("Alt+M", tr("models")),
-    ("Shift+Tab", "Plan / Build"),
+    ("Shift+Tab", "Chat / Plan / Build"),
     ("F2", description("F2")),
     ("F6 / F7", tr("proposed_plan")),
     ("Ctrl+D × 2", tr("session_delete")),
@@ -134,7 +137,8 @@ fn draw_help(
 fn command_description(name: &str) -> &str {
   match name {
     "/sessions" | "/resume" => tr("history"),
-    "/new" => tr("new"),
+    "/new" | "/clear" => tr("new"),
+    "/chat" => tr("mode_chat"),
     "/cd" | "/workspace" => tr("cwd"),
     "/delete" => tr("session_delete"),
     "/models" => tr("models"),
@@ -146,15 +150,15 @@ fn command_description(name: &str) -> &str {
     "/storage" => tr("model_storage"),
     "/set" => tr("settings"),
     "/system" => tr("system"),
-    "/plan" => "Plan",
-    "/build" => "Build",
+    "/plan" => tr("mode_plan"),
+    "/build" => tr("mode_build"),
     "/permissions" => tr("permissions"),
     "/edit" => tr("edit"),
     "/export" => tr("export"),
     "/forget" => tr("forget"),
     "/read" => tr("read"),
     "/rename" => tr("rename"),
-    "/retry" => tr("retry"),
+    "/retry" | "/regen" => tr("retry"),
     _ => "",
   }
 }
@@ -727,7 +731,7 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
         &chat.pending_transcript(),
         &chat.response,
         &TranscriptView {
-          planning: !chat.build_mode,
+          planning: chat.conversation.mode == Mode::Plan,
           width: usize::from(areas[1].width),
           expanded: transcript_open,
           elapsed: chat.generation.as_ref().map(|job| job.started.elapsed()),
@@ -735,7 +739,7 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
         &theme,
       );
       if chat.generation.is_none()
-        && !chat.build_mode
+        && chat.conversation.mode == Mode::Plan
         && !plan_dismissed
         && chat.conversation.messages.last().is_some_and(|m| {
           m.role == super::Role::Plan
@@ -935,18 +939,19 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
       }
       frame.render_widget(Line::from(metadata), meta);
       let warning = format!("⚠ {} · F2", chat.warnings.len());
-      let mode = Line::from(vec![
-        Span::styled(
-          "Plan mode",
-          base.fg(ratatui::style::Color::Rgb(0xcb, 0x1e, 0xd1)),
+      let (mode_label, mode_color) = match chat.conversation.mode {
+        Mode::Chat => (tr("mode_chat"), theme.accent),
+        Mode::Plan => (
+          tr("mode_plan"),
+          ratatui::style::Color::Rgb(0xcb, 0x1e, 0xd1),
         ),
+        Mode::Build => (tr("mode_build"), theme.warning),
+      };
+      let mode = Line::from(vec![
+        Span::styled(mode_label, base.fg(mode_color)),
         Span::styled(" (Shift+Tab) · ", base.fg(theme.muted)),
       ]);
-      let mode_width = if chat.build_mode {
-        0
-      } else {
-        mode.width() as u16
-      };
+      let mode_width = mode.width() as u16;
       let [navigation, mode_area, alerts] = Layout::horizontal([
         Constraint::Min(0),
         Constraint::Length(mode_width.min(hints.width.saturating_sub(warning.len() as u16))),
@@ -971,9 +976,7 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
         )),
         navigation,
       );
-      if !chat.build_mode {
-        frame.render_widget(mode, mode_area);
-      }
+      frame.render_widget(mode, mode_area);
       frame.render_widget(
         Paragraph::new(warning).style(base.fg(if chat.warnings.is_empty() {
           theme.muted
@@ -1394,7 +1397,7 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
         plan_dismissed = true;
       } else if !plan_dismissed
         && chat.generation.is_none()
-        && !chat.build_mode
+        && chat.conversation.mode == Mode::Plan
         && chat.conversation.messages.last().is_some_and(|m| {
           m.role == super::Role::Plan
             || m.role == super::Role::Assistant
@@ -1761,7 +1764,9 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
         );
         cursor = input.len();
       }
-      (KeyCode::BackTab, _) if chat.generation.is_none() => chat.build_mode = !chat.build_mode,
+      (KeyCode::BackTab, _) if chat.generation.is_none() => {
+        chat.set_mode(chat.conversation.mode.next());
+      }
       (KeyCode::Esc, _) if chat.generation.is_some() => chat.cancel(),
       (KeyCode::F(2), _) => {
         warning_index = 0;
