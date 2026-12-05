@@ -1443,6 +1443,12 @@ mod tests {
       checked += 1;
     }
     assert_eq!(checked, 18);
+    // Every catalog has every key of the English one, as `argvus i18n
+    // validate` checks.
+    assert_eq!(
+      argvus_i18n::validate_catalogs(Path::new(locales), None),
+      Ok(())
+    );
   }
 
   #[test]
