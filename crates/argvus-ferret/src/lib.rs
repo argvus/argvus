@@ -38,4 +38,5 @@ pub mod catalog;
 pub mod gguf;
 pub mod inference;
 pub mod markdown;
+pub mod settings;
 pub mod workspace;
