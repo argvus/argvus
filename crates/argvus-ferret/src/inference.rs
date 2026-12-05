@@ -55,6 +55,14 @@ impl Default for Options {
   }
 }
 
+/// Tools offered to the model in one agent step. A JSON schema asks for a
+/// structured decision instead of native function calls.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct ToolRequest<'a> {
+  pub tools: Option<&'a Value>,
+  pub schema: Option<&'a Value>,
+}
+
 /// Generation events shared by both transports.
 pub enum StreamEvent<'a> {
   Text(&'a str),
@@ -458,7 +466,14 @@ impl Runtime {
     canceled: &AtomicBool,
     mut update: impl FnMut(StreamEvent<'_>),
   ) -> Result<()> {
-    self.agent_events(model, options, messages, canceled, None, None, &mut update)
+    self.agent_events(
+      model,
+      options,
+      messages,
+      canceled,
+      ToolRequest::default(),
+      &mut update,
+    )
   }
 
   pub fn agent_events(
@@ -467,10 +482,10 @@ impl Runtime {
     options: &Options,
     messages: &[Message],
     canceled: &AtomicBool,
-    mut tools: Option<&Value>,
-    schema: Option<&Value>,
+    request: ToolRequest<'_>,
     mut update: impl FnMut(StreamEvent<'_>),
   ) -> Result<()> {
+    let ToolRequest { mut tools, schema } = request;
     let (path, mut body) = if self.ollama {
       let Model::Ollama(name) = model else {
         return Err("Model does not belong to the active runtime".into());

@@ -40,6 +40,9 @@ pub struct Conversation {
   pub messages: Vec<Message>,
 }
 
+/// Conversation ID, title, working directory and last update time.
+pub type SessionRow = (i64, String, String, Option<i64>);
+
 pub struct History(Connection);
 
 impl History {
@@ -150,7 +153,7 @@ impl History {
       .collect()
   }
 
-  pub fn session_rows(&self) -> rusqlite::Result<Vec<(i64, String, String, Option<i64>)>> {
+  pub fn session_rows(&self) -> rusqlite::Result<Vec<SessionRow>> {
     self.0.prepare("SELECT id,json_extract(body,'$.title'),coalesce(json_extract(body,'$.directory'),'—'),updated FROM conversations ORDER BY 3,updated DESC,id DESC")?
       .query_map([], |row|Ok((row.get(0)?,row.get(1)?,row.get(2)?,row.get(3)?)))?.collect()
   }

@@ -521,7 +521,7 @@ impl Chat {
         0,
         Message {
           role: Role::System,
-          content: format_guidance.into(),
+          content: format_guidance,
         },
       );
     }
@@ -611,8 +611,10 @@ impl Chat {
             &options,
             &messages,
             &worker_cancel,
-            Some(&tools),
-            structured.then_some(&schema),
+            argvus_ferret::inference::ToolRequest {
+              tools: Some(&tools),
+              schema: structured.then_some(&schema),
+            },
             |event| {
               let update = match event {
                 StreamEvent::Text(text) => {

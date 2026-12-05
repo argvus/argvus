@@ -336,17 +336,31 @@ fn plan_lines(
   output
 }
 
+/// How the transcript is laid out for one frame.
+struct TranscriptView {
+  /// The streamed response is a plan.
+  planning: bool,
+  width: usize,
+  /// Tool results and shell output are unfolded.
+  expanded: bool,
+  /// Time since the running job started.
+  elapsed: Option<Duration>,
+}
+
 fn conversation_text(
   messages: &[super::Message],
   pending: &str,
   response: &str,
-  planning: bool,
-  width: usize,
-  expanded: bool,
-  elapsed: Option<Duration>,
+  view: &TranscriptView,
   theme: &argvus_theme::Theme,
 ) -> ratatui::text::Text<'static> {
   use ratatui::text::Line;
+  let &TranscriptView {
+    planning,
+    width,
+    expanded,
+    elapsed,
+  } = view;
   let base = ratatui::style::Style::default()
     .fg(theme.foreground)
     .bg(theme.background);
@@ -712,10 +726,12 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
         &chat.conversation.messages,
         &chat.pending_transcript(),
         &chat.response,
-        !chat.build_mode,
-        usize::from(areas[1].width),
-        transcript_open,
-        chat.generation.as_ref().map(|job| job.started.elapsed()),
+        &TranscriptView {
+          planning: !chat.build_mode,
+          width: usize::from(areas[1].width),
+          expanded: transcript_open,
+          elapsed: chat.generation.as_ref().map(|job| job.started.elapsed()),
+        },
         &theme,
       );
       if chat.generation.is_none()
@@ -1384,10 +1400,9 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
             || m.role == super::Role::Assistant
               && m.content.trim_start().starts_with("• Proposed Plan")
         })
+        && let Err(error) = chat.implement_plan(&model)
       {
-        if let Err(error) = chat.implement_plan(&model) {
-          chat.warn(error.message().into());
-        }
+        chat.warn(error.message().into());
       }
       continue;
     }
@@ -1911,10 +1926,12 @@ mod tests {
       &messages,
       "",
       "",
-      false,
-      60,
-      false,
-      Some(std::time::Duration::from_secs(2)),
+      &super::TranscriptView {
+        planning: false,
+        width: 60,
+        expanded: false,
+        elapsed: Some(std::time::Duration::from_secs(2)),
+      },
       &theme,
     );
     let mut terminal = Terminal::new(TestBackend::new(60, 10)).unwrap();
