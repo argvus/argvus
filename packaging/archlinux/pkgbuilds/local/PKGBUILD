@@ -108,7 +108,7 @@ optdepends=(
 	'chromium: run websites in application mode with ARGVUS Web Apps'
 	'git: install custom themes from Git repositories'
 	'openssh: install custom themes over SSH'
-    'argvus-ai: ARGVUS Hugama and AI agent desktop integration'
+    'argvus-ai: ARGVUS Ferret and AI agent desktop integration'
     'ggml-vulkan: Vulkan acceleration for llama.cpp'
     'ollama-vulkan: Vulkan acceleration for Ollama'
 	'argvus-pentest: authorized security auditing and penetration testing tools'

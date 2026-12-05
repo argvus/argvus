@@ -1,0 +1,40 @@
+# ARGVUS Ferret
+
+ARGVUS Ferret offre chat locale con modelli GGUF e Ollama. Installa il pacchetto facoltativo `argvus-ai` per renderlo disponibile nel launcher e nel menu IA.
+
+```bash
+argvus ferret
+argvus ferret --workspace /path/to/project
+```
+
+```text
+/models
+```
+
+`Enter` invia · `Shift+Enter` nuova riga · `F2` Avvisi · `?` scorciatoie · `← / /resume` conversazioni.
+
+Ogni avvio apre una nuova conversazione. Usa `/sessions` per riprenderne una. Invio conferma il cambio di directory ed Esc annulla.
+
+- Directory di lavoro — `/cd ../` · `!pwd`
+- Elimina conversazione — `/sessions` → `Ctrl+D` → `Ctrl+D`
+- Cronologia di input — `↑` / `↓`
+- Cancella / Esci — `Ctrl+C` / `Ctrl+C Ctrl+C`
+- `.agents/skills/example/SKILL.md` → `$example`
+
+Digita `/` per filtrare i comandi e premi Tab per completare. Un comando come `!pwd` usa la shell locale. Il risultato (fino a 32 KiB) viene salvato nella conversazione e inviato al modello con il messaggio successivo. Esc interrompe il comando.
+
+Il testo va a capo automaticamente fino a sei righe visibili. Durante la pianificazione, Plan mode appare accanto agli avvisi. Shift+Tab cambia modalità.
+
+`?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)
+
+Il selettore si apre in basso. Un punto indica il modello attivo. La seconda colonna mostra i metadati GGUF o i dettagli Ollama disponibili.
+
+L’output della shell appare compresso sotto il comando. Ctrl+T lo espande. I suggerimenti usano AGENTS.md e la cartella delle skill del progetto.
+
+La conversazione mostra Markdown formattato con evidenziazione della sintassi per i blocchi di codice riconosciuti. `Ctrl+O` copia il Markdown originale con delimitatori e linguaggio.
+
+Plan può consultare i file. F6 avvia la proposta in Build, che può creare e modificare file. Per i comandi shell, F6 esegue il comando e F7 lo rifiuta. Ctrl+T mostra i risultati.
+
+Elimina file / Sovrascrivi file modificato → `F6` Approva · `F7` Rifiuta.
+
+`/sessions` · Dettagli sessione · ↑/↓ · Enter · Esc · n · Ctrl+D ×2.

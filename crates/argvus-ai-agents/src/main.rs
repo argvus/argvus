@@ -17,9 +17,9 @@ const CATALOG: [(&str, &str, &str); 12] = [
   ("codex", "OpenAI Codex", "codex.png"),
   ("agy", "Google Antigravity", "antigravity.svg"),
   ("qwen", "Qwen Code", "qwen.svg"),
-  ("hugama", "ARGVUS Hugama", "prompt.svg"),
-  ("mind", "ARGVUS Hugama", "prompt.svg"),
-  ("prompt", "ARGVUS Hugama", "prompt.svg"),
+  ("ferret", "ARGVUS Ferret", "prompt.svg"),
+  ("mind", "ARGVUS Ferret", "prompt.svg"),
+  ("prompt", "ARGVUS Ferret", "prompt.svg"),
   ("gemini", "Gemini CLI", "gemini.svg"),
   ("claude", "Claude Code", "claude.svg"),
   ("hermes", "Hermes", "hermes.svg"),
@@ -120,7 +120,7 @@ fn main() -> ExitCode {
     .filter(|entry| ids.iter().any(|id| id == entry.0))
     .map(|(id, name, icon)| {
       let translation_id = match id {
-        "hugama" | "mind" => "prompt",
+        "ferret" | "mind" => "prompt",
         other => other,
       };
       let description = i18n.tr(&format!("selector.description.{translation_id}"));

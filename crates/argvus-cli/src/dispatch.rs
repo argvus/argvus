@@ -143,7 +143,7 @@ pub fn run(arguments: &[OsString]) -> Outcome {
       _ => exec_private(PrivateCommand::Calculator, rest),
     },
     "ai-agents" => ai_agents(rest),
-    "hugama" | "mind" | "prompt" => crate::hugama::run(rest),
+    "ferret" | "mind" | "prompt" => crate::ferret::run(rest),
     "launcher" => match rest {
       [arg] if arg == "--help" || arg == "-h" => {
         println!("usage: argvus launcher [--gui|--tui]");
@@ -488,7 +488,7 @@ pub(crate) fn picker_terminal(name: &str, args: &[OsString]) -> Outcome {
   let argvus = std::env::current_exe().map_err(|error| Failure::new(error.to_string()))?;
   let locale = argvus_i18n::user_locale();
   let title = match name {
-    "hugama" => "ARGVUS Hugama",
+    "ferret" => "ARGVUS Ferret",
     "launcher" => argvus_i18n::tr(
       argvus_i18n::Lang::for_domain(&locale, "launcher"),
       "universal.grid_title",

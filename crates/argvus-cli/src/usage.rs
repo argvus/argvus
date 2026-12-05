@@ -37,7 +37,7 @@ Commands:
   argvus sessionctl | session | start | tty
   argvus greeter | greeter-session | greeter-tui | greeter-setup
   argvus config | theme | i18n | accounts | firewall
-  argvus hugama [--workspace DIRECTORY]
+  argvus ferret [--workspace DIRECTORY]
   argvus taskbar-calendar | removable-devices | notifications | focus | clock | calculator | du | window-mode-menu
   argvus networkctl | bluetoothctl | displayctl | widget-telemetry-toggle
   argvus launcher | projects | snippets | ssh | clipboard | keys | gpg | git

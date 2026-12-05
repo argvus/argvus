@@ -33,7 +33,7 @@ power, display, network, notifications and themes — all packaged for Arch Linu
 
 ## Features
 
-- **ARGVUS Hugama** — [Local chat with GGUF and Ollama models](docs/en/components/argvus-hugama/index.md), enabled by the optional `argvus-ai` package.
+- **ARGVUS Ferret** — [Local chat with GGUF and Ollama models](docs/en/components/argvus-ferret/index.md), enabled by the optional `argvus-ai` package.
 
 - **ARGVUS Web Apps** — [Manage and launch websites as desktop applications](docs/en/components/argvus-web-apps/index.md) with `argvus web-apps` in GTK or the terminal.
 
