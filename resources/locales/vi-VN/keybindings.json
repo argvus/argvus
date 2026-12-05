@@ -45,7 +45,7 @@
   "keybindings.action.fullscreen": "Cửa sổ toàn màn hình",
   "keybindings.action.toggle_split": "Chuyển đổi chia dọc/ngang",
   "keybindings.action.group_tabs": "Nhóm/Rã nhóm thành các tab",
-  "keybindings.action.next_tab": "Điều hướng giữa các tab",
+  "keybindings.action.cycle_floating_windows": "Chuyển tiêu điểm sang cửa sổ tiếp theo và đưa nó lên trước (chỉ trong chế độ cửa sổ nổi)",
   "keybindings.action.focus_left": "Cửa sổ lấy nét ở bên trái",
   "keybindings.action.focus_right": "Cửa sổ lấy nét ở bên phải",
   "keybindings.action.focus_up": "Cửa sổ lấy nét phía trên",

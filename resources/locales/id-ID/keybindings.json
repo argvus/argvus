@@ -45,7 +45,7 @@
   "keybindings.action.fullscreen": "Jendela layar penuh",
   "keybindings.action.toggle_split": "Pisahkan tombol vertikal/horizontal",
   "keybindings.action.group_tabs": "Kelompokkan/Pisahkan ke dalam tab",
-  "keybindings.action.next_tab": "Menavigasi antar tab",
+  "keybindings.action.cycle_floating_windows": "Fokuskan dan tampilkan jendela berikutnya di depan (hanya dalam mode jendela mengambang)",
   "keybindings.action.focus_left": "Fokuskan jendela ke kiri",
   "keybindings.action.focus_right": "Fokuskan jendela ke kanan",
   "keybindings.action.focus_up": "Jendela fokus di atas",

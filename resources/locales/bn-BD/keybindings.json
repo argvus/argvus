@@ -45,7 +45,7 @@
   "keybindings.action.fullscreen": "ফুল স্ক্রিন উইন্ডো",
   "keybindings.action.toggle_split": "স্প্লিট উল্লম্ব/অনুভূমিক টগল",
   "keybindings.action.group_tabs": "ট্যাবে গ্রুপ/আনগ্রুপ করুন",
-  "keybindings.action.next_tab": "ট্যাবের মধ্যে নেভিগেট করুন",
+  "keybindings.action.cycle_floating_windows": "পরের উইন্ডোতে ফোকাস করে সামনে আনুন (শুধু ভাসমান উইন্ডো মোডে)",
   "keybindings.action.focus_left": "ফোকাস উইন্ডো বাম দিকে",
   "keybindings.action.focus_right": "ডানদিকে উইন্ডোতে ফোকাস করুন",
   "keybindings.action.focus_up": "উপরে ফোকাস উইন্ডো",

@@ -45,7 +45,7 @@
   "keybindings.action.fullscreen": "Fenêtre plein écran",
   "keybindings.action.toggle_split": "Basculement divisé vertical/horizontal",
   "keybindings.action.group_tabs": "Regrouper/Dissocier en onglets",
-  "keybindings.action.next_tab": "Naviguer entre les onglets",
+  "keybindings.action.cycle_floating_windows": "Activer la fenêtre suivante et la placer au premier plan (mode flottant uniquement)",
   "keybindings.action.focus_left": "Fenêtre de mise au point à gauche",
   "keybindings.action.focus_right": "Fenêtre de mise au point à droite",
   "keybindings.action.focus_up": "Fenêtre de focus ci-dessus",

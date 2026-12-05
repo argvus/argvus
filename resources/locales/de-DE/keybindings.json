@@ -45,7 +45,7 @@
   "keybindings.action.fullscreen": "Vollbildfenster",
   "keybindings.action.toggle_split": "Umschalten zwischen vertikaler und horizontaler Aufteilung",
   "keybindings.action.group_tabs": "In Registerkarten gruppieren/Gruppierung aufheben",
-  "keybindings.action.next_tab": "Navigieren Sie zwischen den Registerkarten",
+  "keybindings.action.cycle_floating_windows": "Nächstes Fenster fokussieren und in den Vordergrund holen (nur im schwebenden Modus)",
   "keybindings.action.focus_left": "Fokusfenster nach links",
   "keybindings.action.focus_right": "Fokusfenster nach rechts",
   "keybindings.action.focus_up": "Fokusfenster oben",

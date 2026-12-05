@@ -45,7 +45,7 @@
   "keybindings.action.fullscreen": "全屏窗口",
   "keybindings.action.toggle_split": "垂直/水平分割切换",
   "keybindings.action.group_tabs": "分组/取消分组为选项卡",
-  "keybindings.action.next_tab": "在选项卡之间导航",
+  "keybindings.action.cycle_floating_windows": "聚焦下一个窗口并将其置于最前（仅限浮动窗口模式）",
   "keybindings.action.focus_left": "焦点窗口位于左侧",
   "keybindings.action.focus_right": "焦点窗口位于右侧",
   "keybindings.action.focus_up": "上方焦点窗口",

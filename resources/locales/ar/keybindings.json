@@ -45,7 +45,7 @@
   "keybindings.action.fullscreen": "نافذة ملء الشاشة",
   "keybindings.action.toggle_split": "تبديل الانقسام الرأسي/الأفقي",
   "keybindings.action.group_tabs": "التجميع/فك التجميع في علامات التبويب",
-  "keybindings.action.next_tab": "التنقل بين علامات التبويب",
+  "keybindings.action.cycle_floating_windows": "التركيز على النافذة التالية وإحضارها إلى المقدمة (في وضع النوافذ العائمة فقط)",
   "keybindings.action.focus_left": "نافذة التركيز على اليسار",
   "keybindings.action.focus_right": "نافذة التركيز على اليمين",
   "keybindings.action.focus_up": "نافذة التركيز أعلاه",

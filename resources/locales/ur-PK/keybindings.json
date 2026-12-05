@@ -45,7 +45,7 @@
   "keybindings.action.fullscreen": "فل سکرین ونڈو",
   "keybindings.action.toggle_split": "عمودی/افقی ٹوگل تقسیم کریں۔",
   "keybindings.action.group_tabs": "ٹیبز میں گروپ/انگروپ کریں۔",
-  "keybindings.action.next_tab": "ٹیبز کے درمیان تشریف لے جائیں۔",
+  "keybindings.action.cycle_floating_windows": "اگلی ونڈو کو فوکس کر کے سامنے لائیں (صرف فلوٹنگ ونڈوز موڈ میں)",
   "keybindings.action.focus_left": "بائیں طرف ونڈو پر فوکس کریں۔",
   "keybindings.action.focus_right": "ونڈو کو دائیں طرف مرکوز کریں۔",
   "keybindings.action.focus_up": "اوپر ونڈو پر فوکس کریں۔",

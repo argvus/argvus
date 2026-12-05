@@ -45,7 +45,7 @@
   "keybindings.action.fullscreen": "Tela cheia",
   "keybindings.action.toggle_split": "Alternar split vertical/horizontal",
   "keybindings.action.group_tabs": "Agrupar/Desagrupar em abas",
-  "keybindings.action.next_tab": "Navegar entre abas",
+  "keybindings.action.cycle_floating_windows": "Focar e trazer a janela seguinte para a frente (apenas no modo flutuante)",
   "keybindings.action.focus_left": "Janela de focagem à esquerda",
   "keybindings.action.focus_right": "Janela de focagem à direita",
   "keybindings.action.focus_up": "Janela de focagem acima",

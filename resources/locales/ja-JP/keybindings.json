@@ -45,7 +45,7 @@
   "keybindings.action.fullscreen": "全画面ウィンドウ",
   "keybindings.action.toggle_split": "分割縦横切り替え",
   "keybindings.action.group_tabs": "タブへのグループ化/グループ化解除",
-  "keybindings.action.next_tab": "タブ間の移動",
+  "keybindings.action.cycle_floating_windows": "次のウィンドウにフォーカスして最前面に表示（フローティングモードのみ）",
   "keybindings.action.focus_left": "ウィンドウを左側にフォーカスします",
   "keybindings.action.focus_right": "ウィンドウを右側にフォーカス",
   "keybindings.action.focus_up": "上部のフォーカスウィンドウ",

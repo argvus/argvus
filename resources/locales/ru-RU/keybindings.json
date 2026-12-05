@@ -45,7 +45,7 @@
   "keybindings.action.fullscreen": "Полноэкранное окно",
   "keybindings.action.toggle_split": "Переключатель разделения вертикального/горизонтального режима",
   "keybindings.action.group_tabs": "Группировать/Разгруппировать по вкладкам",
-  "keybindings.action.next_tab": "Навигация между вкладками",
+  "keybindings.action.cycle_floating_windows": "Перевести фокус на следующее окно и поднять его на передний план (только в плавающем режиме)",
   "keybindings.action.focus_left": "Окно фокусировки слева",
   "keybindings.action.focus_right": "Окно фокусировки справа",
   "keybindings.action.focus_up": "Окно фокусировки вверху",

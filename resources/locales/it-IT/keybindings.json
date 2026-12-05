@@ -45,7 +45,7 @@
   "keybindings.action.fullscreen": "Finestra a schermo intero",
   "keybindings.action.toggle_split": "Commutazione divisione verticale/orizzontale",
   "keybindings.action.group_tabs": "Raggruppa/Separa in schede",
-  "keybindings.action.next_tab": "Navigare tra le schede",
+  "keybindings.action.cycle_floating_windows": "Attiva e porta in primo piano la finestra successiva (solo in modalità flottante)",
   "keybindings.action.focus_left": "Finestra di messa a fuoco a sinistra",
   "keybindings.action.focus_right": "Finestra di messa a fuoco a destra",
   "keybindings.action.focus_up": "Finestra di messa a fuoco in alto",

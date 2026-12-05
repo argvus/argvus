@@ -83,6 +83,7 @@
   "workspace_move_7": "SUPER + SHIFT + 7",
   "workspace_move_8": "SUPER + SHIFT + 8",
   "workspace_move_9": "SUPER + SHIFT + 9",
+  "workspace_cycle": "ALT + Tab",
   "workspace_next": "CTRL + ALT + right",
   "workspace_next_mouse": "mouse:276",
   "workspace_previous": "CTRL + ALT + left",

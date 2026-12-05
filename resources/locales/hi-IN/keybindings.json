@@ -45,7 +45,7 @@
   "keybindings.action.fullscreen": "पूर्ण स्क्रीन विंडो",
   "keybindings.action.toggle_split": "स्प्लिट वर्टिकल/हॉरिजॉन्टल टॉगल",
   "keybindings.action.group_tabs": "टैब में ग्रुप/अनग्रुप करें",
-  "keybindings.action.next_tab": "टैब के बीच नेविगेट करें",
+  "keybindings.action.cycle_floating_windows": "अगली विंडो पर फ़ोकस करके उसे सामने लाएँ (केवल फ़्लोटिंग विंडो मोड में)",
   "keybindings.action.focus_left": "विंडो को बाईं ओर फोकस करें",
   "keybindings.action.focus_right": "दाहिनी ओर फोकस विंडो",
   "keybindings.action.focus_up": "ऊपर फोकस विंडो",

@@ -45,7 +45,7 @@
   "keybindings.action.fullscreen": "Full screen window",
   "keybindings.action.toggle_split": "Split vertical/horizontal toggle",
   "keybindings.action.group_tabs": "Group/Ungroup into tabs",
-  "keybindings.action.next_tab": "Navigate between tabs",
+  "keybindings.action.cycle_floating_windows": "Focus and raise the next window (Floating Windows only)",
   "keybindings.action.focus_left": "Focus window to the left",
   "keybindings.action.focus_right": "Focus window to the right",
   "keybindings.action.focus_up": "Focus window above",

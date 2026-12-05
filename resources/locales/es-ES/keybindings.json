@@ -45,7 +45,7 @@
   "keybindings.action.fullscreen": "Ventana de pantalla completa",
   "keybindings.action.toggle_split": "Alternar división vertical/horizontal",
   "keybindings.action.group_tabs": "Agrupar/Desagrupar en pestañas",
-  "keybindings.action.next_tab": "Navegar entre pestañas",
+  "keybindings.action.cycle_floating_windows": "Enfocar y traer al frente la siguiente ventana (solo en modo flotante)",
   "keybindings.action.focus_left": "Ventana de enfoque a la izquierda",
   "keybindings.action.focus_right": "Ventana de enfoque a la derecha",
   "keybindings.action.focus_up": "Ventana de enfoque arriba",

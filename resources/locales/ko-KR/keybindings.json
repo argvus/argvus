@@ -45,7 +45,7 @@
   "keybindings.action.fullscreen": "전체 화면 창",
   "keybindings.action.toggle_split": "수직/수평 분할 토글",
   "keybindings.action.group_tabs": "탭으로 그룹화/그룹 해제",
-  "keybindings.action.next_tab": "탭 간 이동",
+  "keybindings.action.cycle_floating_windows": "다음 창에 포커스를 주고 맨 앞으로 가져오기 (플로팅 모드에서만)",
   "keybindings.action.focus_left": "초점 창을 왼쪽으로",
   "keybindings.action.focus_right": "오른쪽에 초점 창",
   "keybindings.action.focus_up": "위의 초점 창",

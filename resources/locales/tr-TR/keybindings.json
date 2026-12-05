@@ -45,7 +45,7 @@
   "keybindings.action.fullscreen": "Tam ekran penceresi",
   "keybindings.action.toggle_split": "Dikey/yatay bölme geçişi",
   "keybindings.action.group_tabs": "Sekmeler halinde grupla/grubu çöz",
-  "keybindings.action.next_tab": "Sekmeler arasında gezinin",
+  "keybindings.action.cycle_floating_windows": "Sonraki pencereye odaklan ve onu öne getir (yalnızca yüzen pencere modunda)",
   "keybindings.action.focus_left": "Pencereyi sola odaklayın",
   "keybindings.action.focus_right": "Pencereyi sağa odaklayın",
   "keybindings.action.focus_up": "Yukarıdaki odak penceresi",

@@ -24,7 +24,11 @@ fn defaults() -> Vec<Binding> {
 pub fn binding_description(lang: Lang, binding: &Binding) -> Option<String> {
   if matches!(
     binding.id.as_str(),
-    "appearance.accent" | "system.clipboard" | "app.password_generator"
+    "appearance.accent"
+      | "system.clipboard"
+      | "app.password_generator"
+      | "window.next_tab"
+      | "workspace.cycle"
   ) {
     let shortcuts = Lang::for_domain(&lang.locale(), "keybindings");
     return Some(shortcuts.tr(&binding.description_key));
@@ -97,7 +101,6 @@ pub fn binding_description(lang: Lang, binding: &Binding) -> Option<String> {
       "Alternar split vertical/horizontal",
     ),
     "window.group_tabs" => ("Group/Ungroup into tabs", "Agrupar/Desagrupar em abas"),
-    "window.next_tab" => ("Navigate between tabs", "Navegar entre abas"),
     id if id.starts_with("window.move_") => ("Move window", "Mover janela"),
     "window.close" => ("Close window", "Fechar janela"),
     id if id.starts_with("workspace.move.") => (
