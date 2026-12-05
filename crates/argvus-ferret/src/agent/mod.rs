@@ -8,9 +8,6 @@
 pub mod policy;
 pub mod shell;
 mod strategy;
-// The former single-file `tools.rs` awaits removal; the explicit path
-// keeps the module unambiguous until then.
-#[path = "tools/mod.rs"]
 pub mod tools;
 
 #[cfg(test)]
