@@ -95,6 +95,20 @@ impl InferenceSettings {
   }
 }
 
+/// The command that reproduces the effective settings of `model`: the
+/// `llama-server` line for a GGUF path, or the Ollama request options.
+pub(super) fn equivalent_command(settings: &InferenceSettings, model: &str) -> String {
+  let model = model.trim();
+  let options = settings.layers(model).effective();
+  let path = if model.is_empty() {
+    "MODEL.gguf"
+  } else {
+    model
+  };
+  let gguf = (backend(model) == Backend::LlamaServer).then_some(path);
+  argvus_ferret::settings::equivalent_command(&options, gguf)
+}
+
 /// The runtime that serves a model typed in the composer.
 pub(super) fn backend(model: &str) -> Backend {
   let model = model.trim();

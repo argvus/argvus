@@ -18,6 +18,7 @@ use argvus_ferret::Permission;
 use argvus_ferret::settings::{LaunchOptions, SetCommand};
 mod agent;
 mod config;
+mod settings_view;
 mod shell;
 mod tui_frontend;
 
@@ -807,13 +808,12 @@ impl Chat {
   fn set(&mut self, model_name: &str, arguments: &str) -> Result<(), Failure> {
     let failure =
       |error: argvus_ferret::settings::SettingsError| Failure::new(config::error_text(&error));
-    let before = self.settings.layers(model_name).effective();
     let mut settings = self.settings.clone();
     match argvus_ferret::settings::parse_set(arguments, config::backend(model_name))
       .map_err(failure)?
     {
       SetCommand::Open => {
-        self.model_output = self.equivalent_command(model_name);
+        self.model_output = config::equivalent_command(&self.settings, model_name);
         return Ok(());
       }
       SetCommand::Assign(assignments) => {
@@ -827,6 +827,19 @@ impl Chat {
         self.warn(tr("settings_deprecated").into());
       }
     }
+    self.apply_settings(model_name, settings)?;
+    self.model_output = config::equivalent_command(&self.settings, model_name);
+    Ok(())
+  }
+
+  /// Store new settings and say whether the running `llama-server` of
+  /// `model_name` restarts on the next message.
+  fn apply_settings(
+    &mut self,
+    model_name: &str,
+    settings: config::InferenceSettings,
+  ) -> Result<(), Failure> {
+    let before = self.settings.layers(model_name).effective();
     settings.save()?;
     self.settings = settings;
     let after = self.settings.layers(model_name).effective();
@@ -836,22 +849,7 @@ impl Chat {
       tr("settings_applied")
     }
     .into();
-    self.model_output = self.equivalent_command(model_name);
     Ok(())
-  }
-
-  /// The command that reproduces the effective settings of `model_name`.
-  fn equivalent_command(&self, model_name: &str) -> String {
-    let model_name = model_name.trim();
-    let options = self.settings.layers(model_name).effective();
-    let path = if model_name.is_empty() {
-      "MODEL.gguf"
-    } else {
-      model_name
-    };
-    let gguf = (config::backend(model_name) == argvus_ferret::settings::Backend::LlamaServer)
-      .then_some(path);
-    argvus_ferret::settings::equivalent_command(&options, gguf)
   }
 
   fn action(&mut self, model_name: &str, input: &str) -> Result<(), Failure> {

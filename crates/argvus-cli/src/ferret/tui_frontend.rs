@@ -32,6 +32,7 @@ const COMMANDS: &[(&str, &str)] = &[
   ("/retry", ""),
   ("/sessions", ""),
   ("/set", "parameters"),
+  ("/settings", ""),
   ("/storage", "directory"),
   ("/system", "message"),
   ("/workspace", "directory"),
@@ -71,6 +72,7 @@ fn draw_help(
   let session = [
     ("←", tr("history")),
     ("Alt+M", tr("models")),
+    ("Alt+S", tr("settings")),
     ("Shift+Tab", "Chat / Plan / Build"),
     ("F2", description("F2")),
     ("F6 / F7", tr("proposed_plan")),
@@ -148,7 +150,7 @@ fn command_description(name: &str) -> &str {
     "/import" => tr("import"),
     "/inspect" => tr("diagnostics"),
     "/storage" => tr("model_storage"),
-    "/set" => tr("settings"),
+    "/set" | "/settings" => tr("settings"),
     "/system" => tr("system"),
     "/plan" => tr("mode_plan"),
     "/build" => tr("mode_build"),
@@ -586,6 +588,7 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
     super::Permission::ReadOnly,
   ];
   let mut permission_index = None::<usize>;
+  let mut settings_view = None::<super::settings_view::SettingsView>;
   let mut warning_index = 0usize;
   let mut info = None::<bool>; // true for warnings, false for shortcut help
   let mut transcript_end = 0u16;
@@ -711,6 +714,10 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
       .collect();
     suggestion = suggestion.min(suggestions.len().saturating_sub(1));
     terminal.draw(|frame| {
+      if let Some(view) = settings_view.as_mut() {
+        view.draw(frame, frame.area(), &theme);
+        return;
+      }
       let base = Style::default().fg(theme.foreground).bg(theme.background);
       frame.render_widget(Block::default().style(base), frame.area());
       let width = frame.area().width.saturating_sub(2).max(1);
@@ -1364,6 +1371,12 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
     }
     let key = match event::read()? {
       Event::Key(key) => key,
+      Event::Paste(text) if settings_view.is_some() => {
+        if let Some(view) = settings_view.as_mut() {
+          view.paste(&text);
+        }
+        continue;
+      }
       Event::Paste(text)
         if choosing_model.is_none()
           && permission_index.is_none()
@@ -1380,6 +1393,22 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
       _ => continue,
     };
     if key.kind == KeyEventKind::Release {
+      continue;
+    }
+    if let Some(view) = settings_view.as_mut() {
+      use super::settings_view::Action;
+      match view.handle(key) {
+        Action::None => {}
+        Action::Close => settings_view = None,
+        Action::Copy(command) => chat.copy_text(command),
+        Action::Save => {
+          let settings = view.settings.clone();
+          match chat.apply_settings(&model, settings) {
+            Ok(()) => settings_view = None,
+            Err(error) => view.message = Some(error.message().into()),
+          }
+        }
+      }
       continue;
     }
     if info.is_none()
@@ -1642,6 +1671,16 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
       }
       continue;
     }
+    if key.code == KeyCode::Char('s')
+      && key.modifiers == KeyModifiers::ALT
+      && chat.generation.is_none()
+    {
+      settings_view = Some(super::settings_view::SettingsView::open(
+        &chat.settings,
+        &model,
+      ));
+      continue;
+    }
     if key.code == KeyCode::Char('m')
       && key.modifiers == KeyModifiers::ALT
       && chat.generation.is_none()
@@ -1697,6 +1736,18 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
       }
     } else if key.code != KeyCode::Esc {
       dismissed = None;
+    }
+    if key.code == KeyCode::Enter
+      && matches!(input.trim(), "/settings" | "/set")
+      && chat.generation.is_none()
+    {
+      settings_view = Some(super::settings_view::SettingsView::open(
+        &chat.settings,
+        &model,
+      ));
+      input.clear();
+      cursor = 0;
+      continue;
     }
     if key.code == KeyCode::Enter && input.trim() == "/permissions" && chat.generation.is_none() {
       permission_index = levels
