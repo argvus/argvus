@@ -23,7 +23,7 @@ argvus ferret --workspace /path/to/project
 
 اكتب `/` لتصفية الأوامر واضغط Tab لإكمالها. تُنفذ أوامر مثل `!pwd` محليًا. يُحفظ الناتج (حتى 32 KiB) في المحادثة ويُرسل إلى النموذج مع الرسالة التالية. اضغط Esc لإيقاف التنفيذ.
 
-يلتف النص تلقائيًا ويتسع حقل الإدخال حتى ستة أسطر مرئية. تظهر Plan mode بجوار التحذيرات أثناء التخطيط. يبدّل Shift+Tab الوضع.
+يلتف النص تلقائيًا ويتسع حقل الإدخال حتى ستة أسطر مرئية. يظهر الوضع الحالي (Chat أو Plan أو Build) بجوار التحذيرات. يتنقل Shift+Tab بين الأوضاع، وتختار `/chat` و`/plan` و`/build` وضعًا محددًا.
 
 `?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)
 
@@ -31,7 +31,7 @@ argvus ferret --workspace /path/to/project
 
 تظهر مخرجات الأمر مطوية. اضغط Ctrl+T لتوسيعها. تستخدم اقتراحات المهارات ملف AGENTS.md ومجلد المهارات في المشروع.
 
-تعرض المحادثة نص Markdown منسقًا مع تلوين صياغة كتل الشيفرة المعروفة. ينسخ `Ctrl+O` نص Markdown الأصلي مع محددات الكتل وأسماء اللغات.
+تعرض المحادثة نص Markdown منسقًا مع تلوين صياغة كتل الشيفرة المعروفة. تبقى محددات الكتل وعلامات العناوين ظاهرة. ينسخ `Ctrl+O` نص Markdown الأصلي مع محددات الكتل وأسماء اللغات.
 
 يتيح Plan قراءة ملفات المشروع. ينفذ F6 الخطة في Build لإنشاء الملفات وتعديلها. يعرض Ctrl+T النتائج.
 
@@ -52,10 +52,20 @@ argvus ferret --workspace /path/to/project
 
 ## الجلسات والإعدادات
 
-تبدأ الجلسات في Build. يقرأ Plan الملفات ويقدم خطة بصيغة Markdown.
+تبدأ المحادثات الجديدة في Chat، الذي يرسل رسائلك والقيم التي حددتها فقط، كما يفعل `llama-cli` و`ollama run`: بلا أدوات ولا تعليمات من Ferret. يقرأ Plan الملفات ويقدم خطة بصيغة Markdown، ويستطيع Build تعديل الملفات. تحتفظ كل محادثة بوضعها، وتُفتح المحادثات القديمة في Chat. يعيد `/regen` توليد آخر رد، ويبدأ `/clear` محادثة جديدة.
 
 - الجلسات (SQLite) — `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
 - النماذج المُدارة — `$XDG_DATA_HOME/argvus/ferret/models/`.
-- إعدادات ARGVUS المشتركة — `~/.config/argvus/config/extensions.json` → `ferret.default_model`, `ferret.model_directory`, `ferret.inference`.
+- إعدادات ARGVUS المشتركة — `~/.config/argvus/config/extensions.json` → `ferret.default_model`, `ferret.model_directory`, `ferret.inference`, `ferret.models`.
 
 `$XDG_DATA_HOME/argvus/prompt` → `$XDG_DATA_HOME/argvus/ferret`.
+
+## إعدادات الاستدلال
+
+يفتح `Alt+S` أو `/settings` أو `/set` دون وسائط شاشة الإعدادات. القيم التي لا تحددها تستخدم الإعدادات الافتراضية للنموذج وبيئة التشغيل، كما في `llama-cli` و`ollama run`. لا يحدد Ferret سوى السياق، وقيمته الافتراضية 4096 رمزًا.
+
+- يحدد `/set -c=2048 -t=4 -ngl=4 --temp=0.7` القيم بخيارات llama.cpp أو بأسماء طويلة مثل `context=2048`. يمسحها `/set reset --temp` و`/set reset all`. مع نموذج Ollama، تحدد `-c` و`-t` و`-ngl` القيم `num_ctx` و`num_thread` و`num_gpu`.
+- تعرض الشاشة كل قيمة وخيارها ومصدرها. يبدّل `Tab` بين القيم العامة وقيم النموذج الحالي. يحفظ `Ctrl+S`، وينسخ `Ctrl+O` أمر `llama-server` المكافئ أو خيارات Ollama.
+- يؤدي تغيير قيمة تشغيل إلى إعادة تشغيل `llama-server` مع الرسالة التالية. يمرر `extra_args` خيارات أخرى إلى `llama-server`، باستثناء الخيارات التي تفتح الشبكة أو تستبدل النموذج.
+- بعد كل رد، يعرض سطر الحالة `[ Prompt: … t/s | Generation: … t/s ]` والسياق المستخدم.
+- ما زالت الصيغة الموضعية `/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -` تعمل لكنها مهملة. تُحوَّل الإعدادات المحفوظة عند التشغيل التالي، ولم تعد القيم الافتراضية تُرسل.

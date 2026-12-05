@@ -11,7 +11,7 @@ argvus ferret --workspace /path/to/project
 O histórico e os GGUF gerenciados ficam em `$XDG_DATA_HOME/argvus/ferret` ou em `~/.local/share/argvus/ferret` por padrão. A remoção de `argvus-ai` preserva esses dados. Os runtimes iniciam sob demanda. Para aceleração Vulkan no llama.cpp, instale `ggml-vulkan` se o sistema oferecer suporte e selecione o dispositivo detectado.
 
 
-Na GTX 750 Ti com Qwen2.5 3B Q4_K_M, selecione `Vulkan0`, três camadas de GPU, quatro threads, contexto de 2048 e temperatura de 0,7. Na TUI, use `/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -`.
+Na GTX 750 Ti com Qwen2.5 3B Q4_K_M, selecione `Vulkan0`, três camadas de GPU, quatro threads, contexto de 2048 e temperatura de 0,7. O comando equivalente é `/set --device=Vulkan0 -ngl=3 -t=4 -c=2048 --temp=0.7`.
 
 ## Instalar os runtimes e baixar modelos
 
@@ -45,7 +45,7 @@ Cada abertura inicia uma conversa nova. Use `/sessions` para retomar outra. Conf
 
 Digite `/` para filtrar os comandos e use Tab para completar. Um comando como `!pwd` roda no shell local. A saída (até 32 KiB) fica na conversa e segue como contexto na próxima mensagem ao modelo. Use Esc para interromper.
 
-O prompt quebra o texto automaticamente e cresce até seis linhas visíveis. No rodapé, Plan mode aparece ao lado dos avisos enquanto o planejamento está ativo. Shift+Tab alterna o modo.
+O prompt quebra o texto automaticamente e cresce até seis linhas visíveis. O rodapé mostra o modo atual (Chat, Plan ou Build) ao lado dos avisos. Shift+Tab alterna entre os modos, e `/chat`, `/plan` e `/build` escolhem um deles.
 
 `?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)
 
@@ -53,7 +53,7 @@ O seletor de modelos abre no rodapé. Um ponto marca o modelo atual. A segunda c
 
 A saída do shell fica recolhida sob o comando. Ctrl+T expande a saída. As sugestões de skills usam o AGENTS.md e a pasta de skills do projeto.
 
-A conversa exibe Markdown formatado e destaca a sintaxe dos blocos de código reconhecidos. `Ctrl+O` copia o Markdown original, incluindo as três crases e a linguagem do bloco.
+A conversa exibe Markdown formatado e destaca a sintaxe dos blocos de código reconhecidos. As três crases e as marcas de título continuam visíveis. `Ctrl+O` copia o Markdown original, incluindo as três crases e a linguagem do bloco.
 
 Plan permite consultar arquivos do projeto. F6 implementa a proposta em Build, que pode criar e editar arquivos. Ctrl+T mostra os resultados.
 
@@ -74,10 +74,20 @@ Ao editar arquivos, o Ferret mostra apenas a operação e o caminho do arquivo.
 
 ## Sessões e configurações
 
-Novas sessões abrem em Build. Plan consulta arquivos e apresenta um plano em Markdown.
+Novas conversas abrem em Chat, que envia apenas as suas mensagens e os valores que você definiu, como o `llama-cli` e o `ollama run`: sem ferramentas e sem instruções do Ferret. Plan consulta arquivos e apresenta um plano em Markdown, e Build pode alterar arquivos. Cada conversa guarda o próprio modo; conversas antigas abrem em Chat. `/regen` refaz a última resposta e `/clear` inicia uma nova conversa.
 
 - Sessões (SQLite) — `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
 - Modelos gerenciados — `$XDG_DATA_HOME/argvus/ferret/models/`.
-- Configuração compartilhada do ARGVUS — `~/.config/argvus/config/extensions.json` → `ferret.default_model`, `ferret.model_directory`, `ferret.inference`.
+- Configuração compartilhada do ARGVUS — `~/.config/argvus/config/extensions.json` → `ferret.default_model`, `ferret.model_directory`, `ferret.inference`, `ferret.models`.
 
 `$XDG_DATA_HOME/argvus/prompt` → `$XDG_DATA_HOME/argvus/ferret`.
+
+## Parâmetros de inferência
+
+`Alt+S`, `/settings` ou `/set` sem argumentos abre a tela de parâmetros. Os valores que você não definir usam os padrões do modelo e do runtime, como no `llama-cli` e no `ollama run`. O Ferret define apenas o contexto, que por padrão tem 4096 tokens.
+
+- `/set -c=2048 -t=4 -ngl=4 --temp=0.7` define valores com as flags do llama.cpp ou com nomes longos, como `context=2048`. `/set reset --temp` e `/set reset all` apagam os valores. Com um modelo Ollama, `-c`, `-t` e `-ngl` definem `num_ctx`, `num_thread` e `num_gpu`.
+- A tela mostra cada valor, a flag e a origem dele. `Tab` alterna entre os valores globais e os ajustes do modelo atual. `Ctrl+S` salva e `Ctrl+O` copia o comando `llama-server` equivalente ou as opções do Ollama.
+- Alterar um valor de inicialização reinicia o `llama-server` na próxima mensagem. `extra_args` repassa outras flags do `llama-server`, exceto as que abrem a rede ou trocam o modelo.
+- Depois de cada resposta, a linha de status mostra `[ Prompt: … t/s | Geração: … t/s ]` e o contexto em uso.
+- A forma posicional `/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -` ainda funciona, mas está obsoleta. Os parâmetros salvos são convertidos na próxima inicialização, e os valores padrão deixam de ser enviados.
