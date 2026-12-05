@@ -26,17 +26,26 @@ Shell submissions use a separate process group with noninteractive stdin. The wo
 
 Plan exposes project-relative list, search and read operations. Build applies the permission level stored in the conversation. Ask and Auto run local model shell commands inside a Bubblewrap workspace with networking disabled by default. Auto also permits the predefined Hugging Face metadata request. External paths, unrestricted shell, deletions through the file tool and changed-file replacements require approval. Read Only requires approval for writes and shell requests and mounts the workspace read-only for sandboxed commands. Full access runs Build tools directly under the current account. F6 accepts the displayed operation and F7 declines it. The worker rechecks the file contents before applying an approved replacement or deletion.
 
-The adapters accept streamed function calls from llama.cpp and tool-capable Ollama models. The worker validates arguments against the local action type and enforces the current mode at execution. A constrained JSON decision can select an action when implementing a plan. A turn has a maximum of sixteen inference steps. The session stores proposed plans with a distinct message role and translates that role to assistant when building the inference request.
+The agent lives in the core crate, `argvus_ferret::agent`. `run_turn(backend, config, messages, events, approver, canceled)` runs one Plan or Build turn and returns a `TurnOutcome`: the typed messages to store and a `Stop` (answered, canceled, declined, step limit, context full or failed). The frontend only builds the `TurnConfig`, calls `run_turn` on the inference worker, forwards each `AgentEvent` to the TUI and stores the outcome. It implements `Approver` over its event channel and turns the `ApprovalReason` into the localized prompt.
+
+- `ChatBackend` is the runtime seen by the agent: `supports_tools`, `count_tokens` and `stream`. `Runtime` implements it; the tests use a scripted backend.
+- `Strategy` decides how tools travel. `Native` sends function declarations, `JsonSchema` constrains the reply to one tool and its arguments, and `TextProtocol` relies on the `FERRET_TOOL {json}` text that the system prompt describes. A `StrategyCache` on the worker chooses Native or TextProtocol once per model: Ollama reports the `tools` capability through `/api/show`, and llama-server is assumed to support tools until it answers 400 or 422, after which the model falls back to TextProtocol. JsonSchema is used for a step that must act, as when implementing a plan or after an invalid call.
+- `tools` declares the six tools (`read`, `list`, `search`, `write`, `delete`, `shell`) through the `Tool` trait. Each tool validates its arguments against the declared fields and reports its `Access`.
+- `policy::decide` is a pure function from the permission, the mode, the access and the path state to `Allow`, `Ask` or `Deny`.
+- `shell` runs `!command` input and the `shell` tool, inside Bubblewrap unless unrestricted execution was approved or the permission is Full.
+
+A turn has a maximum of sixteen inference steps. An unknown tool or invalid arguments are reported back to the model, which retries with a structured step. History stores tool calls as typed messages: an assistant message with `tool_calls` and a `tool` message with `tool_call_id` and `is_error`. Schema version 4 converts the former `FERRET_TOOL` and `Local tool result (data):` text pairs into that form and keeps the former `[Ferret tool]` log lines as display-only tool messages. Chat leaves tool exchanges out of its requests. The session stores proposed plans with a distinct message role and translates that role to assistant when building the inference request.
 
 ## Verification
 
-Run `make validate` in the main and optional repositories. The Ferret tests exercise SQLite revision conflicts, endpoint validation, SSE fragmentation and cancellation, Markdown and catalog parsing, settings parsing and migration, and the exact Chat request body against a local fake server. The ignored tests exercise installed runtimes and public catalogs.
+Run `make validate` in the main and optional repositories. The Ferret tests exercise SQLite revision conflicts, endpoint validation, SSE fragmentation and cancellation, Markdown and catalog parsing, settings parsing and migration, and the exact Chat request body against a local fake server. Agent turns run against a scripted backend without a model: each strategy, invalid arguments, unknown tools, declined approval, cancellation during approval and during a command, and the step limit. Fake servers cover a fragmented SSE tool call, an Ollama NDJSON tool call and the fallback when the runtime rejects tools. The ignored tests exercise installed runtimes and public catalogs.
 
 ```bash
 ARGVUS_TEST_GGUF=/absolute/model.gguf cargo test --locked -p argvus-ferret local_llama_stream -- --ignored
 ARGVUS_TEST_GGUF=/absolute/model.gguf ARGVUS_TEST_GPU=Vulkan0 cargo test --locked -p argvus-ferret local_llama_stream -- --ignored
 ARGVUS_TEST_OLLAMA_MODEL=qwen2.5:0.5b cargo test --locked -p argvus-ferret local_ollama_stream -- --ignored
 ARGVUS_TEST_MODEL_DIRECTORY=/tmp/argvus/prompt-model-test cargo test --locked -p argvus-ferret live_catalogs_and_gguf_resume -- --ignored
+XDG_DATA_HOME=/tmp/argvus/ferret-agent ARGVUS_TEST_AGENT_MODEL=qwen2.5:0.5b cargo test --locked -p argvus-cli local_model_implements_plan -- --ignored
 ```
 
 The Hugging Face credential is optional and comes from `HF_TOKEN`. Child inference runtimes do not inherit it. The remote Ollama catalog adapter uses a cached HTML view. Direct tags remain usable through the Ollama pull API.
