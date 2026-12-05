@@ -47,3 +47,15 @@ argvus ferret --workspace /path/to/project
 - **Автоматически** — Разрешить заданный сетевой запрос.
 - **Полный доступ** — Запускать инструменты Build без подтверждения.
 - **Только чтение** — Подтверждать изменения файлов.
+
+При редактировании файлов отображаются только операция и путь к файлу.
+
+## Сеансы и настройки
+
+Сеансы открываются в Build. Plan читает файлы и предлагает план в Markdown.
+
+- Сеансы (SQLite) — `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
+- Модели — `$XDG_DATA_HOME/argvus/ferret/models/`.
+- Общие настройки ARGVUS — `~/.config/argvus/config/extensions.json` → `ferret.default_model`, `ferret.model_directory`, `ferret.inference`.
+
+`$XDG_DATA_HOME/argvus/prompt` → `$XDG_DATA_HOME/argvus/ferret`.

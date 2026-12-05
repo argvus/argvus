@@ -9,7 +9,7 @@ argvus ferret --workspace /path/to/project
 
 Use the slash commands to inspect runtimes and manage models. The context budget for llama.cpp is measured using the model template. Earlier turns omitted from a request remain in the saved conversation.
 
-History and managed GGUFs live under `$XDG_DATA_HOME/argvus/prompt`, defaulting to `~/.local/share/argvus/prompt`. Removing `argvus-ai` preserves this data. llama.cpp and Ollama start only on demand. For llama.cpp acceleration, install `ggml-vulkan` if your system supports Vulkan and select the reported device.
+History and managed GGUFs live under `$XDG_DATA_HOME/argvus/ferret`, defaulting to `~/.local/share/argvus/ferret`. Removing `argvus-ai` preserves this data. llama.cpp and Ollama start only on demand. For llama.cpp acceleration, install `ggml-vulkan` if your system supports Vulkan and select the reported device.
 
 
 For the GTX 750 Ti configuration using Qwen2.5 3B Q4_K_M, use Settings to select `Vulkan0`, 3 GPU layers, 4 threads, a context of 2048 and a temperature of 0.7. The equivalent TUI setting is `/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -`.
@@ -70,3 +70,15 @@ Delete file / Overwrite changed file → `F6` Approve · `F7` Decline.
 - **Automatic** — Allow a predefined network check.
 - **Full access** — Run Build tools without confirmation.
 - **Read only** — Confirm file changes.
+
+File edits show only the operation and file path.
+
+## Sessions and settings
+
+New sessions open in Build. Plan can inspect files and returns a Markdown plan.
+
+- Sessions (SQLite) — `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
+- Managed models — `$XDG_DATA_HOME/argvus/ferret/models/`.
+- Shared ARGVUS settings — `~/.config/argvus/config/extensions.json` → `ferret.default_model`, `ferret.model_directory`, `ferret.inference`.
+
+`$XDG_DATA_HOME/argvus/prompt` → `$XDG_DATA_HOME/argvus/ferret`.

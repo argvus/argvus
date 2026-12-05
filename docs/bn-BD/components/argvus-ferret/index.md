@@ -47,3 +47,15 @@ Plan প্রকল্পের ফাইল পড়তে পারে। F6
 - **স্বয়ংক্রিয়** — নির্ধারিত নেটওয়ার্ক অনুরোধ অনুমোদন করুন.
 - **পূর্ণ প্রবেশাধিকার** — নিশ্চিতকরণ ছাড়া Build সরঞ্জাম চালান.
 - **শুধু পড়া** — ফাইল পরিবর্তন নিশ্চিত করুন.
+
+ফাইল সম্পাদনার সময় শুধু কাজের নাম ও ফাইলের পথ দেখা যায়।
+
+## সেশন ও সেটিংস
+
+নতুন সেশন Build মোডে শুরু হয়। Plan ফাইল পড়ে Markdown পরিকল্পনা দেয়।
+
+- সেশন (SQLite) — `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
+- পরিচালিত মডেল — `$XDG_DATA_HOME/argvus/ferret/models/`.
+- যৌথ ARGVUS সেটিংস — `~/.config/argvus/config/extensions.json` → `ferret.default_model`, `ferret.model_directory`, `ferret.inference`.
+
+`$XDG_DATA_HOME/argvus/prompt` → `$XDG_DATA_HOME/argvus/ferret`.

@@ -2,9 +2,9 @@
 
 The CLI links `argvus-ferret` as a library. The Ratatui interface uses the shared conversation controller, storage and runtime adapters. The optional `argvus-ai` package owns desktop and menu discovery. The CLI checks the packaged helper before opening history or a runtime.
 
-`ConfigStore` owns the existing /extensions/prompt settings. SQLite stores conversation revisions under `$XDG_DATA_HOME/argvus/prompt`. A guarded revision prevents a stale window from replacing a newer conversation. The model directory can be selected independently. GGUF files in external caches are referenced by path. The model picker reads the local Hugging Face cache and queries an already-running local Ollama. It lists only the first shard of complete split GGUF models.
+`ConfigStore` owns the existing /extensions/ferret settings. SQLite stores conversation revisions under `$XDG_DATA_HOME/argvus/ferret/history.sqlite3`. A guarded revision prevents a stale window from replacing a newer conversation. The model directory can be selected independently. GGUF files in external caches are referenced by path. The model picker reads the local Hugging Face cache and queries an already-running local Ollama. It lists only the first shard of complete split GGUF models.
 
-llama.cpp uses a private loopback server and the model's chat template. Ollama uses the loopback API and an explicit local model reference. Ferret starts its own Ollama process on demand when the default endpoint is unavailable. Owned processes die with the application and are reaped after use. A per-user lock serializes active inference across terminal sessions.
+llama.cpp uses a private loopback server and the model's chat template. Ollama uses the loopback API and an explicit local model reference. Ferret starts its own Ollama process on demand when the default endpoint is unavailable. A long-lived inference worker keeps the runtime for the selected model and options across turns. It replaces the runtime when either changes. Owned processes die with the application. The inference.lock file beside history.sqlite3 serializes active inference across terminal sessions. Startup takes ferret-migration.lock in the parent directory before moving legacy data. If both directories exist, initialization reports both paths and preserves them.
 
 ## Interactive sessions
 

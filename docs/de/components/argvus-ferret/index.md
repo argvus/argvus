@@ -47,3 +47,15 @@ Datei löschen / Geänderte Datei überschreiben → `F6` Zulassen · `F7` Ableh
 - **Automatisch** — Eine vordefinierte Netzabfrage zulassen.
 - **Vollzugriff** — Build-Werkzeuge ohne Rückfrage ausführen.
 - **Nur lesen** — Dateiänderungen bestätigen.
+
+Bei Dateiänderungen erscheinen nur die Aktion und der Dateipfad.
+
+## Sitzungen und Einstellungen
+
+Neue Sitzungen starten in Build. Plan liest Dateien und erstellt einen Markdown-Plan.
+
+- Sitzungen (SQLite) — `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
+- Verwaltete Modelle — `$XDG_DATA_HOME/argvus/ferret/models/`.
+- Gemeinsame ARGVUS-Konfiguration — `~/.config/argvus/config/extensions.json` → `ferret.default_model`, `ferret.model_directory`, `ferret.inference`.
+
+`$XDG_DATA_HOME/argvus/prompt` → `$XDG_DATA_HOME/argvus/ferret`.

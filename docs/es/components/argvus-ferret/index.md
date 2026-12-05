@@ -47,3 +47,15 @@ Eliminar archivo / Sobrescribir archivo modificado → `F6` Aprobar · `F7` Rech
 - **Automático** — Permitir una consulta de red predefinida.
 - **Acceso total** — Ejecutar herramientas de Build sin confirmación.
 - **Solo lectura** — Confirmar cambios en archivos.
+
+Las ediciones de archivos muestran solo la operación y la ruta.
+
+## Sesiones y ajustes
+
+Las sesiones se abren en Build. Plan lee archivos y presenta un plan en Markdown.
+
+- Sesiones (SQLite) — `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
+- Modelos gestionados — `$XDG_DATA_HOME/argvus/ferret/models/`.
+- Configuración compartida de ARGVUS — `~/.config/argvus/config/extensions.json` → `ferret.default_model`, `ferret.model_directory`, `ferret.inference`.
+
+`$XDG_DATA_HOME/argvus/prompt` → `$XDG_DATA_HOME/argvus/ferret`.

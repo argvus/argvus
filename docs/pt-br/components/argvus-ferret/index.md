@@ -8,7 +8,7 @@ argvus ferret --workspace /path/to/project
 ```
 
 
-O histórico e os GGUF gerenciados ficam em `$XDG_DATA_HOME/argvus/prompt` ou em `~/.local/share/argvus/prompt` por padrão. A remoção de `argvus-ai` preserva esses dados. Os runtimes iniciam sob demanda. Para aceleração Vulkan no llama.cpp, instale `ggml-vulkan` se o sistema oferecer suporte e selecione o dispositivo detectado.
+O histórico e os GGUF gerenciados ficam em `$XDG_DATA_HOME/argvus/ferret` ou em `~/.local/share/argvus/ferret` por padrão. A remoção de `argvus-ai` preserva esses dados. Os runtimes iniciam sob demanda. Para aceleração Vulkan no llama.cpp, instale `ggml-vulkan` se o sistema oferecer suporte e selecione o dispositivo detectado.
 
 
 Na GTX 750 Ti com Qwen2.5 3B Q4_K_M, selecione `Vulkan0`, três camadas de GPU, quatro threads, contexto de 2048 e temperatura de 0,7. Na TUI, use `/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -`.
@@ -69,3 +69,15 @@ Excluir arquivo / Sobrescrever arquivo alterado → `F6` Aprovar · `F7` Recusar
 - **Automático** — Permitir uma consulta de rede predefinida.
 - **Acesso total** — Executar ferramentas de Build sem confirmação.
 - **Somente leitura** — Confirmar alterações em arquivos.
+
+Ao editar arquivos, o Ferret mostra apenas a operação e o caminho do arquivo.
+
+## Sessões e configurações
+
+Novas sessões abrem em Build. Plan consulta arquivos e apresenta um plano em Markdown.
+
+- Sessões (SQLite) — `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
+- Modelos gerenciados — `$XDG_DATA_HOME/argvus/ferret/models/`.
+- Configuração compartilhada do ARGVUS — `~/.config/argvus/config/extensions.json` → `ferret.default_model`, `ferret.model_directory`, `ferret.inference`.
+
+`$XDG_DATA_HOME/argvus/prompt` → `$XDG_DATA_HOME/argvus/ferret`.

@@ -47,3 +47,15 @@ Dosyayı sil / Değişen dosyanın üzerine yaz → `F6` Onayla · `F7` Reddet.
 - **Otomatik** — Önceden tanımlı ağ sorgusuna izin ver.
 - **Tam erişim** — Build araçlarını onaysız çalıştır.
 - **Salt okunur** — Dosya değişikliklerini onayla.
+
+Dosya düzenlemelerinde yalnızca işlem ve dosya yolu gösterilir.
+
+## Oturumlar ve ayarlar
+
+Yeni oturumlar Build ile açılır. Plan dosyaları okuyup Markdown biçiminde plan sunar.
+
+- Oturumlar (SQLite) — `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
+- Yönetilen modeller — `$XDG_DATA_HOME/argvus/ferret/models/`.
+- Ortak ARGVUS ayarları — `~/.config/argvus/config/extensions.json` → `ferret.default_model`, `ferret.model_directory`, `ferret.inference`.
+
+`$XDG_DATA_HOME/argvus/prompt` → `$XDG_DATA_HOME/argvus/ferret`.

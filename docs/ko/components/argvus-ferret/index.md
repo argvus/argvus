@@ -47,3 +47,15 @@ Plan에서는 파일을 읽을 수 있습니다. F6을 누르면 Build에서 계
 - **자동** — 사전 정의된 네트워크 요청 허용.
 - **전체 접근** — 확인 없이 Build 도구 실행.
 - **읽기 전용** — 파일 변경 확인.
+
+파일 편집 시 작업과 파일 경로만 표시됩니다.
+
+## 세션 및 설정
+
+새 세션은 Build에서 시작합니다. Plan은 파일을 읽고 Markdown 계획을 제시합니다.
+
+- 세션 (SQLite) — `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
+- 관리 모델 — `$XDG_DATA_HOME/argvus/ferret/models/`.
+- ARGVUS 공유 설정 — `~/.config/argvus/config/extensions.json` → `ferret.default_model`, `ferret.model_directory`, `ferret.inference`.
+
+`$XDG_DATA_HOME/argvus/prompt` → `$XDG_DATA_HOME/argvus/ferret`.

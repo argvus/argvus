@@ -47,3 +47,15 @@ Hapus berkas / Timpa berkas yang berubah → `F6` Izinkan · `F7` Tolak.
 - **Otomatis** — Izinkan permintaan jaringan yang telah ditentukan.
 - **Akses penuh** — Jalankan alat Build tanpa konfirmasi.
 - **Hanya baca** — Konfirmasi perubahan berkas.
+
+Untuk penyuntingan berkas, hanya tindakan dan jalur berkas yang ditampilkan.
+
+## Sesi dan pengaturan
+
+Sesi baru dimulai dalam Build. Plan membaca berkas dan menyajikan rencana Markdown.
+
+- Sesi (SQLite) — `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
+- Model terkelola — `$XDG_DATA_HOME/argvus/ferret/models/`.
+- Konfigurasi bersama ARGVUS — `~/.config/argvus/config/extensions.json` → `ferret.default_model`, `ferret.model_directory`, `ferret.inference`.
+
+`$XDG_DATA_HOME/argvus/prompt` → `$XDG_DATA_HOME/argvus/ferret`.

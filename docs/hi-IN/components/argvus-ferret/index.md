@@ -47,3 +47,15 @@ Plan परियोजना की फ़ाइलें पढ़ सकत�
 - **स्वचालित** — पूर्वनिर्धारित नेटवर्क अनुरोध की अनुमति दें.
 - **पूर्ण पहुँच** — बिना पुष्टि Build उपकरण चलाएँ.
 - **केवल पढ़ें** — फ़ाइल बदलाव की पुष्टि करें.
+
+फ़ाइल संपादन में केवल कार्रवाई और फ़ाइल का पथ दिखाई देते हैं।
+
+## सत्र और सेटिंग्स
+
+नए सत्र Build में खुलते हैं। Plan फ़ाइलें पढ़कर Markdown योजना देता है।
+
+- सत्र (SQLite) — `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
+- प्रबंधित मॉडल — `$XDG_DATA_HOME/argvus/ferret/models/`.
+- साझा ARGVUS सेटिंग्स — `~/.config/argvus/config/extensions.json` → `ferret.default_model`, `ferret.model_directory`, `ferret.inference`.
+
+`$XDG_DATA_HOME/argvus/prompt` → `$XDG_DATA_HOME/argvus/ferret`.

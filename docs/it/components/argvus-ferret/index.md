@@ -47,3 +47,15 @@ Elimina file / Sovrascrivi file modificato → `F6` Approva · `F7` Rifiuta.
 - **Automatico** — Consenti una richiesta di rete predefinita.
 - **Accesso completo** — Esegui gli strumenti Build senza conferma.
 - **Sola lettura** — Conferma le modifiche ai file.
+
+Per le modifiche ai file vengono mostrati solo l’operazione e il percorso.
+
+## Sessioni e impostazioni
+
+Le sessioni iniziano in Build. Plan legge i file e propone un piano in Markdown.
+
+- Sessioni (SQLite) — `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
+- Modelli gestiti — `$XDG_DATA_HOME/argvus/ferret/models/`.
+- Configurazione condivisa di ARGVUS — `~/.config/argvus/config/extensions.json` → `ferret.default_model`, `ferret.model_directory`, `ferret.inference`.
+
+`$XDG_DATA_HOME/argvus/prompt` → `$XDG_DATA_HOME/argvus/ferret`.
