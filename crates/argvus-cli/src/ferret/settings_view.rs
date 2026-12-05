@@ -147,9 +147,15 @@ impl SettingsView {
       KeyCode::End => self.selected = last,
       KeyCode::Left => self.cycle(false),
       KeyCode::Right => self.cycle(true),
+      KeyCode::Enter if self.refuses_scope() => {}
       KeyCode::Enter => {
-        let current = self.layer().get(self.parameter());
-        self.editing = Some(current.as_ref().map(display).unwrap_or_default());
+        let parameter = self.parameter();
+        let current = self.layer().get(parameter);
+        self.editing = Some(
+          current
+            .map(|value| parameter.kind.text(&value))
+            .unwrap_or_default(),
+        );
       }
       KeyCode::Delete | KeyCode::Backspace => self.assign(None),
       KeyCode::Tab | KeyCode::BackTab => self.toggle_scope(),
@@ -175,9 +181,22 @@ impl SettingsView {
     }
   }
 
+  /// The selected parameter cannot be overridden per model and the model
+  /// scope is active; the message says so.
+  fn refuses_scope(&mut self) -> bool {
+    let refused = self.scope == Scope::Model && self.parameter().group.global_only();
+    if refused {
+      self.message = Some(tr("settings_global_only").into());
+    }
+    refused
+  }
+
   /// Store a value of the selected parameter in the edited scope, unless
   /// the result is invalid as a whole (a reply limit beyond the context).
   fn assign(&mut self, value: Option<Value>) {
+    if self.refuses_scope() {
+      return;
+    }
     let mut layer = self.layer();
     layer.set(self.parameter(), value);
     if let Err(error) = layer.validate() {
@@ -356,6 +375,7 @@ impl SettingsView {
           Group::Sampling => "settings_group_sampling",
           Group::Ollama => "settings_group_ollama",
           Group::Agent => "settings_group_agent",
+          Group::Shell => "settings_group_shell",
         };
         lines.push(Line::styled(
           tr(heading),
@@ -366,7 +386,7 @@ impl SettingsView {
       let value = effective
         .get(parameter)
         .or_else(|| Options::ferret_default(parameter))
-        .map_or_else(|| "—".to_owned(), |value| display(&value));
+        .map_or_else(|| "—".to_owned(), |value| parameter.kind.text(&value));
       let source = tr(match source {
         Source::Runtime => "settings_source_runtime",
         Source::Ferret => "settings_source_ferret",
@@ -535,6 +555,30 @@ mod tests {
     press(&mut view, KeyCode::Esc);
     let (text, _) = screen(&mut view);
     assert!(text.contains("-ngl 4 -c 4096"), "{text}");
+  }
+
+  #[test]
+  fn shell_lists_are_global_only_and_edit_as_comma_separated_text() {
+    let mut view = SettingsView::new(&InferenceSettings::default(), "qwen2.5:3b", None);
+    select(&mut view, "shell_allow");
+    press(&mut view, KeyCode::Enter);
+    for character in "cargo test,git  status".chars() {
+      press(&mut view, KeyCode::Char(character));
+    }
+    press(&mut view, KeyCode::Enter);
+    assert_eq!(
+      view.settings.global.shell.shell_allow,
+      Some(vec!["cargo test".into(), "git status".into()])
+    );
+    press(&mut view, KeyCode::Enter);
+    assert_eq!(view.editing.as_deref(), Some("cargo test, git status"));
+    press(&mut view, KeyCode::Esc);
+    press(&mut view, KeyCode::Tab);
+    press(&mut view, KeyCode::Enter);
+    assert!(view.editing.is_none() && view.message.is_some());
+    press(&mut view, KeyCode::Delete);
+    assert!(view.settings.models.is_empty());
+    assert!(view.settings.global.shell.shell_allow.is_some());
   }
 
   #[test]

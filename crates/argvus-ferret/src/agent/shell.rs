@@ -1,9 +1,10 @@
 //! Shell commands run for `!command` input and for the Build `shell` tool.
 
+use std::ffi::{OsStr, OsString};
 use std::io::{self, Read};
 use std::os::fd::OwnedFd;
 use std::os::unix::{net::UnixStream, process::CommandExt};
-use std::path::Path;
+use std::path::{Component, Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
@@ -23,9 +24,26 @@ pub fn run(cwd: &Path, command: &str, canceled: &AtomicBool) -> io::Result<Strin
   execute(cwd, process, canceled)
 }
 
+/// What a sandboxed command may reach.
+#[derive(Clone, Copy, Debug)]
+pub struct Sandbox<'a> {
+  /// The project is mounted writable.
+  pub writable: bool,
+  /// The network is shared.
+  pub network: bool,
+  /// Host directories mounted read-only at the same path, such as
+  /// toolchains. `~/` stands for the home directory. Entries that are
+  /// relative, contain `..`, or name `/` or the home directory itself are
+  /// left out; missing directories are skipped.
+  pub ro_binds: &'a [String],
+}
+
+/// Writable Cargo home inside the sandbox, so Cargo runs without touching
+/// the user's.
+const CARGO_HOME: &str = "/tmp/cargo";
+
 /// Run `command` inside a Bubblewrap sandbox with `cwd` mounted at
-/// `/project`. The project is writable only when `writable` is set, and the
-/// network is shared only when `network` is set.
+/// `/project`.
 ///
 /// # Errors
 ///
@@ -34,22 +52,34 @@ pub fn run(cwd: &Path, command: &str, canceled: &AtomicBool) -> io::Result<Strin
 pub fn isolated(
   cwd: &Path,
   command: &str,
-  writable: bool,
-  network: bool,
+  sandbox: &Sandbox<'_>,
   canceled: &AtomicBool,
 ) -> io::Result<String> {
+  let home = std::env::var_os("HOME").map(PathBuf::from);
   let mut process = Command::new("/usr/bin/bwrap");
-  process.args([
+  process
+    .args(sandbox_arguments(cwd, sandbox, home.as_deref()))
+    .args(["--", "/bin/sh", "-c", command]);
+  execute(cwd, process, canceled)
+}
+
+/// The `bwrap` arguments before the command. The home directory is an
+/// empty tmpfs that holds only the read-only binds, so tools find them at
+/// their usual paths; the `bin` directories among them lead `PATH`.
+fn sandbox_arguments(cwd: &Path, sandbox: &Sandbox<'_>, home: Option<&Path>) -> Vec<OsString> {
+  let home = home.filter(|home| valid_home(home));
+  let binds = bind_paths(sandbox.ro_binds, home);
+  let mut path: Vec<OsString> = binds
+    .iter()
+    .filter(|bind| bind.file_name().is_some_and(|name| name == "bin"))
+    .map(|bind| bind.as_os_str().to_owned())
+    .collect();
+  path.push("/usr/bin".into());
+  let mut arguments: Vec<OsString> = [
     "--die-with-parent",
     "--new-session",
     "--unshare-all",
     "--clearenv",
-    "--setenv",
-    "PATH",
-    "/usr/bin",
-    "--setenv",
-    "HOME",
-    "/tmp",
     "--ro-bind",
     "/usr",
     "/usr",
@@ -62,31 +92,103 @@ pub fn isolated(
     "--symlink",
     "usr/lib",
     "/lib64",
+    "--ro-bind-try",
+    "/etc/ld.so.cache",
+    "/etc/ld.so.cache",
+    "--ro-bind-try",
+    "/etc/ssl",
+    "/etc/ssl",
     "--dev",
     "/dev",
     "--proc",
     "/proc",
     "--tmpfs",
     "/tmp",
-  ]);
-  if network {
-    process.args([
-      "--share-net",
-      "--ro-bind",
-      "/etc/resolv.conf",
-      "/etc/resolv.conf",
-      "--ro-bind",
-      "/etc/ssl",
-      "/etc/ssl",
+    "--setenv",
+    "CARGO_HOME",
+    CARGO_HOME,
+  ]
+  .into_iter()
+  .map(OsString::from)
+  .collect();
+  let word = OsStr::new;
+  let mut push = |words: &[&OsStr]| arguments.extend(words.iter().map(|word| word.to_os_string()));
+  push(&[word("--setenv"), word("PATH"), &join_paths(&path)]);
+  match home {
+    Some(home) => push(&[
+      word("--tmpfs"),
+      home.as_os_str(),
+      word("--setenv"),
+      word("HOME"),
+      home.as_os_str(),
+    ]),
+    None => push(&[word("--setenv"), word("HOME"), word("/tmp")]),
+  }
+  for bind in &binds {
+    push(&[word("--ro-bind-try"), bind.as_os_str(), bind.as_os_str()]);
+  }
+  if sandbox.network {
+    push(&[
+      word("--share-net"),
+      word("--ro-bind"),
+      word("/etc/resolv.conf"),
+      word("/etc/resolv.conf"),
     ]);
   }
-  process
-    .arg(if writable { "--bind" } else { "--ro-bind" })
-    .arg(cwd)
-    .args([
-      "/project", "--chdir", "/project", "--", "/bin/sh", "-c", command,
-    ]);
-  execute(cwd, process, canceled)
+  push(&[
+    word(if sandbox.writable {
+      "--bind"
+    } else {
+      "--ro-bind"
+    }),
+    cwd.as_os_str(),
+    word("/project"),
+    word("--chdir"),
+    word("/project"),
+  ]);
+  arguments
+}
+
+/// A home directory that can hold the binds: absolute and not `/`.
+fn valid_home(home: &Path) -> bool {
+  home.is_absolute() && home.parent().is_some() && !has_parent_part(home)
+}
+
+fn has_parent_part(path: &Path) -> bool {
+  path
+    .components()
+    .any(|part| matches!(part, Component::ParentDir))
+}
+
+/// The read-only binds that can be mounted, with `~/` expanded.
+fn bind_paths(entries: &[String], home: Option<&Path>) -> Vec<PathBuf> {
+  entries
+    .iter()
+    .filter_map(|entry| {
+      let entry = entry.trim();
+      let path = match entry.strip_prefix("~/") {
+        Some(rest) => home?.join(rest),
+        None => PathBuf::from(entry),
+      };
+      let path: PathBuf = path.components().collect();
+      let usable = path.is_absolute()
+        && path.parent().is_some()
+        && !has_parent_part(&path)
+        && Some(path.as_path()) != home;
+      usable.then_some(path)
+    })
+    .collect()
+}
+
+fn join_paths(paths: &[OsString]) -> OsString {
+  let mut joined = OsString::new();
+  for (index, path) in paths.iter().enumerate() {
+    if index > 0 {
+      joined.push(":");
+    }
+    joined.push(path);
+  }
+  joined
 }
 
 /// Run the process in its own group, collect bounded output and kill the
@@ -158,6 +260,96 @@ mod tests {
   fn cancels_process_group() {
     let result = run(Path::new("/tmp"), "sleep 60 | cat", &AtomicBool::new(true)).unwrap();
     assert!(result.contains("signal"));
+  }
+
+  #[test]
+  fn read_only_binds_expand_home_and_skip_unsafe_entries() {
+    let home = Path::new("/home/user");
+    let entries: Vec<String> = [
+      "~/.cargo/bin",
+      "~/.rustup/",
+      "/opt/tool/./bin",
+      "~",
+      "~/",
+      "/",
+      "relative/bin",
+      "/opt/../etc",
+      "~/../other",
+    ]
+    .map(str::to_owned)
+    .to_vec();
+    assert_eq!(
+      bind_paths(&entries, Some(home)),
+      [
+        PathBuf::from("/home/user/.cargo/bin"),
+        PathBuf::from("/home/user/.rustup"),
+        PathBuf::from("/opt/tool/bin"),
+      ]
+    );
+    assert_eq!(bind_paths(&entries, None), [PathBuf::from("/opt/tool/bin")]);
+    let sandbox = Sandbox {
+      writable: false,
+      network: false,
+      ro_binds: &entries[..2],
+    };
+    let arguments: Vec<String> = sandbox_arguments(Path::new("/work/p"), &sandbox, Some(home))
+      .into_iter()
+      .map(|word| word.into_string().unwrap())
+      .collect();
+    let text = arguments.join(" ");
+    assert!(text.contains("--setenv PATH /home/user/.cargo/bin:/usr/bin"));
+    assert!(text.contains("--tmpfs /home/user --setenv HOME /home/user"));
+    assert!(text.contains("--ro-bind-try /home/user/.rustup /home/user/.rustup"));
+    assert!(text.contains("--setenv CARGO_HOME /tmp/cargo"));
+    assert!(text.contains("--ro-bind-try /etc/ld.so.cache /etc/ld.so.cache"));
+    assert!(text.contains("--ro-bind-try /etc/ssl /etc/ssl"));
+    assert!(text.ends_with("--ro-bind /work/p /project --chdir /project"));
+    assert!(!text.contains("--share-net"));
+    // The home tmpfs comes before the binds it holds.
+    let position = |needle: &str| arguments.iter().position(|word| word == needle).unwrap();
+    assert!(position("/home/user") < position("/home/user/.cargo/bin"));
+  }
+
+  #[test]
+  fn cargo_runs_in_the_sandbox_with_the_user_toolchain() {
+    let Some(home) = std::env::var_os("HOME").map(PathBuf::from) else {
+      return;
+    };
+    // Rustup proxies live in ~/.cargo/bin or, packaged, in /usr/bin; the
+    // toolchains live in ~/.rustup.
+    let cargo = home.join(".cargo/bin/cargo").exists() || Path::new("/usr/bin/cargo").exists();
+    if !Path::new("/usr/bin/bwrap").exists() || !cargo {
+      eprintln!("skipped: needs bwrap and cargo");
+      return;
+    }
+    let project = tempfile::tempdir().unwrap();
+    let binds = ["~/.cargo/bin".to_owned(), "~/.rustup".to_owned()];
+    let output = isolated(
+      project.path(),
+      "cargo --version && mkdir -p $CARGO_HOME && touch $CARGO_HOME/probe && ls -A $HOME",
+      &Sandbox {
+        writable: false,
+        network: false,
+        ro_binds: &binds,
+      },
+      &AtomicBool::new(false),
+    )
+    .unwrap();
+    assert!(output.starts_with("cargo "), "{output}");
+    assert!(output.ends_with("[exit status: 0]"), "{output}");
+    // Only the binds are visible in the home directory.
+    let listed: Vec<&str> = output
+      .lines()
+      .skip(1)
+      .take_while(|line| !line.starts_with('['))
+      .filter(|line| !line.is_empty())
+      .collect();
+    assert!(
+      listed
+        .iter()
+        .all(|name| [".cargo", ".rustup"].contains(name)),
+      "{output}"
+    );
   }
 
   #[test]

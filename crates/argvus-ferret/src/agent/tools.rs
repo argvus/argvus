@@ -36,6 +36,8 @@ pub struct ToolContext<'a> {
   /// Contents the model has seen, by path. Write and Delete refuse to
   /// touch a file that changed since then.
   pub reads: &'a mut HashMap<PathBuf, String>,
+  /// Host directories the command sandbox mounts read-only.
+  pub ro_binds: &'a [String],
   pub canceled: &'a AtomicBool,
 }
 
@@ -469,8 +471,11 @@ impl Tool for Shell {
       shell::isolated(
         context.project,
         &command,
-        context.permission != Permission::ReadOnly,
-        network,
+        &shell::Sandbox {
+          writable: context.permission != Permission::ReadOnly,
+          network,
+          ro_binds: context.ro_binds,
+        },
         context.canceled,
       )
     }
@@ -543,6 +548,7 @@ mod tests {
       build,
       permission: Permission::Ask,
       reads,
+      ro_binds: &[],
       canceled,
     }
   }

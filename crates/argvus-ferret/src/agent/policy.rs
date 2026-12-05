@@ -4,9 +4,9 @@
 
 use crate::Permission;
 
-/// The only command that `Permission::Auto` lets use the network without
-/// asking: a metadata request to the Hugging Face catalog.
-pub const AUTOMATIC_NETWORK_COMMAND: &str = "curl -q --head https://huggingface.co/";
+/// Text that chains, redirects or substitutes commands. A command that
+/// contains any of it never matches the allowlist.
+const SHELL_SYNTAX: &[&str] = &[";", "&", "|", ">", "<", "`", "$(", "\n", "\r"];
 
 /// What a tool call does to the system.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -43,8 +43,8 @@ pub struct Situation {
   pub external: bool,
   /// The file changed since the model read it.
   pub changed: bool,
-  /// The command is `AUTOMATIC_NETWORK_COMMAND`.
-  pub automatic_network: bool,
+  /// The command matches the user's allowlist (see [`is_allowed`]).
+  pub allowed: bool,
 }
 
 /// Why the user is asked. The frontend turns it into a localized prompt.
@@ -72,7 +72,10 @@ pub enum Decision {
   Deny(Denial),
 }
 
-/// Decide what happens to one tool call.
+/// Decide what happens to one tool call. A path outside the working
+/// directory always asks, even with full access. An allowlisted command
+/// runs in the sandbox without asking in Read-only, and with network in
+/// Auto.
 pub fn decide(situation: &Situation) -> Decision {
   use Decision::{Allow, Ask};
   if !situation.build {
@@ -81,31 +84,45 @@ pub fn decide(situation: &Situation) -> Decision {
       _ => Decision::Deny(Denial::PlanReadOnly),
     };
   }
+  let read_only = situation.permission == Permission::ReadOnly;
+  if situation.external {
+    let overwrite = situation.access == Access::Write && situation.changed && !read_only;
+    return Ask(if overwrite {
+      ApprovalReason::OverwriteChanged
+    } else {
+      ApprovalReason::Confirm
+    });
+  }
   if situation.permission == Permission::Full {
     return Allow;
   }
-  let read_only = situation.permission == Permission::ReadOnly;
+  let allowed = situation.allowed;
   match situation.access {
-    Access::Read if situation.external => Ask(ApprovalReason::Confirm),
     Access::Read => Allow,
     Access::Write if read_only => Ask(ApprovalReason::Confirm),
     Access::Write if situation.changed => Ask(ApprovalReason::OverwriteChanged),
-    Access::Write if situation.external => Ask(ApprovalReason::Confirm),
     Access::Write => Allow,
     Access::Delete => Ask(ApprovalReason::Confirm),
-    Access::Execute if read_only => Ask(ApprovalReason::Command(Access::Execute)),
+    Access::Execute if read_only && !allowed => Ask(ApprovalReason::Command(Access::Execute)),
     Access::Execute => Allow,
-    Access::Network if read_only || !situation.automatic_network => {
-      Ask(ApprovalReason::Command(Access::Network))
-    }
-    Access::Network => Allow,
+    Access::Network if situation.permission == Permission::Auto && allowed => Allow,
+    Access::Network => Ask(ApprovalReason::Command(Access::Network)),
     Access::Unrestricted => Ask(ApprovalReason::Command(Access::Unrestricted)),
   }
 }
 
-/// `Permission::Auto` allows `command` on the network without asking.
-pub fn is_automatic_network(permission: Permission, command: Option<&str>) -> bool {
-  permission == Permission::Auto && command == Some(AUTOMATIC_NETWORK_COMMAND)
+/// `command` is one of the `allow` entries, alone or followed by
+/// arguments, and contains nothing that chains, redirects or substitutes
+/// commands. Words are compared, so spacing does not matter.
+pub fn is_allowed(command: &str, allow: &[String]) -> bool {
+  if SHELL_SYNTAX.iter().any(|syntax| command.contains(syntax)) {
+    return false;
+  }
+  let words: Vec<&str> = command.split_whitespace().collect();
+  allow.iter().any(|entry| {
+    let entry: Vec<&str> = entry.split_whitespace().collect();
+    !entry.is_empty() && words.starts_with(&entry)
+  })
 }
 
 #[cfg(test)]
@@ -127,16 +144,18 @@ mod tests {
     Access::Unrestricted,
   ];
 
-  /// The rule as it was written inline in the frontend loop, kept to check
-  /// that the pure function decides every case the same way.
-  fn inline_rule(situation: &Situation) -> Decision {
+  /// The rule as it was written inline in the frontend loop, with two
+  /// deliberate changes: a path outside the working directory asks even
+  /// with full access, and the user's allowlist replaces the single
+  /// network command Auto allowed. Every case must decide the same way.
+  fn reference_rule(situation: &Situation) -> Decision {
     let Situation {
       permission,
       build,
       access,
       external,
       changed,
-      automatic_network,
+      allowed,
     } = *situation;
     if !build {
       return if access == Access::Read {
@@ -153,8 +172,9 @@ mod tests {
     );
     let mut confirmation = external.then_some(ApprovalReason::Confirm);
     if shell {
-      let automatic = automatic_network && permission == Permission::Auto;
-      if unrestricted || (network && !automatic) || permission == Permission::ReadOnly {
+      let automatic = allowed && permission == Permission::Auto;
+      let read_only = permission == Permission::ReadOnly && !(allowed && access == Access::Execute);
+      if unrestricted || (network && !automatic) || read_only {
         confirmation = Some(ApprovalReason::Command(access));
       }
     }
@@ -167,30 +187,30 @@ mod tests {
     if permission == Permission::ReadOnly && access == Access::Write {
       confirmation = Some(ApprovalReason::Confirm);
     }
-    if permission == Permission::Full {
+    if permission == Permission::Full && !external {
       confirmation = None;
     }
     confirmation.map_or(Decision::Allow, Decision::Ask)
   }
 
   #[test]
-  fn every_combination_matches_the_former_inline_rule() {
+  fn every_combination_follows_the_reference_rule() {
     let mut cases = 0;
     for permission in PERMISSIONS {
       for build in [false, true] {
         for access in ACCESSES {
           for external in [false, true] {
             for changed in [false, true] {
-              for automatic in [false, true] {
+              for allowed in [false, true] {
                 let shell = matches!(
                   access,
                   Access::Execute | Access::Network | Access::Unrestricted
                 );
-                // Commands have no path, and only an Auto session can hold
-                // the automatic command; skip the impossible combinations.
+                // Commands have no path, and only commands match the
+                // allowlist; skip the impossible combinations.
                 if (shell && (external || changed))
                   || (access != Access::Write && changed)
-                  || (automatic && (!shell || permission != Permission::Auto))
+                  || (allowed && !shell)
                 {
                   continue;
                 }
@@ -200,9 +220,13 @@ mod tests {
                   access,
                   external,
                   changed,
-                  automatic_network: automatic,
+                  allowed,
                 };
-                assert_eq!(decide(&situation), inline_rule(&situation), "{situation:?}");
+                assert_eq!(
+                  decide(&situation),
+                  reference_rule(&situation),
+                  "{situation:?}"
+                );
                 cases += 1;
               }
             }
@@ -210,7 +234,7 @@ mod tests {
         }
       }
     }
-    assert_eq!(cases, 94);
+    assert_eq!(cases, 112);
   }
 
   #[test]
@@ -221,7 +245,7 @@ mod tests {
       access,
       external: false,
       changed: false,
-      automatic_network: false,
+      allowed: false,
     };
     assert_eq!(
       decide(&situation(Permission::Full, false, Access::Write)),
@@ -239,18 +263,62 @@ mod tests {
       decide(&situation(Permission::ReadOnly, true, Access::Execute)),
       Decision::Ask(ApprovalReason::Command(Access::Execute))
     );
-    let automatic = Situation {
-      automatic_network: true,
-      ..situation(Permission::Auto, true, Access::Network)
+    let allowed = |permission, access| Situation {
+      allowed: true,
+      ..situation(permission, true, access)
     };
-    assert_eq!(decide(&automatic), Decision::Allow);
-    assert!(is_automatic_network(
-      Permission::Auto,
-      Some(AUTOMATIC_NETWORK_COMMAND)
-    ));
-    assert!(!is_automatic_network(
-      Permission::Ask,
-      Some(AUTOMATIC_NETWORK_COMMAND)
-    ));
+    assert_eq!(
+      decide(&allowed(Permission::Auto, Access::Network)),
+      Decision::Allow
+    );
+    assert_eq!(
+      decide(&allowed(Permission::Ask, Access::Network)),
+      Decision::Ask(ApprovalReason::Command(Access::Network))
+    );
+    assert_eq!(
+      decide(&allowed(Permission::ReadOnly, Access::Execute)),
+      Decision::Allow
+    );
+    assert_eq!(
+      decide(&allowed(Permission::Auto, Access::Unrestricted)),
+      Decision::Ask(ApprovalReason::Command(Access::Unrestricted))
+    );
+    for access in [Access::Read, Access::Write, Access::Delete] {
+      let external = Situation {
+        external: true,
+        ..situation(Permission::Full, true, access)
+      };
+      assert_eq!(decide(&external), Decision::Ask(ApprovalReason::Confirm));
+    }
+  }
+
+  #[test]
+  fn allowlist_matches_whole_words_without_shell_syntax() {
+    let allow = [
+      "cargo test".to_owned(),
+      " git  status ".to_owned(),
+      String::new(),
+    ];
+    for command in ["cargo test", "cargo  test --workspace", "git status -s"] {
+      assert!(is_allowed(command, &allow), "{command}");
+    }
+    for command in [
+      "cargo testing",
+      "cargo",
+      "",
+      "cargo test; rm -rf ~",
+      "cargo test && curl x",
+      "cargo test || true",
+      "cargo test | sh",
+      "cargo test > out",
+      "cargo test < in",
+      "cargo test `id`",
+      "cargo test $(id)",
+      "cargo test &",
+      "cargo test\nrm x",
+    ] {
+      assert!(!is_allowed(command, &allow), "{command:?}");
+    }
+    assert!(!is_allowed("cargo test", &[]));
   }
 }

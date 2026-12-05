@@ -133,6 +133,20 @@ pub struct AgentOptions {
   pub max_steps: Option<u32>,
 }
 
+/// What Build commands may do. Only the global layer sets these; the
+/// frontend stores them apart from the inference settings.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ShellOptions {
+  /// Commands that run without asking in the sandbox: in Auto even with
+  /// network, in Read-only even though they would otherwise ask.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub shell_allow: Option<Vec<String>>,
+  /// Host directories mounted read-only in the sandbox, such as toolchains.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub ro_binds: Option<Vec<String>>,
+}
+
 /// One settings layer: the global settings or the overrides of one model.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -141,6 +155,7 @@ pub struct Options {
   pub sampling: SamplingOptions,
   pub ollama: OllamaOptions,
   pub agent: AgentOptions,
+  pub shell: ShellOptions,
 }
 
 /// Where the effective value of a parameter comes from.
@@ -289,7 +304,9 @@ impl Options {
   pub fn validate(&self) -> Result<(), SettingsError> {
     for parameter in PARAMETERS {
       if let Some(value) = self.get(parameter) {
-        parameter.kind.parse(parameter.name, &display(&value))?;
+        parameter
+          .kind
+          .parse(parameter.name, &parameter.kind.text(&value))?;
       }
     }
     if let Some(arguments) = &self.launch.extra_args {
@@ -413,6 +430,7 @@ impl Legacy {
         ..OllamaOptions::default()
       },
       agent: AgentOptions::default(),
+      shell: ShellOptions::default(),
     }
   }
 }
@@ -426,7 +444,7 @@ mod tests {
   fn unset_values_are_not_stored() {
     assert_eq!(
       Options::default().to_stored(),
-      json!({"version": 2, "launch": {}, "sampling": {}, "ollama": {}, "agent": {}})
+      json!({"version": 2, "launch": {}, "sampling": {}, "ollama": {}, "agent": {}, "shell": {}})
     );
     assert_eq!(Options::default().max_steps(), DEFAULT_MAX_STEPS);
     let (options, migrated) = Options::from_stored(Options::default().to_stored()).unwrap();

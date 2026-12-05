@@ -16,6 +16,8 @@ pub enum Group {
   Ollama,
   /// Plan and Build behavior; never sent to a runtime.
   Agent,
+  /// What Build commands may do; global only.
+  Shell,
 }
 
 impl Group {
@@ -25,7 +27,13 @@ impl Group {
       Self::Sampling => "sampling",
       Self::Ollama => "ollama",
       Self::Agent => "agent",
+      Self::Shell => "shell",
     }
+  }
+
+  /// The values protect the system, so a model cannot override them.
+  pub fn global_only(self) -> bool {
+    self == Self::Shell
   }
 }
 
@@ -49,6 +57,8 @@ pub enum Kind {
   Duration,
   /// Additional `llama-server` arguments separated by spaces.
   Arguments,
+  /// Entries separated by commas, such as commands or paths.
+  List,
 }
 
 /// Where an Ollama value goes in the `/api/chat` request.
@@ -84,7 +94,7 @@ impl Parameter {
   /// True when Ferret uses this value with the runtime serving `backend`.
   pub fn applies_to(&self, backend: Backend) -> bool {
     match backend {
-      _ if self.group == Group::Agent => true,
+      _ if matches!(self.group, Group::Agent | Group::Shell) => true,
       Backend::LlamaServer => self.group == Group::Launch || self.request.is_some(),
       Backend::Ollama => self.ollama.is_some(),
     }
@@ -414,6 +424,8 @@ pub static PARAMETERS: &[Parameter] = &[
     None,
     Kind::Integer { min: 1, max: 1024 }
   ),
+  row!("shell_allow", Shell, &[], None, None, None, Kind::List),
+  row!("ro_binds", Shell, &[], None, None, None, Kind::List),
 ];
 
 /// Look up a parameter by long name.
@@ -499,6 +511,29 @@ impl Kind {
         super::check_extra_args(&arguments)?;
         Ok(Value::from(arguments))
       }
+      Self::List => {
+        let entries: Vec<String> = text
+          .split(',')
+          .map(|entry| entry.split_whitespace().collect::<Vec<_>>().join(" "))
+          .filter(|entry| !entry.is_empty())
+          .collect();
+        if entries.is_empty() || text.chars().any(char::is_control) {
+          return Err(invalid());
+        }
+        Ok(Value::from(entries))
+      }
+    }
+  }
+
+  /// The text that edits `value` and that [`Kind::parse`] reads back.
+  pub fn text(self, value: &Value) -> String {
+    match (self, value) {
+      (Self::List, Value::Array(entries)) => entries
+        .iter()
+        .map(super::display)
+        .collect::<Vec<_>>()
+        .join(", "),
+      _ => super::display(value),
     }
   }
 
@@ -512,6 +547,7 @@ impl Kind {
       Self::Device => "none | Vulkan0,…".into(),
       Self::Duration => "5m | 1h | 0 | -1".into(),
       Self::Arguments => "--flag value …".into(),
+      Self::List => "a, b, …".into(),
     }
   }
 }
@@ -540,6 +576,7 @@ mod tests {
       Kind::Device => "Vulkan0",
       Kind::Duration => "10m",
       Kind::Arguments => "--no-repack",
+      Kind::List => "cargo check, git status",
     }
   }
 
@@ -570,7 +607,7 @@ mod tests {
           !parameter.flags.is_empty() && parameter.request.is_some() && parameter.ollama.is_some()
         ),
         Group::Ollama => assert!(parameter.flags.is_empty() && parameter.ollama.is_some()),
-        Group::Agent => assert!(
+        Group::Agent | Group::Shell => assert!(
           parameter.flags.is_empty() && parameter.request.is_none() && parameter.ollama.is_none()
         ),
       }
@@ -631,5 +668,18 @@ mod tests {
         .parse("flash_attn", "maybe")
         .is_err()
     );
+    let list = Kind::List;
+    let value = list
+      .parse("shell_allow", " cargo   test ,, git status,")
+      .unwrap();
+    assert_eq!(value, json!(["cargo test", "git status"]));
+    assert_eq!(list.text(&value), "cargo test, git status");
+    assert_eq!(
+      list.parse("shell_allow", &list.text(&value)).unwrap(),
+      value
+    );
+    for invalid in [" , ", "a\u{7}b"] {
+      assert!(list.parse("shell_allow", invalid).is_err(), "{invalid:?}");
+    }
   }
 }

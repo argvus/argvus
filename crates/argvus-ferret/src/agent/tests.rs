@@ -1095,6 +1095,37 @@ fn reported_prompt_sizes_spare_exact_counts_until_the_context_fills() {
 }
 
 #[test]
+fn allowlisted_commands_run_without_asking_and_others_still_ask() {
+  let mut harness = Harness::new();
+  harness.options.shell.shell_allow = Some(vec!["echo".into()]);
+  let backend = ScriptedBackend::new(
+    true,
+    vec![
+      Reply::Call("shell", json!({"command": "echo allowed"})),
+      Reply::Call("shell", json!({"command": "echo no; echo chained"})),
+      Reply::Text("Done."),
+    ],
+  );
+  let approver = ScriptedApprover::new(vec![ApprovalReply::Declined(String::new())]);
+  let (outcome, _) = harness.run(
+    &backend,
+    &approver,
+    true,
+    Permission::ReadOnly,
+    false,
+    &not_canceled(),
+  );
+  assert_eq!(outcome.stop, Stop::Answered);
+  assert_eq!(
+    *approver.asked.borrow(),
+    [ApprovalReason::Command(Access::Execute)]
+  );
+  let stored = results(&outcome);
+  assert!(stored[0].1.starts_with("allowed"), "{}", stored[0].1);
+  assert_eq!(stored[1].1, "User declined this call.");
+}
+
+#[test]
 fn every_request_starts_with_one_system_message_in_order() {
   let mut harness = Harness::new();
   let backend = ScriptedBackend::new(true, vec![Reply::Text("Done.")]);

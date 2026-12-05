@@ -3,7 +3,7 @@
 
 use serde_json::Value;
 
-use super::{Backend, Options, Parameter, SettingsError, find};
+use super::{Backend, Kind, Options, Parameter, SettingsError, find};
 
 /// One change requested by `/set`.
 #[derive(Clone, Debug, PartialEq)]
@@ -56,38 +56,44 @@ pub fn parse_set(arguments: &str, backend: Backend) -> Result<SetCommand, Settin
     return legacy(&words).map(|options| SetCommand::Legacy(Box::new(options)));
   }
   let mut assignments = Vec::new();
-  let mut extra = Vec::new();
+  // Values that span words (extra_args=, lists): the words that follow,
+  // up to the next known setting, continue the last one opened.
+  let mut spanning: Vec<(&'static Parameter, Vec<&str>)> = Vec::new();
   for word in words {
-    let Some((key, value)) = word.split_once('=') else {
-      // Words after extra_args= continue its argument list.
-      if !extra.is_empty() {
-        extra.push(word);
-        continue;
+    let known = word
+      .split_once('=')
+      .and_then(|(key, value)| Some((find(key, backend)?, value)));
+    match known {
+      Some((parameter, value)) if matches!(parameter.kind, Kind::Arguments | Kind::List) => {
+        match spanning
+          .iter()
+          .position(|(open, _)| std::ptr::eq(*open, parameter))
+        {
+          Some(index) => {
+            let mut entry = spanning.remove(index);
+            entry.1.push(value);
+            spanning.push(entry);
+          }
+          None => spanning.push((parameter, vec![value])),
+        }
       }
-      return Err(SettingsError::UnknownKey(word.to_owned()));
-    };
-    let Some(parameter) = find(key, backend) else {
-      // An unknown `--flag=value` after extra_args= is one of its arguments.
-      if !extra.is_empty() && key.starts_with('-') {
-        extra.push(word);
-        continue;
-      }
-      return Err(SettingsError::UnknownKey(key.to_owned()));
-    };
-    if parameter.name == "extra_args" {
-      extra.push(value);
-      continue;
+      Some((parameter, value)) => assignments.push(Assignment::Set(
+        parameter,
+        parameter.kind.parse(parameter.name, value)?,
+      )),
+      None => match spanning.last_mut() {
+        Some((_, words)) => words.push(word),
+        None => {
+          let key = word.split_once('=').map_or(word, |(key, _)| key);
+          return Err(SettingsError::UnknownKey(key.to_owned()));
+        }
+      },
     }
-    assignments.push(Assignment::Set(
-      parameter,
-      parameter.kind.parse(parameter.name, value)?,
-    ));
   }
-  if !extra.is_empty() {
-    let parameter = super::parameter("extra_args");
+  for (parameter, words) in spanning {
     assignments.push(Assignment::Set(
       parameter,
-      parameter.kind.parse(parameter.name, &extra.join(" "))?,
+      parameter.kind.parse(parameter.name, &words.join(" "))?,
     ));
   }
   Ok(SetCommand::Assign(assignments))
@@ -198,6 +204,23 @@ mod tests {
       parse_set("extra_args=--port 8080", Backend::LlamaServer),
       Err(SettingsError::DeniedArgument(_))
     ));
+  }
+
+  #[test]
+  fn lists_span_words_until_the_next_setting() {
+    let options = assigned(
+      "shell_allow=cargo test, git status --temp=0.2 ro_binds=~/.cargo/bin, ~/.rustup",
+      Backend::Ollama,
+    );
+    assert_eq!(
+      options.shell.shell_allow,
+      Some(vec!["cargo test".into(), "git status".into()])
+    );
+    assert_eq!(
+      options.shell.ro_binds,
+      Some(vec!["~/.cargo/bin".into(), "~/.rustup".into()])
+    );
+    assert_eq!(options.sampling.temperature, Some(0.2));
   }
 
   #[test]

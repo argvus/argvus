@@ -663,12 +663,15 @@ impl<'a> Turn<'a> {
     } else {
       &mut self.project_reads
     };
+    let options: &'a Options = self.config.options;
+    let shell = &options.shell;
     let mut context = ToolContext {
       root: &tool_root,
       project: root,
       build,
       permission,
       reads,
+      ro_binds: shell.ro_binds.as_deref().unwrap_or_default(),
       canceled,
     };
     let changed = if build {
@@ -679,14 +682,18 @@ impl<'a> Turn<'a> {
     } else {
       false
     };
-    let command = arguments.get("command").and_then(Value::as_str);
+    let allow = shell.shell_allow.as_deref().unwrap_or_default();
+    let allowed = arguments
+      .get("command")
+      .and_then(Value::as_str)
+      .is_some_and(|command| policy::is_allowed(command, allow));
     let decision = policy::decide(&Situation {
       permission,
       build,
       access,
       external,
       changed,
-      automatic_network: policy::is_automatic_network(permission, command),
+      allowed,
     });
     match decision {
       Decision::Allow => {}
