@@ -76,6 +76,17 @@ impl History {
     Ok(Self(connection))
   }
 
+  /// Rebase absolute GGUF references after relocating the managed data directory.
+  pub fn relocate_models(&mut self, old: &Path, new: &Path) -> rusqlite::Result<()> {
+    let old = format!("{}/", old.display());
+    let new = format!("{}/", new.display());
+    let tx = self.0.transaction()?;
+    tx.execute("INSERT OR IGNORE INTO imported_models SELECT ?2 || substr(path,length(?1)+1) FROM imported_models WHERE instr(path,?1)=1", [&old,&new])?;
+    tx.execute("DELETE FROM imported_models WHERE instr(path,?1)=1", [&old])?;
+    tx.execute("UPDATE conversations SET body=json_set(body,'$.model',?2 || substr(json_extract(body,'$.model'),length(?1)+1)), revision=revision+1 WHERE instr(json_extract(body,'$.model'),?1)=1", [&old,&new])?;
+    tx.commit()
+  }
+
   /// Record a reference to an existing model without taking ownership of the file.
   pub fn import_model(&self, path: &str) -> rusqlite::Result<()> {
     self.0.execute(

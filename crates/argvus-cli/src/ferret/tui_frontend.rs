@@ -1811,7 +1811,12 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
         input.insert(cursor, '\n');
         cursor += 1;
       }
-      (KeyCode::Char(c), mods) if !mods.intersects(KeyModifiers::CONTROL | KeyModifiers::ALT) => {
+      (KeyCode::Char(c), mods)
+        if !c.is_control()
+          && (!mods.intersects(KeyModifiers::CONTROL | KeyModifiers::ALT)
+            || mods.contains(KeyModifiers::CONTROL | KeyModifiers::ALT)
+            || !c.is_ascii()) =>
+      {
         input.insert(cursor, c);
         cursor += c.len_utf8();
       }

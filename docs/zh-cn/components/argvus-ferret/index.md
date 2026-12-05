@@ -47,3 +47,15 @@ Plan 模式可以查阅项目文件。按 F6 在 Build 模式实施计划，创�
 - **自动** — 允许预定义的网络查询.
 - **完全访问** — 无需确认即可执行 Build 工具.
 - **只读** — 确认文件更改.
+
+编辑文件时仅显示操作和文件路径。
+
+## 会话和设置
+
+新会话以 Build 模式启动。Plan 读取文件并以 Markdown 显示计划。
+
+- 会话 (SQLite) — `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
+- 托管模型 — `$XDG_DATA_HOME/argvus/ferret/models/`.
+- ARGVUS 共享配置 — `~/.config/argvus/config/extensions.json` → `ferret.default_model`, `ferret.model_directory`, `ferret.inference`.
+
+`$XDG_DATA_HOME/argvus/prompt` → `$XDG_DATA_HOME/argvus/ferret`.

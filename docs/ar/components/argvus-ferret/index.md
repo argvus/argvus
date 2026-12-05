@@ -47,3 +47,15 @@ argvus ferret --workspace /path/to/project
 - **تلقائي** — السماح باستعلام شبكة محدد مسبقًا.
 - **وصول كامل** — تشغيل أدوات Build دون تأكيد.
 - **قراءة فقط** — تأكيد تغييرات الملفات.
+
+تظهر تعديلات الملفات باسم العملية والمسار فقط.
+
+## الجلسات والإعدادات
+
+تبدأ الجلسات في Build. يقرأ Plan الملفات ويقدم خطة بصيغة Markdown.
+
+- الجلسات (SQLite) — `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
+- النماذج المُدارة — `$XDG_DATA_HOME/argvus/ferret/models/`.
+- إعدادات ARGVUS المشتركة — `~/.config/argvus/config/extensions.json` → `ferret.default_model`, `ferret.model_directory`, `ferret.inference`.
+
+`$XDG_DATA_HOME/argvus/prompt` → `$XDG_DATA_HOME/argvus/ferret`.

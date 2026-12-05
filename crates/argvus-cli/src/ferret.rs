@@ -71,7 +71,6 @@ enum Update {
   Approval(String, mpsc::Sender<bool>),
   Shell(String, io::Result<String>),
   Token(String),
-  Reasoning(String),
   Progress(String),
   Warning(String),
   ModelResult(Result<String, String>, bool, ModelDescriptions),
@@ -94,7 +93,10 @@ impl Drop for Generation {
   }
 }
 
+type InferenceJob = Box<dyn FnOnce(&mut Option<(Model, Options, Runtime)>) + Send>;
+
 struct Chat {
+  inference_worker: mpsc::Sender<InferenceJob>,
   approval: Option<(String, mpsc::Sender<bool>)>,
   build_mode: bool,
   cwd: PathBuf,
@@ -112,7 +114,6 @@ struct Chat {
   conversation: Conversation,
   generation: Option<Generation>,
   response: String,
-  reasoning: String,
   status: String,
   warnings: Vec<String>,
 }
@@ -148,32 +149,69 @@ impl Chat {
       .filter(|path| path.is_absolute())
       .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".local/share")))
       .ok_or_else(|| Failure::new(tr("missing_home")))?;
-    let directory = root.join("argvus/prompt");
+    let parent = root.join("argvus");
+    std::fs::create_dir_all(&parent).map_err(Failure::new)?;
+    let _migration = inference_lock(&parent.join("ferret-migration.lock")).map_err(Failure::new)?;
+    let legacy = parent.join("prompt");
+    let directory = parent.join("ferret");
+    if legacy.exists() {
+      if directory.exists() {
+        return Err(Failure::new(format!(
+          "Conflicting data directories: {} and {}",
+          legacy.display(),
+          directory.display()
+        )));
+      }
+      let _old_lock = inference_lock(&legacy.join("inference.lock")).map_err(Failure::new)?;
+      std::fs::rename(&legacy, &directory).map_err(Failure::new)?;
+    }
     use std::os::unix::fs::DirBuilderExt;
     std::fs::DirBuilder::new()
       .recursive(true)
       .mode(0o700)
       .create(&directory)
       .map_err(Failure::new)?;
-    let history = History::open(&directory.join("history.sqlite3")).map_err(Failure::new)?;
-    let configuration = argvus_config_core::ConfigStore::from_environment()
-      .and_then(|store| store.load_effective())
+    let mut history = History::open(&directory.join("history.sqlite3")).map_err(Failure::new)?;
+    history
+      .relocate_models(&legacy, &directory)
       .map_err(Failure::new)?;
+    let store = argvus_config_core::ConfigStore::from_environment().map_err(Failure::new)?;
+    let mut configuration = store.load_effective().map_err(Failure::new)?;
+    for key in ["model_directory", "default_model", "inference"] {
+      let new = format!("/extensions/ferret/{key}");
+      if configuration.get(&new).is_none()
+        && let Some(mut value) = configuration
+          .get(&format!("/extensions/prompt/{key}"))
+          .cloned()
+      {
+        if let Some(path) = value.as_str()
+          && let Ok(relative) = Path::new(path).strip_prefix(&legacy)
+        {
+          value = directory
+            .join(relative)
+            .to_string_lossy()
+            .into_owned()
+            .into();
+        }
+        store.update(&new, value).map_err(Failure::new)?;
+        configuration = store.load_effective().map_err(Failure::new)?;
+      }
+    }
     let options = configuration
-      .get("/extensions/prompt/inference")
+      .get("/extensions/ferret/inference")
       .cloned()
       .map(serde_json::from_value)
       .transpose()
       .map_err(Failure::new)?
       .unwrap_or_default();
     let model_directory = configuration
-      .get("/extensions/prompt/model_directory")
+      .get("/extensions/ferret/model_directory")
       .and_then(serde_json::Value::as_str)
       .map(PathBuf::from)
       .filter(|path| path.is_absolute())
       .unwrap_or_else(|| directory.join("models"));
     let default_model = configuration
-      .get("/extensions/prompt/default_model")
+      .get("/extensions/ferret/default_model")
       .and_then(serde_json::Value::as_str)
       .filter(|name| !name.is_empty())
       .map(str::to_owned);
@@ -199,9 +237,17 @@ impl Chat {
     {
       return Err(Failure::new(tr("invalid_workspace")));
     }
+    let (inference_worker, jobs) = mpsc::channel::<InferenceJob>();
+    thread::spawn(move || {
+      let mut runtime = None;
+      for job in jobs {
+        job(&mut runtime);
+      }
+    });
     Ok(Self {
+      inference_worker,
       approval: None,
-      build_mode: false,
+      build_mode: true,
       workspace,
       cwd,
       history,
@@ -217,7 +263,6 @@ impl Chat {
       conversation: blank(),
       generation: None,
       response: String::new(),
-      reasoning: String::new(),
       status: String::new(),
       warnings: Vec::new(),
     })
@@ -250,7 +295,6 @@ impl Chat {
       self.id = None;
       self.revision = 0;
       self.conversation = blank();
-      self.reasoning.clear();
       self.model_output.clear();
       self.status.clear();
       self.warnings.clear();
@@ -303,6 +347,9 @@ impl Chat {
       return Ok(());
     }
     if let Some(command) = input.strip_prefix('!') {
+      if !self.build_mode {
+        return Err(Failure::new("Read-only Plan mode"));
+      }
       if command.trim().is_empty() {
         return Ok(());
       }
@@ -361,7 +408,8 @@ impl Chat {
       .map(|m| m.content.as_str())
       .unwrap_or_default();
     let input = format!(
-      "Implement the proposed plan in the current project. Follow the filenames and requirements in the original request:\n{request}"
+      "Implement the proposed plan inside {}. Resolve relative filenames against that directory. Follow the filenames and requirements in the original request:\n{request}",
+      self.cwd.display()
     );
     self.build_mode = true;
     self.send_message(model, &input, None, true)
@@ -422,7 +470,6 @@ impl Chat {
       self.conversation = original;
       return Err(error);
     }
-    self.reasoning.clear();
     let mut messages = self.conversation.messages.clone();
     for m in &mut messages {
       if m.role == Role::Plan {
@@ -483,9 +530,13 @@ impl Chat {
     let (sender, events) = mpsc::channel();
     let canceled = Arc::new(AtomicBool::new(false));
     let worker_cancel = Arc::clone(&canceled);
-    thread::spawn(move || {
+    self.inference_worker.send(Box::new(move |cache| {
       let result = inference_lock(&model_lock).and_then(|_lease| {
-        let runtime = Runtime::start(&model, &options, &worker_cancel)?;
+        if !cache.as_ref().is_some_and(|(m,o,_)| m == &model && o == &options) {
+          cache.take();
+          *cache = Some((model.clone(), options.clone(), Runtime::start(&model, &options, &worker_cancel)?));
+        }
+        let (_, _, runtime) = cache.as_ref().ok_or("Runtime unavailable")?;
 
         let exact = matches!(model, Model::Gguf(_));
         let budget = options.context.saturating_sub(options.max_tokens) as usize;
@@ -496,6 +547,7 @@ impl Chat {
         let schema = agent::action_schema(&tools);
         let mut structured = implementing;
         let mut needs_action = implementing;
+        let mut edited_files = false;
         for _ in 0..16 {
           if structured {
             messages.push(Message{role:Role::User,content:"Choose the appropriate tool for the requested task. Return JSON of the form {\"tool\":\"write\",\"arguments\":{\"path\":\"filename\",\"content\":\"file contents\"}} for file creation. Never prefix a relative filename with a slash. For other operations choose the corresponding tool.".into()});
@@ -552,8 +604,8 @@ impl Chat {
             omitted += 1;
           }
           let mut answer = String::new();
-          let mut visible = false;
           let mut native = None;
+          let mut streamed_plan = false;
           runtime.agent_events(
             &model,
             &options,
@@ -565,23 +617,18 @@ impl Chat {
               let update = match event {
                 StreamEvent::Text(text) => {
                   answer.push_str(text);
-                  if structured || needs_action {return;}
-                  if visible {
-                    Update::Token(text.into())
-                  } else {
-                    let trimmed = answer.trim_start();
-                    if "FERRET_TOOL".starts_with(trimmed) || trimmed.starts_with("FERRET_TOOL") {
-                      return;
-                    }
-                    visible = true;
-                    Update::Token(answer.clone())
+                  if !build && !structured && (streamed_plan || answer.trim_start().starts_with("# ")) && !answer.contains("<think>") {
+                    let chunk = if streamed_plan {text} else {answer.as_str()};
+                    let _ = sender.send(Update::Token(chunk.to_owned()));
+                    streamed_plan = true;
                   }
+                  return;
                 }
                 StreamEvent::ToolCall(value) => {
                   native = Some(value);
                   return;
                 }
-                StreamEvent::Reasoning(text) => Update::Reasoning(text.into()),
+                StreamEvent::Reasoning(_) => return,
                 StreamEvent::Metrics(metrics) => {
                   let mut values = Vec::new();
                   if let Some(tokens) = metrics.prompt_tokens {
@@ -607,6 +654,10 @@ impl Chat {
           if worker_cancel.load(Ordering::Relaxed) {
             return Ok(());
           }
+          while let Some(start) = answer.find("<think>") {
+            let end = answer[start..].find("</think>").map_or(answer.len(), |offset| start + offset + "</think>".len());
+            answer.replace_range(start..end, "");
+          }
           if structured {
             let decision:serde_json::Value=serde_json::from_str(answer.trim())?;
             let mut args=decision["arguments"].clone();
@@ -623,12 +674,17 @@ impl Chat {
               messages.push(Message{role: Role::User,content:"Select the next actual local operation to implement my request. Return only its JSON object with tool and arguments at top level. Use the exact project-relative path I requested.".into()});
               continue;
             }
+            if !edited_files && !streamed_plan { let _ = sender.send(Update::Token(answer)); }
             return Ok(());
           };
           let mut action = match serde_json::from_str::<agent::Action>(json.trim()) {
             Ok(action)=>action,
             Err(error)=>{messages.push(Message{role:Role::User,content:format!("Invalid tool call: {error}. Retry using the declared fields.")}); structured=true;continue;}
           };
+          if !build && matches!(action, agent::Action::Write{..}|agent::Action::Delete{..}|agent::Action::Shell{..}) {
+            messages.push(Message {role:Role::User, content:"Return the proposed plan in Markdown. This operation is unavailable in Plan mode.".into()});
+            continue;
+          }
           let title = match &action {
             agent::Action::Delete { path } => format!("{} {}", tr("delete_file"), path.display()),
             agent::Action::Search { path, .. } => format!("Search {}", path.display()),
@@ -692,6 +748,7 @@ impl Chat {
           } else {
             true
           };
+          let edit = matches!(action, agent::Action::Write { .. } | agent::Action::Delete { .. });
           let outcome = if !accepted {
             Err(io::Error::other(tr("declined")))
           } else {
@@ -702,10 +759,13 @@ impl Chat {
               action => action.run(tool_root, build, reads),
             }
           };
+          let completed_edit = edit && outcome.is_ok();
+          edited_files |= completed_edit;
           if outcome.is_ok() { needs_action=false; }
           if outcome.is_err() && needs_action { structured=true; }
           let result = outcome.unwrap_or_else(|e| format!("Tool failed: {e}"));
-          let _ = sender.send(Update::ToolLog(format!("[Ferret tool] {title}\n{result}")));
+          let log = if completed_edit { format!("[Ferret tool] {title}") } else { format!("[Ferret tool] {title}\n{result}") };
+          let _ = sender.send(Update::ToolLog(log));
           if !accepted { return Ok(()); }
           messages.push(Message {
             role: Role::Assistant,
@@ -719,7 +779,7 @@ impl Chat {
         Err("Agent step limit reached".into())
       });
       let _ = sender.send(Update::Finished(result.map_err(|error| error.to_string())));
-    });
+    })).map_err(|_| Failure::new(tr("disconnected")))?;
     self.generation = Some(Generation {
       shell_worker: None,
       started: std::time::Instant::now(),
@@ -739,7 +799,7 @@ impl Chat {
       }
       "/new" => {
         self.clear();
-        self.build_mode = false;
+        self.build_mode = true;
         return Ok(());
       }
       _ => {}
@@ -789,7 +849,7 @@ impl Chat {
       self.cwd = path.clone();
       self.workspace = Some(path);
       self.clear();
-      self.build_mode = false;
+      self.build_mode = true;
       return Ok(());
     }
     if let Some(path) = input.strip_prefix("/read ") {
@@ -877,7 +937,7 @@ impl Chat {
     if let Some(name) = input.strip_prefix("/default ") {
       let name = name.trim();
       argvus_config_core::ConfigStore::from_environment()
-        .and_then(|store| store.update("/extensions/prompt/default_model", name.into()))
+        .and_then(|store| store.update("/extensions/ferret/default_model", name.into()))
         .map_err(Failure::new)?;
       self.default_model = (!name.is_empty()).then(|| name.to_owned());
       self.status = tr("settings_applied").into();
@@ -892,7 +952,7 @@ impl Chat {
       argvus_config_core::ConfigStore::from_environment()
         .and_then(|store| {
           store.update(
-            "/extensions/prompt/model_directory",
+            "/extensions/ferret/model_directory",
             directory.as_ref().into(),
           )
         })
@@ -967,7 +1027,7 @@ impl Chat {
       }
       let stored = serde_json::to_value(&options).map_err(Failure::new)?;
       argvus_config_core::ConfigStore::from_environment()
-        .and_then(|store| store.update("/extensions/prompt/inference", stored))
+        .and_then(|store| store.update("/extensions/ferret/inference", stored))
         .map_err(Failure::new)?;
       self.options = options;
       self.model_output = tr("settings_applied").into();
@@ -1089,10 +1149,6 @@ impl Chat {
           changed = true;
           self.response.push_str(&text);
         }
-        Ok(Update::Reasoning(text)) => {
-          self.reasoning.push_str(&text);
-          changed = true;
-        }
         Ok(Update::Warning(message)) => {
           self.warn(message);
           changed = true;
@@ -1169,10 +1225,6 @@ impl Chat {
   fn pending_transcript(&self) -> String {
     let mut output = String::new();
 
-    if !self.reasoning.is_empty() {
-      output.push_str(&format!("{}\n{}\n\n", tr("reasoning"), self.reasoning));
-    }
-
     if !self.model_output.is_empty() {
       output.push_str(&self.model_output);
     }
@@ -1231,6 +1283,8 @@ mod live_agent_tests {
         chat.conversation.messages.last()
       );
     };
+    assert!(chat.build_mode);
+    chat.action("/plan").unwrap();
     run(
       &mut chat,
       "Plan to create hello.txt containing hello. Give a short plan.",

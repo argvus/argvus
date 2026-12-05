@@ -17,13 +17,13 @@ use crate::{Message, OLLAMA_ENDPOINT, loopback_endpoint};
 type Error = Box<dyn std::error::Error + Send + Sync>;
 type Result<T> = std::result::Result<T, Error>;
 
-#[derive(Clone, Debug)]
+#[derive(Clone, PartialEq, Debug)]
 pub enum Model {
   Gguf(PathBuf),
   Ollama(String),
 }
 
-#[derive(Clone, Debug, serde::Deserialize, serde::Serialize)]
+#[derive(Clone, PartialEq, Debug, serde::Deserialize, serde::Serialize)]
 #[serde(default)]
 pub struct Options {
   pub device: String,
@@ -538,7 +538,7 @@ impl Runtime {
       body["parallel_tool_calls"] = json!(false);
     }
     if self.ollama && self._child.is_some() {
-      body["keep_alive"] = json!(0);
+      body["keep_alive"] = json!("5m");
     }
     if let Some(seed) = options.seed {
       if self.ollama {

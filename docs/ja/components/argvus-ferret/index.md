@@ -47,3 +47,15 @@ Plan ではファイルを参照できます。F6 で Build に移り、計画�
 - **自動** — 定義済みのネットワーク照会を許可.
 - **フルアクセス** — 確認なしで Build ツールを実行.
 - **読み取り専用** — ファイル変更を確認.
+
+ファイル編集時には操作とファイルパスのみが表示されます。
+
+## セッションと設定
+
+新しいセッションは Build で開始します。Plan はファイルを読み、Markdown で計画を提示します。
+
+- セッション (SQLite) — `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
+- 管理対象モデル — `$XDG_DATA_HOME/argvus/ferret/models/`.
+- ARGVUS の共有設定 — `~/.config/argvus/config/extensions.json` → `ferret.default_model`, `ferret.model_directory`, `ferret.inference`.
+
+`$XDG_DATA_HOME/argvus/prompt` → `$XDG_DATA_HOME/argvus/ferret`.

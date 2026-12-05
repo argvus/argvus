@@ -47,3 +47,15 @@ Plan منصوبے کی فائلیں پڑھ سکتا ہے۔ F6 سے Build میں 
 - **خودکار** — پہلے سے مقرر نیٹ ورک درخواست کی اجازت دیں.
 - **مکمل رسائی** — تصدیق کے بغیر Build ٹولز چلائیں.
 - **صرف پڑھیں** — فائل کی تبدیلیوں کی تصدیق کریں.
+
+فائل میں ترمیم پر صرف کارروائی اور فائل کا راستہ دکھایا جاتا ہے۔
+
+## سیشن اور ترتیبات
+
+نئے سیشن Build میں کھلتے ہیں۔ Plan فائلیں پڑھ کر Markdown میں منصوبہ دیتا ہے۔
+
+- سیشن (SQLite) — `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
+- ماڈل — `$XDG_DATA_HOME/argvus/ferret/models/`.
+- مشترکہ ARGVUS ترتیبات — `~/.config/argvus/config/extensions.json` → `ferret.default_model`, `ferret.model_directory`, `ferret.inference`.
+
+`$XDG_DATA_HOME/argvus/prompt` → `$XDG_DATA_HOME/argvus/ferret`.

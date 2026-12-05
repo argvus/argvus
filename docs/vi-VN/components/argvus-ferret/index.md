@@ -47,3 +47,15 @@ Xóa tệp / Ghi đè tệp đã thay đổi → `F6` Cho phép · `F7` Từ ch�
 - **Tự động** — Cho phép một truy vấn mạng định sẵn.
 - **Toàn quyền** — Chạy công cụ Build không cần xác nhận.
 - **Chỉ đọc** — Xác nhận thay đổi tệp.
+
+Khi sửa tệp, Ferret chỉ hiển thị thao tác và đường dẫn tệp.
+
+## Phiên và cấu hình
+
+Phiên mới mở ở chế độ Build. Plan đọc tệp và trình bày kế hoạch bằng Markdown.
+
+- Phiên (SQLite) — `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
+- Mô hình được quản lý — `$XDG_DATA_HOME/argvus/ferret/models/`.
+- Cấu hình ARGVUS dùng chung — `~/.config/argvus/config/extensions.json` → `ferret.default_model`, `ferret.model_directory`, `ferret.inference`.
+
+`$XDG_DATA_HOME/argvus/prompt` → `$XDG_DATA_HOME/argvus/ferret`.
