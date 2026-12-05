@@ -9,7 +9,7 @@ use crate::Permission;
 pub const AUTOMATIC_NETWORK_COMMAND: &str = "curl -q --head https://huggingface.co/";
 
 /// What a tool call does to the system.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Access {
   /// Reads, lists or searches files.
   Read,
@@ -48,7 +48,7 @@ pub struct Situation {
 }
 
 /// Why the user is asked. The frontend turns it into a localized prompt.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum ApprovalReason {
   /// Confirm the operation shown by its title.
   Confirm,

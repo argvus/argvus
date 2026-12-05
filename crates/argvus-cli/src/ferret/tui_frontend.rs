@@ -771,8 +771,20 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
         ));
       }
       let mut search_scroll = None;
-      if let Some((prompt, _)) = &chat.approval {
-        text.lines.push(ratatui::text::Line::raw(prompt.clone()));
+      if let Some(approval) = &chat.approval {
+        text
+          .lines
+          .push(ratatui::text::Line::raw(approval.prompt.clone()));
+        if let Some(reason) = &approval.reason {
+          text.lines.push(ratatui::text::Line::styled(
+            format!(
+              "{}: {reason}▏  {}",
+              tr("approval_reason"),
+              tr("approval_reason_keys")
+            ),
+            base.fg(theme.accent),
+          ));
+        }
       }
       let mut transcript_row = 0usize;
       let mut hits = Vec::new();
@@ -1430,12 +1442,52 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
     if info.is_none()
       && permission_index.is_none()
       && key.kind == KeyEventKind::Press
+      && let Some(approval) = chat.approval.as_mut()
+    {
+      use argvus_ferret::agent::ApprovalReply;
+      let plain = !key
+        .modifiers
+        .intersects(KeyModifiers::CONTROL | KeyModifiers::ALT);
+      // While a decline reason is typed, keys edit it; Esc returns to the
+      // choices.
+      if let Some(reason) = approval.reason.as_mut() {
+        match key.code {
+          KeyCode::Enter => {
+            let reason = std::mem::take(reason);
+            chat.answer(ApprovalReply::Declined(reason));
+          }
+          KeyCode::Esc => approval.reason = None,
+          KeyCode::Backspace => {
+            reason.pop();
+          }
+          KeyCode::Char(character) if plain => reason.push(character),
+          _ => {}
+        }
+        continue;
+      }
+      let reply = match key.code {
+        KeyCode::F(6) | KeyCode::Char('y') if plain => Some(ApprovalReply::Approved),
+        KeyCode::F(7) => Some(ApprovalReply::Declined(String::new())),
+        KeyCode::Char('a') if plain => Some(ApprovalReply::AlwaysAllow),
+        KeyCode::Char('s') if plain => Some(ApprovalReply::Stop),
+        KeyCode::Char('n') if plain => {
+          approval.reason = Some(String::new());
+          continue;
+        }
+        _ => None,
+      };
+      if let Some(reply) = reply {
+        chat.answer(reply);
+        continue;
+      }
+    }
+    if info.is_none()
+      && permission_index.is_none()
+      && key.kind == KeyEventKind::Press
       && matches!(key.code, KeyCode::F(6) | KeyCode::F(7))
     {
       let accept = key.code == KeyCode::F(6);
-      if let Some((_, reply)) = chat.approval.take() {
-        let _ = reply.send(accept);
-      } else if !accept {
+      if !accept {
         plan_dismissed = true;
       } else if !plan_dismissed
         && chat.generation.is_none()

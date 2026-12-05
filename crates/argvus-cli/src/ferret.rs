@@ -11,7 +11,7 @@ use std::thread;
 
 use argvus_ferret::agent::policy::{Access, ApprovalReason};
 use argvus_ferret::agent::{
-  AgentEvent, ApprovalPrompt, ApprovalReply, Approver, Stop, StrategyCache, TurnConfig,
+  AgentEvent, ApprovalPrompt, ApprovalReply, Approver, Grants, Stop, StrategyCache, TurnConfig,
   TurnOutcome, run_turn, shell,
 };
 use argvus_ferret::inference::{Model, Options, Runtime, StreamEvent};
@@ -79,8 +79,9 @@ enum Update {
     output: String,
     is_error: bool,
   },
-  TurnFinished(TurnOutcome),
-  Approval(String, mpsc::Sender<bool>),
+  /// The turn ended; the grants include those given during it.
+  TurnFinished(TurnOutcome, Grants),
+  Approval(String, mpsc::Sender<ApprovalReply>),
   Shell(String, io::Result<String>),
   Token(String),
   Progress(String),
@@ -135,14 +136,20 @@ impl Approver for ChannelApprover<'_> {
         return ApprovalReply::Canceled;
       }
       match wait.recv_timeout(std::time::Duration::from_millis(100)) {
-        Ok(true) => return ApprovalReply::Approved,
+        Ok(reply) => return reply,
         Err(mpsc::RecvTimeoutError::Timeout) => continue,
-        Ok(false) | Err(mpsc::RecvTimeoutError::Disconnected) => {
-          return ApprovalReply::Declined(tr("declined").into());
-        }
+        Err(mpsc::RecvTimeoutError::Disconnected) => return ApprovalReply::Canceled,
       }
     }
   }
+}
+
+/// A tool call waiting for the user's answer.
+struct PendingApproval {
+  prompt: String,
+  reply: mpsc::Sender<ApprovalReply>,
+  /// The reason being typed after choosing to decline.
+  reason: Option<String>,
 }
 
 /// The localized question for a tool call waiting for approval.
@@ -250,7 +257,7 @@ fn agent_updates(event: AgentEvent, context: u32) -> Vec<Update> {
 /// The error a stopped turn reports, if any.
 fn stop_error(stop: &Stop) -> Option<String> {
   match stop {
-    Stop::Answered | Stop::Canceled | Stop::Declined => None,
+    Stop::Answered | Stop::Canceled | Stop::Stopped => None,
     Stop::StepLimit => Some("Agent step limit reached".into()),
     Stop::ContextFull => Some(tr("context_full").into()),
     Stop::Failed(error) => Some(error.clone()),
@@ -259,7 +266,9 @@ fn stop_error(stop: &Stop) -> Option<String> {
 
 struct Chat {
   inference_worker: mpsc::Sender<InferenceJob>,
-  approval: Option<(String, mpsc::Sender<bool>)>,
+  approval: Option<PendingApproval>,
+  /// Tools the user allowed for the rest of this conversation.
+  grants: Grants,
   /// Index of the first message the running agent turn produces.
   turn_start: usize,
   cwd: PathBuf,
@@ -405,6 +414,7 @@ impl Chat {
     Ok(Self {
       inference_worker,
       approval: None,
+      grants: Grants::new(),
       turn_start: 0,
       workspace,
       cwd,
@@ -453,9 +463,17 @@ impl Chat {
       self.id = None;
       self.revision = 0;
       self.conversation = blank();
+      self.grants.clear();
       self.model_output.clear();
       self.status.clear();
       self.warnings.clear();
+    }
+  }
+
+  /// Answer the pending approval.
+  fn answer(&mut self, reply: ApprovalReply) {
+    if let Some(approval) = self.approval.take() {
+      let _ = approval.reply.send(reply);
     }
   }
 
@@ -680,6 +698,7 @@ impl Chat {
     let canceled = Arc::new(AtomicBool::new(false));
     let worker_cancel = Arc::clone(&canceled);
     self.turn_start = self.conversation.messages.len();
+    let mut grants = self.grants.clone();
     self
       .inference_worker
       .send(Box::new(move |state| {
@@ -698,6 +717,7 @@ impl Chat {
             root: &root,
             require_action: implementing,
             strategies,
+            grants: &mut grants,
           };
           let approver = ChannelApprover { sender: &sender };
           let mut forward = |event| {
@@ -717,7 +737,7 @@ impl Chat {
           ))
         });
         let _ = sender.send(match result {
-          Ok(outcome) => Update::TurnFinished(outcome),
+          Ok(outcome) => Update::TurnFinished(outcome, grants),
           Err(error) => Update::Finished(Err(error.to_string())),
         });
       }))
@@ -873,6 +893,7 @@ impl Chat {
       let previous_permission = self.conversation.permission;
       if path != self.cwd {
         self.conversation.permission = Permission::Ask;
+        self.grants.clear();
       }
       let previous = std::mem::replace(&mut self.cwd, path.clone());
       if self.id.is_some()
@@ -1128,12 +1149,15 @@ impl Chat {
           }
           changed = true;
         }
-        Ok(Update::TurnFinished(outcome)) => {
+        Ok(Update::TurnFinished(outcome, grants)) => {
           self.approval = None;
+          self.grants = grants;
           let canceled = generation.canceled.load(Ordering::Relaxed);
           self.generation = None;
           if canceled {
             self.status = tr("canceled").into();
+          } else if outcome.stop == Stop::Stopped {
+            self.status = tr("turn_stopped").into();
           } else if let Some(error) = stop_error(&outcome.stop) {
             self.warnings.push(error.clone());
             self.status = error;
@@ -1148,8 +1172,12 @@ impl Chat {
           }
           changed = true;
         }
-        Ok(Update::Approval(message, reply)) => {
-          self.approval = Some((message, reply));
+        Ok(Update::Approval(prompt, reply)) => {
+          self.approval = Some(PendingApproval {
+            prompt,
+            reply,
+            reason: None,
+          });
           changed = true;
         }
         Ok(Update::Token(text)) => {
@@ -1456,8 +1484,8 @@ mod live_agent_tests {
       while chat.generation.is_some() {
         chat.poll();
         assert!(start.elapsed().as_secs() < 240);
-        if let Some((_, reply)) = chat.approval.take() {
-          reply.send(false).unwrap();
+        if chat.approval.is_some() {
+          chat.answer(ApprovalReply::Declined(String::new()));
         }
         thread::sleep(std::time::Duration::from_millis(25));
       }

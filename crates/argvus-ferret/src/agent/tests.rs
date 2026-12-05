@@ -157,6 +157,7 @@ struct Harness {
   model: Model,
   options: Options,
   strategies: StrategyCache,
+  grants: Grants,
 }
 
 impl Harness {
@@ -168,6 +169,7 @@ impl Harness {
       model: Model::Ollama("scripted".into()),
       options: Options::default(),
       strategies: StrategyCache::new(),
+      grants: Grants::new(),
     }
   }
 
@@ -193,6 +195,7 @@ impl Harness {
       root: self.project.path(),
       require_action,
       strategies: &mut self.strategies,
+      grants: &mut self.grants,
     };
     let outcome = run_turn(
       backend,
@@ -656,11 +659,60 @@ fn an_invalid_structured_reply_is_retried_instead_of_ending_the_turn() {
 }
 
 #[test]
-fn declined_approval_ends_the_turn_with_the_reason() {
+fn declined_approval_tells_the_model_and_the_turn_goes_on() {
+  for (reason, expected) in [
+    ("keep it", "User declined: keep it"),
+    ("  ", "User declined this call."),
+  ] {
+    let mut harness = Harness::new();
+    let backend = ScriptedBackend::new(
+      true,
+      vec![
+        Reply::Call("delete", json!({"path": "a.txt"})),
+        Reply::Text("Kept a.txt."),
+      ],
+    );
+    let approver = ScriptedApprover::new(vec![ApprovalReply::Declined(reason.into())]);
+    let (outcome, events) = harness.run(
+      &backend,
+      &approver,
+      true,
+      Permission::Ask,
+      false,
+      &not_canceled(),
+    );
+    assert_eq!(outcome.stop, Stop::Answered);
+    assert_eq!(*approver.asked.borrow(), [ApprovalReason::Confirm]);
+    assert!(harness.project.path().join("a.txt").exists());
+    assert_eq!(
+      results(&outcome),
+      [("call_0".into(), expected.into(), true)]
+    );
+    assert_eq!(outcome.messages.last().unwrap().content, "Kept a.txt.");
+    assert!(
+      events
+        .iter()
+        .any(|event| matches!(event, AgentEvent::ToolFinished { is_error: true, .. }))
+    );
+  }
+}
+
+#[test]
+fn always_allow_skips_later_approvals_of_the_same_tool_and_reason() {
   let mut harness = Harness::new();
-  let backend = ScriptedBackend::new(true, vec![Reply::Call("delete", json!({"path": "a.txt"}))]);
-  let approver = ScriptedApprover::new(vec![ApprovalReply::Declined("Declined".into())]);
-  let (outcome, events) = harness.run(
+  for name in ["b.txt", "c.txt"] {
+    std::fs::write(harness.project.path().join(name), name).unwrap();
+  }
+  let backend = ScriptedBackend::new(
+    true,
+    vec![
+      Reply::Call("delete", json!({"path": "a.txt"})),
+      Reply::Call("delete", json!({"path": "b.txt"})),
+      Reply::Text("Removed."),
+    ],
+  );
+  let approver = ScriptedApprover::new(vec![ApprovalReply::AlwaysAllow]);
+  let (outcome, _) = harness.run(
     &backend,
     &approver,
     true,
@@ -668,18 +720,64 @@ fn declined_approval_ends_the_turn_with_the_reason() {
     false,
     &not_canceled(),
   );
-  assert_eq!(outcome.stop, Stop::Declined);
-  assert_eq!(*approver.asked.borrow(), [ApprovalReason::Confirm]);
-  assert!(harness.project.path().join("a.txt").exists());
-  let result = outcome.messages.last().unwrap();
-  assert_eq!(result.role, Role::Tool);
-  assert!(result.is_error);
-  assert_eq!(result.content, "Tool failed: Declined");
-  assert!(
-    events
-      .iter()
-      .any(|event| matches!(event, AgentEvent::ToolFinished { is_error: true, .. }))
+  assert_eq!(outcome.stop, Stop::Answered);
+  assert_eq!(approver.asked.borrow().len(), 1);
+  assert!(!harness.project.path().join("b.txt").exists());
+  // The grant lasts for the session: the next turn does not ask either,
+  // while a command still needs its own approval.
+  let backend = ScriptedBackend::new(
+    true,
+    vec![
+      Reply::Calls(vec![
+        ("delete", json!({"path": "c.txt"})),
+        ("shell", json!({"command": "true", "network": true})),
+      ]),
+      Reply::Text("Done."),
+    ],
   );
+  let approver = ScriptedApprover::new(vec![ApprovalReply::Declined(String::new())]);
+  harness.run(
+    &backend,
+    &approver,
+    true,
+    Permission::Ask,
+    false,
+    &not_canceled(),
+  );
+  assert!(!harness.project.path().join("c.txt").exists());
+  assert_eq!(
+    *approver.asked.borrow(),
+    [ApprovalReason::Command(policy::Access::Network)]
+  );
+}
+
+#[test]
+fn stop_at_an_approval_ends_the_turn_and_answers_the_remaining_calls() {
+  let mut harness = Harness::new();
+  let backend = ScriptedBackend::new(
+    true,
+    vec![Reply::Calls(vec![
+      ("read", json!({"path": "a.txt"})),
+      ("delete", json!({"path": "a.txt"})),
+      ("list", json!({"path": "."})),
+    ])],
+  );
+  let approver = ScriptedApprover::new(vec![ApprovalReply::Stop]);
+  let (outcome, _) = harness.run(
+    &backend,
+    &approver,
+    true,
+    Permission::Ask,
+    false,
+    &not_canceled(),
+  );
+  assert_eq!(outcome.stop, Stop::Stopped);
+  assert!(harness.project.path().join("a.txt").exists());
+  let stored = results(&outcome);
+  assert_eq!(stored.len(), 3);
+  assert_eq!(stored[1].1, "User stopped the turn before this call.");
+  assert_eq!(stored[2].1, NOT_RUN);
+  assert_eq!(backend.sent().len(), 1);
 }
 
 #[test]
@@ -815,6 +913,7 @@ fn call_ids_continue_after_earlier_turns() {
     root: harness.project.path(),
     require_action: false,
     strategies: &mut harness.strategies,
+    grants: &mut harness.grants,
   };
   let outcome = run_turn(
     &backend,

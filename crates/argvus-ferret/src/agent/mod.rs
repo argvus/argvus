@@ -116,11 +116,27 @@ pub struct ApprovalPrompt<'a> {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ApprovalReply {
   Approved,
-  /// Declined, with the text the model receives as the reason.
+  /// Approve this call and every later call of the same tool for the same
+  /// reason in this session.
+  AlwaysAllow,
+  /// Declined with an optional reason; the model reads it and the turn
+  /// goes on.
   Declined(String),
+  /// Decline and end the turn.
+  Stop,
   /// The turn was canceled while waiting.
   Canceled,
 }
+
+/// A tool the user allowed for one approval reason during the session.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub struct Grant {
+  pub tool: String,
+  pub reason: ApprovalReason,
+}
+
+/// Approvals the user granted with `ApprovalReply::AlwaysAllow`.
+pub type Grants = std::collections::HashSet<Grant>;
 
 /// Asks the user to approve a tool call.
 pub trait Approver {
@@ -158,8 +174,8 @@ pub enum AgentEvent {
 pub enum Stop {
   Answered,
   Canceled,
-  /// The user declined a tool call.
-  Declined,
+  /// The user stopped the turn at an approval.
+  Stopped,
   StepLimit,
   /// The latest turn and the system prompt exceed the context.
   ContextFull,
@@ -186,6 +202,8 @@ pub struct TurnConfig<'a> {
   /// The turn implements a plan and must act through a tool.
   pub require_action: bool,
   pub strategies: &'a mut StrategyCache,
+  /// Approvals granted for the session; `AlwaysAllow` adds to them.
+  pub grants: &'a mut Grants,
 }
 
 /// Run one Plan or Build turn. `messages` is the request transcript: the
@@ -586,28 +604,45 @@ impl<'a> Turn<'a> {
       Decision::Allow => {}
       Decision::Deny(_) => return failure(PLAN_ONLY_PROMPT.into()),
       Decision::Ask(reason) => {
-        let target = (reason == ApprovalReason::OverwriteChanged)
-          .then(|| arguments.get("path").and_then(Value::as_str))
-          .flatten()
-          .map(|path| tool_root.join(path));
-        let prompt = ApprovalPrompt {
+        let grant = Grant {
+          tool: call.name.clone(),
           reason,
-          call,
-          project: root,
-          target,
         };
-        match approver.ask(&prompt, canceled) {
-          ApprovalReply::Approved => {}
-          ApprovalReply::Declined(reason) => {
-            if self.awaiting_action {
-              self.force_call = true;
+        if !self.config.grants.contains(&grant) {
+          let target = (reason == ApprovalReason::OverwriteChanged)
+            .then(|| arguments.get("path").and_then(Value::as_str))
+            .flatten()
+            .map(|path| tool_root.join(path));
+          let prompt = ApprovalPrompt {
+            reason,
+            call,
+            project: root,
+            target,
+          };
+          match approver.ask(&prompt, canceled) {
+            ApprovalReply::Approved => {}
+            ApprovalReply::AlwaysAllow => {
+              self.config.grants.insert(grant);
             }
-            return Called::Last {
-              output: format!("Tool failed: {reason}"),
-              stop: Stop::Declined,
-            };
+            ApprovalReply::Declined(reason) => {
+              if self.awaiting_action {
+                self.force_call = true;
+              }
+              let reason = reason.trim();
+              return failure(if reason.is_empty() {
+                "User declined this call.".into()
+              } else {
+                format!("User declined: {reason}")
+              });
+            }
+            ApprovalReply::Stop => {
+              return Called::Last {
+                output: "User stopped the turn before this call.".into(),
+                stop: Stop::Stopped,
+              };
+            }
+            ApprovalReply::Canceled => return Called::Interrupted(Stop::Canceled),
           }
-          ApprovalReply::Canceled => return Called::Interrupted(Stop::Canceled),
         }
       }
     }
@@ -635,7 +670,7 @@ impl<'a> Turn<'a> {
   /// shown. A completed Plan reply that does not end in a question is a plan.
   fn finish(mut self, stop: Stop) -> TurnOutcome {
     if !self.visible.is_empty() {
-      let completed = matches!(stop, Stop::Answered | Stop::Declined);
+      let completed = matches!(stop, Stop::Answered | Stop::Stopped);
       let role = if completed && !self.config.build && !self.visible.trim_end().ends_with('?') {
         Role::Plan
       } else {
