@@ -30,3 +30,9 @@ Die Eingabe bricht automatisch um und wächst auf bis zu sechs sichtbare Zeilen.
 Die Modellauswahl öffnet sich unten. Ein Punkt kennzeichnet das aktuelle Modell. Die zweite Spalte zeigt verfügbare GGUF-Metadaten oder Ollama-Details.
 
 Die Shell-Ausgabe erscheint eingeklappt unter dem Befehl. Ctrl+T klappt sie aus. Skill-Vorschläge verwenden AGENTS.md und das Skill-Verzeichnis des Projekts.
+
+Der Chat zeigt formatiertes Markdown mit Syntaxhervorhebung für erkannte Codeblöcke. `Ctrl+O` kopiert das ursprüngliche Markdown einschließlich der Blockbegrenzungen und Sprachangaben.
+
+Plan kann Projektdateien lesen. F6 setzt den Vorschlag in Build um und erlaubt das Erstellen und Bearbeiten von Dateien. Bei Shell-Befehlen führt F6 den angezeigten Befehl aus, F7 lehnt ihn ab. Ctrl+T zeigt die Ergebnisse.
+
+Datei löschen / Geänderte Datei überschreiben → `F6` Zulassen · `F7` Ablehnen.

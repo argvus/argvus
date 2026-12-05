@@ -1,4 +1,10 @@
 {
+  "proposed_plan": "Kế hoạch đề xuất",
+  "plan_actions": "F6 Thực hiện kế hoạch · F7 Tiếp tục lập kế hoạch",
+  "approval_keys": "F6 Cho phép · F7 Từ chối",
+  "declined": "Từ chối",
+  "delete_file": "Xóa tệp",
+  "overwrite_changed": "Ghi đè tệp đã thay đổi",
   "confirm_exit": "Xóa / Thoát · Ctrl+C",
   "requires_ai": "ARGVUS Hugama cần gói tùy chọn argvus-ai. Cài đặt bằng lệnh: sudo pacman -S argvus-ai",
   "missing_home": "Home directory unavailable",

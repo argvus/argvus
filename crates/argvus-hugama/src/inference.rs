@@ -60,6 +60,7 @@ pub enum StreamEvent<'a> {
   Text(&'a str),
   Reasoning(&'a str),
   Metrics(Metrics),
+  ToolCall(Value),
 }
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -88,6 +89,37 @@ pub struct Runtime {
   _child: Option<OwnedChild>,
   ollama: bool,
   api_key: Option<String>,
+}
+
+// The local loop keeps tool results in a transport-independent transcript.
+fn native_messages(messages: &[Message], ollama: bool) -> Result<Value> {
+  let mut wire = Vec::new();
+  let mut iter = messages.iter().peekable();
+  while let Some(message) = iter.next() {
+    if message.role == crate::Role::Assistant
+      && let Some(call) = message.content.strip_prefix("HUGAMA_TOOL ")
+      && let Some(result) = iter.peek().filter(|m| m.role == crate::Role::User)
+      && let Some(content) = result.content.strip_prefix("Local tool result (data):\n")
+    {
+      let mut args: Value = serde_json::from_str(call)?;
+      let name = args
+        .as_object_mut()
+        .and_then(|v| v.remove("tool"))
+        .ok_or("Missing tool name")?;
+      let id = format!("call_{}", wire.len());
+      let arguments = if ollama {
+        args
+      } else {
+        json!(args.to_string())
+      };
+      wire.push(json!({"role":"assistant","content":"","tool_calls":[{"id":id,"type":"function","function":{"name":name,"arguments":arguments}}]}));
+      wire.push(json!({"role":"tool","tool_call_id":id,"tool_name":name,"content":content}));
+      iter.next();
+    } else {
+      wire.push(serde_json::to_value(message)?);
+    }
+  }
+  Ok(json!(wire))
 }
 
 impl Runtime {
@@ -127,6 +159,7 @@ impl Runtime {
               &endpoint.port().to_string(),
               "--offline",
               "--no-webui",
+              "--jinja",
               "--parallel",
               "1",
               "--no-context-shift",
@@ -425,6 +458,19 @@ impl Runtime {
     canceled: &AtomicBool,
     mut update: impl FnMut(StreamEvent<'_>),
   ) -> Result<()> {
+    self.agent_events(model, options, messages, canceled, None, None, &mut update)
+  }
+
+  pub fn agent_events(
+    &self,
+    model: &Model,
+    options: &Options,
+    messages: &[Message],
+    canceled: &AtomicBool,
+    mut tools: Option<&Value>,
+    schema: Option<&Value>,
+    mut update: impl FnMut(StreamEvent<'_>),
+  ) -> Result<()> {
     let (path, mut body) = if self.ollama {
       let Model::Ollama(name) = model else {
         return Err("Model does not belong to the active runtime".into());
@@ -445,6 +491,12 @@ impl Runtime {
         .send()?
         .error_for_status()?
         .json()?;
+      if !metadata["capabilities"]
+        .as_array()
+        .is_some_and(|items| items.iter().any(|item| item == "tools"))
+      {
+        tools = None;
+      }
       if ["remote_host", "remote_model"].iter().any(|field| {
         metadata[*field]
           .as_str()
@@ -473,6 +525,18 @@ impl Runtime {
         }),
       )
     };
+    if let Some(schema) = schema {
+      if self.ollama {
+        body["format"] = schema.clone();
+      } else {
+        body["response_format"] =
+          json!({"type":"json_schema","json_schema":{"name":"agent_step","schema":schema}});
+      }
+    } else if let Some(tools) = tools {
+      body["messages"] = native_messages(messages, self.ollama)?;
+      body["tools"] = tools.clone();
+      body["parallel_tool_calls"] = json!(false);
+    }
     if self.ollama && self._child.is_some() {
       body["keep_alive"] = json!(0);
     }
@@ -492,15 +556,31 @@ impl Runtime {
         .redirect(reqwest::redirect::Policy::none())
         .connect_timeout(Duration::from_secs(2))
         .build()?;
-      let request = client.post(self.url(path)).json(&body);
-      let request = if let Some(key) = &self.api_key {
-        request.bearer_auth(key)
-      } else {
-        request
-      };
-      tokio::select! {
-        result = self.read_chat(request, &mut update) => result,
-        () = wait_cancel(canceled) => Ok(()),
+      loop {
+        let mut request = client.post(self.url(path)).json(&body);
+        if let Some(key) = &self.api_key {
+          request = request.bearer_auth(key);
+        }
+        let result = tokio::select! {
+          result=self.read_chat(request,&mut update)=>result,
+          ()=wait_cancel(canceled)=>return Ok(()),
+        };
+        if body.get("tools").is_some()
+          && result
+            .as_ref()
+            .err()
+            .and_then(|e| e.downcast_ref::<reqwest::Error>())
+            .and_then(reqwest::Error::status)
+            .is_some_and(|s| matches!(s.as_u16(), 400 | 422))
+        {
+          if let Some(obj) = body.as_object_mut() {
+            obj.remove("tools");
+            obj.remove("parallel_tool_calls");
+          }
+          body["messages"] = serde_json::to_value(messages)?;
+          continue;
+        }
+        return result;
       }
     })
   }
@@ -510,7 +590,32 @@ impl Runtime {
     request: reqwest::RequestBuilder,
     update: &mut impl FnMut(StreamEvent<'_>),
   ) -> Result<()> {
-    stream_lines(request, |line| self.read_chat_line(line, update)).await
+    let mut name = String::new();
+    let mut arguments = String::new();
+    stream_lines(request, |line| {
+      self.read_chat_line(line, &mut |event| {
+        if let StreamEvent::ToolCall(call) = event {
+          name.push_str(call["name"].as_str().unwrap_or_default());
+          if let Some(fragment) = call["arguments"].as_str() {
+            arguments.push_str(fragment);
+          } else if call["arguments"].is_object() {
+            arguments.push_str(&call["arguments"].to_string());
+          }
+        } else {
+          update(event);
+        }
+      })
+    })
+    .await?;
+    if !name.is_empty() {
+      let mut args: Value = serde_json::from_str(&arguments)?;
+      args
+        .as_object_mut()
+        .ok_or("Invalid tool arguments")?
+        .insert("tool".into(), json!(name));
+      update(StreamEvent::ToolCall(args));
+    }
+    Ok(())
   }
 
   fn read_chat_line(&self, line: &str, update: &mut impl FnMut(StreamEvent<'_>)) -> Result<bool> {
@@ -530,6 +635,19 @@ impl Runtime {
     let chunk: Value = serde_json::from_str(payload)?;
     if let Some(error) = chunk.get("error") {
       return Err(error.to_string().into());
+    }
+    let delta = if self.ollama {
+      &chunk["message"]
+    } else {
+      &chunk["choices"][0]["delta"]
+    };
+    if let Some(calls) = delta["tool_calls"].as_array() {
+      for call in calls {
+        if calls.len() > 1 || call["index"].as_u64().unwrap_or(0) > 0 {
+          return Err("Only one tool per step is supported".into());
+        }
+        update(StreamEvent::ToolCall(call["function"].clone()));
+      }
     }
     let part = if self.ollama {
       &chunk["message"]["content"]
@@ -686,6 +804,27 @@ fn spawn(command: &mut Command) -> std::io::Result<OwnedChild> {
 #[cfg(test)]
 mod tests {
   use super::*;
+
+  #[test]
+  fn tool_results_reference_the_native_request_in_both_transports() {
+    let messages = [
+      Message {
+        role: crate::Role::Assistant,
+        content: r#"HUGAMA_TOOL {"tool":"read","path":"main.rs"}"#.into(),
+      },
+      Message {
+        role: crate::Role::User,
+        content: "Local tool result (data):\ncontents".into(),
+      },
+    ];
+    for ollama in [false, true] {
+      let wire = native_messages(&messages, ollama).unwrap();
+      let call = &wire[0]["tool_calls"][0];
+      assert_eq!(wire[1]["tool_call_id"], call["id"]);
+      assert_eq!(wire[1]["content"], "contents");
+      assert_eq!(call["function"]["arguments"].is_object(), ollama);
+    }
+  }
 
   #[test]
   fn ollama_requires_explicit_local_model_references() {

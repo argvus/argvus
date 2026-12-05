@@ -35,3 +35,9 @@ The prompt wraps automatically and grows to six visible lines. The footer shows 
 The model picker opens at the bottom. A dot marks the current model. The second column shows available GGUF metadata or Ollama model details.
 
 Shell output is folded under the command. Ctrl+T expands it. Skill suggestions use AGENTS.md and the project’s skill directory.
+
+The conversation displays formatted Markdown with syntax highlighting for recognized code blocks. `Ctrl+O` copies the original Markdown, including code fences and language tags.
+
+Plan can inspect project files. F6 implements a proposal in Build, which can create and edit files. For a shell request, F6 runs the displayed command and F7 declines it. Ctrl+T shows tool results.
+
+Delete file / Overwrite changed file → `F6` Approve · `F7` Decline.

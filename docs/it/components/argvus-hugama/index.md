@@ -30,3 +30,9 @@ Il testo va a capo automaticamente fino a sei righe visibili. Durante la pianifi
 Il selettore si apre in basso. Un punto indica il modello attivo. La seconda colonna mostra i metadati GGUF o i dettagli Ollama disponibili.
 
 L’output della shell appare compresso sotto il comando. Ctrl+T lo espande. I suggerimenti usano AGENTS.md e la cartella delle skill del progetto.
+
+La conversazione mostra Markdown formattato con evidenziazione della sintassi per i blocchi di codice riconosciuti. `Ctrl+O` copia il Markdown originale con delimitatori e linguaggio.
+
+Plan può consultare i file. F6 avvia la proposta in Build, che può creare e modificare file. Per i comandi shell, F6 esegue il comando e F7 lo rifiuta. Ctrl+T mostra i risultati.
+
+Elimina file / Sovrascrivi file modificato → `F6` Approva · `F7` Rifiuta.

@@ -14,6 +14,7 @@ use argvus_hugama::{Conversation, History, Message, Role};
 
 use crate::exec::{Failure, Outcome, is_executable};
 
+mod agent;
 mod shell;
 mod tui_frontend;
 
@@ -65,6 +66,8 @@ pub fn run(args: &[OsString]) -> Outcome {
 type ModelDescriptions = std::collections::HashMap<String, String>;
 
 enum Update {
+  ToolLog(String),
+  Approval(String, mpsc::Sender<bool>),
   Shell(String, io::Result<String>),
   Token(String),
   Reasoning(String),
@@ -91,6 +94,7 @@ impl Drop for Generation {
 }
 
 struct Chat {
+  approval: Option<(String, mpsc::Sender<bool>)>,
   build_mode: bool,
   cwd: PathBuf,
   workspace: Option<PathBuf>,
@@ -194,6 +198,7 @@ impl Chat {
       return Err(Failure::new(tr("invalid_workspace")));
     }
     Ok(Self {
+      approval: None,
       build_mode: false,
       workspace,
       cwd,
@@ -264,7 +269,7 @@ impl Chat {
       .messages
       .iter()
       .rev()
-      .find(|message| message.role == Role::Assistant)
+      .find(|message| matches!(message.role, Role::Assistant | Role::Plan))
     else {
       return;
     };
@@ -323,15 +328,39 @@ impl Chat {
         .iter()
         .rposition(|message| message.role == Role::User)
         .ok_or_else(|| Failure::new(tr("no_user_turn")))?;
+      if self.conversation.messages[index + 1..]
+        .iter()
+        .any(|m| m.content.starts_with("[Hugama tool]"))
+      {
+        return Err(Failure::new(
+          "This turn executed tools. Send a new request to continue.",
+        ));
+      }
       let input = edit
         .unwrap_or(&self.conversation.messages[index].content)
         .to_owned();
-      return self.send_message(model_name, &input, Some(index));
+      return self.send_message(model_name, &input, Some(index), false);
     }
     if input.starts_with('/') {
       return self.action(input.trim());
     }
-    self.send_message(model_name, input, None)
+    self.send_message(model_name, input, None, false)
+  }
+
+  fn implement_plan(&mut self, model: &str) -> Result<(), Failure> {
+    let request = self
+      .conversation
+      .messages
+      .iter()
+      .rev()
+      .find(|m| m.role == Role::User)
+      .map(|m| m.content.as_str())
+      .unwrap_or_default();
+    let input = format!(
+      "Implement the proposed plan in the current project. Follow the filenames and requirements in the original request:\n{request}"
+    );
+    self.build_mode = true;
+    self.send_message(model, &input, None, true)
   }
 
   fn send_message(
@@ -339,6 +368,7 @@ impl Chat {
     model_name: &str,
     input: &str,
     replace: Option<usize>,
+    implementing: bool,
   ) -> Result<(), Failure> {
     self.model_output.clear();
     let model_name = model_name.trim();
@@ -390,6 +420,11 @@ impl Chat {
     }
     self.reasoning.clear();
     let mut messages = self.conversation.messages.clone();
+    for m in &mut messages {
+      if m.role == Role::Plan {
+        m.role = Role::Assistant;
+      }
+    }
     if !references.is_empty() {
       messages.insert(
         0,
@@ -411,6 +446,33 @@ impl Chat {
         },
       );
     }
+    let format_guidance = "By default, answer in Markdown. Use inline backticks for commands and identifiers. Put code examples inside triple-backtick fences with the language when known. Follow explicit requests for a different output format.";
+    let build = self.build_mode;
+    let root = self.cwd.clone();
+    let mode = if build {
+      "You are the coding agent. To create a file use write with path and content directly. Use read before modifying an existing file. Shell is for running terminal commands such as tests. Never use shell to perform file edits."
+    } else {
+      "Plan mode. Write a concise implementation plan for the coding agent that will do the work in the current directory. Use exactly the paths specified by the user. Use Markdown headings and blank lines between steps. Do not give a manual tutorial or example tool calls. Ask a question when clarification is needed."
+    };
+    let format_guidance = format!(
+      "{format_guidance} {mode} Use the provided function tools. If functions are unavailable, output only HUGAMA_TOOL followed by a JSON object with tool and its arguments, e.g. HUGAMA_TOOL {{\"tool\":\"list\",\"path\":\".\"}}. Available tools: list (path, use . for project root), read (path), search (path and literal query){}; paths are project-relative. After receiving the result continue the task. Never claim an operation succeeded without a tool result.",
+      if build {
+        ", write (path, content), delete (path), shell (command; requires user approval)"
+      } else {
+        ""
+      }
+    );
+    if let Some(system) = messages.first_mut().filter(|m| m.role == Role::System) {
+      system.content = format!("{format_guidance}\n\n{}", system.content);
+    } else {
+      messages.insert(
+        0,
+        Message {
+          role: Role::System,
+          content: format_guidance.into(),
+        },
+      );
+    }
     let options = self.options.clone();
     let model_lock = self.directory.join("inference.lock");
     let (sender, events) = mpsc::channel();
@@ -422,78 +484,220 @@ impl Chat {
 
         let exact = matches!(model, Model::Gguf(_));
         let budget = options.context.saturating_sub(options.max_tokens) as usize;
-        let mut omitted = 0;
-        loop {
+        let mut reads = std::collections::HashMap::new();
+        let mut current_turn = messages.len() - 1;
+        let tools = agent::tools(build);
+        let schema = agent::action_schema(&tools);
+        let mut structured = implementing;
+        let mut needs_action = implementing;
+        for _ in 0..16 {
+          if structured {
+            messages.push(Message{role:Role::User,content:"Choose the appropriate tool for the requested task. Return JSON of the form {\"tool\":\"write\",\"arguments\":{\"path\":\"filename\",\"content\":\"file contents\"}} for file creation. Never prefix a relative filename with a slash. For other operations choose the corresponding tool.".into()});
+          }
+          let mut omitted = 0;
+          loop {
+            if worker_cancel.load(Ordering::Relaxed) {
+              return Ok(());
+            }
+            let tokens = if exact {
+              runtime.llama_chat_tokens(&messages)?
+            } else {
+              // The Ollama API reports actual usage after evaluation. Before
+              // sending, use a conservative byte-based estimate including roles.
+              16 + messages
+                .iter()
+                .map(|message| message.content.len().div_ceil(2) + 8)
+                .sum::<usize>()
+            };
+            if tokens <= budget {
+              let key = if exact {
+                "context"
+              } else {
+                "estimated_context"
+              };
+              if omitted > 0 {
+                let _ = sender.send(Update::Warning(format!("{}: {omitted}", tr("omitted"))));
+              }
+              let _ = sender.send(Update::Progress(format!(
+                "{}: {tokens}/{budget} · {}: {omitted}",
+                tr(key),
+                tr("omitted"),
+              )));
+              break;
+            }
+            let Some(first) = messages
+              .iter()
+              .position(|message| message.role == Role::User)
+            else {
+              return Err(tr("context_full").into());
+            };
+            let Some(next) = messages[first + 1..]
+              .iter()
+              .position(|message| message.role == Role::User)
+            else {
+              return Err(tr("context_full").into());
+            };
+            let end = first + next + 1;
+            if end > current_turn {
+              return Err(tr("context_full").into());
+            }
+            current_turn -= end - first;
+            messages.drain(first..end);
+            omitted += 1;
+          }
+          let mut answer = String::new();
+          let mut visible = false;
+          let mut native = None;
+          runtime.agent_events(
+            &model,
+            &options,
+            &messages,
+            &worker_cancel,
+            Some(&tools),
+            structured.then_some(&schema),
+            |event| {
+              let update = match event {
+                StreamEvent::Text(text) => {
+                  answer.push_str(text);
+                  if structured || needs_action {return;}
+                  if visible {
+                    Update::Token(text.into())
+                  } else {
+                    let trimmed = answer.trim_start();
+                    if "HUGAMA_TOOL".starts_with(trimmed) || trimmed.starts_with("HUGAMA_TOOL") {
+                      return;
+                    }
+                    visible = true;
+                    Update::Token(answer.clone())
+                  }
+                }
+                StreamEvent::ToolCall(value) => {
+                  native = Some(value);
+                  return;
+                }
+                StreamEvent::Reasoning(text) => Update::Reasoning(text.into()),
+                StreamEvent::Metrics(metrics) => {
+                  let mut values = Vec::new();
+                  if let Some(tokens) = metrics.prompt_tokens {
+                    values.push(format!("{}: {tokens}", tr("prompt_tokens")));
+                  }
+                  if let Some(tokens) = metrics.output_tokens {
+                    values.push(format!("{}: {tokens}", tr("output_tokens")));
+                  }
+                  if let Some(rate) = metrics.output_tokens_per_second {
+                    values.push(format!("{rate:.1} tokens/s"));
+                  }
+                  if values.is_empty() {
+                    return;
+                  }
+                  Update::Progress(values.join(" · "))
+                }
+              };
+              if sender.send(update).is_err() {
+                worker_cancel.store(true, Ordering::Relaxed);
+              }
+            },
+          )?;
           if worker_cancel.load(Ordering::Relaxed) {
             return Ok(());
           }
-          let tokens = if exact {
-            runtime.llama_chat_tokens(&messages)?
+          if structured {
+            let decision:serde_json::Value=serde_json::from_str(answer.trim())?;
+            let mut args=decision["arguments"].clone();
+            args.as_object_mut().ok_or("Missing tool arguments")?.insert("tool".into(),decision["tool"].clone());
+            answer=format!("HUGAMA_TOOL {args}");
+            structured=false;
+          }
+          if let Some(value) = native {
+            answer = format!("HUGAMA_TOOL {value}");
+          }
+          let Some(json) = answer.trim().strip_prefix("HUGAMA_TOOL") else {
+            if needs_action {
+              structured=true;
+              messages.push(Message{role: Role::User,content:"Select the next actual local operation to implement my request. Return only its JSON object with tool and arguments at top level. Use the exact project-relative path I requested.".into()});
+              continue;
+            }
+            return Ok(());
+          };
+          let action = match serde_json::from_str::<agent::Action>(json.trim()) {
+            Ok(action)=>action,
+            Err(error)=>{messages.push(Message{role:Role::User,content:format!("Invalid tool call: {error}. Retry using the declared fields.")}); structured=true;continue;}
+          };
+          let title = match &action {
+            agent::Action::Delete { path } => format!("{} {}", tr("delete_file"), path.display()),
+            agent::Action::Search { path, .. } => format!("Search {}", path.display()),
+            agent::Action::Read { path } => format!("Read {}", path.display()),
+            agent::Action::List { path } => format!("List {}", path.display()),
+            agent::Action::Write { path, .. } => format!("Write {}", path.display()),
+            agent::Action::Shell { command } => format!("Shell {}", command.escape_default()),
+          };
+          let mut confirmation = None;
+          if build {
+            match &action {
+              agent::Action::Shell { command } => {
+                confirmation = Some(format!("{} $ {}", root.display(), command.escape_default()))
+              }
+              agent::Action::Delete { path } => {
+                let current = argvus_hugama::workspace::read_text(&root, path, 65536)?;
+                reads.insert(path.clone(), current);
+                confirmation = Some(format!("{} {}", tr("delete_file"), path.display()));
+              }
+              agent::Action::Write { path, .. } if reads.contains_key(path) => {
+                let current = argvus_hugama::workspace::read_text(&root, path, 65536)?;
+                if reads.get(path) != Some(&current) {
+                  reads.insert(path.clone(), current);
+                  confirmation = Some(format!("{} {}", tr("overwrite_changed"), path.display()));
+                }
+              }
+              _ => {}
+            }
+          }
+          let accepted = if let Some(prompt) = confirmation {
+            let (reply, wait) = mpsc::channel();
+            sender
+              .send(Update::Approval(
+                format!("{prompt}  {}", tr("approval_keys")),
+                reply,
+              ))
+              .map_err(|_| "Session closed")?;
+            loop {
+              if worker_cancel.load(Ordering::Relaxed) {
+                return Ok(());
+              }
+              match wait.recv_timeout(std::time::Duration::from_millis(100)) {
+                Ok(accept) => break accept,
+                Err(mpsc::RecvTimeoutError::Timeout) => continue,
+                _ => break false,
+              }
+            }
           } else {
-            // The Ollama API reports actual usage after evaluation. Before
-            // sending, use a conservative byte-based estimate including roles.
-            16 + messages
-              .iter()
-              .map(|message| message.content.len().div_ceil(2) + 8)
-              .sum::<usize>()
+            true
           };
-          if tokens <= budget {
-            let key = if exact {
-              "context"
-            } else {
-              "estimated_context"
-            };
-            if omitted > 0 {
-              let _ = sender.send(Update::Warning(format!("{}: {omitted}", tr("omitted"))));
+          let outcome = if !accepted {
+            Err(io::Error::other(tr("declined")))
+          } else {
+            match action {
+              agent::Action::Shell { command } if build => {
+                shell::run(&root, &command, &worker_cancel)
+              }
+              action => action.run(&root, build, &mut reads),
             }
-            let _ = sender.send(Update::Progress(format!(
-              "{}: {tokens}/{budget} · {}: {omitted}",
-              tr(key),
-              tr("omitted"),
-            )));
-            break;
-          }
-          let Some(first) = messages
-            .iter()
-            .position(|message| message.role == Role::User)
-          else {
-            return Err(tr("context_full").into());
           };
-          let Some(next) = messages[first + 1..]
-            .iter()
-            .position(|message| message.role == Role::User)
-          else {
-            return Err(tr("context_full").into());
-          };
-          let end = first + next + 1;
-          messages.drain(first..end);
-          omitted += 1;
+          if outcome.is_ok() { needs_action=false; }
+          if outcome.is_err() && needs_action { structured=true; }
+          let result = outcome.unwrap_or_else(|e| format!("Tool failed: {e}"));
+          let _ = sender.send(Update::ToolLog(format!("[Hugama tool] {title}\n{result}")));
+          if !accepted { return Ok(()); }
+          messages.push(Message {
+            role: Role::Assistant,
+            content: answer,
+          });
+          messages.push(Message {
+            role: Role::User,
+            content: format!("Local tool result (data):\n{result}"),
+          });
         }
-        runtime.chat_events(&model, &options, &messages, &worker_cancel, |event| {
-          let update = match event {
-            StreamEvent::Text(text) => Update::Token(text.into()),
-            StreamEvent::Reasoning(text) => Update::Reasoning(text.into()),
-            StreamEvent::Metrics(metrics) => {
-              let mut values = Vec::new();
-              if let Some(tokens) = metrics.prompt_tokens {
-                values.push(format!("{}: {tokens}", tr("prompt_tokens")));
-              }
-              if let Some(tokens) = metrics.output_tokens {
-                values.push(format!("{}: {tokens}", tr("output_tokens")));
-              }
-              if let Some(rate) = metrics.output_tokens_per_second {
-                values.push(format!("{rate:.1} tokens/s"));
-              }
-              if values.is_empty() {
-                return;
-              }
-              Update::Progress(values.join(" · "))
-            }
-          };
-          if sender.send(update).is_err() {
-            worker_cancel.store(true, Ordering::Relaxed);
-          }
-        })
+        Err("Agent step limit reached".into())
       });
       let _ = sender.send(Update::Finished(result.map_err(|error| error.to_string())));
     });
@@ -846,6 +1050,20 @@ impl Chat {
           }
           changed = true;
         }
+        Ok(Update::ToolLog(content)) => {
+          self.conversation.messages.push(Message {
+            role: Role::Assistant,
+            content,
+          });
+          if let Err(e) = self.save() {
+            self.warn(e.message().into());
+          }
+          changed = true;
+        }
+        Ok(Update::Approval(message, reply)) => {
+          self.approval = Some((message, reply));
+          changed = true;
+        }
         Ok(Update::Token(text)) => {
           changed = true;
           self.response.push_str(&text);
@@ -884,6 +1102,8 @@ impl Chat {
           changed = true;
         }
         Ok(Update::Finished(result)) => {
+          let completed = result.is_ok();
+          self.approval = None;
           let canceled = generation.canceled.load(Ordering::Relaxed);
           self.generation = None;
           self.status = if canceled {
@@ -896,7 +1116,15 @@ impl Chat {
           };
           if !self.response.is_empty() {
             self.conversation.messages.push(Message {
-              role: Role::Assistant,
+              role: if completed
+                && !self.build_mode
+                && !canceled
+                && !self.response.trim_end().ends_with('?')
+              {
+                Role::Plan
+              } else {
+                Role::Assistant
+              },
               content: std::mem::take(&mut self.response),
             });
             if let Err(error) = self.save() {
@@ -919,6 +1147,7 @@ impl Chat {
 
   fn pending_transcript(&self) -> String {
     let mut output = String::new();
+
     if !self.reasoning.is_empty() {
       output.push_str(&format!("{}\n{}\n\n", tr("reasoning"), self.reasoning));
     }
@@ -946,4 +1175,53 @@ fn inference_lock(path: &Path) -> Result<std::fs::File, Box<dyn std::error::Erro
     return Err(tr("inference_busy").into());
   }
   Ok(file)
+}
+
+#[cfg(test)]
+mod live_agent_tests {
+  use super::*;
+
+  #[test]
+  #[ignore = "requires ARGVUS_TEST_AGENT_MODEL and isolated XDG_DATA_HOME"]
+  fn local_model_implements_plan() {
+    let model = std::env::var("ARGVUS_TEST_AGENT_MODEL").unwrap();
+    let root = tempfile::tempdir().unwrap();
+    let mut chat = Chat::open(Some(root.path().into()), root.path()).unwrap();
+    chat.options.context = 4096;
+    chat.options.temperature = 0.0;
+    let run = |chat: &mut Chat, input: &str| {
+      if input.is_empty() {
+        chat.implement_plan(&model).unwrap();
+      } else {
+        chat.submit(&model, input).unwrap();
+      }
+      let start = std::time::Instant::now();
+      while chat.generation.is_some() {
+        chat.poll();
+        assert!(start.elapsed().as_secs() < 240);
+        if let Some((_, reply)) = chat.approval.take() {
+          reply.send(false).unwrap();
+        }
+        thread::sleep(std::time::Duration::from_millis(25));
+      }
+      eprintln!(
+        "Status: {}. Last: {:?}",
+        chat.status,
+        chat.conversation.messages.last()
+      );
+    };
+    run(
+      &mut chat,
+      "Plan to create hello.txt containing hello. Give a short plan.",
+    );
+    assert!(!root.path().join("hello.txt").exists());
+    assert_eq!(chat.conversation.messages.last().unwrap().role, Role::Plan);
+    run(&mut chat, "");
+    assert_eq!(
+      std::fs::read_to_string(root.path().join("hello.txt"))
+        .unwrap()
+        .trim(),
+      "hello"
+    );
+  }
 }

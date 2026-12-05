@@ -70,6 +70,7 @@ fn draw_help(
     ("Alt+M", tr("models")),
     ("Shift+Tab", "Plan / Build"),
     ("F2", description("F2")),
+    ("F6 / F7", tr("proposed_plan")),
     ("Ctrl+D × 2", tr("session_delete")),
     ("Ctrl+C × 2", description("Ctrl+C × 2")),
   ];
@@ -166,25 +167,54 @@ pub(super) fn command_help() -> String {
     .join("\n")
 }
 
-fn code_tokens(mut line: &str) -> impl Iterator<Item = &str> {
-  std::iter::from_fn(move || {
-    let first = line.chars().next()?;
-    let word = |c: char| c.is_alphanumeric() || c == '_';
-    let end = line.find(|c| word(c) != word(first)).unwrap_or(line.len());
-    let (token, rest) = line.split_at(end);
-    line = rest;
-    Some(token)
-  })
+fn syntax_pattern(language: argvus_hugama::markdown::Language) -> &'static regex::Regex {
+  use argvus_hugama::markdown::Language::*;
+  use std::sync::LazyLock;
+  static PATTERNS: LazyLock<[regex::Regex; 5]> = LazyLock::new(|| {
+    [
+    ("//.*", "fn|let|mut|pub|struct|enum|impl|if|else|return|for|while|match|use|async|await|true|false"),
+    ("#.*", "if|then|else|fi|case|esac|for|do|done|while|in|function|export|local"),
+    ("#.*", "def|class|return|for|in|if|else|elif|import|from|while|True|False|None|async|await"),
+    ("//.*", "const|let|var|class|function|return|if|else|for|while|import|export|async|await|true|false|null"),
+    ("[^\\s\\S]", "true|false|null"),
+  ].map(|(comment, words)| regex::Regex::new(&format!(
+    r#"(?P<comment>{comment})|(?P<string>"(?:\\.|[^"\\])*"?|'(?:\\.|[^'\\])*'?)|(?P<number>\b\d+(?:\.\d+)?\b)|\b(?:{words})\b"#
+  )).expect("valid built-in syntax pattern"))
+  });
+  &PATTERNS[match language {
+    Rust => 0,
+    Shell => 1,
+    Python => 2,
+    Javascript => 3,
+    Json => 4,
+  }]
 }
 
 fn render_tui_transcript(text: &str, theme: &argvus_theme::Theme) -> ratatui::text::Text<'static> {
+  render_markdown(text, theme, false)
+}
+
+fn render_markdown(
+  text: &str,
+  theme: &argvus_theme::Theme,
+  plan: bool,
+) -> ratatui::text::Text<'static> {
   use ratatui::style::{Modifier, Style};
   use ratatui::text::{Line, Span};
-
   let mut output = vec![Line::default()];
   argvus_hugama::markdown::render(text, |chunk, format| {
     let mut style = Style::default().fg(theme.foreground);
-    if format.bold {
+    if format.heading != 0 {
+      style = style.fg(if plan && format.heading > 1 {
+        theme.warning
+      } else {
+        theme.accent
+      });
+      if plan && format.heading == 1 {
+        style = style.add_modifier(Modifier::UNDERLINED);
+      }
+    }
+    if format.bold || format.heading != 0 {
       style = style.add_modifier(Modifier::BOLD);
     }
     if format.emphasis {
@@ -203,19 +233,37 @@ fn render_tui_transcript(text: &str, theme: &argvus_theme::Theme) -> ratatui::te
       if !part.is_empty()
         && let Some(line) = output.last_mut()
       {
-        if format.code {
-          for token in code_tokens(part) {
-            let color = match token {
-              "fn" | "let" | "mut" | "pub" | "struct" | "impl" | "if" | "else" | "return"
-              | "class" | "def" | "import" | "from" | "const" | "function" | "for" | "while"
-              | "match" | "use" | "async" | "await" => theme.accent,
-              "true" | "false" | "None" | "null" => theme.warning,
-              value if value.parse::<f64>().is_ok() => theme.success,
-              _ => theme.link,
+        if plan && format.heading > 0 && line.spans.is_empty() {
+          line.spans.push(Span::styled(
+            format!("{} ", "#".repeat(format.heading.into())),
+            style,
+          ));
+        }
+        if let Some(language) = format.language {
+          let mut end = 0;
+          for token in syntax_pattern(language).captures_iter(part) {
+            let matched = token.get(0).expect("whole match");
+            if matched.start() > end {
+              line
+                .spans
+                .push(Span::styled(part[end..matched.start()].to_owned(), style));
+            }
+            let color = if token.name("comment").is_some() {
+              theme.muted
+            } else if token.name("string").is_some() {
+              theme.success
+            } else if token.name("number").is_some() {
+              theme.warning
+            } else {
+              theme.accent
             };
             line
               .spans
-              .push(Span::styled(token.to_owned(), style.fg(color)));
+              .push(Span::styled(matched.as_str().to_owned(), style.fg(color)));
+            end = matched.end();
+          }
+          if end < part.len() {
+            line.spans.push(Span::styled(part[end..].to_owned(), style));
           }
         } else {
           line.spans.push(Span::styled(part.to_owned(), style));
@@ -226,10 +274,82 @@ fn render_tui_transcript(text: &str, theme: &argvus_theme::Theme) -> ratatui::te
   ratatui::text::Text::from(output)
 }
 
+fn plan_lines(
+  body: &str,
+  theme: &argvus_theme::Theme,
+  width: usize,
+) -> Vec<ratatui::text::Line<'static>> {
+  use ratatui::{
+    style::Style,
+    text::{Line, Span},
+  };
+  use unicode_segmentation::UnicodeSegmentation;
+  use unicode_width::UnicodeWidthStr;
+  let width = width.max(1);
+  let panel = Style::default().fg(theme.foreground).bg(theme.surface);
+  let mut output = vec![Line::styled(
+    format!("• {}", tr("proposed_plan")),
+    Style::default().fg(theme.accent),
+  )];
+  let margin = 2.min(width.saturating_sub(1));
+  for source in render_markdown(body.trim(), theme, true).lines {
+    let marker = source
+      .spans
+      .first()
+      .map(|s| s.content.as_ref())
+      .unwrap_or("");
+    let hanging = if marker == "• "
+      || marker
+        .strip_suffix(". ")
+        .is_some_and(|v| v.parse::<usize>().is_ok())
+    {
+      marker.width()
+    } else {
+      0
+    };
+    let indent = (margin + hanging).min(width.saturating_sub(1));
+    let mut used = margin;
+    let mut line = Line::from(Span::raw(" ".repeat(margin))).style(panel);
+    for span in source.spans {
+      for word in span.content.split_word_bounds() {
+        if !word.trim().is_empty() && used > indent && word.width() + used > width {
+          output.push(line);
+          line = Line::from(Span::raw(" ".repeat(indent))).style(panel);
+          used = indent;
+        }
+        let mut part = String::new();
+        for glyph in word.graphemes(true) {
+          if used + glyph.width() > width && used > indent {
+            line
+              .spans
+              .push(Span::styled(std::mem::take(&mut part), span.style));
+            output.push(line);
+            line = Line::from(Span::raw(" ".repeat(indent))).style(panel);
+            used = indent;
+          }
+          part.push_str(glyph);
+          used += glyph.width();
+        }
+        line.spans.push(Span::styled(part, span.style));
+      }
+    }
+    output.push(line);
+  }
+  for line in output.iter_mut().skip(1) {
+    line.spans.push(Span::styled(
+      " ".repeat(width.saturating_sub(line.width())),
+      panel,
+    ));
+  }
+  output
+}
+
 fn conversation_text(
   messages: &[super::Message],
   pending: &str,
   response: &str,
+  planning: bool,
+  width: usize,
   expanded: bool,
   elapsed: Option<Duration>,
   theme: &argvus_theme::Theme,
@@ -239,7 +359,14 @@ fn conversation_text(
     .fg(theme.foreground)
     .bg(theme.background);
   let mut text = ratatui::text::Text::default();
-  let assistant = |body: &str| {
+  let assistant = |body: &str, plan_mode: bool| {
+    if plan_mode || body.trim_start().starts_with("• Proposed Plan\n") {
+      let plan = body
+        .trim_start()
+        .strip_prefix("• Proposed Plan\n")
+        .unwrap_or(body);
+      return plan_lines(plan, theme, width);
+    }
     let mut rendered = render_tui_transcript(body, theme);
     if let Some(line) = rendered.lines.first_mut() {
       line
@@ -285,6 +412,16 @@ fn conversation_text(
       text.lines.push(Line::default());
       continue;
     }
+    if message.role == super::Role::Assistant
+      && let Some(log) = message.content.strip_prefix("[Hugama tool] ")
+    {
+      for line in log.lines().take(if expanded { usize::MAX } else { 1 }) {
+        text
+          .lines
+          .push(Line::styled(line.to_owned(), base.fg(theme.muted)));
+      }
+      continue;
+    }
     match message.role {
       super::Role::User => {
         for (i, line) in message.content.split('\n').enumerate() {
@@ -294,7 +431,10 @@ fn conversation_text(
           ));
         }
       }
-      super::Role::Assistant => text.lines.extend(assistant(&message.content)),
+      super::Role::Assistant | super::Role::Plan => text.lines.extend(assistant(
+        &message.content,
+        message.role == super::Role::Plan,
+      )),
       super::Role::System => {
         text
           .lines
@@ -310,7 +450,7 @@ fn conversation_text(
     .lines
     .extend(render_tui_transcript(pending, theme).lines);
   if !response.is_empty() {
-    text.lines.extend(assistant(response));
+    text.lines.extend(assistant(response, planning));
   }
   if let Some(elapsed) = elapsed {
     let color = if elapsed.as_millis() % 1000 < 500 {
@@ -405,6 +545,7 @@ fn terminal_loop(
   let mut info = None::<bool>; // true for commands and warnings, false for shortcut help
   let mut transcript_end = 0u16;
   let mut transcript_page = 1u16;
+  let mut plan_dismissed = false;
   let mut transcript_open = false;
   let mut search = None::<String>;
   let mut match_index = 0usize;
@@ -537,15 +678,33 @@ fn terminal_loop(
       ])
       .split(frame.area());
       argvus_tui::chrome::draw_live_header(frame, areas[0], &theme, "Hugama", None);
-      let text = conversation_text(
+      let mut text = conversation_text(
         &chat.conversation.messages,
         &chat.pending_transcript(),
         &chat.response,
+        !chat.build_mode,
+        usize::from(areas[1].width),
         transcript_open,
         chat.generation.as_ref().map(|job| job.started.elapsed()),
         &theme,
       );
+      if chat.generation.is_none()
+        && !chat.build_mode
+        && !plan_dismissed
+        && chat.conversation.messages.last().is_some_and(|m| {
+          m.role == super::Role::Plan
+            || (m.role == super::Role::Assistant && m.content.starts_with("• Proposed Plan"))
+        })
+      {
+        text.lines.push(ratatui::text::Line::styled(
+          tr("plan_actions"),
+          base.fg(theme.accent),
+        ));
+      }
       let mut search_scroll = None;
+      if let Some((prompt, _)) = &chat.approval {
+        text.lines.push(ratatui::text::Line::raw(prompt.clone()));
+      }
       let mut transcript_row = 0usize;
       let mut hits = Vec::new();
       if let Some(query) = &search
@@ -937,6 +1096,28 @@ fn terminal_loop(
     if key.kind == KeyEventKind::Release {
       continue;
     }
+    if key.kind == KeyEventKind::Press && matches!(key.code, KeyCode::F(6) | KeyCode::F(7)) {
+      let accept = key.code == KeyCode::F(6);
+      if let Some((_, reply)) = chat.approval.take() {
+        let _ = reply.send(accept);
+      } else if !accept {
+        plan_dismissed = true;
+      } else if !plan_dismissed
+        && chat.generation.is_none()
+        && !chat.build_mode
+        && chat.conversation.messages.last().is_some_and(|m| {
+          m.role == super::Role::Plan
+            || m.role == super::Role::Assistant
+              && m.content.trim_start().starts_with("• Proposed Plan")
+        })
+      {
+        if let Err(error) = chat.implement_plan(&model) {
+          chat.warn(error.message().into());
+        }
+      }
+      continue;
+    }
+
     if !(key.code == KeyCode::Char('c') && key.modifiers == KeyModifiers::CONTROL) {
       exit_armed = None;
       if chat.status == tr("confirm_exit") {
@@ -1263,6 +1444,7 @@ fn terminal_loop(
           filter.clear();
           chat.available_models.clear();
         }
+        plan_dismissed = false;
         match chat.submit(&model, &input) {
           Ok(()) => {
             input.clear();
@@ -1296,6 +1478,69 @@ fn terminal_loop(
 
 #[cfg(test)]
 mod tests {
+  #[test]
+  fn streamed_markdown_colors_code_and_restores_prose() {
+    let theme = argvus_theme::Theme::load();
+    let mut source = String::new();
+    for fragment in [
+      "Intro\n\n`",
+      "``rust\n    let x = 42; // demo",
+      "\n``",
+      "`\n\nAfter",
+    ] {
+      source.push_str(fragment);
+      let rendered = super::render_tui_transcript(&source, &theme);
+      if source.contains("42") {
+        let spans: Vec<_> = rendered.lines.iter().flat_map(|line| &line.spans).collect();
+        assert!(
+          spans
+            .iter()
+            .any(|s| s.content == "let" && s.style.fg == Some(theme.accent))
+        );
+        assert!(
+          spans
+            .iter()
+            .any(|s| s.content == "42" && s.style.fg == Some(theme.warning))
+        );
+        assert!(spans.iter().any(|s| s.content == "    "));
+        if source.ends_with("After") {
+          assert!(
+            spans
+              .iter()
+              .any(|s| s.content == "After" && s.style.fg == Some(theme.foreground))
+          );
+        }
+      }
+    }
+    for (language, color) in [("sh", theme.accent), ("text", theme.link)] {
+      let rendered = super::render_tui_transcript(&format!("```{language}\nfi\n```"), &theme);
+      assert!(
+        rendered
+          .lines
+          .iter()
+          .flat_map(|line| &line.spans)
+          .any(|s| s.content == "fi" && s.style.fg == Some(color))
+      );
+    }
+  }
+
+  #[test]
+  fn plans_reflow_at_the_terminal_width() {
+    use ratatui::{Terminal, backend::TestBackend, widgets::Paragraph};
+    let theme = argvus_theme::Theme::load();
+    for width in [32u16, 96] {
+      let plan = "# Title\n\n- A long item that should wrap while keeping the continuation aligned with the first word.\n\n```python\n    pass\n```";
+      let lines = super::plan_lines(plan, &theme, usize::from(width));
+      assert!(lines.iter().all(|l| l.width() <= usize::from(width)));
+      assert!(lines.iter().any(|l| l.to_string().contains("      pass")));
+      let mut term = Terminal::new(TestBackend::new(width, 20)).unwrap();
+      term
+        .draw(|f| f.render_widget(Paragraph::new(lines), f.area()))
+        .unwrap();
+      assert_eq!(term.backend().buffer()[(width - 1, 1)].bg, theme.surface);
+    }
+  }
+
   use super::draft_lines;
 
   #[test]
@@ -1317,6 +1562,8 @@ mod tests {
       &messages,
       "",
       "",
+      false,
+      60,
       false,
       Some(std::time::Duration::from_secs(2)),
       &theme,

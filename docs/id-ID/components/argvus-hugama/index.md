@@ -30,3 +30,9 @@ Teks otomatis beralih baris dan kolom masukan menampilkan hingga enam baris. Saa
 Pemilih model terbuka di bagian bawah. Titik menandai model aktif. Kolom kedua menampilkan metadata GGUF atau detail Ollama yang tersedia.
 
 Keluaran perintah tampil ringkas. Ctrl+T membukanya. Saran skill menggunakan AGENTS.md dan direktori skill proyek.
+
+Percakapan menampilkan Markdown terformat dengan penyorotan sintaks untuk blok kode yang dikenali. `Ctrl+O` menyalin Markdown asli beserta pembatas blok dan nama bahasa.
+
+Plan dapat membaca berkas proyek. F6 menjalankan rencana dalam Build untuk membuat dan menyunting berkas. F6 menyetujui perintah shell dan F7 menolaknya. Ctrl+T menampilkan hasil.
+
+Hapus berkas / Timpa berkas yang berubah → `F6` Izinkan · `F7` Tolak.

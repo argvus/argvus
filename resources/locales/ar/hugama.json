@@ -1,4 +1,10 @@
 {
+  "proposed_plan": "الخطة المقترحة",
+  "plan_actions": "F6 تنفيذ الخطة · F7 متابعة التخطيط",
+  "approval_keys": "F6 موافقة · F7 رفض",
+  "declined": "رفض",
+  "delete_file": "حذف الملف",
+  "overwrite_changed": "استبدال الملف المعدل",
   "confirm_exit": "مسح / خروج · Ctrl+C",
   "requires_ai": "يتطلب ARGVUS Hugama الحزمة الاختيارية argvus-ai. ثبّتها باستخدام: sudo pacman -S argvus-ai",
   "missing_home": "Home directory unavailable",

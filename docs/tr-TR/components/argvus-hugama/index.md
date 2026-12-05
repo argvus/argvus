@@ -30,3 +30,9 @@ Metin otomatik olarak alt satıra kayar ve giriş alanı altı satıra kadar gen
 Model listesi altta açılır. Etkin model bir noktayla işaretlenir. İkinci sütunda kullanılabilir GGUF üst verileri veya Ollama ayrıntıları gösterilir.
 
 Komut çıktısı daraltılmış görünür. Ctrl+T çıktıyı genişletir. Beceri önerileri projenin AGENTS.md dosyasını ve beceri dizinini kullanır.
+
+Sohbet, biçimlendirilmiş Markdown gösterir ve tanınan kod bloklarında sözdizimini renklendirir. `Ctrl+O`, kod bloğu sınırları ve dil etiketleriyle birlikte özgün Markdown metnini kopyalar.
+
+Plan dosyaları okuyabilir. F6 planı Build modunda uygular; bu mod dosya oluşturabilir ve düzenleyebilir. Kabuk komutunu F6 çalıştırır, F7 reddeder. Ctrl+T sonuçları gösterir.
+
+Dosyayı sil / Değişen dosyanın üzerine yaz → `F6` Onayla · `F7` Reddet.

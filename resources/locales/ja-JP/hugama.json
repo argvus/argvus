@@ -1,4 +1,10 @@
 {
+  "proposed_plan": "提案された計画",
+  "plan_actions": "F6 計画を実行 · F7 計画を続ける",
+  "approval_keys": "F6 承認 · F7 拒否",
+  "declined": "拒否",
+  "delete_file": "ファイルを削除",
+  "overwrite_changed": "変更されたファイルを上書き",
   "confirm_exit": "クリア / 終了 · Ctrl+C",
   "requires_ai": "ARGVUS Hugama にはオプションの argvus-ai パッケージが必要です。インストールするには次を実行してください: sudo pacman -S argvus-ai",
   "missing_home": "Home directory unavailable",

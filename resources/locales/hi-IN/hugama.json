@@ -1,4 +1,10 @@
 {
+  "proposed_plan": "प्रस्तावित योजना",
+  "plan_actions": "F6 योजना लागू करें · F7 योजना बनाते रहें",
+  "approval_keys": "F6 अनुमति दें · F7 अस्वीकार करें",
+  "declined": "अस्वीकार करें",
+  "delete_file": "फ़ाइल हटाएँ",
+  "overwrite_changed": "बदली हुई फ़ाइल अधिलेखित करें",
   "confirm_exit": "साफ़ करें / बाहर निकलें · Ctrl+C",
   "requires_ai": "ARGVUS Hugama के लिए वैकल्पिक argvus-ai पैकेज आवश्यक है। इसे स्थापित करें: sudo pacman -S argvus-ai",
   "missing_home": "Home directory unavailable",

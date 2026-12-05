@@ -1,4 +1,10 @@
 {
+  "proposed_plan": "প্রস্তাবিত পরিকল্পনা",
+  "plan_actions": "F6 পরিকল্পনা বাস্তবায়ন · F7 পরিকল্পনা চালিয়ে যান",
+  "approval_keys": "F6 অনুমোদন · F7 প্রত্যাখ্যান",
+  "declined": "প্রত্যাখ্যান",
+  "delete_file": "ফাইল মুছুন",
+  "overwrite_changed": "পরিবর্তিত ফাইল প্রতিস্থাপন করুন",
   "confirm_exit": "মুছুন / বন্ধ করুন · Ctrl+C",
   "requires_ai": "ARGVUS Hugama-এর জন্য ঐচ্ছিক argvus-ai প্যাকেজ প্রয়োজন। ইনস্টল করুন: sudo pacman -S argvus-ai",
   "missing_home": "Home directory unavailable",

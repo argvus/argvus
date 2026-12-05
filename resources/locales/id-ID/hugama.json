@@ -1,4 +1,10 @@
 {
+  "proposed_plan": "Rencana yang diusulkan",
+  "plan_actions": "F6 Terapkan rencana · F7 Lanjutkan perencanaan",
+  "approval_keys": "F6 Izinkan · F7 Tolak",
+  "declined": "Tolak",
+  "delete_file": "Hapus berkas",
+  "overwrite_changed": "Timpa berkas yang berubah",
   "confirm_exit": "Bersihkan / Keluar · Ctrl+C",
   "requires_ai": "ARGVUS Hugama memerlukan paket opsional argvus-ai. Pasang dengan: sudo pacman -S argvus-ai",
   "missing_home": "Home directory unavailable",

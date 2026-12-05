@@ -1,4 +1,10 @@
 {
+  "proposed_plan": "Предложенный план",
+  "plan_actions": "F6 Выполнить план · F7 Продолжить планирование",
+  "approval_keys": "F6 Разрешить · F7 Отклонить",
+  "declined": "Отклонить",
+  "delete_file": "Удалить файл",
+  "overwrite_changed": "Перезаписать изменённый файл",
   "confirm_exit": "Очистить / Выйти · Ctrl+C",
   "requires_ai": "Для ARGVUS Hugama требуется необязательный пакет argvus-ai. Установите его командой: sudo pacman -S argvus-ai",
   "missing_home": "Home directory unavailable",

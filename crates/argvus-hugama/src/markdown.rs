@@ -4,10 +4,39 @@ use pulldown_cmark::{Event, Options, Parser, Tag, TagEnd};
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub struct Style {
+  pub language: Option<Language>,
+  pub heading: u8,
   pub bold: bool,
   pub emphasis: bool,
   pub code: bool,
   pub link: bool,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Language {
+  Rust,
+  Shell,
+  Python,
+  Javascript,
+  Json,
+}
+
+impl Language {
+  fn from_info(info: &str) -> Option<Self> {
+    match info
+      .split_whitespace()
+      .next()?
+      .to_ascii_lowercase()
+      .as_str()
+    {
+      "rust" | "rs" => Some(Self::Rust),
+      "sh" | "shell" | "bash" | "zsh" => Some(Self::Shell),
+      "py" | "python" => Some(Self::Python),
+      "js" | "javascript" | "ts" | "typescript" => Some(Self::Javascript),
+      "json" => Some(Self::Json),
+      _ => None,
+    }
+  }
 }
 
 pub fn render(markdown: &str, mut emit: impl FnMut(&str, Style)) {
@@ -18,9 +47,15 @@ pub fn render(markdown: &str, mut emit: impl FnMut(&str, Style)) {
     Options::ENABLE_TABLES | Options::ENABLE_STRIKETHROUGH,
   ) {
     match event {
-      Event::Start(Tag::Heading { .. } | Tag::Strong) => style.bold = true,
+      Event::Start(Tag::Strong) => style.bold = true,
       Event::Start(Tag::Emphasis) => style.emphasis = true,
-      Event::Start(Tag::CodeBlock(_)) => style.code = true,
+      Event::Start(Tag::Heading { level, .. }) => style.heading = level as u8,
+      Event::Start(Tag::CodeBlock(kind)) => {
+        style.code = true;
+        if let pulldown_cmark::CodeBlockKind::Fenced(info) = kind {
+          style.language = Language::from_info(&info);
+        }
+      }
       Event::Start(Tag::BlockQuote(_)) => emit("│ ", style),
       Event::Start(Tag::Link { .. }) => style.link = true,
       Event::Start(Tag::List(number)) => next_number.push(number),
@@ -33,13 +68,14 @@ pub fn render(markdown: &str, mut emit: impl FnMut(&str, Style)) {
       },
       Event::Start(Tag::TableHead) => style.bold = true,
       Event::End(TagEnd::Heading(_)) => {
-        style.bold = false;
-        emit("\n", style);
+        style.heading = 0;
+        emit("\n\n", style);
       }
       Event::End(TagEnd::Strong) => style.bold = false,
       Event::End(TagEnd::Emphasis) => style.emphasis = false,
       Event::End(TagEnd::CodeBlock) => {
         style.code = false;
+        style.language = None;
         emit("\n", style);
       }
       Event::End(TagEnd::Link) => style.link = false,
@@ -51,7 +87,8 @@ pub fn render(markdown: &str, mut emit: impl FnMut(&str, Style)) {
         emit("\n", style);
       }
       Event::End(TagEnd::TableCell) => emit(" │ ", style),
-      Event::End(TagEnd::Paragraph | TagEnd::Item | TagEnd::TableRow) | Event::HardBreak => {
+      Event::End(TagEnd::Paragraph) => emit("\n\n", style),
+      Event::End(TagEnd::Item | TagEnd::TableRow) | Event::HardBreak => {
         emit("\n", style);
       }
       Event::SoftBreak => emit("\n", style),
@@ -85,13 +122,13 @@ mod tests {
     assert!(
       chunks
         .iter()
-        .any(|(text, style)| text == "Heading" && style.bold)
+        .any(|(text, style)| text == "Heading" && style.heading == 1)
     );
     assert!(chunks.iter().any(|(text, _)| text.contains("<script>")));
     assert!(
       chunks
         .iter()
-        .any(|(text, style)| text.contains("let value") && style.code)
+        .any(|(text, style)| text.contains("let value") && style.language == Some(Language::Rust))
     );
   }
 }

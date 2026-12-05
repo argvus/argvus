@@ -34,3 +34,9 @@ O prompt quebra o texto automaticamente e cresce até seis linhas visíveis. No 
 O seletor de modelos abre no rodapé. Um ponto marca o modelo atual. A segunda coluna mostra os metadados disponíveis do GGUF ou os detalhes informados pelo Ollama.
 
 A saída do shell fica recolhida sob o comando. Ctrl+T expande a saída. As sugestões de skills usam o AGENTS.md e a pasta de skills do projeto.
+
+A conversa exibe Markdown formatado e destaca a sintaxe dos blocos de código reconhecidos. `Ctrl+O` copia o Markdown original, incluindo as três crases e a linguagem do bloco.
+
+Plan permite consultar arquivos do projeto. F6 implementa a proposta em Build, que pode criar e editar arquivos. Para comandos de shell, F6 executa o comando exibido e F7 recusa. Ctrl+T mostra os resultados.
+
+Excluir arquivo / Sobrescrever arquivo alterado → `F6` Aprovar · `F7` Recusar.

@@ -1,4 +1,10 @@
 {
+  "proposed_plan": "제안된 계획",
+  "plan_actions": "F6 계획 실행 · F7 계획 계속",
+  "approval_keys": "F6 승인 · F7 거부",
+  "declined": "거부",
+  "delete_file": "파일 삭제",
+  "overwrite_changed": "변경된 파일 덮어쓰기",
   "confirm_exit": "지우기 / 종료 · Ctrl+C",
   "requires_ai": "ARGVUS Hugama를 사용하려면 선택 패키지 argvus-ai가 필요합니다. 다음 명령으로 설치하세요: sudo pacman -S argvus-ai",
   "missing_home": "Home directory unavailable",

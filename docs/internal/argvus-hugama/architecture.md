@@ -12,6 +12,12 @@ A new window starts with an unsaved conversation. Each saved conversation can ca
 
 Shell submissions use a separate process group with noninteractive stdin. The worker drains combined stdout and stderr and retains at most 32 KiB, plus a truncation marker and exit status. The command and its result become conversation context. Skill references resolve against the current directory at submission time through the bounded workspace reader.
 
+## Agent execution
+
+Plan exposes project-relative list, search and read operations. Build adds direct writes and interactive approval for shell commands, file deletion and overwriting a file changed since its last read. F6 accepts the displayed operation and F7 declines it. The worker rechecks the file contents before applying an approved replacement or deletion. Shell approval authorizes the displayed command under the current user account.
+
+The adapters accept streamed function calls from llama.cpp and tool-capable Ollama models. The worker validates arguments against the local action type and enforces the current mode at execution. A constrained JSON decision can select an action when implementing a plan. A turn has a maximum of sixteen inference steps. The session stores proposed plans with a distinct message role and translates that role to assistant when building the inference request.
+
 ## Verification
 
 Run `make validate` in the main and optional repositories. The Hugama tests exercise SQLite revision conflicts, endpoint validation, SSE fragmentation and cancellation, Markdown and catalog parsing. The ignored tests exercise installed runtimes and public catalogs.

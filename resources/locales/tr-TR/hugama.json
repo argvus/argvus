@@ -1,4 +1,10 @@
 {
+  "proposed_plan": "Önerilen plan",
+  "plan_actions": "F6 Planı uygula · F7 Planlamaya devam et",
+  "approval_keys": "F6 Onayla · F7 Reddet",
+  "declined": "Reddet",
+  "delete_file": "Dosyayı sil",
+  "overwrite_changed": "Değişen dosyanın üzerine yaz",
   "confirm_exit": "Temizle / Çık · Ctrl+C",
   "requires_ai": "ARGVUS Hugama, isteğe bağlı argvus-ai paketini gerektirir. Kurulum komutu: sudo pacman -S argvus-ai",
   "missing_home": "Home directory unavailable",

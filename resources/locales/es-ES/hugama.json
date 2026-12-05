@@ -1,4 +1,10 @@
 {
+  "proposed_plan": "Plan propuesto",
+  "plan_actions": "F6 Implementar plan · F7 Seguir planificando",
+  "approval_keys": "F6 Aprobar · F7 Rechazar",
+  "declined": "Rechazar",
+  "delete_file": "Eliminar archivo",
+  "overwrite_changed": "Sobrescribir archivo modificado",
   "confirm_exit": "Borrar / Salir · Ctrl+C",
   "requires_ai": "ARGVUS Hugama requiere el paquete opcional argvus-ai. Instálelo con: sudo pacman -S argvus-ai",
   "missing_home": "Home directory unavailable",

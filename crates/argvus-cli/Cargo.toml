@@ -14,6 +14,9 @@ name = "argvus"
 path = "src/main.rs"
 
 [dependencies]
+unicode-segmentation.workspace = true
+unicode-width.workspace = true
+regex = "1"
 argvus-hugama = { path = "../argvus-hugama" }
 argvus-web-apps = { path = "../argvus-web-apps" }
 argvus-theme.workspace = true

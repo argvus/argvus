@@ -11,7 +11,7 @@ pub fn read_text(root: &Path, path: &Path, limit: u64) -> io::Result<String> {
   if path.as_os_str().is_empty()
     || !path
       .components()
-      .all(|part| matches!(part, Component::Normal(_)))
+      .all(|part| matches!(part, Component::Normal(_) | Component::CurDir))
   {
     return Err(io::Error::new(
       io::ErrorKind::InvalidInput,

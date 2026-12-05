@@ -30,3 +30,9 @@ La saisie revient automatiquement à la ligne et affiche jusqu’à six lignes. 
 Le sélecteur s’ouvre en bas de l’écran. Un point indique le modèle actif. La deuxième colonne affiche les métadonnées GGUF ou les détails Ollama disponibles.
 
 La sortie du shell est repliée sous la commande. Ctrl+T la développe. Les suggestions utilisent AGENTS.md et le dossier de skills du projet.
+
+La conversation affiche le Markdown mis en forme avec une coloration syntaxique pour les blocs de code reconnus. `Ctrl+O` copie le Markdown original avec les délimiteurs et le nom du langage.
+
+Plan permet de consulter les fichiers. F6 lance la réalisation en mode Build, qui peut créer et modifier des fichiers. Pour une commande shell, F6 autorise son exécution et F7 la refuse. Ctrl+T affiche les résultats.
+
+Supprimer le fichier / Écraser le fichier modifié → `F6` Autoriser · `F7` Refuser.

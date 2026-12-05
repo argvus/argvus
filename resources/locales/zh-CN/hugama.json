@@ -1,4 +1,10 @@
 {
+  "proposed_plan": "建议方案",
+  "plan_actions": "F6 实施方案 · F7 继续规划",
+  "approval_keys": "F6 允许 · F7 拒绝",
+  "declined": "拒绝",
+  "delete_file": "删除文件",
+  "overwrite_changed": "覆盖已更改的文件",
   "confirm_exit": "清空 / 退出 · Ctrl+C",
   "requires_ai": "ARGVUS Hugama 需要可选软件包 argvus-ai。请使用以下命令安装: sudo pacman -S argvus-ai",
   "missing_home": "Home directory unavailable",
