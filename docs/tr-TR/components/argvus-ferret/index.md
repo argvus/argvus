@@ -122,11 +122,11 @@ Parçalı bir GGUF modeli, tüm parçaları mevcutsa ilk parçasıyla bir kez g�
 | Plan | Proje dosyalarını listeler, arar, okur ve Markdown biçiminde bir planla yanıt verir. `!` komutları engellenir. |
 | Build | İzin düzeyine göre dosya oluşturur, değiştirir ve komut çalıştırır. |
 
-Alt bilgi geçerli kipi gösterir. Shift+Tab kipler arasında geçiş yapar; `/chat`, `/plan` ve `/build` doğrudan birini seçer. Her sohbet kendi kipini saklar; eski sohbetler Chat ile açılır. Bir plandan sonra F6 onu Build'de uygular, F7 planlamaya devam eder.
+Alt bilgi geçerli kipi gösterir. Shift+Tab kipler arasında geçiş yapar; `/chat`, `/plan` ve `/build` doğrudan birini seçer. Her sohbet kendi kipini saklar; eski sohbetler Chat ile açılır. Bir plandan sonra F6 onu Build'de uygular, F7 planlamaya devam eder. Plan ve Build'de bir ajan yanıt verir; Ajanlar bölümüne bakın.
 
 ### Araçlar
 
-Model proje üzerinde bu araçlarla çalışır. Plan ilk dördüne sahiptir.
+Model proje üzerinde bu araçlarla çalışır. Plan ilk dördüne ve `delegate` aracına sahiptir.
 
 | Araç | Ne yapar |
 |---|---|
@@ -138,8 +138,63 @@ Model proje üzerinde bu araçlarla çalışır. Plan ilk dördüne sahiptir.
 | `write` | Bir dosyayı eksik dizinleriyle birlikte oluşturur veya modelin okuduğu bir dosyayı tümüyle değiştirir. |
 | `delete` | Bir dosyayı siler. |
 | `shell` | İzinler bölümünde anlatıldığı gibi bir komut çalıştırır. |
+| `delegate` | Ajanlar bölümünde anlatıldığı gibi bir görevi başka bir ajana verir. |
 
 `grep` ve `glob`, `.gitignore` ve `.ignore` ile dışlanan dosyaları ve ikili dosyaları atlar. Hiçbir araç sembolik bağlantıları izlemez veya `.git` içine girmez; `list`, `grep` ve `glob` ayrıca `target` ve `node_modules` dizinlerini atlar. Model her sonucun en fazla 16 KiB'ını alır.
+
+## Ajanlar
+
+Ajan, kendi araçları ve sınırları olan bir talimat kümesidir. Varsayılan olarak Plan'da `planner`, Build'de `coder` yanıt verir ve F6 bir planı her zaman `coder` ile uygular. Chat ajan kullanmaz.
+
+| Ajan | Kip | Araçlar | Amaç |
+|---|---|---|---|
+| `planner` | Plan | tümü | Her adımın değiştirdiği dosyalarla birlikte adım adım bir uygulama planı yazar. |
+| `coder` | Build | tümü | Değişiklikleri uygular ve projenin testleriyle doğrular. |
+| `explorer` | Plan | `read`, `grep`, `glob`, `list` | Kodda bir şeyin nerede ve nasıl yapıldığını `yol:satır` belirterek yanıtlar. |
+| `reviewer` | Build, Salt okunur | `read`, `grep`, `glob`, `list`, `shell` | Commit edilmemiş Git değişikliklerini hatalar, güvenlik riskleri ve `AGENTS.md` ihlalleri açısından inceler. |
+| `packager` | Build | tümü | Arch Linux paketlemesini sürdürür: `PKGBUILD`, `.SRCINFO`, `makepkg` ve `namcap`. |
+| `committer` | Build, Salt okunur | `read`, `grep`, `glob`, `list`, `shell` | Hazırlanmış değişiklikler için commit etmeden bir Conventional Commit mesajı yazar. |
+
+F6 ve F7 için yalnızca `planner` bir planla yanıt verir. `reviewer` ve `committer`, `shell_allow` içinde olmayan her Git komutundan önce onay ister; örneğin `git diff` ve `git status`.
+
+- `/agent AD` ajanın sonraki Plan ve Build turlarını yanıtlamasını sağlar ve onun kipini seçer. Sohbet ajanı saklar, alt bilgi onu kipin yanında gösterir. Adsız `/agent`, `planner` ve `coder`'a döner.
+- `/agents` ajanları kaynağı ve açıklamasıyla listeler, geçerli olanı işaretler ve kullanılamayan proje dosyalarını gösterir.
+- `#AD görev` bir ajana tek mesaj gönderir. Model yalnızca görevi alır; tur ajanın kipini ya da sohbetin kipini (Chat'te Plan) kullanır. İstemin başındaki `#` ajanları önerir. AD bir ajan değilse mesaj yazıldığı gibi gönderilir.
+
+### Proje ajanları
+
+`AGENTS.md` bulunan bir projede `.agents/agents/AD.md` dosyası bir ajan ekler veya aynı adlı yerleşik ajanın yerini alır. Ferret onu yalnızca proje içinde, sembolik bağlantıları izlemeden, en fazla 32 KiB okur.
+
+```markdown
+---
+name: docs
+description: Updates the documentation of a change
+tools: [read, grep, glob, list, edit, write]
+mode: build
+permission: ask
+model: qwen2.5-coder:7b
+max_steps: 24
+temperature: 0.3
+---
+You update the Markdown pages under docs/.
+```
+
+| Alan | Değerler |
+|---|---|
+| `name` | Zorunlu. `.md` olmadan dosya adı: harfler, rakamlar, `-` ve `_`, en fazla 64 karakter. |
+| `description` | Zorunlu. Tek satır; model kime görev vereceğini seçerken onu okur. |
+| `tools` | `delegate` dahil araç adları; `[a, b]`, `- ` ile başlayan satırlar veya virgülle ayrılmış. Yoksa kipin tüm araçları. |
+| `mode` | `plan` veya `build`. |
+| `permission` | `ask`, `auto`, `full` veya `read_only`. |
+| `model` | Bir Ollama model adı veya bir GGUF dosyasının mutlak yolu. Yoksa sohbetin modeli. |
+| `max_steps` | 1 ile 1024 arası. |
+| `temperature` | 0 ile 5 arası. |
+
+Frontmatter'dan sonraki metin ajanın talimatlarıdır ve boş olamaz. Diğer alanlar yok sayılır. Bir ajan oturumun izin verdiğinden fazlasını asla almaz: `plan` ajanı dosya değiştirmez, Plan turu salt okunur kalır ve `permission` yalnızca `/permissions` düzeyini daha katı yapabilir. Bir ajan başka bir model kullandığında Ferret bir uyarı gösterir ve o modeli ajanın turu için yükler.
+
+### Görev verme
+
+`delegate` ile bir ajan, kendi içinde tamamlanmış bir görevi başka bir ajana verir. Görevlendirilen ajan sohbet olmadan başlar: yalnızca kendi talimatlarını ve görevi alır. Çağıran turun ve kendi dosyasının sınırları içinde çalışır ve yeniden görev veremez. Adımları çağrının altında görünür; Ctrl+T genişletmedikçe son üçü gösterilir. Onay istekleri onun adıyla başlar. Çağıran taraf son yanıtı, en fazla 2 KiB, ve `edit`, `write` ve `delete` ile değişen dosyaları alır; komutların değiştirdiği dosyalar listelenmez.
 
 ## Klavye
 
@@ -172,6 +227,7 @@ Metin otomatik olarak alt satıra kayar ve giriş alanı altı satıra kadar gen
 | Komut | İşlem |
 |---|---|
 | `/chat`, `/plan`, `/build` | Kipi seçer. |
+| `/agent [AD]`, `/agents` | Ajanlar bölümünde anlatıldığı gibi ajan seçer veya listeler. |
 | `/new`, `/clear` | Chat'te yeni bir sohbet başlatır. |
 | `/sessions`, `/resume` | Sohbet listesini açar: ↑/↓ · Enter · Esc · n yeni · Ctrl+D ×2 sil. |
 | `/rename BAŞLIK` | Sohbeti yeniden adlandırır. |
@@ -197,6 +253,7 @@ Diğer girdiler:
 
 - `!komut`, çalışma dizininde bir kabuk komutu çalıştırır; örneğin `!pwd`. Çıktı (en çok 32 KiB) komutun altında daraltılmış olarak gösterilir, sohbete kaydedilir ve sonraki mesajla gönderilir. Esc ile durdurulur. Plan'da kullanılamaz.
 - `@path/to/file`, bir proje dosyasını mesaja ekler.
+- `#explorer görev` mesajı bir ajana gönderir.
 - `$example`, `.agents/skills/example/SKILL.md` becerisini kullanır. Öneriler `AGENTS.md` ve projenin beceri dizininden gelir.
 
 Her açılış yeni bir sohbet başlatır. Başka bir dizindeki sohbete dönerken Enter o dizine geçer, Esc iptal eder.

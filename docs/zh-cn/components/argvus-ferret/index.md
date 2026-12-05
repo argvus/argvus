@@ -122,11 +122,11 @@ ollama pull qwen2.5-coder:1.5b
 | Plan | 列出、搜索和读取项目文件，并以 Markdown 计划作答。`!` 命令被禁用。 |
 | Build | 按权限级别创建和修改文件并执行命令。 |
 
-页脚显示当前模式。Shift+Tab 依次切换模式，`/chat`、`/plan` 和 `/build` 可直接选择模式。每个会话保留自己的模式；旧会话以 Chat 模式打开。给出计划后，F6 在 Build 中实施，F7 继续规划。
+页脚显示当前模式。Shift+Tab 依次切换模式，`/chat`、`/plan` 和 `/build` 可直接选择模式。每个会话保留自己的模式；旧会话以 Chat 模式打开。给出计划后，F6 在 Build 中实施，F7 继续规划。在 Plan 和 Build 中由智能体回答，详见“智能体”。
 
 ### 工具
 
-模型通过以下工具处理项目。Plan 可使用前四个。
+模型通过以下工具处理项目。Plan 可使用前四个和 `delegate`。
 
 | 工具 | 作用 |
 |---|---|
@@ -138,8 +138,63 @@ ollama pull qwen2.5-coder:1.5b
 | `write` | 创建文件及缺少的目录，或整体替换模型已读取的文件。 |
 | `delete` | 删除文件。 |
 | `shell` | 按“权限”一节所述运行命令。 |
+| `delegate` | 按“智能体”一节所述，把任务交给另一个智能体。 |
 
 `grep` 和 `glob` 会跳过被 `.gitignore` 和 `.ignore` 排除的文件以及二进制文件。所有工具都不跟随符号链接，也不进入 `.git`；`list`、`grep` 和 `glob` 还会跳过 `target` 和 `node_modules`。模型从每个结果中最多接收 16 KiB。
+
+## 智能体
+
+智能体是一组带有自身工具和限制的指令。默认情况下，Plan 中由 `planner` 回答，Build 中由 `coder` 回答，F6 始终用 `coder` 实施计划。Chat 不使用智能体。
+
+| 智能体 | 模式 | 工具 | 用途 |
+|---|---|---|---|
+| `planner` | Plan | 全部 | 分步骤编写实施计划，并列出每一步修改的文件。 |
+| `coder` | Build | 全部 | 实施更改并用项目的测试进行检查。 |
+| `explorer` | Plan | `read`、`grep`、`glob`、`list` | 回答代码中某件事在哪里、如何实现，并引用 `路径:行`。 |
+| `reviewer` | Build，只读 | `read`、`grep`、`glob`、`list`、`shell` | 审查未提交的 Git 更改，查找缺陷、安全风险和违反 `AGENTS.md` 之处。 |
+| `packager` | Build | 全部 | 维护 Arch Linux 打包：`PKGBUILD`、`.SRCINFO`、`makepkg` 和 `namcap`。 |
+| `committer` | Build，只读 | `read`、`grep`、`glob`、`list`、`shell` | 为已暂存的更改编写 Conventional Commit 消息，但不提交。 |
+
+只有 `planner` 会给出供 F6 和 F7 使用的计划。`reviewer` 和 `committer` 在每条不在 `shell_allow` 中的 Git 命令前都会请求确认，例如 `git diff` 和 `git status`。
+
+- `/agent 名称` 让该智能体回答之后的 Plan 和 Build 回合，并切换到它的模式。会话会保存该智能体，页脚在模式旁显示它。不带名称的 `/agent` 恢复为 `planner` 和 `coder`。
+- `/agents` 列出智能体及其来源和说明，标记当前智能体，并显示无法使用的项目文件。
+- `#名称 任务` 向某个智能体发送一条消息。模型只收到任务，该回合使用智能体的模式，否则使用会话的模式（在 Chat 中为 Plan）。在提示开头输入 `#` 会提示可用的智能体。如果名称不是智能体，消息按原样发送。
+
+### 项目智能体
+
+在含有 `AGENTS.md` 的项目中，文件 `.agents/agents/名称.md` 会添加一个智能体，或替换同名的内置智能体。Ferret 只在项目内读取它，不跟随符号链接，最多 32 KiB。
+
+```markdown
+---
+name: docs
+description: Updates the documentation of a change
+tools: [read, grep, glob, list, edit, write]
+mode: build
+permission: ask
+model: qwen2.5-coder:7b
+max_steps: 24
+temperature: 0.3
+---
+You update the Markdown pages under docs/.
+```
+
+| 字段 | 取值 |
+|---|---|
+| `name` | 必填。不带 `.md` 的文件名：拉丁字母、数字、`-` 和 `_`，最多 64 个字符。 |
+| `description` | 必填。一行；模型据此选择把任务交给谁。 |
+| `tools` | 工具名称（包括 `delegate`），可写成 `[a, b]`、以 `- ` 开头的多行或逗号分隔。省略时为该模式的全部工具。 |
+| `mode` | `plan` 或 `build`。 |
+| `permission` | `ask`、`auto`、`full` 或 `read_only`。 |
+| `model` | Ollama 模型名称或 GGUF 文件的绝对路径。省略时使用会话的模型。 |
+| `max_steps` | 1 到 1024。 |
+| `temperature` | 0 到 5。 |
+
+frontmatter 之后的文本是智能体的指令，不能为空。其他字段会被忽略。智能体获得的权限永远不会超过会话允许的范围：`plan` 智能体从不修改文件，Plan 回合保持只读，`permission` 只能让 `/permissions` 的级别更严格。当智能体使用其他模型时，Ferret 会显示警告，并为它的回合加载该模型。
+
+### 委派
+
+通过 `delegate`，智能体可以把一个自成一体的任务交给另一个智能体。被委派的智能体不带会话开始：它只收到自己的指令和任务。它在调用回合和自身文件的限制内运行，不能再次委派。它的步骤显示在调用下方，除非用 Ctrl+T 展开，否则只显示最后三步；它的审批请求以它的名称开头。调用方会收到它的最终回答（最多 2 KiB）以及通过 `edit`、`write` 和 `delete` 更改的文件；命令更改的文件不会列出。
 
 ## 键盘
 
@@ -172,6 +227,7 @@ ollama pull qwen2.5-coder:1.5b
 | 命令 | 操作 |
 |---|---|
 | `/chat`、`/plan`、`/build` | 选择模式。 |
+| `/agent [名称]`、`/agents` | 按“智能体”一节所述选择或列出智能体。 |
 | `/new`、`/clear` | 以 Chat 模式开始新会话。 |
 | `/sessions`、`/resume` | 打开会话列表：↑/↓ · Enter · Esc · n 新建 · Ctrl+D ×2 删除。 |
 | `/rename 标题` | 重命名会话。 |
@@ -197,6 +253,7 @@ ollama pull qwen2.5-coder:1.5b
 
 - `!命令` 在工作目录中执行 shell 命令，例如 `!pwd`。输出（最多 32 KiB）折叠显示在命令下方，保存在会话中，并随下一条消息发送。按 Esc 中断。Plan 模式下不可用。
 - `@path/to/file` 把项目文件附加到消息中。
+- `#explorer 任务` 把消息发送给某个智能体。
 - `$example` 使用技能 `.agents/skills/example/SKILL.md`。建议来自 `AGENTS.md` 和项目的技能目录。
 
 每次启动都会打开新会话。恢复其他目录的会话时，Enter 切换到该会话的目录，Esc 取消。

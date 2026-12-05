@@ -122,11 +122,11 @@ Model GGUF terpisah muncul sekali, lewat bagian pertamanya, dan hanya jika semua
 | Plan | Mencantumkan, mencari, dan membaca berkas proyek lalu menjawab dengan rencana Markdown. Perintah `!` diblokir. |
 | Build | Membuat dan mengubah berkas serta menjalankan perintah sesuai tingkat izin. |
 
-Footer menampilkan mode saat ini. Shift+Tab berpindah antarmode, sedangkan `/chat`, `/plan`, dan `/build` langsung memilih satu mode. Setiap percakapan menyimpan modenya; percakapan lama dibuka dalam Chat. Setelah rencana muncul, F6 menjalankannya dalam Build dan F7 melanjutkan perencanaan.
+Footer menampilkan mode saat ini. Shift+Tab berpindah antarmode, sedangkan `/chat`, `/plan`, dan `/build` langsung memilih satu mode. Setiap percakapan menyimpan modenya; percakapan lama dibuka dalam Chat. Setelah rencana muncul, F6 menjalankannya dalam Build dan F7 melanjutkan perencanaan. Dalam Plan dan Build, sebuah agen yang menjawab, seperti dijelaskan di Agen.
 
 ### Alat
 
-Model bekerja pada proyek melalui alat-alat ini. Plan memiliki empat alat pertama.
+Model bekerja pada proyek melalui alat-alat ini. Plan memiliki empat alat pertama dan `delegate`.
 
 | Alat | Fungsinya |
 |---|---|
@@ -138,8 +138,63 @@ Model bekerja pada proyek melalui alat-alat ini. Plan memiliki empat alat pertam
 | `write` | Membuat berkas beserta direktori yang belum ada, atau mengganti seluruh berkas yang telah dibaca model. |
 | `delete` | Menghapus berkas. |
 | `shell` | Menjalankan perintah, seperti dijelaskan di Izin. |
+| `delegate` | Menyerahkan tugas kepada agen lain, seperti dijelaskan di Agen. |
 
 `grep` dan `glob` melewati berkas yang diabaikan oleh `.gitignore` dan `.ignore` serta berkas biner. Tidak ada alat yang mengikuti tautan simbolik atau masuk ke `.git`; `list`, `grep`, dan `glob` juga melewati `target` dan `node_modules`. Model menerima paling banyak 16 KiB dari setiap hasil.
+
+## Agen
+
+Agen adalah sekumpulan instruksi dengan alat dan batasnya sendiri. Secara default, `planner` menjawab dalam Plan dan `coder` dalam Build, dan F6 selalu menjalankan rencana dengan `coder`. Chat tidak memakai agen.
+
+| Agen | Mode | Alat | Tujuan |
+|---|---|---|---|
+| `planner` | Plan | semua | Menulis rencana implementasi bertahap, dengan berkas yang diubah setiap langkah. |
+| `coder` | Build | semua | Menerapkan perubahan dan memeriksanya dengan pengujian proyek. |
+| `explorer` | Plan | `read`, `grep`, `glob`, `list` | Menjawab di mana dan bagaimana sesuatu dilakukan dalam kode, dengan menyebut `jalur:baris`. |
+| `reviewer` | Build, Hanya baca | `read`, `grep`, `glob`, `list`, `shell` | Meninjau perubahan Git yang belum di-commit untuk mencari bug, risiko keamanan, dan pelanggaran `AGENTS.md`. |
+| `packager` | Build | semua | Memelihara pengemasan Arch Linux: `PKGBUILD`, `.SRCINFO`, `makepkg`, dan `namcap`. |
+| `committer` | Build, Hanya baca | `read`, `grep`, `glob`, `list`, `shell` | Menulis pesan Conventional Commit untuk perubahan yang sudah di-stage, tanpa melakukan commit. |
+
+Hanya `planner` yang menjawab dengan rencana untuk F6 dan F7. `reviewer` dan `committer` meminta konfirmasi sebelum setiap perintah Git yang tidak ada di `shell_allow`, misalnya `git diff` dan `git status`.
+
+- `/agent NAMA` membuat agen menjawab giliran Plan dan Build berikutnya dan memilih modenya. Percakapan menyimpan agen itu dan footer menampilkannya di samping mode. `/agent` tanpa nama kembali ke `planner` dan `coder`.
+- `/agents` menampilkan daftar agen beserta asal dan deskripsinya, menandai agen saat ini, dan menunjukkan berkas proyek yang tidak dapat dipakai.
+- `#NAMA tugas` mengirim satu pesan ke agen. Model hanya menerima tugasnya, dan giliran memakai mode agen atau mode percakapan (Plan dalam Chat). `#` di awal prompt menyarankan agen. Jika NAMA bukan agen, pesan dikirim apa adanya.
+
+### Agen proyek
+
+Dalam proyek yang memiliki `AGENTS.md`, berkas `.agents/agents/NAMA.md` menambahkan agen atau menggantikan agen bawaan dengan nama yang sama. Ferret hanya membacanya di dalam proyek, tanpa mengikuti tautan simbolik, hingga 32 KiB.
+
+```markdown
+---
+name: docs
+description: Updates the documentation of a change
+tools: [read, grep, glob, list, edit, write]
+mode: build
+permission: ask
+model: qwen2.5-coder:7b
+max_steps: 24
+temperature: 0.3
+---
+You update the Markdown pages under docs/.
+```
+
+| Kolom | Nilai |
+|---|---|
+| `name` | Wajib. Nama berkas tanpa `.md`: huruf Latin, angka, `-`, dan `_`, hingga 64 karakter. |
+| `description` | Wajib. Satu baris; model membacanya untuk memilih agen yang diserahi tugas. |
+| `tools` | Nama alat, termasuk `delegate`, sebagai `[a, b]`, baris yang diawali `- `, atau dipisahkan koma. Tanpa kolom ini, semua alat mode tersebut. |
+| `mode` | `plan` atau `build`. |
+| `permission` | `ask`, `auto`, `full`, atau `read_only`. |
+| `model` | Nama model Ollama atau jalur absolut berkas GGUF. Tanpa kolom ini, model percakapan. |
+| `max_steps` | 1 sampai 1024. |
+| `temperature` | 0 sampai 5. |
+
+Teks setelah frontmatter adalah instruksi agen dan tidak boleh kosong. Kolom lain diabaikan. Agen tidak pernah mendapat lebih dari yang diizinkan sesi: agen `plan` tidak pernah mengubah berkas, giliran Plan tetap hanya baca, dan `permission` hanya dapat membuat tingkat `/permissions` lebih ketat. Jika agen memakai model lain, Ferret menampilkan peringatan dan memuat model itu untuk gilirannya.
+
+### Delegasi
+
+Dengan `delegate`, agen menyerahkan tugas yang berdiri sendiri kepada agen lain. Agen yang diserahi tugas mulai tanpa percakapan: ia hanya menerima instruksinya sendiri dan tugas itu. Ia berjalan dalam batas giliran pemanggil dan berkasnya sendiri, dan tidak dapat mendelegasikan lagi. Langkah-langkahnya tampil di bawah panggilan, tiga terakhir kecuali Ctrl+T membukanya, dan permintaan persetujuannya diawali namanya. Pemanggil menerima jawaban akhirnya, hingga 2 KiB, dan berkas yang diubah dengan `edit`, `write`, dan `delete`; berkas yang diubah oleh perintah tidak dicantumkan.
 
 ## Keyboard
 
@@ -172,6 +227,7 @@ Teks otomatis beralih baris dan kolom masukan bertambah hingga enam baris. Ketik
 | Perintah | Tindakan |
 |---|---|
 | `/chat`, `/plan`, `/build` | Memilih mode. |
+| `/agent [NAMA]`, `/agents` | Memilih atau menampilkan daftar agen, seperti dijelaskan di Agen. |
 | `/new`, `/clear` | Memulai percakapan baru dalam Chat. |
 | `/sessions`, `/resume` | Membuka daftar percakapan: ↑/↓ · Enter · Esc · n baru · Ctrl+D ×2 hapus. |
 | `/rename JUDUL` | Mengganti nama percakapan. |
@@ -197,6 +253,7 @@ Masukan lain:
 
 - `!perintah` menjalankan perintah shell di direktori kerja, misalnya `!pwd`. Keluarannya, hingga 32 KiB, tampil ringkas di bawah perintah, disimpan dalam percakapan, dan dikirim bersama pesan berikutnya. Esc menghentikannya. Tidak tersedia dalam Plan.
 - `@path/to/file` melampirkan berkas proyek ke pesan.
+- `#explorer tugas` mengirim pesan ke agen.
 - `$example` memakai skill `.agents/skills/example/SKILL.md`. Saran berasal dari `AGENTS.md` dan direktori skill proyek.
 
 Setiap kali dijalankan, Ferret membuka percakapan baru. Saat melanjutkan percakapan dari direktori lain, Enter berpindah ke direktorinya dan Esc membatalkan.

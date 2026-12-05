@@ -122,11 +122,11 @@ Un modelo GGUF dividido aparece una sola vez, por su primera parte, y solo cuand
 | Plan | Lista, busca y lee archivos del proyecto y responde con un plan en Markdown. Los comandos `!` están bloqueados. |
 | Build | Crea y modifica archivos y ejecuta comandos según el nivel de permisos. |
 
-El pie muestra el modo actual. Shift+Tab recorre los modos y `/chat`, `/plan` y `/build` eligen uno. Cada conversación conserva su modo; las conversaciones anteriores se abren en Chat. Tras un plan, F6 lo implementa en Build y F7 sigue planificando.
+El pie muestra el modo actual. Shift+Tab recorre los modos y `/chat`, `/plan` y `/build` eligen uno. Cada conversación conserva su modo; las conversaciones anteriores se abren en Chat. Tras un plan, F6 lo implementa en Build y F7 sigue planificando. En Plan y Build responde un agente, descrito en Agentes.
 
 ### Herramientas
 
-El modelo trabaja en el proyecto con estas herramientas. Plan tiene las cuatro primeras.
+El modelo trabaja en el proyecto con estas herramientas. Plan tiene las cuatro primeras y `delegate`.
 
 | Herramienta | Qué hace |
 |---|---|
@@ -138,8 +138,63 @@ El modelo trabaja en el proyecto con estas herramientas. Plan tiene las cuatro p
 | `write` | Crea un archivo y los directorios que falten, o sustituye por completo un archivo que el modelo ha leído. |
 | `delete` | Elimina un archivo. |
 | `shell` | Ejecuta un comando, como se describe en Permisos. |
+| `delegate` | Pasa una tarea a otro agente, como se describe en Agentes. |
 
 `grep` y `glob` omiten los archivos ignorados por `.gitignore` y `.ignore` y los archivos binarios. Ninguna herramienta sigue enlaces simbólicos ni entra en `.git`; `list`, `grep` y `glob` también omiten `target` y `node_modules`. El modelo recibe como máximo 16 KiB de cada resultado.
+
+## Agentes
+
+Un agente es un conjunto de instrucciones con sus propias herramientas y límites. De forma predeterminada, `planner` responde en Plan y `coder` en Build, y F6 siempre implementa un plan con `coder`. Chat no usa agente.
+
+| Agente | Modo | Herramientas | Función |
+|---|---|---|---|
+| `planner` | Plan | todas | Escribe un plan de implementación por pasos, con los archivos que cambia cada paso. |
+| `coder` | Build | todas | Implementa cambios y los comprueba con las pruebas del proyecto. |
+| `explorer` | Plan | `read`, `grep`, `glob`, `list` | Responde dónde y cómo se hace algo en el código, citando `ruta:línea`. |
+| `reviewer` | Build, Solo lectura | `read`, `grep`, `glob`, `list`, `shell` | Revisa los cambios de Git sin confirmar en busca de errores, riesgos de seguridad e incumplimientos de `AGENTS.md`. |
+| `packager` | Build | todas | Mantiene el empaquetado de Arch Linux: `PKGBUILD`, `.SRCINFO`, `makepkg` y `namcap`. |
+| `committer` | Build, Solo lectura | `read`, `grep`, `glob`, `list`, `shell` | Escribe un mensaje Conventional Commit para los cambios preparados, sin confirmarlos. |
+
+Solo `planner` responde con un plan para F6 y F7. `reviewer` y `committer` piden confirmación antes de cada comando de Git que no esté en `shell_allow`, por ejemplo `git diff` y `git status`.
+
+- `/agent NOMBRE` hace que el agente responda los siguientes turnos de Plan y Build y elige su modo. La conversación conserva el agente y el pie lo muestra junto al modo. `/agent` sin nombre vuelve a `planner` y `coder`.
+- `/agents` lista los agentes con su origen y descripción, marca el actual y muestra los archivos del proyecto que no se pueden usar.
+- `#NOMBRE tarea` envía un mensaje a un agente. El modelo recibe solo la tarea, y el turno usa el modo del agente o el de la conversación (Plan en Chat). `#` al inicio del prompt sugiere los agentes. Si NOMBRE no es un agente, el mensaje se envía tal como se escribió.
+
+### Agentes del proyecto
+
+En un proyecto con `AGENTS.md`, el archivo `.agents/agents/NOMBRE.md` añade un agente o sustituye al agente integrado con el mismo nombre. Ferret lo lee solo dentro del proyecto, sin seguir enlaces simbólicos, hasta 32 KiB.
+
+```markdown
+---
+name: docs
+description: Updates the documentation of a change
+tools: [read, grep, glob, list, edit, write]
+mode: build
+permission: ask
+model: qwen2.5-coder:7b
+max_steps: 24
+temperature: 0.3
+---
+You update the Markdown pages under docs/.
+```
+
+| Campo | Valores |
+|---|---|
+| `name` | Obligatorio. El nombre del archivo sin `.md`: letras, dígitos, `-` y `_`, hasta 64 caracteres. |
+| `description` | Obligatorio. Una línea; el modelo la lee para elegir a quién delegar. |
+| `tools` | Nombres de herramientas, incluido `delegate`, como `[a, b]`, en líneas que empiezan por `- ` o separados por comas. Sin él, todas las herramientas del modo. |
+| `mode` | `plan` o `build`. |
+| `permission` | `ask`, `auto`, `full` o `read_only`. |
+| `model` | Nombre de un modelo de Ollama o ruta absoluta de un GGUF. Sin él, el modelo de la conversación. |
+| `max_steps` | 1 a 1024. |
+| `temperature` | 0 a 5. |
+
+El texto después del frontmatter son las instrucciones del agente y no puede estar vacío. Los demás campos se ignoran. Un agente nunca obtiene más de lo que permite la sesión: un agente `plan` nunca cambia archivos, un turno de Plan sigue siendo de solo lectura y `permission` solo puede hacer más estricto el nivel de `/permissions`. Cuando un agente usa otro modelo, Ferret muestra un aviso y carga ese modelo para su turno.
+
+### Delegación
+
+Con `delegate`, un agente pasa una tarea completa a otro agente. El agente delegado empieza sin la conversación: recibe solo sus instrucciones y la tarea. Se ejecuta dentro de los límites del turno que lo llamó y de su propio archivo, y no puede volver a delegar. Sus pasos aparecen bajo la llamada, los tres últimos salvo que Ctrl+T los expanda, y sus aprobaciones empiezan con su nombre. Quien llamó recibe su respuesta final, hasta 2 KiB, y los archivos que cambió con `edit`, `write` y `delete`; los archivos cambiados por comandos no se listan.
 
 ## Teclado
 
@@ -172,6 +227,7 @@ El texto se ajusta y la entrada crece hasta seis líneas. Escribe `/` para filtr
 | Comando | Acción |
 |---|---|
 | `/chat`, `/plan`, `/build` | Elige el modo. |
+| `/agent [NOMBRE]`, `/agents` | Elige o lista los agentes, como se describe en Agentes. |
 | `/new`, `/clear` | Inicia una conversación nueva en Chat. |
 | `/sessions`, `/resume` | Abre la lista de conversaciones: ↑/↓ · Enter · Esc · n nueva · Ctrl+D ×2 eliminar. |
 | `/rename TÍTULO` | Cambia el nombre de la conversación. |
@@ -197,6 +253,7 @@ Otras entradas:
 
 - `!comando` ejecuta un comando del shell en el directorio de trabajo, por ejemplo `!pwd`. Su salida, hasta 32 KiB, aparece contraída bajo el comando, se guarda en la conversación y se envía con tu siguiente mensaje. Esc la interrumpe. No está disponible en Plan.
 - `@path/to/file` adjunta un archivo del proyecto al mensaje.
+- `#explorer tarea` envía el mensaje a un agente.
 - `$example` usa la skill `.agents/skills/example/SKILL.md`. Las sugerencias salen de `AGENTS.md` y de la carpeta de skills del proyecto.
 
 Cada inicio abre una conversación nueva. Al reanudar una conversación de otro directorio, Enter cambia a su directorio y Esc cancela.

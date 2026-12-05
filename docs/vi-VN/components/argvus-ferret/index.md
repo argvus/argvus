@@ -122,11 +122,11 @@ Mô hình GGUF bị chia phần chỉ xuất hiện một lần, theo phần đ�
 | Plan | Liệt kê, tìm kiếm và đọc tệp dự án rồi trả lời bằng kế hoạch Markdown. Lệnh `!` bị chặn. |
 | Build | Tạo và sửa tệp, chạy lệnh theo mức quyền. |
 
-Chân trang hiển thị chế độ hiện tại. Shift+Tab chuyển lần lượt giữa các chế độ, còn `/chat`, `/plan` và `/build` chọn trực tiếp một chế độ. Mỗi cuộc trò chuyện giữ chế độ riêng; các cuộc trò chuyện cũ mở ở Chat. Sau khi có kế hoạch, F6 thực hiện kế hoạch trong Build và F7 tiếp tục lập kế hoạch.
+Chân trang hiển thị chế độ hiện tại. Shift+Tab chuyển lần lượt giữa các chế độ, còn `/chat`, `/plan` và `/build` chọn trực tiếp một chế độ. Mỗi cuộc trò chuyện giữ chế độ riêng; các cuộc trò chuyện cũ mở ở Chat. Sau khi có kế hoạch, F6 thực hiện kế hoạch trong Build và F7 tiếp tục lập kế hoạch. Trong Plan và Build, một tác tử trả lời, như mô tả trong phần Tác tử.
 
 ### Công cụ
 
-Mô hình làm việc với dự án qua các công cụ sau. Plan có bốn công cụ đầu.
+Mô hình làm việc với dự án qua các công cụ sau. Plan có bốn công cụ đầu và `delegate`.
 
 | Công cụ | Chức năng |
 |---|---|
@@ -138,8 +138,63 @@ Mô hình làm việc với dự án qua các công cụ sau. Plan có bốn cô
 | `write` | Tạo tệp cùng các thư mục còn thiếu, hoặc thay toàn bộ một tệp mà mô hình đã đọc. |
 | `delete` | Xóa một tệp. |
 | `shell` | Chạy một lệnh, như mô tả trong phần Quyền. |
+| `delegate` | Giao một nhiệm vụ cho tác tử khác, như mô tả trong phần Tác tử. |
 
 `grep` và `glob` bỏ qua các tệp bị loại trừ bởi `.gitignore` và `.ignore` cùng các tệp nhị phân. Không công cụ nào đi theo liên kết tượng trưng hoặc vào `.git`; `list`, `grep` và `glob` cũng bỏ qua `target` và `node_modules`. Mô hình nhận tối đa 16 KiB của mỗi kết quả.
+
+## Tác tử
+
+Tác tử là một tập chỉ dẫn với công cụ và giới hạn riêng. Mặc định, `planner` trả lời trong Plan và `coder` trong Build, và F6 luôn thực hiện kế hoạch bằng `coder`. Chat không dùng tác tử.
+
+| Tác tử | Chế độ | Công cụ | Mục đích |
+|---|---|---|---|
+| `planner` | Plan | tất cả | Viết kế hoạch triển khai theo từng bước, kèm các tệp mà mỗi bước thay đổi. |
+| `coder` | Build | tất cả | Thực hiện thay đổi và kiểm tra bằng các bài kiểm thử của dự án. |
+| `explorer` | Plan | `read`, `grep`, `glob`, `list` | Trả lời một việc được làm ở đâu và thế nào trong mã, kèm `đường_dẫn:dòng`. |
+| `reviewer` | Build, Chỉ đọc | `read`, `grep`, `glob`, `list`, `shell` | Rà soát các thay đổi Git chưa commit để tìm lỗi, rủi ro bảo mật và vi phạm `AGENTS.md`. |
+| `packager` | Build | tất cả | Duy trì việc đóng gói Arch Linux: `PKGBUILD`, `.SRCINFO`, `makepkg` và `namcap`. |
+| `committer` | Build, Chỉ đọc | `read`, `grep`, `glob`, `list`, `shell` | Viết thông điệp Conventional Commit cho các thay đổi đã stage, không commit. |
+
+Chỉ `planner` trả lời bằng một kế hoạch cho F6 và F7. `reviewer` và `committer` hỏi xác nhận trước mỗi lệnh Git không có trong `shell_allow`, ví dụ `git diff` và `git status`.
+
+- `/agent TÊN` cho tác tử trả lời các lượt Plan và Build tiếp theo và chọn chế độ của nó. Cuộc trò chuyện giữ tác tử và chân trang hiển thị nó cạnh chế độ. `/agent` không có tên quay về `planner` và `coder`.
+- `/agents` liệt kê các tác tử cùng nguồn gốc và mô tả, đánh dấu tác tử hiện tại và hiển thị các tệp dự án không dùng được.
+- `#TÊN nhiệm_vụ` gửi một tin nhắn cho một tác tử. Mô hình chỉ nhận nhiệm vụ, và lượt dùng chế độ của tác tử hoặc của cuộc trò chuyện (Plan khi ở Chat). Gõ `#` ở đầu prompt sẽ gợi ý các tác tử. Nếu TÊN không phải tác tử, tin nhắn được gửi nguyên văn.
+
+### Tác tử của dự án
+
+Trong dự án có `AGENTS.md`, tệp `.agents/agents/TÊN.md` thêm một tác tử hoặc thay thế tác tử tích hợp sẵn cùng tên. Ferret chỉ đọc tệp này bên trong dự án, không đi theo liên kết tượng trưng, tối đa 32 KiB.
+
+```markdown
+---
+name: docs
+description: Updates the documentation of a change
+tools: [read, grep, glob, list, edit, write]
+mode: build
+permission: ask
+model: qwen2.5-coder:7b
+max_steps: 24
+temperature: 0.3
+---
+You update the Markdown pages under docs/.
+```
+
+| Trường | Giá trị |
+|---|---|
+| `name` | Bắt buộc. Tên tệp không có `.md`: chữ cái Latin, chữ số, `-` và `_`, tối đa 64 ký tự. |
+| `description` | Bắt buộc. Một dòng; mô hình đọc nó để chọn tác tử nhận nhiệm vụ. |
+| `tools` | Tên công cụ, kể cả `delegate`, dạng `[a, b]`, các dòng bắt đầu bằng `- ` hoặc phân cách bằng dấu phẩy. Nếu không có, mọi công cụ của chế độ. |
+| `mode` | `plan` hoặc `build`. |
+| `permission` | `ask`, `auto`, `full` hoặc `read_only`. |
+| `model` | Tên một mô hình Ollama hoặc đường dẫn tuyệt đối tới tệp GGUF. Nếu không có, mô hình của cuộc trò chuyện. |
+| `max_steps` | Từ 1 đến 1024. |
+| `temperature` | Từ 0 đến 5. |
+
+Phần văn bản sau frontmatter là chỉ dẫn của tác tử và không được để trống. Các trường khác bị bỏ qua. Tác tử không bao giờ có nhiều quyền hơn phiên cho phép: tác tử `plan` không bao giờ thay đổi tệp, lượt Plan vẫn chỉ đọc, và `permission` chỉ có thể làm mức của `/permissions` chặt hơn. Khi tác tử dùng mô hình khác, Ferret hiển thị cảnh báo và tải mô hình đó cho lượt của nó.
+
+### Giao việc
+
+Với `delegate`, một tác tử giao một nhiệm vụ trọn vẹn cho tác tử khác. Tác tử được giao bắt đầu mà không có cuộc trò chuyện: nó chỉ nhận chỉ dẫn của mình và nhiệm vụ. Nó chạy trong giới hạn của lượt gọi và của tệp riêng, và không thể giao việc tiếp. Các bước của nó hiện dưới lời gọi, ba bước cuối trừ khi Ctrl+T mở rộng, và các yêu cầu phê duyệt bắt đầu bằng tên của nó. Bên gọi nhận câu trả lời cuối cùng, tối đa 2 KiB, và các tệp đã thay đổi bằng `edit`, `write` và `delete`; các tệp do lệnh thay đổi không được liệt kê.
 
 ## Bàn phím
 
@@ -172,6 +227,7 @@ Văn bản tự xuống dòng và ô nhập mở rộng tối đa sáu dòng. Nh
 | Lệnh | Thao tác |
 |---|---|
 | `/chat`, `/plan`, `/build` | Chọn chế độ. |
+| `/agent [TÊN]`, `/agents` | Chọn hoặc liệt kê tác tử, như mô tả trong phần Tác tử. |
 | `/new`, `/clear` | Bắt đầu cuộc trò chuyện mới ở Chat. |
 | `/sessions`, `/resume` | Mở danh sách cuộc trò chuyện: ↑/↓ · Enter · Esc · n mới · Ctrl+D ×2 xóa. |
 | `/rename TIÊU_ĐỀ` | Đổi tên cuộc trò chuyện. |
@@ -197,6 +253,7 @@ Các kiểu nhập khác:
 
 - `!lệnh` chạy lệnh shell trong thư mục làm việc, ví dụ `!pwd`. Đầu ra (tối đa 32 KiB) được thu gọn dưới lệnh, lưu vào cuộc trò chuyện và gửi kèm tin nhắn tiếp theo. Esc để ngắt. Không dùng được trong Plan.
 - `@path/to/file` đính kèm tệp dự án vào tin nhắn.
+- `#explorer nhiệm_vụ` gửi tin nhắn cho một tác tử.
 - `$example` dùng skill `.agents/skills/example/SKILL.md`. Gợi ý lấy từ `AGENTS.md` và thư mục skill của dự án.
 
 Mỗi lần mở sẽ bắt đầu một cuộc trò chuyện mới. Khi tiếp tục cuộc trò chuyện của thư mục khác, Enter chuyển sang thư mục đó và Esc hủy.

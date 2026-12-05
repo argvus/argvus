@@ -122,11 +122,11 @@ ollama pull qwen2.5-coder:1.5b
 | Plan | 프로젝트 파일을 나열·검색·읽고 Markdown 계획으로 답합니다. `!` 명령은 막혀 있습니다. |
 | Build | 권한 수준에 따라 파일을 만들고 변경하며 명령을 실행합니다. |
 
-바닥글에 현재 모드가 표시됩니다. Shift+Tab으로 모드를 차례로 바꾸고 `/chat`, `/plan`, `/build`로 직접 선택합니다. 대화마다 모드가 저장되며 이전 대화는 Chat으로 열립니다. 계획이 나오면 F6으로 Build에서 실행하고 F7로 계속 계획합니다.
+바닥글에 현재 모드가 표시됩니다. Shift+Tab으로 모드를 차례로 바꾸고 `/chat`, `/plan`, `/build`로 직접 선택합니다. 대화마다 모드가 저장되며 이전 대화는 Chat으로 열립니다. 계획이 나오면 F6으로 Build에서 실행하고 F7로 계속 계획합니다. Plan과 Build에서는 에이전트가 답합니다. 에이전트 항목을 참고하세요.
 
 ### 도구
 
-모델은 다음 도구로 프로젝트를 다룹니다. Plan에서는 처음 네 가지를 씁니다.
+모델은 다음 도구로 프로젝트를 다룹니다. Plan에서는 처음 네 가지와 `delegate`를 씁니다.
 
 | 도구 | 하는 일 |
 |---|---|
@@ -138,8 +138,63 @@ ollama pull qwen2.5-coder:1.5b
 | `write` | 없는 디렉터리까지 만들어 파일을 생성하거나, 모델이 읽은 파일 전체를 바꿉니다. |
 | `delete` | 파일을 삭제합니다. |
 | `shell` | 권한에서 설명한 대로 명령을 실행합니다. |
+| `delegate` | 에이전트에서 설명한 대로 다른 에이전트에게 작업을 맡깁니다. |
 
 `grep`과 `glob`은 `.gitignore`와 `.ignore`로 제외된 파일과 바이너리 파일을 건너뜁니다. 어떤 도구도 심볼릭 링크를 따라가거나 `.git`에 들어가지 않으며, `list`, `grep`, `glob`은 `target`과 `node_modules`도 건너뜁니다. 모델은 결과마다 최대 16 KiB를 받습니다.
+
+## 에이전트
+
+에이전트는 자체 도구와 제한을 가진 지침 묶음입니다. 기본적으로 Plan에서는 `planner`, Build에서는 `coder`가 답하며, F6은 계획을 항상 `coder`로 실행합니다. Chat은 에이전트를 쓰지 않습니다.
+
+| 에이전트 | 모드 | 도구 | 목적 |
+|---|---|---|---|
+| `planner` | Plan | 전체 | 단계별 구현 계획을 각 단계에서 바뀌는 파일과 함께 작성합니다. |
+| `coder` | Build | 전체 | 변경을 구현하고 프로젝트의 테스트로 확인합니다. |
+| `explorer` | Plan | `read`, `grep`, `glob`, `list` | 코드에서 어떤 일이 어디서 어떻게 이루어지는지 `경로:줄`을 들어 답합니다. |
+| `reviewer` | Build, 읽기 전용 | `read`, `grep`, `glob`, `list`, `shell` | 커밋되지 않은 Git 변경에서 버그, 보안 위험, `AGENTS.md` 위반을 검토합니다. |
+| `packager` | Build | 전체 | Arch Linux 패키징을 관리합니다: `PKGBUILD`, `.SRCINFO`, `makepkg`, `namcap`. |
+| `committer` | Build, 읽기 전용 | `read`, `grep`, `glob`, `list`, `shell` | 스테이징된 변경에 대한 Conventional Commit 메시지를 커밋하지 않고 작성합니다. |
+
+F6과 F7로 다룰 계획을 내놓는 것은 `planner`뿐입니다. `reviewer`와 `committer`는 `shell_allow`에 없는 Git 명령마다 먼저 확인을 요청합니다. 예: `git diff`, `git status`.
+
+- `/agent 이름`은 이후 Plan과 Build 턴에 그 에이전트가 답하게 하고 그 모드를 선택합니다. 대화는 에이전트를 저장하며 바닥글의 모드 옆에 표시합니다. 이름 없는 `/agent`는 `planner`와 `coder`로 돌아갑니다.
+- `/agents`는 에이전트를 출처와 설명과 함께 나열하고, 현재 에이전트를 표시하며, 쓸 수 없는 프로젝트 파일을 보여 줍니다.
+- `#이름 작업`은 메시지 하나를 에이전트에게 보냅니다. 모델은 작업만 받으며, 턴은 에이전트의 모드나 대화의 모드(Chat에서는 Plan)를 씁니다. 프롬프트 맨 앞에서 `#`을 입력하면 에이전트를 제안합니다. 이름이 에이전트가 아니면 메시지는 쓴 그대로 보내집니다.
+
+### 프로젝트 에이전트
+
+`AGENTS.md`가 있는 프로젝트에서 `.agents/agents/이름.md` 파일은 에이전트를 추가하거나 같은 이름의 기본 제공 에이전트를 대체합니다. Ferret은 이 파일을 프로젝트 안에서만, 심볼릭 링크를 따라가지 않고, 최대 32 KiB까지 읽습니다.
+
+```markdown
+---
+name: docs
+description: Updates the documentation of a change
+tools: [read, grep, glob, list, edit, write]
+mode: build
+permission: ask
+model: qwen2.5-coder:7b
+max_steps: 24
+temperature: 0.3
+---
+You update the Markdown pages under docs/.
+```
+
+| 필드 | 값 |
+|---|---|
+| `name` | 필수. `.md`를 뺀 파일 이름: 라틴 문자, 숫자, `-`, `_`, 최대 64자. |
+| `description` | 필수. 한 줄이며, 모델이 작업을 맡길 에이전트를 고를 때 읽습니다. |
+| `tools` | `delegate`를 포함한 도구 이름. `[a, b]`, `- `로 시작하는 줄 또는 쉼표로 구분합니다. 없으면 모드의 모든 도구. |
+| `mode` | `plan` 또는 `build`. |
+| `permission` | `ask`, `auto`, `full` 또는 `read_only`. |
+| `model` | Ollama 모델 이름 또는 GGUF 파일의 절대 경로. 없으면 대화의 모델. |
+| `max_steps` | 1~1024. |
+| `temperature` | 0~5. |
+
+frontmatter 뒤의 텍스트가 에이전트의 지침이며 비워 둘 수 없습니다. 다른 필드는 무시됩니다. 에이전트는 세션이 허용하는 것보다 더 많이 받지 않습니다. `plan` 에이전트는 파일을 바꾸지 않고, Plan 턴은 읽기 전용으로 남으며, `permission`은 `/permissions`의 수준을 더 엄격하게만 만들 수 있습니다. 에이전트가 다른 모델을 쓰면 Ferret이 경고를 표시하고 그 턴을 위해 해당 모델을 불러옵니다.
+
+### 작업 맡기기
+
+`delegate`로 에이전트는 독립적인 작업을 다른 에이전트에게 맡깁니다. 작업을 맡은 에이전트는 대화 없이 시작하며, 자신의 지침과 작업만 받습니다. 호출한 턴과 자신의 파일이 정한 한도 안에서 실행되며, 다시 작업을 맡길 수 없습니다. 그 단계는 호출 아래에 표시되며, Ctrl+T로 펼치지 않으면 마지막 세 개만 보입니다. 승인 요청은 그 에이전트의 이름으로 시작합니다. 호출한 쪽은 최종 답변(최대 2 KiB)과 `edit`, `write`, `delete`로 바뀐 파일을 받습니다. 명령으로 바뀐 파일은 나열되지 않습니다.
 
 ## 키보드
 
@@ -172,6 +227,7 @@ ollama pull qwen2.5-coder:1.5b
 | 명령 | 동작 |
 |---|---|
 | `/chat`, `/plan`, `/build` | 모드를 선택합니다. |
+| `/agent [이름]`, `/agents` | 에이전트에서 설명한 대로 에이전트를 고르거나 나열합니다. |
 | `/new`, `/clear` | Chat에서 새 대화를 시작합니다. |
 | `/sessions`, `/resume` | 대화 목록을 엽니다: ↑/↓ · Enter · Esc · n 새로 만들기 · Ctrl+D ×2 삭제. |
 | `/rename 제목` | 대화 이름을 바꿉니다. |
@@ -197,6 +253,7 @@ ollama pull qwen2.5-coder:1.5b
 
 - `!명령`은 `!pwd`처럼 작업 디렉터리에서 셸 명령을 실행합니다. 출력은 최대 32 KiB까지 명령 아래에 접혀 표시되고, 대화에 저장되어 다음 메시지와 함께 전송됩니다. Esc로 중단할 수 있습니다. Plan에서는 쓸 수 없습니다.
 - `@path/to/file`은 프로젝트 파일을 메시지에 첨부합니다.
+- `#explorer 작업`은 메시지를 에이전트에게 보냅니다.
 - `$example`은 스킬 `.agents/skills/example/SKILL.md`를 사용합니다. 제안은 `AGENTS.md`와 프로젝트의 스킬 폴더에서 가져옵니다.
 
 실행할 때마다 새 대화가 열립니다. 다른 디렉터리의 대화를 다시 열면 Enter로 그 디렉터리로 바꾸고 Esc로 취소합니다.
