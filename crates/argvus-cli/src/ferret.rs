@@ -254,6 +254,17 @@ fn agent_updates(event: AgentEvent, context: u32) -> Vec<Update> {
   }
 }
 
+/// Context size below which Plan and Build turns tend to drop or elide
+/// the files they read.
+const AGENT_CONTEXT: u32 = 8192;
+
+/// The warning a Plan or Build turn shows before it starts with a context
+/// smaller than `AGENT_CONTEXT`.
+fn small_context_warning(mode: Mode, context: u32) -> Option<String> {
+  (mode != Mode::Chat && context < AGENT_CONTEXT)
+    .then(|| tr("context_small").replace("{context}", &context.to_string()))
+}
+
 /// The error a stopped turn reports, if any.
 fn stop_error(stop: &Stop) -> Option<String> {
   match stop {
@@ -745,6 +756,12 @@ impl Chat {
       canceled,
     });
     self.status.clear();
+    // The turn goes on; the warning stays in the list until dismissed.
+    if let Some(warning) = small_context_warning(self.conversation.mode, context)
+      && !self.warnings.contains(&warning)
+    {
+      self.warn(warning);
+    }
     Ok(())
   }
 
@@ -1312,7 +1329,7 @@ fn fit_context(
   let budget = argvus_ferret::context::reply_budget(options, model.backend());
   let fit = argvus_ferret::context::fit(messages, current, budget, |messages| {
     if exact {
-      runtime.llama_chat_tokens(messages)
+      runtime.llama_chat_tokens(messages, None)
     } else {
       Ok(argvus_ferret::context::estimate_tokens(messages))
     }
@@ -1398,6 +1415,35 @@ fn inference_lock(path: &Path) -> Result<std::fs::File, WorkerError> {
 mod tests {
   use super::*;
   use argvus_ferret::inference::Metrics;
+
+  #[test]
+  fn small_contexts_warn_only_in_plan_and_build() {
+    assert_eq!(small_context_warning(Mode::Chat, 2048), None);
+    assert_eq!(small_context_warning(Mode::Build, 8192), None);
+    assert!(small_context_warning(Mode::Plan, 4096).is_some());
+    assert!(small_context_warning(Mode::Build, 8191).is_some());
+  }
+
+  #[test]
+  fn every_catalog_keeps_the_stop_and_warning_placeholders() {
+    let locales = concat!(env!("CARGO_MANIFEST_DIR"), "/../../resources/locales");
+    let mut checked = 0;
+    for entry in std::fs::read_dir(locales).unwrap() {
+      let path = entry.unwrap().path().join("ferret.json");
+      let catalog: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+      for (key, placeholder) in [
+        ("context_small", "{context}"),
+        ("step_limit", "{steps}"),
+        ("repeated_call", "{tool}"),
+      ] {
+        let text = catalog[key].as_str().unwrap_or_default();
+        assert!(text.contains(placeholder), "{} {key}", path.display());
+      }
+      checked += 1;
+    }
+    assert_eq!(checked, 18);
+  }
 
   #[test]
   fn metrics_show_speed_like_llama_cli_and_the_context_use() {

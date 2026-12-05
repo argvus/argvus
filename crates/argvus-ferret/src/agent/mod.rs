@@ -84,12 +84,17 @@ pub trait ChatBackend {
   ///
   /// Returns an error when the runtime cannot be queried.
   fn supports_tools(&self, model: &Model) -> Result<bool, Error>;
-  /// Prompt tokens of `messages`.
+  /// Prompt tokens of `messages` sent with `tools`.
   ///
   /// # Errors
   ///
   /// Returns an error when the runtime cannot count them.
-  fn count_tokens(&self, model: &Model, messages: &[Message]) -> Result<TokenCount, Error>;
+  fn count_tokens(
+    &self,
+    model: &Model,
+    messages: &[Message],
+    tools: ToolEncoding<'_>,
+  ) -> Result<TokenCount, Error>;
   /// Stream the reply to `request` until it ends or `canceled` is set.
   ///
   /// # Errors
@@ -533,7 +538,8 @@ impl<'a> Turn<'a> {
     }
   }
 
-  /// Drop old turns until the request fits the prompt budget.
+  /// Elide old tool results, then drop old turns, until the request and
+  /// its tools fit the prompt budget.
   fn fit(
     &mut self,
     backend: &dyn ChatBackend,
@@ -543,13 +549,14 @@ impl<'a> Turn<'a> {
     let model = self.config.model;
     let budget = context::reply_budget(self.config.options, model.backend());
     let system = self.system_message(strategy);
+    let tools = strategy.encoding(&self.declarations, &self.schema);
     let mut exact = false;
     let fit = context::fit(
       &mut self.transcript,
       &mut self.current,
       budget,
       |messages| {
-        let count = backend.count_tokens(model, &encode(&system, strategy, messages))?;
+        let count = backend.count_tokens(model, &encode(&system, strategy, messages), tools)?;
         exact = count.exact;
         Ok::<_, Error>(count.tokens)
       },

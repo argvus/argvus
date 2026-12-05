@@ -494,11 +494,25 @@ impl Runtime {
     Ok(())
   }
 
-  /// Return the number of tokens in the model's actual rendered chat template.
-  pub fn llama_chat_tokens(&self, messages: &[Message]) -> Result<usize> {
+  /// Return the number of tokens in the model's actual rendered chat
+  /// template, with the native tool declarations when given. A server that
+  /// cannot render them counts the messages and estimates the tools.
+  pub fn llama_chat_tokens(&self, messages: &[Message], tools: Option<&Value>) -> Result<usize> {
+    let messages = wire_messages(messages, false);
+    if let Some(tools) = tools
+      && let Ok(tokens) = self.llama_template_tokens(&json!({"messages": messages, "tools": tools}))
+    {
+      return Ok(tokens);
+    }
+    let estimate = tools.map_or(0, crate::context::estimate_tools);
+    Ok(self.llama_template_tokens(&json!({"messages": messages}))? + estimate)
+  }
+
+  /// Tokens of the chat template rendered for `body`.
+  fn llama_template_tokens(&self, body: &Value) -> Result<usize> {
     let rendered: Value = self
       .request(reqwest::Method::POST, "/apply-template")
-      .json(&json!({"messages": wire_messages(messages, false)}))
+      .json(body)
       .send()?
       .error_for_status()?
       .json()?;
@@ -776,15 +790,27 @@ impl ChatBackend for Runtime {
   }
 
   /// GGUF prompts are counted with the model's chat template; Ollama reports
-  /// usage only after evaluation, so its prompt is estimated.
-  fn count_tokens(&self, model: &Model, messages: &[Message]) -> Result<TokenCount> {
+  /// usage only after evaluation, so its prompt is estimated. Native
+  /// declarations are rendered into the prompt and count; a JSON Schema
+  /// becomes a grammar and does not.
+  fn count_tokens(
+    &self,
+    model: &Model,
+    messages: &[Message],
+    tools: ToolEncoding<'_>,
+  ) -> Result<TokenCount> {
+    let declarations = match tools {
+      ToolEncoding::Native(declarations) => Some(declarations),
+      ToolEncoding::None | ToolEncoding::Schema(_) => None,
+    };
     Ok(match model {
       Model::Gguf(_) => TokenCount {
-        tokens: self.llama_chat_tokens(messages)?,
+        tokens: self.llama_chat_tokens(messages, declarations)?,
         exact: true,
       },
       Model::Ollama(_) => TokenCount {
-        tokens: crate::context::estimate_tokens(messages),
+        tokens: crate::context::estimate_tokens(messages)
+          + declarations.map_or(0, crate::context::estimate_tools),
         exact: false,
       },
     })
@@ -1215,6 +1241,76 @@ mod tests {
     assert!(matches!(result, Err(BackendError::ToolsUnsupported)));
   }
 
+  /// Answer `/apply-template` (refusing bodies with tools when
+  /// `refuse_tools`) and `/tokenize` with three tokens, and return the
+  /// template bodies.
+  fn serve_template(listener: TcpListener, refuse_tools: bool) -> thread::JoinHandle<Vec<Value>> {
+    thread::spawn(move || {
+      let mut bodies = Vec::new();
+      loop {
+        let (mut socket, request_line, body) = accept_request(&listener);
+        if request_line.contains("/tokenize") {
+          reply_json(&mut socket, "200 OK", r#"{"tokens":[1,2,3]}"#);
+          return bodies;
+        }
+        let body: Value = serde_json::from_slice(&body).unwrap();
+        let refused = refuse_tools && body.get("tools").is_some();
+        bodies.push(body);
+        if refused {
+          reply_json(&mut socket, "400 Bad Request", "{}");
+        } else {
+          reply_json(&mut socket, "200 OK", r#"{"prompt":"rendered"}"#);
+        }
+      }
+    })
+  }
+
+  #[test]
+  fn llama_token_counts_render_the_native_tools() {
+    let declarations = crate::agent::tools::declarations(true);
+    let messages = [Message::new(Role::User, "hi")];
+    let model = Model::Gguf(PathBuf::new());
+    for refuse_tools in [false, true] {
+      let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+      let endpoint = listener.local_addr().unwrap();
+      let server = serve_template(listener, refuse_tools);
+      let count = fake_runtime(endpoint, false)
+        .count_tokens(&model, &messages, ToolEncoding::Native(&declarations))
+        .unwrap();
+      let bodies = server.join().unwrap();
+      assert_eq!(bodies[0]["tools"], declarations);
+      assert_eq!(bodies[0]["messages"][0]["content"], "hi");
+      if refuse_tools {
+        // The server could not render them: the messages are counted and
+        // the declarations estimated.
+        assert!(bodies[1].get("tools").is_none());
+        assert_eq!(
+          count.tokens,
+          3 + crate::context::estimate_tools(&declarations)
+        );
+      } else {
+        assert_eq!(bodies.len(), 1);
+        assert_eq!(count.tokens, 3);
+      }
+      assert!(count.exact);
+    }
+    let estimate = |tools| {
+      fake_runtime(SocketAddr::from((Ipv4Addr::LOCALHOST, 9)), true)
+        .count_tokens(&Model::Ollama("m".into()), &messages, tools)
+        .unwrap()
+        .tokens
+    };
+    let schema = json!({"type": "object"});
+    assert_eq!(
+      estimate(ToolEncoding::Native(&declarations)),
+      estimate(ToolEncoding::None) + crate::context::estimate_tools(&declarations)
+    );
+    assert_eq!(
+      estimate(ToolEncoding::Schema(&schema)),
+      estimate(ToolEncoding::None)
+    );
+  }
+
   #[test]
   fn ollama_requires_explicit_local_model_references() {
     assert_eq!(
@@ -1403,7 +1499,15 @@ mod tests {
     let canceled = AtomicBool::new(false);
     let runtime = Runtime::start(&model, &options, &canceled).unwrap();
     let messages = [Message::new(crate::Role::User, "Say hello briefly.")];
-    assert!(runtime.llama_chat_tokens(&messages).unwrap() > 0);
+    let plain = runtime.llama_chat_tokens(&messages, None).unwrap();
+    assert!(plain > 0);
+    let declarations = crate::agent::tools::declarations(true);
+    assert!(
+      runtime
+        .llama_chat_tokens(&messages, Some(&declarations))
+        .unwrap()
+        > plain
+    );
     let mut output = String::new();
     runtime
       .chat(&model, &options, &messages, &canceled, |text| {

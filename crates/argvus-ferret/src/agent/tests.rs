@@ -64,9 +64,18 @@ impl ChatBackend for ScriptedBackend {
     Ok(self.native)
   }
 
-  fn count_tokens(&self, _model: &Model, messages: &[Message]) -> Result<TokenCount, Error> {
+  fn count_tokens(
+    &self,
+    _model: &Model,
+    messages: &[Message],
+    tools: ToolEncoding<'_>,
+  ) -> Result<TokenCount, Error> {
+    let declarations = match tools {
+      ToolEncoding::Native(declarations) => context::estimate_tools(declarations),
+      _ => 0,
+    };
     Ok(TokenCount {
-      tokens: context::estimate_tokens(messages),
+      tokens: context::estimate_tokens(messages) + declarations,
       exact: false,
     })
   }
@@ -978,6 +987,52 @@ fn absolute_paths_resolve_inside_and_outside_the_project() {
   let mut relative = json!({"path": "a.txt"});
   assert_eq!(locate(&mut relative, &root), (root, false));
   assert_eq!(relative["path"], "a.txt");
+}
+
+#[test]
+fn many_reads_fit_a_small_context_by_eliding_old_results() {
+  let mut harness = Harness::new();
+  let body = "some project text\n".repeat(90);
+  let mut replies = Vec::new();
+  for (index, name) in ["f0", "f1", "f2", "f3", "f4", "f5"].into_iter().enumerate() {
+    std::fs::write(harness.project.path().join(name), format!("{index}{body}")).unwrap();
+    replies.push(Reply::Call("read", json!({"path": name})));
+  }
+  replies.push(Reply::Text("Done."));
+  let backend = ScriptedBackend::new(true, replies);
+  let approver = ScriptedApprover::new(vec![]);
+  let (outcome, events) = harness.run(
+    &backend,
+    &approver,
+    false,
+    Permission::Ask,
+    false,
+    &not_canceled(),
+  );
+  assert_eq!(outcome.stop, Stop::Answered);
+  let request = backend.last_request();
+  let elided = request
+    .iter()
+    .filter(|message| message.content.starts_with("[tool output elided:"))
+    .count();
+  assert!(elided > 0);
+  assert!(request[request.len() - 1].content.starts_with('5'));
+  assert!(
+    request[1..]
+      .iter()
+      .all(|message| message.role != Role::System)
+  );
+  // The stored conversation keeps every result whole.
+  assert!(
+    results(&outcome)
+      .iter()
+      .all(|(_, content, _)| content.len() > body.len())
+  );
+  let budget = context::reply_budget(&harness.options, harness.model.backend());
+  assert!(events.iter().all(|event| match event {
+    AgentEvent::Context { used, omitted, .. } => *used <= budget && *omitted == 0,
+    _ => true,
+  }));
 }
 
 #[test]

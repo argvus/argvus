@@ -1,6 +1,8 @@
 //! The messages a model receives for a conversation, and how older turns
 //! are dropped when they no longer fit the context.
 
+use serde_json::Value;
+
 use crate::settings::{Backend, Options};
 use crate::{Message, Role};
 
@@ -58,6 +60,50 @@ pub fn estimate_tokens(messages: &[Message]) -> usize {
     .sum::<usize>()
 }
 
+/// Estimated prompt tokens of native tool declarations, which the chat
+/// template renders into the prompt.
+pub fn estimate_tools(declarations: &Value) -> usize {
+  declarations.to_string().len().div_ceil(2)
+}
+
+/// Tool results shorter than this are never elided: the note would save
+/// nothing.
+const ELIDE_MIN: usize = 256;
+
+/// Replace the oldest tool result that is worth eliding, never the last
+/// one, with a note that tells the model how to read it again. Returns
+/// false when no such result is left.
+fn elide_oldest_result(messages: &mut [Message]) -> bool {
+  let Some(last) = messages
+    .iter()
+    .rposition(|message| message.role == Role::Tool && !message.display_only)
+  else {
+    return false;
+  };
+  let Some(index) = messages[..last].iter().position(|message| {
+    message.role == Role::Tool && !message.display_only && message.content.len() > ELIDE_MIN
+  }) else {
+    return false;
+  };
+  let call = messages[index].tool_call_id.as_deref().and_then(|id| {
+    messages[..index]
+      .iter()
+      .rev()
+      .flat_map(|message| &message.tool_calls)
+      .find(|call| call.id == id)
+  });
+  let bytes = messages[index].content.len();
+  let again = match call {
+    Some(call) => match call.arguments.get("path").and_then(Value::as_str) {
+      Some(path) if call.name == "read" => format!("call read({path}) again if needed"),
+      _ => format!("repeat the {} call if needed", call.name),
+    },
+    None => "repeat the call if needed".to_owned(),
+  };
+  messages[index].content = format!("[tool output elided: {bytes} bytes, {again}]");
+  true
+}
+
 /// Prompt tokens available after reserving room for the reply: `max_tokens`
 /// when set, otherwise a quarter of the context.
 pub fn reply_budget(options: &Options, backend: Backend) -> usize {
@@ -75,10 +121,14 @@ pub struct Fit {
   pub tokens: usize,
   /// Older user turns removed to make room.
   pub omitted: usize,
+  /// Tool results replaced by a note to make room.
+  pub elided: usize,
 }
 
-/// Remove the oldest complete user turns until `count` fits `budget`. The
-/// turn starting at `current` and everything after it are always kept;
+/// Make `messages` fit `budget` as measured by `count`. Tool results are
+/// elided first, oldest first and never the last one, since the model can
+/// request them again; then the oldest complete user turns are removed.
+/// The turn starting at `current` and everything after it are always kept;
 /// `current` follows the removal. `Ok(None)` means even that does not fit.
 pub fn fit<E>(
   messages: &mut Vec<Message>,
@@ -87,10 +137,19 @@ pub fn fit<E>(
   mut count: impl FnMut(&[Message]) -> Result<usize, E>,
 ) -> Result<Option<Fit>, E> {
   let mut omitted = 0;
+  let mut elided = 0;
   loop {
     let tokens = count(messages)?;
     if tokens <= budget {
-      return Ok(Some(Fit { tokens, omitted }));
+      return Ok(Some(Fit {
+        tokens,
+        omitted,
+        elided,
+      }));
+    }
+    if elide_oldest_result(messages) {
+      elided += 1;
+      continue;
     }
     let user = |message: &Message| message.role == Role::User;
     let Some(first) = messages.iter().position(user) else {
@@ -208,7 +267,8 @@ mod tests {
       fit,
       Ok(Some(Fit {
         tokens: 4,
-        omitted: 1
+        omitted: 1,
+        elided: 0,
       }))
     );
     assert_eq!(current, 3);
@@ -218,5 +278,51 @@ mod tests {
       super::fit(&mut messages, &mut current, 1, |m| Ok::<_, ()>(m.len())),
       Ok(None)
     );
+  }
+
+  #[test]
+  fn old_tool_results_are_elided_before_turns_are_dropped() {
+    let call = |id: &str, name: &str, path: &str| crate::ToolCall {
+      id: id.into(),
+      name: name.into(),
+      arguments: serde_json::json!({"path": path}),
+    };
+    let long = "x".repeat(1000);
+    let mut messages = vec![
+      message(Role::User, "old"),
+      message(Role::Assistant, "done"),
+      message(Role::User, "now"),
+      Message::tool_request(call("call_0", "read", "src/a.rs")),
+      Message::tool_result("call_0", &long, false),
+      Message::tool_request(call("call_1", "list", "src")),
+      Message::tool_result("call_1", &long, false),
+      Message::tool_request(call("call_2", "read", "src/b.rs")),
+      Message::tool_result("call_2", &long, false),
+    ];
+    let mut current = 2;
+    let bytes = |messages: &[Message]| Ok::<_, ()>(estimate_tokens(messages));
+    let budget = estimate_tokens(&messages) - 800;
+    let fit = fit(&mut messages, &mut current, budget, bytes)
+      .unwrap()
+      .unwrap();
+    assert_eq!((fit.elided, fit.omitted), (2, 0));
+    assert_eq!(current, 2);
+    assert_eq!(
+      messages[4].content,
+      "[tool output elided: 1000 bytes, call read(src/a.rs) again if needed]"
+    );
+    assert_eq!(
+      messages[6].content,
+      "[tool output elided: 1000 bytes, repeat the list call if needed]"
+    );
+    // The last result stays whole; only then are old turns dropped.
+    assert_eq!(messages[8].content, long);
+    let budget = estimate_tokens(&messages) - 10;
+    let fit = super::fit(&mut messages, &mut current, budget, bytes)
+      .unwrap()
+      .unwrap();
+    assert_eq!((fit.elided, fit.omitted), (0, 1));
+    assert_eq!(messages[6].content, long);
+    assert_eq!(super::fit(&mut messages, &mut current, 10, bytes), Ok(None));
   }
 }
