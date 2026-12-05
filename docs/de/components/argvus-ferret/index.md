@@ -124,6 +124,23 @@ Ein geteiltes GGUF-Modell erscheint einmal, über seinen ersten Teil, und nur we
 
 Die Fußzeile zeigt den aktuellen Modus. Umschalt+Tab wechselt reihum, `/chat`, `/plan` und `/build` wählen einen Modus direkt. Jede Unterhaltung behält ihren Modus; ältere Unterhaltungen öffnen in Chat. Nach einem Plan setzt F6 ihn in Build um, F7 plant weiter.
 
+### Werkzeuge
+
+Das Modell arbeitet mit diesen Werkzeugen am Projekt. Plan hat die ersten vier.
+
+| Werkzeug | Aufgabe |
+|---|---|
+| `read` | Liest eine Textdatei als nummerierte Zeilen, 400 auf einmal; weitere Zeilen fordert das Modell mit `offset` und `limit` an. |
+| `grep` | Sucht einen regulären Ausdruck im Projekt, in einem Verzeichnis oder einer Datei und liefert `Pfad:Zeile: Text`, bis zu 200 Treffer. |
+| `glob` | Findet Dateien über ein Pfadmuster wie `src/**/*.rs`. |
+| `list` | Zeigt ein Verzeichnis als Baum, bis zu drei Ebenen. |
+| `edit` | Ersetzt exakten Text in einer Datei, die das Modell gelesen hat und die sich seitdem nicht geändert hat. Der Text muss genau einmal vorkommen, außer das Modell verlangt, alle Vorkommen zu ersetzen. |
+| `write` | Legt eine Datei samt fehlender Verzeichnisse an oder ersetzt eine gelesene Datei vollständig. |
+| `delete` | Löscht eine Datei. |
+| `shell` | Führt einen Befehl aus, wie unter Berechtigungen beschrieben. |
+
+`grep` und `glob` überspringen Dateien, die `.gitignore` oder `.ignore` ausschließen, sowie Binärdateien. Kein Werkzeug folgt symbolischen Links oder betritt `.git`; `list`, `grep` und `glob` überspringen auch `target` und `node_modules`. Das Modell erhält höchstens 16 KiB jedes Ergebnisses.
+
 ## Tastatur
 
 | Taste | Aktion |
@@ -305,7 +322,7 @@ In Plan und Build ersetzt Ferret zuerst die ältesten Werkzeugergebnisse durch e
 - **Vollzugriff**: Build-Werkzeuge ohne Rückfrage direkt unter Ihrem Konto ausführen, außer bei Dateien außerhalb des Arbeitsverzeichnisses.
 - **Nur lesen**: Dateiänderungen und Befehle bestätigen. Befehle sehen das Projekt schreibgeschützt; die aus `shell_allow` laufen ohne Rückfrage.
 
-Das Löschen einer Datei, das Überschreiben einer geänderten Datei und jede Datei außerhalb des Arbeitsverzeichnisses erfordern immer eine Bestätigung. Bei einer Freigabe lässt y oder F6 zu; n lehnt ab und lässt Sie einen Grund eingeben, den das Modell liest (Enter sendet ihn, F7 lehnt ohne Grund ab); a lässt dasselbe Werkzeug aus demselben Grund zu, bis Sie eine andere Unterhaltung beginnen oder öffnen oder das Arbeitsverzeichnis wechseln; s beendet den Durchgang. In der Sandbox ist das Home-Verzeichnis bis auf die Verzeichnisse aus `ro_binds` leer, Cargo nutzt ein temporäres `CARGO_HOME`, und `/etc/ssl` und `/etc/ld.so.cache` sind verfügbar. Bei Dateiänderungen erscheinen nur die Aktion und der Dateipfad; Ctrl+T zeigt die Ergebnisse der Werkzeuge. Ein Wechsel des Arbeitsverzeichnisses setzt die Berechtigung auf Nachfragen zurück.
+Das Löschen einer Datei, das Überschreiben einer geänderten Datei und jede Datei außerhalb des Arbeitsverzeichnisses erfordern immer eine Bestätigung. Bei einer Freigabe lässt y oder F6 zu; n lehnt ab und lässt Sie einen Grund eingeben, den das Modell liest (Enter sendet ihn, F7 lehnt ohne Grund ab); a lässt dasselbe Werkzeug aus demselben Grund zu, bis Sie eine andere Unterhaltung beginnen oder öffnen oder das Arbeitsverzeichnis wechseln; s beendet den Durchgang. In der Sandbox ist das Home-Verzeichnis bis auf die Verzeichnisse aus `ro_binds` leer, Cargo nutzt ein temporäres `CARGO_HOME`, und `/etc/ssl` und `/etc/ld.so.cache` sind verfügbar. Die Freigabe einer Bearbeitung oder des Ersetzens einer Datei zeigt die Änderung als Diff, bis zu 40 Zeilen. In der Unterhaltung erscheinen bei Dateiänderungen nur die Aktion und der Dateipfad; Ctrl+T zeigt die Ergebnisse der Werkzeuge. Ein Wechsel des Arbeitsverzeichnisses setzt die Berechtigung auf Nachfragen zurück.
 
 ## Dateien und Konfiguration
 

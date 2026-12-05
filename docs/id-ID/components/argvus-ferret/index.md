@@ -124,6 +124,23 @@ Model GGUF terpisah muncul sekali, lewat bagian pertamanya, dan hanya jika semua
 
 Footer menampilkan mode saat ini. Shift+Tab berpindah antarmode, sedangkan `/chat`, `/plan`, dan `/build` langsung memilih satu mode. Setiap percakapan menyimpan modenya; percakapan lama dibuka dalam Chat. Setelah rencana muncul, F6 menjalankannya dalam Build dan F7 melanjutkan perencanaan.
 
+### Alat
+
+Model bekerja pada proyek melalui alat-alat ini. Plan memiliki empat alat pertama.
+
+| Alat | Fungsinya |
+|---|---|
+| `read` | Membaca berkas teks sebagai baris bernomor, 400 baris sekali baca; model meminta baris berikutnya dengan `offset` dan `limit`. |
+| `grep` | Mencari ekspresi reguler di proyek, sebuah direktori, atau sebuah berkas dan mengembalikan `jalur:baris: teks`, hingga 200 kecocokan. |
+| `glob` | Menemukan berkas berdasarkan pola jalur, misalnya `src/**/*.rs`. |
+| `list` | Menampilkan direktori sebagai pohon, hingga tiga tingkat. |
+| `edit` | Mengganti teks persis dalam berkas yang telah dibaca model dan belum berubah sejak itu. Teks harus muncul satu kali, kecuali model meminta mengganti semua kemunculan. |
+| `write` | Membuat berkas beserta direktori yang belum ada, atau mengganti seluruh berkas yang telah dibaca model. |
+| `delete` | Menghapus berkas. |
+| `shell` | Menjalankan perintah, seperti dijelaskan di Izin. |
+
+`grep` dan `glob` melewati berkas yang diabaikan oleh `.gitignore` dan `.ignore` serta berkas biner. Tidak ada alat yang mengikuti tautan simbolik atau masuk ke `.git`; `list`, `grep`, dan `glob` juga melewati `target` dan `node_modules`. Model menerima paling banyak 16 KiB dari setiap hasil.
+
 ## Keyboard
 
 | Tombol | Tindakan |
@@ -305,7 +322,7 @@ Di Plan dan Build, Ferret lebih dulu mengganti hasil alat yang paling lama denga
 - **Akses penuh**: menjalankan alat Build tanpa konfirmasi, langsung dengan akun Anda, kecuali untuk berkas di luar direktori kerja.
 - **Hanya baca**: konfirmasi perubahan berkas dan perintah. Perintah melihat proyek sebagai hanya baca; perintah `shell_allow` berjalan tanpa konfirmasi.
 
-Menghapus berkas, menimpa berkas yang berubah, dan setiap berkas di luar direktori kerja selalu meminta konfirmasi. Saat persetujuan, y atau F6 mengizinkan; n menolak dan memungkinkan Anda mengetik alasan yang dibaca model (Enter mengirimnya, F7 menolak tanpa alasan); a mengizinkan alat yang sama dengan alasan yang sama sampai Anda memulai atau membuka percakapan lain atau mengganti direktori kerja; s menghentikan giliran. Di sandbox, direktori home kosong kecuali direktori `ro_binds`, Cargo memakai `CARGO_HOME` sementara, serta `/etc/ssl` dan `/etc/ld.so.cache` tersedia. Untuk penyuntingan berkas, hanya tindakan dan jalur berkas yang ditampilkan; Ctrl+T menampilkan hasil alat. Mengganti direktori kerja mengembalikan izin ke Tanyakan.
+Menghapus berkas, menimpa berkas yang berubah, dan setiap berkas di luar direktori kerja selalu meminta konfirmasi. Saat persetujuan, y atau F6 mengizinkan; n menolak dan memungkinkan Anda mengetik alasan yang dibaca model (Enter mengirimnya, F7 menolak tanpa alasan); a mengizinkan alat yang sama dengan alasan yang sama sampai Anda memulai atau membuka percakapan lain atau mengganti direktori kerja; s menghentikan giliran. Di sandbox, direktori home kosong kecuali direktori `ro_binds`, Cargo memakai `CARGO_HOME` sementara, serta `/etc/ssl` dan `/etc/ld.so.cache` tersedia. Persetujuan suntingan atau penggantian berkas menampilkan perubahan sebagai diff, hingga 40 baris. Di percakapan, perubahan berkas hanya menampilkan tindakan dan jalur berkas; Ctrl+T menampilkan hasil alat. Mengganti direktori kerja mengembalikan izin ke Tanyakan.
 
 ## Berkas dan konfigurasi
 

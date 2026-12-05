@@ -124,6 +124,23 @@ Un modello GGUF diviso compare una volta, con la prima parte, e solo se tutte le
 
 Il piè di pagina mostra la modalità attuale. Shift+Tab passa da una modalità all’altra e `/chat`, `/plan` e `/build` ne scelgono una. Ogni conversazione conserva la propria modalità; quelle meno recenti si aprono in Chat. Dopo un piano, F6 lo attua in Build e F7 continua la pianificazione.
 
+### Strumenti
+
+Il modello lavora sul progetto con questi strumenti. Plan ha i primi quattro.
+
+| Strumento | Cosa fa |
+|---|---|
+| `read` | Legge un file di testo in righe numerate, 400 alla volta; il modello chiede le successive con `offset` e `limit`. |
+| `grep` | Cerca un’espressione regolare nel progetto, in una cartella o in un file e restituisce `percorso:riga: testo`, fino a 200 risultati. |
+| `glob` | Trova file per schema di percorso, come `src/**/*.rs`. |
+| `list` | Mostra una cartella ad albero, fino a tre livelli. |
+| `edit` | Sostituisce un testo esatto in un file che il modello ha letto e che da allora non è cambiato. Il testo deve comparire una sola volta, a meno che il modello non chieda di sostituire tutte le occorrenze. |
+| `write` | Crea un file e le cartelle mancanti, oppure sostituisce per intero un file che il modello ha letto. |
+| `delete` | Elimina un file. |
+| `shell` | Esegue un comando, come descritto in Permessi. |
+
+`grep` e `glob` saltano i file esclusi da `.gitignore` e `.ignore` e i file binari. Nessuno strumento segue i collegamenti simbolici o entra in `.git`; `list`, `grep` e `glob` saltano anche `target` e `node_modules`. Il modello riceve al massimo 16 KiB di ogni risultato.
+
 ## Tastiera
 
 | Tasto | Azione |
@@ -305,7 +322,7 @@ In Plan e Build, Ferret sostituisce prima i risultati degli strumenti più vecch
 - **Accesso completo**: esegue gli strumenti Build senza conferma, direttamente con il tuo account, tranne per i file fuori dalla cartella di lavoro.
 - **Sola lettura**: conferma le modifiche ai file e i comandi. I comandi vedono il progetto in sola lettura; quelli di `shell_allow` vengono eseguiti senza conferma.
 
-Eliminare un file, sovrascrivere un file modificato e qualsiasi file fuori dalla cartella di lavoro richiedono sempre conferma. All’approvazione, y o F6 consente; n rifiuta e permette di scrivere un motivo che il modello legge (Invio lo invia, F7 rifiuta senza motivo); a consente lo stesso strumento per lo stesso motivo finché non inizi o apri un’altra conversazione o cambi la cartella di lavoro; s ferma il turno. Nella sandbox, la cartella home è vuota tranne le cartelle di `ro_binds`, Cargo usa un `CARGO_HOME` temporaneo, e `/etc/ssl` e `/etc/ld.so.cache` sono disponibili. Per le modifiche ai file vengono mostrati solo l’operazione e il percorso; Ctrl+T mostra i risultati degli strumenti. Cambiare la cartella di lavoro riporta il permesso su Chiedi.
+Eliminare un file, sovrascrivere un file modificato e qualsiasi file fuori dalla cartella di lavoro richiedono sempre conferma. All’approvazione, y o F6 consente; n rifiuta e permette di scrivere un motivo che il modello legge (Invio lo invia, F7 rifiuta senza motivo); a consente lo stesso strumento per lo stesso motivo finché non inizi o apri un’altra conversazione o cambi la cartella di lavoro; s ferma il turno. Nella sandbox, la cartella home è vuota tranne le cartelle di `ro_binds`, Cargo usa un `CARGO_HOME` temporaneo, e `/etc/ssl` e `/etc/ld.so.cache` sono disponibili. L’approvazione di una modifica o della sostituzione di un file mostra il cambiamento come diff, fino a 40 righe. Nella conversazione, per le modifiche ai file vengono mostrati solo l’operazione e il percorso; Ctrl+T mostra i risultati degli strumenti. Cambiare la cartella di lavoro riporta il permesso su Chiedi.
 
 ## File e configurazione
 

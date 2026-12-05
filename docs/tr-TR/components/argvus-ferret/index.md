@@ -124,6 +124,23 @@ Parçalı bir GGUF modeli, tüm parçaları mevcutsa ilk parçasıyla bir kez g�
 
 Alt bilgi geçerli kipi gösterir. Shift+Tab kipler arasında geçiş yapar; `/chat`, `/plan` ve `/build` doğrudan birini seçer. Her sohbet kendi kipini saklar; eski sohbetler Chat ile açılır. Bir plandan sonra F6 onu Build'de uygular, F7 planlamaya devam eder.
 
+### Araçlar
+
+Model proje üzerinde bu araçlarla çalışır. Plan ilk dördüne sahiptir.
+
+| Araç | Ne yapar |
+|---|---|
+| `read` | Bir metin dosyasını numaralı satırlar hâlinde, her seferinde 400 satır okur; model sonraki satırları `offset` ve `limit` ile ister. |
+| `grep` | Projede, bir dizinde veya bir dosyada düzenli ifade arar ve en fazla 200 eşleşmeyi `yol:satır: metin` olarak döndürür. |
+| `glob` | `src/**/*.rs` gibi bir yol kalıbıyla dosya bulur. |
+| `list` | Bir dizini en fazla üç düzeyli ağaç olarak gösterir. |
+| `edit` | Modelin okuduğu ve o zamandan beri değişmemiş bir dosyada tam metni değiştirir. Model tüm geçişlerin değiştirilmesini istemedikçe metin bir kez geçmelidir. |
+| `write` | Bir dosyayı eksik dizinleriyle birlikte oluşturur veya modelin okuduğu bir dosyayı tümüyle değiştirir. |
+| `delete` | Bir dosyayı siler. |
+| `shell` | İzinler bölümünde anlatıldığı gibi bir komut çalıştırır. |
+
+`grep` ve `glob`, `.gitignore` ve `.ignore` ile dışlanan dosyaları ve ikili dosyaları atlar. Hiçbir araç sembolik bağlantıları izlemez veya `.git` içine girmez; `list`, `grep` ve `glob` ayrıca `target` ve `node_modules` dizinlerini atlar. Model her sonucun en fazla 16 KiB'ını alır.
+
 ## Klavye
 
 | Tuş | İşlem |
@@ -305,7 +322,7 @@ Plan ve Build'de Ferret önce en eski araç sonuçlarını, modele bunları nas�
 - **Tam erişim**: Build araçlarını onay almadan, doğrudan hesabınızla çalıştırır; çalışma dizini dışındaki dosyalar hariç.
 - **Salt okunur**: dosya değişikliklerini ve komutları onaylatır. Komutlar projeyi salt okunur görür; `shell_allow` içindekiler onay almadan çalışır.
 
-Bir dosyayı silmek, değişmiş bir dosyanın üzerine yazmak ve çalışma dizini dışındaki her dosya her zaman onay ister. Onayda y veya F6 izin verir; n reddeder ve modelin okuyacağı bir gerekçe yazmanızı sağlar (Enter gönderir, F7 gerekçesiz reddeder); a, başka bir sohbet başlatana veya açana ya da çalışma dizinini değiştirene kadar aynı araca aynı gerekçeyle izin verir; s turu durdurur. Korumalı alanda ev dizini `ro_binds` dizinleri dışında boştur, Cargo geçici bir `CARGO_HOME` kullanır, `/etc/ssl` ve `/etc/ld.so.cache` kullanılabilir. Dosya düzenlemelerinde yalnızca işlem ve dosya yolu gösterilir; Ctrl+T araç sonuçlarını gösterir. Çalışma dizinini değiştirmek izni Sor düzeyine döndürür.
+Bir dosyayı silmek, değişmiş bir dosyanın üzerine yazmak ve çalışma dizini dışındaki her dosya her zaman onay ister. Onayda y veya F6 izin verir; n reddeder ve modelin okuyacağı bir gerekçe yazmanızı sağlar (Enter gönderir, F7 gerekçesiz reddeder); a, başka bir sohbet başlatana veya açana ya da çalışma dizinini değiştirene kadar aynı araca aynı gerekçeyle izin verir; s turu durdurur. Korumalı alanda ev dizini `ro_binds` dizinleri dışında boştur, Cargo geçici bir `CARGO_HOME` kullanır, `/etc/ssl` ve `/etc/ld.so.cache` kullanılabilir. Bir düzenlemenin veya dosya değiştirmenin onayı, değişikliği en fazla 40 satırlık bir diff olarak gösterir. Sohbette dosya değişikliklerinde yalnızca işlem ve dosya yolu gösterilir; Ctrl+T araç sonuçlarını gösterir. Çalışma dizinini değiştirmek izni Sor düzeyine döndürür.
 
 ## Dosyalar ve yapılandırma
 

@@ -124,6 +124,23 @@ Um modelo GGUF dividido aparece uma vez, pela primeira parte, e só quando todas
 
 O rodapé mostra o modo atual. Shift+Tab alterna entre os modos, e `/chat`, `/plan` e `/build` escolhem um deles. Cada conversa guarda o respetivo modo; as conversas antigas abrem em Chat. Depois de um plano, F6 implementa-o em Build e F7 continua o planeamento.
 
+### Ferramentas
+
+O modelo trabalha no projeto através destas ferramentas. O Plan tem as quatro primeiras.
+
+| Ferramenta | O que faz |
+|---|---|
+| `read` | Lê um ficheiro de texto em linhas numeradas, 400 de cada vez; o modelo pede as linhas seguintes com `offset` e `limit`. |
+| `grep` | Procura uma expressão regular no projeto, numa pasta ou num ficheiro e devolve `caminho:linha: texto`, até 200 ocorrências. |
+| `glob` | Encontra ficheiros por padrão de caminho, como `src/**/*.rs`. |
+| `list` | Mostra uma pasta em árvore, até três níveis. |
+| `edit` | Substitui um texto exato num ficheiro que o modelo leu e que não mudou desde então. O texto tem de aparecer uma vez, a menos que o modelo peça para substituir todas as ocorrências. |
+| `write` | Cria um ficheiro e as pastas em falta, ou substitui por inteiro um ficheiro que o modelo leu. |
+| `delete` | Elimina um ficheiro. |
+| `shell` | Executa um comando, como descrito em Permissões. |
+
+`grep` e `glob` ignoram os ficheiros listados em `.gitignore` e `.ignore` e os ficheiros binários. Nenhuma ferramenta segue ligações simbólicas nem entra em `.git`; `list`, `grep` e `glob` também saltam `target` e `node_modules`. O modelo recebe no máximo 16 KiB de cada resultado.
+
 ## Teclado
 
 | Tecla | Ação |
@@ -305,7 +322,7 @@ Em Plan e Build, o Ferret substitui primeiro os resultados de ferramentas mais a
 - **Acesso total**: executa as ferramentas do Build sem confirmação, diretamente na sua conta, exceto para ficheiros fora do diretório de trabalho.
 - **Só de leitura**: confirma alterações em ficheiros e comandos. Os comandos veem o projeto só de leitura; os de `shell_allow` são executados sem confirmação.
 
-Eliminar um ficheiro, substituir um ficheiro alterado e qualquer ficheiro fora do diretório de trabalho pedem sempre confirmação. Na aprovação, y ou F6 permite; n recusa e deixa escrever um motivo que o modelo lê (Enter envia, F7 recusa sem motivo); a permite a mesma ferramenta pelo mesmo motivo até iniciar ou abrir outra conversa ou mudar o diretório de trabalho; s para o turno. No sandbox, o diretório pessoal está vazio exceto pelos diretórios de `ro_binds`, o Cargo usa um `CARGO_HOME` temporário, e `/etc/ssl` e `/etc/ld.so.cache` ficam disponíveis. Ao editar ficheiros, o Ferret mostra apenas a operação e o caminho do ficheiro; Ctrl+T mostra os resultados das ferramentas. Mudar o diretório de trabalho repõe a permissão Perguntar.
+Eliminar um ficheiro, substituir um ficheiro alterado e qualquer ficheiro fora do diretório de trabalho pedem sempre confirmação. Na aprovação, y ou F6 permite; n recusa e deixa escrever um motivo que o modelo lê (Enter envia, F7 recusa sem motivo); a permite a mesma ferramenta pelo mesmo motivo até iniciar ou abrir outra conversa ou mudar o diretório de trabalho; s para o turno. No sandbox, o diretório pessoal está vazio exceto pelos diretórios de `ro_binds`, o Cargo usa um `CARGO_HOME` temporário, e `/etc/ssl` e `/etc/ld.so.cache` ficam disponíveis. A aprovação de uma edição ou da substituição de um ficheiro mostra a alteração como diff, até 40 linhas. Na conversa, as alterações a ficheiros mostram apenas a operação e o caminho do ficheiro; Ctrl+T mostra os resultados das ferramentas. Mudar o diretório de trabalho repõe a permissão Perguntar.
 
 ## Ficheiros e configuração
 

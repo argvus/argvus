@@ -124,6 +124,23 @@ Un modèle GGUF découpé apparaît une seule fois, par sa première partie, et 
 
 Le pied de page affiche le mode actuel. Maj+Tab passe d’un mode à l’autre, et `/chat`, `/plan` et `/build` en choisissent un. Chaque conversation conserve son mode ; les conversations plus anciennes s’ouvrent en Chat. Après un plan, F6 le réalise en Build et F7 poursuit la planification.
 
+### Outils
+
+Le modèle travaille sur le projet avec ces outils. Plan dispose des quatre premiers.
+
+| Outil | Rôle |
+|---|---|
+| `read` | Lit un fichier texte en lignes numérotées, 400 à la fois ; le modèle demande les suivantes avec `offset` et `limit`. |
+| `grep` | Cherche une expression régulière dans le projet, un dossier ou un fichier et renvoie `chemin:ligne: texte`, jusqu’à 200 résultats. |
+| `glob` | Trouve des fichiers par motif de chemin, comme `src/**/*.rs`. |
+| `list` | Affiche un dossier sous forme d’arbre, sur trois niveaux au plus. |
+| `edit` | Remplace un texte exact dans un fichier que le modèle a lu et qui n’a pas changé depuis. Le texte doit apparaître une seule fois, sauf si le modèle demande de remplacer toutes les occurrences. |
+| `write` | Crée un fichier et les dossiers manquants, ou remplace entièrement un fichier que le modèle a lu. |
+| `delete` | Supprime un fichier. |
+| `shell` | Exécute une commande, comme décrit dans Autorisations. |
+
+`grep` et `glob` ignorent les fichiers exclus par `.gitignore` et `.ignore` ainsi que les fichiers binaires. Aucun outil ne suit les liens symboliques ni n’entre dans `.git` ; `list`, `grep` et `glob` ignorent aussi `target` et `node_modules`. Le modèle reçoit au plus 16 Kio de chaque résultat.
+
 ## Clavier
 
 | Touche | Action |
@@ -305,7 +322,7 @@ En Plan et Build, Ferret remplace d’abord les résultats d’outils les plus a
 - **Accès complet** : exécuter les outils Build sans confirmation, directement avec votre compte, sauf pour les fichiers hors du dossier de travail.
 - **Lecture seule** : confirmer les modifications de fichiers et les commandes. Les commandes voient le projet en lecture seule ; celles de `shell_allow` s’exécutent sans confirmation.
 
-La suppression d’un fichier, l’écrasement d’un fichier modifié et tout fichier hors du dossier de travail demandent toujours une confirmation. Lors d’une approbation, y ou F6 autorise ; n refuse et permet de saisir un motif que le modèle lit (Entrée l’envoie, F7 refuse sans motif) ; a autorise le même outil pour le même motif jusqu’à ce que vous commenciez ou ouvriez une autre conversation ou changiez de dossier de travail ; s arrête le tour. Dans le bac à sable, le dossier personnel est vide hormis les dossiers de `ro_binds`, Cargo utilise un `CARGO_HOME` temporaire, et `/etc/ssl` et `/etc/ld.so.cache` sont disponibles. Les modifications de fichiers affichent uniquement l’opération et le chemin ; Ctrl+T affiche les résultats des outils. Changer de dossier de travail remet l’autorisation sur Demander.
+La suppression d’un fichier, l’écrasement d’un fichier modifié et tout fichier hors du dossier de travail demandent toujours une confirmation. Lors d’une approbation, y ou F6 autorise ; n refuse et permet de saisir un motif que le modèle lit (Entrée l’envoie, F7 refuse sans motif) ; a autorise le même outil pour le même motif jusqu’à ce que vous commenciez ou ouvriez une autre conversation ou changiez de dossier de travail ; s arrête le tour. Dans le bac à sable, le dossier personnel est vide hormis les dossiers de `ro_binds`, Cargo utilise un `CARGO_HOME` temporaire, et `/etc/ssl` et `/etc/ld.so.cache` sont disponibles. L’approbation d’une modification ou du remplacement d’un fichier affiche le changement sous forme de diff, sur 40 lignes au plus. Dans la conversation, les modifications de fichiers affichent uniquement l’opération et le chemin ; Ctrl+T affiche les résultats des outils. Changer de dossier de travail remet l’autorisation sur Demander.
 
 ## Fichiers et configuration
 

@@ -124,6 +124,23 @@ Mô hình GGUF bị chia phần chỉ xuất hiện một lần, theo phần đ�
 
 Chân trang hiển thị chế độ hiện tại. Shift+Tab chuyển lần lượt giữa các chế độ, còn `/chat`, `/plan` và `/build` chọn trực tiếp một chế độ. Mỗi cuộc trò chuyện giữ chế độ riêng; các cuộc trò chuyện cũ mở ở Chat. Sau khi có kế hoạch, F6 thực hiện kế hoạch trong Build và F7 tiếp tục lập kế hoạch.
 
+### Công cụ
+
+Mô hình làm việc với dự án qua các công cụ sau. Plan có bốn công cụ đầu.
+
+| Công cụ | Chức năng |
+|---|---|
+| `read` | Đọc tệp văn bản thành các dòng đánh số, mỗi lần 400 dòng; mô hình yêu cầu các dòng tiếp theo bằng `offset` và `limit`. |
+| `grep` | Tìm một biểu thức chính quy trong dự án, một thư mục hoặc một tệp và trả về `đường_dẫn:dòng: nội_dung`, tối đa 200 kết quả. |
+| `glob` | Tìm tệp theo mẫu đường dẫn, như `src/**/*.rs`. |
+| `list` | Hiển thị thư mục dạng cây, tối đa ba cấp. |
+| `edit` | Thay một đoạn văn bản chính xác trong tệp mà mô hình đã đọc và chưa thay đổi kể từ đó. Đoạn văn bản phải xuất hiện đúng một lần, trừ khi mô hình yêu cầu thay mọi lần xuất hiện. |
+| `write` | Tạo tệp cùng các thư mục còn thiếu, hoặc thay toàn bộ một tệp mà mô hình đã đọc. |
+| `delete` | Xóa một tệp. |
+| `shell` | Chạy một lệnh, như mô tả trong phần Quyền. |
+
+`grep` và `glob` bỏ qua các tệp bị loại trừ bởi `.gitignore` và `.ignore` cùng các tệp nhị phân. Không công cụ nào đi theo liên kết tượng trưng hoặc vào `.git`; `list`, `grep` và `glob` cũng bỏ qua `target` và `node_modules`. Mô hình nhận tối đa 16 KiB của mỗi kết quả.
+
 ## Bàn phím
 
 | Phím | Thao tác |
@@ -305,7 +322,7 @@ Trong Plan và Build, Ferret trước tiên thay các kết quả công cụ cũ
 - **Toàn quyền**: chạy công cụ Build không cần xác nhận, trực tiếp bằng tài khoản của bạn, trừ các tệp ngoài thư mục làm việc.
 - **Chỉ đọc**: xác nhận thay đổi tệp và các lệnh. Lệnh chỉ thấy dự án ở chế độ chỉ đọc; các lệnh trong `shell_allow` chạy không cần xác nhận.
 
-Xóa tệp, ghi đè tệp đã thay đổi và mọi tệp ngoài thư mục làm việc luôn cần xác nhận. Khi duyệt, y hoặc F6 cho phép; n từ chối và cho bạn nhập lý do để mô hình đọc (Enter gửi lý do, F7 từ chối không kèm lý do); a cho phép cùng công cụ với cùng lý do cho đến khi bạn bắt đầu hoặc mở cuộc trò chuyện khác hay đổi thư mục làm việc; s dừng lượt. Trong sandbox, thư mục home trống ngoại trừ các thư mục `ro_binds`, Cargo dùng một `CARGO_HOME` tạm thời, còn `/etc/ssl` và `/etc/ld.so.cache` vẫn sẵn có. Khi sửa tệp, chỉ thao tác và đường dẫn tệp được hiển thị; Ctrl+T hiển thị kết quả của công cụ. Đổi thư mục làm việc sẽ đưa quyền về Hỏi.
+Xóa tệp, ghi đè tệp đã thay đổi và mọi tệp ngoài thư mục làm việc luôn cần xác nhận. Khi duyệt, y hoặc F6 cho phép; n từ chối và cho bạn nhập lý do để mô hình đọc (Enter gửi lý do, F7 từ chối không kèm lý do); a cho phép cùng công cụ với cùng lý do cho đến khi bạn bắt đầu hoặc mở cuộc trò chuyện khác hay đổi thư mục làm việc; s dừng lượt. Trong sandbox, thư mục home trống ngoại trừ các thư mục `ro_binds`, Cargo dùng một `CARGO_HOME` tạm thời, còn `/etc/ssl` và `/etc/ld.so.cache` vẫn sẵn có. Khi duyệt một chỉnh sửa hoặc việc thay thế tệp, thay đổi được hiển thị dưới dạng diff, tối đa 40 dòng. Trong cuộc trò chuyện, khi sửa tệp chỉ thao tác và đường dẫn tệp được hiển thị; Ctrl+T hiển thị kết quả của công cụ. Đổi thư mục làm việc sẽ đưa quyền về Hỏi.
 
 ## Tệp và cấu hình
 

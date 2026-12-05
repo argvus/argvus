@@ -124,6 +124,23 @@ A split GGUF model appears once, by its first part, and only when all parts are 
 
 The footer shows the current mode. Shift+Tab cycles the modes, and `/chat`, `/plan` and `/build` select one. Each conversation keeps its mode; older conversations open in Chat. After a plan, F6 implements it in Build and F7 keeps planning.
 
+### Tools
+
+The model works on the project through these tools. Plan has the first four.
+
+| Tool | What it does |
+|---|---|
+| `read` | Reads a text file as numbered lines, 400 at a time; the model asks for the next lines with `offset` and `limit`. |
+| `grep` | Searches the project, a directory or a file for a regular expression and returns `path:line: text`, up to 200 matches. |
+| `glob` | Finds files by path pattern, such as `src/**/*.rs`. |
+| `list` | Shows a directory as a tree, up to three levels. |
+| `edit` | Replaces exact text in a file the model has read and that has not changed since. The text must appear once unless the model asks to replace every occurrence. |
+| `write` | Creates a file and its missing directories, or replaces a whole file the model has read. |
+| `delete` | Deletes a file. |
+| `shell` | Runs a command, as described in Permissions. |
+
+`grep` and `glob` skip files ignored by `.gitignore` and `.ignore`, and binary files. None of the tools follows symbolic links or enters `.git`; `list`, `grep` and `glob` also skip `target` and `node_modules`. The model receives at most 16 KiB of each result.
+
 ## Keyboard
 
 | Key | Action |
@@ -305,7 +322,7 @@ In Plan and Build, Ferret first replaces the oldest tool results with a short no
 - **Full access**: run Build tools without confirmation, directly under your account, except for files outside the working directory.
 - **Read only**: confirm file changes and commands. Commands see the project as read-only; those of `shell_allow` run without confirmation.
 
-Deleting a file, overwriting a file that changed and any file outside the working directory always ask for confirmation. At an approval, y or F6 allows; n declines and lets you type a reason that the model reads (Enter sends it, F7 declines without one); a allows the same tool for the same reason until you start or open another conversation or change the working directory; s stops the turn. File edits show only the operation and the file path; Ctrl+T shows the tool results. Changing the working directory returns the permission to Ask.
+Deleting a file, overwriting a file that changed and any file outside the working directory always ask for confirmation. At an approval, y or F6 allows; n declines and lets you type a reason that the model reads (Enter sends it, F7 declines without one); a allows the same tool for the same reason until you start or open another conversation or change the working directory; s stops the turn. The approval of an edit or of a file replacement shows the change as a diff, up to 40 lines. In the conversation, file changes show only the operation and the file path; Ctrl+T shows the tool results. Changing the working directory returns the permission to Ask.
 
 In the sandbox, the home directory is empty except for the `ro_binds` directories, Cargo uses a temporary `CARGO_HOME`, and `/etc/ssl` and `/etc/ld.so.cache` are available.
 

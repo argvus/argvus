@@ -124,6 +124,23 @@ Un modelo GGUF dividido aparece una sola vez, por su primera parte, y solo cuand
 
 El pie muestra el modo actual. Shift+Tab recorre los modos y `/chat`, `/plan` y `/build` eligen uno. Cada conversación conserva su modo; las conversaciones anteriores se abren en Chat. Tras un plan, F6 lo implementa en Build y F7 sigue planificando.
 
+### Herramientas
+
+El modelo trabaja en el proyecto con estas herramientas. Plan tiene las cuatro primeras.
+
+| Herramienta | Qué hace |
+|---|---|
+| `read` | Lee un archivo de texto en líneas numeradas, 400 cada vez; el modelo pide las siguientes con `offset` y `limit`. |
+| `grep` | Busca una expresión regular en el proyecto, en un directorio o en un archivo y devuelve `ruta:línea: texto`, hasta 200 coincidencias. |
+| `glob` | Encuentra archivos por patrón de ruta, como `src/**/*.rs`. |
+| `list` | Muestra un directorio en árbol, hasta tres niveles. |
+| `edit` | Sustituye un texto exacto en un archivo que el modelo ha leído y que no ha cambiado desde entonces. El texto debe aparecer una vez, salvo que el modelo pida sustituir todas las apariciones. |
+| `write` | Crea un archivo y los directorios que falten, o sustituye por completo un archivo que el modelo ha leído. |
+| `delete` | Elimina un archivo. |
+| `shell` | Ejecuta un comando, como se describe en Permisos. |
+
+`grep` y `glob` omiten los archivos ignorados por `.gitignore` y `.ignore` y los archivos binarios. Ninguna herramienta sigue enlaces simbólicos ni entra en `.git`; `list`, `grep` y `glob` también omiten `target` y `node_modules`. El modelo recibe como máximo 16 KiB de cada resultado.
+
 ## Teclado
 
 | Tecla | Acción |
@@ -305,7 +322,7 @@ En Plan y Build, Ferret primero sustituye los resultados de herramientas más an
 - **Acceso total**: ejecutar las herramientas de Build sin confirmación, directamente con tu cuenta, salvo para archivos fuera del directorio de trabajo.
 - **Solo lectura**: confirmar los cambios en archivos y los comandos. Los comandos ven el proyecto en solo lectura; los de `shell_allow` se ejecutan sin confirmación.
 
-Eliminar un archivo, sobrescribir un archivo modificado y cualquier archivo fuera del directorio de trabajo siempre piden confirmación. En la aprobación, y o F6 permite; n rechaza y deja escribir un motivo que el modelo lee (Enter lo envía, F7 rechaza sin motivo); a permite la misma herramienta por el mismo motivo hasta que inicies o abras otra conversación o cambies el directorio de trabajo; s detiene el turno. En el sandbox, el directorio personal está vacío salvo por los directorios de `ro_binds`, Cargo usa un `CARGO_HOME` temporal, y `/etc/ssl` y `/etc/ld.so.cache` están disponibles. Las ediciones de archivos muestran solo la operación y la ruta; Ctrl+T muestra los resultados de las herramientas. Cambiar el directorio de trabajo devuelve el permiso a Preguntar.
+Eliminar un archivo, sobrescribir un archivo modificado y cualquier archivo fuera del directorio de trabajo siempre piden confirmación. En la aprobación, y o F6 permite; n rechaza y deja escribir un motivo que el modelo lee (Enter lo envía, F7 rechaza sin motivo); a permite la misma herramienta por el mismo motivo hasta que inicies o abras otra conversación o cambies el directorio de trabajo; s detiene el turno. En el sandbox, el directorio personal está vacío salvo por los directorios de `ro_binds`, Cargo usa un `CARGO_HOME` temporal, y `/etc/ssl` y `/etc/ld.so.cache` están disponibles. La aprobación de una edición o de la sustitución de un archivo muestra el cambio como diff, hasta 40 líneas. En la conversación, los cambios de archivos muestran solo la operación y la ruta; Ctrl+T muestra los resultados de las herramientas. Cambiar el directorio de trabajo devuelve el permiso a Preguntar.
 
 ## Archivos y configuración
 
