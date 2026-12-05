@@ -166,6 +166,10 @@ mod tests {
     let options = assigned("context=8192 top_k=20 keep_alive=10m", Backend::LlamaServer);
     assert_eq!(options.launch.context, Some(8192));
     assert_eq!(options.sampling.top_k, Some(20));
+    assert_eq!(
+      assigned("max_steps=24", Backend::Ollama).agent.max_steps,
+      Some(24)
+    );
     assert_eq!(options.ollama.keep_alive.as_deref(), Some("10m"));
   }
 

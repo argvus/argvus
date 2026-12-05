@@ -258,7 +258,8 @@ fn agent_updates(event: AgentEvent, context: u32) -> Vec<Update> {
 fn stop_error(stop: &Stop) -> Option<String> {
   match stop {
     Stop::Answered | Stop::Canceled | Stop::Stopped => None,
-    Stop::StepLimit => Some("Agent step limit reached".into()),
+    Stop::StepLimit(steps) => Some(tr("step_limit").replace("{steps}", &steps.to_string())),
+    Stop::Repeated(tool) => Some(tr("repeated_call").replace("{tool}", tool)),
     Stop::ContextFull => Some(tr("context_full").into()),
     Stop::Failed(error) => Some(error.clone()),
   }

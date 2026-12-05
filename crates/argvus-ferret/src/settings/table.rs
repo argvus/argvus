@@ -14,6 +14,8 @@ pub enum Group {
   Sampling,
   /// Ollama-only request values.
   Ollama,
+  /// Plan and Build behavior; never sent to a runtime.
+  Agent,
 }
 
 impl Group {
@@ -22,6 +24,7 @@ impl Group {
       Self::Launch => "launch",
       Self::Sampling => "sampling",
       Self::Ollama => "ollama",
+      Self::Agent => "agent",
     }
   }
 }
@@ -78,9 +81,10 @@ pub struct Parameter {
 }
 
 impl Parameter {
-  /// True when the runtime serving `backend` uses this value.
+  /// True when Ferret uses this value with the runtime serving `backend`.
   pub fn applies_to(&self, backend: Backend) -> bool {
     match backend {
+      _ if self.group == Group::Agent => true,
       Backend::LlamaServer => self.group == Group::Launch || self.request.is_some(),
       Backend::Ollama => self.ollama.is_some(),
     }
@@ -401,6 +405,15 @@ pub static PARAMETERS: &[Parameter] = &[
     None,
     Kind::Choice(&["on", "off"])
   ),
+  row!(
+    "max_steps",
+    Agent,
+    &[],
+    None,
+    None,
+    None,
+    Kind::Integer { min: 1, max: 1024 }
+  ),
 ];
 
 /// Look up a parameter by long name.
@@ -557,6 +570,9 @@ mod tests {
           !parameter.flags.is_empty() && parameter.request.is_some() && parameter.ollama.is_some()
         ),
         Group::Ollama => assert!(parameter.flags.is_empty() && parameter.ollama.is_some()),
+        Group::Agent => assert!(
+          parameter.flags.is_empty() && parameter.request.is_none() && parameter.ollama.is_none()
+        ),
       }
       if let Some(alias) = parameter.flag_alias {
         assert_eq!(super::parameter(alias).group, Group::Launch);

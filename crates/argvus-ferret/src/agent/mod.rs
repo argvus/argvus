@@ -27,8 +27,8 @@ use tools::{Tool, ToolContext};
 
 pub type Error = Box<dyn std::error::Error + Send + Sync>;
 
-/// Model steps allowed in one turn.
-pub const MAX_STEPS: usize = 16;
+/// Identical calls in one turn after which the turn stops.
+const REPEAT_LIMIT: usize = 3;
 
 /// Asks a structured step for one tool call.
 const CHOOSE_TOOL_PROMPT: &str = "Choose the appropriate tool for the requested task. Return JSON of the form {\"tool\":\"write\",\"arguments\":{\"path\":\"filename\",\"content\":\"file contents\"}} for file creation. Never prefix a relative filename with a slash. For other operations choose the corresponding tool.";
@@ -176,7 +176,11 @@ pub enum Stop {
   Canceled,
   /// The user stopped the turn at an approval.
   Stopped,
-  StepLimit,
+  /// The model used every step the settings allow.
+  StepLimit(u32),
+  /// The model requested the same call, with the same arguments, a third
+  /// time; the value is the tool name.
+  Repeated(String),
   /// The latest turn and the system prompt exceed the context.
   ContextFull,
   Failed(String),
@@ -261,6 +265,8 @@ struct Turn<'a> {
   awaiting_action: bool,
   /// `ToolStarted` was sent for the call being handled.
   announced: bool,
+  /// How often each call, by tool and canonical arguments, was requested.
+  calls_seen: HashMap<String, usize>,
   declarations: Value,
   schema: Value,
 }
@@ -285,6 +291,7 @@ impl<'a> Turn<'a> {
       force_call: config.require_action,
       awaiting_action: config.require_action,
       announced: false,
+      calls_seen: HashMap::new(),
       declarations,
       schema,
       config,
@@ -298,7 +305,8 @@ impl<'a> Turn<'a> {
     approver: &dyn Approver,
     canceled: &AtomicBool,
   ) -> Stop {
-    for step in 1..=MAX_STEPS {
+    let limit = self.config.options.max_steps();
+    for step in 1..=limit as usize {
       events(AgentEvent::Step(step));
       if self.force_call {
         self
@@ -347,7 +355,7 @@ impl<'a> Turn<'a> {
         return stop;
       }
     }
-    Stop::StepLimit
+    Stop::StepLimit(limit)
   }
 
   /// Run the calls of one step in order, each with its own approval, and
@@ -374,6 +382,12 @@ impl<'a> Turn<'a> {
       self.announced = false;
       let (output, is_error) = if stop.is_some() {
         (NOT_RUN.to_owned(), true)
+      } else if self.repeats(&call) {
+        stop = Some(Stop::Repeated(call.name.clone()));
+        (
+          "Not run: this exact call was already made twice in this turn.".to_owned(),
+          true,
+        )
       } else {
         any_valid |= self.is_valid(&call);
         match self.call_tool(&call, events, approver, canceled) {
@@ -416,6 +430,16 @@ impl<'a> Turn<'a> {
     self.produced.push(request);
     self.produced.extend(results);
     stop
+  }
+
+  /// Count the call and report whether it reached the repeat limit. Calls
+  /// are equal when the tool and the arguments match, whatever the key
+  /// order.
+  fn repeats(&mut self, call: &ToolCall) -> bool {
+    let signature = format!("{}\n{}", call.name, canonical(&call.arguments));
+    let count = self.calls_seen.entry(signature).or_default();
+    *count += 1;
+    *count >= REPEAT_LIMIT
   }
 
   /// The call names a known tool with arguments that match its fields.
@@ -682,6 +706,27 @@ impl<'a> Turn<'a> {
       messages: self.produced,
       stop,
     }
+  }
+}
+
+/// JSON text with object keys in sorted order, so equal values compare
+/// equal however the model ordered them.
+fn canonical(value: &Value) -> String {
+  match value {
+    Value::Object(object) => {
+      let mut fields: Vec<_> = object.iter().collect();
+      fields.sort_by(|left, right| left.0.cmp(right.0));
+      let fields: Vec<String> = fields
+        .into_iter()
+        .map(|(key, value)| format!("{}:{}", Value::from(key.as_str()), canonical(value)))
+        .collect();
+      format!("{{{}}}", fields.join(","))
+    }
+    Value::Array(items) => {
+      let items: Vec<String> = items.iter().map(canonical).collect();
+      format!("[{}]", items.join(","))
+    }
+    other => other.to_string(),
   }
 }
 

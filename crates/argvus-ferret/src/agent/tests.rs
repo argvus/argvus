@@ -34,8 +34,6 @@ struct ScriptedBackend {
   native: bool,
   replies: RefCell<VecDeque<Reply>>,
   requests: RefCell<Vec<(Sent, Vec<Message>)>>,
-  /// Repeat the last reply forever.
-  repeat: bool,
 }
 
 impl ScriptedBackend {
@@ -44,7 +42,6 @@ impl ScriptedBackend {
       native,
       replies: RefCell::new(replies.into()),
       requests: RefCell::default(),
-      repeat: false,
     }
   }
 
@@ -89,12 +86,11 @@ impl ChatBackend for ScriptedBackend {
       .requests
       .borrow_mut()
       .push((sent, request.messages.to_vec()));
-    let mut replies = self.replies.borrow_mut();
-    let reply = if self.repeat && replies.len() == 1 {
-      replies[0].clone()
-    } else {
-      replies.pop_front().expect("unexpected request")
-    };
+    let reply = self
+      .replies
+      .borrow_mut()
+      .pop_front()
+      .expect("unexpected request");
     match reply {
       Reply::Text(text) => {
         // Stream in two pieces, as a runtime would.
@@ -859,10 +855,17 @@ fn cancel_during_a_command_kills_it_and_ends_the_turn() {
 }
 
 #[test]
-fn step_limit_ends_a_turn_that_never_answers() {
+fn step_limit_follows_the_settings() {
   let mut harness = Harness::new();
-  let mut backend = ScriptedBackend::new(true, vec![Reply::Call("list", json!({"path": "."}))]);
-  backend.repeat = true;
+  harness.options.agent.max_steps = Some(3);
+  let backend = ScriptedBackend::new(
+    true,
+    vec![
+      Reply::Call("list", json!({"path": "."})),
+      Reply::Call("read", json!({"path": "a.txt"})),
+      Reply::Call("search", json!({"path": "a.txt", "query": "alpha"})),
+    ],
+  );
   let approver = ScriptedApprover::new(vec![]);
   let (outcome, events) = harness.run(
     &backend,
@@ -872,15 +875,53 @@ fn step_limit_ends_a_turn_that_never_answers() {
     false,
     &not_canceled(),
   );
-  assert_eq!(outcome.stop, Stop::StepLimit);
-  assert_eq!(backend.sent().len(), MAX_STEPS);
-  assert_eq!(calls(&outcome).len(), MAX_STEPS);
+  assert_eq!(outcome.stop, Stop::StepLimit(3));
+  assert_eq!(backend.sent().len(), 3);
+  assert_eq!(calls(&outcome).len(), 3);
+  let steps = events
+    .iter()
+    .filter(|event| matches!(event, AgentEvent::Step(_)))
+    .count();
+  assert_eq!(steps, 3);
+}
+
+#[test]
+fn a_third_identical_call_stops_the_turn() {
+  let mut harness = Harness::new();
+  let backend = ScriptedBackend::new(
+    true,
+    vec![
+      Reply::Call("read", json!({"path": "a.txt"})),
+      Reply::Call("list", json!({"path": "."})),
+      Reply::Text(r#"FERRET_TOOL {"path":"a.txt","tool":"read"}"#),
+      // The same arguments in another key order are the same call.
+      Reply::Calls(vec![("search", json!({"query": "x", "path": "a.txt"}))]),
+      Reply::Calls(vec![
+        ("search", json!({"path": "a.txt", "query": "x"})),
+        ("read", json!({"path": "a.txt"})),
+      ]),
+    ],
+  );
+  let approver = ScriptedApprover::new(vec![]);
+  let (outcome, _) = harness.run(
+    &backend,
+    &approver,
+    false,
+    Permission::Ask,
+    false,
+    &not_canceled(),
+  );
+  assert_eq!(outcome.stop, Stop::Repeated("read".into()));
+  assert_eq!(backend.sent().len(), 5);
+  let stored = results(&outcome);
+  assert_eq!(stored.len(), 6);
   assert_eq!(
-    events
-      .iter()
-      .filter(|event| matches!(event, AgentEvent::Step(_)))
-      .count(),
-    MAX_STEPS
+    stored[5].1,
+    "Not run: this exact call was already made twice in this turn."
+  );
+  assert_eq!(
+    canonical(&json!({"b": [1, {"d": 2, "c": 3}], "a": null})),
+    r#"{"a":null,"b":[1,{"c":3,"d":2}]}"#
   );
 }
 

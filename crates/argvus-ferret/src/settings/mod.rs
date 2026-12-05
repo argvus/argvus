@@ -21,6 +21,9 @@ use serde_json::{Map, Value};
 /// Context size sent when neither the user nor a model override set one.
 pub const DEFAULT_CONTEXT: u32 = 4096;
 
+/// Model steps a Plan or Build turn may take unless `max_steps` is set.
+pub const DEFAULT_MAX_STEPS: u32 = 16;
+
 /// Format version stored beside the settings in the configuration.
 const STORED_VERSION: u64 = 2;
 
@@ -122,6 +125,14 @@ pub struct OllamaOptions {
   pub think: Option<String>,
 }
 
+/// Plan and Build settings; they never reach a runtime.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct AgentOptions {
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub max_steps: Option<u32>,
+}
+
 /// One settings layer: the global settings or the overrides of one model.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -129,6 +140,7 @@ pub struct Options {
   pub launch: LaunchOptions,
   pub sampling: SamplingOptions,
   pub ollama: OllamaOptions,
+  pub agent: AgentOptions,
 }
 
 /// Where the effective value of a parameter comes from.
@@ -231,6 +243,21 @@ impl Options {
     }
   }
 
+  /// Model steps a Plan or Build turn may take.
+  pub fn max_steps(&self) -> u32 {
+    self.agent.max_steps.unwrap_or(DEFAULT_MAX_STEPS)
+  }
+
+  /// The value Ferret uses for `parameter` when no layer sets it, for the
+  /// parameters that have one.
+  pub fn ferret_default(parameter: &Parameter) -> Option<Value> {
+    match parameter.name {
+      "context" | "num_ctx" => Some(Value::from(DEFAULT_CONTEXT)),
+      "max_steps" => Some(Value::from(DEFAULT_MAX_STEPS)),
+      _ => None,
+    }
+  }
+
   /// The stored value of one parameter, `None` when it is not set.
   pub fn get(&self, parameter: &Parameter) -> Option<Value> {
     self
@@ -298,7 +325,7 @@ impl Layers {
       Source::Model
     } else if self.global.get(parameter).is_some() {
       Source::Global
-    } else if matches!(parameter.name, "context" | "num_ctx") {
+    } else if Options::ferret_default(parameter).is_some() {
       Source::Ferret
     } else {
       Source::Runtime
@@ -385,6 +412,7 @@ impl Legacy {
         num_thread: threads,
         ..OllamaOptions::default()
       },
+      agent: AgentOptions::default(),
     }
   }
 }
@@ -398,8 +426,9 @@ mod tests {
   fn unset_values_are_not_stored() {
     assert_eq!(
       Options::default().to_stored(),
-      json!({"version": 2, "launch": {}, "sampling": {}, "ollama": {}})
+      json!({"version": 2, "launch": {}, "sampling": {}, "ollama": {}, "agent": {}})
     );
+    assert_eq!(Options::default().max_steps(), DEFAULT_MAX_STEPS);
     let (options, migrated) = Options::from_stored(Options::default().to_stored()).unwrap();
     assert!(!migrated);
     assert!(options.is_empty());
@@ -480,6 +509,10 @@ mod tests {
     assert_eq!(layers.source(temperature), Source::Global);
     assert_eq!(layers.source(top_k), Source::Runtime);
     assert_eq!(layers.source(parameter("context")), Source::Ferret);
+    assert_eq!(layers.source(parameter("max_steps")), Source::Ferret);
+    layers.model.set(parameter("max_steps"), Some(json!(40)));
+    assert_eq!(layers.effective().max_steps(), 40);
+    layers.model.set(parameter("max_steps"), None);
     layers.model.set(threads, None);
     assert_eq!(layers.effective().launch.threads, Some(4));
     assert!(layers.model.is_empty());

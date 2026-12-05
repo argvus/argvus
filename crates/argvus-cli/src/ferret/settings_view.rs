@@ -355,6 +355,7 @@ impl SettingsView {
           Group::Launch => "settings_group_launch",
           Group::Sampling => "settings_group_sampling",
           Group::Ollama => "settings_group_ollama",
+          Group::Agent => "settings_group_agent",
         };
         lines.push(Line::styled(
           tr(heading),
@@ -362,16 +363,10 @@ impl SettingsView {
         ));
       }
       let source = layers.source(parameter);
-      let value = match (effective.get(parameter), source) {
-        (Some(value), _) => display(&value),
-        (None, Source::Ferret) => effective
-          .context_for(match parameter.name {
-            "num_ctx" => Backend::Ollama,
-            _ => Backend::LlamaServer,
-          })
-          .to_string(),
-        (None, _) => "—".to_owned(),
-      };
+      let value = effective
+        .get(parameter)
+        .or_else(|| Options::ferret_default(parameter))
+        .map_or_else(|| "—".to_owned(), |value| display(&value));
       let source = tr(match source {
         Source::Runtime => "settings_source_runtime",
         Source::Ferret => "settings_source_ferret",
