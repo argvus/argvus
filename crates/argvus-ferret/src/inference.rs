@@ -1,11 +1,12 @@
 //! Local runtime lifecycle and streaming adapters.
 
+use std::collections::HashMap;
 use std::io::BufReader;
 use std::net::{Ipv4Addr, SocketAddr, TcpListener};
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -166,6 +167,26 @@ pub struct Runtime {
   _child: Option<OwnedChild>,
   ollama: bool,
   api_key: Option<String>,
+  kept: Kept,
+}
+
+/// What a runtime keeps between requests so agent steps do not repeat
+/// the same setup.
+#[derive(Default)]
+struct Kept {
+  /// Built on the first streamed request.
+  streaming: OnceLock<Streaming>,
+  /// `/api/show` of each Ollama model, by explicit local name.
+  metadata: Mutex<HashMap<String, Value>>,
+  /// `/api/version` reported support for explicit local references.
+  explicit_local: AtomicBool,
+}
+
+/// The executor and client of streamed requests. Keeping them reuses the
+/// connections to the runtime.
+struct Streaming {
+  executor: tokio::runtime::Runtime,
+  client: reqwest::Client,
 }
 
 /// The messages in the runtime's chat format. Plans travel as assistant
@@ -264,6 +285,7 @@ impl Runtime {
             _child: Some(spawn(&mut command)?),
             ollama: false,
             api_key: Some(api_key),
+            kept: Kept::default(),
           };
           match runtime.wait_ready("/v1/models", canceled) {
             Ok(()) => return Ok(runtime),
@@ -283,6 +305,7 @@ impl Runtime {
           _child: None,
           ollama: true,
           api_key: None,
+          kept: Kept::default(),
         };
         if !runtime.ready("/api/version") {
           let mut command = Command::new("ollama");
@@ -379,6 +402,7 @@ impl Runtime {
       _child: None,
       ollama: true,
       api_key: None,
+      kept: Kept::default(),
     }
     .ollama_catalog()
   }
@@ -438,15 +462,10 @@ impl Runtime {
     canceled: &AtomicBool,
     mut progress: impl FnMut(&str),
   ) -> Result<()> {
-    explicit_local(model)?;
-    let executor = tokio::runtime::Builder::new_current_thread()
-      .enable_all()
-      .build()?;
-    executor.block_on(async {
-      let client = reqwest::Client::builder()
-        .no_proxy().redirect(reqwest::redirect::Policy::none())
-        .connect_timeout(Duration::from_secs(2)).build()?;
-      let request = client.post(self.url("/api/pull"))
+    self.forget_metadata(&explicit_local(model)?);
+    let streaming = self.streaming()?;
+    streaming.executor.block_on(async {
+      let request = streaming.client.post(self.url("/api/pull"))
         .json(&json!({"model": model.trim_end_matches(":local"), "stream": true}));
       tokio::select! {
         biased;
@@ -485,7 +504,7 @@ impl Runtime {
   }
 
   pub fn delete(&self, model: &str) -> Result<()> {
-    explicit_local(model)?;
+    self.forget_metadata(&explicit_local(model)?);
     self
       .request(reqwest::Method::DELETE, "/api/delete")
       .json(&json!({"model": model.trim_end_matches(":local")}))
@@ -588,17 +607,9 @@ impl Runtime {
       "/v1/chat/completions"
     };
     let native = matches!(request.tools, ToolEncoding::Native(_));
-    let executor = tokio::runtime::Builder::new_current_thread()
-      .enable_all()
-      .build()
-      .map_err(|error| BackendError::Failed(error.into()))?;
-    let result = executor.block_on(async {
-      let client = reqwest::Client::builder()
-        .no_proxy()
-        .redirect(reqwest::redirect::Policy::none())
-        .connect_timeout(Duration::from_secs(2))
-        .build()?;
-      let mut http = client.post(self.url(path)).json(&body);
+    let streaming = self.streaming().map_err(BackendError::Failed)?;
+    let result = streaming.executor.block_on(async {
+      let mut http = streaming.client.post(self.url(path)).json(&body);
       if let Some(key) = &self.api_key {
         http = http.bearer_auth(key);
       }
@@ -660,21 +671,54 @@ impl Runtime {
     Ok(body)
   }
 
-  /// Metadata of a local Ollama model. Refuses Ollama versions without
-  /// explicit local references and models served from a remote host.
+  /// The executor and client of streamed requests, built once.
+  fn streaming(&self) -> Result<&Streaming> {
+    if let Some(streaming) = self.kept.streaming.get() {
+      return Ok(streaming);
+    }
+    let streaming = Streaming {
+      executor: tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()?,
+      client: reqwest::Client::builder()
+        .no_proxy()
+        .redirect(reqwest::redirect::Policy::none())
+        .connect_timeout(Duration::from_secs(2))
+        .build()?,
+    };
+    Ok(self.kept.streaming.get_or_init(|| streaming))
+  }
+
+  /// Metadata of a local Ollama model, asked once per runtime. Refuses
+  /// Ollama versions without explicit local references and models served
+  /// from a remote host.
   fn local_metadata(&self, name: &str) -> Result<Value> {
-    let version: Value = self
-      .request(reqwest::Method::GET, "/api/version")
-      .send()?
-      .error_for_status()?
-      .json()?;
-    let version = version["version"].as_str().unwrap_or_default();
-    if !supports_explicit_local(version) {
-      return Err("This Ollama version does not support explicit local inference".into());
+    let name = explicit_local(name)?;
+    let cache = || {
+      self
+        .kept
+        .metadata
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+    };
+    if let Some(metadata) = cache().get(&name) {
+      return Ok(metadata.clone());
+    }
+    if !self.kept.explicit_local.load(Ordering::Relaxed) {
+      let version: Value = self
+        .request(reqwest::Method::GET, "/api/version")
+        .send()?
+        .error_for_status()?
+        .json()?;
+      let version = version["version"].as_str().unwrap_or_default();
+      if !supports_explicit_local(version) {
+        return Err("This Ollama version does not support explicit local inference".into());
+      }
+      self.kept.explicit_local.store(true, Ordering::Relaxed);
     }
     let metadata: Value = self
       .request(reqwest::Method::POST, "/api/show")
-      .json(&json!({"model": explicit_local(name)?}))
+      .json(&json!({"model": name}))
       .send()?
       .error_for_status()?
       .json()?;
@@ -685,7 +729,18 @@ impl Runtime {
     }) {
       return Err("Remote Ollama models are unavailable in ARGVUS Ferret".into());
     }
+    cache().insert(name, metadata.clone());
     Ok(metadata)
+  }
+
+  /// Ask for the metadata of `name` again after it is pulled or deleted.
+  fn forget_metadata(&self, name: &str) {
+    self
+      .kept
+      .metadata
+      .lock()
+      .unwrap_or_else(PoisonError::into_inner)
+      .remove(name);
   }
 
   /// Stream one reply. Tool call fragments are assembled and reported once,
@@ -1175,6 +1230,9 @@ mod tests {
       )
       .unwrap();
     let body = server.join().unwrap().unwrap();
+    // The metadata is kept: it is still known after the server is gone.
+    assert!(runtime.supports_tools(&model).unwrap());
+    assert!(runtime.request_body(&request).is_ok());
     assert_eq!(body["model"], "qwen:local");
     assert_eq!(
       body["messages"][1]["tool_calls"][0]["function"]["arguments"],
@@ -1412,6 +1470,7 @@ mod tests {
       _child: None,
       ollama,
       api_key: None,
+      kept: Kept::default(),
     }
   }
 
@@ -1460,6 +1519,45 @@ mod tests {
     let metrics = metrics.unwrap();
     assert_eq!(metrics.context_tokens(), Some(47));
     assert_eq!(metrics.output_tokens_per_second, Some(14.8));
+  }
+
+  #[test]
+  fn consecutive_streams_share_one_executor_and_client() {
+    let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+    let endpoint = listener.local_addr().unwrap();
+    let server = thread::spawn(move || {
+      use std::io::Write;
+      for _ in 0..2 {
+        let (mut socket, _, _) = accept_request(&listener);
+        socket
+          .write_all(
+            b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: close\r\n\r\n\
+              data: {\"choices\":[{\"delta\":{\"content\":\"ok\"}}]}\n\ndata: [DONE]\n\n",
+          )
+          .unwrap();
+      }
+    });
+    let runtime = fake_runtime(endpoint, false);
+    let model = Model::Gguf(PathBuf::new());
+    let options = Options::default();
+    let messages = [Message::new(Role::User, "hi")];
+    let mut text = String::new();
+    let mut executors = Vec::new();
+    for _ in 0..2 {
+      runtime
+        .chat(
+          &model,
+          &options,
+          &messages,
+          &AtomicBool::new(false),
+          |piece| text.push_str(piece),
+        )
+        .unwrap();
+      executors.push(std::ptr::from_ref(runtime.kept.streaming.get().unwrap()));
+    }
+    server.join().unwrap();
+    assert_eq!(text, "okok");
+    assert_eq!(executors[0], executors[1]);
   }
 
   #[test]

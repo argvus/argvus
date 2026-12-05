@@ -34,6 +34,11 @@ struct ScriptedBackend {
   native: bool,
   replies: RefCell<VecDeque<Reply>>,
   requests: RefCell<Vec<(Sent, Vec<Message>)>>,
+  /// Token counts requested.
+  counts: std::cell::Cell<usize>,
+  /// Report the whole prompt as llama-server does, at this many tokens
+  /// per estimated token.
+  prompt_ratio: Option<f64>,
 }
 
 impl ScriptedBackend {
@@ -42,6 +47,8 @@ impl ScriptedBackend {
       native,
       replies: RefCell::new(replies.into()),
       requests: RefCell::default(),
+      counts: std::cell::Cell::new(0),
+      prompt_ratio: None,
     }
   }
 
@@ -70,12 +77,9 @@ impl ChatBackend for ScriptedBackend {
     messages: &[Message],
     tools: ToolEncoding<'_>,
   ) -> Result<TokenCount, Error> {
-    let declarations = match tools {
-      ToolEncoding::Native(declarations) => context::estimate_tools(declarations),
-      _ => 0,
-    };
+    self.counts.set(self.counts.get() + 1);
     Ok(TokenCount {
-      tokens: context::estimate_tokens(messages) + declarations,
+      tokens: estimate(messages, tools),
       exact: false,
     })
   }
@@ -126,6 +130,14 @@ impl ChatBackend for ScriptedBackend {
         }
       }
       Reply::Reject => return Err(BackendError::ToolsUnsupported),
+    }
+    if let Some(ratio) = self.prompt_ratio {
+      let prompt = (estimate(request.messages, request.tools) as f64 * ratio) as u64;
+      on_event(StreamEvent::Metrics(crate::inference::Metrics {
+        prompt_tokens: Some(prompt - 10),
+        cached_tokens: Some(10),
+        ..Default::default()
+      }));
     }
     Ok(())
   }
@@ -1033,6 +1045,53 @@ fn many_reads_fit_a_small_context_by_eliding_old_results() {
     AgentEvent::Context { used, omitted, .. } => *used <= budget && *omitted == 0,
     _ => true,
   }));
+}
+
+#[test]
+fn reported_prompt_sizes_spare_exact_counts_until_the_context_fills() {
+  let reads = |harness: &mut Harness, ratio| {
+    let mut replies = Vec::new();
+    for name in ["f0", "f1", "f2", "f3"] {
+      std::fs::write(harness.project.path().join(name), "text\n".repeat(60)).unwrap();
+      replies.push(Reply::Call("read", json!({"path": name})));
+    }
+    replies.push(Reply::Text("Done."));
+    let mut backend = ScriptedBackend::new(true, replies);
+    backend.prompt_ratio = ratio;
+    let approver = ScriptedApprover::new(vec![]);
+    let (outcome, events) = harness.run(
+      &backend,
+      &approver,
+      false,
+      Permission::Ask,
+      false,
+      &not_canceled(),
+    );
+    assert_eq!(outcome.stop, Stop::Answered);
+    let used: Vec<usize> = events
+      .iter()
+      .filter_map(|event| match event {
+        AgentEvent::Context { used, .. } => Some(*used),
+        _ => None,
+      })
+      .collect();
+    (backend.counts.get(), used)
+  };
+  // Without reported sizes every step is counted.
+  let mut harness = Harness::new();
+  assert_eq!(reads(&mut harness, None).0, 5);
+  // With them, only the first step is; later sizes follow the reports.
+  let (counts, used) = reads(&mut harness, Some(0.5));
+  assert_eq!(counts, 1);
+  assert!(used[1] < used[0], "{used:?}");
+  assert!(
+    used[1..].windows(2).all(|pair| pair[0] < pair[1]),
+    "{used:?}"
+  );
+  // Near the budget, steps are counted again.
+  harness.options.ollama.num_ctx = Some(1200);
+  let (counts, _) = reads(&mut harness, Some(1.0));
+  assert!(counts > 1, "{counts}");
 }
 
 #[test]

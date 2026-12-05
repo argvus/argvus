@@ -30,6 +30,9 @@ pub type Error = Box<dyn std::error::Error + Send + Sync>;
 
 /// Identical calls in one turn after which the turn stops.
 const REPEAT_LIMIT: usize = 3;
+/// Quarters of the prompt budget below which a calibrated estimate is
+/// trusted instead of an exact count.
+const CALIBRATED_SHARE: usize = 3;
 
 /// Asks a structured step for one tool call.
 const CHOOSE_TOOL_PROMPT: &str = "Choose the appropriate tool for the requested task. Return JSON of the form {\"tool\":\"write\",\"arguments\":{\"path\":\"filename\",\"content\":\"file contents\"}} for file creation. Never prefix a relative filename with a slash. For other operations choose the corresponding tool.";
@@ -279,6 +282,9 @@ struct Turn<'a> {
   announced: bool,
   /// How often each call, by tool and canonical arguments, was requested.
   calls_seen: HashMap<String, usize>,
+  /// Prompt tokens the runtime reported per estimated token in the last
+  /// request, when it reports the whole prompt.
+  calibration: Option<f64>,
   declarations: Value,
   schema: Value,
 }
@@ -312,6 +318,7 @@ impl<'a> Turn<'a> {
       awaiting_action: config.require_action,
       announced: false,
       calls_seen: HashMap::new(),
+      calibration: None,
       declarations,
       schema,
       config,
@@ -503,6 +510,8 @@ impl<'a> Turn<'a> {
       // A plan streams as soon as it starts with a heading, unless the model
       // is still thinking.
       let streams_plan = !self.config.build && strategy != Strategy::JsonSchema;
+      let estimated = estimate(&messages, request.tools);
+      let mut measured = None;
       let visible = &mut self.visible;
       let result = backend.stream(&request, canceled, &mut |event| match event {
         StreamEvent::Text(text) => {
@@ -523,10 +532,23 @@ impl<'a> Turn<'a> {
         }
         StreamEvent::ToolCall(call) => reply.native.push(call),
         StreamEvent::Reasoning(text) => events(AgentEvent::Reasoning(text.to_owned())),
-        StreamEvent::Metrics(metrics) => events(AgentEvent::Metrics(metrics)),
+        StreamEvent::Metrics(metrics) => {
+          // Only llama-server reports the cached part, and so the whole
+          // prompt.
+          if let (Some(prompt), Some(cached)) = (metrics.prompt_tokens, metrics.cached_tokens) {
+            measured = Some(prompt + cached);
+          }
+          events(AgentEvent::Metrics(metrics));
+        }
       });
       match result {
-        Ok(()) => return Ok(reply),
+        Ok(()) => {
+          if let Some(measured) = measured {
+            let ratio = measured as f64 / estimated.max(1) as f64;
+            self.calibration = Some(ratio.clamp(0.05, 4.0));
+          }
+          return Ok(reply);
+        }
         Err(BackendError::ToolsUnsupported) if strategy == Strategy::Native => {
           self.config.strategies.fall_back(model);
         }
@@ -539,7 +561,9 @@ impl<'a> Turn<'a> {
   }
 
   /// Elide old tool results, then drop old turns, until the request and
-  /// its tools fit the prompt budget.
+  /// its tools fit the prompt budget. Once the runtime has reported a
+  /// prompt size, the estimate scaled by it stands in for an exact count
+  /// while it stays well below the budget.
   fn fit(
     &mut self,
     backend: &dyn ChatBackend,
@@ -550,13 +574,22 @@ impl<'a> Turn<'a> {
     let budget = context::reply_budget(self.config.options, model.backend());
     let system = self.system_message(strategy);
     let tools = strategy.encoding(&self.declarations, &self.schema);
+    let calibration = self.calibration;
     let mut exact = false;
     let fit = context::fit(
       &mut self.transcript,
       &mut self.current,
       budget,
       |messages| {
-        let count = backend.count_tokens(model, &encode(&system, strategy, messages), tools)?;
+        let messages = encode(&system, strategy, messages);
+        if let Some(ratio) = calibration {
+          let projected = (estimate(&messages, tools) as f64 * ratio).ceil() as usize;
+          if projected < budget * CALIBRATED_SHARE / 4 {
+            exact = false;
+            return Ok(projected);
+          }
+        }
+        let count = backend.count_tokens(model, &messages, tools)?;
         exact = count.exact;
         Ok::<_, Error>(count.tokens)
       },
@@ -738,6 +771,16 @@ impl<'a> Turn<'a> {
       stop,
     }
   }
+}
+
+/// Byte-based estimate of a request: its messages and, for native tools,
+/// the declarations the chat template renders.
+fn estimate(messages: &[Message], tools: ToolEncoding<'_>) -> usize {
+  let declarations = match tools {
+    ToolEncoding::Native(declarations) => context::estimate_tools(declarations),
+    ToolEncoding::None | ToolEncoding::Schema(_) => 0,
+  };
+  context::estimate_tokens(messages) + declarations
 }
 
 /// A request transcript: the system message, then `messages` as `strategy`
