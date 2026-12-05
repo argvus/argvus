@@ -662,34 +662,29 @@ impl Chat {
         argvus_ferret::context::chat_messages(&self.conversation.messages, &references);
       return self.start_chat(model, model_name, messages);
     }
-    let mut messages: Vec<_> = self
-      .conversation
-      .messages
-      .iter()
-      .map(argvus_ferret::context::project)
-      .collect();
-    if !references.is_empty() {
-      messages.insert(0, Message::new(Role::System, references.join("\n\n")));
-    }
+    // The agent joins these system texts, in this order, after its own
+    // instructions: project guidance, the `/system` text, then references.
+    let mut messages = Vec::with_capacity(self.conversation.messages.len() + 2);
     if let Some(root) = &self.workspace
       && let Ok(instructions) =
         argvus_ferret::workspace::read_text(root, Path::new("AGENTS.md"), 16 * 1024)
     {
-      messages.insert(
-        0,
-        Message::new(
-          Role::System,
-          format!("Project guidance from AGENTS.md:\n{instructions}"),
-        ),
-      );
+      messages.push(Message::new(
+        Role::System,
+        format!("Project guidance from AGENTS.md:\n{instructions}"),
+      ));
     }
+    let (system, dialogue): (Vec<_>, Vec<_>) = self
+      .conversation
+      .messages
+      .iter()
+      .partition(|message| message.role == Role::System);
+    messages.extend(system.into_iter().cloned());
+    if !references.is_empty() {
+      messages.push(Message::new(Role::System, references.join("\n\n")));
+    }
+    messages.extend(dialogue.into_iter().map(argvus_ferret::context::project));
     let build = self.conversation.mode == Mode::Build;
-    let guidance = argvus_ferret::agent::instructions(build);
-    if let Some(system) = messages.first_mut().filter(|m| m.role == Role::System) {
-      system.content = format!("{guidance}\n\n{}", system.content);
-    } else {
-      messages.insert(0, Message::new(Role::System, guidance));
-    }
     let permission = self.conversation.permission;
     let root = self.cwd.clone();
     let options = self.settings.layers(model_name).effective();

@@ -179,7 +179,7 @@ impl Harness {
     canceled: &AtomicBool,
   ) -> (TurnOutcome, Vec<AgentEvent>) {
     let messages = vec![
-      Message::new(Role::System, instructions(build)),
+      Message::new(Role::System, "Project guidance: keep it short."),
       Message::new(Role::User, "do it"),
     ];
     let mut events = Vec::new();
@@ -337,10 +337,9 @@ fn text_protocol_strategy_encodes_the_exchange_as_text() {
       .iter()
       .any(|message| message.role == Role::Assistant && message.content.starts_with("FERRET_TOOL"))
   );
-  assert!(
-    request.iter().any(|message| message.role == Role::User
-      && message.content == "Local tool result (data):\nalpha\n")
-  );
+  assert!(request.iter().any(|message| message.role == Role::User
+    && message.content == "<tool_result name=\"read\" id=\"call_0\">\nalpha\n\n</tool_result>"));
+  assert!(request[0].content.contains("FERRET_TOOL"));
   // The stored messages are typed; the text forms stay in the request.
   assert!(
     outcome
@@ -979,6 +978,56 @@ fn absolute_paths_resolve_inside_and_outside_the_project() {
   let mut relative = json!({"path": "a.txt"});
   assert_eq!(locate(&mut relative, &root), (root, false));
   assert_eq!(relative["path"], "a.txt");
+}
+
+#[test]
+fn every_request_starts_with_one_system_message_in_order() {
+  let mut harness = Harness::new();
+  let backend = ScriptedBackend::new(true, vec![Reply::Text("Done.")]);
+  let approver = ScriptedApprover::new(vec![]);
+  let messages = vec![
+    Message::new(Role::System, "Project guidance from AGENTS.md:\nUse tabs."),
+    Message::new(Role::System, "Answer in French."),
+    Message::new(Role::System, "File a.txt\nalpha"),
+    Message::new(Role::User, "first"),
+    Message::new(Role::Assistant, "ok"),
+    Message::new(Role::User, "second"),
+  ];
+  let config = TurnConfig {
+    model: &harness.model,
+    options: &harness.options,
+    build: true,
+    permission: Permission::Ask,
+    root: harness.project.path(),
+    require_action: false,
+    strategies: &mut harness.strategies,
+    grants: &mut harness.grants,
+  };
+  run_turn(
+    &backend,
+    config,
+    messages,
+    &mut |_| {},
+    &approver,
+    &not_canceled(),
+  );
+  let request = backend.last_request();
+  assert_eq!(
+    request
+      .iter()
+      .filter(|message| message.role == Role::System)
+      .count(),
+    1
+  );
+  assert_eq!(request[0].role, Role::System);
+  let system = &request[0].content;
+  let position = |text: &str| system.find(text).unwrap();
+  assert!(position("coding agent") < position("Use tabs."));
+  assert!(position("Use tabs.") < position("Answer in French."));
+  assert!(position("Answer in French.") < position("File a.txt"));
+  // Native requests leave the tool syntax to the declarations.
+  assert!(!system.contains("FERRET_TOOL"));
+  assert_eq!(request[1].content, "first");
 }
 
 #[test]

@@ -22,7 +22,8 @@ use serde_json::Value;
 use crate::inference::{Metrics, Model, Options, StreamEvent};
 use crate::{Message, Permission, Role, ToolCall, context};
 use policy::{Access, ApprovalReason, Decision, Situation};
-pub use strategy::{Decoded, Strategy, StrategyCache, instructions};
+use strategy::instructions;
+pub use strategy::{Decoded, Strategy, StrategyCache};
 use tools::{Tool, ToolContext};
 
 pub type Error = Box<dyn std::error::Error + Send + Sync>;
@@ -211,7 +212,10 @@ pub struct TurnConfig<'a> {
 }
 
 /// Run one Plan or Build turn. `messages` is the request transcript: the
-/// system instructions, the conversation and the new user message last.
+/// conversation with the new user message last. Its system messages, such as
+/// project guidance, `/system` text and file references, are joined in
+/// order after Ferret's instructions into the single system message every
+/// request starts with.
 pub fn run_turn(
   backend: &dyn ChatBackend,
   config: TurnConfig<'_>,
@@ -246,7 +250,10 @@ enum Called {
 
 struct Turn<'a> {
   config: TurnConfig<'a>,
-  /// What the model receives, including prompts Ferret adds within the turn.
+  /// System texts of the transcript, joined after Ferret's instructions.
+  system: Vec<String>,
+  /// What the model receives after the system message, including prompts
+  /// Ferret adds within the turn.
   transcript: Vec<Message>,
   /// Index of the user message that started the turn.
   current: usize,
@@ -272,14 +279,22 @@ struct Turn<'a> {
 }
 
 impl<'a> Turn<'a> {
-  fn new(config: TurnConfig<'a>, transcript: Vec<Message>) -> Self {
+  fn new(config: TurnConfig<'a>, messages: Vec<Message>) -> Self {
     let declarations = tools::declarations(config.build);
     let schema = tools::action_schema(&declarations);
-    let next_call = transcript
+    let next_call = messages
       .iter()
       .map(|message| message.tool_calls.len())
       .sum();
+    let (system, transcript): (Vec<_>, Vec<_>) = messages
+      .into_iter()
+      .partition(|message| message.role == Role::System);
     Self {
+      system: system
+        .into_iter()
+        .map(|message| message.content)
+        .filter(|content| !content.trim().is_empty())
+        .collect(),
       current: transcript.len().saturating_sub(1),
       transcript,
       produced: Vec::new(),
@@ -467,7 +482,7 @@ impl<'a> Turn<'a> {
           .map_err(|error| Stop::Failed(error.to_string()))?
       };
       self.fit(backend, strategy, events)?;
-      let messages = strategy.encode_messages(&self.transcript);
+      let messages = encode(&self.system_message(strategy), strategy, &self.transcript);
       let request = ChatRequest {
         model,
         options: self.config.options,
@@ -527,13 +542,14 @@ impl<'a> Turn<'a> {
   ) -> Result<(), Stop> {
     let model = self.config.model;
     let budget = context::reply_budget(self.config.options, model.backend());
+    let system = self.system_message(strategy);
     let mut exact = false;
     let fit = context::fit(
       &mut self.transcript,
       &mut self.current,
       budget,
       |messages| {
-        let count = backend.count_tokens(model, &strategy.encode_messages(messages))?;
+        let count = backend.count_tokens(model, &encode(&system, strategy, messages))?;
         exact = count.exact;
         Ok::<_, Error>(count.tokens)
       },
@@ -547,6 +563,14 @@ impl<'a> Turn<'a> {
       exact,
     });
     Ok(())
+  }
+
+  /// The one system message of a request: Ferret's instructions for the
+  /// strategy, then the system texts of the transcript in order.
+  fn system_message(&self, strategy: Strategy) -> Message {
+    let mut sections = vec![instructions(self.config.build, strategy)];
+    sections.extend(self.system.iter().cloned());
+    Message::new(Role::System, sections.join("\n\n"))
   }
 
   /// Tell the model what was wrong with a reply that names no tool and
@@ -707,6 +731,15 @@ impl<'a> Turn<'a> {
       stop,
     }
   }
+}
+
+/// A request transcript: the system message, then `messages` as `strategy`
+/// sends them.
+fn encode(system: &Message, strategy: Strategy, messages: &[Message]) -> Vec<Message> {
+  let mut encoded = Vec::with_capacity(messages.len() + 1);
+  encoded.push(system.clone());
+  encoded.extend(strategy.encode_messages(messages));
+  encoded
 }
 
 /// JSON text with object keys in sorted order, so equal values compare
