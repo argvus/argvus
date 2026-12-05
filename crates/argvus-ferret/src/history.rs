@@ -126,6 +126,10 @@ pub struct Conversation {
   pub mode: Mode,
   #[serde(default)]
   pub permission: Permission,
+  /// The agent profile chosen with `/agent`; `None` uses planner in Plan
+  /// and coder in Build.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub agent: Option<String>,
   #[serde(default)]
   pub directory: Option<std::path::PathBuf>,
   pub title: String,
@@ -385,6 +389,7 @@ mod tests {
     let mut conversation = Conversation {
       mode: Mode::Build,
       permission: Permission::Ask,
+      agent: None,
       directory: None,
       title: "First".into(),
       model: None,
@@ -393,6 +398,7 @@ mod tests {
     let id = history.create(&conversation)?;
     conversation.title = "Latest".into();
     conversation.permission = Permission::ReadOnly;
+    conversation.agent = Some("reviewer".into());
     assert!(history.save(id, 0, &conversation)?);
     conversation.title = "Stale".into();
     assert!(!history.save(id, 0, &conversation)?);
@@ -412,6 +418,13 @@ mod tests {
     assert_eq!(conversation.directory, None);
     assert_eq!(conversation.permission, Permission::Ask);
     assert_eq!(conversation.mode, Mode::Chat);
+    assert_eq!(conversation.agent, None);
+    // Conversations without an agent are stored as before.
+    assert!(
+      !serde_json::to_string(&conversation)
+        .unwrap()
+        .contains("agent")
+    );
   }
 
   #[test]

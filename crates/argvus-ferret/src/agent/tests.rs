@@ -1304,6 +1304,38 @@ impl Harness {
 }
 
 #[test]
+fn only_the_planner_proposes_plans() {
+  let mut harness = Harness::new();
+  let explorer = profile::built_in("explorer").unwrap();
+  let backend = ScriptedBackend::new(true, vec![Reply::Text("The parser is in a.txt.")]);
+  let approver = ScriptedApprover::new(vec![]);
+  let config = TurnConfig {
+    model: &harness.model,
+    options: &harness.options,
+    build: false,
+    permission: Permission::Ask,
+    root: harness.project.path(),
+    require_action: false,
+    strategies: &mut harness.strategies,
+    grants: &mut harness.grants,
+    profile: &explorer,
+    delegation: None,
+  };
+  let outcome = run_turn(
+    &backend,
+    config,
+    vec![Message::new(Role::User, "Where is the parser?")],
+    &mut |_| {},
+    &approver,
+    &not_canceled(),
+  );
+  assert_eq!(outcome.stop, Stop::Answered);
+  let last = outcome.messages.last().unwrap();
+  assert_eq!(last.role, Role::Assistant);
+  assert_eq!(last.content, "The parser is in a.txt.");
+}
+
+#[test]
 fn delegated_agents_start_fresh_and_return_their_answer_and_changed_files() {
   let mut harness = Harness::new();
   let backend = ScriptedBackend::new(

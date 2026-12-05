@@ -10,10 +10,11 @@ use std::sync::mpsc::{self, Receiver};
 use std::thread;
 
 use argvus_ferret::agent::policy::{Access, ApprovalReason};
-use argvus_ferret::agent::profile;
+use argvus_ferret::agent::profile::{self, Origin, Profile, ProfileError};
 use argvus_ferret::agent::{
-  AgentEvent, ApprovalPrompt, ApprovalReply, Approver, Grants, Stop, StrategyCache, TurnConfig,
-  TurnOutcome, run_turn, shell,
+  AgentEvent, ApprovalPrompt, ApprovalReply, Approver, BackendError, ChatBackend, ChatRequest,
+  Delegation, Grants, Stop, StrategyCache, TokenCount, ToolEncoding, TurnConfig, TurnOutcome,
+  run_turn, shell,
 };
 use argvus_ferret::inference::{Model, Options, Runtime, StreamEvent};
 use argvus_ferret::{Conversation, History, Message, Mode, Role, ToolCall};
@@ -86,6 +87,8 @@ enum Update {
   Shell(String, io::Result<String>),
   Token(String),
   Progress(String),
+  /// A step of a delegated agent.
+  Activity(String),
   Warning(String),
   ModelResult(Result<String, String>, bool, ModelDescriptions),
   Finished(Result<(), String>),
@@ -128,7 +131,12 @@ struct ChannelApprover<'a> {
 impl Approver for ChannelApprover<'_> {
   fn ask(&self, prompt: &ApprovalPrompt<'_>, canceled: &AtomicBool) -> ApprovalReply {
     let (reply, wait) = mpsc::channel();
-    let mut text = format!("{}  {}", approval_text(prompt), tr("approval_keys"));
+    let question = approval_text(prompt);
+    let question = match prompt.agent {
+      Some(agent) => format!("{agent} · {question}"),
+      None => question,
+    };
+    let mut text = format!("{question}  {}", tr("approval_keys"));
     if let Some(preview) = &prompt.preview {
       text.push('\n');
       text.push_str(&approval_preview(preview));
@@ -224,6 +232,17 @@ fn tool_title(call: &ToolCall) -> String {
     "edit" => format!("Edit {path}"),
     "write" => format!("Write {path}"),
     "shell" => format!("Shell {}", argument(call, "command").escape_default()),
+    "delegate" => {
+      let task = argument(call, "task");
+      let task: String = task
+        .lines()
+        .next()
+        .unwrap_or_default()
+        .chars()
+        .take(80)
+        .collect();
+      format!("Delegate {} · {task}", argument(call, "agent"))
+    }
     // Calls stored by earlier versions.
     "search" => format!("Search {path}"),
     name => name.to_owned(),
@@ -281,7 +300,19 @@ fn agent_updates(event: AgentEvent, context: u32) -> Vec<Update> {
       )));
       updates
     }
-    AgentEvent::Reasoning(_) | AgentEvent::Step(_) | AgentEvent::Subagent { .. } => Vec::new(),
+    // A delegated agent's calls show as steps under the running call; only
+    // its report stays in the conversation.
+    AgentEvent::Subagent { agent, event } => match *event {
+      AgentEvent::ToolStarted(call) => {
+        vec![Update::Activity(format!("{agent} · {}", tool_title(&call)))]
+      }
+      AgentEvent::Metrics(metrics) => metrics_progress(&metrics, context)
+        .map(|progress| Update::Progress(format!("{agent} · {progress}")))
+        .into_iter()
+        .collect(),
+      _ => Vec::new(),
+    },
+    AgentEvent::Reasoning(_) | AgentEvent::Step(_) => Vec::new(),
   }
 }
 
@@ -331,6 +362,131 @@ struct Chat {
   response: String,
   status: String,
   warnings: Vec<String>,
+  /// Steps of delegated agents in the running turn.
+  activity: Vec<String>,
+}
+
+/// The agent that answers one message.
+struct TurnAgent {
+  profile: Profile,
+  /// The turn may change the project.
+  build: bool,
+  /// What the model receives instead of `#agent task`.
+  task: Option<String>,
+}
+
+/// `#agent task` split into the agent name and the task.
+fn agent_prefix(input: &str) -> Option<(&str, &str)> {
+  let (name, task) = input.strip_prefix('#')?.split_once(char::is_whitespace)?;
+  let task = task.trim();
+  (profile::valid_name(name) && !task.is_empty()).then_some((name, task))
+}
+
+/// Why the agent `name` cannot be used.
+fn agent_error(name: &str, error: &ProfileError) -> String {
+  match error {
+    ProfileError::Unknown(_) => tr("agent_unknown").replace("{name}", name),
+    error => tr("agent_invalid")
+      .replace("{name}", name)
+      .replace("{error}", &error.to_string()),
+  }
+}
+
+/// The warning shown when the agent `name` runs another model.
+fn model_switch_warning(name: &str, model: &str) -> String {
+  tr("agent_model_switch")
+    .replace("{name}", name)
+    .replace("{model}", model)
+}
+
+/// The model a composer name selects: an absolute GGUF path or an Ollama
+/// model name.
+fn model_from(name: &str) -> Option<Model> {
+  let name = name.trim();
+  if let Some(path) = name.strip_prefix('/') {
+    Some(Model::Gguf(Path::new("/").join(path)))
+  } else {
+    (!name.is_empty()).then(|| Model::Ollama(name.into()))
+  }
+}
+
+/// Serves each request with the runtime of its model. A delegated agent
+/// with another model replaces the running runtime, and the next request of
+/// the caller starts its own again; the inference lock keeps one at a time.
+struct SwitchingBackend<'a> {
+  cache: std::cell::RefCell<&'a mut Option<CachedRuntime>>,
+  /// The settings each model starts with.
+  options: std::cell::RefCell<std::collections::HashMap<Model, Options>>,
+  canceled: &'a AtomicBool,
+}
+
+impl<'a> SwitchingBackend<'a> {
+  fn new(cache: &'a mut Option<CachedRuntime>, canceled: &'a AtomicBool) -> Self {
+    Self {
+      cache: std::cell::RefCell::new(cache),
+      options: std::cell::RefCell::default(),
+      canceled,
+    }
+  }
+
+  fn know(&self, model: &Model, options: &Options) {
+    self
+      .options
+      .borrow_mut()
+      .insert(model.clone(), options.clone());
+  }
+
+  /// The runtime of `model`, started when another one runs.
+  fn ready(
+    &self,
+    model: &Model,
+  ) -> Result<std::cell::RefMut<'_, &'a mut Option<CachedRuntime>>, WorkerError> {
+    let mut cache = self.cache.borrow_mut();
+    let options = self
+      .options
+      .borrow()
+      .get(model)
+      .cloned()
+      .unwrap_or_default();
+    ensure_runtime(&mut cache, model, &options, self.canceled)?;
+    Ok(cache)
+  }
+}
+
+fn running(cache: &Option<CachedRuntime>) -> Result<&Runtime, WorkerError> {
+  cache
+    .as_ref()
+    .map(|(_, _, runtime)| runtime)
+    .ok_or_else(|| "Runtime unavailable".into())
+}
+
+impl ChatBackend for SwitchingBackend<'_> {
+  fn supports_tools(&self, model: &Model) -> Result<bool, WorkerError> {
+    let cache = self.ready(model)?;
+    running(&cache)?.supports_tools(model)
+  }
+
+  fn count_tokens(
+    &self,
+    model: &Model,
+    messages: &[Message],
+    tools: ToolEncoding<'_>,
+  ) -> Result<TokenCount, WorkerError> {
+    let cache = self.ready(model)?;
+    running(&cache)?.count_tokens(model, messages, tools)
+  }
+
+  fn stream(
+    &self,
+    request: &ChatRequest<'_>,
+    canceled: &AtomicBool,
+    on_event: &mut dyn FnMut(StreamEvent<'_>),
+  ) -> Result<(), BackendError> {
+    let cache = self.ready(request.model).map_err(BackendError::Failed)?;
+    running(&cache)
+      .map_err(BackendError::Failed)?
+      .stream(request, canceled, on_event)
+  }
 }
 
 fn skill_file(root: &Path, name: &str) -> io::Result<String> {
@@ -342,6 +498,7 @@ fn blank() -> Conversation {
   Conversation {
     mode: Mode::Chat,
     permission: Permission::Ask,
+    agent: None,
     directory: None,
     title: String::new(),
     model: None,
@@ -467,6 +624,7 @@ impl Chat {
       response: String::new(),
       status: warnings.last().cloned().unwrap_or_default(),
       warnings,
+      activity: Vec::new(),
     })
   }
 
@@ -530,6 +688,13 @@ impl Chat {
     self.warnings.push(error);
   }
 
+  /// Warn unless the same warning is already listed.
+  fn warn_once(&mut self, warning: String) {
+    if !self.warnings.contains(&warning) {
+      self.warn(warning);
+    }
+  }
+
   fn copy_response(&mut self) {
     let Some(message) = self.conversation.messages.iter().rev().find(|message| {
       matches!(message.role, Role::Assistant | Role::Plan) && message.tool_calls.is_empty()
@@ -591,6 +756,13 @@ impl Chat {
       return Ok(());
     }
     let command = input.split_whitespace().next().unwrap_or_default();
+    if command == "/agents" {
+      self.model_output = self.agent_list();
+      return Ok(());
+    }
+    if command == "/agent" {
+      return self.select_agent(input.trim()["/agent".len()..].trim());
+    }
     let edit = input.strip_prefix("/edit ");
     if matches!(command, "/retry" | "/regen") || edit.is_some() {
       let index = self
@@ -644,13 +816,7 @@ impl Chat {
   ) -> Result<(), Failure> {
     self.model_output.clear();
     let model_name = model_name.trim();
-    let model = if let Some(path) = model_name.strip_prefix("/") {
-      Model::Gguf(Path::new("/").join(path))
-    } else if !model_name.is_empty() {
-      Model::Ollama(model_name.into())
-    } else {
-      return Err(Failure::new(tr("choose_model")));
-    };
+    let model = model_from(model_name).ok_or_else(|| Failure::new(tr("choose_model")))?;
     let mut references = Vec::new();
     for word in input.split_whitespace() {
       if let Some(path) = word.strip_prefix('@').filter(|path| !path.is_empty()) {
@@ -668,6 +834,7 @@ impl Chat {
         references.push(format!("Skill {name}\n{body}"));
       }
     }
+    let turn = self.turn_agent(input, implementing)?;
     let original = self.conversation.clone();
     if let Some(index) = replace {
       self.conversation.messages.truncate(index);
@@ -690,11 +857,16 @@ impl Chat {
       self.conversation = original;
       return Err(error);
     }
-    if self.conversation.mode == Mode::Chat {
+    let Some(TurnAgent {
+      profile: agent,
+      build,
+      task,
+    }) = turn
+    else {
       let messages =
         argvus_ferret::context::chat_messages(&self.conversation.messages, &references);
       return self.start_chat(model, model_name, messages);
-    }
+    };
     // The agent joins these system texts, in this order, after its own
     // instructions: project guidance, the `/system` text, then references.
     let mut messages = Vec::with_capacity(self.conversation.messages.len() + 2);
@@ -717,16 +889,31 @@ impl Chat {
       messages.push(Message::new(Role::System, references.join("\n\n")));
     }
     messages.extend(dialogue.into_iter().map(argvus_ferret::context::project));
-    let build = self.conversation.mode == Mode::Build;
-    let permission = self.conversation.permission;
-    let root = self.cwd.clone();
-    let options = self.settings.layers(model_name).effective();
+    // A message addressed with `#agent` reaches the model without the name.
+    if let (Some(task), Some(last)) = (task, messages.last_mut()) {
+      last.content = task;
+    }
+    let permission = agent.permission_within(self.conversation.permission);
+    // The agent may run another model than the session's.
+    let turn_model_name = agent.model.clone().unwrap_or_else(|| model_name.to_owned());
+    let model = if turn_model_name == model_name {
+      model
+    } else {
+      self.warn_once(model_switch_warning(&agent.name, &turn_model_name));
+      model_from(&turn_model_name).ok_or_else(|| Failure::new(tr("choose_model")))?
+    };
+    let mut options = self.settings.layers(&turn_model_name).effective();
+    agent.apply(&mut options);
     let context = options.context_for(model.backend());
+    let root = self.cwd.clone();
+    let profiles = profile::available(&self.cwd).0;
+    let settings = self.settings.clone();
     let model_lock = self.directory.join("inference.lock");
     let (sender, events) = mpsc::channel();
     let canceled = Arc::new(AtomicBool::new(false));
     let worker_cancel = Arc::clone(&canceled);
     self.turn_start = self.conversation.messages.len();
+    self.activity.clear();
     let mut grants = self.grants.clone();
     self
       .inference_worker
@@ -737,8 +924,19 @@ impl Chat {
             strategies,
           } = state;
           ensure_runtime(runtime, &model, &options, &worker_cancel)?;
-          let (_, _, runtime) = runtime.as_ref().ok_or("Runtime unavailable")?;
-          let agent = profile::built_in(profile::default_name(build)).ok_or("Agent unavailable")?;
+          let backend = SwitchingBackend::new(runtime, &worker_cancel);
+          backend.know(&model, &options);
+          // Delegated agents start with the settings of their own model.
+          let agent_settings = |delegated: &Profile| {
+            let name = delegated.model.as_deref().unwrap_or(&turn_model_name);
+            let delegated_model = model_from(name).ok_or_else(|| tr("choose_model").to_owned())?;
+            let options = settings.layers(name).effective();
+            if delegated_model != model {
+              let _ = sender.send(Update::Warning(model_switch_warning(&delegated.name, name)));
+            }
+            backend.know(&delegated_model, &options);
+            Ok((delegated_model, options))
+          };
           let config = TurnConfig {
             model: &model,
             options: &options,
@@ -749,7 +947,10 @@ impl Chat {
             strategies,
             grants: &mut grants,
             profile: &agent,
-            delegation: None,
+            delegation: Some(Delegation {
+              profiles: &profiles,
+              settings: &agent_settings,
+            }),
           };
           let approver = ChannelApprover { sender: &sender };
           let mut forward = |event| {
@@ -760,7 +961,7 @@ impl Chat {
             }
           };
           Ok(run_turn(
-            runtime,
+            &backend,
             config,
             messages,
             &mut forward,
@@ -782,12 +983,115 @@ impl Chat {
     });
     self.status.clear();
     // The turn goes on; the warning stays in the list until dismissed.
-    if let Some(warning) = small_context_warning(self.conversation.mode, context)
-      && !self.warnings.contains(&warning)
-    {
-      self.warn(warning);
+    let mode = if build { Mode::Build } else { Mode::Plan };
+    if let Some(warning) = small_context_warning(mode, context) {
+      self.warn_once(warning);
     }
     Ok(())
+  }
+
+  /// The agent that answers `input` and the mode of its turn, or `None` for
+  /// a Chat turn. `#agent task` addresses one message to an agent: its turn
+  /// takes the agent's mode, or the conversation's (Plan in Chat), and the
+  /// model receives only the task. A name that is no agent leaves the text
+  /// as written. Otherwise the conversation's agent answers, or planner and
+  /// coder by mode; implementing a plan always uses coder.
+  fn turn_agent(&self, input: &str, implementing: bool) -> Result<Option<TurnAgent>, Failure> {
+    let failure = |name: &str, error: &ProfileError| Failure::new(agent_error(name, error));
+    if let Some((name, task)) = agent_prefix(input) {
+      match profile::load(&self.cwd, name) {
+        Ok(agent) => {
+          let mode = agent.mode.unwrap_or(match self.conversation.mode {
+            Mode::Chat => Mode::Plan,
+            mode => mode,
+          });
+          return Ok(Some(TurnAgent {
+            build: agent.builds(mode == Mode::Build),
+            profile: agent,
+            task: Some(task.to_owned()),
+          }));
+        }
+        Err(ProfileError::Unknown(_)) => {}
+        Err(error) => return Err(failure(name, &error)),
+      }
+    }
+    let mode = self.conversation.mode;
+    if mode == Mode::Chat {
+      return Ok(None);
+    }
+    let name = if implementing {
+      profile::CODER
+    } else {
+      self
+        .conversation
+        .agent
+        .as_deref()
+        .unwrap_or(profile::default_name(mode == Mode::Build))
+    };
+    let agent = profile::load(&self.cwd, name).map_err(|error| failure(name, &error))?;
+    Ok(Some(TurnAgent {
+      build: agent.builds(mode == Mode::Build),
+      profile: agent,
+      task: None,
+    }))
+  }
+
+  /// Choose the conversation's agent; an empty name returns to planner and
+  /// coder. An agent with a mode switches the conversation to it.
+  fn select_agent(&mut self, name: &str) -> Result<(), Failure> {
+    if self.generation.is_some() {
+      return Ok(());
+    }
+    let previous = (self.conversation.agent.clone(), self.conversation.mode);
+    let status = if name.is_empty() {
+      self.conversation.agent = None;
+      tr("agent_default").to_owned()
+    } else {
+      let agent =
+        profile::load(&self.cwd, name).map_err(|error| Failure::new(agent_error(name, &error)))?;
+      if let Some(mode) = agent.mode {
+        self.conversation.mode = mode;
+      }
+      self.conversation.agent = Some(agent.name.clone());
+      tr("agent_selected").replace("{name}", &agent.name)
+    };
+    if self.id.is_some()
+      && let Err(error) = self.save()
+    {
+      (self.conversation.agent, self.conversation.mode) = previous;
+      return Err(error);
+    }
+    self.status = status;
+    Ok(())
+  }
+
+  /// The agents `/agents` lists: name, origin and description, the
+  /// conversation's agent marked, then the project files that cannot be
+  /// used.
+  fn agent_list(&self) -> String {
+    let (profiles, invalid) = profile::available(&self.cwd);
+    let current = self.conversation.agent.as_deref();
+    let mut lines: Vec<String> = profiles
+      .iter()
+      .map(|agent| {
+        let mark = if current == Some(agent.name.as_str()) {
+          " ✓"
+        } else {
+          ""
+        };
+        let origin = match agent.origin {
+          Origin::BuiltIn => tr("agent_builtin"),
+          Origin::Project => tr("agent_project"),
+        };
+        format!("- {}{mark} ({origin}): {}", agent.name, agent.description)
+      })
+      .collect();
+    lines.extend(
+      invalid
+        .iter()
+        .map(|(name, error)| format!("- ⚠ {}", agent_error(name, error))),
+    );
+    lines.join("\n")
   }
 
   /// Stream a Chat reply: the request carries the messages and the values
@@ -1189,6 +1493,7 @@ impl Chat {
         }
         Ok(Update::TurnFinished(outcome, grants)) => {
           self.approval = None;
+          self.activity.clear();
           self.grants = grants;
           let canceled = generation.canceled.load(Ordering::Relaxed);
           self.generation = None;
@@ -1230,6 +1535,10 @@ impl Chat {
           self.status = progress;
           changed = true;
         }
+        Ok(Update::Activity(step)) => {
+          self.activity.push(step);
+          changed = true;
+        }
         Ok(Update::ModelResult(result, selectable, descriptions)) => {
           let canceled = generation.canceled.load(Ordering::Relaxed);
           self.generation = None;
@@ -1254,6 +1563,7 @@ impl Chat {
         Ok(Update::Finished(result)) => {
           let completed = result.is_ok();
           self.approval = None;
+          self.activity.clear();
           let canceled = generation.canceled.load(Ordering::Relaxed);
           self.generation = None;
           self.status = if canceled {
@@ -1462,6 +1772,12 @@ mod tests {
         ("step_limit", "{steps}"),
         ("repeated_call", "{tool}"),
         ("diff_more_lines", "{lines}"),
+        ("agent_unknown", "{name}"),
+        ("agent_invalid", "{name}"),
+        ("agent_invalid", "{error}"),
+        ("agent_selected", "{name}"),
+        ("agent_model_switch", "{name}"),
+        ("agent_model_switch", "{model}"),
       ] {
         let text = catalog[key].as_str().unwrap_or_default();
         assert!(text.contains(placeholder), "{} {key}", path.display());
@@ -1564,6 +1880,90 @@ mod tests {
     let preview = approval_preview(&long);
     assert_eq!(preview.lines().count(), PREVIEW_LINES + 1);
     assert!(preview.lines().nth(PREVIEW_LINES - 1).unwrap() == "+39");
+  }
+
+  #[test]
+  fn hash_names_an_agent_only_before_a_task() {
+    assert_eq!(
+      agent_prefix("#reviewer check  the diff "),
+      Some(("reviewer", "check  the diff"))
+    );
+    assert_eq!(agent_prefix("#reviewer\nlook"), Some(("reviewer", "look")));
+    assert_eq!(agent_prefix("#reviewer"), None);
+    assert_eq!(agent_prefix("#reviewer   "), None);
+    assert_eq!(agent_prefix("# Title"), None);
+    assert_eq!(agent_prefix("#a/b task"), None);
+    assert_eq!(agent_prefix("see #reviewer task"), None);
+    assert_eq!(
+      model_from(" /models/a.gguf "),
+      Some(Model::Gguf("/models/a.gguf".into()))
+    );
+    assert_eq!(model_from("qwen3"), Some(Model::Ollama("qwen3".into())));
+    assert_eq!(model_from(" "), None);
+  }
+
+  #[test]
+  fn delegated_steps_show_under_the_agent_name() {
+    let call = ToolCall {
+      id: "call_0".into(),
+      name: "delegate".into(),
+      arguments: serde_json::json!({"agent": "explorer", "task": "Find the parser\nand more"}),
+    };
+    assert_eq!(tool_title(&call), "Delegate explorer · Find the parser");
+    let read = ToolCall {
+      id: "call_1".into(),
+      name: "read".into(),
+      arguments: serde_json::json!({"path": "src/lib.rs"}),
+    };
+    let nested = |event| AgentEvent::Subagent {
+      agent: "explorer".into(),
+      event: Box::new(event),
+    };
+    let updates = agent_updates(nested(AgentEvent::ToolStarted(read)), 4096);
+    assert!(matches!(
+      updates.as_slice(),
+      [Update::Activity(step)] if step == "explorer · Read src/lib.rs"
+    ));
+    let metrics = argvus_ferret::inference::Metrics {
+      output_tokens_per_second: Some(9.0),
+      ..Default::default()
+    };
+    let updates = agent_updates(nested(AgentEvent::Metrics(metrics)), 4096);
+    assert!(matches!(
+      updates.as_slice(),
+      [Update::Progress(progress)] if progress.starts_with("explorer · ")
+    ));
+    let answer = agent_updates(nested(AgentEvent::Text("hidden".into())), 4096);
+    assert!(answer.is_empty());
+  }
+
+  #[test]
+  fn approvals_of_delegated_agents_name_the_agent() {
+    let call = ToolCall {
+      id: "call_0".into(),
+      name: "write".into(),
+      arguments: serde_json::json!({"path": "a.txt", "content": "x"}),
+    };
+    let ask = |agent| {
+      let (sender, updates) = mpsc::channel();
+      let prompt = ApprovalPrompt {
+        reason: ApprovalReason::Confirm,
+        call: &call,
+        project: Path::new("/project"),
+        target: None,
+        preview: None,
+        agent,
+      };
+      let canceled = AtomicBool::new(true);
+      let reply = ChannelApprover { sender: &sender }.ask(&prompt, &canceled);
+      assert!(matches!(reply, ApprovalReply::Canceled));
+      match updates.try_recv() {
+        Ok(Update::Approval(text, _)) => text,
+        _ => panic!("no approval"),
+      }
+    };
+    let own = ask(None);
+    assert_eq!(ask(Some("coder")), format!("coder · {own}"));
   }
 }
 

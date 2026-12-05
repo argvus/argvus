@@ -227,11 +227,11 @@ pub struct Delegation<'a> {
   pub profiles: &'a [Profile],
   /// The model and settings an agent runs with, before its own step limit
   /// and temperature apply.
-  pub settings: &'a AgentSettings,
+  pub settings: &'a AgentSettings<'a>,
 }
 
 /// The model and settings of an agent, or why it cannot run.
-pub type AgentSettings = dyn Fn(&Profile) -> Result<(Model, Options), String>;
+pub type AgentSettings<'a> = dyn Fn(&Profile) -> Result<(Model, Options), String> + 'a;
 
 /// Settings of one turn.
 pub struct TurnConfig<'a> {
@@ -927,11 +927,13 @@ impl<'a> Turn<'a> {
   }
 
   /// The messages to store: the tool exchange and the reply that was
-  /// shown. A completed Plan reply that does not end in a question is a plan.
+  /// shown. A completed planner reply that does not end in a question is a
+  /// plan; other read-only agents answer.
   fn finish(mut self, stop: Stop) -> TurnOutcome {
     if !self.visible.is_empty() {
       let completed = matches!(stop, Stop::Answered | Stop::Stopped);
-      let role = if completed && !self.config.build && !self.visible.trim_end().ends_with('?') {
+      let planner = !self.config.build && self.config.profile.name == profile::PLANNER;
+      let role = if completed && planner && !self.visible.trim_end().ends_with('?') {
         Role::Plan
       } else {
         Role::Assistant

@@ -8,6 +8,8 @@ use super::{Chat, Mode, tr};
 use crate::exec::{Failure, Outcome};
 
 const COMMANDS: &[(&str, &str)] = &[
+  ("/agent", "[name]"),
+  ("/agents", ""),
   ("/build", ""),
   ("/cd", "[directory]"),
   ("/chat", ""),
@@ -61,6 +63,7 @@ fn draw_help(
     ("/", tr("commands")),
     ("@", tr("read")),
     ("!", tr("help_shell")),
+    ("#", tr("help_agent")),
     ("Enter", description("Enter")),
     (
       "Shift+Enter",
@@ -155,6 +158,7 @@ fn command_description(name: &str) -> &str {
     "/plan" => tr("mode_plan"),
     "/build" => tr("mode_build"),
     "/permissions" => tr("permissions"),
+    "/agent" | "/agents" => tr("agents"),
     "/edit" => tr("edit"),
     "/export" => tr("export"),
     "/forget" => tr("forget"),
@@ -630,6 +634,8 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
   let mut choosing_model = None::<usize>;
   let mut skill_catalog = std::collections::BTreeMap::new();
   let mut catalog_root = None;
+  // Agents `#` suggests, read again when the working directory changes.
+  let mut agent_catalog: Option<(std::path::PathBuf, Vec<String>)> = None;
   let mut filter = String::new();
   loop {
     chat.poll();
@@ -683,6 +689,22 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
       );
     } else {
       catalog_root = None;
+    }
+    if start == 0 && token.starts_with('#') && dismissed.as_ref() != Some(&input) {
+      if agent_catalog
+        .as_ref()
+        .is_none_or(|(root, _)| root != &chat.cwd)
+      {
+        let names = argvus_ferret::agent::profile::available(&chat.cwd)
+          .0
+          .into_iter()
+          .map(|agent| format!("#{}", agent.name))
+          .collect();
+        agent_catalog = Some((chat.cwd.clone(), names));
+      }
+      if let Some((_, names)) = &agent_catalog {
+        skills.extend(names.iter().filter(|name| name.starts_with(token)).cloned());
+      }
     }
     if let Some(path) = token.strip_prefix('@')
       && dismissed.as_ref() != Some(&input)
@@ -768,6 +790,16 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
         text.lines.push(ratatui::text::Line::styled(
           tr("plan_actions"),
           base.fg(theme.accent),
+        ));
+      }
+      // Delegated agents' steps stay folded to the last few unless the
+      // transcript is open.
+      let shown = if transcript_open { usize::MAX } else { 3 };
+      let skipped = chat.activity.len().saturating_sub(shown);
+      for step in &chat.activity[skipped..] {
+        text.lines.push(ratatui::text::Line::styled(
+          format!("  ↳ {step}"),
+          base.fg(theme.muted),
         ));
       }
       let mut search_scroll = None;
@@ -997,10 +1029,15 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
         ),
         Mode::Build => (tr("mode_build"), theme.warning),
       };
-      let mode = Line::from(vec![
-        Span::styled(mode_label, base.fg(mode_color)),
-        Span::styled(" (Shift+Tab) · ", base.fg(theme.muted)),
-      ]);
+      let mut mode = vec![Span::styled(mode_label, base.fg(mode_color))];
+      // The chosen agent answers Plan and Build turns.
+      if let Some(agent) = &chat.conversation.agent
+        && chat.conversation.mode != Mode::Chat
+      {
+        mode.push(Span::styled(format!(" · {agent}"), base.fg(mode_color)));
+      }
+      mode.push(Span::styled(" (Shift+Tab) · ", base.fg(theme.muted)));
+      let mode = Line::from(mode);
       let mode_width = mode.width() as u16;
       let [navigation, mode_area, alerts] = Layout::horizontal([
         Constraint::Min(0),
