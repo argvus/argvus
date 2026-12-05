@@ -10,6 +10,7 @@ use std::sync::mpsc::{self, Receiver};
 use std::thread;
 
 use argvus_ferret::agent::policy::{Access, ApprovalReason};
+use argvus_ferret::agent::profile;
 use argvus_ferret::agent::{
   AgentEvent, ApprovalPrompt, ApprovalReply, Approver, Grants, Stop, StrategyCache, TurnConfig,
   TurnOutcome, run_turn, shell,
@@ -280,7 +281,7 @@ fn agent_updates(event: AgentEvent, context: u32) -> Vec<Update> {
       )));
       updates
     }
-    AgentEvent::Reasoning(_) | AgentEvent::Step(_) => Vec::new(),
+    AgentEvent::Reasoning(_) | AgentEvent::Step(_) | AgentEvent::Subagent { .. } => Vec::new(),
   }
 }
 
@@ -737,6 +738,7 @@ impl Chat {
           } = state;
           ensure_runtime(runtime, &model, &options, &worker_cancel)?;
           let (_, _, runtime) = runtime.as_ref().ok_or("Runtime unavailable")?;
+          let agent = profile::built_in(profile::default_name(build)).ok_or("Agent unavailable")?;
           let config = TurnConfig {
             model: &model,
             options: &options,
@@ -746,6 +748,8 @@ impl Chat {
             require_action: implementing,
             strategies,
             grants: &mut grants,
+            profile: &agent,
+            delegation: None,
           };
           let approver = ChannelApprover { sender: &sender };
           let mut forward = |event| {

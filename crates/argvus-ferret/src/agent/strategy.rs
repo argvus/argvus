@@ -4,6 +4,7 @@ use std::collections::HashMap;
 
 use serde_json::{Map, Value};
 
+use super::tools::Toolset;
 use super::{ChatBackend, Error, ToolEncoding};
 use crate::inference::Model;
 use crate::{Message, Role, ToolCall};
@@ -13,22 +14,19 @@ const CALL_PREFIX: &str = "FERRET_TOOL";
 /// Element that wraps a tool result in the text forms.
 const RESULT_TAG: &str = "tool_result";
 
-/// System instructions of a Plan or Build turn for `strategy`. Native
-/// declarations and the JSON Schema already describe the tools, so only the
-/// text protocol lists them.
-pub fn instructions(build: bool, strategy: Strategy) -> String {
+/// System instructions of a Plan or Build turn for `strategy`: the agent
+/// profile's prompt after the shared answer rules. Native declarations and
+/// the JSON Schema already describe the tools, so only the text protocol
+/// lists them.
+pub fn instructions(prompt: &str, tools: &Toolset, strategy: Strategy) -> String {
   let mut text = String::from(
     "Answer in Markdown: backticks for commands and identifiers, fenced code blocks with the language. Follow explicit format requests. ",
   );
-  text.push_str(if build {
-    "You are a coding agent working in the current directory. Use grep before reading whole files. Read a file before changing it; prefer edit to write for existing files. Use shell only to run commands such as tests. Claim only what tool results confirm."
-  } else {
-    "Plan mode: inspect the project with the read-only tools, using grep before reading whole files, then write a concise Markdown implementation plan with headings and the exact paths the user gave. Ask when something is unclear. Do not write example tool calls."
-  });
+  text.push_str(prompt.trim());
   if strategy == Strategy::TextProtocol {
     text.push_str(&format!(
       " To use a tool, reply with only {CALL_PREFIX} and one JSON object holding \"tool\" and its arguments, e.g. {CALL_PREFIX} {{\"tool\":\"read\",\"path\":\"src/main.rs\"}}. Tools: {}. Paths are relative to the project.",
-      super::tools::signatures(build)
+      tools.signatures()
     ));
   }
   if strategy != Strategy::Native {
@@ -279,9 +277,12 @@ mod tests {
   #[test]
   fn only_the_text_protocol_describes_tools_in_prose() {
     for build in [false, true] {
-      let native = instructions(build, Strategy::Native);
-      let schema = instructions(build, Strategy::JsonSchema);
-      let text = instructions(build, Strategy::TextProtocol);
+      let profile =
+        crate::agent::profile::built_in(crate::agent::profile::default_name(build)).unwrap();
+      let tools = Toolset::new(build, |_| true, Vec::new());
+      let native = instructions(&profile.prompt, &tools, Strategy::Native);
+      let schema = instructions(&profile.prompt, &tools, Strategy::JsonSchema);
+      let text = instructions(&profile.prompt, &tools, Strategy::TextProtocol);
       assert!(!native.contains("FERRET_TOOL") && !native.contains("tool_result"));
       assert!(!schema.contains("FERRET_TOOL") && schema.contains("<tool_result>"));
       assert!(text.contains("FERRET_TOOL") && text.contains("<tool_result>"));

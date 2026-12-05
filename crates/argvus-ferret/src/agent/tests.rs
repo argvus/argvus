@@ -148,6 +148,8 @@ struct ScriptedApprover {
   replies: RefCell<VecDeque<ApprovalReply>>,
   asked: RefCell<Vec<ApprovalReason>>,
   previews: RefCell<Vec<Option<String>>>,
+  /// The delegated agent each approval named.
+  agents: RefCell<Vec<Option<String>>>,
 }
 
 impl ScriptedApprover {
@@ -156,6 +158,7 @@ impl ScriptedApprover {
       replies: RefCell::new(replies.into()),
       asked: RefCell::default(),
       previews: RefCell::default(),
+      agents: RefCell::default(),
     }
   }
 }
@@ -164,6 +167,10 @@ impl Approver for ScriptedApprover {
   fn ask(&self, prompt: &ApprovalPrompt<'_>, _canceled: &AtomicBool) -> ApprovalReply {
     self.asked.borrow_mut().push(prompt.reason);
     self.previews.borrow_mut().push(prompt.preview.clone());
+    self
+      .agents
+      .borrow_mut()
+      .push(prompt.agent.map(str::to_owned));
     self
       .replies
       .borrow_mut()
@@ -210,6 +217,7 @@ impl Harness {
       Message::new(Role::User, "do it"),
     ];
     let mut events = Vec::new();
+    let profile = profile::built_in(profile::default_name(build)).unwrap();
     let config = TurnConfig {
       model: &self.model,
       options: &self.options,
@@ -219,6 +227,8 @@ impl Harness {
       require_action,
       strategies: &mut self.strategies,
       grants: &mut self.grants,
+      profile: &profile,
+      delegation: None,
     };
     let outcome = run_turn(
       backend,
@@ -973,6 +983,7 @@ fn call_ids_continue_after_earlier_turns() {
     Message::tool_result("call_0", "a.txt", false),
     Message::new(Role::User, "second"),
   ];
+  let planner = profile::built_in(profile::PLANNER).unwrap();
   let config = TurnConfig {
     model: &harness.model,
     options: &harness.options,
@@ -982,6 +993,8 @@ fn call_ids_continue_after_earlier_turns() {
     require_action: false,
     strategies: &mut harness.strategies,
     grants: &mut harness.grants,
+    profile: &planner,
+    delegation: None,
   };
   let outcome = run_turn(
     &backend,
@@ -1183,6 +1196,7 @@ fn every_request_starts_with_one_system_message_in_order() {
     Message::new(Role::Assistant, "ok"),
     Message::new(Role::User, "second"),
   ];
+  let coder = profile::built_in(profile::CODER).unwrap();
   let config = TurnConfig {
     model: &harness.model,
     options: &harness.options,
@@ -1192,6 +1206,8 @@ fn every_request_starts_with_one_system_message_in_order() {
     require_action: false,
     strategies: &mut harness.strategies,
     grants: &mut harness.grants,
+    profile: &coder,
+    delegation: None,
   };
   run_turn(
     &backend,
@@ -1224,4 +1240,203 @@ fn every_request_starts_with_one_system_message_in_order() {
 fn thinking_blocks_are_removed() {
   assert_eq!(strip_thinking("<think>x</think>Answer".into()), "Answer");
   assert_eq!(strip_thinking("Answer<think>unfinished".into()), "Answer");
+}
+
+/// The agents a delegation test offers: `helper` may read, edit and, were
+/// it allowed, delegate; `scout` is a Plan agent limited to Read-only.
+fn delegation_profiles() -> Vec<Profile> {
+  let parse =
+    |name: &str, text: &str| profile::parse(name, text, profile::Origin::Project).unwrap();
+  vec![
+    parse(
+      "helper",
+      "---\ndescription: Edits files\ntools: [read, edit, delegate]\n---\nYou are the helper.",
+    ),
+    parse(
+      "scout",
+      "---\ndescription: Looks around\nmode: plan\npermission: read_only\n---\nYou are the scout.",
+    ),
+  ]
+}
+
+impl Harness {
+  /// Run a Build turn of `agent` that may delegate to
+  /// [`delegation_profiles`].
+  fn run_delegating(
+    &mut self,
+    backend: &ScriptedBackend,
+    approver: &ScriptedApprover,
+    permission: Permission,
+    agent: &Profile,
+  ) -> (TurnOutcome, Vec<AgentEvent>) {
+    let profiles = delegation_profiles();
+    let settings = |_: &Profile| Ok((Model::Ollama("scripted".into()), Options::default()));
+    let messages = vec![
+      Message::new(Role::System, "Project guidance: keep it short."),
+      Message::new(Role::User, "do it"),
+    ];
+    let mut events = Vec::new();
+    let config = TurnConfig {
+      model: &self.model,
+      options: &self.options,
+      build: true,
+      permission,
+      root: self.project.path(),
+      require_action: false,
+      strategies: &mut self.strategies,
+      grants: &mut self.grants,
+      profile: agent,
+      delegation: Some(Delegation {
+        profiles: &profiles,
+        settings: &settings,
+      }),
+    };
+    let outcome = run_turn(
+      backend,
+      config,
+      messages,
+      &mut |event| events.push(event),
+      approver,
+      &not_canceled(),
+    );
+    (outcome, events)
+  }
+}
+
+#[test]
+fn delegated_agents_start_fresh_and_return_their_answer_and_changed_files() {
+  let mut harness = Harness::new();
+  let backend = ScriptedBackend::new(
+    true,
+    vec![
+      Reply::Call(
+        "delegate",
+        json!({"agent": "helper", "task": "Change alpha to omega in a.txt"}),
+      ),
+      Reply::Call("read", json!({"path": "a.txt"})),
+      Reply::Call(
+        "edit",
+        json!({"path": "a.txt", "old_string": "alpha", "new_string": "omega"}),
+      ),
+      Reply::Call("delegate", json!({"agent": "scout", "task": "Look"})),
+      Reply::Text("Changed a.txt to omega."),
+      Reply::Text("Done."),
+    ],
+  );
+  let approver = ScriptedApprover::new(vec![]);
+  let coder = profile::built_in(profile::CODER).unwrap();
+  let (outcome, events) = harness.run_delegating(&backend, &approver, Permission::Ask, &coder);
+  assert_eq!(outcome.stop, Stop::Answered);
+  let requests = backend.requests.borrow();
+  // The agent sees its own instructions and the task, nothing of the
+  // conversation or the project guidance.
+  let first = &requests[1].1;
+  assert_eq!(first.len(), 2);
+  assert!(first[0].content.contains("You are the helper."));
+  assert!(!first[0].content.contains("keep it short"));
+  assert_eq!(
+    (first[1].role.clone(), first[1].content.as_str()),
+    (Role::User, "Change alpha to omega in a.txt")
+  );
+  // Delegated agents cannot delegate, even when their profile lists it.
+  let refusal = &requests[4].1.last().unwrap().content;
+  assert!(refusal.contains("`delegate` is not available"), "{refusal}");
+  assert_eq!(
+    std::fs::read_to_string(harness.project.path().join("a.txt")).unwrap(),
+    "omega\n"
+  );
+  // The caller stores only its own call and the report.
+  assert_eq!(calls(&outcome), [("call_0".into(), "delegate".into())]);
+  assert_eq!(
+    results(&outcome),
+    [(
+      "call_0".into(),
+      "Changed a.txt to omega.\n\nChanged files: a.txt".into(),
+      false
+    )]
+  );
+  assert!(events.iter().any(|event| matches!(
+    event,
+    AgentEvent::Subagent { agent, event }
+      if agent == "helper" && matches!(&**event, AgentEvent::ToolStarted(call) if call.name == "edit")
+  )));
+}
+
+#[test]
+fn delegated_agents_never_exceed_the_turn_or_their_profile() {
+  let mut harness = Harness::new();
+  let long_answer: &'static str = Box::leak("x".repeat(3000).into_boxed_str());
+  let backend = ScriptedBackend::new(
+    true,
+    vec![
+      Reply::Call("delegate", json!({"agent": "scout", "task": "Look"})),
+      Reply::Call(
+        "edit",
+        json!({"path": "a.txt", "old_string": "alpha", "new_string": "omega"}),
+      ),
+      Reply::Text(long_answer),
+      Reply::Call("delegate", json!({"agent": "ghost", "task": "Haunt"})),
+      Reply::Call("delegate", json!({"agent": "helper", "task": "Edit a.txt"})),
+      Reply::Call("read", json!({"path": "a.txt"})),
+      Reply::Call(
+        "edit",
+        json!({"path": "a.txt", "old_string": "alpha", "new_string": "omega"}),
+      ),
+      Reply::Text("Edited."),
+      Reply::Text("ok"),
+    ],
+  );
+  let approver = ScriptedApprover::new(vec![ApprovalReply::Approved]);
+  let coder = profile::built_in(profile::CODER).unwrap();
+  let (outcome, _) = harness.run_delegating(&backend, &approver, Permission::ReadOnly, &coder);
+  let stored = results(&outcome);
+  // The Plan agent cannot change the project although the turn builds; its
+  // long answer arrives cut.
+  let scout_edit = &backend.requests.borrow()[2].1;
+  assert!(
+    scout_edit
+      .last()
+      .unwrap()
+      .content
+      .contains("unavailable in Plan mode")
+  );
+  assert!(stored[0].1.starts_with(&"x".repeat(2048)));
+  assert!(
+    stored[0]
+      .1
+      .ends_with("[truncated: 952 bytes]\n\nChanged files: none")
+  );
+  assert!(
+    stored[1].1.contains("unknown agent `ghost`"),
+    "{}",
+    stored[1].1
+  );
+  assert!(stored[1].2);
+  // The session's Read-only permission still asks, under the agent's name.
+  assert_eq!(*approver.asked.borrow(), [ApprovalReason::Confirm]);
+  assert_eq!(*approver.agents.borrow(), [Some("helper".to_owned())]);
+  assert_eq!(stored[2].1, "Edited.\n\nChanged files: a.txt");
+}
+
+#[test]
+fn agents_use_only_the_tools_of_their_profile() {
+  let mut harness = Harness::new();
+  let backend = ScriptedBackend::new(
+    true,
+    vec![
+      Reply::Call("shell", json!({"command": "ls"})),
+      Reply::Text("ok"),
+    ],
+  );
+  let approver = ScriptedApprover::new(vec![]);
+  let helper = delegation_profiles().remove(0);
+  let (outcome, _) = harness.run_delegating(&backend, &approver, Permission::Full, &helper);
+  let stored = results(&outcome);
+  assert_eq!(
+    stored[0].1,
+    "Invalid tool call: the tool `shell` is not available here; use one of: read, edit, delegate. Retry using the declared fields."
+  );
+  assert!(stored[0].2);
+  let system = &backend.requests.borrow()[0].1[0].content;
+  assert!(system.contains("You are the helper.") && !system.contains("coding agent"));
 }

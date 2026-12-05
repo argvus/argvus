@@ -20,6 +20,7 @@ use super::policy::Access;
 use crate::Permission;
 
 mod command;
+mod delegate;
 mod files;
 mod search;
 
@@ -101,9 +102,15 @@ static TOOLS: [&dyn Tool; 8] = [
   &command::Shell,
 ];
 
-/// Find a tool by the name the model used.
+/// Find a project tool by the name the model used. `delegate` is not one:
+/// only a [`Toolset`] that can delegate offers it.
 pub fn find(name: &str) -> Option<&'static dyn Tool> {
   TOOLS.iter().copied().find(|tool| tool.name() == name)
+}
+
+/// Find any tool, `delegate` included, whether or not a turn offers it.
+pub fn find_any(name: &str) -> Option<&'static dyn Tool> {
+  find(name).or_else(|| (name == delegate::Delegate.name()).then_some(&delegate::Delegate as _))
 }
 
 fn offered(build: bool) -> impl Iterator<Item = &'static dyn Tool> {
@@ -113,45 +120,119 @@ fn offered(build: bool) -> impl Iterator<Item = &'static dyn Tool> {
     .filter(move |tool| build || !tool.build_only())
 }
 
-/// Native function declarations; Plan gets only the reading tools.
-pub fn declarations(build: bool) -> Value {
-  offered(build)
-    .map(|tool| {
-      json!({"type":"function","function":{"name":tool.name(),"description":tool.description(),"parameters":tool.parameters()}})
-    })
-    .collect()
+/// The tools one turn offers: those of the mode that the agent allows,
+/// and `delegate` when there are agents to hand tasks to.
+pub struct Toolset {
+  tools: Vec<&'static dyn Tool>,
+  /// Agents `delegate` may run, as `(name, description)`.
+  agents: Vec<(String, String)>,
 }
 
-/// The tools as the text protocol lists them: `name(required, optional?)`,
-/// required fields in declared order and optional ones by name, so the
-/// prompt does not depend on how the JSON map orders its keys.
+impl Toolset {
+  pub fn new(build: bool, allows: impl Fn(&str) -> bool, agents: Vec<(String, String)>) -> Self {
+    let mut tools: Vec<&'static dyn Tool> =
+      offered(build).filter(|tool| allows(tool.name())).collect();
+    let agents = if allows(delegate::Delegate.name()) {
+      agents
+    } else {
+      Vec::new()
+    };
+    if !agents.is_empty() {
+      tools.push(&delegate::Delegate);
+    }
+    Self { tools, agents }
+  }
+
+  /// The offered tool named `name`.
+  pub fn find(&self, name: &str) -> Option<&'static dyn Tool> {
+    self.tools.iter().copied().find(|tool| tool.name() == name)
+  }
+
+  pub fn names(&self) -> Vec<&'static str> {
+    self.tools.iter().map(|tool| tool.name()).collect()
+  }
+
+  /// Names of the agents `delegate` may run.
+  pub fn agents(&self) -> Vec<&str> {
+    self.agents.iter().map(|(name, _)| name.as_str()).collect()
+  }
+
+  /// Native function declarations. The `agent` field of `delegate` lists
+  /// the agents with their descriptions.
+  pub fn declarations(&self) -> Value {
+    self
+      .tools
+      .iter()
+      .map(|tool| {
+        let mut parameters = tool.parameters();
+        if tool.name() == delegate::Delegate.name() {
+          let described: Vec<String> = self
+            .agents
+            .iter()
+            .map(|(name, description)| format!("{name} ({description})"))
+            .collect();
+          parameters["properties"]["agent"] = json!({
+            "type": "string",
+            "enum": self.agents(),
+            "description": format!("Agent to run: {}", described.join("; ")),
+          });
+        }
+        json!({"type":"function","function":{"name":tool.name(),"description":tool.description(),"parameters":parameters}})
+      })
+      .collect()
+  }
+
+  /// The tools as the text protocol lists them: `name(required,
+  /// optional?)`, required fields in declared order and optional ones by
+  /// name, so the prompt does not depend on how the JSON map orders its
+  /// keys. The agents `delegate` may run follow the list.
+  pub fn signatures(&self) -> String {
+    let mut text = self
+      .tools
+      .iter()
+      .map(|tool| signature(*tool))
+      .collect::<Vec<_>>()
+      .join(", ");
+    if !self.agents.is_empty() {
+      text.push_str(&format!(". Agents: {}", self.agents().join(", ")));
+    }
+    text
+  }
+}
+
+/// Native function declarations of every tool of the mode.
+pub fn declarations(build: bool) -> Value {
+  Toolset::new(build, |_| true, Vec::new()).declarations()
+}
+
+/// The text protocol list of every tool of the mode.
 pub fn signatures(build: bool) -> String {
-  offered(build)
-    .map(|tool| {
-      let parameters = tool.parameters();
-      let required: Vec<&str> = parameters["required"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter_map(Value::as_str)
-        .collect();
-      let mut optional: Vec<&str> = parameters["properties"]
-        .as_object()
-        .into_iter()
-        .flatten()
-        .map(|(field, _)| field.as_str())
-        .filter(|field| !required.contains(field))
-        .collect();
-      optional.sort_unstable();
-      let fields: Vec<String> = required
-        .iter()
-        .map(|field| field.to_string())
-        .chain(optional.iter().map(|field| format!("{field}?")))
-        .collect();
-      format!("{}({})", tool.name(), fields.join(", "))
-    })
-    .collect::<Vec<_>>()
-    .join(", ")
+  Toolset::new(build, |_| true, Vec::new()).signatures()
+}
+
+/// `name(required, optional?)` for one tool.
+fn signature(tool: &dyn Tool) -> String {
+  let parameters = tool.parameters();
+  let required: Vec<&str> = parameters["required"]
+    .as_array()
+    .into_iter()
+    .flatten()
+    .filter_map(Value::as_str)
+    .collect();
+  let mut optional: Vec<&str> = parameters["properties"]
+    .as_object()
+    .into_iter()
+    .flatten()
+    .map(|(field, _)| field.as_str())
+    .filter(|field| !required.contains(field))
+    .collect();
+  optional.sort_unstable();
+  let fields: Vec<String> = required
+    .iter()
+    .map(|field| field.to_string())
+    .chain(optional.iter().map(|field| format!("{field}?")))
+    .collect();
+  format!("{}({})", tool.name(), fields.join(", "))
 }
 
 /// Schema of a structured step: one of the declared tools and its
@@ -303,10 +384,15 @@ fn cut(text: &str, limit: usize) -> &str {
 
 /// `output` cut to [`OUTPUT_LIMIT`] bytes, with a note of what was left out.
 pub fn bounded(output: String) -> String {
-  if output.len() <= OUTPUT_LIMIT {
+  bounded_to(output, OUTPUT_LIMIT)
+}
+
+/// `output` cut to `limit` bytes, with a note of what was left out.
+pub fn bounded_to(output: String, limit: usize) -> String {
+  if output.len() <= limit {
     return output;
   }
-  let kept = cut(&output, OUTPUT_LIMIT);
+  let kept = cut(&output, limit);
   format!("{kept}\n[truncated: {} bytes]", output.len() - kept.len())
 }
 

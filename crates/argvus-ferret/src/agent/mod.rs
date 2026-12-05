@@ -23,9 +23,10 @@ use serde_json::Value;
 use crate::inference::{Metrics, Model, Options, StreamEvent};
 use crate::{Message, Permission, Role, ToolCall, context};
 use policy::{Access, ApprovalReason, Decision, Situation};
+use profile::Profile;
 use strategy::instructions;
 pub use strategy::{Decoded, Strategy, StrategyCache};
-use tools::{Tool, ToolContext};
+use tools::{Tool, ToolContext, Toolset};
 
 pub type Error = Box<dyn std::error::Error + Send + Sync>;
 
@@ -44,6 +45,8 @@ const PLAN_ONLY_PROMPT: &str =
   "Return the proposed plan in Markdown. This operation is unavailable in Plan mode.";
 /// The result of a call that came after the turn stopped.
 const NOT_RUN: &str = "Not run: the turn stopped before this call.";
+/// Bytes of a delegated agent's answer returned to the caller.
+const SUMMARY_LIMIT: usize = 2048;
 
 /// How the tools travel in one request.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -123,6 +126,9 @@ pub struct ApprovalPrompt<'a> {
   pub target: Option<PathBuf>,
   /// The file change as a unified diff, for edits and rewrites.
   pub preview: Option<String>,
+  /// The delegated agent that made the call; `None` for the agent the user
+  /// talks to.
+  pub agent: Option<&'a str>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -179,6 +185,11 @@ pub enum AgentEvent {
     exact: bool,
   },
   Step(usize),
+  /// Progress of the agent a `delegate` call runs.
+  Subagent {
+    agent: String,
+    event: Box<AgentEvent>,
+  },
 }
 
 /// Why a turn ended.
@@ -204,7 +215,23 @@ pub struct TurnOutcome {
   /// Messages to store after the user's message, in order.
   pub messages: Vec<Message>,
   pub stop: Stop,
+  /// The model's last answer, also when it was not shown because the turn
+  /// edited files.
+  pub answer: String,
 }
+
+/// What a turn needs to hand tasks to other agents.
+#[derive(Clone, Copy)]
+pub struct Delegation<'a> {
+  /// The agents the model may name.
+  pub profiles: &'a [Profile],
+  /// The model and settings an agent runs with, before its own step limit
+  /// and temperature apply.
+  pub settings: &'a AgentSettings,
+}
+
+/// The model and settings of an agent, or why it cannot run.
+pub type AgentSettings = dyn Fn(&Profile) -> Result<(Model, Options), String>;
 
 /// Settings of one turn.
 pub struct TurnConfig<'a> {
@@ -220,6 +247,11 @@ pub struct TurnConfig<'a> {
   pub strategies: &'a mut StrategyCache,
   /// Approvals granted for the session; `AlwaysAllow` adds to them.
   pub grants: &'a mut Grants,
+  /// The agent: its prompt and the tools it may use. The caller applies
+  /// its mode, permission and limits to the fields above.
+  pub profile: &'a Profile,
+  /// `None` keeps the turn from delegating, as in a delegated agent.
+  pub delegation: Option<Delegation<'a>>,
 }
 
 /// Run one Plan or Build turn. `messages` is the request transcript: the
@@ -288,13 +320,27 @@ struct Turn<'a> {
   /// Prompt tokens the runtime reported per estimated token in the last
   /// request, when it reports the whole prompt.
   calibration: Option<f64>,
+  toolset: Toolset,
   declarations: Value,
   schema: Value,
+  /// The model's last answer.
+  answer: String,
 }
 
 impl<'a> Turn<'a> {
   fn new(config: TurnConfig<'a>, messages: Vec<Message>) -> Self {
-    let declarations = tools::declarations(config.build);
+    let agents = config
+      .delegation
+      .map(|delegation| {
+        delegation
+          .profiles
+          .iter()
+          .map(|profile| (profile.name.clone(), profile.description.clone()))
+          .collect()
+      })
+      .unwrap_or_default();
+    let toolset = Toolset::new(config.build, |tool| config.profile.allows(tool), agents);
+    let declarations = toolset.declarations();
     let schema = tools::action_schema(&declarations);
     let next_call = messages
       .iter()
@@ -322,8 +368,10 @@ impl<'a> Turn<'a> {
       announced: false,
       calls_seen: HashMap::new(),
       calibration: None,
+      toolset,
       declarations,
       schema,
+      answer: String::new(),
       config,
     }
   }
@@ -367,6 +415,7 @@ impl<'a> Turn<'a> {
           continue;
         }
         Decoded::Answer => {
+          self.answer.clone_from(&answer);
           // After editing files the reply is not shown: the tool log already
           // says what changed.
           if !self.edited_files && !reply.streamed && !answer.is_empty() {
@@ -381,7 +430,7 @@ impl<'a> Turn<'a> {
         }
         Decoded::Calls(calls) => calls,
       };
-      if let Some(stop) = self.run_calls(calls, events, approver, canceled) {
+      if let Some(stop) = self.run_calls(calls, backend, events, approver, canceled) {
         return stop;
       }
     }
@@ -396,6 +445,7 @@ impl<'a> Turn<'a> {
   fn run_calls(
     &mut self,
     calls: Vec<ToolCall>,
+    backend: &dyn ChatBackend,
     events: &mut dyn FnMut(AgentEvent),
     approver: &dyn Approver,
     canceled: &AtomicBool,
@@ -420,7 +470,7 @@ impl<'a> Turn<'a> {
         )
       } else {
         any_valid |= self.is_valid(&call);
-        match self.call_tool(&call, events, approver, canceled) {
+        match self.call_tool(&call, backend, events, approver, canceled) {
           Called::Result { output, is_error } => (output, is_error),
           Called::Last { output, stop: end } => {
             stop = Some(end);
@@ -472,9 +522,11 @@ impl<'a> Turn<'a> {
     *count >= REPEAT_LIMIT
   }
 
-  /// The call names a known tool with arguments that match its fields.
+  /// The call names a known tool with arguments that match its fields. A
+  /// tool the turn does not offer still counts: the model reads why it
+  /// cannot use it and needs no structured retry.
   fn is_valid(&self, call: &ToolCall) -> bool {
-    tools::find(&call.name).is_some_and(|tool| check_arguments(tool, &call.arguments).is_ok())
+    tools::find_any(&call.name).is_some_and(|tool| check_arguments(tool, &call.arguments).is_ok())
   }
 
   /// Ask the model for one step, falling back to the text protocol when the
@@ -611,7 +663,11 @@ impl<'a> Turn<'a> {
   /// The one system message of a request: Ferret's instructions for the
   /// strategy, then the system texts of the transcript in order.
   fn system_message(&self, strategy: Strategy) -> Message {
-    let mut sections = vec![instructions(self.config.build, strategy)];
+    let mut sections = vec![instructions(
+      &self.config.profile.prompt,
+      &self.toolset,
+      strategy,
+    )];
     sections.extend(self.system.iter().cloned());
     Message::new(Role::System, sections.join("\n\n"))
   }
@@ -629,6 +685,7 @@ impl<'a> Turn<'a> {
   fn call_tool(
     &mut self,
     call: &ToolCall,
+    backend: &dyn ChatBackend,
     events: &mut dyn FnMut(AgentEvent),
     approver: &dyn Approver,
     canceled: &AtomicBool,
@@ -637,11 +694,23 @@ impl<'a> Turn<'a> {
       output,
       is_error: true,
     };
-    let Some(tool) = tools::find(&call.name) else {
-      return failure(invalid_call(&format!("unknown tool `{}`", call.name)));
+    let Some(tool) = self.toolset.find(&call.name) else {
+      return failure(match tools::find_any(&call.name) {
+        // Plan answers changes with its own rule, whatever the agent.
+        Some(tool) if !self.config.build && tool.build_only() => PLAN_ONLY_PROMPT.into(),
+        Some(_) => invalid_call(&format!(
+          "the tool `{}` is not available here; use one of: {}",
+          call.name,
+          self.toolset.names().join(", ")
+        )),
+        None => invalid_call(&format!("unknown tool `{}`", call.name)),
+      });
     };
     if let Err(reason) = check_arguments(tool, &call.arguments) {
       return failure(invalid_call(&reason));
+    }
+    if call.name == profile::DELEGATE {
+      return self.delegate(call, backend, events, approver, canceled);
     }
     let TurnConfig {
       build,
@@ -717,6 +786,7 @@ impl<'a> Turn<'a> {
             project: root,
             target,
             preview,
+            agent: None,
           };
           match approver.ask(&prompt, canceled) {
             ApprovalReply::Approved => {}
@@ -765,6 +835,97 @@ impl<'a> Turn<'a> {
     }
   }
 
+  /// Run a `delegate` call: the named agent works on the task in a fresh
+  /// context, with only its profile and the task, never beyond this turn's
+  /// mode and permission and without `delegate`. Its progress arrives as
+  /// `AgentEvent::Subagent` and its calls ask under its name; the caller
+  /// receives its answer, cut to [`SUMMARY_LIMIT`], and the files it
+  /// changed.
+  fn delegate(
+    &mut self,
+    call: &ToolCall,
+    backend: &dyn ChatBackend,
+    events: &mut dyn FnMut(AgentEvent),
+    approver: &dyn Approver,
+    canceled: &AtomicBool,
+  ) -> Called {
+    let failure = |output: String| Called::Result {
+      output,
+      is_error: true,
+    };
+    let Some(delegation) = self.config.delegation else {
+      return failure(invalid_call("delegation is not available here"));
+    };
+    let field = |name: &str| {
+      call
+        .arguments
+        .get(name)
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+        .trim()
+    };
+    let (name, task) = (field("agent"), field("task"));
+    let Some(profile) = delegation
+      .profiles
+      .iter()
+      .find(|profile| profile.name == name)
+    else {
+      return failure(invalid_call(&format!(
+        "unknown agent `{name}`; use one of: {}",
+        self.toolset.agents().join(", ")
+      )));
+    };
+    let (model, mut options) = match (delegation.settings)(profile) {
+      Ok(settings) => settings,
+      Err(error) => return failure(format!("Tool failed: {error}")),
+    };
+    profile.apply(&mut options);
+    events(AgentEvent::ToolStarted(call.clone()));
+    self.announced = true;
+    let config = TurnConfig {
+      model: &model,
+      options: &options,
+      build: profile.builds(self.config.build),
+      permission: profile.permission_within(self.config.permission),
+      root: self.config.root,
+      require_action: false,
+      strategies: &mut *self.config.strategies,
+      grants: &mut *self.config.grants,
+      profile,
+      delegation: None,
+    };
+    let mut forward = |event| {
+      events(AgentEvent::Subagent {
+        agent: profile.name.clone(),
+        event: Box::new(event),
+      });
+    };
+    let approver = Named {
+      inner: approver,
+      agent: &profile.name,
+    };
+    let outcome = run_turn(
+      backend,
+      config,
+      vec![Message::new(Role::User, task)],
+      &mut forward,
+      &approver,
+      canceled,
+    );
+    let output = delegation_report(&outcome);
+    match outcome.stop {
+      Stop::Answered => Called::Result {
+        output,
+        is_error: false,
+      },
+      Stop::Stopped => Called::Last {
+        output,
+        stop: Stop::Stopped,
+      },
+      _ => failure(output),
+    }
+  }
+
   /// The messages to store: the tool exchange and the reply that was
   /// shown. A completed Plan reply that does not end in a question is a plan.
   fn finish(mut self, stop: Stop) -> TurnOutcome {
@@ -780,8 +941,80 @@ impl<'a> Turn<'a> {
     TurnOutcome {
       messages: self.produced,
       stop,
+      answer: self.answer,
     }
   }
+}
+
+/// Asks for the calls of a delegated agent under its name.
+struct Named<'b> {
+  inner: &'b dyn Approver,
+  agent: &'b str,
+}
+
+impl Approver for Named<'_> {
+  fn ask(&self, prompt: &ApprovalPrompt<'_>, canceled: &AtomicBool) -> ApprovalReply {
+    let named = ApprovalPrompt {
+      target: prompt.target.clone(),
+      preview: prompt.preview.clone(),
+      agent: Some(self.agent),
+      ..*prompt
+    };
+    self.inner.ask(&named, canceled)
+  }
+}
+
+/// What the caller of `delegate` reads: why the agent stopped early, if it
+/// did, its answer cut to [`SUMMARY_LIMIT`] and the files it changed.
+fn delegation_report(outcome: &TurnOutcome) -> String {
+  let mut report = String::new();
+  let reason = match &outcome.stop {
+    Stop::Answered => None,
+    Stop::Canceled => Some("it was canceled".to_owned()),
+    Stop::Stopped => Some("the user stopped it".to_owned()),
+    Stop::StepLimit(steps) => Some(format!("it used all {steps} steps")),
+    Stop::Repeated(tool) => Some(format!("it repeated the same {tool} call")),
+    Stop::ContextFull => Some("its context is full".to_owned()),
+    Stop::Failed(error) => Some(error.clone()),
+  };
+  if let Some(reason) = reason {
+    report.push_str(&format!("The agent stopped before finishing: {reason}.\n"));
+  }
+  let answer = outcome.answer.trim();
+  report.push_str(&if answer.is_empty() {
+    "The agent gave no answer.".to_owned()
+  } else {
+    tools::bounded_to(answer.to_owned(), SUMMARY_LIMIT)
+  });
+  let files = changed_files(&outcome.messages);
+  report.push_str("\n\nChanged files: ");
+  report.push_str(&if files.is_empty() {
+    "none".to_owned()
+  } else {
+    files.join(", ")
+  });
+  report
+}
+
+/// Paths that `edit`, `write` and `delete` calls changed successfully, in
+/// call order. Commands may change files too; they are not listed.
+fn changed_files(messages: &[Message]) -> Vec<String> {
+  let succeeded: Vec<&str> = messages
+    .iter()
+    .filter(|message| message.role == Role::Tool && !message.is_error)
+    .filter_map(|message| message.tool_call_id.as_deref())
+    .collect();
+  let mut files: Vec<String> = Vec::new();
+  for call in messages.iter().flat_map(|message| &message.tool_calls) {
+    if matches!(call.name.as_str(), "edit" | "write" | "delete")
+      && succeeded.contains(&call.id.as_str())
+      && let Some(path) = call.arguments.get("path").and_then(Value::as_str)
+      && !files.iter().any(|file| file == path)
+    {
+      files.push(path.to_owned());
+    }
+  }
+  files
 }
 
 /// Byte-based estimate of a request: its messages and, for native tools,
