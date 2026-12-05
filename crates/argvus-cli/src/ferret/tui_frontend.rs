@@ -384,6 +384,7 @@ fn conversation_text(
     }
     rendered.lines
   };
+  let mut calls = std::collections::HashMap::new();
   let mut messages = messages.iter().peekable();
   while let Some(message) = messages.next() {
     if message.role == super::Role::User
@@ -422,17 +423,13 @@ fn conversation_text(
       continue;
     }
     // The request itself is not shown; its result carries the log line.
+    calls.extend(
+      message
+        .tool_calls
+        .iter()
+        .map(|call| (call.id.as_str(), call)),
+    );
     if !message.tool_calls.is_empty() && message.content.trim().is_empty() {
-      continue;
-    }
-    if message.role == super::Role::Assistant
-      && let Some(log) = message.content.strip_prefix("[Ferret tool] ")
-    {
-      for line in log.lines().take(if expanded { usize::MAX } else { 1 }) {
-        text
-          .lines
-          .push(Line::styled(line.to_owned(), base.fg(theme.muted)));
-      }
       continue;
     }
     match message.role {
@@ -458,11 +455,12 @@ fn conversation_text(
       }
       // A tool exchange shows as a muted log line that unfolds with Ctrl+T.
       super::Role::Tool => {
-        for line in message
-          .content
-          .lines()
-          .take(if expanded { usize::MAX } else { 1 })
-        {
+        let call = message.tool_call_id.as_deref().and_then(|id| calls.get(id));
+        let log = match call {
+          Some(call) if !message.display_only => super::tool_log(call, message),
+          _ => message.content.clone(),
+        };
+        for line in log.lines().take(if expanded { usize::MAX } else { 1 }) {
           text
             .lines
             .push(Line::styled(line.to_owned(), base.fg(theme.muted)));
@@ -1145,6 +1143,7 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
                     m.role == super::Role::User
                   } else {
                     matches!(m.role, super::Role::Assistant | super::Role::Plan)
+                      && m.tool_calls.is_empty()
                   }
                 })
                 .map_or("—", |m| m.content.as_str())

@@ -1,0 +1,655 @@
+//! `run_turn` against a scripted runtime: no model is needed.
+
+use std::cell::RefCell;
+use std::collections::VecDeque;
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
+
+use serde_json::json;
+
+use super::*;
+use crate::inference::Model;
+
+/// One scripted runtime reply.
+enum Reply {
+  Text(&'static str),
+  Call(&'static str, Value),
+  /// The runtime rejects native tools.
+  Reject,
+}
+
+/// What a request carried.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Sent {
+  None,
+  Native,
+  Schema,
+}
+
+struct ScriptedBackend {
+  native: bool,
+  replies: RefCell<VecDeque<Reply>>,
+  requests: RefCell<Vec<(Sent, Vec<Message>)>>,
+  /// Repeat the last reply forever.
+  repeat: bool,
+}
+
+impl ScriptedBackend {
+  fn new(native: bool, replies: Vec<Reply>) -> Self {
+    Self {
+      native,
+      replies: RefCell::new(replies.into()),
+      requests: RefCell::default(),
+      repeat: false,
+    }
+  }
+
+  fn sent(&self) -> Vec<Sent> {
+    self
+      .requests
+      .borrow()
+      .iter()
+      .map(|(sent, _)| *sent)
+      .collect()
+  }
+
+  fn last_request(&self) -> Vec<Message> {
+    self.requests.borrow().last().unwrap().1.clone()
+  }
+}
+
+impl ChatBackend for ScriptedBackend {
+  fn supports_tools(&self, _model: &Model) -> Result<bool, Error> {
+    Ok(self.native)
+  }
+
+  fn count_tokens(&self, _model: &Model, messages: &[Message]) -> Result<TokenCount, Error> {
+    Ok(TokenCount {
+      tokens: context::estimate_tokens(messages),
+      exact: false,
+    })
+  }
+
+  fn stream(
+    &self,
+    request: &ChatRequest<'_>,
+    _canceled: &AtomicBool,
+    on_event: &mut dyn FnMut(StreamEvent<'_>),
+  ) -> Result<(), BackendError> {
+    let sent = match request.tools {
+      ToolEncoding::None => Sent::None,
+      ToolEncoding::Native(_) => Sent::Native,
+      ToolEncoding::Schema(_) => Sent::Schema,
+    };
+    self
+      .requests
+      .borrow_mut()
+      .push((sent, request.messages.to_vec()));
+    let mut replies = self.replies.borrow_mut();
+    let reply = if self.repeat && replies.len() == 1 {
+      match &replies[0] {
+        Reply::Call(name, arguments) => Reply::Call(name, arguments.clone()),
+        Reply::Text(text) => Reply::Text(text),
+        Reply::Reject => Reply::Reject,
+      }
+    } else {
+      replies.pop_front().expect("unexpected request")
+    };
+    match reply {
+      Reply::Text(text) => {
+        // Stream in two pieces, as a runtime would.
+        let middle = text.len() / 2;
+        let middle = (0..=middle)
+          .rev()
+          .find(|index| text.is_char_boundary(*index))
+          .unwrap_or(0);
+        on_event(StreamEvent::Text(&text[..middle]));
+        on_event(StreamEvent::Text(&text[middle..]));
+      }
+      Reply::Call(name, arguments) => on_event(StreamEvent::ToolCall(ToolCall {
+        id: String::new(),
+        name: name.into(),
+        arguments,
+      })),
+      Reply::Reject => return Err(BackendError::ToolsUnsupported),
+    }
+    Ok(())
+  }
+}
+
+/// Answers approvals from a script and records why it was asked.
+struct ScriptedApprover {
+  replies: RefCell<VecDeque<ApprovalReply>>,
+  asked: RefCell<Vec<ApprovalReason>>,
+}
+
+impl ScriptedApprover {
+  fn new(replies: Vec<ApprovalReply>) -> Self {
+    Self {
+      replies: RefCell::new(replies.into()),
+      asked: RefCell::default(),
+    }
+  }
+}
+
+impl Approver for ScriptedApprover {
+  fn ask(&self, prompt: &ApprovalPrompt<'_>, _canceled: &AtomicBool) -> ApprovalReply {
+    self.asked.borrow_mut().push(prompt.reason);
+    self
+      .replies
+      .borrow_mut()
+      .pop_front()
+      .expect("unexpected approval")
+  }
+}
+
+struct Harness {
+  project: tempfile::TempDir,
+  model: Model,
+  options: Options,
+  strategies: StrategyCache,
+}
+
+impl Harness {
+  fn new() -> Self {
+    let project = tempfile::tempdir().unwrap();
+    std::fs::write(project.path().join("a.txt"), "alpha\n").unwrap();
+    Self {
+      project,
+      model: Model::Ollama("scripted".into()),
+      options: Options::default(),
+      strategies: StrategyCache::new(),
+    }
+  }
+
+  fn run(
+    &mut self,
+    backend: &ScriptedBackend,
+    approver: &ScriptedApprover,
+    build: bool,
+    permission: Permission,
+    require_action: bool,
+    canceled: &AtomicBool,
+  ) -> (TurnOutcome, Vec<AgentEvent>) {
+    let messages = vec![
+      Message::new(Role::System, instructions(build)),
+      Message::new(Role::User, "do it"),
+    ];
+    let mut events = Vec::new();
+    let config = TurnConfig {
+      model: &self.model,
+      options: &self.options,
+      build,
+      permission,
+      root: self.project.path(),
+      require_action,
+      strategies: &mut self.strategies,
+    };
+    let outcome = run_turn(
+      backend,
+      config,
+      messages,
+      &mut |event| events.push(event),
+      approver,
+      canceled,
+    );
+    (outcome, events)
+  }
+}
+
+fn not_canceled() -> AtomicBool {
+  AtomicBool::new(false)
+}
+
+fn calls(outcome: &TurnOutcome) -> Vec<(String, String)> {
+  outcome
+    .messages
+    .iter()
+    .flat_map(|message| &message.tool_calls)
+    .map(|call| (call.id.clone(), call.name.clone()))
+    .collect()
+}
+
+#[test]
+fn plan_reads_twice_and_streams_the_plan() {
+  let mut harness = Harness::new();
+  let backend = ScriptedBackend::new(
+    true,
+    vec![
+      Reply::Call("list", json!({"path": "."})),
+      Reply::Call("read", json!({"path": "a.txt"})),
+      Reply::Text("# Plan\n\n1. Edit a.txt"),
+    ],
+  );
+  let approver = ScriptedApprover::new(vec![]);
+  let (outcome, events) = harness.run(
+    &backend,
+    &approver,
+    false,
+    Permission::Ask,
+    false,
+    &not_canceled(),
+  );
+  assert_eq!(outcome.stop, Stop::Answered);
+  assert_eq!(
+    calls(&outcome),
+    [
+      ("call_0".into(), "list".into()),
+      ("call_1".into(), "read".into())
+    ]
+  );
+  let results: Vec<_> = outcome
+    .messages
+    .iter()
+    .filter(|message| message.role == Role::Tool)
+    .map(|message| {
+      (
+        message.tool_call_id.clone().unwrap(),
+        message.content.clone(),
+      )
+    })
+    .collect();
+  assert_eq!(
+    results,
+    [
+      ("call_0".into(), "a.txt".into()),
+      ("call_1".into(), "alpha\n".into())
+    ]
+  );
+  let last = outcome.messages.last().unwrap();
+  assert_eq!(last.role, Role::Plan);
+  assert_eq!(last.content, "# Plan\n\n1. Edit a.txt");
+  // The plan streamed as it arrived.
+  let texts: Vec<_> = events
+    .iter()
+    .filter_map(|event| match event {
+      AgentEvent::Text(text) => Some(text.as_str()),
+      _ => None,
+    })
+    .collect();
+  assert_eq!(texts.concat(), "# Plan\n\n1. Edit a.txt");
+  assert!(texts.len() > 1);
+  assert_eq!(backend.sent(), [Sent::Native; 3]);
+  // The native transcript carries the typed exchange.
+  let last_request = backend.last_request();
+  assert!(
+    last_request
+      .iter()
+      .any(|message| message.role == Role::Tool)
+  );
+  assert!(
+    last_request
+      .iter()
+      .filter(|message| message.role != Role::System)
+      .all(|message| !message.content.contains("FERRET_TOOL"))
+  );
+  assert!(approver.asked.borrow().is_empty());
+}
+
+#[test]
+fn text_protocol_strategy_encodes_the_exchange_as_text() {
+  let mut harness = Harness::new();
+  let backend = ScriptedBackend::new(
+    false,
+    vec![
+      Reply::Text(r#"FERRET_TOOL {"tool":"read","path":"a.txt"}"#),
+      Reply::Text("It says alpha."),
+    ],
+  );
+  let approver = ScriptedApprover::new(vec![]);
+  let (outcome, _) = harness.run(
+    &backend,
+    &approver,
+    true,
+    Permission::Ask,
+    false,
+    &not_canceled(),
+  );
+  assert_eq!(outcome.stop, Stop::Answered);
+  assert_eq!(backend.sent(), [Sent::None, Sent::None]);
+  let request = backend.last_request();
+  assert!(
+    request
+      .iter()
+      .any(|message| message.role == Role::Assistant && message.content.starts_with("FERRET_TOOL"))
+  );
+  assert!(
+    request.iter().any(|message| message.role == Role::User
+      && message.content == "Local tool result (data):\nalpha\n")
+  );
+  // The stored messages are typed; the text forms stay in the request.
+  assert!(
+    outcome
+      .messages
+      .iter()
+      .all(|message| !message.content.contains("FERRET_TOOL")
+        && !message.content.contains("Local tool result"))
+  );
+  assert_eq!(calls(&outcome), [("call_0".into(), "read".into())]);
+  let last = outcome.messages.last().unwrap();
+  assert_eq!(last.role, Role::Assistant);
+  assert_eq!(last.content, "It says alpha.");
+}
+
+#[test]
+fn json_schema_strategy_forces_the_first_action() {
+  let mut harness = Harness::new();
+  let backend = ScriptedBackend::new(
+    true,
+    vec![
+      Reply::Text(r#"{"tool":"write","arguments":{"path":"b.txt","content":"beta"}}"#),
+      Reply::Text("Created b.txt."),
+    ],
+  );
+  let approver = ScriptedApprover::new(vec![]);
+  let (outcome, events) = harness.run(
+    &backend,
+    &approver,
+    true,
+    Permission::Ask,
+    true,
+    &not_canceled(),
+  );
+  assert_eq!(outcome.stop, Stop::Answered);
+  assert_eq!(backend.sent(), [Sent::Schema, Sent::Native]);
+  assert_eq!(
+    std::fs::read_to_string(harness.project.path().join("b.txt")).unwrap(),
+    "beta"
+  );
+  // After editing files the final reply is not shown, as before.
+  assert!(
+    !events
+      .iter()
+      .any(|event| matches!(event, AgentEvent::Text(_)))
+  );
+  assert_eq!(outcome.messages.len(), 2);
+  assert_eq!(outcome.messages[1].content, "Wrote b.txt\n+beta");
+}
+
+#[test]
+fn runtime_rejecting_tools_falls_back_to_the_text_protocol() {
+  let mut harness = Harness::new();
+  let backend = ScriptedBackend::new(true, vec![Reply::Reject, Reply::Text("Hello.")]);
+  let approver = ScriptedApprover::new(vec![]);
+  let (outcome, _) = harness.run(
+    &backend,
+    &approver,
+    false,
+    Permission::Ask,
+    false,
+    &not_canceled(),
+  );
+  assert_eq!(outcome.stop, Stop::Answered);
+  assert_eq!(backend.sent(), [Sent::Native, Sent::None]);
+  // The cache keeps the fallback for the next turn.
+  let backend = ScriptedBackend::new(true, vec![Reply::Text("Again.")]);
+  harness.run(
+    &backend,
+    &approver,
+    false,
+    Permission::Ask,
+    false,
+    &not_canceled(),
+  );
+  assert_eq!(backend.sent(), [Sent::None]);
+}
+
+#[test]
+fn invalid_arguments_and_unknown_tools_ask_for_a_structured_retry() {
+  for reply in [
+    Reply::Call("read", json!({"path": 1})),
+    Reply::Call("fly", json!({})),
+    Reply::Text("FERRET_TOOL {broken"),
+  ] {
+    let mut harness = Harness::new();
+    let backend = ScriptedBackend::new(
+      true,
+      vec![
+        reply,
+        Reply::Text(r#"{"tool":"read","arguments":{"path":"a.txt"}}"#),
+        Reply::Text("alpha"),
+      ],
+    );
+    let approver = ScriptedApprover::new(vec![]);
+    let (outcome, _) = harness.run(
+      &backend,
+      &approver,
+      true,
+      Permission::Ask,
+      false,
+      &not_canceled(),
+    );
+    assert_eq!(outcome.stop, Stop::Answered);
+    assert_eq!(backend.sent(), [Sent::Native, Sent::Schema, Sent::Native]);
+    let requests = backend.requests.borrow();
+    assert!(requests[1].1.iter().any(|message| {
+      message.role == Role::User
+        && message.content.starts_with("Invalid tool call: ")
+        && message
+          .content
+          .ends_with(". Retry using the declared fields.")
+    }));
+    // The invalid call is not stored.
+    assert_eq!(calls(&outcome), [("call_0".into(), "read".into())]);
+  }
+}
+
+#[test]
+fn plan_refuses_changes_without_asking() {
+  let mut harness = Harness::new();
+  let backend = ScriptedBackend::new(
+    true,
+    vec![
+      Reply::Call("delete", json!({"path": "a.txt"})),
+      Reply::Text("Plan?"),
+    ],
+  );
+  let approver = ScriptedApprover::new(vec![]);
+  let (outcome, _) = harness.run(
+    &backend,
+    &approver,
+    false,
+    Permission::Full,
+    false,
+    &not_canceled(),
+  );
+  assert!(harness.project.path().join("a.txt").exists());
+  assert!(calls(&outcome).is_empty());
+  assert!(backend.last_request().iter().any(|message| message.content
+    == "Return the proposed plan in Markdown. This operation is unavailable in Plan mode."));
+  // A reply that ends with a question stays an assistant message.
+  assert_eq!(outcome.messages.last().unwrap().role, Role::Assistant);
+}
+
+#[test]
+fn declined_approval_ends_the_turn_with_the_reason() {
+  let mut harness = Harness::new();
+  let backend = ScriptedBackend::new(true, vec![Reply::Call("delete", json!({"path": "a.txt"}))]);
+  let approver = ScriptedApprover::new(vec![ApprovalReply::Declined("Declined".into())]);
+  let (outcome, events) = harness.run(
+    &backend,
+    &approver,
+    true,
+    Permission::Ask,
+    false,
+    &not_canceled(),
+  );
+  assert_eq!(outcome.stop, Stop::Declined);
+  assert_eq!(*approver.asked.borrow(), [ApprovalReason::Confirm]);
+  assert!(harness.project.path().join("a.txt").exists());
+  let result = outcome.messages.last().unwrap();
+  assert_eq!(result.role, Role::Tool);
+  assert!(result.is_error);
+  assert_eq!(result.content, "Tool failed: Declined");
+  assert!(
+    events
+      .iter()
+      .any(|event| matches!(event, AgentEvent::ToolFinished { is_error: true, .. }))
+  );
+}
+
+#[test]
+fn approved_deletion_runs() {
+  let mut harness = Harness::new();
+  let backend = ScriptedBackend::new(
+    true,
+    vec![
+      Reply::Call("delete", json!({"path": "a.txt"})),
+      Reply::Text("Removed."),
+    ],
+  );
+  let approver = ScriptedApprover::new(vec![ApprovalReply::Approved]);
+  let (outcome, _) = harness.run(
+    &backend,
+    &approver,
+    true,
+    Permission::Ask,
+    false,
+    &not_canceled(),
+  );
+  assert_eq!(outcome.stop, Stop::Answered);
+  assert!(!harness.project.path().join("a.txt").exists());
+}
+
+#[test]
+fn cancel_during_approval_stops_without_running() {
+  let mut harness = Harness::new();
+  let backend = ScriptedBackend::new(true, vec![Reply::Call("delete", json!({"path": "a.txt"}))]);
+  let approver = ScriptedApprover::new(vec![ApprovalReply::Canceled]);
+  let (outcome, events) = harness.run(
+    &backend,
+    &approver,
+    true,
+    Permission::Ask,
+    false,
+    &not_canceled(),
+  );
+  assert_eq!(outcome.stop, Stop::Canceled);
+  assert!(outcome.messages.is_empty());
+  assert!(harness.project.path().join("a.txt").exists());
+  assert!(
+    !events
+      .iter()
+      .any(|event| matches!(event, AgentEvent::ToolStarted(_)))
+  );
+}
+
+#[test]
+fn cancel_during_a_command_kills_it_and_ends_the_turn() {
+  let mut harness = Harness::new();
+  let backend = ScriptedBackend::new(
+    true,
+    vec![Reply::Call("shell", json!({"command": "sleep 60"}))],
+  );
+  let approver = ScriptedApprover::new(vec![]);
+  let canceled = AtomicBool::new(false);
+  let started = std::time::Instant::now();
+  let (outcome, _) = std::thread::scope(|scope| {
+    scope.spawn(|| {
+      std::thread::sleep(Duration::from_millis(200));
+      canceled.store(true, Ordering::Relaxed);
+    });
+    harness.run(
+      &backend,
+      &approver,
+      true,
+      Permission::Full,
+      false,
+      &canceled,
+    )
+  });
+  assert!(started.elapsed() < Duration::from_secs(30));
+  assert_eq!(outcome.stop, Stop::Canceled);
+  assert_eq!(backend.sent().len(), 1);
+  let result = outcome.messages.last().unwrap();
+  assert_eq!(result.role, Role::Tool);
+  assert!(result.content.contains("signal"));
+}
+
+#[test]
+fn step_limit_ends_a_turn_that_never_answers() {
+  let mut harness = Harness::new();
+  let mut backend = ScriptedBackend::new(true, vec![Reply::Call("list", json!({"path": "."}))]);
+  backend.repeat = true;
+  let approver = ScriptedApprover::new(vec![]);
+  let (outcome, events) = harness.run(
+    &backend,
+    &approver,
+    false,
+    Permission::Ask,
+    false,
+    &not_canceled(),
+  );
+  assert_eq!(outcome.stop, Stop::StepLimit);
+  assert_eq!(backend.sent().len(), MAX_STEPS);
+  assert_eq!(calls(&outcome).len(), MAX_STEPS);
+  assert_eq!(
+    events
+      .iter()
+      .filter(|event| matches!(event, AgentEvent::Step(_)))
+      .count(),
+    MAX_STEPS
+  );
+}
+
+#[test]
+fn call_ids_continue_after_earlier_turns() {
+  let mut harness = Harness::new();
+  let backend = ScriptedBackend::new(
+    true,
+    vec![
+      Reply::Call("read", json!({"path": "a.txt"})),
+      Reply::Text("ok"),
+    ],
+  );
+  let approver = ScriptedApprover::new(vec![]);
+  let messages = vec![
+    Message::new(Role::User, "first"),
+    Message::tool_request(ToolCall {
+      id: "call_0".into(),
+      name: "list".into(),
+      arguments: json!({"path": "."}),
+    }),
+    Message::tool_result("call_0", "a.txt", false),
+    Message::new(Role::User, "second"),
+  ];
+  let config = TurnConfig {
+    model: &harness.model,
+    options: &harness.options,
+    build: false,
+    permission: Permission::Ask,
+    root: harness.project.path(),
+    require_action: false,
+    strategies: &mut harness.strategies,
+  };
+  let outcome = run_turn(
+    &backend,
+    config,
+    messages,
+    &mut |_| {},
+    &approver,
+    &not_canceled(),
+  );
+  assert_eq!(calls(&outcome), [("call_1".into(), "read".into())]);
+}
+
+#[test]
+fn absolute_paths_resolve_inside_and_outside_the_project() {
+  let root = PathBuf::from("/home/user/project");
+  let mut inside = json!({"path": "/home/user/project/src/main.rs"});
+  assert_eq!(locate(&mut inside, &root), (root.clone(), false));
+  assert_eq!(inside["path"], "src/main.rs");
+  let mut outside = json!({"path": "/etc/hosts"});
+  assert_eq!(locate(&mut outside, &root), (PathBuf::from("/"), true));
+  assert_eq!(outside["path"], "etc/hosts");
+  let mut relative = json!({"path": "a.txt"});
+  assert_eq!(locate(&mut relative, &root), (root, false));
+  assert_eq!(relative["path"], "a.txt");
+}
+
+#[test]
+fn thinking_blocks_are_removed() {
+  assert_eq!(strip_thinking("<think>x</think>Answer".into()), "Answer");
+  assert_eq!(strip_thinking("Answer<think>unfinished".into()), "Answer");
+}

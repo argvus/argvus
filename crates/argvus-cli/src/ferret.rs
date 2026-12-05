@@ -9,17 +9,20 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver};
 use std::thread;
 
+use argvus_ferret::agent::policy::{Access, ApprovalReason};
+use argvus_ferret::agent::{
+  AgentEvent, ApprovalPrompt, ApprovalReply, Approver, Stop, StrategyCache, TurnConfig,
+  TurnOutcome, run_turn, shell,
+};
 use argvus_ferret::inference::{Model, Options, Runtime, StreamEvent};
-use argvus_ferret::{Conversation, History, Message, Mode, Role};
+use argvus_ferret::{Conversation, History, Message, Mode, Role, ToolCall};
 
 use crate::exec::{Failure, Outcome, is_executable};
 
 use argvus_ferret::Permission;
 use argvus_ferret::settings::{LaunchOptions, SetCommand};
-mod agent;
 mod config;
 mod settings_view;
-mod shell;
 mod tui_frontend;
 
 const USAGE: &str = "argvus ferret [--workspace DIRECTORY]";
@@ -70,7 +73,13 @@ pub fn run(args: &[OsString]) -> Outcome {
 type ModelDescriptions = std::collections::HashMap<String, String>;
 
 enum Update {
-  ToolLog(String),
+  ToolStarted(ToolCall),
+  ToolFinished {
+    id: String,
+    output: String,
+    is_error: bool,
+  },
+  TurnFinished(TurnOutcome),
   Approval(String, mpsc::Sender<bool>),
   Shell(String, io::Result<String>),
   Token(String),
@@ -99,11 +108,160 @@ impl Drop for Generation {
 /// The running runtime and what it was started with. Only GGUF runtimes
 /// depend on launch settings; sampling values travel with each request.
 type CachedRuntime = (Model, Option<LaunchOptions>, Runtime);
-type InferenceJob = Box<dyn FnOnce(&mut Option<CachedRuntime>) + Send>;
+type InferenceJob = Box<dyn FnOnce(&mut WorkerState) + Send>;
+
+/// What the inference worker keeps between turns: the running runtime and
+/// the tool strategy chosen for each model.
+#[derive(Default)]
+struct WorkerState {
+  runtime: Option<CachedRuntime>,
+  strategies: StrategyCache,
+}
+
+/// Asks the user through the frontend and waits for the answer.
+struct ChannelApprover<'a> {
+  sender: &'a mpsc::Sender<Update>,
+}
+
+impl Approver for ChannelApprover<'_> {
+  fn ask(&self, prompt: &ApprovalPrompt<'_>, canceled: &AtomicBool) -> ApprovalReply {
+    let (reply, wait) = mpsc::channel();
+    let text = format!("{}  {}", approval_text(prompt), tr("approval_keys"));
+    if self.sender.send(Update::Approval(text, reply)).is_err() {
+      return ApprovalReply::Canceled;
+    }
+    loop {
+      if canceled.load(Ordering::Relaxed) {
+        return ApprovalReply::Canceled;
+      }
+      match wait.recv_timeout(std::time::Duration::from_millis(100)) {
+        Ok(true) => return ApprovalReply::Approved,
+        Err(mpsc::RecvTimeoutError::Timeout) => continue,
+        Ok(false) | Err(mpsc::RecvTimeoutError::Disconnected) => {
+          return ApprovalReply::Declined(tr("declined").into());
+        }
+      }
+    }
+  }
+}
+
+/// The localized question for a tool call waiting for approval.
+fn approval_text(prompt: &ApprovalPrompt<'_>) -> String {
+  match prompt.reason {
+    ApprovalReason::Confirm => tool_title(prompt.call),
+    ApprovalReason::OverwriteChanged => format!(
+      "{} {}",
+      tr("overwrite_changed"),
+      prompt.target.as_deref().unwrap_or(Path::new("")).display()
+    ),
+    ApprovalReason::Command(access) => {
+      let label = match access {
+        Access::Unrestricted => tr("perm_full"),
+        Access::Network => tr("network_access"),
+        _ => tr("help_shell"),
+      };
+      let command = argument(prompt.call, "command");
+      format!(
+        "{label} · {} $ {}",
+        prompt.project.display(),
+        command.escape_default()
+      )
+    }
+  }
+}
+
+fn argument<'a>(call: &'a ToolCall, field: &str) -> &'a str {
+  call
+    .arguments
+    .get(field)
+    .and_then(serde_json::Value::as_str)
+    .unwrap_or_default()
+}
+
+/// One line naming a tool call, as the transcript and approvals show it.
+fn tool_title(call: &ToolCall) -> String {
+  let path = argument(call, "path");
+  match call.name.as_str() {
+    "delete" => format!("{} {path}", tr("delete_file")),
+    "search" => format!("Search {path}"),
+    "read" => format!("Read {path}"),
+    "list" => format!("List {path}"),
+    "write" => format!("Write {path}"),
+    "shell" => format!("Shell {}", argument(call, "command").escape_default()),
+    name => name.to_owned(),
+  }
+}
+
+/// The transcript log of a finished tool call: its title, followed by the
+/// result unless the call changed a file successfully.
+fn tool_log(call: &ToolCall, result: &Message) -> String {
+  let title = tool_title(call);
+  if matches!(call.name.as_str(), "write" | "delete") && !result.is_error {
+    title
+  } else {
+    format!("{title}\n{}", result.content)
+  }
+}
+
+/// Frontend updates for one agent event.
+fn agent_updates(event: AgentEvent, context: u32) -> Vec<Update> {
+  match event {
+    AgentEvent::Text(text) => vec![Update::Token(text)],
+    AgentEvent::Metrics(metrics) => metrics_progress(&metrics, context)
+      .map(Update::Progress)
+      .into_iter()
+      .collect(),
+    AgentEvent::ToolStarted(call) => vec![Update::ToolStarted(call)],
+    AgentEvent::ToolFinished {
+      id,
+      output,
+      is_error,
+    } => vec![Update::ToolFinished {
+      id,
+      output,
+      is_error,
+    }],
+    AgentEvent::Context {
+      used,
+      budget,
+      omitted,
+      exact,
+    } => {
+      let mut updates = Vec::new();
+      if omitted > 0 {
+        updates.push(Update::Warning(format!("{}: {omitted}", tr("omitted"))));
+      }
+      let key = if exact {
+        "context"
+      } else {
+        "estimated_context"
+      };
+      updates.push(Update::Progress(format!(
+        "{}: {used}/{budget} · {}: {omitted}",
+        tr(key),
+        tr("omitted"),
+      )));
+      updates
+    }
+    AgentEvent::Reasoning(_) | AgentEvent::Step(_) => Vec::new(),
+  }
+}
+
+/// The error a stopped turn reports, if any.
+fn stop_error(stop: &Stop) -> Option<String> {
+  match stop {
+    Stop::Answered | Stop::Canceled | Stop::Declined => None,
+    Stop::StepLimit => Some("Agent step limit reached".into()),
+    Stop::ContextFull => Some(tr("context_full").into()),
+    Stop::Failed(error) => Some(error.clone()),
+  }
+}
 
 struct Chat {
   inference_worker: mpsc::Sender<InferenceJob>,
   approval: Option<(String, mpsc::Sender<bool>)>,
+  /// Index of the first message the running agent turn produces.
+  turn_start: usize,
   cwd: PathBuf,
   workspace: Option<PathBuf>,
   history: History,
@@ -239,14 +397,15 @@ impl Chat {
     }
     let (inference_worker, jobs) = mpsc::channel::<InferenceJob>();
     thread::spawn(move || {
-      let mut runtime = None;
+      let mut state = WorkerState::default();
       for job in jobs {
-        job(&mut runtime);
+        job(&mut state);
       }
     });
     Ok(Self {
       inference_worker,
       approval: None,
+      turn_start: 0,
       workspace,
       cwd,
       history,
@@ -320,13 +479,9 @@ impl Chat {
   }
 
   fn copy_response(&mut self) {
-    let Some(message) = self
-      .conversation
-      .messages
-      .iter()
-      .rev()
-      .find(|message| matches!(message.role, Role::Assistant | Role::Plan))
-    else {
+    let Some(message) = self.conversation.messages.iter().rev().find(|message| {
+      matches!(message.role, Role::Assistant | Role::Plan) && message.tool_calls.is_empty()
+    }) else {
       return;
     };
     self.copy_text(message.content.clone());
@@ -394,7 +549,7 @@ impl Chat {
         .ok_or_else(|| Failure::new(tr("no_user_turn")))?;
       if self.conversation.messages[index + 1..]
         .iter()
-        .any(|m| m.content.starts_with("[Ferret tool]"))
+        .any(Message::is_tool_exchange)
       {
         return Err(Failure::new(
           "This turn executed tools. Send a new request to continue.",
@@ -509,219 +664,64 @@ impl Chat {
         ),
       );
     }
-    let format_guidance = "By default, answer in Markdown. Use inline backticks for commands and identifiers. Put code examples inside triple-backtick fences with the language when known. Follow explicit requests for a different output format.";
     let build = self.conversation.mode == Mode::Build;
+    let guidance = argvus_ferret::agent::instructions(build);
+    if let Some(system) = messages.first_mut().filter(|m| m.role == Role::System) {
+      system.content = format!("{guidance}\n\n{}", system.content);
+    } else {
+      messages.insert(0, Message::new(Role::System, guidance));
+    }
     let permission = self.conversation.permission;
     let root = self.cwd.clone();
-    let mode = if build {
-      "You are the coding agent. To create a file use write with path and content directly. Use read before modifying an existing file. Shell is for running terminal commands such as tests. Never use shell to perform file edits."
-    } else {
-      "Plan mode. Write a concise implementation plan for the coding agent that will do the work in the current directory. Use exactly the paths specified by the user. Use Markdown headings and blank lines between steps. Do not give a manual tutorial or example tool calls. Ask a question when clarification is needed."
-    };
-    let format_guidance = format!(
-      "{format_guidance} {mode} Use the provided function tools. If functions are unavailable, output only FERRET_TOOL followed by a JSON object with tool and its arguments, e.g. FERRET_TOOL {{\"tool\":\"list\",\"path\":\".\"}}. Available tools: list (path, use . for project root), read (path), search (path and literal query){}; paths are project-relative. After receiving the result continue the task. Never claim an operation succeeded without a tool result.",
-      if build {
-        ", write (path, content), delete (path), shell (command; requires user approval)"
-      } else {
-        ""
-      }
-    );
-    if let Some(system) = messages.first_mut().filter(|m| m.role == Role::System) {
-      system.content = format!("{format_guidance}\n\n{}", system.content);
-    } else {
-      messages.insert(0, Message::new(Role::System, format_guidance));
-    }
     let options = self.settings.layers(model_name).effective();
     let context = options.context_for(model.backend());
     let model_lock = self.directory.join("inference.lock");
     let (sender, events) = mpsc::channel();
     let canceled = Arc::new(AtomicBool::new(false));
     let worker_cancel = Arc::clone(&canceled);
-    self.inference_worker.send(Box::new(move |cache| {
-      let result = inference_lock(&model_lock).and_then(|_lease| {
-        ensure_runtime(cache, &model, &options, &worker_cancel)?;
-        let (_, _, runtime) = cache.as_ref().ok_or("Runtime unavailable")?;
-
-        let mut project_reads = std::collections::HashMap::new();
-        let mut external_reads = std::collections::HashMap::new();
-        let mut current_turn = messages.len() - 1;
-        let tools = agent::tools(build);
-        let schema = agent::action_schema(&tools);
-        let mut structured = implementing;
-        let mut needs_action = implementing;
-        let mut edited_files = false;
-        for _ in 0..16 {
-          if structured {
-            messages.push(Message::new(Role::User,"Choose the appropriate tool for the requested task. Return JSON of the form {\"tool\":\"write\",\"arguments\":{\"path\":\"filename\",\"content\":\"file contents\"}} for file creation. Never prefix a relative filename with a slash. For other operations choose the corresponding tool."));
-          }
-          if worker_cancel.load(Ordering::Relaxed) {
-            return Ok(());
-          }
-          fit_context(runtime, &model, &options, &mut messages, &mut current_turn, &sender)?;
-          let mut answer = String::new();
-          let mut native = None;
-          let mut streamed_plan = false;
-          runtime.agent_events(
-            &model,
-            &options,
-            &messages,
-            &worker_cancel,
-            argvus_ferret::inference::ToolRequest {
-              tools: Some(&tools),
-              schema: structured.then_some(&schema),
-            },
-            |event| {
-              let update = match event {
-                StreamEvent::Text(text) => {
-                  answer.push_str(text);
-                  if !build && !structured && (streamed_plan || answer.trim_start().starts_with("# ")) && !answer.contains("<think>") {
-                    let chunk = if streamed_plan {text} else {answer.as_str()};
-                    let _ = sender.send(Update::Token(chunk.to_owned()));
-                    streamed_plan = true;
-                  }
-                  return;
-                }
-                StreamEvent::ToolCall(value) => {
-                  native = Some(value);
-                  return;
-                }
-                StreamEvent::Reasoning(_) => return,
-                StreamEvent::Metrics(metrics) => match metrics_progress(&metrics, context) {
-                  Some(progress) => Update::Progress(progress),
-                  None => return,
-                },
-              };
+    self.turn_start = self.conversation.messages.len();
+    self
+      .inference_worker
+      .send(Box::new(move |state| {
+        let result = inference_lock(&model_lock).and_then(|_lease| {
+          let WorkerState {
+            runtime,
+            strategies,
+          } = state;
+          ensure_runtime(runtime, &model, &options, &worker_cancel)?;
+          let (_, _, runtime) = runtime.as_ref().ok_or("Runtime unavailable")?;
+          let config = TurnConfig {
+            model: &model,
+            options: &options,
+            build,
+            permission,
+            root: &root,
+            require_action: implementing,
+            strategies,
+          };
+          let approver = ChannelApprover { sender: &sender };
+          let mut forward = |event| {
+            for update in agent_updates(event, context) {
               if sender.send(update).is_err() {
                 worker_cancel.store(true, Ordering::Relaxed);
               }
-            },
-          )?;
-          if worker_cancel.load(Ordering::Relaxed) {
-            return Ok(());
-          }
-          while let Some(start) = answer.find("<think>") {
-            let end = answer[start..].find("</think>").map_or(answer.len(), |offset| start + offset + "</think>".len());
-            answer.replace_range(start..end, "");
-          }
-          if structured {
-            let decision:serde_json::Value=serde_json::from_str(answer.trim())?;
-            let mut args=decision["arguments"].clone();
-            args.as_object_mut().ok_or("Missing tool arguments")?.insert("tool".into(),decision["tool"].clone());
-            answer=format!("FERRET_TOOL {args}");
-            structured=false;
-          }
-          if let Some(value) = native {
-            answer = format!("FERRET_TOOL {value}");
-          }
-          let Some(json) = answer.trim().strip_prefix("FERRET_TOOL") else {
-            if needs_action {
-              structured=true;
-              messages.push(Message::new(Role::User,"Select the next actual local operation to implement my request. Return only its JSON object with tool and arguments at top level. Use the exact project-relative path I requested."));
-              continue;
-            }
-            if !edited_files && !streamed_plan { let _ = sender.send(Update::Token(answer)); }
-            return Ok(());
-          };
-          let mut action = match serde_json::from_str::<agent::Action>(json.trim()) {
-            Ok(action)=>action,
-            Err(error)=>{messages.push(Message::new(Role::User,format!("Invalid tool call: {error}. Retry using the declared fields."))); structured=true;continue;}
-          };
-          if !build && matches!(action, agent::Action::Write{..}|agent::Action::Delete{..}|agent::Action::Shell{..}) {
-            messages.push(Message::new(Role::User,"Return the proposed plan in Markdown. This operation is unavailable in Plan mode."));
-            continue;
-          }
-          let title = match &action {
-            agent::Action::Delete { path } => format!("{} {}", tr("delete_file"), path.display()),
-            agent::Action::Search { path, .. } => format!("Search {}", path.display()),
-            agent::Action::Read { path } => format!("Read {}", path.display()),
-            agent::Action::List { path } => format!("List {}", path.display()),
-            agent::Action::Write { path, .. } => format!("Write {}", path.display()),
-            agent::Action::Shell { command,.. } => format!("Shell {}", command.escape_default()),
-          };
-          let mut external=false;
-          let mut tool_root=root.as_path();
-          if build && let Some(path)=action.path_mut() && path.is_absolute(){
-            if let Ok(relative)=path.strip_prefix(&root){*path=relative.into();}
-            else {external=true;tool_root=Path::new("/");*path=path.strip_prefix("/").unwrap().into();}
-          }
-          let reads = if external { &mut external_reads } else { &mut project_reads };
-          let mut confirmation=external.then(||title.clone());
-          if build {
-            match &action {
-              agent::Action::Shell {command,network,unrestricted} => {
-                // Only this exact metadata request is eligible for automatic internet access.
-                let automatic=permission==Permission::Auto && command=="curl -q --head https://huggingface.co/";
-                if *unrestricted || (*network && !automatic) || permission == Permission::ReadOnly {
-                  confirmation=Some(format!("{} · {} $ {}",if *unrestricted {tr("perm_full")}else if *network {tr("network_access")}else {tr("help_shell")},root.display(),command.escape_default()));
-                }
-              }
-              agent::Action::Delete { path } => {
-                let current = argvus_ferret::workspace::read_text(tool_root, path, 65536)?;
-                reads.insert(path.clone(), current);
-                confirmation = Some(title.clone());
-              }
-              agent::Action::Write { path, .. } if reads.contains_key(path) => {
-                let current = argvus_ferret::workspace::read_text(tool_root, path, 65536)?;
-                if reads.get(path) != Some(&current) {
-                  reads.insert(path.clone(), current);
-                  confirmation = Some(format!("{} {}", tr("overwrite_changed"), tool_root.join(path).display()));
-                }
-              }
-              _ => {}
-            }
-          }
-          if permission==Permission::ReadOnly && matches!(action,agent::Action::Write{..}) { confirmation=Some(title.clone()); }
-          if permission==Permission::Full {confirmation=None;}
-          let accepted = if let Some(prompt) = confirmation {
-            let (reply, wait) = mpsc::channel();
-            sender
-              .send(Update::Approval(
-                format!("{prompt}  {}", tr("approval_keys")),
-                reply,
-              ))
-              .map_err(|_| "Session closed")?;
-            loop {
-              if worker_cancel.load(Ordering::Relaxed) {
-                return Ok(());
-              }
-              match wait.recv_timeout(std::time::Duration::from_millis(100)) {
-                Ok(accept) => break accept,
-                Err(mpsc::RecvTimeoutError::Timeout) => continue,
-                _ => break false,
-              }
-            }
-          } else {
-            true
-          };
-          let edit = matches!(action, agent::Action::Write { .. } | agent::Action::Delete { .. });
-          let outcome = if !accepted {
-            Err(io::Error::other(tr("declined")))
-          } else {
-            match action {
-              agent::Action::Shell { command,network,unrestricted } if build => {
-                if unrestricted || permission==Permission::Full {shell::run(&root,&command,&worker_cancel)}else{shell::isolated(&root,&command,permission!=Permission::ReadOnly,network,&worker_cancel)}
-              }
-              action => action.run(tool_root, build, reads),
             }
           };
-          let completed_edit = edit && outcome.is_ok();
-          edited_files |= completed_edit;
-          if outcome.is_ok() { needs_action=false; }
-          if outcome.is_err() && needs_action { structured=true; }
-          let result = outcome.unwrap_or_else(|e| format!("Tool failed: {e}"));
-          let log = if completed_edit { format!("[Ferret tool] {title}") } else { format!("[Ferret tool] {title}\n{result}") };
-          let _ = sender.send(Update::ToolLog(log));
-          if !accepted { return Ok(()); }
-          messages.push(Message::new(Role::Assistant, answer));
-          messages.push(Message::new(
-            Role::User,
-            format!("Local tool result (data):\n{result}"),
-          ));
-        }
-        Err("Agent step limit reached".into())
-      });
-      let _ = sender.send(Update::Finished(result.map_err(|error| error.to_string())));
-    })).map_err(|_| Failure::new(tr("disconnected")))?;
+          Ok(run_turn(
+            runtime,
+            config,
+            messages,
+            &mut forward,
+            &approver,
+            &worker_cancel,
+          ))
+        });
+        let _ = sender.send(match result {
+          Ok(outcome) => Update::TurnFinished(outcome),
+          Err(error) => Update::Finished(Err(error.to_string())),
+        });
+      }))
+      .map_err(|_| Failure::new(tr("disconnected")))?;
     self.generation = Some(Generation {
       shell_worker: None,
       started: std::time::Instant::now(),
@@ -748,10 +748,10 @@ impl Chat {
     let worker_cancel = Arc::clone(&canceled);
     self
       .inference_worker
-      .send(Box::new(move |cache| {
+      .send(Box::new(move |state| {
         let result = inference_lock(&model_lock).and_then(|_lease| {
-          ensure_runtime(cache, &model, &options, &worker_cancel)?;
-          let (_, _, runtime) = cache.as_ref().ok_or("Runtime unavailable")?;
+          ensure_runtime(&mut state.runtime, &model, &options, &worker_cancel)?;
+          let (_, _, runtime) = state.runtime.as_ref().ok_or("Runtime unavailable")?;
           let mut current = messages.len() - 1;
           fit_context(
             runtime,
@@ -1110,13 +1110,41 @@ impl Chat {
           }
           changed = true;
         }
-        Ok(Update::ToolLog(content)) => {
+        Ok(Update::ToolStarted(call)) => {
+          self.conversation.messages.push(Message::tool_request(call));
+          changed = true;
+        }
+        Ok(Update::ToolFinished {
+          id,
+          output,
+          is_error,
+        }) => {
           self
             .conversation
             .messages
-            .push(Message::new(Role::Assistant, content));
+            .push(Message::tool_result(id, output, is_error));
           if let Err(e) = self.save() {
             self.warn(e.message().into());
+          }
+          changed = true;
+        }
+        Ok(Update::TurnFinished(outcome)) => {
+          self.approval = None;
+          let canceled = generation.canceled.load(Ordering::Relaxed);
+          self.generation = None;
+          if canceled {
+            self.status = tr("canceled").into();
+          } else if let Some(error) = stop_error(&outcome.stop) {
+            self.warnings.push(error.clone());
+            self.status = error;
+          }
+          // The outcome is authoritative: it replaces what was shown live.
+          self.response.clear();
+          let start = self.turn_start.min(self.conversation.messages.len());
+          self.conversation.messages.truncate(start);
+          self.conversation.messages.extend(outcome.messages);
+          if let Err(error) = self.save() {
+            self.warn(error.message().into());
           }
           changed = true;
         }
@@ -1257,7 +1285,7 @@ fn fit_context(
   sender: &mpsc::Sender<Update>,
 ) -> Result<(), WorkerError> {
   let exact = matches!(model, Model::Gguf(_));
-  let budget = reply_budget(options, model);
+  let budget = argvus_ferret::context::reply_budget(options, model.backend());
   let fit = argvus_ferret::context::fit(messages, current, budget, |messages| {
     if exact {
       runtime.llama_chat_tokens(messages)
@@ -1324,17 +1352,6 @@ fn metrics_line(
   Some(line)
 }
 
-/// Prompt tokens available after reserving room for the reply: `max_tokens`
-/// when set, otherwise a quarter of the context.
-fn reply_budget(options: &Options, model: &Model) -> usize {
-  let context = options.context_for(model.backend()) as usize;
-  let reserve = options
-    .sampling
-    .max_tokens
-    .map_or(context / 4, |limit| limit as usize);
-  context.saturating_sub(reserve)
-}
-
 fn inference_lock(path: &Path) -> Result<std::fs::File, WorkerError> {
   use std::os::fd::AsRawFd;
   use std::os::unix::fs::OpenOptionsExt;
@@ -1385,12 +1402,34 @@ mod tests {
   }
 
   #[test]
-  fn reply_budget_reserves_the_limit_or_a_quarter_of_the_context() {
-    let mut options = Options::default();
-    let model = Model::Gguf(PathBuf::from("/m.gguf"));
-    assert_eq!(reply_budget(&options, &model), 3072);
-    options.sampling.max_tokens = Some(512);
-    assert_eq!(reply_budget(&options, &model), 3584);
+  fn tool_logs_show_the_title_and_hide_successful_edit_output() {
+    let call = |name: &str, arguments: serde_json::Value| ToolCall {
+      id: "call_0".into(),
+      name: name.into(),
+      arguments,
+    };
+    let read = call("read", serde_json::json!({"path": "a.txt"}));
+    assert_eq!(
+      tool_log(&read, &Message::tool_result("call_0", "alpha", false)),
+      "Read a.txt\nalpha"
+    );
+    let write = call("write", serde_json::json!({"path": "b", "content": "x"}));
+    assert_eq!(
+      tool_log(
+        &write,
+        &Message::tool_result("call_0", "Wrote b\n+x", false)
+      ),
+      "Write b"
+    );
+    assert_eq!(
+      tool_log(
+        &write,
+        &Message::tool_result("call_0", "Tool failed: no", true)
+      ),
+      "Write b\nTool failed: no"
+    );
+    let shell = call("shell", serde_json::json!({"command": "a\nb"}));
+    assert_eq!(tool_title(&shell), "Shell a\\nb");
   }
 }
 

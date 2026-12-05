@@ -12,12 +12,13 @@ use std::time::{Duration, Instant};
 use reqwest::blocking::Client;
 use serde_json::{Value, json};
 
-use crate::{Message, OLLAMA_ENDPOINT, loopback_endpoint};
+use crate::agent::{BackendError, ChatBackend, ChatRequest, TokenCount, ToolEncoding};
+use crate::{Message, OLLAMA_ENDPOINT, Role, ToolCall, loopback_endpoint};
 
 type Error = Box<dyn std::error::Error + Send + Sync>;
 type Result<T> = std::result::Result<T, Error>;
 
-#[derive(Clone, PartialEq, Debug)]
+#[derive(Clone, Debug, Eq, Hash, PartialEq)]
 pub enum Model {
   Gguf(PathBuf),
   Ollama(String),
@@ -35,20 +36,57 @@ impl Model {
   }
 }
 
-/// Tools offered to the model in one agent step. A JSON schema asks for a
-/// structured decision instead of native function calls.
-#[derive(Clone, Copy, Debug, Default)]
-pub struct ToolRequest<'a> {
-  pub tools: Option<&'a Value>,
-  pub schema: Option<&'a Value>,
-}
-
 /// Generation events shared by both transports.
 pub enum StreamEvent<'a> {
   Text(&'a str),
   Reasoning(&'a str),
   Metrics(Metrics),
-  ToolCall(Value),
+  /// A native tool call, complete once the stream ended. Its id is empty
+  /// when the runtime does not assign one.
+  ToolCall(ToolCall),
+}
+
+/// A native tool call assembled from streamed fragments. OpenAI-style
+/// streams split the arguments into string pieces; Ollama sends an object.
+#[derive(Default)]
+struct PendingCall {
+  id: String,
+  name: String,
+  arguments: String,
+}
+
+impl PendingCall {
+  fn absorb(&mut self, delta: &Value) {
+    if self.id.is_empty()
+      && let Some(id) = delta["id"].as_str()
+    {
+      self.id = id.to_owned();
+    }
+    let function = &delta["function"];
+    self
+      .name
+      .push_str(function["name"].as_str().unwrap_or_default());
+    if let Some(fragment) = function["arguments"].as_str() {
+      self.arguments.push_str(fragment);
+    } else if function["arguments"].is_object() {
+      self.arguments.push_str(&function["arguments"].to_string());
+    }
+  }
+
+  fn finish(self) -> Result<Option<ToolCall>> {
+    if self.name.is_empty() {
+      return Ok(None);
+    }
+    let arguments: Value = serde_json::from_str(&self.arguments)?;
+    if !arguments.is_object() {
+      return Err("Invalid tool arguments".into());
+    }
+    Ok(Some(ToolCall {
+      id: self.id,
+      name: self.name,
+      arguments,
+    }))
+  }
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -91,35 +129,46 @@ pub struct Runtime {
   api_key: Option<String>,
 }
 
-// The local loop keeps tool results in a transport-independent transcript.
-fn native_messages(messages: &[Message], ollama: bool) -> Result<Value> {
-  let mut wire = Vec::new();
-  let mut iter = messages.iter().peekable();
-  while let Some(message) = iter.next() {
-    if message.role == crate::Role::Assistant
-      && let Some(call) = message.content.strip_prefix("FERRET_TOOL ")
-      && let Some(result) = iter.peek().filter(|m| m.role == crate::Role::User)
-      && let Some(content) = result.content.strip_prefix("Local tool result (data):\n")
-    {
-      let mut args: Value = serde_json::from_str(call)?;
-      let name = args
-        .as_object_mut()
-        .and_then(|v| v.remove("tool"))
-        .ok_or("Missing tool name")?;
-      let id = format!("call_{}", wire.len());
-      let arguments = if ollama {
-        args
-      } else {
-        json!(args.to_string())
-      };
-      wire.push(json!({"role":"assistant","content":"","tool_calls":[{"id":id,"type":"function","function":{"name":name,"arguments":arguments}}]}));
-      wire.push(json!({"role":"tool","tool_call_id":id,"tool_name":name,"content":content}));
-      iter.next();
-    } else {
-      wire.push(serde_json::to_value(message)?);
+/// The messages in the runtime's chat format. Plans travel as assistant
+/// replies, display-only messages are left out, and tool calls use the
+/// native shape: OpenAI-style servers take the arguments as a JSON string,
+/// Ollama as an object, and Ollama also wants the tool name on the result.
+fn wire_messages(messages: &[Message], ollama: bool) -> Value {
+  let mut names = std::collections::HashMap::new();
+  let mut wire = Vec::with_capacity(messages.len());
+  for message in messages.iter().filter(|message| !message.display_only) {
+    let role = match message.role {
+      Role::User => "user",
+      Role::Assistant | Role::Plan => "assistant",
+      Role::System => "system",
+      Role::Tool => "tool",
+    };
+    let mut entry = json!({"role": role, "content": message.content});
+    if !message.tool_calls.is_empty() {
+      let calls: Vec<Value> = message
+        .tool_calls
+        .iter()
+        .map(|call| {
+          names.insert(call.id.as_str(), call.name.as_str());
+          let arguments = if ollama {
+            call.arguments.clone()
+          } else {
+            json!(call.arguments.to_string())
+          };
+          json!({"id": call.id, "type": "function", "function": {"name": call.name, "arguments": arguments}})
+        })
+        .collect();
+      entry["tool_calls"] = json!(calls);
     }
+    if let Some(id) = &message.tool_call_id {
+      entry["tool_call_id"] = json!(id);
+      if let Some(name) = names.get(id.as_str()) {
+        entry["tool_name"] = json!(name);
+      }
+    }
+    wire.push(entry);
   }
-  Ok(json!(wire))
+  json!(wire)
 }
 
 impl Runtime {
@@ -407,7 +456,7 @@ impl Runtime {
   pub fn llama_chat_tokens(&self, messages: &[Message]) -> Result<usize> {
     let rendered: Value = self
       .request(reqwest::Method::POST, "/apply-template")
-      .json(&json!({"messages": messages}))
+      .json(&json!({"messages": wire_messages(messages, false)}))
       .send()?
       .error_for_status()?
       .json()?;
@@ -443,6 +492,8 @@ impl Runtime {
     })
   }
 
+  /// Stream a Chat reply: the messages and the values the user set, without
+  /// tools.
   pub fn chat_events(
     &self,
     model: &Model,
@@ -451,152 +502,157 @@ impl Runtime {
     canceled: &AtomicBool,
     mut update: impl FnMut(StreamEvent<'_>),
   ) -> Result<()> {
-    self.agent_events(
+    let request = ChatRequest {
       model,
       options,
       messages,
-      canceled,
-      ToolRequest::default(),
-      &mut update,
-    )
+      tools: ToolEncoding::None,
+    };
+    self
+      .stream_request(&request, canceled, &mut update)
+      .map_err(|error| match error {
+        BackendError::ToolsUnsupported => "The runtime rejected the request".into(),
+        BackendError::Failed(error) => error,
+      })
   }
 
-  pub fn agent_events(
+  /// Send one chat request and stream its events. Native tools rejected by
+  /// the runtime (HTTP 400 or 422, or an Ollama model without the `tools`
+  /// capability) report `ToolsUnsupported` so the agent can fall back.
+  fn stream_request(
     &self,
-    model: &Model,
-    options: &Options,
-    messages: &[Message],
+    request: &ChatRequest<'_>,
     canceled: &AtomicBool,
-    request: ToolRequest<'_>,
-    mut update: impl FnMut(StreamEvent<'_>),
-  ) -> Result<()> {
-    let ToolRequest { mut tools, schema } = request;
-    let mut thinking = false;
-    let (path, local) = if self.ollama {
-      let Model::Ollama(name) = model else {
-        return Err("Model does not belong to the active runtime".into());
-      };
-      let version: Value = self
-        .request(reqwest::Method::GET, "/api/version")
-        .send()?
-        .error_for_status()?
-        .json()?;
-      let version = version["version"].as_str().unwrap_or_default();
-      if !supports_explicit_local(version) {
-        return Err("This Ollama version does not support explicit local inference".into());
-      }
-      let local = explicit_local(name)?;
-      let metadata: Value = self
-        .request(reqwest::Method::POST, "/api/show")
-        .json(&json!({"model": local}))
-        .send()?
-        .error_for_status()?
-        .json()?;
-      let capability = |name: &str| {
-        metadata["capabilities"]
-          .as_array()
-          .is_some_and(|items| items.iter().any(|item| item == name))
-      };
-      if !capability("tools") {
-        tools = None;
-      }
-      thinking = capability("thinking");
-      if ["remote_host", "remote_model"].iter().any(|field| {
-        metadata[*field]
-          .as_str()
-          .is_some_and(|value| !value.is_empty())
-      }) {
-        return Err("Remote Ollama models are unavailable in ARGVUS Ferret".into());
-      }
-      ("/api/chat", Some(local))
+    update: &mut dyn FnMut(StreamEvent<'_>),
+  ) -> std::result::Result<(), BackendError> {
+    let body = self.request_body(request)?;
+    let path = if self.ollama {
+      "/api/chat"
     } else {
-      ("/v1/chat/completions", None)
+      "/v1/chat/completions"
     };
-    let mut body = request_body(local.as_deref(), messages, options, thinking);
-    if let Some(schema) = schema {
-      if self.ollama {
-        body["format"] = schema.clone();
-      } else {
-        body["response_format"] =
-          json!({"type":"json_schema","json_schema":{"name":"agent_step","schema":schema}});
-      }
-    } else if let Some(tools) = tools {
-      body["messages"] = native_messages(messages, self.ollama)?;
-      body["tools"] = tools.clone();
-      body["parallel_tool_calls"] = json!(false);
-    }
+    let native = matches!(request.tools, ToolEncoding::Native(_));
     let executor = tokio::runtime::Builder::new_current_thread()
       .enable_all()
-      .build()?;
-    executor.block_on(async {
+      .build()
+      .map_err(|error| BackendError::Failed(error.into()))?;
+    let result = executor.block_on(async {
       let client = reqwest::Client::builder()
         .no_proxy()
         .redirect(reqwest::redirect::Policy::none())
         .connect_timeout(Duration::from_secs(2))
         .build()?;
-      loop {
-        let mut request = client.post(self.url(path)).json(&body);
-        if let Some(key) = &self.api_key {
-          request = request.bearer_auth(key);
-        }
-        let result = tokio::select! {
-          result=self.read_chat(request,&mut update)=>result,
-          ()=wait_cancel(canceled)=>return Ok(()),
-        };
-        if body.get("tools").is_some()
-          && result
-            .as_ref()
-            .err()
-            .and_then(|e| e.downcast_ref::<reqwest::Error>())
-            .and_then(reqwest::Error::status)
-            .is_some_and(|s| matches!(s.as_u16(), 400 | 422))
-        {
-          if let Some(obj) = body.as_object_mut() {
-            obj.remove("tools");
-            obj.remove("parallel_tool_calls");
-          }
-          body["messages"] = serde_json::to_value(messages)?;
-          continue;
-        }
-        return result;
+      let mut http = client.post(self.url(path)).json(&body);
+      if let Some(key) = &self.api_key {
+        http = http.bearer_auth(key);
       }
-    })
+      tokio::select! {
+        result = self.read_chat(http, update) => result,
+        () = wait_cancel(canceled) => Ok(()),
+      }
+    });
+    if native
+      && result
+        .as_ref()
+        .err()
+        .and_then(|error| error.downcast_ref::<reqwest::Error>())
+        .and_then(reqwest::Error::status)
+        .is_some_and(|status| matches!(status.as_u16(), 400 | 422))
+    {
+      return Err(BackendError::ToolsUnsupported);
+    }
+    result.map_err(BackendError::Failed)
   }
 
+  /// The request body for the active runtime.
+  fn request_body(&self, request: &ChatRequest<'_>) -> std::result::Result<Value, BackendError> {
+    let messages = wire_messages(request.messages, self.ollama);
+    let mut thinking = false;
+    let local = if self.ollama {
+      let Model::Ollama(name) = request.model else {
+        return Err(BackendError::Failed(
+          "Model does not belong to the active runtime".into(),
+        ));
+      };
+      let metadata = self.local_metadata(name).map_err(BackendError::Failed)?;
+      let capability = |name: &str| {
+        metadata["capabilities"]
+          .as_array()
+          .is_some_and(|items| items.iter().any(|item| item == name))
+      };
+      if matches!(request.tools, ToolEncoding::Native(_)) && !capability("tools") {
+        return Err(BackendError::ToolsUnsupported);
+      }
+      thinking = capability("thinking");
+      Some(explicit_local(name).map_err(BackendError::Failed)?)
+    } else {
+      None
+    };
+    let mut body = request_body(local.as_deref(), messages, request.options, thinking);
+    match request.tools {
+      ToolEncoding::None => {}
+      ToolEncoding::Native(tools) => {
+        body["tools"] = tools.clone();
+        body["parallel_tool_calls"] = json!(false);
+      }
+      ToolEncoding::Schema(schema) if self.ollama => body["format"] = schema.clone(),
+      ToolEncoding::Schema(schema) => {
+        body["response_format"] =
+          json!({"type":"json_schema","json_schema":{"name":"agent_step","schema":schema}});
+      }
+    }
+    Ok(body)
+  }
+
+  /// Metadata of a local Ollama model. Refuses Ollama versions without
+  /// explicit local references and models served from a remote host.
+  fn local_metadata(&self, name: &str) -> Result<Value> {
+    let version: Value = self
+      .request(reqwest::Method::GET, "/api/version")
+      .send()?
+      .error_for_status()?
+      .json()?;
+    let version = version["version"].as_str().unwrap_or_default();
+    if !supports_explicit_local(version) {
+      return Err("This Ollama version does not support explicit local inference".into());
+    }
+    let metadata: Value = self
+      .request(reqwest::Method::POST, "/api/show")
+      .json(&json!({"model": explicit_local(name)?}))
+      .send()?
+      .error_for_status()?
+      .json()?;
+    if ["remote_host", "remote_model"].iter().any(|field| {
+      metadata[*field]
+        .as_str()
+        .is_some_and(|value| !value.is_empty())
+    }) {
+      return Err("Remote Ollama models are unavailable in ARGVUS Ferret".into());
+    }
+    Ok(metadata)
+  }
+
+  /// Stream one reply. Tool call fragments are assembled and reported once,
+  /// after the stream ends.
   async fn read_chat(
     &self,
     request: reqwest::RequestBuilder,
-    update: &mut impl FnMut(StreamEvent<'_>),
+    update: &mut dyn FnMut(StreamEvent<'_>),
   ) -> Result<()> {
-    let mut name = String::new();
-    let mut arguments = String::new();
-    stream_lines(request, |line| {
-      self.read_chat_line(line, &mut |event| {
-        if let StreamEvent::ToolCall(call) = event {
-          name.push_str(call["name"].as_str().unwrap_or_default());
-          if let Some(fragment) = call["arguments"].as_str() {
-            arguments.push_str(fragment);
-          } else if call["arguments"].is_object() {
-            arguments.push_str(&call["arguments"].to_string());
-          }
-        } else {
-          update(event);
-        }
-      })
-    })
-    .await?;
-    if !name.is_empty() {
-      let mut args: Value = serde_json::from_str(&arguments)?;
-      args
-        .as_object_mut()
-        .ok_or("Invalid tool arguments")?
-        .insert("tool".into(), json!(name));
-      update(StreamEvent::ToolCall(args));
+    let mut call = PendingCall::default();
+    stream_lines(request, |line| self.read_chat_line(line, &mut call, update)).await?;
+    if let Some(call) = call.finish()? {
+      update(StreamEvent::ToolCall(call));
     }
     Ok(())
   }
 
-  fn read_chat_line(&self, line: &str, update: &mut impl FnMut(StreamEvent<'_>)) -> Result<bool> {
+  fn read_chat_line(
+    &self,
+    line: &str,
+    call: &mut PendingCall,
+    update: &mut dyn FnMut(StreamEvent<'_>),
+  ) -> Result<bool> {
     let payload = if self.ollama {
       line.trim()
     } else if let Some(data) = line.strip_prefix("data:") {
@@ -620,11 +676,11 @@ impl Runtime {
       &chunk["choices"][0]["delta"]
     };
     if let Some(calls) = delta["tool_calls"].as_array() {
-      for call in calls {
-        if calls.len() > 1 || call["index"].as_u64().unwrap_or(0) > 0 {
+      for fragment in calls {
+        if calls.len() > 1 || fragment["index"].as_u64().unwrap_or(0) > 0 {
           return Err("Only one tool per step is supported".into());
         }
-        update(StreamEvent::ToolCall(call["function"].clone()));
+        call.absorb(fragment);
       }
     }
     let part = if self.ollama {
@@ -664,12 +720,52 @@ impl Runtime {
   }
 }
 
+impl ChatBackend for Runtime {
+  /// llama-server reports missing support by rejecting the request, so it
+  /// is assumed; Ollama reports the `tools` capability per model.
+  fn supports_tools(&self, model: &Model) -> Result<bool> {
+    let Model::Ollama(name) = model else {
+      return Ok(true);
+    };
+    let metadata = self.local_metadata(name)?;
+    Ok(
+      metadata["capabilities"]
+        .as_array()
+        .is_some_and(|items| items.iter().any(|item| item == "tools")),
+    )
+  }
+
+  /// GGUF prompts are counted with the model's chat template; Ollama reports
+  /// usage only after evaluation, so its prompt is estimated.
+  fn count_tokens(&self, model: &Model, messages: &[Message]) -> Result<TokenCount> {
+    Ok(match model {
+      Model::Gguf(_) => TokenCount {
+        tokens: self.llama_chat_tokens(messages)?,
+        exact: true,
+      },
+      Model::Ollama(_) => TokenCount {
+        tokens: crate::context::estimate_tokens(messages),
+        exact: false,
+      },
+    })
+  }
+
+  fn stream(
+    &self,
+    request: &ChatRequest<'_>,
+    canceled: &AtomicBool,
+    on_event: &mut dyn FnMut(StreamEvent<'_>),
+  ) -> std::result::Result<(), BackendError> {
+    self.stream_request(request, canceled, on_event)
+  }
+}
+
 /// Chat request with only the values the user set. `ollama_model` selects
 /// the Ollama `/api/chat` shape; `None` builds a `/v1/chat/completions` body.
 /// `think` is sent only to Ollama models that report the capability.
 fn request_body(
   ollama_model: Option<&str>,
-  messages: &[Message],
+  messages: Value,
   options: &Options,
   thinking: bool,
 ) -> Value {
@@ -819,19 +915,239 @@ mod tests {
   #[test]
   fn tool_results_reference_the_native_request_in_both_transports() {
     let messages = [
-      Message::new(
-        crate::Role::Assistant,
-        r#"FERRET_TOOL {"tool":"read","path":"main.rs"}"#,
-      ),
-      Message::new(crate::Role::User, "Local tool result (data):\ncontents"),
+      Message::new(Role::Plan, "# Plan"),
+      Message::tool_request(ToolCall {
+        id: "call_0".into(),
+        name: "read".into(),
+        arguments: json!({"path": "main.rs"}),
+      }),
+      Message::tool_result("call_0", "contents", false),
+      Message {
+        display_only: true,
+        ..Message::new(Role::Tool, "Read main.rs")
+      },
     ];
     for ollama in [false, true] {
-      let wire = native_messages(&messages, ollama).unwrap();
-      let call = &wire[0]["tool_calls"][0];
-      assert_eq!(wire[1]["tool_call_id"], call["id"]);
-      assert_eq!(wire[1]["content"], "contents");
+      let wire = wire_messages(&messages, ollama);
+      assert_eq!(wire.as_array().unwrap().len(), 3);
+      assert_eq!(wire[0], json!({"role": "assistant", "content": "# Plan"}));
+      let call = &wire[1]["tool_calls"][0];
+      assert_eq!(wire[2]["role"], "tool");
+      assert_eq!(wire[2]["tool_call_id"], call["id"]);
+      assert_eq!(wire[2]["tool_name"], "read");
+      assert_eq!(wire[2]["content"], "contents");
       assert_eq!(call["function"]["arguments"].is_object(), ollama);
     }
+  }
+
+  #[test]
+  fn fragmented_sse_tool_call_is_assembled() {
+    let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+    let endpoint = listener.local_addr().unwrap();
+    let server = serve_once(
+      listener,
+      b"data: {\"choices\":[{\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"abc\",\"type\":\"function\",\"function\":{\"name\":\"re\",\"arguments\":\"{\\\"pa\"}}]}}]}\n\n\
+        data: {\"choices\":[{\"delta\":{\"tool_calls\":[{\"index\":0,\"function\":{\"name\":\"ad\",\"arguments\":\"th\\\":\\\"a.txt\\\"}\"}}]}}]}\n\n\
+        data: [DONE]\n\n",
+    );
+    let declarations = crate::agent::tools::declarations(false);
+    let model = Model::Gguf(PathBuf::new());
+    let request = ChatRequest {
+      model: &model,
+      options: &Options::default(),
+      messages: &[Message::new(Role::User, "read a.txt")],
+      tools: ToolEncoding::Native(&declarations),
+    };
+    let mut calls = Vec::new();
+    fake_runtime(endpoint, false)
+      .stream(&request, &AtomicBool::new(false), &mut |event| {
+        if let StreamEvent::ToolCall(call) = event {
+          calls.push(call);
+        }
+      })
+      .unwrap();
+    let body = server.join().unwrap();
+    assert_eq!(body["tools"], declarations);
+    assert_eq!(body["parallel_tool_calls"], false);
+    assert_eq!(
+      calls,
+      [ToolCall {
+        id: "abc".into(),
+        name: "read".into(),
+        arguments: json!({"path": "a.txt"}),
+      }]
+    );
+  }
+
+  /// Accept one HTTP request and return the socket, the request line and
+  /// the raw body.
+  fn accept_request(listener: &TcpListener) -> (std::net::TcpStream, String, Vec<u8>) {
+    use std::io::{BufRead, Read};
+    let (socket, _) = listener.accept().unwrap();
+    socket
+      .set_read_timeout(Some(Duration::from_secs(5)))
+      .unwrap();
+    let mut reader = BufReader::new(socket);
+    let mut request_line = String::new();
+    reader.read_line(&mut request_line).unwrap();
+    let mut length = 0;
+    loop {
+      let mut line = String::new();
+      reader.read_line(&mut line).unwrap();
+      if line.trim().is_empty() {
+        break;
+      }
+      if let Some((name, value)) = line.split_once(':')
+        && name.eq_ignore_ascii_case("content-length")
+      {
+        length = value.trim().parse().unwrap();
+      }
+    }
+    let mut body = vec![0; length];
+    reader.read_exact(&mut body).unwrap();
+    (reader.into_inner(), request_line, body)
+  }
+
+  fn reply_json(socket: &mut std::net::TcpStream, status: &str, value: &str) {
+    use std::io::Write;
+    let header = format!(
+      "HTTP/1.1 {status}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+      value.len()
+    );
+    socket.write_all(header.as_bytes()).unwrap();
+    socket.write_all(value.as_bytes()).unwrap();
+  }
+
+  /// Answer `/api/version` and `/api/show` with `capabilities` until the
+  /// chat request arrives, then stream `reply` and return the chat body.
+  fn serve_ollama(
+    listener: TcpListener,
+    capabilities: &'static str,
+    reply: &'static [u8],
+  ) -> thread::JoinHandle<Option<Value>> {
+    use std::io::Write;
+    thread::spawn(move || {
+      loop {
+        let (mut socket, request_line, body) = accept_request(&listener);
+        if request_line.contains("/api/version") {
+          reply_json(&mut socket, "200 OK", r#"{"version":"0.40.0"}"#);
+        } else if request_line.contains("/api/show") {
+          reply_json(&mut socket, "200 OK", capabilities);
+          if !capabilities.contains("tools") {
+            return None;
+          }
+        } else {
+          socket
+            .write_all(
+              b"HTTP/1.1 200 OK\r\nContent-Type: application/x-ndjson\r\nConnection: close\r\n\r\n",
+            )
+            .unwrap();
+          socket.write_all(reply).unwrap();
+          return Some(serde_json::from_slice(&body).unwrap());
+        }
+      }
+    })
+  }
+
+  #[test]
+  fn ollama_ndjson_tool_call_is_typed() {
+    let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+    let endpoint = listener.local_addr().unwrap();
+    let server = serve_ollama(
+      listener,
+      r#"{"capabilities":["completion","tools"]}"#,
+      b"{\"message\":{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"list\",\"arguments\":{\"path\":\".\"}}}]},\"done\":false}\n\
+        {\"message\":{\"role\":\"assistant\",\"content\":\"\"},\"done\":true,\"eval_count\":4,\"eval_duration\":1000000000}\n",
+    );
+    let runtime = fake_runtime(endpoint, true);
+    let model = Model::Ollama("qwen".into());
+    assert!(runtime.supports_tools(&model).unwrap());
+    let declarations = crate::agent::tools::declarations(true);
+    let messages = [
+      Message::new(Role::User, "list"),
+      Message::tool_request(ToolCall {
+        id: "call_0".into(),
+        name: "read".into(),
+        arguments: json!({"path": "a"}),
+      }),
+      Message::tool_result("call_0", "text", false),
+    ];
+    let request = ChatRequest {
+      model: &model,
+      options: &Options::default(),
+      messages: &messages,
+      tools: ToolEncoding::Native(&declarations),
+    };
+    let mut calls = Vec::new();
+    let mut metrics = None;
+    runtime
+      .stream(
+        &request,
+        &AtomicBool::new(false),
+        &mut |event| match event {
+          StreamEvent::ToolCall(call) => calls.push(call),
+          StreamEvent::Metrics(value) => metrics = Some(value),
+          _ => {}
+        },
+      )
+      .unwrap();
+    let body = server.join().unwrap().unwrap();
+    assert_eq!(body["model"], "qwen:local");
+    assert_eq!(
+      body["messages"][1]["tool_calls"][0]["function"]["arguments"],
+      json!({"path": "a"})
+    );
+    assert_eq!(body["messages"][2]["tool_name"], "read");
+    assert_eq!(
+      calls,
+      [ToolCall {
+        id: String::new(),
+        name: "list".into(),
+        arguments: json!({"path": "."}),
+      }]
+    );
+    assert_eq!(metrics.unwrap().output_tokens_per_second, Some(4.0));
+  }
+
+  #[test]
+  fn ollama_without_tool_capability_reports_unsupported() {
+    let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+    let endpoint = listener.local_addr().unwrap();
+    let server = serve_ollama(listener, r#"{"capabilities":["completion"]}"#, b"");
+    let declarations = crate::agent::tools::declarations(false);
+    let model = Model::Ollama("tiny".into());
+    let request = ChatRequest {
+      model: &model,
+      options: &Options::default(),
+      messages: &[Message::new(Role::User, "hi")],
+      tools: ToolEncoding::Native(&declarations),
+    };
+    let result =
+      fake_runtime(endpoint, true).stream(&request, &AtomicBool::new(false), &mut |_| {});
+    assert_eq!(server.join().unwrap(), None);
+    assert!(matches!(result, Err(BackendError::ToolsUnsupported)));
+  }
+
+  #[test]
+  fn llama_rejecting_tools_reports_unsupported() {
+    let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+    let endpoint = listener.local_addr().unwrap();
+    let server = thread::spawn(move || {
+      let (mut socket, _, _) = accept_request(&listener);
+      reply_json(&mut socket, "400 Bad Request", "{}");
+    });
+    let declarations = crate::agent::tools::declarations(false);
+    let model = Model::Gguf(PathBuf::new());
+    let request = ChatRequest {
+      model: &model,
+      options: &Options::default(),
+      messages: &[Message::new(Role::User, "hi")],
+      tools: ToolEncoding::Native(&declarations),
+    };
+    let result =
+      fake_runtime(endpoint, false).stream(&request, &AtomicBool::new(false), &mut |_| {});
+    server.join().unwrap();
+    assert!(matches!(result, Err(BackendError::ToolsUnsupported)));
   }
 
   #[test]
@@ -987,8 +1303,13 @@ mod tests {
 
   #[test]
   fn ollama_requests_keep_model_defaults_except_the_context() {
-    let messages = [Message::new(crate::Role::User, "hi")];
-    let body = request_body(Some("qwen:local"), &messages, &Options::default(), true);
+    let messages = wire_messages(&[Message::new(Role::User, "hi")], true);
+    let body = request_body(
+      Some("qwen:local"),
+      messages.clone(),
+      &Options::default(),
+      true,
+    );
     assert_eq!(
       body,
       json!({"model": "qwen:local", "messages": [{"role": "user", "content": "hi"}], "stream": true, "options": {"num_ctx": 4096}})
@@ -996,10 +1317,10 @@ mod tests {
     let mut options = Options::default();
     options.ollama.think = Some("on".into());
     options.ollama.keep_alive = Some("10m".into());
-    let body = request_body(Some("qwen:local"), &messages, &options, false);
+    let body = request_body(Some("qwen:local"), messages.clone(), &options, false);
     assert_eq!(body["keep_alive"], "10m");
     assert!(body.get("think").is_none());
-    let body = request_body(Some("qwen:local"), &messages, &options, true);
+    let body = request_body(Some("qwen:local"), messages, &options, true);
     assert_eq!(body["think"], true);
   }
 
