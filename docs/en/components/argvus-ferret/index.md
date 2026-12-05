@@ -141,7 +141,8 @@ The footer shows the current mode. Shift+Tab cycles the modes, and `/chat`, `/pl
 | Ctrl+T | Expand command and tool output |
 | PgUp / PgDn | Scroll the conversation |
 | Ctrl+O | Copy the last answer as Markdown |
-| F6 / F7 | Approve or decline a plan or a file operation |
+| F6 / F7 | Approve or decline a plan or a tool call |
+| y / n / a / s | At a tool approval: allow, decline with an optional reason, always allow this tool, stop the turn |
 | Esc | Interrupt the answer or the command |
 | Ctrl+C / Ctrl+C Ctrl+C | Clear the prompt / exit |
 | Ctrl+D × 2 | Delete the conversation |
@@ -266,6 +267,25 @@ These values travel with each request and apply to the next message without a re
 | `keep_alive` | — | duration such as `5m`, `1h`, `0` or `-1` | How long Ollama keeps the model loaded. `-1` keeps it loaded. |
 | `think` | — | `on`, `off` | Reasoning of models that support it. Sent only to those models. |
 
+### Agent settings (Plan and Build)
+
+| Setting | Flags | Values | Meaning |
+|---|---|---|---|
+| `max_steps` | — | 1 to 1024 | Model steps one Plan or Build turn may take. Default: 16. |
+
+A turn also stops when the model requests the same tool call, with the same arguments, for the third time.
+
+### Shell settings (Build)
+
+These values are global: a model cannot override them.
+
+| Setting | Flags | Values | Meaning |
+|---|---|---|---|
+| `shell_allow` | — | commands separated by commas, such as `cargo check, cargo test, git status, git diff` | Commands that run in the sandbox without confirmation: in Automatic even with network, in Read only even though commands otherwise ask. A command matches when its first words are an entry and it contains none of `;`, `&`, `\|`, `>`, `<`, a backtick or `$(`. Empty by default. |
+| `ro_binds` | — | directories separated by commas, such as `~/.cargo/bin, ~/.rustup` | Directories mounted read-only in the sandbox at the same path. `~/` is your home directory. Their `bin` directories come first in `PATH`. |
+
+In `/set`, a list takes the following words up to the next setting, for example `/set shell_allow=cargo check, cargo test`.
+
 ### Arguments managed by Ferret
 
 Ferret always starts `llama-server` with the model, `--host 127.0.0.1`, a free port, a random API key, `--offline`, `--no-webui`, `--jinja`, `--parallel 1` and `--no-context-shift`. `extra_args` rejects options that open the server to the network, enable its web interface, tools or agent, or load another model, such as `--host`, `--port`, `--api-key`, `-m` and `-hf`. An option that has its own setting, such as `-c`, is refused with the name of that setting.
@@ -274,16 +294,20 @@ Ferret always starts `llama-server` with the model, `--host 127.0.0.1`, a free p
 
 After each answer, the status line shows `[ Prompt: … t/s | Generation: … t/s ]`, as `llama-cli` does, and the context in use. When a conversation no longer fits in the context, Ferret leaves the oldest turns out of the request and shows a warning. They remain in the saved conversation. Ferret reserves `max_tokens`, or a quarter of the context, for the answer.
 
+In Plan and Build, Ferret first replaces the oldest tool results with a short note that tells the model how to read them again, keeping the latest result whole; only then does it leave turns out. With a context below 8192 tokens, Plan and Build show a warning: Alt+S opens the settings to raise it.
+
 ## Permissions
 
 `/permissions` chooses what Build can do:
 
 - **Ask**: confirm network access and access outside the project. Commands run in a Bubblewrap sandbox without network.
-- **Automatic**: like Ask, and also allows a predefined network check.
-- **Full access**: run Build tools without confirmation, directly under your account.
-- **Read only**: confirm file changes. Commands see the project as read-only.
+- **Automatic**: like Ask, and also runs the commands of `shell_allow` with network without confirmation.
+- **Full access**: run Build tools without confirmation, directly under your account, except for files outside the working directory.
+- **Read only**: confirm file changes and commands. Commands see the project as read-only; those of `shell_allow` run without confirmation.
 
-Deleting a file and overwriting a file that changed always ask for confirmation: F6 approves and F7 declines. File edits show only the operation and the file path; Ctrl+T shows the tool results. Changing the working directory returns the permission to Ask.
+Deleting a file, overwriting a file that changed and any file outside the working directory always ask for confirmation. At an approval, y or F6 allows; n declines and lets you type a reason that the model reads (Enter sends it, F7 declines without one); a allows the same tool for the same reason until you start or open another conversation or change the working directory; s stops the turn. File edits show only the operation and the file path; Ctrl+T shows the tool results. Changing the working directory returns the permission to Ask.
+
+In the sandbox, the home directory is empty except for the `ro_binds` directories, Cargo uses a temporary `CARGO_HOME`, and `/etc/ssl` and `/etc/ld.so.cache` are available.
 
 ## Files and configuration
 
@@ -293,7 +317,8 @@ Deleting a file and overwriting a file that changed always ask for confirmation:
   - `default_model`: the model selected at startup;
   - `model_directory`: the model directory;
   - `inference`: the global inference settings;
-  - `models`: the values of each model.
+  - `models`: the values of each model;
+  - `shell`: `allow` and `ro_binds`, the shell settings.
 
 Settings stored by older versions are converted on the next start. Values equal to the old defaults are removed, so the model defaults apply. Data in `$XDG_DATA_HOME/argvus/prompt` moves to `$XDG_DATA_HOME/argvus/ferret`.
 

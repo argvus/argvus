@@ -141,6 +141,7 @@ Alt bilgi geçerli kipi gösterir. Shift+Tab kipler arasında geçiş yapar; `/c
 | Ctrl+T | Komut ve araç çıktısını genişlet |
 | PgUp / PgDn | Sohbeti kaydır |
 | Ctrl+O | Son yanıtı Markdown olarak kopyala |
+| y / n / a / s | Araç onayında: izin ver, isteğe bağlı bir gerekçeyle reddet, bu araca her zaman izin ver, turu durdur |
 | F6 / F7 | Planı veya dosya işlemini onayla / reddet |
 | Esc | Yanıtı veya komutu durdur |
 | Ctrl+C / Ctrl+C Ctrl+C | Girdiyi temizle / çık |
@@ -266,6 +267,25 @@ Bu değerler her istekle gider ve yeniden başlatma olmadan sonraki mesajdan iti
 | `keep_alive` | — | `5m`, `1h`, `0` veya `-1` gibi bir süre | Ollama'nın modeli ne kadar süre yüklü tutacağı. `-1` sürekli yüklü tutar. |
 | `think` | — | `on`, `off` | Destekleyen modellerde akıl yürütme. Yalnızca bu modellere gönderilir. |
 
+### Ajan ayarları (Plan ve Build)
+
+| Ayar | Bayraklar | Değerler | Anlamı |
+|---|---|---|---|
+| `max_steps` | — | 1 ile 1024 arası | Bir Plan veya Build turunun atabileceği model adımı sayısı. Varsayılan: 16. |
+
+Model aynı araç çağrısını aynı bağımsız değişkenlerle üçüncü kez istediğinde de tur durur.
+
+### Kabuk ayarları (Build)
+
+Bu değerler geneldir: bir model bunları geçersiz kılamaz.
+
+| Ayar | Bayraklar | Değerler | Anlamı |
+|---|---|---|---|
+| `shell_allow` | — | virgülle ayrılmış komutlar, örneğin `cargo check, cargo test, git status, git diff` | Korumalı alanda onay almadan çalışan komutlar: Otomatik düzeyde ağla birlikte bile, Salt okunur düzeyde komutlar normalde onay istese bile. Bir komut, ilk sözcükleri bir girdiyle eşleştiğinde ve `;`, `&`, `\|`, `>`, `<`, ters tırnak veya `$(` içermediğinde eşleşir. Varsayılan olarak boştur. |
+| `ro_binds` | — | virgülle ayrılmış dizinler, örneğin `~/.cargo/bin, ~/.rustup` | Korumalı alana aynı yolda salt okunur bağlanan dizinler. `~/` ev dizininizdir. Aralarındaki `bin` dizinleri `PATH` içinde önce gelir. |
+
+`/set` içinde bir liste, sonraki ayara kadar gelen sözcükleri alır; örneğin `/set shell_allow=cargo check, cargo test`.
+
 ### Ferret'in yönettiği bağımsız değişkenler
 
 Ferret, `llama-server` uygulamasını her zaman model, `--host 127.0.0.1`, boş bir bağlantı noktası, rastgele bir API anahtarı, `--offline`, `--no-webui`, `--jinja`, `--parallel 1` ve `--no-context-shift` ile başlatır. `extra_args`, sunucuyu ağa açan, web arayüzünü, araçlarını veya ajanını etkinleştiren ya da başka bir model yükleyen seçenekleri reddeder; örneğin `--host`, `--port`, `--api-key`, `-m` ve `-hf`. `-c` gibi kendi ayarı olan bir seçenek, o ayarın adı belirtilerek reddedilir.
@@ -274,16 +294,18 @@ Ferret, `llama-server` uygulamasını her zaman model, `--host 127.0.0.1`, boş 
 
 Her yanıttan sonra durum satırı, `llama-cli` gibi `[ Prompt: … t/s | Generation: … t/s ]` bilgisini ve kullanılan bağlamı gösterir. Sohbet bağlama sığmadığında Ferret en eski turları istekten çıkarır ve bir uyarı gösterir. Bu turlar kaydedilen sohbette kalır. Ferret yanıt için `max_tokens` değerini veya bağlamın dörtte birini ayırır.
 
+Plan ve Build'de Ferret önce en eski araç sonuçlarını, modele bunları nasıl yeniden okuyacağını söyleyen kısa bir notla değiştirir ve en son sonucu eksiksiz tutar; turları ancak bundan sonra çıkarır. Bağlam 8192 belirtecin altındaysa Plan ve Build bir uyarı gösterir: Alt+S, bağlamı artırmak için ayarları açar.
+
 ## İzinler
 
 `/permissions`, Build'in neler yapabileceğini seçer:
 
 - **Sor**: ağ erişimini ve proje dışına erişimi onaylatır. Komutlar ağı olmayan bir Bubblewrap korumalı alanında çalışır.
-- **Otomatik**: Sor gibidir; ayrıca önceden tanımlı bir ağ sorgusuna izin verir.
-- **Tam erişim**: Build araçlarını onay almadan, doğrudan hesabınızla çalıştırır.
-- **Salt okunur**: dosya değişikliklerini onaylatır. Komutlar projeyi salt okunur görür.
+- **Otomatik**: Sor gibidir; ayrıca `shell_allow` içindeki komutları ağla ve onay almadan çalıştırır.
+- **Tam erişim**: Build araçlarını onay almadan, doğrudan hesabınızla çalıştırır; çalışma dizini dışındaki dosyalar hariç.
+- **Salt okunur**: dosya değişikliklerini ve komutları onaylatır. Komutlar projeyi salt okunur görür; `shell_allow` içindekiler onay almadan çalışır.
 
-Bir dosyayı silmek ve değişmiş bir dosyanın üzerine yazmak her zaman onay ister: F6 onaylar, F7 reddeder. Dosya düzenlemelerinde yalnızca işlem ve dosya yolu gösterilir; Ctrl+T araç sonuçlarını gösterir. Çalışma dizinini değiştirmek izni Sor düzeyine döndürür.
+Bir dosyayı silmek, değişmiş bir dosyanın üzerine yazmak ve çalışma dizini dışındaki her dosya her zaman onay ister. Onayda y veya F6 izin verir; n reddeder ve modelin okuyacağı bir gerekçe yazmanızı sağlar (Enter gönderir, F7 gerekçesiz reddeder); a, başka bir sohbet başlatana veya açana ya da çalışma dizinini değiştirene kadar aynı araca aynı gerekçeyle izin verir; s turu durdurur. Korumalı alanda ev dizini `ro_binds` dizinleri dışında boştur, Cargo geçici bir `CARGO_HOME` kullanır, `/etc/ssl` ve `/etc/ld.so.cache` kullanılabilir. Dosya düzenlemelerinde yalnızca işlem ve dosya yolu gösterilir; Ctrl+T araç sonuçlarını gösterir. Çalışma dizinini değiştirmek izni Sor düzeyine döndürür.
 
 ## Dosyalar ve yapılandırma
 
@@ -293,7 +315,8 @@ Bir dosyayı silmek ve değişmiş bir dosyanın üzerine yazmak her zaman onay 
   - `default_model`: açılışta seçilen model;
   - `model_directory`: model dizini;
   - `inference`: genel çıkarım ayarları;
-  - `models`: her modelin değerleri.
+  - `models`: her modelin değerleri;
+  - `shell`: `allow` ve `ro_binds`, kabuk ayarları.
 
 Eski sürümlerin kaydettiği ayarlar sonraki açılışta dönüştürülür. Eski varsayılanlara eşit değerler kaldırılır ve modelin varsayılanları geçerli olur. `$XDG_DATA_HOME/argvus/prompt` içindeki veriler `$XDG_DATA_HOME/argvus/ferret` dizinine taşınır.
 

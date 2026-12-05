@@ -141,6 +141,7 @@ O rodapé mostra o modo atual. Shift+Tab alterna entre os modos, e `/chat`, `/pl
 | Ctrl+T | Expandir a saída de comandos e ferramentas |
 | PgUp / PgDn | Percorrer a conversa |
 | Ctrl+O | Copiar a última resposta em Markdown |
+| y / n / a / s | Na aprovação de uma ferramenta: permitir, recusar com um motivo opcional, permitir sempre esta ferramenta, parar o turno |
 | F6 / F7 | Aprovar ou recusar um plano ou uma operação em ficheiros |
 | Esc | Interromper a resposta ou o comando |
 | Ctrl+C / Ctrl+C Ctrl+C | Limpar o prompt / sair |
@@ -266,6 +267,25 @@ Estes valores seguem com cada pedido e aplicam-se a partir da mensagem seguinte,
 | `keep_alive` | — | duração como `5m`, `1h`, `0` ou `-1` | Durante quanto tempo o Ollama mantém o modelo carregado. `-1` mantém-no carregado. |
 | `think` | — | `on`, `off` | Raciocínio dos modelos que o suportam. Enviado apenas a esses modelos. |
 
+### Parâmetros do agente (Plan e Build)
+
+| Parâmetro | Flags | Valores | Significado |
+|---|---|---|---|
+| `max_steps` | — | 1 a 1024 | Passos do modelo que um turno de Plan ou Build pode dar. Predefinição: 16. |
+
+Um turno também para quando o modelo pede a mesma chamada de ferramenta, com os mesmos argumentos, pela terceira vez.
+
+### Parâmetros da shell (Build)
+
+Estes valores são globais: um modelo não os pode substituir.
+
+| Parâmetro | Flags | Valores | Significado |
+|---|---|---|---|
+| `shell_allow` | — | comandos separados por vírgulas, como `cargo check, cargo test, git status, git diff` | Comandos executados no sandbox sem confirmação: em Automático mesmo com rede, em Só de leitura mesmo que os comandos normalmente perguntem. Um comando corresponde quando as primeiras palavras são uma entrada e não contém `;`, `&`, `\|`, `>`, `<`, acento grave nem `$(`. Vazio por predefinição. |
+| `ro_binds` | — | diretórios separados por vírgulas, como `~/.cargo/bin, ~/.rustup` | Diretórios montados só de leitura no sandbox, no mesmo caminho. `~/` é o seu diretório pessoal. Os diretórios `bin` entre eles vêm primeiro no `PATH`. |
+
+No `/set`, uma lista recebe as palavras seguintes até ao parâmetro seguinte, por exemplo `/set shell_allow=cargo check, cargo test`.
+
 ### Argumentos controlados pelo Ferret
 
 O Ferret inicia sempre o `llama-server` com o modelo, `--host 127.0.0.1`, uma porta livre, uma chave de API aleatória, `--offline`, `--no-webui`, `--jinja`, `--parallel 1` e `--no-context-shift`. `extra_args` recusa opções que abrem o servidor à rede, ativam a interface web, as ferramentas ou o agente, ou carregam outro modelo, como `--host`, `--port`, `--api-key`, `-m` e `-hf`. Uma opção com parâmetro próprio, como `-c`, é recusada com o nome desse parâmetro.
@@ -274,16 +294,18 @@ O Ferret inicia sempre o `llama-server` com o modelo, `--host 127.0.0.1`, uma po
 
 Depois de cada resposta, a linha de estado mostra `[ Prompt: … t/s | Geração: … t/s ]`, tal como o `llama-cli`, e o contexto em uso. Quando a conversa deixa de caber no contexto, o Ferret deixa os turnos mais antigos fora do pedido e mostra um aviso. Estes continuam na conversa guardada. O Ferret reserva `max_tokens`, ou um quarto do contexto, para a resposta.
 
+Em Plan e Build, o Ferret substitui primeiro os resultados de ferramentas mais antigos por uma nota curta que diz ao modelo como os ler de novo, mantendo inteiro o resultado mais recente; só depois deixa turnos de fora. Com um contexto abaixo de 8192 tokens, Plan e Build mostram um aviso: Alt+S abre os parâmetros para o aumentar.
+
 ## Permissões
 
 `/permissions` escolhe o que o Build pode fazer:
 
 - **Perguntar**: confirma o acesso à rede e fora do projeto. Os comandos são executados num sandbox Bubblewrap sem rede.
-- **Automático**: como Perguntar, e permite também uma consulta de rede predefinida.
-- **Acesso total**: executa as ferramentas do Build sem confirmação, diretamente na sua conta.
-- **Só de leitura**: confirma alterações em ficheiros. Os comandos veem o projeto só de leitura.
+- **Automático**: como Perguntar, e executa também os comandos de `shell_allow` com rede sem confirmação.
+- **Acesso total**: executa as ferramentas do Build sem confirmação, diretamente na sua conta, exceto para ficheiros fora do diretório de trabalho.
+- **Só de leitura**: confirma alterações em ficheiros e comandos. Os comandos veem o projeto só de leitura; os de `shell_allow` são executados sem confirmação.
 
-Eliminar um ficheiro e substituir um ficheiro alterado pedem sempre confirmação: F6 aprova e F7 recusa. Ao editar ficheiros, o Ferret mostra apenas a operação e o caminho do ficheiro; Ctrl+T mostra os resultados das ferramentas. Mudar o diretório de trabalho repõe a permissão Perguntar.
+Eliminar um ficheiro, substituir um ficheiro alterado e qualquer ficheiro fora do diretório de trabalho pedem sempre confirmação. Na aprovação, y ou F6 permite; n recusa e deixa escrever um motivo que o modelo lê (Enter envia, F7 recusa sem motivo); a permite a mesma ferramenta pelo mesmo motivo até iniciar ou abrir outra conversa ou mudar o diretório de trabalho; s para o turno. No sandbox, o diretório pessoal está vazio exceto pelos diretórios de `ro_binds`, o Cargo usa um `CARGO_HOME` temporário, e `/etc/ssl` e `/etc/ld.so.cache` ficam disponíveis. Ao editar ficheiros, o Ferret mostra apenas a operação e o caminho do ficheiro; Ctrl+T mostra os resultados das ferramentas. Mudar o diretório de trabalho repõe a permissão Perguntar.
 
 ## Ficheiros e configuração
 
@@ -293,7 +315,8 @@ Eliminar um ficheiro e substituir um ficheiro alterado pedem sempre confirmaçã
   - `default_model`: o modelo selecionado ao abrir;
   - `model_directory`: o diretório de modelos;
   - `inference`: os parâmetros de inferência globais;
-  - `models`: os valores de cada modelo.
+  - `models`: os valores de cada modelo;
+  - `shell`: `allow` e `ro_binds`, os parâmetros da shell.
 
 Os parâmetros guardados por versões antigas são convertidos no arranque seguinte. Os valores iguais às antigas predefinições são removidos, e passam a valer as predefinições do modelo. Os dados em `$XDG_DATA_HOME/argvus/prompt` são movidos para `$XDG_DATA_HOME/argvus/ferret`.
 

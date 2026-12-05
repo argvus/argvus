@@ -141,6 +141,7 @@ Le pied de page affiche le mode actuel. Maj+Tab passe d’un mode à l’autre, 
 | Ctrl+T | Déplier la sortie des commandes et des outils |
 | PgPréc / PgSuiv | Faire défiler la conversation |
 | Ctrl+O | Copier la dernière réponse en Markdown |
+| y / n / a / s | Lors de l’approbation d’un outil : autoriser, refuser avec un motif facultatif, toujours autoriser cet outil, arrêter le tour |
 | F6 / F7 | Autoriser ou refuser un plan ou une opération sur un fichier |
 | Échap | Interrompre la réponse ou la commande |
 | Ctrl+C / Ctrl+C Ctrl+C | Vider la saisie / quitter |
@@ -266,6 +267,25 @@ Ces valeurs accompagnent chaque requête et s’appliquent dès le message suiva
 | `keep_alive` | — | durée comme `5m`, `1h`, `0` ou `-1` | Durée pendant laquelle Ollama garde le modèle chargé. `-1` le garde chargé. |
 | `think` | — | `on`, `off` | Raisonnement des modèles qui le prennent en charge. Envoyé uniquement à ces modèles. |
 
+### Paramètres de l’agent (Plan et Build)
+
+| Paramètre | Options | Valeurs | Signification |
+|---|---|---|---|
+| `max_steps` | — | 1 à 1024 | Étapes du modèle autorisées pour un tour Plan ou Build. Par défaut : 16. |
+
+Un tour s’arrête aussi quand le modèle demande le même appel d’outil, avec les mêmes arguments, pour la troisième fois.
+
+### Paramètres du shell (Build)
+
+Ces valeurs sont globales : un modèle ne peut pas les remplacer.
+
+| Paramètre | Options | Valeurs | Signification |
+|---|---|---|---|
+| `shell_allow` | — | commandes séparées par des virgules, comme `cargo check, cargo test, git status, git diff` | Commandes exécutées dans le bac à sable sans confirmation : en Automatique même avec le réseau, en Lecture seule même si les commandes demandent normalement. Une commande correspond quand ses premiers mots forment une entrée et qu’elle ne contient ni `;`, `&`, `\|`, `>`, `<`, accent grave ni `$(`. Vide par défaut. |
+| `ro_binds` | — | dossiers séparés par des virgules, comme `~/.cargo/bin, ~/.rustup` | Dossiers montés en lecture seule dans le bac à sable, au même chemin. `~/` désigne votre dossier personnel. Leurs dossiers `bin` passent en tête du `PATH`. |
+
+Dans `/set`, une liste prend les mots suivants jusqu’au paramètre suivant, par exemple `/set shell_allow=cargo check, cargo test`.
+
 ### Arguments gérés par Ferret
 
 Ferret lance toujours `llama-server` avec le modèle, `--host 127.0.0.1`, un port libre, une clé d’API aléatoire, `--offline`, `--no-webui`, `--jinja`, `--parallel 1` et `--no-context-shift`. `extra_args` refuse les options qui ouvrent le serveur au réseau, activent son interface web, ses outils ou son agent, ou chargent un autre modèle, comme `--host`, `--port`, `--api-key`, `-m` et `-hf`. Une option qui a son propre paramètre, comme `-c`, est refusée avec le nom de ce paramètre.
@@ -274,16 +294,18 @@ Ferret lance toujours `llama-server` avec le modèle, `--host 127.0.0.1`, un por
 
 Après chaque réponse, la ligne d’état affiche `[ Prompt: … t/s | Generation: … t/s ]`, comme `llama-cli`, ainsi que le contexte utilisé. Quand une conversation ne tient plus dans le contexte, Ferret retire de la requête les tours les plus anciens et affiche un avertissement. Ils restent dans la conversation enregistrée. Ferret réserve `max_tokens`, ou un quart du contexte, pour la réponse.
 
+En Plan et Build, Ferret remplace d’abord les résultats d’outils les plus anciens par une courte note qui indique au modèle comment les relire, en gardant entier le résultat le plus récent ; ensuite seulement il retire des tours. Avec un contexte inférieur à 8192 tokens, Plan et Build affichent un avertissement : Alt+S ouvre les paramètres pour l’augmenter.
+
 ## Autorisations
 
 `/permissions` choisit ce que Build peut faire :
 
 - **Demander** : confirmer les accès réseau et hors du projet. Les commandes s’exécutent dans un bac à sable Bubblewrap sans réseau.
-- **Automatique** : comme Demander, avec en plus une requête réseau prédéfinie.
-- **Accès complet** : exécuter les outils Build sans confirmation, directement avec votre compte.
-- **Lecture seule** : confirmer les modifications de fichiers. Les commandes voient le projet en lecture seule.
+- **Automatique** : comme Demander, et exécute aussi les commandes de `shell_allow` avec le réseau sans confirmation.
+- **Accès complet** : exécuter les outils Build sans confirmation, directement avec votre compte, sauf pour les fichiers hors du dossier de travail.
+- **Lecture seule** : confirmer les modifications de fichiers et les commandes. Les commandes voient le projet en lecture seule ; celles de `shell_allow` s’exécutent sans confirmation.
 
-La suppression d’un fichier et l’écrasement d’un fichier modifié demandent toujours une confirmation : F6 autorise et F7 refuse. Les modifications de fichiers affichent uniquement l’opération et le chemin ; Ctrl+T affiche les résultats des outils. Changer de dossier de travail remet l’autorisation sur Demander.
+La suppression d’un fichier, l’écrasement d’un fichier modifié et tout fichier hors du dossier de travail demandent toujours une confirmation. Lors d’une approbation, y ou F6 autorise ; n refuse et permet de saisir un motif que le modèle lit (Entrée l’envoie, F7 refuse sans motif) ; a autorise le même outil pour le même motif jusqu’à ce que vous commenciez ou ouvriez une autre conversation ou changiez de dossier de travail ; s arrête le tour. Dans le bac à sable, le dossier personnel est vide hormis les dossiers de `ro_binds`, Cargo utilise un `CARGO_HOME` temporaire, et `/etc/ssl` et `/etc/ld.so.cache` sont disponibles. Les modifications de fichiers affichent uniquement l’opération et le chemin ; Ctrl+T affiche les résultats des outils. Changer de dossier de travail remet l’autorisation sur Demander.
 
 ## Fichiers et configuration
 
@@ -293,7 +315,8 @@ La suppression d’un fichier et l’écrasement d’un fichier modifié demande
   - `default_model` : le modèle sélectionné au démarrage ;
   - `model_directory` : le dossier des modèles ;
   - `inference` : les paramètres d’inférence globaux ;
-  - `models` : les valeurs de chaque modèle.
+  - `models` : les valeurs de chaque modèle ;
+  - `shell` : `allow` et `ro_binds`, les paramètres du shell.
 
 Les paramètres enregistrés par d’anciennes versions sont convertis au démarrage suivant. Les valeurs égales aux anciens défauts sont retirées pour que les défauts du modèle s’appliquent. Les données de `$XDG_DATA_HOME/argvus/prompt` sont déplacées vers `$XDG_DATA_HOME/argvus/ferret`.
 

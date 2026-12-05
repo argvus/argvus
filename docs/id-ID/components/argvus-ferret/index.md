@@ -141,6 +141,7 @@ Footer menampilkan mode saat ini. Shift+Tab berpindah antarmode, sedangkan `/cha
 | Ctrl+T | Buka keluaran perintah dan alat |
 | PgUp / PgDn | Gulir percakapan |
 | Ctrl+O | Salin jawaban terakhir sebagai Markdown |
+| y / n / a / s | Saat persetujuan alat: izinkan, tolak dengan alasan opsional, selalu izinkan alat ini, hentikan giliran |
 | F6 / F7 | Izinkan atau tolak rencana atau operasi berkas |
 | Esc | Hentikan jawaban atau perintah |
 | Ctrl+C / Ctrl+C Ctrl+C | Kosongkan masukan / keluar |
@@ -266,6 +267,25 @@ Nilai ini dikirim bersama setiap permintaan dan berlaku mulai pesan berikutnya t
 | `keep_alive` | — | durasi seperti `5m`, `1h`, `0`, atau `-1` | Berapa lama Ollama menjaga model tetap dimuat. `-1` menjaganya terus dimuat. |
 | `think` | — | `on`, `off` | Penalaran model yang mendukungnya. Hanya dikirim ke model tersebut. |
 
+### Pengaturan agen (Plan dan Build)
+
+| Pengaturan | Flag | Nilai | Arti |
+|---|---|---|---|
+| `max_steps` | — | 1 sampai 1024 | Jumlah langkah model yang boleh diambil satu giliran Plan atau Build. Bawaan: 16. |
+
+Giliran juga berhenti ketika model meminta panggilan alat yang sama, dengan argumen yang sama, untuk ketiga kalinya.
+
+### Pengaturan shell (Build)
+
+Nilai ini global: model tidak dapat menimpanya.
+
+| Pengaturan | Flag | Nilai | Arti |
+|---|---|---|---|
+| `shell_allow` | — | perintah dipisahkan koma, misalnya `cargo check, cargo test, git status, git diff` | Perintah yang berjalan di sandbox tanpa konfirmasi: di Otomatis bahkan dengan jaringan, di Hanya baca meskipun perintah biasanya meminta konfirmasi. Perintah cocok jika kata-kata pertamanya sama dengan sebuah entri dan tidak mengandung `;`, `&`, `\|`, `>`, `<`, backtick, atau `$(`. Kosong secara bawaan. |
+| `ro_binds` | — | direktori dipisahkan koma, misalnya `~/.cargo/bin, ~/.rustup` | Direktori yang dipasang hanya baca di sandbox pada jalur yang sama. `~/` adalah direktori home Anda. Direktori `bin` di antaranya didahulukan dalam `PATH`. |
+
+Di `/set`, daftar mengambil kata-kata berikutnya sampai pengaturan berikutnya, misalnya `/set shell_allow=cargo check, cargo test`.
+
 ### Argumen yang dikelola Ferret
 
 Ferret selalu menjalankan `llama-server` dengan model, `--host 127.0.0.1`, port kosong, kunci API acak, `--offline`, `--no-webui`, `--jinja`, `--parallel 1`, dan `--no-context-shift`. `extra_args` menolak opsi yang membuka server ke jaringan, mengaktifkan antarmuka web, alat, atau agennya, atau memuat model lain, misalnya `--host`, `--port`, `--api-key`, `-m`, dan `-hf`. Opsi yang punya pengaturan sendiri, seperti `-c`, ditolak dengan menyebut nama pengaturan tersebut.
@@ -274,16 +294,18 @@ Ferret selalu menjalankan `llama-server` dengan model, `--host 127.0.0.1`, port 
 
 Setelah setiap jawaban, baris status menampilkan `[ Prompt: … t/s | Generation: … t/s ]`, seperti `llama-cli`, dan konteks yang terpakai. Jika percakapan tidak lagi muat dalam konteks, Ferret mengeluarkan giliran tertua dari permintaan dan menampilkan peringatan. Giliran itu tetap ada di percakapan yang tersimpan. Ferret menyisihkan `max_tokens`, atau seperempat konteks, untuk jawaban.
 
+Di Plan dan Build, Ferret lebih dulu mengganti hasil alat yang paling lama dengan catatan singkat yang memberi tahu model cara membacanya lagi, dan mempertahankan hasil terbaru secara utuh; baru setelah itu Ferret mengeluarkan giliran. Dengan konteks di bawah 8192 token, Plan dan Build menampilkan peringatan: Alt+S membuka pengaturan untuk menaikkannya.
+
 ## Izin
 
 `/permissions` memilih apa yang boleh dilakukan Build:
 
 - **Tanyakan**: konfirmasi akses jaringan dan akses di luar proyek. Perintah berjalan di sandbox Bubblewrap tanpa jaringan.
-- **Otomatis**: seperti Tanyakan, ditambah satu permintaan jaringan yang telah ditentukan.
-- **Akses penuh**: menjalankan alat Build tanpa konfirmasi, langsung dengan akun Anda.
-- **Hanya baca**: konfirmasi perubahan berkas. Perintah melihat proyek sebagai hanya baca.
+- **Otomatis**: seperti Tanyakan, dan juga menjalankan perintah `shell_allow` dengan jaringan tanpa konfirmasi.
+- **Akses penuh**: menjalankan alat Build tanpa konfirmasi, langsung dengan akun Anda, kecuali untuk berkas di luar direktori kerja.
+- **Hanya baca**: konfirmasi perubahan berkas dan perintah. Perintah melihat proyek sebagai hanya baca; perintah `shell_allow` berjalan tanpa konfirmasi.
 
-Menghapus berkas dan menimpa berkas yang berubah selalu meminta konfirmasi: F6 mengizinkan dan F7 menolak. Untuk penyuntingan berkas, hanya tindakan dan jalur berkas yang ditampilkan; Ctrl+T menampilkan hasil alat. Mengganti direktori kerja mengembalikan izin ke Tanyakan.
+Menghapus berkas, menimpa berkas yang berubah, dan setiap berkas di luar direktori kerja selalu meminta konfirmasi. Saat persetujuan, y atau F6 mengizinkan; n menolak dan memungkinkan Anda mengetik alasan yang dibaca model (Enter mengirimnya, F7 menolak tanpa alasan); a mengizinkan alat yang sama dengan alasan yang sama sampai Anda memulai atau membuka percakapan lain atau mengganti direktori kerja; s menghentikan giliran. Di sandbox, direktori home kosong kecuali direktori `ro_binds`, Cargo memakai `CARGO_HOME` sementara, serta `/etc/ssl` dan `/etc/ld.so.cache` tersedia. Untuk penyuntingan berkas, hanya tindakan dan jalur berkas yang ditampilkan; Ctrl+T menampilkan hasil alat. Mengganti direktori kerja mengembalikan izin ke Tanyakan.
 
 ## Berkas dan konfigurasi
 
@@ -293,7 +315,8 @@ Menghapus berkas dan menimpa berkas yang berubah selalu meminta konfirmasi: F6 m
   - `default_model`: model yang dipilih saat mulai;
   - `model_directory`: direktori model;
   - `inference`: pengaturan inferensi global;
-  - `models`: nilai untuk tiap model.
+  - `models`: nilai untuk tiap model;
+  - `shell`: `allow` dan `ro_binds`, pengaturan shell.
 
 Pengaturan yang disimpan versi lama dikonversi saat peluncuran berikutnya. Nilai yang sama dengan bawaan lama dihapus sehingga bawaan model berlaku. Data di `$XDG_DATA_HOME/argvus/prompt` dipindahkan ke `$XDG_DATA_HOME/argvus/ferret`.
 

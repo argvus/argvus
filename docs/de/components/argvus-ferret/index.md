@@ -141,6 +141,7 @@ Die Fußzeile zeigt den aktuellen Modus. Umschalt+Tab wechselt reihum, `/chat`, 
 | Ctrl+T | Ausgabe von Befehlen und Werkzeugen ausklappen |
 | Bild↑ / Bild↓ | Unterhaltung blättern |
 | Ctrl+O | Letzte Antwort als Markdown kopieren |
+| y / n / a / s | Bei einer Werkzeugfreigabe: zulassen, mit optionalem Grund ablehnen, dieses Werkzeug immer zulassen, den Durchgang beenden |
 | F6 / F7 | Plan oder Dateioperation zulassen oder ablehnen |
 | Esc | Antwort oder Befehl abbrechen |
 | Ctrl+C / Ctrl+C Ctrl+C | Eingabe leeren / beenden |
@@ -266,6 +267,25 @@ Diese Werte gehen mit jeder Anfrage mit und gelten ab der nächsten Nachricht oh
 | `keep_alive` | — | Dauer wie `5m`, `1h`, `0` oder `-1` | Wie lange Ollama das Modell geladen hält. `-1` hält es dauerhaft geladen. |
 | `think` | — | `on`, `off` | Denkmodus von Modellen, die ihn unterstützen. Nur an diese Modelle gesendet. |
 
+### Agent-Einstellungen (Plan und Build)
+
+| Einstellung | Flags | Werte | Bedeutung |
+|---|---|---|---|
+| `max_steps` | — | 1 bis 1024 | Modellschritte, die ein Plan- oder Build-Durchgang machen darf. Standard: 16. |
+
+Ein Durchgang endet auch, wenn das Modell denselben Werkzeugaufruf mit denselben Argumenten zum dritten Mal anfordert.
+
+### Shell-Einstellungen (Build)
+
+Diese Werte sind global: Ein Modell kann sie nicht überschreiben.
+
+| Einstellung | Flags | Werte | Bedeutung |
+|---|---|---|---|
+| `shell_allow` | — | durch Kommas getrennte Befehle, etwa `cargo check, cargo test, git status, git diff` | Befehle, die ohne Rückfrage in der Sandbox laufen: in Automatisch auch mit Netzwerk, in Nur lesen, obwohl Befehle sonst nachfragen. Ein Befehl passt, wenn seine ersten Wörter einen Eintrag bilden und er weder `;`, `&`, `\|`, `>`, `<`, einen Backtick noch `$(` enthält. Standardmäßig leer. |
+| `ro_binds` | — | durch Kommas getrennte Verzeichnisse, etwa `~/.cargo/bin, ~/.rustup` | Verzeichnisse, die schreibgeschützt unter demselben Pfad in der Sandbox eingebunden werden. `~/` ist Ihr Home-Verzeichnis. Ihre `bin`-Verzeichnisse stehen in `PATH` vorne. |
+
+In `/set` nimmt eine Liste die folgenden Wörter bis zur nächsten Einstellung auf, zum Beispiel `/set shell_allow=cargo check, cargo test`.
+
 ### Von Ferret verwaltete Argumente
 
 Ferret startet `llama-server` immer mit dem Modell, `--host 127.0.0.1`, einem freien Port, einem zufälligen API-Schlüssel, `--offline`, `--no-webui`, `--jinja`, `--parallel 1` und `--no-context-shift`. `extra_args` lehnt Optionen ab, die den Server für das Netzwerk öffnen, seine Weboberfläche, Werkzeuge oder seinen Agenten aktivieren oder ein anderes Modell laden, etwa `--host`, `--port`, `--api-key`, `-m` und `-hf`. Eine Option mit eigener Einstellung, etwa `-c`, wird mit dem Namen dieser Einstellung abgelehnt.
@@ -274,16 +294,18 @@ Ferret startet `llama-server` immer mit dem Modell, `--host 127.0.0.1`, einem fr
 
 Nach jeder Antwort zeigt die Statuszeile `[ Prompt: … t/s | Generation: … t/s ]` wie `llama-cli` sowie den belegten Kontext. Passt eine Unterhaltung nicht mehr in den Kontext, lässt Ferret die ältesten Abschnitte in der Anfrage weg und zeigt eine Warnung. Sie bleiben in der gespeicherten Unterhaltung. Für die Antwort reserviert Ferret `max_tokens` oder ein Viertel des Kontexts.
 
+In Plan und Build ersetzt Ferret zuerst die ältesten Werkzeugergebnisse durch einen kurzen Hinweis, wie das Modell sie erneut lesen kann, und behält das neueste Ergebnis vollständig; erst danach lässt es Abschnitte weg. Mit einem Kontext unter 8192 Tokens zeigen Plan und Build eine Warnung: Alt+S öffnet die Einstellungen, um ihn zu erhöhen.
+
 ## Berechtigungen
 
 `/permissions` legt fest, was Build darf:
 
 - **Nachfragen**: Netzwerkzugriffe und Zugriffe außerhalb des Projekts bestätigen. Befehle laufen in einer Bubblewrap-Sandbox ohne Netzwerk.
-- **Automatisch**: wie Nachfragen, zusätzlich ist eine vordefinierte Netzabfrage erlaubt.
-- **Vollzugriff**: Build-Werkzeuge ohne Rückfrage direkt unter Ihrem Konto ausführen.
-- **Nur lesen**: Dateiänderungen bestätigen. Befehle sehen das Projekt schreibgeschützt.
+- **Automatisch**: wie Nachfragen, zusätzlich laufen die Befehle aus `shell_allow` mit Netzwerk ohne Rückfrage.
+- **Vollzugriff**: Build-Werkzeuge ohne Rückfrage direkt unter Ihrem Konto ausführen, außer bei Dateien außerhalb des Arbeitsverzeichnisses.
+- **Nur lesen**: Dateiänderungen und Befehle bestätigen. Befehle sehen das Projekt schreibgeschützt; die aus `shell_allow` laufen ohne Rückfrage.
 
-Das Löschen einer Datei und das Überschreiben einer geänderten Datei erfordern immer eine Bestätigung: F6 lässt zu, F7 lehnt ab. Bei Dateiänderungen erscheinen nur die Aktion und der Dateipfad; Ctrl+T zeigt die Ergebnisse der Werkzeuge. Ein Wechsel des Arbeitsverzeichnisses setzt die Berechtigung auf Nachfragen zurück.
+Das Löschen einer Datei, das Überschreiben einer geänderten Datei und jede Datei außerhalb des Arbeitsverzeichnisses erfordern immer eine Bestätigung. Bei einer Freigabe lässt y oder F6 zu; n lehnt ab und lässt Sie einen Grund eingeben, den das Modell liest (Enter sendet ihn, F7 lehnt ohne Grund ab); a lässt dasselbe Werkzeug aus demselben Grund zu, bis Sie eine andere Unterhaltung beginnen oder öffnen oder das Arbeitsverzeichnis wechseln; s beendet den Durchgang. In der Sandbox ist das Home-Verzeichnis bis auf die Verzeichnisse aus `ro_binds` leer, Cargo nutzt ein temporäres `CARGO_HOME`, und `/etc/ssl` und `/etc/ld.so.cache` sind verfügbar. Bei Dateiänderungen erscheinen nur die Aktion und der Dateipfad; Ctrl+T zeigt die Ergebnisse der Werkzeuge. Ein Wechsel des Arbeitsverzeichnisses setzt die Berechtigung auf Nachfragen zurück.
 
 ## Dateien und Konfiguration
 
@@ -293,7 +315,8 @@ Das Löschen einer Datei und das Überschreiben einer geänderten Datei erforder
   - `default_model`: das beim Start gewählte Modell;
   - `model_directory`: das Modellverzeichnis;
   - `inference`: die globalen Inferenzeinstellungen;
-  - `models`: die Werte der einzelnen Modelle.
+  - `models`: die Werte der einzelnen Modelle;
+  - `shell`: `allow` und `ro_binds`, die Shell-Einstellungen.
 
 Von älteren Versionen gespeicherte Einstellungen werden beim nächsten Start umgewandelt. Werte, die den alten Vorgaben entsprechen, werden entfernt, sodass die Modellvorgaben gelten. Daten aus `$XDG_DATA_HOME/argvus/prompt` werden nach `$XDG_DATA_HOME/argvus/ferret` verschoben.
 

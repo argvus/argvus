@@ -141,6 +141,7 @@ El pie muestra el modo actual. Shift+Tab recorre los modos y `/chat`, `/plan` y 
 | Ctrl+T | Expandir la salida de comandos y herramientas |
 | RePág / AvPág | Desplazar la conversación |
 | Ctrl+O | Copiar la última respuesta en Markdown |
+| y / n / a / s | En la aprobación de una herramienta: permitir, rechazar con un motivo opcional, permitir siempre esta herramienta, detener el turno |
 | F6 / F7 | Aprobar o rechazar un plan o una operación con archivos |
 | Esc | Interrumpir la respuesta o el comando |
 | Ctrl+C / Ctrl+C Ctrl+C | Vaciar la entrada / salir |
@@ -266,6 +267,25 @@ Estos valores viajan con cada petición y se aplican desde el siguiente mensaje,
 | `keep_alive` | — | duración como `5m`, `1h`, `0` o `-1` | Tiempo que Ollama mantiene el modelo cargado. `-1` lo mantiene siempre cargado. |
 | `think` | — | `on`, `off` | Razonamiento de los modelos que lo admiten. Solo se envía a esos modelos. |
 
+### Ajustes del agente (Plan y Build)
+
+| Ajuste | Flags | Valores | Significado |
+|---|---|---|---|
+| `max_steps` | — | 1 a 1024 | Pasos del modelo que puede dar un turno de Plan o Build. Predeterminado: 16. |
+
+Un turno también se detiene cuando el modelo pide la misma llamada de herramienta, con los mismos argumentos, por tercera vez.
+
+### Ajustes del shell (Build)
+
+Estos valores son globales: un modelo no puede sustituirlos.
+
+| Ajuste | Flags | Valores | Significado |
+|---|---|---|---|
+| `shell_allow` | — | comandos separados por comas, como `cargo check, cargo test, git status, git diff` | Comandos que se ejecutan en el sandbox sin confirmación: en Automático incluso con red, en Solo lectura aunque los comandos normalmente pregunten. Un comando coincide cuando sus primeras palabras son una entrada y no contiene `;`, `&`, `\|`, `>`, `<`, acento grave ni `$(`. Vacío de forma predeterminada. |
+| `ro_binds` | — | directorios separados por comas, como `~/.cargo/bin, ~/.rustup` | Directorios montados en solo lectura en el sandbox, en la misma ruta. `~/` es tu directorio personal. Sus directorios `bin` van primero en `PATH`. |
+
+En `/set`, una lista toma las palabras siguientes hasta el próximo ajuste, por ejemplo `/set shell_allow=cargo check, cargo test`.
+
 ### Argumentos que controla Ferret
 
 Ferret siempre inicia `llama-server` con el modelo, `--host 127.0.0.1`, un puerto libre, una clave de API aleatoria, `--offline`, `--no-webui`, `--jinja`, `--parallel 1` y `--no-context-shift`. `extra_args` rechaza las opciones que abren el servidor a la red, activan su interfaz web, sus herramientas o su agente, o cargan otro modelo, como `--host`, `--port`, `--api-key`, `-m` y `-hf`. Una opción que tiene su propio ajuste, como `-c`, se rechaza indicando el nombre de ese ajuste.
@@ -274,16 +294,18 @@ Ferret siempre inicia `llama-server` con el modelo, `--host 127.0.0.1`, un puert
 
 Tras cada respuesta, la línea de estado muestra `[ Prompt: … t/s | Generation: … t/s ]`, como `llama-cli`, y el contexto en uso. Cuando una conversación ya no cabe en el contexto, Ferret deja fuera de la petición los turnos más antiguos y muestra un aviso. Siguen en la conversación guardada. Ferret reserva `max_tokens`, o una cuarta parte del contexto, para la respuesta.
 
+En Plan y Build, Ferret primero sustituye los resultados de herramientas más antiguos por una nota breve que indica al modelo cómo volver a leerlos, y mantiene completo el resultado más reciente; solo después deja turnos fuera. Con un contexto inferior a 8192 tokens, Plan y Build muestran un aviso: Alt+S abre los ajustes para aumentarlo.
+
 ## Permisos
 
 `/permissions` elige lo que puede hacer Build:
 
 - **Preguntar**: confirmar el acceso a la red y fuera del proyecto. Los comandos se ejecutan en un sandbox de Bubblewrap sin red.
-- **Automático**: como Preguntar, y además permite una consulta de red predefinida.
-- **Acceso total**: ejecutar las herramientas de Build sin confirmación, directamente con tu cuenta.
-- **Solo lectura**: confirmar los cambios en archivos. Los comandos ven el proyecto en solo lectura.
+- **Automático**: como Preguntar, y además ejecuta con red y sin confirmación los comandos de `shell_allow`.
+- **Acceso total**: ejecutar las herramientas de Build sin confirmación, directamente con tu cuenta, salvo para archivos fuera del directorio de trabajo.
+- **Solo lectura**: confirmar los cambios en archivos y los comandos. Los comandos ven el proyecto en solo lectura; los de `shell_allow` se ejecutan sin confirmación.
 
-Eliminar un archivo y sobrescribir un archivo modificado siempre piden confirmación: F6 aprueba y F7 rechaza. Las ediciones de archivos muestran solo la operación y la ruta; Ctrl+T muestra los resultados de las herramientas. Cambiar el directorio de trabajo devuelve el permiso a Preguntar.
+Eliminar un archivo, sobrescribir un archivo modificado y cualquier archivo fuera del directorio de trabajo siempre piden confirmación. En la aprobación, y o F6 permite; n rechaza y deja escribir un motivo que el modelo lee (Enter lo envía, F7 rechaza sin motivo); a permite la misma herramienta por el mismo motivo hasta que inicies o abras otra conversación o cambies el directorio de trabajo; s detiene el turno. En el sandbox, el directorio personal está vacío salvo por los directorios de `ro_binds`, Cargo usa un `CARGO_HOME` temporal, y `/etc/ssl` y `/etc/ld.so.cache` están disponibles. Las ediciones de archivos muestran solo la operación y la ruta; Ctrl+T muestra los resultados de las herramientas. Cambiar el directorio de trabajo devuelve el permiso a Preguntar.
 
 ## Archivos y configuración
 
@@ -293,7 +315,8 @@ Eliminar un archivo y sobrescribir un archivo modificado siempre piden confirmac
   - `default_model`: el modelo seleccionado al iniciar;
   - `model_directory`: el directorio de modelos;
   - `inference`: los ajustes de inferencia globales;
-  - `models`: los valores de cada modelo.
+  - `models`: los valores de cada modelo;
+  - `shell`: `allow` y `ro_binds`, los ajustes del shell.
 
 Los ajustes guardados por versiones anteriores se convierten en el siguiente inicio. Los valores iguales a los antiguos predeterminados se eliminan para que se apliquen los del modelo. Los datos de `$XDG_DATA_HOME/argvus/prompt` se mueven a `$XDG_DATA_HOME/argvus/ferret`.
 

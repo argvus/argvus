@@ -141,7 +141,8 @@ O rodapé mostra o modo atual. Shift+Tab alterna entre os modos, e `/chat`, `/pl
 | Ctrl+T | Expandir a saída de comandos e ferramentas |
 | PgUp / PgDn | Rolar a conversa |
 | Ctrl+O | Copiar a última resposta em Markdown |
-| F6 / F7 | Aprovar ou recusar um plano ou uma operação em arquivo |
+| F6 / F7 | Aprovar ou recusar um plano ou uma chamada de ferramenta |
+| y / n / a / s | Na aprovação de uma ferramenta: permitir, recusar com um motivo opcional, sempre permitir esta ferramenta, parar o turno |
 | Esc | Interromper a resposta ou o comando |
 | Ctrl+C / Ctrl+C Ctrl+C | Limpar o prompt / sair |
 | Ctrl+D × 2 | Excluir a conversa |
@@ -266,6 +267,25 @@ Esses valores seguem com cada requisição e valem a partir da próxima mensagem
 | `keep_alive` | — | duração como `5m`, `1h`, `0` ou `-1` | Por quanto tempo o Ollama mantém o modelo carregado. `-1` o mantém carregado. |
 | `think` | — | `on`, `off` | Raciocínio dos modelos que oferecem suporte. Enviado apenas a esses modelos. |
 
+### Parâmetros do agente (Plan e Build)
+
+| Parâmetro | Flags | Valores | Significado |
+|---|---|---|---|
+| `max_steps` | — | 1 a 1024 | Passos do modelo que um turno de Plan ou Build pode dar. Padrão: 16. |
+
+Um turno também para quando o modelo pede a mesma chamada de ferramenta, com os mesmos argumentos, pela terceira vez.
+
+### Parâmetros do shell (Build)
+
+Estes valores são globais: um modelo não pode substituí-los.
+
+| Parâmetro | Flags | Valores | Significado |
+|---|---|---|---|
+| `shell_allow` | — | comandos separados por vírgulas, como `cargo check, cargo test, git status, git diff` | Comandos que rodam no sandbox sem confirmação: em Automático mesmo com rede, em Somente leitura mesmo que os comandos normalmente perguntem. Um comando corresponde quando suas primeiras palavras são uma entrada e ele não contém `;`, `&`, `\|`, `>`, `<`, crase nem `$(`. Vazio por padrão. |
+| `ro_binds` | — | diretórios separados por vírgulas, como `~/.cargo/bin, ~/.rustup` | Diretórios montados somente para leitura no sandbox, no mesmo caminho. `~/` é o seu diretório pessoal. Os diretórios `bin` entre eles vêm primeiro no `PATH`. |
+
+No `/set`, uma lista recebe as palavras seguintes até o próximo parâmetro, por exemplo `/set shell_allow=cargo check, cargo test`.
+
 ### Argumentos controlados pelo Ferret
 
 O Ferret sempre inicia o `llama-server` com o modelo, `--host 127.0.0.1`, uma porta livre, uma chave de API aleatória, `--offline`, `--no-webui`, `--jinja`, `--parallel 1` e `--no-context-shift`. `extra_args` recusa opções que abrem o servidor para a rede, ativam a interface web, as ferramentas ou o agente dele, ou carregam outro modelo, como `--host`, `--port`, `--api-key`, `-m` e `-hf`. Uma opção que tem parâmetro próprio, como `-c`, é recusada com o nome desse parâmetro.
@@ -274,16 +294,20 @@ O Ferret sempre inicia o `llama-server` com o modelo, `--host 127.0.0.1`, uma po
 
 Depois de cada resposta, a linha de status mostra `[ Prompt: … t/s | Geração: … t/s ]`, como o `llama-cli`, e o contexto em uso. Quando a conversa não cabe mais no contexto, o Ferret deixa os turnos mais antigos fora da requisição e mostra um aviso. Eles continuam na conversa salva. O Ferret reserva `max_tokens`, ou um quarto do contexto, para a resposta.
 
+Em Plan e Build, o Ferret primeiro substitui os resultados de ferramentas mais antigos por uma nota curta que diz ao modelo como lê-los de novo, mantendo inteiro o resultado mais recente; só depois deixa turnos de fora. Com um contexto abaixo de 8192 tokens, Plan e Build mostram um aviso: Alt+S abre os parâmetros para aumentá-lo.
+
 ## Permissões
 
 `/permissions` escolhe o que o Build pode fazer:
 
 - **Perguntar**: confirma o acesso à rede e fora do projeto. Os comandos rodam em um sandbox Bubblewrap sem rede.
-- **Automático**: como Perguntar, e também permite uma consulta de rede predefinida.
-- **Acesso total**: executa as ferramentas do Build sem confirmação, diretamente na sua conta.
-- **Somente leitura**: confirma alterações em arquivos. Os comandos veem o projeto somente para leitura.
+- **Automático**: como Perguntar, e também executa os comandos de `shell_allow` com rede sem confirmação.
+- **Acesso total**: executa as ferramentas do Build sem confirmação, diretamente na sua conta, exceto para arquivos fora do diretório de trabalho.
+- **Somente leitura**: confirma alterações em arquivos e comandos. Os comandos veem o projeto somente para leitura; os de `shell_allow` rodam sem confirmação.
 
-Excluir um arquivo e sobrescrever um arquivo alterado sempre pedem confirmação: F6 aprova e F7 recusa. Ao editar arquivos, o Ferret mostra apenas a operação e o caminho do arquivo; Ctrl+T mostra os resultados das ferramentas. Trocar o diretório de trabalho volta a permissão para Perguntar.
+Excluir um arquivo, sobrescrever um arquivo alterado e qualquer arquivo fora do diretório de trabalho sempre pedem confirmação. Na aprovação, y ou F6 permite; n recusa e permite digitar um motivo que o modelo lê (Enter envia, F7 recusa sem motivo); a permite a mesma ferramenta pelo mesmo motivo até você iniciar ou abrir outra conversa ou trocar o diretório de trabalho; s para o turno. Ao editar arquivos, o Ferret mostra apenas a operação e o caminho do arquivo; Ctrl+T mostra os resultados das ferramentas. Trocar o diretório de trabalho volta a permissão para Perguntar.
+
+No sandbox, o diretório pessoal fica vazio, exceto pelos diretórios de `ro_binds`, o Cargo usa um `CARGO_HOME` temporário, e `/etc/ssl` e `/etc/ld.so.cache` ficam disponíveis.
 
 ## Arquivos e configuração
 
@@ -293,7 +317,8 @@ Excluir um arquivo e sobrescrever um arquivo alterado sempre pedem confirmação
   - `default_model`: o modelo selecionado ao abrir;
   - `model_directory`: o diretório de modelos;
   - `inference`: os parâmetros de inferência globais;
-  - `models`: os valores de cada modelo.
+  - `models`: os valores de cada modelo;
+  - `shell`: `allow` e `ro_binds`, os parâmetros do shell.
 
 Parâmetros salvos por versões antigas são convertidos na próxima inicialização. Valores iguais aos padrões antigos são removidos, e os padrões do modelo passam a valer. Os dados em `$XDG_DATA_HOME/argvus/prompt` são movidos para `$XDG_DATA_HOME/argvus/ferret`.
 

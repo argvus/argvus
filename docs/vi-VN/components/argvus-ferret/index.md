@@ -141,6 +141,7 @@ Chân trang hiển thị chế độ hiện tại. Shift+Tab chuyển lần lư�
 | Ctrl+T | Mở rộng đầu ra của lệnh và công cụ |
 | PgUp / PgDn | Cuộn cuộc trò chuyện |
 | Ctrl+O | Sao chép câu trả lời cuối dưới dạng Markdown |
+| y / n / a / s | Khi duyệt một công cụ: cho phép, từ chối kèm lý do tùy chọn, luôn cho phép công cụ này, dừng lượt |
 | F6 / F7 | Chấp nhận hoặc từ chối kế hoạch hay thao tác với tệp |
 | Esc | Ngắt câu trả lời hoặc lệnh |
 | Ctrl+C / Ctrl+C Ctrl+C | Xóa ô nhập / thoát |
@@ -266,6 +267,25 @@ Các giá trị này đi kèm mỗi yêu cầu và có hiệu lực từ tin nh�
 | `keep_alive` | — | khoảng thời gian như `5m`, `1h`, `0` hoặc `-1` | Thời gian Ollama giữ mô hình trong bộ nhớ. `-1` giữ mãi. |
 | `think` | — | `on`, `off` | Suy luận của các mô hình hỗ trợ. Chỉ gửi cho các mô hình đó. |
 
+### Cài đặt tác tử (Plan và Build)
+
+| Cài đặt | Cờ | Giá trị | Ý nghĩa |
+|---|---|---|---|
+| `max_steps` | — | 1 đến 1024 | Số bước mô hình mà một lượt Plan hoặc Build được thực hiện. Mặc định: 16. |
+
+Một lượt cũng dừng khi mô hình yêu cầu cùng một lệnh gọi công cụ, với cùng đối số, lần thứ ba.
+
+### Cài đặt shell (Build)
+
+Các giá trị này là chung: mô hình không thể ghi đè chúng.
+
+| Cài đặt | Cờ | Giá trị | Ý nghĩa |
+|---|---|---|---|
+| `shell_allow` | — | các lệnh cách nhau bằng dấu phẩy, như `cargo check, cargo test, git status, git diff` | Các lệnh chạy trong sandbox không cần xác nhận: ở Tự động ngay cả khi có mạng, ở Chỉ đọc dù lệnh thường phải hỏi. Một lệnh khớp khi các từ đầu tiên của nó là một mục và nó không chứa `;`, `&`, `\|`, `>`, `<`, dấu backtick hay `$(`. Mặc định để trống. |
+| `ro_binds` | — | các thư mục cách nhau bằng dấu phẩy, như `~/.cargo/bin, ~/.rustup` | Các thư mục được gắn chỉ đọc vào sandbox ở cùng đường dẫn. `~/` là thư mục home của bạn. Các thư mục `bin` trong số đó đứng đầu `PATH`. |
+
+Trong `/set`, một danh sách nhận các từ tiếp theo cho đến cài đặt kế tiếp, ví dụ `/set shell_allow=cargo check, cargo test`.
+
 ### Đối số do Ferret quản lý
 
 Ferret luôn khởi chạy `llama-server` với mô hình, `--host 127.0.0.1`, một cổng trống, khóa API ngẫu nhiên, `--offline`, `--no-webui`, `--jinja`, `--parallel 1` và `--no-context-shift`. `extra_args` từ chối các tùy chọn mở máy chủ ra mạng, bật giao diện web, công cụ hay tác tử của nó, hoặc nạp mô hình khác, chẳng hạn `--host`, `--port`, `--api-key`, `-m` và `-hf`. Tùy chọn đã có cài đặt riêng, như `-c`, sẽ bị từ chối kèm tên cài đặt đó.
@@ -274,16 +294,18 @@ Ferret luôn khởi chạy `llama-server` với mô hình, `--host 127.0.0.1`, m
 
 Sau mỗi câu trả lời, dòng trạng thái hiển thị `[ Prompt: … t/s | Generation: … t/s ]` giống `llama-cli`, cùng ngữ cảnh đang dùng. Khi cuộc trò chuyện không còn vừa ngữ cảnh, Ferret bỏ các lượt cũ nhất khỏi yêu cầu và hiển thị cảnh báo. Các lượt đó vẫn nằm trong cuộc trò chuyện đã lưu. Ferret dành `max_tokens`, hoặc một phần tư ngữ cảnh, cho câu trả lời.
 
+Trong Plan và Build, Ferret trước tiên thay các kết quả công cụ cũ nhất bằng một ghi chú ngắn cho mô hình biết cách đọc lại chúng, và giữ nguyên kết quả mới nhất; chỉ sau đó nó mới bỏ các lượt. Với ngữ cảnh dưới 8192 token, Plan và Build hiển thị cảnh báo: Alt+S mở phần cài đặt để tăng ngữ cảnh.
+
 ## Quyền
 
 `/permissions` chọn những gì Build được làm:
 
 - **Hỏi**: xác nhận truy cập mạng và truy cập ngoài dự án. Lệnh chạy trong sandbox Bubblewrap không có mạng.
-- **Tự động**: như Hỏi, và cho phép thêm một truy vấn mạng định sẵn.
-- **Toàn quyền**: chạy công cụ Build không cần xác nhận, trực tiếp bằng tài khoản của bạn.
-- **Chỉ đọc**: xác nhận thay đổi tệp. Lệnh chỉ thấy dự án ở chế độ chỉ đọc.
+- **Tự động**: như Hỏi, và còn chạy các lệnh trong `shell_allow` có mạng mà không cần xác nhận.
+- **Toàn quyền**: chạy công cụ Build không cần xác nhận, trực tiếp bằng tài khoản của bạn, trừ các tệp ngoài thư mục làm việc.
+- **Chỉ đọc**: xác nhận thay đổi tệp và các lệnh. Lệnh chỉ thấy dự án ở chế độ chỉ đọc; các lệnh trong `shell_allow` chạy không cần xác nhận.
 
-Xóa tệp và ghi đè tệp đã thay đổi luôn cần xác nhận: F6 cho phép và F7 từ chối. Khi sửa tệp, chỉ thao tác và đường dẫn tệp được hiển thị; Ctrl+T hiển thị kết quả của công cụ. Đổi thư mục làm việc sẽ đưa quyền về Hỏi.
+Xóa tệp, ghi đè tệp đã thay đổi và mọi tệp ngoài thư mục làm việc luôn cần xác nhận. Khi duyệt, y hoặc F6 cho phép; n từ chối và cho bạn nhập lý do để mô hình đọc (Enter gửi lý do, F7 từ chối không kèm lý do); a cho phép cùng công cụ với cùng lý do cho đến khi bạn bắt đầu hoặc mở cuộc trò chuyện khác hay đổi thư mục làm việc; s dừng lượt. Trong sandbox, thư mục home trống ngoại trừ các thư mục `ro_binds`, Cargo dùng một `CARGO_HOME` tạm thời, còn `/etc/ssl` và `/etc/ld.so.cache` vẫn sẵn có. Khi sửa tệp, chỉ thao tác và đường dẫn tệp được hiển thị; Ctrl+T hiển thị kết quả của công cụ. Đổi thư mục làm việc sẽ đưa quyền về Hỏi.
 
 ## Tệp và cấu hình
 
@@ -293,7 +315,8 @@ Xóa tệp và ghi đè tệp đã thay đổi luôn cần xác nhận: F6 cho p
   - `default_model`: mô hình được chọn khi mở;
   - `model_directory`: thư mục mô hình;
   - `inference`: cài đặt suy luận chung;
-  - `models`: giá trị cho từng mô hình.
+  - `models`: giá trị cho từng mô hình;
+  - `shell`: `allow` và `ro_binds`, các cài đặt shell.
 
 Cài đặt do phiên bản cũ lưu sẽ được chuyển đổi ở lần khởi chạy kế tiếp. Các giá trị trùng với mặc định cũ sẽ bị xóa để mặc định của mô hình được áp dụng. Dữ liệu trong `$XDG_DATA_HOME/argvus/prompt` được chuyển sang `$XDG_DATA_HOME/argvus/ferret`.
 
