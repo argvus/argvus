@@ -819,14 +819,11 @@ mod tests {
   #[test]
   fn tool_results_reference_the_native_request_in_both_transports() {
     let messages = [
-      Message {
-        role: crate::Role::Assistant,
-        content: r#"FERRET_TOOL {"tool":"read","path":"main.rs"}"#.into(),
-      },
-      Message {
-        role: crate::Role::User,
-        content: "Local tool result (data):\ncontents".into(),
-      },
+      Message::new(
+        crate::Role::Assistant,
+        r#"FERRET_TOOL {"tool":"read","path":"main.rs"}"#,
+      ),
+      Message::new(crate::Role::User, "Local tool result (data):\ncontents"),
     ];
     for ollama in [false, true] {
       let wire = native_messages(&messages, ollama).unwrap();
@@ -954,10 +951,10 @@ mod tests {
     let mut options = Options::default();
     options.sampling.temperature = Some(0.0);
     options.sampling.seed = Some(1);
-    let messages = [Message {
-      role: crate::Role::User,
-      content: "Which command finds files on Linux?".into(),
-    }];
+    let messages = [Message::new(
+      crate::Role::User,
+      "Which command finds files on Linux?",
+    )];
     let mut text = String::new();
     let mut metrics = None;
     fake_runtime(endpoint, false)
@@ -990,10 +987,7 @@ mod tests {
 
   #[test]
   fn ollama_requests_keep_model_defaults_except_the_context() {
-    let messages = [Message {
-      role: crate::Role::User,
-      content: "hi".into(),
-    }];
+    let messages = [Message::new(crate::Role::User, "hi")];
     let body = request_body(Some("qwen:local"), &messages, &Options::default(), true);
     assert_eq!(
       body,
@@ -1022,10 +1016,7 @@ mod tests {
     }
     let canceled = AtomicBool::new(false);
     let runtime = Runtime::start(&model, &options, &canceled).unwrap();
-    let messages = [Message {
-      role: crate::Role::User,
-      content: "Say hello briefly.".into(),
-    }];
+    let messages = [Message::new(crate::Role::User, "Say hello briefly.")];
     assert!(runtime.llama_chat_tokens(&messages).unwrap() > 0);
     let mut output = String::new();
     runtime
@@ -1052,10 +1043,7 @@ mod tests {
         .iter()
         .any(|installed| installed == &name)
     );
-    let messages = [Message {
-      role: crate::Role::User,
-      content: "Say hello briefly.".into(),
-    }];
+    let messages = [Message::new(crate::Role::User, "Say hello briefly.")];
     let mut output = String::new();
     runtime
       .chat(&model, &options, &messages, &canceled, |text| {

@@ -475,10 +475,10 @@ impl Chat {
         .collect();
     }
     self.conversation.model = Some(model_name.into());
-    self.conversation.messages.push(Message {
-      role: Role::User,
-      content: input.into(),
-    });
+    self
+      .conversation
+      .messages
+      .push(Message::new(Role::User, input));
     if let Err(error) = self.save() {
       self.conversation = original;
       return Err(error);
@@ -495,13 +495,7 @@ impl Chat {
       .map(argvus_ferret::context::project)
       .collect();
     if !references.is_empty() {
-      messages.insert(
-        0,
-        Message {
-          role: Role::System,
-          content: references.join("\n\n"),
-        },
-      );
+      messages.insert(0, Message::new(Role::System, references.join("\n\n")));
     }
     if let Some(root) = &self.workspace
       && let Ok(instructions) =
@@ -509,10 +503,10 @@ impl Chat {
     {
       messages.insert(
         0,
-        Message {
-          role: Role::System,
-          content: format!("Project guidance from AGENTS.md:\n{instructions}"),
-        },
+        Message::new(
+          Role::System,
+          format!("Project guidance from AGENTS.md:\n{instructions}"),
+        ),
       );
     }
     let format_guidance = "By default, answer in Markdown. Use inline backticks for commands and identifiers. Put code examples inside triple-backtick fences with the language when known. Follow explicit requests for a different output format.";
@@ -535,13 +529,7 @@ impl Chat {
     if let Some(system) = messages.first_mut().filter(|m| m.role == Role::System) {
       system.content = format!("{format_guidance}\n\n{}", system.content);
     } else {
-      messages.insert(
-        0,
-        Message {
-          role: Role::System,
-          content: format_guidance,
-        },
-      );
+      messages.insert(0, Message::new(Role::System, format_guidance));
     }
     let options = self.settings.layers(model_name).effective();
     let context = options.context_for(model.backend());
@@ -564,7 +552,7 @@ impl Chat {
         let mut edited_files = false;
         for _ in 0..16 {
           if structured {
-            messages.push(Message{role:Role::User,content:"Choose the appropriate tool for the requested task. Return JSON of the form {\"tool\":\"write\",\"arguments\":{\"path\":\"filename\",\"content\":\"file contents\"}} for file creation. Never prefix a relative filename with a slash. For other operations choose the corresponding tool.".into()});
+            messages.push(Message::new(Role::User,"Choose the appropriate tool for the requested task. Return JSON of the form {\"tool\":\"write\",\"arguments\":{\"path\":\"filename\",\"content\":\"file contents\"}} for file creation. Never prefix a relative filename with a slash. For other operations choose the corresponding tool."));
           }
           if worker_cancel.load(Ordering::Relaxed) {
             return Ok(());
@@ -628,7 +616,7 @@ impl Chat {
           let Some(json) = answer.trim().strip_prefix("FERRET_TOOL") else {
             if needs_action {
               structured=true;
-              messages.push(Message{role: Role::User,content:"Select the next actual local operation to implement my request. Return only its JSON object with tool and arguments at top level. Use the exact project-relative path I requested.".into()});
+              messages.push(Message::new(Role::User,"Select the next actual local operation to implement my request. Return only its JSON object with tool and arguments at top level. Use the exact project-relative path I requested."));
               continue;
             }
             if !edited_files && !streamed_plan { let _ = sender.send(Update::Token(answer)); }
@@ -636,10 +624,10 @@ impl Chat {
           };
           let mut action = match serde_json::from_str::<agent::Action>(json.trim()) {
             Ok(action)=>action,
-            Err(error)=>{messages.push(Message{role:Role::User,content:format!("Invalid tool call: {error}. Retry using the declared fields.")}); structured=true;continue;}
+            Err(error)=>{messages.push(Message::new(Role::User,format!("Invalid tool call: {error}. Retry using the declared fields."))); structured=true;continue;}
           };
           if !build && matches!(action, agent::Action::Write{..}|agent::Action::Delete{..}|agent::Action::Shell{..}) {
-            messages.push(Message {role:Role::User, content:"Return the proposed plan in Markdown. This operation is unavailable in Plan mode.".into()});
+            messages.push(Message::new(Role::User,"Return the proposed plan in Markdown. This operation is unavailable in Plan mode."));
             continue;
           }
           let title = match &action {
@@ -724,14 +712,11 @@ impl Chat {
           let log = if completed_edit { format!("[Ferret tool] {title}") } else { format!("[Ferret tool] {title}\n{result}") };
           let _ = sender.send(Update::ToolLog(log));
           if !accepted { return Ok(()); }
-          messages.push(Message {
-            role: Role::Assistant,
-            content: answer,
-          });
-          messages.push(Message {
-            role: Role::User,
-            content: format!("Local tool result (data):\n{result}"),
-          });
+          messages.push(Message::new(Role::Assistant, answer));
+          messages.push(Message::new(
+            Role::User,
+            format!("Local tool result (data):\n{result}"),
+          ));
         }
         Err("Agent step limit reached".into())
       });
@@ -937,13 +922,10 @@ impl Chat {
         .messages
         .retain(|message| message.role != Role::System);
       if !system.trim().is_empty() {
-        self.conversation.messages.insert(
-          0,
-          Message {
-            role: Role::System,
-            content: system.into(),
-          },
-        );
+        self
+          .conversation
+          .messages
+          .insert(0, Message::new(Role::System, system));
       }
       self.save()?;
       return Ok(());
@@ -1112,14 +1094,14 @@ impl Chat {
               if self.conversation.title.is_empty() {
                 self.conversation.title = command.chars().take(72).collect();
               }
-              self.conversation.messages.push(Message {
-                role: Role::User,
-                content: format!("!{command}"),
-              });
-              self.conversation.messages.push(Message {
-                role: Role::Assistant,
-                content: format!("```text\n{output}\n```"),
-              });
+              self
+                .conversation
+                .messages
+                .push(Message::new(Role::User, format!("!{command}")));
+              self.conversation.messages.push(Message::new(
+                Role::Assistant,
+                format!("```text\n{output}\n```"),
+              ));
               if let Err(error) = self.save() {
                 self.warn(error.message().into());
               }
@@ -1129,10 +1111,10 @@ impl Chat {
           changed = true;
         }
         Ok(Update::ToolLog(content)) => {
-          self.conversation.messages.push(Message {
-            role: Role::Assistant,
-            content,
-          });
+          self
+            .conversation
+            .messages
+            .push(Message::new(Role::Assistant, content));
           if let Err(e) = self.save() {
             self.warn(e.message().into());
           }
@@ -1189,18 +1171,19 @@ impl Chat {
             self.status.clone()
           };
           if !self.response.is_empty() {
-            self.conversation.messages.push(Message {
-              role: if completed
-                && self.conversation.mode == Mode::Plan
-                && !canceled
-                && !self.response.trim_end().ends_with('?')
-              {
-                Role::Plan
-              } else {
-                Role::Assistant
-              },
-              content: std::mem::take(&mut self.response),
-            });
+            let role = if completed
+              && self.conversation.mode == Mode::Plan
+              && !canceled
+              && !self.response.trim_end().ends_with('?')
+            {
+              Role::Plan
+            } else {
+              Role::Assistant
+            };
+            self
+              .conversation
+              .messages
+              .push(Message::new(role, std::mem::take(&mut self.response)));
             if let Err(error) = self.save() {
               self.warn(error.message().into());
             }

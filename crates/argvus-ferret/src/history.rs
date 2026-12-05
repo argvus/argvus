@@ -4,6 +4,10 @@ use std::time::Duration;
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 
+/// Version of the conversation body format. Version 4 stores tool calls and
+/// tool results as typed fields instead of text markers.
+const SCHEMA_VERSION: i64 = 4;
+
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Role {
@@ -11,12 +15,76 @@ pub enum Role {
   Assistant,
   Plan,
   System,
+  /// The result of a tool call, answering `tool_call_id`.
+  Tool,
 }
 
-#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
+/// A tool invocation requested by the model. The name stays outside the
+/// arguments, so a parameter called `tool` cannot collide with it.
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+pub struct ToolCall {
+  pub id: String,
+  pub name: String,
+  pub arguments: serde_json::Value,
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 pub struct Message {
   pub role: Role,
   pub content: String,
+  /// Tools the assistant asked for in this message.
+  #[serde(default, skip_serializing_if = "Vec::is_empty")]
+  pub tool_calls: Vec<ToolCall>,
+  /// The call a `Role::Tool` message answers.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub tool_call_id: Option<String>,
+  /// The tool failed or the user declined it.
+  #[serde(default, skip_serializing_if = "is_false")]
+  pub is_error: bool,
+  /// Shown in the transcript but never sent to a model. Tool logs written
+  /// by earlier versions are kept this way.
+  #[serde(default, skip_serializing_if = "is_false")]
+  pub display_only: bool,
+}
+
+fn is_false(value: &bool) -> bool {
+  !value
+}
+
+impl Message {
+  /// A text message without tool data.
+  pub fn new(role: Role, content: impl Into<String>) -> Self {
+    Self {
+      role,
+      content: content.into(),
+      tool_calls: Vec::new(),
+      tool_call_id: None,
+      is_error: false,
+      display_only: false,
+    }
+  }
+
+  /// An assistant message that only requests `call`.
+  pub fn tool_request(call: ToolCall) -> Self {
+    Self {
+      tool_calls: vec![call],
+      ..Self::new(Role::Assistant, "")
+    }
+  }
+
+  /// The result of the call `id`.
+  pub fn tool_result(id: impl Into<String>, content: impl Into<String>, is_error: bool) -> Self {
+    Self {
+      tool_call_id: Some(id.into()),
+      is_error,
+      ..Self::new(Role::Tool, content)
+    }
+  }
+
+  /// The message is part of the tool exchange rather than the dialogue.
+  pub fn is_tool_exchange(&self) -> bool {
+    self.role == Role::Tool || !self.tool_calls.is_empty()
+  }
 }
 
 #[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
@@ -51,7 +119,7 @@ impl Mode {
   }
 }
 
-#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 pub struct Conversation {
   /// Conversations saved before modes were stored open in Chat.
   #[serde(default)]
@@ -77,7 +145,7 @@ impl History {
     let transaction =
       connection.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
     let version: i64 = transaction.pragma_query_value(None, "user_version", |row| row.get(0))?;
-    if !(0..=3).contains(&version) {
+    if !(0..=SCHEMA_VERSION).contains(&version) {
       return Err(rusqlite::Error::InvalidQuery);
     }
     if version == 0 {
@@ -99,6 +167,10 @@ impl History {
       transaction.execute_batch(
         "ALTER TABLE conversations ADD COLUMN updated INTEGER; PRAGMA user_version = 3;",
       )?;
+    }
+    if version < 4 {
+      upgrade_tool_messages(&transaction)?;
+      transaction.pragma_update(None, "user_version", SCHEMA_VERSION)?;
     }
     transaction.commit()?;
     Ok(Self(connection))
@@ -220,6 +292,89 @@ fn encode(conversation: &Conversation) -> rusqlite::Result<String> {
     .map_err(|error| rusqlite::Error::ToSqlConversionFailure(Box::new(error)))
 }
 
+/// Text markers written by versions before `SCHEMA_VERSION` 4.
+const LEGACY_CALL: &str = "FERRET_TOOL ";
+const LEGACY_RESULT: &str = "Local tool result (data):\n";
+const LEGACY_LOG: &str = "[Ferret tool] ";
+
+/// Rewrite stored conversations that use the legacy text markers. The
+/// revision is incremented so a session opened before the upgrade cannot
+/// overwrite the converted body. A body that does not parse is left as it
+/// is; loading reports it as before.
+fn upgrade_tool_messages(transaction: &rusqlite::Transaction<'_>) -> rusqlite::Result<()> {
+  let bodies: Vec<(i64, String)> = transaction
+    .prepare("SELECT id, body FROM conversations")?
+    .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
+    .collect::<rusqlite::Result<_>>()?;
+  for (id, body) in bodies {
+    let Ok(mut conversation) = serde_json::from_str::<Conversation>(&body) else {
+      continue;
+    };
+    if upgrade_legacy_messages(&mut conversation.messages) {
+      transaction.execute(
+        "UPDATE conversations SET body = ?1, revision = revision + 1 WHERE id = ?2",
+        params![encode(&conversation)?, id],
+      )?;
+    }
+  }
+  Ok(())
+}
+
+/// Convert legacy tool markers into typed messages and report whether
+/// anything changed:
+/// - an assistant `FERRET_TOOL {...}` followed by a user
+///   `Local tool result (data):` becomes a tool call and its result;
+/// - an assistant `[Ferret tool] title` log becomes a display-only tool
+///   message that is never sent to a model again.
+fn upgrade_legacy_messages(messages: &mut Vec<Message>) -> bool {
+  let mut upgraded = Vec::with_capacity(messages.len());
+  let mut changed = false;
+  let mut calls = 0;
+  let mut legacy = std::mem::take(messages).into_iter().peekable();
+  while let Some(message) = legacy.next() {
+    if message.role == Role::Assistant
+      && let Some(call) = message.content.strip_prefix(LEGACY_CALL)
+      && let Some(call) = legacy_call(call, calls)
+      && let Some(result) =
+        legacy.next_if(|next| next.role == Role::User && next.content.starts_with(LEGACY_RESULT))
+    {
+      let content = &result.content[LEGACY_RESULT.len()..];
+      let id = call.id.clone();
+      upgraded.push(Message::tool_request(call));
+      upgraded.push(Message::tool_result(id, content, false));
+      calls += 1;
+      changed = true;
+    } else if message.role == Role::Assistant
+      && let Some(log) = message.content.strip_prefix(LEGACY_LOG)
+    {
+      upgraded.push(Message {
+        display_only: true,
+        ..Message::new(Role::Tool, log)
+      });
+      changed = true;
+    } else {
+      upgraded.push(message);
+    }
+  }
+  *messages = upgraded;
+  changed
+}
+
+/// Parse `{"tool": name, ...arguments}` from a legacy call.
+fn legacy_call(text: &str, index: usize) -> Option<ToolCall> {
+  let serde_json::Value::Object(mut arguments) = serde_json::from_str(text.trim()).ok()? else {
+    return None;
+  };
+  let serde_json::Value::String(name) = arguments.remove("tool")? else {
+    return None;
+  };
+  Some(ToolCall {
+    id: format!("call_{index}"),
+    name,
+    arguments: arguments.into(),
+  })
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -269,6 +424,99 @@ mod tests {
     assert_eq!(Mode::Chat.next(), Mode::Plan);
     assert_eq!(Mode::Plan.next(), Mode::Build);
     assert_eq!(Mode::Build.next(), Mode::Chat);
+    Ok(())
+  }
+
+  #[test]
+  fn typed_messages_round_trip_and_plain_messages_stay_compact() {
+    let call = ToolCall {
+      id: "call_0".into(),
+      name: "read".into(),
+      arguments: serde_json::json!({"path": "a.txt", "tool": "kept"}),
+    };
+    let messages = vec![
+      Message::new(Role::User, "hi"),
+      Message::tool_request(call),
+      Message::tool_result("call_0", "contents", true),
+    ];
+    let text = serde_json::to_string(&messages).unwrap();
+    assert!(text.starts_with(r#"[{"role":"user","content":"hi"},"#));
+    assert_eq!(
+      serde_json::from_str::<Vec<Message>>(&text).unwrap(),
+      messages
+    );
+  }
+
+  /// Bodies written by version 3, with each legacy marker as it was stored.
+  const LEGACY_BODY: &str = r#"{"mode":"build","permission":"ask","directory":"/project","title":"legacy","model":"qwen","messages":[
+    {"role":"user","content":"create hello.txt"},
+    {"role":"assistant","content":"FERRET_TOOL {\"tool\":\"write\",\"path\":\"hello.txt\",\"content\":\"hello\"}"},
+    {"role":"user","content":"Local tool result (data):\nWrote hello.txt\n+hello"},
+    {"role":"assistant","content":"[Ferret tool] Read hello.txt\nhello"},
+    {"role":"assistant","content":"FERRET_TOOL not json"},
+    {"role":"assistant","content":"Done."}
+  ]}"#;
+
+  #[test]
+  fn opening_a_version_3_history_converts_legacy_tool_markers() -> rusqlite::Result<()> {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("history.sqlite3");
+    {
+      let connection = Connection::open(&path)?;
+      connection.execute_batch(
+        "CREATE TABLE conversations (id INTEGER PRIMARY KEY AUTOINCREMENT, revision INTEGER NOT NULL, body TEXT NOT NULL, updated INTEGER);
+         CREATE TABLE imported_models (path TEXT PRIMARY KEY);
+         PRAGMA user_version = 3;",
+      )?;
+      connection.execute(
+        "INSERT INTO conversations (revision, body) VALUES (5, ?1)",
+        [LEGACY_BODY],
+      )?;
+      connection.execute(
+        "INSERT INTO conversations (revision, body) VALUES (2, 'not json')",
+        [],
+      )?;
+    }
+    let history = History::open(&path)?;
+    let (revision, conversation) = history.load(1)?.unwrap();
+    assert_eq!(revision, 6);
+    let call = ToolCall {
+      id: "call_0".into(),
+      name: "write".into(),
+      arguments: serde_json::json!({"path": "hello.txt", "content": "hello"}),
+    };
+    assert_eq!(
+      conversation.messages,
+      [
+        Message::new(Role::User, "create hello.txt"),
+        Message::tool_request(call),
+        Message::tool_result("call_0", "Wrote hello.txt\n+hello", false),
+        Message {
+          display_only: true,
+          ..Message::new(Role::Tool, "Read hello.txt\nhello")
+        },
+        Message::new(Role::Assistant, "FERRET_TOOL not json"),
+        Message::new(Role::Assistant, "Done."),
+      ]
+    );
+    // An unreadable body is left untouched, and the version moves to 4.
+    assert!(history.load(2).is_err());
+    let version: i64 = history
+      .0
+      .pragma_query_value(None, "user_version", |row| row.get(0))?;
+    assert_eq!(version, SCHEMA_VERSION);
+    drop(history);
+    // Reopening a converted history changes nothing.
+    assert_eq!(History::open(&path)?.load(1)?.unwrap().0, 6);
+    Ok(())
+  }
+
+  #[test]
+  fn newer_history_versions_are_refused() -> rusqlite::Result<()> {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("history.sqlite3");
+    Connection::open(&path)?.pragma_update(None, "user_version", SCHEMA_VERSION + 1)?;
+    assert!(History::open(&path).is_err());
     Ok(())
   }
 

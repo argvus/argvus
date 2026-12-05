@@ -421,6 +421,10 @@ fn conversation_text(
       text.lines.push(Line::default());
       continue;
     }
+    // The request itself is not shown; its result carries the log line.
+    if !message.tool_calls.is_empty() && message.content.trim().is_empty() {
+      continue;
+    }
     if message.role == super::Role::Assistant
       && let Some(log) = message.content.strip_prefix("[Ferret tool] ")
     {
@@ -451,6 +455,19 @@ fn conversation_text(
         text
           .lines
           .extend(render_tui_transcript(&message.content, theme).lines);
+      }
+      // A tool exchange shows as a muted log line that unfolds with Ctrl+T.
+      super::Role::Tool => {
+        for line in message
+          .content
+          .lines()
+          .take(if expanded { usize::MAX } else { 1 })
+        {
+          text
+            .lines
+            .push(Line::styled(line.to_owned(), base.fg(theme.muted)));
+        }
+        continue;
       }
     }
     text.lines.push(Line::default());
@@ -1966,14 +1983,8 @@ mod tests {
     use ratatui::{Terminal, backend::TestBackend, widgets::Paragraph};
     let theme = argvus_theme::Theme::load();
     let messages = [
-      Message {
-        role: Role::User,
-        content: "question".into(),
-      },
-      Message {
-        role: Role::Assistant,
-        content: "reply".into(),
-      },
+      Message::new(Role::User, "question"),
+      Message::new(Role::Assistant, "reply"),
     ];
     let text = super::conversation_text(
       &messages,
