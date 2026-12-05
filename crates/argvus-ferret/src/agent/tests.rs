@@ -147,6 +147,7 @@ impl ChatBackend for ScriptedBackend {
 struct ScriptedApprover {
   replies: RefCell<VecDeque<ApprovalReply>>,
   asked: RefCell<Vec<ApprovalReason>>,
+  previews: RefCell<Vec<Option<String>>>,
 }
 
 impl ScriptedApprover {
@@ -154,6 +155,7 @@ impl ScriptedApprover {
     Self {
       replies: RefCell::new(replies.into()),
       asked: RefCell::default(),
+      previews: RefCell::default(),
     }
   }
 }
@@ -161,6 +163,7 @@ impl ScriptedApprover {
 impl Approver for ScriptedApprover {
   fn ask(&self, prompt: &ApprovalPrompt<'_>, _canceled: &AtomicBool) -> ApprovalReply {
     self.asked.borrow_mut().push(prompt.reason);
+    self.previews.borrow_mut().push(prompt.preview.clone());
     self
       .replies
       .borrow_mut()
@@ -176,6 +179,9 @@ struct Harness {
   strategies: StrategyCache,
   grants: Grants,
 }
+
+/// What `read` returns for the harness file `a.txt`.
+const ALPHA_PAGE: &str = "   1│ alpha\n[lines 1-1 of 1]";
 
 impl Harness {
   fn new() -> Self {
@@ -298,7 +304,7 @@ fn plan_reads_twice_and_streams_the_plan() {
     results,
     [
       ("call_0".into(), "a.txt".into()),
-      ("call_1".into(), "alpha\n".into())
+      ("call_1".into(), ALPHA_PAGE.into())
     ]
   );
   let last = outcome.messages.last().unwrap();
@@ -359,7 +365,8 @@ fn text_protocol_strategy_encodes_the_exchange_as_text() {
       .any(|message| message.role == Role::Assistant && message.content.starts_with("FERRET_TOOL"))
   );
   assert!(request.iter().any(|message| message.role == Role::User
-    && message.content == "<tool_result name=\"read\" id=\"call_0\">\nalpha\n\n</tool_result>"));
+    && message.content
+      == format!("<tool_result name=\"read\" id=\"call_0\">\n{ALPHA_PAGE}\n</tool_result>")));
   assert!(request[0].content.contains("FERRET_TOOL"));
   // The stored messages are typed; the text forms stay in the request.
   assert!(
@@ -407,7 +414,7 @@ fn json_schema_strategy_forces_the_first_action() {
       .any(|event| matches!(event, AgentEvent::Text(_)))
   );
   assert_eq!(outcome.messages.len(), 2);
-  assert_eq!(outcome.messages[1].content, "Wrote b.txt\n+beta");
+  assert_eq!(outcome.messages[1].content, "Created b.txt (1 lines)");
 }
 
 #[test]
@@ -488,7 +495,7 @@ fn invalid_calls_are_answered_and_retried_with_a_structured_step() {
       "{}",
       stored[0].1
     );
-    assert_eq!(stored[1], ("call_1".into(), "alpha\n".into(), false));
+    assert_eq!(stored[1], ("call_1".into(), ALPHA_PAGE.into(), false));
   }
 }
 
@@ -600,7 +607,7 @@ fn several_calls_in_one_step_run_in_order_with_their_own_approval() {
   assert_eq!(
     results(&outcome),
     [
-      ("call_0".into(), "alpha\n".into(), false),
+      ("call_0".into(), ALPHA_PAGE.into(), false),
       ("call_1".into(), "Deleted b.txt".into(), false),
       ("call_2".into(), "a.txt".into(), false),
     ]
@@ -641,7 +648,7 @@ fn cancel_in_the_middle_of_a_step_answers_the_remaining_calls() {
   assert_eq!(outcome.stop, Stop::Canceled);
   assert!(harness.project.path().join("a.txt").exists());
   let stored = results(&outcome);
-  assert_eq!(stored[0], ("call_0".into(), "alpha\n".into(), false));
+  assert_eq!(stored[0], ("call_0".into(), ALPHA_PAGE.into(), false));
   assert_eq!(stored[1].1, NOT_RUN);
   assert_eq!(stored[2].1, NOT_RUN);
 }
@@ -915,9 +922,9 @@ fn a_third_identical_call_stops_the_turn() {
       Reply::Call("list", json!({"path": "."})),
       Reply::Text(r#"FERRET_TOOL {"path":"a.txt","tool":"read"}"#),
       // The same arguments in another key order are the same call.
-      Reply::Calls(vec![("search", json!({"query": "x", "path": "a.txt"}))]),
+      Reply::Calls(vec![("grep", json!({"pattern": "x", "path": "a.txt"}))]),
       Reply::Calls(vec![
-        ("search", json!({"path": "a.txt", "query": "x"})),
+        ("grep", json!({"path": "a.txt", "pattern": "x"})),
         ("read", json!({"path": "a.txt"})),
       ]),
     ],
@@ -1028,7 +1035,7 @@ fn many_reads_fit_a_small_context_by_eliding_old_results() {
     .filter(|message| message.content.starts_with("[tool output elided:"))
     .count();
   assert!(elided > 0);
-  assert!(request[request.len() - 1].content.starts_with('5'));
+  assert!(request[request.len() - 1].content.starts_with("   1│ 5"));
   assert!(
     request[1..]
       .iter()
@@ -1067,7 +1074,7 @@ fn reported_prompt_sizes_spare_exact_counts_until_the_context_fills() {
       false,
       &not_canceled(),
     );
-    assert_eq!(outcome.stop, Stop::Answered);
+    assert_eq!(outcome.stop, Stop::Answered, "{events:?}");
     let used: Vec<usize> = events
       .iter()
       .filter_map(|event| match event {
@@ -1089,9 +1096,47 @@ fn reported_prompt_sizes_spare_exact_counts_until_the_context_fills() {
     "{used:?}"
   );
   // Near the budget, steps are counted again.
-  harness.options.ollama.num_ctx = Some(1200);
+  harness.options.ollama.num_ctx = Some(2600);
   let (counts, _) = reads(&mut harness, Some(1.0));
   assert!(counts > 1, "{counts}");
+}
+
+#[test]
+fn edits_ask_with_a_diff_in_read_only_and_bad_edits_never_ask() {
+  let mut harness = Harness::new();
+  let edit = |old: &str| json!({"path": "a.txt", "old_string": old, "new_string": "omega"});
+  let backend = ScriptedBackend::new(
+    true,
+    vec![
+      // Without a read the edit fails before anyone is asked.
+      Reply::Call("edit", edit("alpha")),
+      Reply::Call("read", json!({"path": "a.txt"})),
+      Reply::Call("edit", edit("missing")),
+      Reply::Call("edit", edit("alpha")),
+      Reply::Text("Done."),
+    ],
+  );
+  let approver = ScriptedApprover::new(vec![ApprovalReply::Approved]);
+  let (outcome, _) = harness.run(
+    &backend,
+    &approver,
+    true,
+    Permission::ReadOnly,
+    false,
+    &not_canceled(),
+  );
+  assert_eq!(outcome.stop, Stop::Answered);
+  assert_eq!(*approver.asked.borrow(), [ApprovalReason::Confirm]);
+  let diff = "--- a/a.txt\n+++ b/a.txt\n@@ -1 +1 @@\n-alpha\n+omega\n";
+  assert_eq!(*approver.previews.borrow(), [Some(diff.to_owned())]);
+  let stored = results(&outcome);
+  assert!(stored[0].1.contains("Read the file"), "{:?}", stored[0]);
+  assert!(stored[0].2 && stored[2].2 && !stored[3].2);
+  assert_eq!(stored[3].1, format!("Edited a.txt\n{diff}"));
+  assert_eq!(
+    std::fs::read_to_string(harness.project.path().join("a.txt")).unwrap(),
+    "omega\n"
+  );
 }
 
 #[test]

@@ -8,6 +8,9 @@
 pub mod policy;
 pub mod shell;
 mod strategy;
+// The former single-file `tools.rs` awaits removal; the explicit path
+// keeps the module unambiguous until then.
+#[path = "tools/mod.rs"]
 pub mod tools;
 
 #[cfg(test)]
@@ -120,6 +123,8 @@ pub struct ApprovalPrompt<'a> {
   pub project: &'a Path,
   /// The file to overwrite, for `ApprovalReason::OverwriteChanged`.
   pub target: Option<PathBuf>,
+  /// The file change as a unified diff, for edits and rewrites.
+  pub preview: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -674,13 +679,13 @@ impl<'a> Turn<'a> {
       ro_binds: shell.ro_binds.as_deref().unwrap_or_default(),
       canceled,
     };
-    let changed = if build {
+    let tools::Prepared { changed, preview } = if build {
       match tool.prepare(&arguments, &mut context) {
-        Ok(changed) => changed,
+        Ok(prepared) => prepared,
         Err(error) => return failure(format!("Tool failed: {error}")),
       }
     } else {
-      false
+      tools::Prepared::default()
     };
     let allow = shell.shell_allow.as_deref().unwrap_or_default();
     let allowed = arguments
@@ -713,6 +718,7 @@ impl<'a> Turn<'a> {
             call,
             project: root,
             target,
+            preview,
           };
           match approver.ask(&prompt, canceled) {
             ApprovalReply::Approved => {}
@@ -748,7 +754,7 @@ impl<'a> Turn<'a> {
         self.awaiting_action = false;
         self.edited_files |= access.edits_files();
         Called::Result {
-          output,
+          output: tools::bounded(output),
           is_error: false,
         }
       }
@@ -756,7 +762,7 @@ impl<'a> Turn<'a> {
         if self.awaiting_action {
           self.force_call = true;
         }
-        failure(format!("Tool failed: {error}"))
+        failure(tools::bounded(format!("Tool failed: {error}")))
       }
     }
   }

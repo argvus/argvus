@@ -21,18 +21,14 @@ pub fn instructions(build: bool, strategy: Strategy) -> String {
     "Answer in Markdown: backticks for commands and identifiers, fenced code blocks with the language. Follow explicit format requests. ",
   );
   text.push_str(if build {
-    "You are a coding agent working in the current directory. Read a file before changing it, write files with the write tool, and use shell only to run commands such as tests, never to edit files. Claim only what tool results confirm."
+    "You are a coding agent working in the current directory. Use grep before reading whole files. Read a file before changing it; prefer edit to write for existing files. Use shell only to run commands such as tests. Claim only what tool results confirm."
   } else {
-    "Plan mode: inspect the project with the read-only tools, then write a concise Markdown implementation plan with headings, using the exact paths the user gave. Ask a question when something is unclear. Do not write example tool calls."
+    "Plan mode: inspect the project with the read-only tools, using grep before reading whole files, then write a concise Markdown implementation plan with headings and the exact paths the user gave. Ask when something is unclear. Do not write example tool calls."
   });
   if strategy == Strategy::TextProtocol {
-    let build_tools = if build {
-      ", write(path, content), delete(path), shell(command, network?, unrestricted?)"
-    } else {
-      ""
-    };
     text.push_str(&format!(
-      " To use a tool, reply with only {CALL_PREFIX} and one JSON object holding \"tool\" and its arguments, e.g. {CALL_PREFIX} {{\"tool\":\"read\",\"path\":\"src/main.rs\"}}. Tools: list(path), read(path), search(path, query){build_tools}. Paths are relative to the project."
+      " To use a tool, reply with only {CALL_PREFIX} and one JSON object holding \"tool\" and its arguments, e.g. {CALL_PREFIX} {{\"tool\":\"read\",\"path\":\"src/main.rs\"}}. Tools: {}. Paths are relative to the project.",
+      super::tools::signatures(build)
     ));
   }
   if strategy != Strategy::Native {
@@ -290,6 +286,9 @@ mod tests {
       assert!(!schema.contains("FERRET_TOOL") && schema.contains("<tool_result>"));
       assert!(text.contains("FERRET_TOOL") && text.contains("<tool_result>"));
       assert_eq!(text.contains("shell(command"), build);
+      assert!(text.contains("grep(pattern, "));
+      assert!(native.contains("grep before reading whole files"));
+      assert_eq!(native.contains("prefer edit to write"), build);
       assert!(native.len() < 500, "{}", native.len());
     }
   }
