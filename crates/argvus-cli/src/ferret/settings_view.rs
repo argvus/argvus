@@ -634,29 +634,22 @@ mod tests {
   fn settings_the_runtime_ignores_are_dimmed() {
     let mut view = SettingsView::new(&InferenceSettings::default(), "/m.gguf", None);
     let theme = argvus_theme::Theme::load();
-    let (text, buffer) = screen(&mut view);
-    let row = text
-      .lines()
-      .position(|line| line.contains("param_keep_alive"))
-      .unwrap();
-    let column = text
-      .lines()
-      .nth(row)
-      .unwrap()
-      .find("param_keep_alive")
-      .unwrap();
-    assert_eq!(buffer[(column as u16, row as u16)].fg, theme.muted);
-    let row = text
-      .lines()
-      .position(|line| line.contains("param_temperature"))
-      .unwrap();
-    let column = text
-      .lines()
-      .nth(row)
-      .unwrap()
-      .find("param_temperature")
-      .unwrap();
-    assert_eq!(buffer[(column as u16, row as u16)].fg, theme.foreground);
+    let base = Style::default().fg(theme.foreground).bg(theme.background);
+    let (lines, _) = view.rows(base, base.fg(theme.muted), &theme);
+    // Labels are translated when a catalog is installed, so rows are found
+    // by the text `tr` returns rather than by the catalog key.
+    let color = |label: &str| {
+      let prefix = format!("  {}", tr(label));
+      lines
+        .iter()
+        .filter_map(|line| line.spans.first())
+        .find(|span| span.content.starts_with(&prefix))
+        .and_then(|span| span.style.fg)
+        .unwrap_or_else(|| panic!("no row for {label}"))
+    };
+    assert_eq!(color("param_keep_alive"), theme.muted);
+    assert_eq!(color("param_temperature"), theme.foreground);
+    let (text, _) = screen(&mut view);
     assert!(text.contains("4096"), "{text}");
   }
 
