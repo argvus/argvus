@@ -1,71 +1,306 @@
 # ARGVUS Ferret
 
-ARGVUS Ferret menyediakan obrolan lokal dengan model GGUF dan Ollama. Pasang paket opsional `argvus-ai` untuk menampilkannya di peluncur dan menu AI.
+ARGVUS Ferret adalah aplikasi obrolan di terminal untuk model bahasa lokal. Aplikasi ini menjalankan model GGUF dengan llama.cpp dan model yang terpasang di Ollama. Inferensi tetap berada di komputer Anda: Ferret berkomunikasi dengan runtime hanya melalui antarmuka loopback dan menolak model cloud Ollama.
 
 ```bash
 argvus ferret
 argvus ferret --workspace /path/to/project
+argvus ferret --help
+```
+
+`--workspace` membuka Ferret dengan direktori proyek yang dapat dibaca dan diubah oleh Plan dan Build. Jika Ferret dijalankan di luar terminal, misalnya dari peluncur, Ferret terbuka di jendela terminal.
+
+## Paket
+
+| Paket | Wajib | Menyediakan |
+|---|---|---|
+| `argvus` | Ya | Perintah `argvus ferret`. Bergantung pada `llama-cpp`, `ollama` 0.40 atau lebih baru, dan `bubblewrap`. |
+| `argvus-ai` | Ya | Mengaktifkan Ferret dan menambahkannya ke peluncur serta menu AI. Tanpa paket ini, `argvus ferret` berhenti dan menunjukkan cara memasangnya. |
+| `llama-cpp` | Ya | `llama-server`, yang menjalankan model GGUF, dan `llama-cli`. |
+| `ggml` | Ya | Pustaka tensor llama.cpp beserta backend CPU-nya. Terpasang bersama `llama-cpp`. |
+| `ollama` | Ya | Runtime Ollama dan perintah `ollama`. |
+| `bubblewrap` | Ya | Sandbox untuk perintah yang dijalankan Build. |
+
+```bash
+sudo pacman -S --needed argvus-ai llama-cpp ollama
+```
+
+Tanpa backend GPU, kedua runtime berjalan di CPU. Menghapus `argvus-ai` tetap menyimpan percakapan dan model Anda.
+
+## Akselerasi GPU
+
+### llama.cpp dengan Vulkan
+
+Vulkan bekerja dengan GPU AMD, Intel, dan NVIDIA. Pasang backend Vulkan llama.cpp, pemuat Vulkan, dan driver GPU Anda.
+
+| Paket | Fungsi |
+|---|---|
+| `ggml-vulkan` | Backend Vulkan llama.cpp. Bergantung pada `ggml` dan `vulkan-icd-loader`. |
+| `vulkan-icd-loader` | Pemuat Vulkan. Menemukan driver Vulkan yang terpasang. |
+| `vulkan-radeon` | Driver Vulkan untuk GPU AMD. |
+| `vulkan-intel` | Driver Vulkan untuk GPU Intel. |
+| `nvidia-utils` | Driver Vulkan untuk GPU NVIDIA dengan driver proprietary. |
+| `vulkan-nouveau` | Driver Vulkan untuk GPU NVIDIA dengan driver terbuka Nouveau. |
+| `vulkan-tools` | Opsional. Menyediakan `vulkaninfo` untuk memeriksa driver. |
+
+```bash
+sudo pacman -S --needed ggml-vulkan vulkan-icd-loader vulkan-radeon   # AMD
+sudo pacman -S --needed ggml-vulkan vulkan-icd-loader vulkan-intel    # Intel
+sudo pacman -S --needed ggml-vulkan vulkan-icd-loader nvidia-utils    # NVIDIA
+```
+
+Periksa apakah GPU terlihat:
+
+```bash
+vulkaninfo --summary
+llama-server --list-devices
 ```
 
 ```text
-/models
+Available devices:
+  Vulkan0: NVIDIA GeForce GTX 750 Ti (2294 MiB, 1030 MiB free)
 ```
 
-`Enter` kirim · `Shift+Enter` baris baru · `F2` Peringatan · `?` pintasan · `← / /resume` percakapan.
+Di Ferret, `/devices` menampilkan daftar yang sama, versi llama.cpp dan Ollama, serta memori sistem. Pilih perangkat dan jumlah lapisan model yang ditempatkan di sana:
 
-Setiap kali dibuka, Ferret memulai percakapan baru. Gunakan `/sessions` untuk melanjutkan percakapan. Enter mengonfirmasi perubahan direktori dan Esc membatalkannya.
+```text
+/set --device=Vulkan0 -ngl=all
+```
 
-- Direktori kerja — `/cd ../` · `!pwd`
-- Hapus percakapan — `/sessions` → `Ctrl+D` → `Ctrl+D`
-- Riwayat masukan — `↑` / `↓`
-- Bersihkan / Keluar — `Ctrl+C` / `Ctrl+C Ctrl+C`
-- `.agents/skills/example/SKILL.md` → `$example`
+Jika model tidak muat di memori video, gunakan lebih sedikit lapisan, misalnya `-ngl=20`. Lapisan lainnya berjalan di CPU. `--device=none` hanya memakai CPU. Jika perangkat tidak ditetapkan, llama.cpp memilih sendiri; bila `llama-server` lalu gagal dimulai, Ferret menyarankan `--device=none` atau perangkat tertentu.
 
-Ketik `/` untuk memfilter perintah dan tekan Tab untuk melengkapi. Perintah seperti `!pwd` berjalan di shell lokal. Keluarannya (hingga 32 KiB) disimpan dalam percakapan dan dikirim sebagai konteks bersama pesan berikutnya. Tekan Esc untuk menghentikannya.
+`ggml` juga mencantumkan backend opsional lain: `ggml-cuda` (NVIDIA CUDA), `ggml-hip` (AMD ROCm), `ggml-blas` (BLAS di CPU), dan `ggml-openvino` (OpenVINO).
 
-Teks otomatis beralih baris dan kolom masukan menampilkan hingga enam baris. Mode saat ini (Chat, Plan, atau Build) muncul di samping peringatan. Shift+Tab berpindah antarmode, sedangkan `/chat`, `/plan`, dan `/build` langsung memilih satu mode.
+### Ollama
 
-`?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)
+`ollama-vulkan` menambahkan akselerasi Vulkan ke Ollama. Paket ini bergantung pada `ollama` dan `vulkan-icd-loader` serta memakai driver yang sama seperti di atas. Arch Linux juga menyediakan `ollama-cuda` untuk NVIDIA CUDA dan `ollama-rocm` untuk AMD ROCm.
 
-Pemilih model terbuka di bagian bawah. Titik menandai model aktif. Kolom kedua menampilkan metadata GGUF atau detail Ollama yang tersedia.
+```bash
+sudo pacman -S --needed ollama-vulkan
+```
 
-Keluaran perintah tampil ringkas. Ctrl+T membukanya. Saran skill menggunakan AGENTS.md dan direktori skill proyek.
+Ferret memakai layanan Ollama di `127.0.0.1:11434`. Jika layanan tidak berjalan, Ferret menjalankan `ollama serve` dengan model cloud dinonaktifkan dan satu model dimuat dalam satu waktu, lalu menghentikannya saat Ferret ditutup. Agar Ollama tetap berjalan, aktifkan layanannya dengan `sudo systemctl enable --now ollama`. Ollama menentukan berapa lapisan yang masuk ke GPU; `/set -ngl=N` menetapkan `num_gpu` untuk model Ollama.
 
-Percakapan menampilkan Markdown terformat dengan penyorotan sintaks untuk blok kode yang dikenali. Pembatas blok dan tanda judul tetap terlihat. `Ctrl+O` menyalin Markdown asli beserta pembatas blok dan nama bahasa.
+### Contoh: GTX 750 Ti
 
-Plan dapat membaca berkas proyek. F6 menjalankan rencana dalam Build untuk membuat dan menyunting berkas. Ctrl+T menampilkan hasil.
+Dengan GTX 750 Ti (2 GiB) dan Qwen2.5 3B Q4_K_M, gunakan `Vulkan0`, 3 lapisan GPU, 4 thread, konteks 2048, dan suhu 0,7:
 
-Hapus berkas / Timpa berkas yang berubah → `F6` Izinkan · `F7` Tolak.
+```text
+/set --device=Vulkan0 -ngl=3 -t=4 -c=2048 --temp=0.7
+```
 
-`/sessions` · Detail sesi · ↑/↓ · Enter · Esc · n · Ctrl+D ×2.
+Nilai yang sama di llama.cpp adalah `llama-cli -m model.gguf --device Vulkan0 -ngl 3 -t 4 -c 2048 --temp 0.7`. Dengan nilai yang sama, kecepatan yang dilaporkan Ferret sama dengan `llama-cli`.
 
-`F2` — Peringatan. k Simpan · Esc Buang · Ctrl+O Salin.
+## Mendapatkan model
 
-`/permissions` — Izin
+Unduh model GGUF dari Hugging Face dengan llama.cpp. Opsi `-hf` mengunduh repositori dan kuantisasi ke cache llama.cpp saat pertama dipakai:
 
-- **Tanyakan** — Konfirmasi akses jaringan dan akses eksternal.
-- **Otomatis** — Izinkan permintaan jaringan yang telah ditentukan.
-- **Akses penuh** — Jalankan alat Build tanpa konfirmasi.
-- **Hanya baca** — Konfirmasi perubahan berkas.
+```bash
+llama-cli -hf bartowski/Qwen2.5-1.5B-Instruct-GGUF:Q4_K_M
+```
 
-Untuk penyuntingan berkas, hanya tindakan dan jalur berkas yang ditampilkan.
+Unduh model Ollama:
 
-## Sesi dan pengaturan
+```bash
+ollama pull qwen2.5-coder:1.5b
+```
 
-Percakapan baru dimulai dalam Chat, yang hanya mengirim pesan Anda dan nilai yang Anda tetapkan, seperti `llama-cli` dan `ollama run`: tanpa alat dan tanpa instruksi dari Ferret. Plan membaca berkas dan menyajikan rencana Markdown, sedangkan Build dapat mengubah berkas. Setiap percakapan menyimpan modenya; percakapan lama dibuka dalam Chat. `/regen` mengulang jawaban terakhir dan `/clear` memulai percakapan baru.
+`/models` atau `Alt+M` membuka pemilih model. Isinya:
 
-- Sesi (SQLite) — `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
-- Model terkelola — `$XDG_DATA_HOME/argvus/ferret/models/`.
-- Konfigurasi bersama ARGVUS — `~/.config/argvus/config/extensions.json` → `ferret.default_model`, `ferret.model_directory`, `ferret.inference`, `ferret.models`.
+- berkas GGUF di direktori model, secara bawaan `$XDG_DATA_HOME/argvus/ferret/models/` (ubah dengan `/storage`);
+- berkas GGUF di `~/.cache/huggingface/hub`, `~/.cache/llama.cpp`, dan `$HF_HUB_CACHE` atau `$HF_HOME/hub`;
+- berkas GGUF yang ditambahkan dengan `/import`;
+- model dari Ollama yang sedang berjalan.
 
-`$XDG_DATA_HOME/argvus/prompt` → `$XDG_DATA_HOME/argvus/ferret`.
+Model GGUF terpisah muncul sekali, lewat bagian pertamanya, dan hanya jika semua bagian tersedia. Titik menandai model aktif. Kolom kedua menampilkan deskripsi GGUF atau detail Ollama. Ketik untuk memfilter; Enter memilih dan Esc menutup. Anda juga dapat mengetik jalur absolut GGUF atau nama model Ollama. Ferret hanya memakai model Ollama lokal: nama yang berakhiran `:cloud` atau `-cloud` ditolak.
+
+## Mode
+
+| Mode | Perilaku |
+|---|---|
+| Chat | Bawaan. Hanya mengirim pesan Anda dan nilai yang Anda tetapkan, seperti `llama-cli` dan `ollama run`: tanpa alat dan tanpa instruksi dari Ferret. |
+| Plan | Mencantumkan, mencari, dan membaca berkas proyek lalu menjawab dengan rencana Markdown. Perintah `!` diblokir. |
+| Build | Membuat dan mengubah berkas serta menjalankan perintah sesuai tingkat izin. |
+
+Footer menampilkan mode saat ini. Shift+Tab berpindah antarmode, sedangkan `/chat`, `/plan`, dan `/build` langsung memilih satu mode. Setiap percakapan menyimpan modenya; percakapan lama dibuka dalam Chat. Setelah rencana muncul, F6 menjalankannya dalam Build dan F7 melanjutkan perencanaan.
+
+## Keyboard
+
+| Tombol | Tindakan |
+|---|---|
+| Enter | Kirim |
+| Shift+Enter, Alt+Enter, Ctrl+J | Baris baru |
+| ↑ / ↓ | Riwayat masukan |
+| Home / Ctrl+A, End / Ctrl+E | Awal atau akhir baris |
+| Shift+Tab | Chat / Plan / Build |
+| Alt+M | Pemilih model |
+| Alt+S | Pengaturan inferensi |
+| ← | Percakapan |
+| F2 | Peringatan: k simpan · Esc buang · Ctrl+O salin |
+| F3 | Cari teks |
+| Ctrl+T | Buka keluaran perintah dan alat |
+| PgUp / PgDn | Gulir percakapan |
+| Ctrl+O | Salin jawaban terakhir sebagai Markdown |
+| F6 / F7 | Izinkan atau tolak rencana atau operasi berkas |
+| Esc | Hentikan jawaban atau perintah |
+| Ctrl+C / Ctrl+C Ctrl+C | Kosongkan masukan / keluar |
+| Ctrl+D × 2 | Hapus percakapan |
+| ? | Pintasan keyboard |
+
+Teks otomatis beralih baris dan kolom masukan bertambah hingga enam baris. Ketik `/` untuk memfilter perintah dan tekan Tab untuk melengkapi. Percakapan menampilkan Markdown terformat dengan penyorotan sintaks; pembatas blok dan tanda judul tetap terlihat. Ctrl+O menyalin Markdown asli beserta pembatas blok dan nama bahasa.
+
+## Perintah
+
+| Perintah | Tindakan |
+|---|---|
+| `/chat`, `/plan`, `/build` | Memilih mode. |
+| `/new`, `/clear` | Memulai percakapan baru dalam Chat. |
+| `/sessions`, `/resume` | Membuka daftar percakapan: ↑/↓ · Enter · Esc · n baru · Ctrl+D ×2 hapus. |
+| `/rename JUDUL` | Mengganti nama percakapan. |
+| `/delete confirm` | Menghapus percakapan. |
+| `/export BERKAS` | Menyimpan percakapan sebagai Markdown di direktori kerja. Berkas tidak boleh sudah ada. |
+| `/retry`, `/regen` | Membuat ulang jawaban terakhir. |
+| `/edit TEKS` | Mengganti pesan terakhir Anda lalu membuat ulang jawaban. |
+| `/system TEKS` | Menetapkan pesan sistem percakapan. |
+| `/models`, `/gguf` | Membuka pemilih model; `/gguf` hanya menampilkan berkas GGUF. |
+| `/default MODEL` | Menyimpan model bawaan. |
+| `/import JALUR` | Menambahkan berkas GGUF ke pemilih melalui jalur absolut. |
+| `/forget JALUR` | Menghapus GGUF yang diimpor dari pemilih. Berkasnya tetap ada. |
+| `/inspect JALUR` | Menampilkan metadata berkas GGUF. |
+| `/storage DIREKTORI` | Mengganti direktori model (jalur absolut). |
+| `/devices` | Menampilkan versi runtime, perangkat llama.cpp, dan memori. |
+| `/set`, `/settings` | Pengaturan inferensi, dijelaskan di bawah. |
+| `/permissions` | Memilih tingkat izin Build. |
+| `/cd [DIREKTORI]` | Menampilkan atau mengganti direktori kerja. |
+| `/workspace DIREKTORI` | Membuka direktori proyek di percakapan baru. |
+| `/read JALUR` | Menampilkan berkas proyek, hingga 32 KiB. |
+
+Masukan lain:
+
+- `!perintah` menjalankan perintah shell di direktori kerja, misalnya `!pwd`. Keluarannya, hingga 32 KiB, tampil ringkas di bawah perintah, disimpan dalam percakapan, dan dikirim bersama pesan berikutnya. Esc menghentikannya. Tidak tersedia dalam Plan.
+- `@path/to/file` melampirkan berkas proyek ke pesan.
+- `$example` memakai skill `.agents/skills/example/SKILL.md`. Saran berasal dari `AGENTS.md` dan direktori skill proyek.
+
+Setiap kali dijalankan, Ferret membuka percakapan baru. Saat melanjutkan percakapan dari direktori lain, Enter berpindah ke direktorinya dan Esc membatalkan.
 
 ## Pengaturan inferensi
 
-`Alt+S`, `/settings`, atau `/set` tanpa argumen membuka layar pengaturan. Nilai yang tidak Anda tetapkan memakai bawaan model dan runtime, seperti pada `llama-cli` dan `ollama run`. Ferret hanya menetapkan konteks, dengan bawaan 4096 token.
+Nilai yang tidak Anda tetapkan memakai bawaan model dan runtime, seperti pada `llama-cli` dan `ollama run`, dan tidak dikirim. Ferret hanya menetapkan konteks: 4096 token kecuali Anda memilih nilai lain.
 
-- `/set -c=2048 -t=4 -ngl=4 --temp=0.7` menetapkan nilai dengan flag llama.cpp atau nama panjang seperti `context=2048`. `/set reset --temp` dan `/set reset all` menghapusnya. Pada model Ollama, `-c`, `-t`, dan `-ngl` menetapkan `num_ctx`, `num_thread`, dan `num_gpu`.
-- Layar menampilkan setiap nilai, flag, dan asalnya. `Tab` berpindah antara nilai global dan nilai model saat ini. `Ctrl+S` menyimpan dan `Ctrl+O` menyalin perintah `llama-server` yang setara atau opsi Ollama.
-- Mengubah nilai peluncuran memulai ulang `llama-server` pada pesan berikutnya. `extra_args` meneruskan flag `llama-server` lain, kecuali flag yang membuka jaringan atau mengganti model.
-- Setelah setiap jawaban, baris status menampilkan `[ Prompt: … t/s | Generation: … t/s ]` dan konteks yang terpakai.
-- Bentuk posisional `/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -` masih berfungsi tetapi sudah usang. Pengaturan tersimpan dikonversi saat peluncuran berikutnya, dan nilai bawaan tidak lagi dikirim.
+### Perintah /set
+
+```text
+/set --temp=0.7 -c=4096            tetapkan nilai dengan flag llama.cpp
+/set temperature=0.7 context=4096  atau dengan nama pengaturan
+/set reset --temp                  hapus satu nilai
+/set reset all                     hapus semua nilai global
+/set                               buka layar pengaturan
+```
+
+Setiap nilai memerlukan `=`, dan satu baris dapat menetapkan beberapa nilai. `/set` mengubah nilai global lalu menampilkan perintah yang setara. Pada model Ollama, `-c`, `-t`, `-ngl`, dan `-b` menetapkan `num_ctx`, `num_thread`, `num_gpu`, dan `num_batch`. `extra_args` mengambil sisa baris, misalnya `/set extra_args=--no-warmup --mlock`.
+
+Bentuk posisional `/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -` masih berfungsi tetapi sudah usang.
+
+### Layar pengaturan
+
+`Alt+S`, `/settings`, atau `/set` tanpa argumen membuka layar pengaturan. Setiap baris menampilkan nilai, flag, dan asalnya: bawaan model, bawaan Ferret, global, atau model ini. Baris yang tidak dipakai runtime saat ini tampak redup. Bagian bawah layar menampilkan perintah yang setara.
+
+| Tombol | Tindakan |
+|---|---|
+| ↑ / ↓, PgUp / PgDn, Home / End | Berpindah |
+| Enter | Sunting nilai; Enter menerapkan, Esc membatalkan, dan nilai kosong menghapusnya |
+| ← / → | Pilih di antara nilai yang diizinkan atau perangkat yang terdeteksi |
+| Del, Backspace | Hapus nilai |
+| Tab | Beralih antara nilai global dan nilai model saat ini |
+| Ctrl+S | Simpan |
+| Ctrl+O | Salin perintah `llama-server` yang setara atau opsi Ollama |
+| Esc | Tutup; jika ada perubahan yang belum disimpan, Enter membuangnya dan tombol lain melanjutkan penyuntingan |
+
+Nilai model menggantikan nilai global hanya untuk model tersebut. Model GGUF dikenali dari jalurnya dan model Ollama dari namanya.
+
+### Pengaturan peluncuran (llama.cpp)
+
+Ini adalah opsi `llama-server`. Perubahan memulai ulang `llama-server` pada pesan berikutnya.
+
+| Pengaturan | Flag | Nilai | Arti |
+|---|---|---|---|
+| `device` | `--device`, `-dev` | `none` atau nama yang dipisahkan koma, misalnya `Vulkan0` | Perangkat untuk inferensi. `none` hanya memakai CPU. |
+| `gpu_layers` | `-ngl`, `--gpu-layers`, `--n-gpu-layers` | angka, `auto`, `all` | Lapisan model yang ditempatkan di GPU. |
+| `threads` | `-t`, `--threads` | 1 atau lebih | Thread CPU untuk menghasilkan jawaban. |
+| `threads_batch` | `-tb`, `--threads-batch` | 1 atau lebih | Thread CPU untuk membaca prompt. |
+| `context` | `-c`, `--ctx-size` | 256 hingga 4194304 | Ukuran konteks dalam token. Bawaan: 4096. |
+| `batch` | `-b`, `--batch-size` | 1 atau lebih | Ukuran batch logis saat membaca prompt. |
+| `ubatch` | `-ub`, `--ubatch-size` | 1 atau lebih | Ukuran batch fisik. |
+| `flash_attn` | `-fa`, `--flash-attn` | `on`, `off`, `auto` | Flash attention. |
+| `cache_type_k` | `-ctk`, `--cache-type-k` | `f32`, `f16`, `bf16`, `f8_e4m3`, `q8_0`, `q4_0`, `q4_1`, `iq4_nl`, `q5_0`, `q5_1` | Tipe data cache K. Tipe terkuantisasi memakai lebih sedikit memori. |
+| `cache_type_v` | `-ctv`, `--cache-type-v` | sama seperti `cache_type_k` | Tipe data cache V. |
+| `load_mode` | `-lm`, `--load-mode` | `auto`, `none`, `mmap`, `mlock`, `mmap+mlock`, `dio` | Cara berkas model dimuat ke memori. |
+| `extra_args` | — | argumen `llama-server` | Opsi `llama-server` lainnya. |
+
+### Pengaturan sampling (llama.cpp dan Ollama)
+
+Nilai ini dikirim bersama setiap permintaan dan berlaku mulai pesan berikutnya tanpa memulai ulang.
+
+| Pengaturan | Flag | Nilai | Arti |
+|---|---|---|---|
+| `temperature` | `--temp`, `--temperature` | 0 hingga 5 | Keacakan jawaban. Nilai rendah lebih mudah ditebak. |
+| `top_k` | `--top-k` | 0 hingga 100000 | Hanya memilih di antara k token paling mungkin. 0 menonaktifkannya. |
+| `top_p` | `--top-p` | 0 hingga 1 | Memilih di antara token paling mungkin hingga total probabilitas ini. |
+| `min_p` | `--min-p` | 0 hingga 1 | Membuang token yang kurang mungkin dari pecahan ini terhadap token paling mungkin. |
+| `typical_p` | `--typical`, `--typical-p` | 0 hingga 1 | Sampling tipikal lokal. 1 menonaktifkannya. |
+| `repeat_penalty` | `--repeat-penalty` | 0 hingga 5 | Penalti untuk token yang berulang. 1 menonaktifkannya. |
+| `repeat_last_n` | `--repeat-last-n` | -1 atau lebih | Token terakhir yang diperiksa untuk pengulangan. -1 memakai seluruh konteks. |
+| `presence_penalty` | `--presence-penalty` | -2 hingga 2 | Penalti untuk token yang sudah muncul. |
+| `frequency_penalty` | `--frequency-penalty` | -2 hingga 2 | Penalti yang bertambah sesuai seberapa sering token muncul. |
+| `seed` | `-s`, `--seed` | 0 hingga 4294967295 | Seed acak. Seed dan nilai yang sama mengulang jawaban. |
+| `max_tokens` | `-n`, `--n-predict`, `--predict` | 1 atau lebih, lebih kecil dari konteks | Panjang maksimum jawaban. Dikirim ke Ollama sebagai `num_predict`. |
+
+### Pengaturan Ollama
+
+| Pengaturan | Flag | Nilai | Arti |
+|---|---|---|---|
+| `num_ctx` | `-c` pada model Ollama | 256 hingga 4194304 | Ukuran konteks. Bawaan: 4096. |
+| `num_gpu` | `-ngl` pada model Ollama | -1 atau lebih | Lapisan yang ditempatkan di GPU. |
+| `num_thread` | `-t` pada model Ollama | 1 atau lebih | Thread CPU. |
+| `num_batch` | `-b` pada model Ollama | 1 atau lebih | Ukuran batch saat membaca prompt. |
+| `keep_alive` | — | durasi seperti `5m`, `1h`, `0`, atau `-1` | Berapa lama Ollama menjaga model tetap dimuat. `-1` menjaganya terus dimuat. |
+| `think` | — | `on`, `off` | Penalaran model yang mendukungnya. Hanya dikirim ke model tersebut. |
+
+### Argumen yang dikelola Ferret
+
+Ferret selalu menjalankan `llama-server` dengan model, `--host 127.0.0.1`, port kosong, kunci API acak, `--offline`, `--no-webui`, `--jinja`, `--parallel 1`, dan `--no-context-shift`. `extra_args` menolak opsi yang membuka server ke jaringan, mengaktifkan antarmuka web, alat, atau agennya, atau memuat model lain, misalnya `--host`, `--port`, `--api-key`, `-m`, dan `-hf`. Opsi yang punya pengaturan sendiri, seperti `-c`, ditolak dengan menyebut nama pengaturan tersebut.
+
+### Kecepatan dan konteks
+
+Setelah setiap jawaban, baris status menampilkan `[ Prompt: … t/s | Generation: … t/s ]`, seperti `llama-cli`, dan konteks yang terpakai. Jika percakapan tidak lagi muat dalam konteks, Ferret mengeluarkan giliran tertua dari permintaan dan menampilkan peringatan. Giliran itu tetap ada di percakapan yang tersimpan. Ferret menyisihkan `max_tokens`, atau seperempat konteks, untuk jawaban.
+
+## Izin
+
+`/permissions` memilih apa yang boleh dilakukan Build:
+
+- **Tanyakan**: konfirmasi akses jaringan dan akses di luar proyek. Perintah berjalan di sandbox Bubblewrap tanpa jaringan.
+- **Otomatis**: seperti Tanyakan, ditambah satu permintaan jaringan yang telah ditentukan.
+- **Akses penuh**: menjalankan alat Build tanpa konfirmasi, langsung dengan akun Anda.
+- **Hanya baca**: konfirmasi perubahan berkas. Perintah melihat proyek sebagai hanya baca.
+
+Menghapus berkas dan menimpa berkas yang berubah selalu meminta konfirmasi: F6 mengizinkan dan F7 menolak. Untuk penyuntingan berkas, hanya tindakan dan jalur berkas yang ditampilkan; Ctrl+T menampilkan hasil alat. Mengganti direktori kerja mengembalikan izin ke Tanyakan.
+
+## Berkas dan konfigurasi
+
+- Percakapan (SQLite): `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
+- Model terkelola: `$XDG_DATA_HOME/argvus/ferret/models/`.
+- Konfigurasi ARGVUS: `~/.config/argvus/config/extensions.json`, di bawah `ferret`:
+  - `default_model`: model yang dipilih saat mulai;
+  - `model_directory`: direktori model;
+  - `inference`: pengaturan inferensi global;
+  - `models`: nilai untuk tiap model.
+
+Pengaturan yang disimpan versi lama dikonversi saat peluncuran berikutnya. Nilai yang sama dengan bawaan lama dihapus sehingga bawaan model berlaku. Data di `$XDG_DATA_HOME/argvus/prompt` dipindahkan ke `$XDG_DATA_HOME/argvus/ferret`.
+
+## Pemecahan masalah
+
+- **Ferret menyatakan `argvus-ai` diperlukan**: pasang dengan `sudo pacman -S argvus-ai`.
+- **Tidak ada GPU di `llama-server --list-devices`**: pasang `ggml-vulkan` dan driver Vulkan untuk GPU Anda, lalu periksa `vulkaninfo --summary`.
+- **`llama-server` gagal dimulai atau kehabisan memori**: kurangi `-ngl` atau konteks (`-c`), atau gunakan `-ctk=q8_0 -ctv=q8_0`. `--device=none` berjalan di CPU.
+- **Model Ollama tidak muncul di pemilih**: unduh dengan `ollama pull` dan pastikan Ollama versi 0.40 atau lebih baru dengan `ollama --version`.
+- **Ferret menyatakan pesan terakhir melebihi konteks**: perbesar konteks dengan `-c` atau persingkat pesan.

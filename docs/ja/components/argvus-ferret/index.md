@@ -1,71 +1,306 @@
 # ARGVUS Ferret
 
-ARGVUS Ferret は GGUF と Ollama のモデルを使うローカルチャットです。ランチャーと AI メニューに表示するには、オプションの `argvus-ai` をインストールします。
+ARGVUS Ferret は、ローカルの言語モデルと対話するためのターミナルアプリです。GGUF モデルは llama.cpp で、Ollama にインストールしたモデルは Ollama で実行します。推論はコンピューター内で完結します。Ferret はループバックインターフェースだけでランタイムと通信し、Ollama のクラウドモデルは使用しません。
 
 ```bash
 argvus ferret
 argvus ferret --workspace /path/to/project
+argvus ferret --help
+```
+
+`--workspace` を指定すると、Plan と Build が読み書きできるプロジェクトディレクトリを開いて起動します。ランチャーなどターミナル以外から起動した場合は、ターミナルウィンドウで開きます。
+
+## パッケージ
+
+| パッケージ | 必須 | 内容 |
+|---|---|---|
+| `argvus` | はい | `argvus ferret` コマンド。`llama-cpp`、`ollama` 0.40 以降、`bubblewrap` に依存します。 |
+| `argvus-ai` | はい | Ferret を有効にし、ランチャーと AI メニューに追加します。ない場合、`argvus ferret` はインストール方法を表示して終了します。 |
+| `llama-cpp` | はい | GGUF モデルを実行する `llama-server` と `llama-cli`。 |
+| `ggml` | はい | llama.cpp のテンソルライブラリと CPU バックエンド。`llama-cpp` と一緒にインストールされます。 |
+| `ollama` | はい | Ollama ランタイムと `ollama` コマンド。 |
+| `bubblewrap` | はい | Build が実行するコマンドのサンドボックス。 |
+
+```bash
+sudo pacman -S --needed argvus-ai llama-cpp ollama
+```
+
+GPU バックエンドがない場合、どちらのランタイムも CPU で動作します。`argvus-ai` を削除しても会話とモデルは残ります。
+
+## GPU アクセラレーション
+
+### Vulkan を使う llama.cpp
+
+Vulkan は AMD、Intel、NVIDIA の GPU で動作します。llama.cpp の Vulkan バックエンド、Vulkan ローダー、GPU のドライバーをインストールします。
+
+| パッケージ | 用途 |
+|---|---|
+| `ggml-vulkan` | llama.cpp の Vulkan バックエンド。`ggml` と `vulkan-icd-loader` に依存します。 |
+| `vulkan-icd-loader` | Vulkan ローダー。インストール済みの Vulkan ドライバーを見つけます。 |
+| `vulkan-radeon` | AMD GPU 用の Vulkan ドライバー。 |
+| `vulkan-intel` | Intel GPU 用の Vulkan ドライバー。 |
+| `nvidia-utils` | プロプライエタリドライバーを使う NVIDIA GPU 用の Vulkan ドライバー。 |
+| `vulkan-nouveau` | オープンな Nouveau ドライバーを使う NVIDIA GPU 用の Vulkan ドライバー。 |
+| `vulkan-tools` | 任意。ドライバーを確認する `vulkaninfo` を含みます。 |
+
+```bash
+sudo pacman -S --needed ggml-vulkan vulkan-icd-loader vulkan-radeon   # AMD
+sudo pacman -S --needed ggml-vulkan vulkan-icd-loader vulkan-intel    # Intel
+sudo pacman -S --needed ggml-vulkan vulkan-icd-loader nvidia-utils    # NVIDIA
+```
+
+GPU が認識されているか確認します:
+
+```bash
+vulkaninfo --summary
+llama-server --list-devices
 ```
 
 ```text
-/models
+Available devices:
+  Vulkan0: NVIDIA GeForce GTX 750 Ti (2294 MiB, 1030 MiB free)
 ```
 
-`Enter` 送信 · `Shift+Enter` 改行 · `F2` 警告 · `?` ショートカット · `← / /resume` スレッド.
+Ferret では `/devices` で同じ一覧、llama.cpp と Ollama のバージョン、システムメモリを確認できます。デバイスと、そこに置くモデルのレイヤー数を指定します:
 
-起動時は新しい会話が開きます。`/sessions` で会話を再開できます。ディレクトリの変更は Enter で確定、Esc で取り消します。
+```text
+/set --device=Vulkan0 -ngl=all
+```
 
-- 作業ディレクトリ — `/cd ../` · `!pwd`
-- 会話を削除 — `/sessions` → `Ctrl+D` → `Ctrl+D`
-- 入力履歴 — `↑` / `↓`
-- クリア / 終了 — `Ctrl+C` / `Ctrl+C Ctrl+C`
-- `.agents/skills/example/SKILL.md` → `$example`
+モデルがビデオメモリに収まらない場合は、`-ngl=20` のようにレイヤー数を減らします。残りのレイヤーは CPU で実行されます。`--device=none` は CPU だけを使います。デバイスを指定しない場合は llama.cpp が選びます。その状態で `llama-server` が起動しないときは、Ferret が `--device=none` または特定のデバイスを提案します。
 
-`/` でコマンドを絞り込み、Tab で補完できます。`!pwd` などのコマンドはローカルのシェルで実行されます。出力は最大 32 KiB まで会話に保存され、次のメッセージとともにモデルに渡されます。Esc で中断できます。
+`ggml` には、ほかに次の任意バックエンドがあります: `ggml-cuda`（NVIDIA CUDA）、`ggml-hip`（AMD ROCm）、`ggml-blas`（CPU 上の BLAS）、`ggml-openvino`（OpenVINO）。
 
-入力欄は自動で折り返し、最大 6 行まで広がります。警告の横に現在のモード (Chat、Plan、Build) が表示されます。Shift+Tab でモードを順に切り替え、`/chat`、`/plan`、`/build` で直接選べます。
+### Ollama
 
-`?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)
+`ollama-vulkan` は Ollama に Vulkan アクセラレーションを追加します。`ollama` と `vulkan-icd-loader` に依存し、上記と同じドライバーを使います。Arch Linux には NVIDIA CUDA 用の `ollama-cuda` と AMD ROCm 用の `ollama-rocm` もあります。
 
-画面下部のモデル一覧では、現在のモデルに点が付きます。右の列には取得できた GGUF メタデータまたは Ollama の情報が表示されます。
+```bash
+sudo pacman -S --needed ollama-vulkan
+```
 
-コマンド出力は折りたたんで表示され、Ctrl+T で展開できます。スキル候補にはプロジェクトの AGENTS.md とスキルフォルダーを使用します。
+Ferret は `127.0.0.1:11434` の Ollama サービスを使います。動いていない場合は、クラウドモデルを無効にし、一度に読み込むモデルを 1 つにして `ollama serve` を起動し、Ferret の終了時に停止します。Ollama を常に動かしておくには `sudo systemctl enable --now ollama` でサービスを有効にします。GPU に置くレイヤー数は Ollama が決めます。`/set -ngl=N` で Ollama モデルの `num_gpu` を指定できます。
 
-会話には整形された Markdown が表示され、対応言語のコードには構文の色分けが適用されます。コードフェンスと見出し記号は表示されたままです。`Ctrl+O` でコードフェンスと言語名を含む元の Markdown をコピーできます。
+### 例: GTX 750 Ti
 
-Plan ではファイルを参照できます。F6 で Build に移り、計画に従ってファイルを作成・編集します。Ctrl+T で結果を表示します。
+GTX 750 Ti（2 GiB）と Qwen2.5 3B Q4_K_M では、`Vulkan0`、GPU レイヤー 3、スレッド 4、コンテキスト 2048、温度 0.7 を使います:
 
-ファイルを削除 / 変更されたファイルを上書き → `F6` 承認 · `F7` 拒否.
+```text
+/set --device=Vulkan0 -ngl=3 -t=4 -c=2048 --temp=0.7
+```
 
-`/sessions` · セッション詳細 · ↑/↓ · Enter · Esc · n · Ctrl+D ×2.
+llama.cpp で同じ値を指定すると `llama-cli -m model.gguf --device Vulkan0 -ngl 3 -t 4 -c 2048 --temp 0.7` になります。同じ値なら、Ferret が表示する速度は `llama-cli` と一致します。
 
-`F2` — 警告. k 保持 · Esc 破棄 · Ctrl+O コピー.
+## モデルの入手
 
-`/permissions` — 権限
+llama.cpp で Hugging Face から GGUF モデルをダウンロードします。`-hf` オプションは、初回にリポジトリと量子化を llama.cpp のキャッシュへダウンロードします:
 
-- **確認する** — ネットワークと外部アクセスを確認.
-- **自動** — 定義済みのネットワーク照会を許可.
-- **フルアクセス** — 確認なしで Build ツールを実行.
-- **読み取り専用** — ファイル変更を確認.
+```bash
+llama-cli -hf bartowski/Qwen2.5-1.5B-Instruct-GGUF:Q4_K_M
+```
 
-ファイル編集時には操作とファイルパスのみが表示されます。
+Ollama のモデルをダウンロードします:
 
-## セッションと設定
+```bash
+ollama pull qwen2.5-coder:1.5b
+```
 
-新しい会話は Chat で開始します。Chat は `llama-cli` や `ollama run` と同じく、メッセージと設定した値だけを送信します。ツールや Ferret からの指示は含みません。Plan はファイルを読み、Markdown で計画を提示します。Build はファイルを変更できます。会話ごとにモードが保存され、以前の会話は Chat で開きます。`/regen` で最後の回答を再生成し、`/clear` で新しい会話を始めます。
+`/models` または `Alt+M` でモデル選択を開きます。一覧に表示されるのは次のとおりです:
 
-- セッション (SQLite) — `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
-- 管理対象モデル — `$XDG_DATA_HOME/argvus/ferret/models/`.
-- ARGVUS の共有設定 — `~/.config/argvus/config/extensions.json` → `ferret.default_model`, `ferret.model_directory`, `ferret.inference`, `ferret.models`.
+- モデルディレクトリ内の GGUF ファイル（既定は `$XDG_DATA_HOME/argvus/ferret/models/`、`/storage` で変更）
+- `~/.cache/huggingface/hub`、`~/.cache/llama.cpp`、`$HF_HUB_CACHE` または `$HF_HOME/hub` 内の GGUF ファイル
+- `/import` で追加した GGUF ファイル
+- 実行中の Ollama のモデル
 
-`$XDG_DATA_HOME/argvus/prompt` → `$XDG_DATA_HOME/argvus/ferret`.
+分割された GGUF モデルは、すべてのパートがそろっている場合にだけ、最初のパートとして 1 回表示されます。現在のモデルには点が付きます。2 列目には GGUF の説明または Ollama の情報が表示されます。文字を入力すると絞り込み、Enter で選択、Esc で閉じます。GGUF の絶対パスや Ollama のモデル名を直接入力することもできます。Ferret はローカルの Ollama モデルだけを使います。`:cloud` または `-cloud` で終わる名前は使用できません。
+
+## モード
+
+| モード | 動作 |
+|---|---|
+| Chat | 既定のモード。`llama-cli` や `ollama run` と同じく、メッセージと設定した値だけを送信します。ツールや Ferret からの指示は含みません。 |
+| Plan | プロジェクトのファイルを一覧・検索・読み取りし、Markdown の計画で回答します。`!` コマンドは使えません。 |
+| Build | 権限レベルに従ってファイルを作成・変更し、コマンドを実行します。 |
+
+フッターに現在のモードが表示されます。Shift+Tab で順に切り替え、`/chat`、`/plan`、`/build` で直接選べます。会話ごとにモードが保存され、以前の会話は Chat で開きます。計画の提示後、F6 で Build に移って実施し、F7 で計画を続けます。
+
+## キーボード
+
+| キー | 操作 |
+|---|---|
+| Enter | 送信 |
+| Shift+Enter、Alt+Enter、Ctrl+J | 改行 |
+| ↑ / ↓ | 入力履歴 |
+| Home / Ctrl+A、End / Ctrl+E | 行頭 / 行末 |
+| Shift+Tab | Chat / Plan / Build |
+| Alt+M | モデル選択 |
+| Alt+S | 推論の設定 |
+| ← | 会話一覧 |
+| F2 | 警告: k 保持 · Esc 破棄 · Ctrl+O コピー |
+| F3 | テキスト検索 |
+| Ctrl+T | コマンドとツールの出力を展開 |
+| PgUp / PgDn | 会話をスクロール |
+| Ctrl+O | 最後の回答を Markdown でコピー |
+| F6 / F7 | 計画またはファイル操作を承認 / 拒否 |
+| Esc | 回答またはコマンドを中断 |
+| Ctrl+C / Ctrl+C Ctrl+C | 入力を消去 / 終了 |
+| Ctrl+D × 2 | 会話を削除 |
+| ? | キーボードショートカット |
+
+入力欄は自動で折り返し、最大 6 行まで広がります。`/` でコマンドを絞り込み、Tab で補完できます。会話には整形された Markdown が構文の色分け付きで表示され、コードフェンスと見出し記号は表示されたままです。Ctrl+O でコードフェンスと言語名を含む元の Markdown をコピーできます。
+
+## コマンド
+
+| コマンド | 操作 |
+|---|---|
+| `/chat`、`/plan`、`/build` | モードを選びます。 |
+| `/new`、`/clear` | Chat で新しい会話を始めます。 |
+| `/sessions`、`/resume` | 会話一覧を開きます: ↑/↓ · Enter · Esc · n 新規 · Ctrl+D ×2 削除。 |
+| `/rename タイトル` | 会話の名前を変更します。 |
+| `/delete confirm` | 会話を削除します。 |
+| `/export ファイル` | 会話を Markdown で作業ディレクトリに保存します。既存のファイルには保存できません。 |
+| `/retry`、`/regen` | 最後の回答を再生成します。 |
+| `/edit テキスト` | 最後のメッセージを置き換えて再生成します。 |
+| `/system テキスト` | 会話のシステムメッセージを設定します。 |
+| `/models`、`/gguf` | モデル選択を開きます。`/gguf` は GGUF ファイルだけを表示します。 |
+| `/default モデル` | 既定のモデルを保存します。 |
+| `/import パス` | 絶対パスで GGUF ファイルを一覧に追加します。 |
+| `/forget パス` | インポートした GGUF を一覧から外します。ファイルは残ります。 |
+| `/inspect パス` | GGUF ファイルのメタデータを表示します。 |
+| `/storage ディレクトリ` | モデルディレクトリを変更します（絶対パス）。 |
+| `/devices` | ランタイムのバージョン、llama.cpp のデバイス、メモリを表示します。 |
+| `/set`、`/settings` | 推論の設定（後述）。 |
+| `/permissions` | Build の権限レベルを選びます。 |
+| `/cd [ディレクトリ]` | 作業ディレクトリを表示または変更します。 |
+| `/workspace ディレクトリ` | プロジェクトディレクトリを新しい会話で開きます。 |
+| `/read パス` | プロジェクトのファイルを表示します（最大 32 KiB）。 |
+
+その他の入力:
+
+- `!コマンド` は、`!pwd` のように作業ディレクトリでシェルコマンドを実行します。出力は最大 32 KiB まで、コマンドの下に折りたたんで表示され、会話に保存されて次のメッセージとともに送信されます。Esc で中断できます。Plan では使えません。
+- `@path/to/file` でプロジェクトのファイルをメッセージに添付します。
+- `$example` でスキル `.agents/skills/example/SKILL.md` を使います。候補は `AGENTS.md` とプロジェクトのスキルフォルダーから表示されます。
+
+起動するたびに新しい会話が開きます。別のディレクトリの会話を再開するときは、Enter でそのディレクトリに切り替え、Esc で取り消します。
 
 ## 推論の設定
 
-`Alt+S`、`/settings`、または引数なしの `/set` で設定画面を開きます。設定していない値には、`llama-cli` や `ollama run` と同じくモデルとランタイムの既定値が使われます。Ferret が設定するのはコンテキストだけで、既定値は 4096 トークンです。
+設定していない値には、`llama-cli` や `ollama run` と同じくモデルとランタイムの既定値が使われ、送信されません。Ferret が設定するのはコンテキストだけで、ほかの値を選ばない限り 4096 トークンです。
 
-- `/set -c=2048 -t=4 -ngl=4 --temp=0.7` のように、llama.cpp のフラグまたは `context=2048` のような長い名前で値を設定します。`/set reset --temp` と `/set reset all` で消去します。Ollama のモデルでは、`-c`、`-t`、`-ngl` がそれぞれ `num_ctx`、`num_thread`、`num_gpu` を設定します。
-- 画面には各値とそのフラグ、設定元が表示されます。`Tab` で全体の値と現在のモデルの値を切り替えます。`Ctrl+S` で保存し、`Ctrl+O` で同等の `llama-server` コマンドまたは Ollama のオプションをコピーします。
-- 起動時の値を変更すると、次のメッセージで `llama-server` が再起動します。`extra_args` で `llama-server` の他のフラグを渡せます。ただし、ネットワークを開くフラグやモデルを置き換えるフラグは使えません。
-- 回答ごとに、ステータス行に `[ Prompt: … t/s | Generation: … t/s ]` と使用中のコンテキストが表示されます。
-- 位置指定の形式 `/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -` は引き続き使えますが、非推奨です。保存済みの設定は次回起動時に変換され、既定値は送信されなくなります。
+### /set コマンド
+
+```text
+/set --temp=0.7 -c=4096            llama.cpp のフラグで値を設定
+/set temperature=0.7 context=4096  または設定名で指定
+/set reset --temp                  1 つの値を消去
+/set reset all                     全体の値をすべて消去
+/set                               設定画面を開く
+```
+
+各値には `=` が必要で、1 行で複数の値を設定できます。`/set` は全体の値を変更し、同等のコマンドを表示します。Ollama のモデルでは、`-c`、`-t`、`-ngl`、`-b` がそれぞれ `num_ctx`、`num_thread`、`num_gpu`、`num_batch` を設定します。`extra_args` は行の残りを受け取ります。例: `/set extra_args=--no-warmup --mlock`。
+
+位置指定の形式 `/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -` は引き続き使えますが、非推奨です。
+
+### 設定画面
+
+`Alt+S`、`/settings`、または引数なしの `/set` で設定画面を開きます。各行には値、フラグ、設定元（モデルの既定値、Ferret の既定値、全体、このモデル）が表示されます。現在のランタイムが使わない行は淡色で表示されます。画面下部には同等のコマンドが表示されます。
+
+| キー | 操作 |
+|---|---|
+| ↑ / ↓、PgUp / PgDn、Home / End | 移動 |
+| Enter | 値を編集。Enter で適用、Esc で取り消し、空の値で消去 |
+| ← / → | 使用できる値または検出したデバイスから選択 |
+| Del、Backspace | 値を消去 |
+| Tab | 全体の値と現在のモデルの値を切り替え |
+| Ctrl+S | 保存 |
+| Ctrl+O | 同等の `llama-server` コマンドまたは Ollama のオプションをコピー |
+| Esc | 閉じる。未保存の変更がある場合、Enter で破棄し、ほかのキーで編集を続けます |
+
+モデルの値は、そのモデルについてだけ全体の値より優先されます。GGUF モデルはパスで、Ollama モデルは名前で識別されます。
+
+### 起動時の設定（llama.cpp）
+
+`llama-server` のオプションです。変更すると、次のメッセージで `llama-server` が再起動します。
+
+| 設定 | フラグ | 値 | 意味 |
+|---|---|---|---|
+| `device` | `--device`、`-dev` | `none` またはカンマ区切りの名前（例: `Vulkan0`） | 推論に使うデバイス。`none` は CPU だけを使います。 |
+| `gpu_layers` | `-ngl`、`--gpu-layers`、`--n-gpu-layers` | 数値、`auto`、`all` | GPU に置くモデルのレイヤー。 |
+| `threads` | `-t`、`--threads` | 1 以上 | 生成に使う CPU スレッド。 |
+| `threads_batch` | `-tb`、`--threads-batch` | 1 以上 | プロンプトの読み取りに使う CPU スレッド。 |
+| `context` | `-c`、`--ctx-size` | 256 〜 4194304 | コンテキストサイズ（トークン）。既定値: 4096。 |
+| `batch` | `-b`、`--batch-size` | 1 以上 | プロンプト読み取り時の論理バッチサイズ。 |
+| `ubatch` | `-ub`、`--ubatch-size` | 1 以上 | 物理バッチサイズ。 |
+| `flash_attn` | `-fa`、`--flash-attn` | `on`、`off`、`auto` | Flash attention。 |
+| `cache_type_k` | `-ctk`、`--cache-type-k` | `f32`、`f16`、`bf16`、`f8_e4m3`、`q8_0`、`q4_0`、`q4_1`、`iq4_nl`、`q5_0`、`q5_1` | K キャッシュのデータ型。量子化した型はメモリ使用量が少なくなります。 |
+| `cache_type_v` | `-ctv`、`--cache-type-v` | `cache_type_k` と同じ | V キャッシュのデータ型。 |
+| `load_mode` | `-lm`、`--load-mode` | `auto`、`none`、`mmap`、`mlock`、`mmap+mlock`、`dio` | モデルファイルをメモリに読み込む方法。 |
+| `extra_args` | — | `llama-server` の引数 | `llama-server` のその他のオプション。 |
+
+### サンプリングの設定（llama.cpp と Ollama）
+
+これらの値はリクエストごとに送信され、再起動なしで次のメッセージから反映されます。
+
+| 設定 | フラグ | 値 | 意味 |
+|---|---|---|---|
+| `temperature` | `--temp`、`--temperature` | 0 〜 5 | 回答のランダムさ。小さいほど予測しやすくなります。 |
+| `top_k` | `--top-k` | 0 〜 100000 | 確率の高い上位 k 個のトークンからだけ選びます。0 で無効。 |
+| `top_p` | `--top-p` | 0 〜 1 | 累積確率がこの値に達するまでの上位トークンから選びます。 |
+| `min_p` | `--min-p` | 0 〜 1 | 最も確率の高いトークンに対するこの割合より低いトークンを除外します。 |
+| `typical_p` | `--typical`、`--typical-p` | 0 〜 1 | 局所的に典型的なサンプリング。1 で無効。 |
+| `repeat_penalty` | `--repeat-penalty` | 0 〜 5 | 繰り返しトークンへのペナルティ。1 で無効。 |
+| `repeat_last_n` | `--repeat-last-n` | -1 以上 | 繰り返しを確認する直近のトークン数。-1 はコンテキスト全体。 |
+| `presence_penalty` | `--presence-penalty` | -2 〜 2 | すでに出現したトークンへのペナルティ。 |
+| `frequency_penalty` | `--frequency-penalty` | -2 〜 2 | 出現回数に応じて大きくなるペナルティ。 |
+| `seed` | `-s`、`--seed` | 0 〜 4294967295 | 乱数シード。同じシードと同じ値なら回答が再現されます。 |
+| `max_tokens` | `-n`、`--n-predict`、`--predict` | 1 以上でコンテキストより小さい値 | 回答の最大長。Ollama には `num_predict` として送信されます。 |
+
+### Ollama の設定
+
+| 設定 | フラグ | 値 | 意味 |
+|---|---|---|---|
+| `num_ctx` | Ollama モデルでの `-c` | 256 〜 4194304 | コンテキストサイズ。既定値: 4096。 |
+| `num_gpu` | Ollama モデルでの `-ngl` | -1 以上 | GPU に置くレイヤー。 |
+| `num_thread` | Ollama モデルでの `-t` | 1 以上 | CPU スレッド。 |
+| `num_batch` | Ollama モデルでの `-b` | 1 以上 | プロンプト読み取り時のバッチサイズ。 |
+| `keep_alive` | — | `5m`、`1h`、`0`、`-1` などの期間 | Ollama がモデルを読み込んだままにする時間。`-1` は読み込んだままにします。 |
+| `think` | — | `on`、`off` | 対応モデルの推論（思考）。対応モデルにだけ送信されます。 |
+
+### Ferret が管理する引数
+
+Ferret は常に、モデル、`--host 127.0.0.1`、空きポート、ランダムな API キー、`--offline`、`--no-webui`、`--jinja`、`--parallel 1`、`--no-context-shift` を付けて `llama-server` を起動します。`extra_args` では、サーバーをネットワークに公開するオプション、Web UI・ツール・エージェントを有効にするオプション、別のモデルを読み込むオプション（`--host`、`--port`、`--api-key`、`-m`、`-hf` など）は使えません。`-c` のように専用の設定があるオプションは、その設定名を示して拒否されます。
+
+### 速度とコンテキスト
+
+回答のたびに、ステータス行に `llama-cli` と同じ形式の `[ Prompt: … t/s | Generation: … t/s ]` と、使用中のコンテキストが表示されます。会話がコンテキストに収まらなくなると、Ferret は古いやり取りをリクエストから外して警告を表示します。外したやり取りも保存済みの会話には残ります。回答用に `max_tokens`、またはコンテキストの 4 分の 1 を確保します。
+
+## 権限
+
+`/permissions` で Build にできることを選びます:
+
+- **確認する**: ネットワークアクセスとプロジェクト外へのアクセスを確認します。コマンドはネットワークなしの Bubblewrap サンドボックスで実行されます。
+- **自動**: 「確認する」と同じで、さらに定義済みのネットワーク照会を許可します。
+- **フルアクセス**: 確認なしで、あなたのアカウントで直接 Build のツールを実行します。
+- **読み取り専用**: ファイルの変更を確認します。コマンドからはプロジェクトが読み取り専用に見えます。
+
+ファイルの削除と、変更されたファイルの上書きは常に確認されます。F6 で承認、F7 で拒否します。ファイル編集時には操作とファイルパスだけが表示され、Ctrl+T でツールの結果を確認できます。作業ディレクトリを変えると、権限は「確認する」に戻ります。
+
+## ファイルと設定
+
+- 会話（SQLite）: `$XDG_DATA_HOME/argvus/ferret/history.sqlite3`（`~/.local/share/argvus/ferret/history.sqlite3`）。
+- 管理対象モデル: `$XDG_DATA_HOME/argvus/ferret/models/`。
+- ARGVUS の設定: `~/.config/argvus/config/extensions.json` の `ferret`:
+  - `default_model`: 起動時に選択されるモデル
+  - `model_directory`: モデルディレクトリ
+  - `inference`: 全体の推論設定
+  - `models`: モデルごとの値
+
+以前のバージョンで保存した設定は、次回起動時に変換されます。以前の既定値と同じ値は削除され、モデルの既定値が使われます。`$XDG_DATA_HOME/argvus/prompt` のデータは `$XDG_DATA_HOME/argvus/ferret` に移動します。
+
+## トラブルシューティング
+
+- **Ferret が `argvus-ai` が必要だと表示する**: `sudo pacman -S argvus-ai` でインストールします。
+- **`llama-server --list-devices` に GPU が表示されない**: `ggml-vulkan` と GPU の Vulkan ドライバーをインストールし、`vulkaninfo --summary` で確認します。
+- **`llama-server` が起動しない、またはメモリが足りない**: `-ngl` やコンテキスト（`-c`）を減らすか、`-ctk=q8_0 -ctv=q8_0` を使います。`--device=none` なら CPU で動作します。
+- **Ollama のモデルが一覧に表示されない**: `ollama pull` でダウンロードし、`ollama --version` で Ollama が 0.40 以降か確認します。
+- **最後のメッセージがコンテキストを超えると表示される**: `-c` でコンテキストを増やすか、メッセージを短くします。

@@ -1,71 +1,306 @@
 # ARGVUS Ferret
 
-ARGVUS Ferret, GGUF ve Ollama modelleriyle yerel sohbet sunar. Başlatıcı ve yapay zekâ menüsünde kullanmak için isteğe bağlı `argvus-ai` paketini kurun.
+ARGVUS Ferret, yerel dil modelleri için terminalde çalışan bir sohbet uygulamasıdır. GGUF modellerini llama.cpp ile, Ollama'ya kurulu modelleri Ollama ile çalıştırır. Çıkarım bilgisayarınızda kalır: Ferret çalışma ortamlarıyla yalnızca loopback arabirimi üzerinden konuşur ve Ollama bulut modellerini reddeder.
 
 ```bash
 argvus ferret
 argvus ferret --workspace /path/to/project
+argvus ferret --help
+```
+
+`--workspace`, Ferret'i Plan ve Build'in okuyup değiştirebileceği bir proje diziniyle açar. Ferret terminal dışından, örneğin başlatıcıdan açılırsa bir terminal penceresinde açılır.
+
+## Paketler
+
+| Paket | Gerekli | Sağladığı |
+|---|---|---|
+| `argvus` | Evet | `argvus ferret` komutu. `llama-cpp`, `ollama` 0.40 veya üstü ve `bubblewrap` paketlerine bağımlıdır. |
+| `argvus-ai` | Evet | Ferret'i etkinleştirir, başlatıcıya ve yapay zekâ menüsüne ekler. Bu paket yoksa `argvus ferret` durur ve nasıl kurulacağını gösterir. |
+| `llama-cpp` | Evet | GGUF modellerini çalıştıran `llama-server` ve `llama-cli`. |
+| `ggml` | Evet | llama.cpp'nin tensör kitaplığı ve CPU arka ucu. `llama-cpp` ile birlikte kurulur. |
+| `ollama` | Evet | Ollama çalışma ortamı ve `ollama` komutu. |
+| `bubblewrap` | Evet | Build'in çalıştırdığı komutlar için korumalı alan. |
+
+```bash
+sudo pacman -S --needed argvus-ai llama-cpp ollama
+```
+
+GPU arka ucu yoksa iki çalışma ortamı da CPU'da çalışır. `argvus-ai` kaldırıldığında sohbetler ve modeller korunur.
+
+## GPU hızlandırma
+
+### Vulkan ile llama.cpp
+
+Vulkan; AMD, Intel ve NVIDIA GPU'larla çalışır. llama.cpp'nin Vulkan arka ucunu, Vulkan yükleyicisini ve GPU'nuzun sürücüsünü kurun.
+
+| Paket | Amaç |
+|---|---|
+| `ggml-vulkan` | llama.cpp'nin Vulkan arka ucu. `ggml` ve `vulkan-icd-loader` paketlerine bağımlıdır. |
+| `vulkan-icd-loader` | Vulkan yükleyicisi. Kurulu Vulkan sürücülerini bulur. |
+| `vulkan-radeon` | AMD GPU'lar için Vulkan sürücüsü. |
+| `vulkan-intel` | Intel GPU'lar için Vulkan sürücüsü. |
+| `nvidia-utils` | Tescilli sürücüyü kullanan NVIDIA GPU'lar için Vulkan sürücüsü. |
+| `vulkan-nouveau` | Açık kaynak Nouveau sürücüsünü kullanan NVIDIA GPU'lar için Vulkan sürücüsü. |
+| `vulkan-tools` | İsteğe bağlı. Sürücüyü denetlemek için `vulkaninfo` sağlar. |
+
+```bash
+sudo pacman -S --needed ggml-vulkan vulkan-icd-loader vulkan-radeon   # AMD
+sudo pacman -S --needed ggml-vulkan vulkan-icd-loader vulkan-intel    # Intel
+sudo pacman -S --needed ggml-vulkan vulkan-icd-loader nvidia-utils    # NVIDIA
+```
+
+GPU'nun göründüğünü denetleyin:
+
+```bash
+vulkaninfo --summary
+llama-server --list-devices
 ```
 
 ```text
-/models
+Available devices:
+  Vulkan0: NVIDIA GeForce GTX 750 Ti (2294 MiB, 1030 MiB free)
 ```
 
-`Enter` gönder · `Shift+Enter` yeni satır · `F2` Uyarılar · `?` kısayollar · `← / /resume` sohbetler.
+Ferret'te `/devices` aynı listeyi, llama.cpp ve Ollama sürümlerini ve sistem belleğini gösterir. Aygıtı ve ona yerleştirilecek model katmanı sayısını seçin:
 
-Her açılışta yeni bir sohbet başlar. Bir sohbeti sürdürmek için `/sessions` kullanın. Dizin değişimini Enter ile onaylayın veya Esc ile iptal edin.
+```text
+/set --device=Vulkan0 -ngl=all
+```
 
-- Çalışma dizini — `/cd ../` · `!pwd`
-- Sohbeti sil — `/sessions` → `Ctrl+D` → `Ctrl+D`
-- Girdi geçmişi — `↑` / `↓`
-- Temizle / Çık — `Ctrl+C` / `Ctrl+C Ctrl+C`
-- `.agents/skills/example/SKILL.md` → `$example`
+Model video belleğine sığmıyorsa `-ngl=20` gibi daha az katman kullanın. Kalan katmanlar CPU'da çalışır. `--device=none` yalnızca CPU'yu kullanır. Aygıt belirtilmezse llama.cpp kendisi seçer; bu durumda `llama-server` başlamazsa Ferret `--device=none` veya belirli bir aygıt önerir.
 
-Komutları süzmek için `/` yazın ve tamamlamak için Tab tuşuna basın. `!pwd` gibi komutlar yerel kabukta çalışır. Çıktı (en çok 32 KiB) sohbete kaydedilir ve sonraki mesajla birlikte modele iletilir. Durdurmak için Esc tuşuna basın.
+`ggml` başka isteğe bağlı arka uçlar da listeler: `ggml-cuda` (NVIDIA CUDA), `ggml-hip` (AMD ROCm), `ggml-blas` (CPU'da BLAS) ve `ggml-openvino` (OpenVINO).
 
-Metin otomatik olarak alt satıra kayar ve giriş alanı altı satıra kadar genişler. Uyarıların yanında geçerli kip (Chat, Plan veya Build) görünür. Shift+Tab kipler arasında geçiş yapar; `/chat`, `/plan` ve `/build` doğrudan birini seçer.
+### Ollama
 
-`?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)
+`ollama-vulkan`, Ollama'ya Vulkan hızlandırma ekler. `ollama` ve `vulkan-icd-loader` paketlerine bağımlıdır ve yukarıdaki sürücüleri kullanır. Arch Linux ayrıca NVIDIA CUDA için `ollama-cuda` ve AMD ROCm için `ollama-rocm` sunar.
 
-Model listesi altta açılır. Etkin model bir noktayla işaretlenir. İkinci sütunda kullanılabilir GGUF üst verileri veya Ollama ayrıntıları gösterilir.
+```bash
+sudo pacman -S --needed ollama-vulkan
+```
 
-Komut çıktısı daraltılmış görünür. Ctrl+T çıktıyı genişletir. Beceri önerileri projenin AGENTS.md dosyasını ve beceri dizinini kullanır.
+Ferret, `127.0.0.1:11434` adresindeki Ollama hizmetini kullanır. Hizmet çalışmıyorsa Ferret, bulut modelleri kapalı ve aynı anda tek model yüklü olacak şekilde `ollama serve` başlatır ve kapanırken onu durdurur. Ollama'nın sürekli çalışması için hizmeti `sudo systemctl enable --now ollama` ile etkinleştirin. GPU'ya kaç katman gideceğine Ollama karar verir; `/set -ngl=N`, Ollama modelleri için `num_gpu` değerini belirler.
 
-Sohbet, biçimlendirilmiş Markdown gösterir ve tanınan kod bloklarında sözdizimini renklendirir. Kod bloğu sınırları ve başlık işaretleri görünür kalır. `Ctrl+O`, kod bloğu sınırları ve dil etiketleriyle birlikte özgün Markdown metnini kopyalar.
+### Örnek: GTX 750 Ti
 
-Plan dosyaları okuyabilir. F6 planı Build modunda uygular; bu mod dosya oluşturabilir ve düzenleyebilir. Ctrl+T sonuçları gösterir.
+GTX 750 Ti (2 GiB) ve Qwen2.5 3B Q4_K_M ile `Vulkan0`, 3 GPU katmanı, 4 iş parçacığı, 2048 bağlam ve 0,7 sıcaklık kullanın:
 
-Dosyayı sil / Değişen dosyanın üzerine yaz → `F6` Onayla · `F7` Reddet.
+```text
+/set --device=Vulkan0 -ngl=3 -t=4 -c=2048 --temp=0.7
+```
 
-`/sessions` · Oturum ayrıntıları · ↑/↓ · Enter · Esc · n · Ctrl+D ×2.
+Aynı değerler llama.cpp'de `llama-cli -m model.gguf --device Vulkan0 -ngl 3 -t 4 -c 2048 --temp 0.7` şeklindedir. Aynı değerlerle Ferret'in bildirdiği hız `llama-cli` ile aynıdır.
 
-`F2` — Uyarılar. k Sakla · Esc Kaldır · Ctrl+O Kopyala.
+## Model edinme
 
-`/permissions` — İzinler
+llama.cpp ile Hugging Face'ten bir GGUF modeli indirin. `-hf` seçeneği ilk kullanımda depoyu ve nicemlemeyi llama.cpp önbelleğine indirir:
 
-- **Sor** — Ağ ve dış erişimi onayla.
-- **Otomatik** — Önceden tanımlı ağ sorgusuna izin ver.
-- **Tam erişim** — Build araçlarını onaysız çalıştır.
-- **Salt okunur** — Dosya değişikliklerini onayla.
+```bash
+llama-cli -hf bartowski/Qwen2.5-1.5B-Instruct-GGUF:Q4_K_M
+```
 
-Dosya düzenlemelerinde yalnızca işlem ve dosya yolu gösterilir.
+Bir Ollama modeli indirin:
 
-## Oturumlar ve ayarlar
+```bash
+ollama pull qwen2.5-coder:1.5b
+```
 
-Yeni sohbetler Chat ile açılır. Chat, `llama-cli` ve `ollama run` gibi yalnızca mesajlarınızı ve belirlediğiniz değerleri gönderir; araç ya da Ferret talimatı eklemez. Plan dosyaları okuyup Markdown biçiminde plan sunar, Build ise dosyaları değiştirebilir. Her sohbet kendi kipini saklar; eski sohbetler Chat ile açılır. `/regen` son yanıtı yeniden üretir, `/clear` yeni bir sohbet başlatır.
+`/models` veya `Alt+M` model seçiciyi açar. Listede şunlar bulunur:
 
-- Oturumlar (SQLite) — `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
-- Yönetilen modeller — `$XDG_DATA_HOME/argvus/ferret/models/`.
-- Ortak ARGVUS ayarları — `~/.config/argvus/config/extensions.json` → `ferret.default_model`, `ferret.model_directory`, `ferret.inference`, `ferret.models`.
+- model dizinindeki GGUF dosyaları; varsayılan dizin `$XDG_DATA_HOME/argvus/ferret/models/` (`/storage` ile değiştirilir);
+- `~/.cache/huggingface/hub`, `~/.cache/llama.cpp` ve `$HF_HUB_CACHE` veya `$HF_HOME/hub` içindeki GGUF dosyaları;
+- `/import` ile eklenen GGUF dosyaları;
+- çalışan bir Ollama'nın modelleri.
 
-`$XDG_DATA_HOME/argvus/prompt` → `$XDG_DATA_HOME/argvus/ferret`.
+Parçalı bir GGUF modeli, tüm parçaları mevcutsa ilk parçasıyla bir kez görünür. Nokta, geçerli modeli işaretler. İkinci sütun GGUF açıklamasını veya Ollama ayrıntılarını gösterir. Yazarak süzün; Enter seçer, Esc kapatır. Bir GGUF'nin mutlak yolunu veya bir Ollama model adını da yazabilirsiniz. Ferret yalnızca yerel Ollama modellerini kullanır: `:cloud` veya `-cloud` ile biten adlar reddedilir.
+
+## Kipler
+
+| Kip | Davranış |
+|---|---|
+| Chat | Varsayılan. `llama-cli` ve `ollama run` gibi yalnızca mesajlarınızı ve belirlediğiniz değerleri gönderir; araç veya Ferret talimatı eklemez. |
+| Plan | Proje dosyalarını listeler, arar, okur ve Markdown biçiminde bir planla yanıt verir. `!` komutları engellenir. |
+| Build | İzin düzeyine göre dosya oluşturur, değiştirir ve komut çalıştırır. |
+
+Alt bilgi geçerli kipi gösterir. Shift+Tab kipler arasında geçiş yapar; `/chat`, `/plan` ve `/build` doğrudan birini seçer. Her sohbet kendi kipini saklar; eski sohbetler Chat ile açılır. Bir plandan sonra F6 onu Build'de uygular, F7 planlamaya devam eder.
+
+## Klavye
+
+| Tuş | İşlem |
+|---|---|
+| Enter | Gönder |
+| Shift+Enter, Alt+Enter, Ctrl+J | Yeni satır |
+| ↑ / ↓ | Girdi geçmişi |
+| Home / Ctrl+A, End / Ctrl+E | Satır başı veya sonu |
+| Shift+Tab | Chat / Plan / Build |
+| Alt+M | Model seçici |
+| Alt+S | Çıkarım ayarları |
+| ← | Sohbetler |
+| F2 | Uyarılar: k sakla · Esc kaldır · Ctrl+O kopyala |
+| F3 | Metin ara |
+| Ctrl+T | Komut ve araç çıktısını genişlet |
+| PgUp / PgDn | Sohbeti kaydır |
+| Ctrl+O | Son yanıtı Markdown olarak kopyala |
+| F6 / F7 | Planı veya dosya işlemini onayla / reddet |
+| Esc | Yanıtı veya komutu durdur |
+| Ctrl+C / Ctrl+C Ctrl+C | Girdiyi temizle / çık |
+| Ctrl+D × 2 | Sohbeti sil |
+| ? | Klavye kısayolları |
+
+Metin otomatik olarak alt satıra kayar ve giriş alanı altı satıra kadar genişler. Komutları süzmek için `/` yazın, tamamlamak için Tab tuşuna basın. Sohbet, sözdizimi renklendirmeli biçimli Markdown gösterir; kod bloğu sınırları ve başlık işaretleri görünür kalır. Ctrl+O, kod bloğu sınırları ve dil etiketleriyle özgün Markdown'u kopyalar.
+
+## Komutlar
+
+| Komut | İşlem |
+|---|---|
+| `/chat`, `/plan`, `/build` | Kipi seçer. |
+| `/new`, `/clear` | Chat'te yeni bir sohbet başlatır. |
+| `/sessions`, `/resume` | Sohbet listesini açar: ↑/↓ · Enter · Esc · n yeni · Ctrl+D ×2 sil. |
+| `/rename BAŞLIK` | Sohbeti yeniden adlandırır. |
+| `/delete confirm` | Sohbeti siler. |
+| `/export DOSYA` | Sohbeti çalışma dizinine Markdown olarak kaydeder. Dosya önceden var olmamalıdır. |
+| `/retry`, `/regen` | Son yanıtı yeniden üretir. |
+| `/edit METİN` | Son mesajınızı değiştirir ve yeniden üretir. |
+| `/system METİN` | Sohbetin sistem mesajını belirler. |
+| `/models`, `/gguf` | Model seçiciyi açar; `/gguf` yalnızca GGUF dosyalarını listeler. |
+| `/default MODEL` | Varsayılan modeli kaydeder. |
+| `/import YOL` | Mutlak yoluyla bir GGUF dosyasını seçiciye ekler. |
+| `/forget YOL` | İçe aktarılan bir GGUF'yi seçiciden kaldırır. Dosya korunur. |
+| `/inspect YOL` | Bir GGUF dosyasının üst verilerini gösterir. |
+| `/storage DİZİN` | Model dizinini değiştirir (mutlak yol). |
+| `/devices` | Çalışma ortamı sürümlerini, llama.cpp aygıtlarını ve belleği gösterir. |
+| `/set`, `/settings` | Çıkarım ayarları; aşağıda açıklanmıştır. |
+| `/permissions` | Build'in izin düzeyini seçer. |
+| `/cd [DİZİN]` | Çalışma dizinini gösterir veya değiştirir. |
+| `/workspace DİZİN` | Bir proje dizinini yeni bir sohbette açar. |
+| `/read YOL` | Bir proje dosyasını 32 KiB'ye kadar gösterir. |
+
+Diğer girdiler:
+
+- `!komut`, çalışma dizininde bir kabuk komutu çalıştırır; örneğin `!pwd`. Çıktı (en çok 32 KiB) komutun altında daraltılmış olarak gösterilir, sohbete kaydedilir ve sonraki mesajla gönderilir. Esc ile durdurulur. Plan'da kullanılamaz.
+- `@path/to/file`, bir proje dosyasını mesaja ekler.
+- `$example`, `.agents/skills/example/SKILL.md` becerisini kullanır. Öneriler `AGENTS.md` ve projenin beceri dizininden gelir.
+
+Her açılış yeni bir sohbet başlatır. Başka bir dizindeki sohbete dönerken Enter o dizine geçer, Esc iptal eder.
 
 ## Çıkarım ayarları
 
-`Alt+S`, `/settings` veya bağımsız değişkensiz `/set` ayarlar ekranını açar. Belirlemediğiniz değerler, `llama-cli` ve `ollama run` gibi modelin ve çalışma ortamının varsayılanlarını kullanır. Ferret yalnızca bağlamı belirler; varsayılanı 4096 belirteçtir.
+Belirlemediğiniz değerler, `llama-cli` ve `ollama run` gibi modelin ve çalışma ortamının varsayılanlarını kullanır ve gönderilmez. Ferret yalnızca bağlamı belirler: başka bir değer seçmezseniz 4096 belirteç.
 
-- `/set -c=2048 -t=4 -ngl=4 --temp=0.7`, değerleri llama.cpp bayraklarıyla veya `context=2048` gibi uzun adlarla belirler. `/set reset --temp` ve `/set reset all` bunları temizler. Ollama modelinde `-c`, `-t` ve `-ngl` sırasıyla `num_ctx`, `num_thread` ve `num_gpu` değerlerini belirler.
-- Ekran her değeri, bayrağını ve kaynağını gösterir. `Tab` genel değerlerle geçerli modelin değerleri arasında geçiş yapar. `Ctrl+S` kaydeder, `Ctrl+O` eşdeğer `llama-server` komutunu veya Ollama seçeneklerini kopyalar.
-- Bir başlatma değerini değiştirmek, sonraki mesajda `llama-server` uygulamasını yeniden başlatır. `extra_args`, ağı açan veya modeli değiştiren bayraklar dışında diğer `llama-server` bayraklarını iletir.
-- Her yanıttan sonra durum satırı `[ Prompt: … t/s | Generation: … t/s ]` ve kullanılan bağlamı gösterir.
-- Konuma dayalı `/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -` biçimi hâlâ çalışır ancak kullanımdan kaldırılmıştır. Kayıtlı ayarlar sonraki başlatmada dönüştürülür ve varsayılan değerler artık gönderilmez.
+### /set komutu
+
+```text
+/set --temp=0.7 -c=4096            değerleri llama.cpp bayraklarıyla belirle
+/set temperature=0.7 context=4096  veya ayar adlarıyla
+/set reset --temp                  bir değeri temizle
+/set reset all                     tüm genel değerleri temizle
+/set                               ayarlar ekranını aç
+```
+
+Her değer `=` gerektirir ve bir satırda birden çok değer belirlenebilir. `/set` genel değerleri değiştirir ve ardından eşdeğer komutu gösterir. Bir Ollama modelinde `-c`, `-t`, `-ngl` ve `-b` sırasıyla `num_ctx`, `num_thread`, `num_gpu` ve `num_batch` değerlerini belirler. `extra_args` satırın geri kalanını alır; örneğin `/set extra_args=--no-warmup --mlock`.
+
+Konuma dayalı `/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -` biçimi hâlâ çalışır ancak kullanımdan kaldırılmıştır.
+
+### Ayarlar ekranı
+
+`Alt+S`, `/settings` veya bağımsız değişkensiz `/set` ayarlar ekranını açar. Her satır değeri, bayrağını ve kaynağını gösterir: model varsayılanı, Ferret varsayılanı, genel veya bu model. Geçerli çalışma ortamının kullanmadığı satırlar soluk görünür. Ekranın altında eşdeğer komut yer alır.
+
+| Tuş | İşlem |
+|---|---|
+| ↑ / ↓, PgUp / PgDn, Home / End | Gezin |
+| Enter | Değeri düzenle; Enter uygular, Esc iptal eder, boş değer temizler |
+| ← / → | İzin verilen değerler veya algılanan aygıtlar arasından seç |
+| Del, Backspace | Değeri temizle |
+| Tab | Genel değerlerle geçerli modelin değerleri arasında geçiş yap |
+| Ctrl+S | Kaydet |
+| Ctrl+O | Eşdeğer `llama-server` komutunu veya Ollama seçeneklerini kopyala |
+| Esc | Kapat; kaydedilmemiş değişiklik varsa Enter bunları atar, başka bir tuş düzenlemeye devam eder |
+
+Model değerleri, genel değerlerin yerine yalnızca o model için geçer. GGUF modelleri yollarıyla, Ollama modelleri adlarıyla tanınır.
+
+### Başlatma ayarları (llama.cpp)
+
+Bunlar `llama-server` seçenekleridir. Bir değişiklik, sonraki mesajda `llama-server` uygulamasını yeniden başlatır.
+
+| Ayar | Bayraklar | Değerler | Anlamı |
+|---|---|---|---|
+| `device` | `--device`, `-dev` | `none` veya virgülle ayrılmış adlar, örneğin `Vulkan0` | Çıkarımda kullanılan aygıtlar. `none` yalnızca CPU'yu kullanır. |
+| `gpu_layers` | `-ngl`, `--gpu-layers`, `--n-gpu-layers` | sayı, `auto`, `all` | GPU'ya yerleştirilen model katmanları. |
+| `threads` | `-t`, `--threads` | 1 veya daha fazla | Üretim için CPU iş parçacıkları. |
+| `threads_batch` | `-tb`, `--threads-batch` | 1 veya daha fazla | İstemi okumak için CPU iş parçacıkları. |
+| `context` | `-c`, `--ctx-size` | 256 ile 4194304 arası | Belirteç cinsinden bağlam boyutu. Varsayılan: 4096. |
+| `batch` | `-b`, `--batch-size` | 1 veya daha fazla | İstem okunurken mantıksal toplu iş boyutu. |
+| `ubatch` | `-ub`, `--ubatch-size` | 1 veya daha fazla | Fiziksel toplu iş boyutu. |
+| `flash_attn` | `-fa`, `--flash-attn` | `on`, `off`, `auto` | Flash attention. |
+| `cache_type_k` | `-ctk`, `--cache-type-k` | `f32`, `f16`, `bf16`, `f8_e4m3`, `q8_0`, `q4_0`, `q4_1`, `iq4_nl`, `q5_0`, `q5_1` | K önbelleğinin veri türü. Nicemlenmiş türler daha az bellek kullanır. |
+| `cache_type_v` | `-ctv`, `--cache-type-v` | `cache_type_k` ile aynı | V önbelleğinin veri türü. |
+| `load_mode` | `-lm`, `--load-mode` | `auto`, `none`, `mmap`, `mlock`, `mmap+mlock`, `dio` | Model dosyasının belleğe nasıl yükleneceği. |
+| `extra_args` | — | `llama-server` bağımsız değişkenleri | Diğer `llama-server` seçenekleri. |
+
+### Örnekleme ayarları (llama.cpp ve Ollama)
+
+Bu değerler her istekle gider ve yeniden başlatma olmadan sonraki mesajdan itibaren geçerlidir.
+
+| Ayar | Bayraklar | Değerler | Anlamı |
+|---|---|---|---|
+| `temperature` | `--temp`, `--temperature` | 0 ile 5 arası | Yanıtın rastgeleliği. Düşük değerler daha öngörülebilirdir. |
+| `top_k` | `--top-k` | 0 ile 100000 arası | Yalnızca en olası k belirteç arasından seçer. 0 kapatır. |
+| `top_p` | `--top-p` | 0 ile 1 arası | Bu toplam olasılığa kadar en olası belirteçler arasından seçer. |
+| `min_p` | `--min-p` | 0 ile 1 arası | En olası belirtecin bu oranından daha az olası belirteçleri atar. |
+| `typical_p` | `--typical`, `--typical-p` | 0 ile 1 arası | Yerel tipik örnekleme. 1 kapatır. |
+| `repeat_penalty` | `--repeat-penalty` | 0 ile 5 arası | Tekrarlanan belirteçler için ceza. 1 kapatır. |
+| `repeat_last_n` | `--repeat-last-n` | -1 veya daha fazla | Tekrar için denetlenen son belirteçler. -1 tüm bağlamı kullanır. |
+| `presence_penalty` | `--presence-penalty` | -2 ile 2 arası | Daha önce görünen belirteçler için ceza. |
+| `frequency_penalty` | `--frequency-penalty` | -2 ile 2 arası | Bir belirtecin görünme sıklığıyla artan ceza. |
+| `seed` | `-s`, `--seed` | 0 ile 4294967295 arası | Rastgele tohum. Aynı tohum ve aynı değerler aynı yanıtı verir. |
+| `max_tokens` | `-n`, `--n-predict`, `--predict` | 1 veya daha fazla, bağlamdan küçük | Yanıtın en büyük uzunluğu. Ollama'ya `num_predict` olarak gönderilir. |
+
+### Ollama ayarları
+
+| Ayar | Bayraklar | Değerler | Anlamı |
+|---|---|---|---|
+| `num_ctx` | Ollama modelinde `-c` | 256 ile 4194304 arası | Bağlam boyutu. Varsayılan: 4096. |
+| `num_gpu` | Ollama modelinde `-ngl` | -1 veya daha fazla | GPU'ya yerleştirilen katmanlar. |
+| `num_thread` | Ollama modelinde `-t` | 1 veya daha fazla | CPU iş parçacıkları. |
+| `num_batch` | Ollama modelinde `-b` | 1 veya daha fazla | İstem okunurken toplu iş boyutu. |
+| `keep_alive` | — | `5m`, `1h`, `0` veya `-1` gibi bir süre | Ollama'nın modeli ne kadar süre yüklü tutacağı. `-1` sürekli yüklü tutar. |
+| `think` | — | `on`, `off` | Destekleyen modellerde akıl yürütme. Yalnızca bu modellere gönderilir. |
+
+### Ferret'in yönettiği bağımsız değişkenler
+
+Ferret, `llama-server` uygulamasını her zaman model, `--host 127.0.0.1`, boş bir bağlantı noktası, rastgele bir API anahtarı, `--offline`, `--no-webui`, `--jinja`, `--parallel 1` ve `--no-context-shift` ile başlatır. `extra_args`, sunucuyu ağa açan, web arayüzünü, araçlarını veya ajanını etkinleştiren ya da başka bir model yükleyen seçenekleri reddeder; örneğin `--host`, `--port`, `--api-key`, `-m` ve `-hf`. `-c` gibi kendi ayarı olan bir seçenek, o ayarın adı belirtilerek reddedilir.
+
+### Hız ve bağlam
+
+Her yanıttan sonra durum satırı, `llama-cli` gibi `[ Prompt: … t/s | Generation: … t/s ]` bilgisini ve kullanılan bağlamı gösterir. Sohbet bağlama sığmadığında Ferret en eski turları istekten çıkarır ve bir uyarı gösterir. Bu turlar kaydedilen sohbette kalır. Ferret yanıt için `max_tokens` değerini veya bağlamın dörtte birini ayırır.
+
+## İzinler
+
+`/permissions`, Build'in neler yapabileceğini seçer:
+
+- **Sor**: ağ erişimini ve proje dışına erişimi onaylatır. Komutlar ağı olmayan bir Bubblewrap korumalı alanında çalışır.
+- **Otomatik**: Sor gibidir; ayrıca önceden tanımlı bir ağ sorgusuna izin verir.
+- **Tam erişim**: Build araçlarını onay almadan, doğrudan hesabınızla çalıştırır.
+- **Salt okunur**: dosya değişikliklerini onaylatır. Komutlar projeyi salt okunur görür.
+
+Bir dosyayı silmek ve değişmiş bir dosyanın üzerine yazmak her zaman onay ister: F6 onaylar, F7 reddeder. Dosya düzenlemelerinde yalnızca işlem ve dosya yolu gösterilir; Ctrl+T araç sonuçlarını gösterir. Çalışma dizinini değiştirmek izni Sor düzeyine döndürür.
+
+## Dosyalar ve yapılandırma
+
+- Sohbetler (SQLite): `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
+- Yönetilen modeller: `$XDG_DATA_HOME/argvus/ferret/models/`.
+- ARGVUS yapılandırması: `~/.config/argvus/config/extensions.json`, `ferret` altında:
+  - `default_model`: açılışta seçilen model;
+  - `model_directory`: model dizini;
+  - `inference`: genel çıkarım ayarları;
+  - `models`: her modelin değerleri.
+
+Eski sürümlerin kaydettiği ayarlar sonraki açılışta dönüştürülür. Eski varsayılanlara eşit değerler kaldırılır ve modelin varsayılanları geçerli olur. `$XDG_DATA_HOME/argvus/prompt` içindeki veriler `$XDG_DATA_HOME/argvus/ferret` dizinine taşınır.
+
+## Sorun giderme
+
+- **Ferret `argvus-ai` gerektiğini bildiriyor**: `sudo pacman -S argvus-ai` ile kurun.
+- **`llama-server --list-devices` çıktısında GPU yok**: `ggml-vulkan` ve GPU'nuzun Vulkan sürücüsünü kurun, ardından `vulkaninfo --summary` ile denetleyin.
+- **`llama-server` başlamıyor veya belleği yetmiyor**: `-ngl` değerini veya bağlamı (`-c`) azaltın ya da `-ctk=q8_0 -ctv=q8_0` kullanın. `--device=none` CPU'da çalışır.
+- **Bir Ollama modeli seçicide yok**: `ollama pull` ile indirin ve `ollama --version` ile Ollama'nın 0.40 veya üstü olduğunu denetleyin.
+- **Ferret son mesajın bağlamı aştığını bildiriyor**: `-c` ile bağlamı büyütün veya mesajı kısaltın.

@@ -1,71 +1,306 @@
 # ARGVUS Ferret
 
-ARGVUS Ferret 是支持 GGUF 和 Ollama 模型的本地聊天应用。安装可选软件包 `argvus-ai` 后，可从启动器或 AI 菜单打开。
+ARGVUS Ferret 是一个在终端中与本地语言模型对话的应用。它用 llama.cpp 运行 GGUF 模型，也可以运行安装在 Ollama 中的模型。推理只在你的电脑上进行：Ferret 只通过回环接口与运行时通信，并拒绝 Ollama 的云端模型。
 
 ```bash
 argvus ferret
 argvus ferret --workspace /path/to/project
+argvus ferret --help
+```
+
+`--workspace` 会打开一个项目目录，Plan 和 Build 可以读取和修改其中的文件。如果在终端之外启动 Ferret，例如从启动器启动，它会在终端窗口中打开。
+
+## 软件包
+
+| 软件包 | 必需 | 提供 |
+|---|---|---|
+| `argvus` | 是 | `argvus ferret` 命令。依赖 `llama-cpp`、`ollama` 0.40 或更高版本以及 `bubblewrap`。 |
+| `argvus-ai` | 是 | 启用 Ferret，并将其加入启动器和 AI 菜单。缺少它时，`argvus ferret` 会停止并说明安装方法。 |
+| `llama-cpp` | 是 | 运行 GGUF 模型的 `llama-server`，以及 `llama-cli`。 |
+| `ggml` | 是 | llama.cpp 的张量库及其 CPU 后端。随 `llama-cpp` 一起安装。 |
+| `ollama` | 是 | Ollama 运行时和 `ollama` 命令。 |
+| `bubblewrap` | 是 | Build 所执行命令的沙盒。 |
+
+```bash
+sudo pacman -S --needed argvus-ai llama-cpp ollama
+```
+
+没有 GPU 后端时，两个运行时都在 CPU 上运行。卸载 `argvus-ai` 会保留会话和模型。
+
+## GPU 加速
+
+### 使用 Vulkan 的 llama.cpp
+
+Vulkan 支持 AMD、Intel 和 NVIDIA GPU。请安装 llama.cpp 的 Vulkan 后端、Vulkan 加载器和你的 GPU 驱动。
+
+| 软件包 | 用途 |
+|---|---|
+| `ggml-vulkan` | llama.cpp 的 Vulkan 后端。依赖 `ggml` 和 `vulkan-icd-loader`。 |
+| `vulkan-icd-loader` | Vulkan 加载器，用于查找已安装的 Vulkan 驱动。 |
+| `vulkan-radeon` | AMD GPU 的 Vulkan 驱动。 |
+| `vulkan-intel` | Intel GPU 的 Vulkan 驱动。 |
+| `nvidia-utils` | 使用专有驱动的 NVIDIA GPU 的 Vulkan 驱动。 |
+| `vulkan-nouveau` | 使用开源 Nouveau 驱动的 NVIDIA GPU 的 Vulkan 驱动。 |
+| `vulkan-tools` | 可选。提供用于检查驱动的 `vulkaninfo`。 |
+
+```bash
+sudo pacman -S --needed ggml-vulkan vulkan-icd-loader vulkan-radeon   # AMD
+sudo pacman -S --needed ggml-vulkan vulkan-icd-loader vulkan-intel    # Intel
+sudo pacman -S --needed ggml-vulkan vulkan-icd-loader nvidia-utils    # NVIDIA
+```
+
+检查 GPU 是否可见：
+
+```bash
+vulkaninfo --summary
+llama-server --list-devices
 ```
 
 ```text
-/models
+Available devices:
+  Vulkan0: NVIDIA GeForce GTX 750 Ti (2294 MiB, 1030 MiB free)
 ```
 
-`Enter` 发送 · `Shift+Enter` 换行 · `F2` 警告 · `?` 快捷键 · `← / /resume` 会话.
+在 Ferret 中，`/devices` 会显示同样的设备列表、llama.cpp 和 Ollama 的版本以及系统内存。选择设备以及放到该设备上的模型层数：
 
-每次启动都会打开新会话。使用 `/sessions` 恢复会话。按 Enter 确认切换目录，按 Esc 取消。
+```text
+/set --device=Vulkan0 -ngl=all
+```
 
-- 工作目录 — `/cd ../` · `!pwd`
-- 删除会话 — `/sessions` → `Ctrl+D` → `Ctrl+D`
-- 输入历史 — `↑` / `↓`
-- 清空 / 退出 — `Ctrl+C` / `Ctrl+C Ctrl+C`
-- `.agents/skills/example/SKILL.md` → `$example`
+如果模型放不进显存，请减少层数，例如 `-ngl=20`。其余层在 CPU 上运行。`--device=none` 只使用 CPU。未设置设备时由 llama.cpp 自动选择；如果此时 `llama-server` 无法启动，Ferret 会建议使用 `--device=none` 或指定设备。
 
-输入 `/` 筛选命令，按 Tab 补全。`!pwd` 等命令在本地 shell 中执行。输出（最多 32 KiB）保存在会话中，并随下一条消息作为上下文发送给模型。按 Esc 中断。
+`ggml` 还列出了其他可选后端：`ggml-cuda`（NVIDIA CUDA）、`ggml-hip`（AMD ROCm）、`ggml-blas`（CPU 上的 BLAS）和 `ggml-openvino`（OpenVINO）。
 
-输入框自动换行，最多显示六行。警告旁会显示当前模式（Chat、Plan 或 Build）。按 Shift+Tab 依次切换模式，`/chat`、`/plan` 和 `/build` 可直接选择模式。
+### Ollama
 
-`?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)
+`ollama-vulkan` 为 Ollama 增加 Vulkan 加速。它依赖 `ollama` 和 `vulkan-icd-loader`，使用上面列出的相同驱动。Arch Linux 还提供用于 NVIDIA CUDA 的 `ollama-cuda` 和用于 AMD ROCm 的 `ollama-rocm`。
 
-模型选择器在底部打开。圆点标记当前模型，右栏显示可用的 GGUF 元数据或 Ollama 模型信息。
+```bash
+sudo pacman -S --needed ollama-vulkan
+```
 
-命令输出默认折叠，按 Ctrl+T 展开。技能建议使用项目的 AGENTS.md 和技能目录。
+Ferret 使用 `127.0.0.1:11434` 上的 Ollama 服务。如果服务未运行，Ferret 会启动 `ollama serve`，禁用云端模型并且一次只加载一个模型，退出时再将其停止。要让 Ollama 持续运行，请用 `sudo systemctl enable --now ollama` 启用其服务。放到 GPU 上的层数由 Ollama 决定；`/set -ngl=N` 可为 Ollama 模型设置 `num_gpu`。
 
-对话会显示排版后的 Markdown，并为已识别的代码块添加语法高亮。代码围栏和标题标记保持可见。`Ctrl+O` 会复制原始 Markdown，包括代码围栏和语言标记。
+### 示例：GTX 750 Ti
 
-Plan 模式可以查阅项目文件。按 F6 在 Build 模式实施计划，创建和编辑文件。按 Ctrl+T 查看结果。
+使用 GTX 750 Ti（2 GiB）和 Qwen2.5 3B Q4_K_M 时，设置 `Vulkan0`、3 个 GPU 层、4 个线程、2048 的上下文和 0.7 的温度：
 
-删除文件 / 覆盖已更改的文件 → `F6` 允许 · `F7` 拒绝.
+```text
+/set --device=Vulkan0 -ngl=3 -t=4 -c=2048 --temp=0.7
+```
 
-`/sessions` · 会话详情 · ↑/↓ · Enter · Esc · n · Ctrl+D ×2.
+在 llama.cpp 中相同的设置为 `llama-cli -m model.gguf --device Vulkan0 -ngl 3 -t 4 -c 2048 --temp 0.7`。设置相同时，Ferret 显示的速度与 `llama-cli` 一致。
 
-`F2` — 警告. k 保留 · Esc 移除 · Ctrl+O 复制.
+## 获取模型
 
-`/permissions` — 权限
+用 llama.cpp 从 Hugging Face 下载 GGUF 模型。`-hf` 选项会在首次使用时把仓库和量化版本下载到 llama.cpp 的缓存中：
 
-- **询问** — 确认网络访问和项目外访问.
-- **自动** — 允许预定义的网络查询.
-- **完全访问** — 无需确认即可执行 Build 工具.
-- **只读** — 确认文件更改.
+```bash
+llama-cli -hf bartowski/Qwen2.5-1.5B-Instruct-GGUF:Q4_K_M
+```
 
-编辑文件时仅显示操作和文件路径。
+下载 Ollama 模型：
 
-## 会话和设置
+```bash
+ollama pull qwen2.5-coder:1.5b
+```
 
-新会话以 Chat 模式启动。与 `llama-cli` 和 `ollama run` 一样，Chat 只发送你的消息和你设置的值，不附带工具，也不附带 Ferret 的指令。Plan 读取文件并以 Markdown 显示计划，Build 可以修改文件。每个会话保留自己的模式；旧会话以 Chat 模式打开。`/regen` 重新生成上一条回答，`/clear` 开始新会话。
+`/models` 或 `Alt+M` 打开模型选择器，其中列出：
 
-- 会话 (SQLite) — `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
-- 托管模型 — `$XDG_DATA_HOME/argvus/ferret/models/`.
-- ARGVUS 共享配置 — `~/.config/argvus/config/extensions.json` → `ferret.default_model`, `ferret.model_directory`, `ferret.inference`, `ferret.models`.
+- 模型目录中的 GGUF 文件，默认为 `$XDG_DATA_HOME/argvus/ferret/models/`（用 `/storage` 修改）；
+- `~/.cache/huggingface/hub`、`~/.cache/llama.cpp` 以及 `$HF_HUB_CACHE` 或 `$HF_HOME/hub` 中的 GGUF 文件；
+- 用 `/import` 添加的 GGUF 文件；
+- 正在运行的 Ollama 中的模型。
 
-`$XDG_DATA_HOME/argvus/prompt` → `$XDG_DATA_HOME/argvus/ferret`.
+分片的 GGUF 模型只在所有分片都存在时，以第一个分片显示一次。圆点标记当前模型。第二列显示 GGUF 描述或 Ollama 的详细信息。输入文字可筛选，Enter 选择，Esc 关闭。也可以直接输入 GGUF 的绝对路径或 Ollama 模型名称。Ferret 只使用本地 Ollama 模型：以 `:cloud` 或 `-cloud` 结尾的名称会被拒绝。
+
+## 模式
+
+| 模式 | 行为 |
+|---|---|
+| Chat | 默认模式。与 `llama-cli` 和 `ollama run` 一样，只发送你的消息和你设置的值，不附带工具，也不附带 Ferret 的指令。 |
+| Plan | 列出、搜索和读取项目文件，并以 Markdown 计划作答。`!` 命令被禁用。 |
+| Build | 按权限级别创建和修改文件并执行命令。 |
+
+页脚显示当前模式。Shift+Tab 依次切换模式，`/chat`、`/plan` 和 `/build` 可直接选择模式。每个会话保留自己的模式；旧会话以 Chat 模式打开。给出计划后，F6 在 Build 中实施，F7 继续规划。
+
+## 键盘
+
+| 按键 | 操作 |
+|---|---|
+| Enter | 发送 |
+| Shift+Enter、Alt+Enter、Ctrl+J | 换行 |
+| ↑ / ↓ | 输入历史 |
+| Home / Ctrl+A、End / Ctrl+E | 行首 / 行尾 |
+| Shift+Tab | Chat / Plan / Build |
+| Alt+M | 模型选择器 |
+| Alt+S | 推理设置 |
+| ← | 会话列表 |
+| F2 | 警告：k 保留 · Esc 移除 · Ctrl+O 复制 |
+| F3 | 查找文本 |
+| Ctrl+T | 展开命令和工具的输出 |
+| PgUp / PgDn | 滚动对话 |
+| Ctrl+O | 以 Markdown 复制最后一条回答 |
+| F6 / F7 | 批准或拒绝计划或文件操作 |
+| Esc | 中断回答或命令 |
+| Ctrl+C / Ctrl+C Ctrl+C | 清空输入 / 退出 |
+| Ctrl+D × 2 | 删除会话 |
+| ? | 键盘快捷键 |
+
+输入框自动换行，最多显示六行。输入 `/` 筛选命令，按 Tab 补全。对话显示排版后的 Markdown 并带有语法高亮；代码围栏和标题标记保持可见。Ctrl+O 复制原始 Markdown，包括代码围栏和语言标记。
+
+## 命令
+
+| 命令 | 操作 |
+|---|---|
+| `/chat`、`/plan`、`/build` | 选择模式。 |
+| `/new`、`/clear` | 以 Chat 模式开始新会话。 |
+| `/sessions`、`/resume` | 打开会话列表：↑/↓ · Enter · Esc · n 新建 · Ctrl+D ×2 删除。 |
+| `/rename 标题` | 重命名会话。 |
+| `/delete confirm` | 删除会话。 |
+| `/export 文件` | 将会话以 Markdown 保存到工作目录。文件不能已存在。 |
+| `/retry`、`/regen` | 重新生成上一条回答。 |
+| `/edit 文本` | 替换你的上一条消息并重新生成。 |
+| `/system 文本` | 设置会话的系统消息。 |
+| `/models`、`/gguf` | 打开模型选择器；`/gguf` 只列出 GGUF 文件。 |
+| `/default 模型` | 保存默认模型。 |
+| `/import 路径` | 按绝对路径把 GGUF 文件加入选择器。 |
+| `/forget 路径` | 从选择器中移除导入的 GGUF。文件保留。 |
+| `/inspect 路径` | 显示 GGUF 文件的元数据。 |
+| `/storage 目录` | 更改模型目录（绝对路径）。 |
+| `/devices` | 显示运行时版本、llama.cpp 设备和内存。 |
+| `/set`、`/settings` | 推理设置，见下文。 |
+| `/permissions` | 选择 Build 的权限级别。 |
+| `/cd [目录]` | 显示或更改工作目录。 |
+| `/workspace 目录` | 在新会话中打开项目目录。 |
+| `/read 路径` | 显示项目文件，最多 32 KiB。 |
+
+其他输入：
+
+- `!命令` 在工作目录中执行 shell 命令，例如 `!pwd`。输出（最多 32 KiB）折叠显示在命令下方，保存在会话中，并随下一条消息发送。按 Esc 中断。Plan 模式下不可用。
+- `@path/to/file` 把项目文件附加到消息中。
+- `$example` 使用技能 `.agents/skills/example/SKILL.md`。建议来自 `AGENTS.md` 和项目的技能目录。
+
+每次启动都会打开新会话。恢复其他目录的会话时，Enter 切换到该会话的目录，Esc 取消。
 
 ## 推理设置
 
-按 `Alt+S`、输入 `/settings` 或不带参数的 `/set` 可打开设置界面。未设置的值与 `llama-cli` 和 `ollama run` 一样，使用模型和运行时的默认值。Ferret 只设置上下文，默认为 4096 个 token。
+未设置的值与 `llama-cli` 和 `ollama run` 一样，使用模型和运行时的默认值，并且不会发送。Ferret 只设置上下文：除非你另行选择，否则为 4096 个 token。
 
-- `/set -c=2048 -t=4 -ngl=4 --temp=0.7` 使用 llama.cpp 参数或 `context=2048` 这样的长名称设置值。`/set reset --temp` 和 `/set reset all` 清除设置。使用 Ollama 模型时，`-c`、`-t` 和 `-ngl` 分别设置 `num_ctx`、`num_thread` 和 `num_gpu`。
-- 界面显示每个值、对应参数及其来源。`Tab` 在全局值和当前模型的值之间切换。`Ctrl+S` 保存，`Ctrl+O` 复制等效的 `llama-server` 命令或 Ollama 选项。
-- 修改启动参数后，`llama-server` 会在下一条消息时重启。`extra_args` 可传递其他 `llama-server` 参数，但开放网络或替换模型的参数除外。
-- 每次回答后，状态行显示 `[ Prompt: … t/s | Generation: … t/s ]` 和已用上下文。
-- 按位置填写的 `/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -` 仍可使用，但已弃用。已保存的设置会在下次启动时转换，默认值不再发送。
+### /set 命令
+
+```text
+/set --temp=0.7 -c=4096            使用 llama.cpp 参数设置值
+/set temperature=0.7 context=4096  或使用设置名称
+/set reset --temp                  清除一个值
+/set reset all                     清除所有全局值
+/set                               打开设置界面
+```
+
+每个值都需要 `=`，一行可以设置多个值。`/set` 修改全局值，然后显示等效命令。使用 Ollama 模型时，`-c`、`-t`、`-ngl` 和 `-b` 分别设置 `num_ctx`、`num_thread`、`num_gpu` 和 `num_batch`。`extra_args` 接收这一行的其余部分，例如 `/set extra_args=--no-warmup --mlock`。
+
+按位置填写的 `/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -` 仍可使用，但已弃用。
+
+### 设置界面
+
+按 `Alt+S`、输入 `/settings` 或不带参数的 `/set` 可打开设置界面。每一行显示值、对应参数及其来源：模型默认值、Ferret 默认值、全局或此模型。当前运行时不使用的行会变暗。界面底部显示等效命令。
+
+| 按键 | 操作 |
+|---|---|
+| ↑ / ↓、PgUp / PgDn、Home / End | 移动 |
+| Enter | 编辑值；Enter 应用，Esc 取消，空值表示清除 |
+| ← / → | 在允许的值或检测到的设备中选择 |
+| Del、Backspace | 清除值 |
+| Tab | 在全局值和当前模型的值之间切换 |
+| Ctrl+S | 保存 |
+| Ctrl+O | 复制等效的 `llama-server` 命令或 Ollama 选项 |
+| Esc | 关闭；有未保存的更改时，Enter 放弃更改，其他任意键继续编辑 |
+
+模型的值只对该模型覆盖全局值。GGUF 模型按路径识别，Ollama 模型按名称识别。
+
+### 启动设置（llama.cpp）
+
+这些是 `llama-server` 的选项。修改后，`llama-server` 会在下一条消息时重启。
+
+| 设置 | 参数 | 取值 | 含义 |
+|---|---|---|---|
+| `device` | `--device`、`-dev` | `none` 或用逗号分隔的名称，例如 `Vulkan0` | 用于推理的设备。`none` 只使用 CPU。 |
+| `gpu_layers` | `-ngl`、`--gpu-layers`、`--n-gpu-layers` | 数字、`auto`、`all` | 放到 GPU 上的模型层。 |
+| `threads` | `-t`、`--threads` | 1 及以上 | 生成时使用的 CPU 线程。 |
+| `threads_batch` | `-tb`、`--threads-batch` | 1 及以上 | 读取提示词时使用的 CPU 线程。 |
+| `context` | `-c`、`--ctx-size` | 256 至 4194304 | 以 token 计的上下文大小。默认：4096。 |
+| `batch` | `-b`、`--batch-size` | 1 及以上 | 读取提示词时的逻辑批大小。 |
+| `ubatch` | `-ub`、`--ubatch-size` | 1 及以上 | 物理批大小。 |
+| `flash_attn` | `-fa`、`--flash-attn` | `on`、`off`、`auto` | Flash attention。 |
+| `cache_type_k` | `-ctk`、`--cache-type-k` | `f32`、`f16`、`bf16`、`f8_e4m3`、`q8_0`、`q4_0`、`q4_1`、`iq4_nl`、`q5_0`、`q5_1` | K 缓存的数据类型。量化类型占用更少内存。 |
+| `cache_type_v` | `-ctv`、`--cache-type-v` | 与 `cache_type_k` 相同 | V 缓存的数据类型。 |
+| `load_mode` | `-lm`、`--load-mode` | `auto`、`none`、`mmap`、`mlock`、`mmap+mlock`、`dio` | 模型文件载入内存的方式。 |
+| `extra_args` | — | `llama-server` 参数 | `llama-server` 的其他选项。 |
+
+### 采样设置（llama.cpp 和 Ollama）
+
+这些值随每个请求发送，从下一条消息起生效，无需重启。
+
+| 设置 | 参数 | 取值 | 含义 |
+|---|---|---|---|
+| `temperature` | `--temp`、`--temperature` | 0 至 5 | 回答的随机程度。值越小越可预测。 |
+| `top_k` | `--top-k` | 0 至 100000 | 只在概率最高的 k 个 token 中选择。0 表示关闭。 |
+| `top_p` | `--top-p` | 0 至 1 | 在累计概率达到该值之前的高概率 token 中选择。 |
+| `min_p` | `--min-p` | 0 至 1 | 丢弃概率低于最高概率 token 这一比例的 token。 |
+| `typical_p` | `--typical`、`--typical-p` | 0 至 1 | 局部典型采样。1 表示关闭。 |
+| `repeat_penalty` | `--repeat-penalty` | 0 至 5 | 对重复 token 的惩罚。1 表示关闭。 |
+| `repeat_last_n` | `--repeat-last-n` | -1 及以上 | 检查重复的最近 token 数。-1 表示整个上下文。 |
+| `presence_penalty` | `--presence-penalty` | -2 至 2 | 对已经出现过的 token 的惩罚。 |
+| `frequency_penalty` | `--frequency-penalty` | -2 至 2 | 随 token 出现次数增加的惩罚。 |
+| `seed` | `-s`、`--seed` | 0 至 4294967295 | 随机种子。相同的种子和相同的值会得到相同的回答。 |
+| `max_tokens` | `-n`、`--n-predict`、`--predict` | 1 及以上，且小于上下文 | 回答的最大长度。发送给 Ollama 时为 `num_predict`。 |
+
+### Ollama 设置
+
+| 设置 | 参数 | 取值 | 含义 |
+|---|---|---|---|
+| `num_ctx` | Ollama 模型下的 `-c` | 256 至 4194304 | 上下文大小。默认：4096。 |
+| `num_gpu` | Ollama 模型下的 `-ngl` | -1 及以上 | 放到 GPU 上的层数。 |
+| `num_thread` | Ollama 模型下的 `-t` | 1 及以上 | CPU 线程。 |
+| `num_batch` | Ollama 模型下的 `-b` | 1 及以上 | 读取提示词时的批大小。 |
+| `keep_alive` | — | 时长，例如 `5m`、`1h`、`0` 或 `-1` | Ollama 保持模型加载的时间。`-1` 表示一直保持。 |
+| `think` | — | `on`、`off` | 支持推理的模型的思考过程。只发送给这类模型。 |
+
+### 由 Ferret 管理的参数
+
+Ferret 启动 `llama-server` 时总是带上模型、`--host 127.0.0.1`、一个空闲端口、随机 API 密钥、`--offline`、`--no-webui`、`--jinja`、`--parallel 1` 和 `--no-context-shift`。`extra_args` 会拒绝向网络开放服务器、启用其 Web 界面、工具或代理、或加载其他模型的选项，例如 `--host`、`--port`、`--api-key`、`-m` 和 `-hf`。有专门设置的选项（例如 `-c`）会被拒绝，并提示对应的设置名称。
+
+### 速度与上下文
+
+每次回答后，状态行会像 `llama-cli` 一样显示 `[ Prompt: … t/s | Generation: … t/s ]`，并显示已用的上下文。当会话超出上下文时，Ferret 会把最早的轮次排除在请求之外并显示警告。这些轮次仍保存在会话中。Ferret 会为回答预留 `max_tokens`，或上下文的四分之一。
+
+## 权限
+
+`/permissions` 决定 Build 可以做什么：
+
+- **询问**：确认网络访问和项目外访问。命令在没有网络的 Bubblewrap 沙盒中运行。
+- **自动**：与“询问”相同，另外允许一个预定义的网络查询。
+- **完全访问**：无需确认，直接以你的账户运行 Build 工具。
+- **只读**：确认文件更改。命令看到的项目是只读的。
+
+删除文件和覆盖已更改的文件总是需要确认：F6 批准，F7 拒绝。编辑文件时只显示操作和文件路径；Ctrl+T 显示工具结果。更改工作目录会把权限恢复为“询问”。
+
+## 文件与配置
+
+- 会话（SQLite）：`$XDG_DATA_HOME/argvus/ferret/history.sqlite3`（`~/.local/share/argvus/ferret/history.sqlite3`）。
+- 托管模型：`$XDG_DATA_HOME/argvus/ferret/models/`。
+- ARGVUS 配置：`~/.config/argvus/config/extensions.json` 中的 `ferret`：
+  - `default_model`：启动时选择的模型；
+  - `model_directory`：模型目录；
+  - `inference`：全局推理设置；
+  - `models`：每个模型的值。
+
+旧版本保存的设置会在下次启动时转换。与旧默认值相同的值会被移除，从而使用模型的默认值。`$XDG_DATA_HOME/argvus/prompt` 中的数据会移动到 `$XDG_DATA_HOME/argvus/ferret`。
+
+## 故障排除
+
+- **Ferret 提示需要 `argvus-ai`**：使用 `sudo pacman -S argvus-ai` 安装。
+- **`llama-server --list-devices` 中没有 GPU**：安装 `ggml-vulkan` 和你的 GPU 的 Vulkan 驱动，然后用 `vulkaninfo --summary` 检查。
+- **`llama-server` 无法启动或内存不足**：减小 `-ngl` 或上下文（`-c`），或使用 `-ctk=q8_0 -ctv=q8_0`。`--device=none` 在 CPU 上运行。
+- **选择器中没有某个 Ollama 模型**：用 `ollama pull` 下载，并用 `ollama --version` 确认 Ollama 为 0.40 或更高版本。
+- **Ferret 提示最后一条消息超出上下文**：用 `-c` 增大上下文，或缩短消息。

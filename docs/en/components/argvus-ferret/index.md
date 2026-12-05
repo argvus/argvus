@@ -1,94 +1,306 @@
 # ARGVUS Ferret
 
-ARGVUS Ferret is a local chat application for GGUF models and Ollama models. Install the optional `argvus-ai` package to expose it in the launcher and AI menu.
+ARGVUS Ferret is a terminal chat application for local language models. It runs GGUF models with llama.cpp and models installed in Ollama. Inference stays on your computer: Ferret talks to the runtimes only through the loopback interface and rejects Ollama cloud models.
 
 ```bash
 argvus ferret
 argvus ferret --workspace /path/to/project
+argvus ferret --help
 ```
 
-Use the slash commands to inspect runtimes and manage models. The context budget for llama.cpp is measured using the model template. Earlier turns omitted from a request remain in the saved conversation.
+`--workspace` opens Ferret with a project directory that Plan and Build can read and change. When Ferret starts outside a terminal, for example from the launcher, it opens in a terminal window.
 
-History and managed GGUFs live under `$XDG_DATA_HOME/argvus/ferret`, defaulting to `~/.local/share/argvus/ferret`. Removing `argvus-ai` preserves this data. llama.cpp and Ollama start only on demand. For llama.cpp acceleration, install `ggml-vulkan` if your system supports Vulkan and select the reported device.
+## Packages
 
+| Package | Required | Provides |
+|---|---|---|
+| `argvus` | Yes | The `argvus ferret` command. Depends on `llama-cpp`, `ollama` 0.40 or newer and `bubblewrap`. |
+| `argvus-ai` | Yes | Enables Ferret and adds it to the launcher and the AI menu. Without it, `argvus ferret` stops and shows how to install it. |
+| `llama-cpp` | Yes | `llama-server`, which runs GGUF models, and `llama-cli`. |
+| `ggml` | Yes | The tensor library of llama.cpp with its CPU backend. Installed with `llama-cpp`. |
+| `ollama` | Yes | The Ollama runtime and the `ollama` command. |
+| `bubblewrap` | Yes | The sandbox for commands run in Build. |
 
-For the GTX 750 Ti configuration using Qwen2.5 3B Q4_K_M, use Settings to select `Vulkan0`, 3 GPU layers, 4 threads, a context of 2048 and a temperature of 0.7. The equivalent command is `/set --device=Vulkan0 -ngl=3 -t=4 -c=2048 --temp=0.7`.
+```bash
+sudo pacman -S --needed argvus-ai llama-cpp ollama
+```
 
-## Install runtimes and download models
+Without a GPU backend, both runtimes run on the CPU. Removing `argvus-ai` keeps your conversations and models.
 
-The `argvus` package depends on `llama-cpp` and Ollama. For a terminal workflow, install them explicitly with `sudo pacman -S llama-cpp ollama`. Vulkan acceleration is optional. Install `ggml-vulkan` for llama.cpp or `ollama-vulkan` for Ollama when supported by your GPU. The optional `argvus-ai` package adds launcher and AI menu integration.
+## GPU acceleration
 
-Download a GGUF model from Hugging Face with llama.cpp, then use its local inference CLI:
+### llama.cpp with Vulkan
+
+Vulkan works with AMD, Intel and NVIDIA GPUs. Install the Vulkan backend of llama.cpp, the Vulkan loader and the driver for your GPU.
+
+| Package | Purpose |
+|---|---|
+| `ggml-vulkan` | Vulkan backend of llama.cpp. Depends on `ggml` and `vulkan-icd-loader`. |
+| `vulkan-icd-loader` | Vulkan loader. It finds the installed Vulkan drivers. |
+| `vulkan-radeon` | Vulkan driver for AMD GPUs. |
+| `vulkan-intel` | Vulkan driver for Intel GPUs. |
+| `nvidia-utils` | Vulkan driver for NVIDIA GPUs with the proprietary driver. |
+| `vulkan-nouveau` | Vulkan driver for NVIDIA GPUs with the open Nouveau driver. |
+| `vulkan-tools` | Optional. Provides `vulkaninfo` to check the driver. |
+
+```bash
+sudo pacman -S --needed ggml-vulkan vulkan-icd-loader vulkan-radeon   # AMD
+sudo pacman -S --needed ggml-vulkan vulkan-icd-loader vulkan-intel    # Intel
+sudo pacman -S --needed ggml-vulkan vulkan-icd-loader nvidia-utils    # NVIDIA
+```
+
+Check that the GPU is visible:
+
+```bash
+vulkaninfo --summary
+llama-server --list-devices
+```
+
+```text
+Available devices:
+  Vulkan0: NVIDIA GeForce GTX 750 Ti (2294 MiB, 1030 MiB free)
+```
+
+In Ferret, `/devices` shows the same list, the llama.cpp and Ollama versions and the system memory. Choose the device and how many model layers go to it:
+
+```text
+/set --device=Vulkan0 -ngl=all
+```
+
+If the model does not fit in video memory, use fewer layers, such as `-ngl=20`. The remaining layers run on the CPU. `--device=none` uses only the CPU. If no device is set, llama.cpp chooses one; when `llama-server` then fails to start, Ferret suggests `--device=none` or a specific device.
+
+`ggml` lists other optional backends: `ggml-cuda` (NVIDIA CUDA), `ggml-hip` (AMD ROCm), `ggml-blas` (BLAS on the CPU) and `ggml-openvino` (OpenVINO).
+
+### Ollama
+
+`ollama-vulkan` adds Vulkan acceleration to Ollama. It depends on `ollama` and `vulkan-icd-loader` and uses the same drivers listed above. Arch Linux also provides `ollama-cuda` for NVIDIA CUDA and `ollama-rocm` for AMD ROCm.
+
+```bash
+sudo pacman -S --needed ollama-vulkan
+```
+
+Ferret uses the Ollama service at `127.0.0.1:11434`. If it is not running, Ferret starts `ollama serve` with cloud models disabled and one loaded model at a time, and stops it when Ferret exits. To keep Ollama running, enable its service with `sudo systemctl enable --now ollama`. Ollama chooses how many layers go to the GPU; `/set -ngl=N` sets `num_gpu` for Ollama models.
+
+### Example: GTX 750 Ti
+
+With a GTX 750 Ti (2 GiB) and Qwen2.5 3B Q4_K_M, use `Vulkan0`, 3 GPU layers, 4 threads, a context of 2048 and a temperature of 0.7:
+
+```text
+/set --device=Vulkan0 -ngl=3 -t=4 -c=2048 --temp=0.7
+```
+
+The same values in llama.cpp are `llama-cli -m model.gguf --device Vulkan0 -ngl 3 -t 4 -c 2048 --temp 0.7`. With the same values, the speed reported by Ferret matches `llama-cli`.
+
+## Getting models
+
+Download a GGUF model from Hugging Face with llama.cpp. The `-hf` option downloads the repository and quantization into the llama.cpp cache on first use:
 
 ```bash
 llama-cli -hf bartowski/Qwen2.5-1.5B-Instruct-GGUF:Q4_K_M
 ```
 
-The `-hf` option downloads the repository and quantization on first use. For the Ollama runtime, download and start a model with:
+Download an Ollama model:
 
 ```bash
-ollama run qwen2.5-coder:1.5b
+ollama pull qwen2.5-coder:1.5b
 ```
 
-`ollama run` downloads the model if it is not already present. Keep the local Ollama service available when using its model from Ferret. The two commands above run models directly in a terminal. In Ferret, open `/models` and select a model, or enter its Ollama model name. Ferret starts llama.cpp for selected GGUF files and connects to local Ollama automatically.
+`/models` or `Alt+M` opens the model picker. It lists:
 
-Use `/models` and Enter to open the picker. Browse with the arrow keys, select with Enter and close with Esc. The picker lists local GGUF files, including those in the Hugging Face cache, and models from an already-running Ollama instance.
+- GGUF files in the model directory, `$XDG_DATA_HOME/argvus/ferret/models/` by default (change it with `/storage`);
+- GGUF files in `~/.cache/huggingface/hub`, `~/.cache/llama.cpp` and `$HF_HUB_CACHE` or `$HF_HOME/hub`;
+- GGUF files added with `/import`;
+- the models of a running Ollama.
 
-`Enter` send · `Shift+Enter` new line · `F2` Warnings · `?` shortcuts · `← / /resume` threads.
+A split GGUF model appears once, by its first part, and only when all parts are present. A dot marks the current model. The second column shows the GGUF description or the Ollama details. Type to filter, Enter selects and Esc closes. You can also type an absolute GGUF path or an Ollama model name. Ferret only uses local Ollama models: names ending in `:cloud` or `-cloud` are rejected.
 
-Each launch opens a new thread. Use `/sessions` to resume one. Confirm with Enter to switch directories, or cancel with Esc.
+## Modes
 
-- Working directory — `/cd ../` · `!pwd`
-- Delete thread — `/sessions` → `Ctrl+D` → `Ctrl+D`
-- Prompt history — `↑` / `↓`
-- Clear / Exit — `Ctrl+C` / `Ctrl+C Ctrl+C`
-- `.agents/skills/example/SKILL.md` → `$example`
+| Mode | Behavior |
+|---|---|
+| Chat | Default. Sends only your messages and the values you set, like `llama-cli` and `ollama run`: no tools and no instructions from Ferret. |
+| Plan | Lists, searches and reads project files and answers with a Markdown plan. `!` commands are blocked. |
+| Build | Creates and changes files and runs commands according to the permission level. |
 
-Type `/` to filter commands and Tab to complete. A shell command such as `!pwd` runs locally. Its output (up to 32 KiB) is saved in the conversation and sent as context with your next message. Use Esc to interrupt it.
+The footer shows the current mode. Shift+Tab cycles the modes, and `/chat`, `/plan` and `/build` select one. Each conversation keeps its mode; older conversations open in Chat. After a plan, F6 implements it in Build and F7 keeps planning.
 
-The prompt wraps automatically and grows to six visible lines. The footer shows the current mode (Chat, Plan or Build) beside the warnings. Shift+Tab cycles the modes, and `/chat`, `/plan` and `/build` select one.
+## Keyboard
 
-`?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)
+| Key | Action |
+|---|---|
+| Enter | Send |
+| Shift+Enter, Alt+Enter, Ctrl+J | New line |
+| ↑ / ↓ | Prompt history |
+| Home / Ctrl+A, End / Ctrl+E | Start or end of the line |
+| Shift+Tab | Chat / Plan / Build |
+| Alt+M | Model picker |
+| Alt+S | Inference settings |
+| ← | Conversations |
+| F2 | Warnings: k keep · Esc dismiss · Ctrl+O copy |
+| F3 | Find text |
+| Ctrl+T | Expand command and tool output |
+| PgUp / PgDn | Scroll the conversation |
+| Ctrl+O | Copy the last answer as Markdown |
+| F6 / F7 | Approve or decline a plan or a file operation |
+| Esc | Interrupt the answer or the command |
+| Ctrl+C / Ctrl+C Ctrl+C | Clear the prompt / exit |
+| Ctrl+D × 2 | Delete the conversation |
+| ? | Keyboard shortcuts |
 
-The model picker opens at the bottom. A dot marks the current model. The second column shows available GGUF metadata or Ollama model details.
+The prompt wraps and grows up to six lines. Type `/` to filter commands and Tab to complete. The conversation shows formatted Markdown with syntax highlighting; code fences and heading markers stay visible. Ctrl+O copies the original Markdown with code fences and language tags.
 
-Shell output is folded under the command. Ctrl+T expands it. Skill suggestions use AGENTS.md and the project’s skill directory.
+## Commands
 
-The conversation displays formatted Markdown with syntax highlighting for recognized code blocks. Code fences and heading markers stay visible. `Ctrl+O` copies the original Markdown, including code fences and language tags.
+| Command | Action |
+|---|---|
+| `/chat`, `/plan`, `/build` | Select the mode. |
+| `/new`, `/clear` | Start a new conversation in Chat. |
+| `/sessions`, `/resume` | Open the conversation list: ↑/↓ · Enter · Esc · n new · Ctrl+D ×2 delete. |
+| `/rename TITLE` | Rename the conversation. |
+| `/delete confirm` | Delete the conversation. |
+| `/export FILE` | Save the conversation as Markdown in the working directory. The file must not exist. |
+| `/retry`, `/regen` | Generate the last answer again. |
+| `/edit TEXT` | Replace your last message and generate again. |
+| `/system TEXT` | Set the system message of the conversation. |
+| `/models`, `/gguf` | Open the model picker; `/gguf` lists only GGUF files. |
+| `/default MODEL` | Save the default model. |
+| `/import PATH` | Add a GGUF file, by absolute path, to the picker. |
+| `/forget PATH` | Remove an imported GGUF from the picker. The file is kept. |
+| `/inspect PATH` | Show the metadata of a GGUF file. |
+| `/storage DIRECTORY` | Change the model directory (absolute path). |
+| `/devices` | Show the runtime versions, the llama.cpp devices and the memory. |
+| `/set`, `/settings` | Inference settings, described below. |
+| `/permissions` | Choose the permission level of Build. |
+| `/cd [DIRECTORY]` | Show or change the working directory. |
+| `/workspace DIRECTORY` | Open a project directory in a new conversation. |
+| `/read PATH` | Show a project file, up to 32 KiB. |
 
-Plan can inspect project files. F6 implements a proposal in Build, which can create and edit files. Ctrl+T shows tool results.
+Other input:
 
-Delete file / Overwrite changed file → `F6` Approve · `F7` Decline.
+- `!command` runs a shell command in the working directory, for example `!pwd`. Its output, up to 32 KiB, is folded under the command, saved in the conversation and sent with your next message. Esc interrupts it. It is not available in Plan.
+- `@path/to/file` attaches a project file to the message.
+- `$example` uses the skill `.agents/skills/example/SKILL.md`. Suggestions come from `AGENTS.md` and the project's skill directory.
 
-`/sessions` · Session details · ↑/↓ · Enter · Esc · n · Ctrl+D ×2.
-
-`F2` — Warnings. k Keep · Esc Dismiss · Ctrl+O Copy.
-
-`/permissions` — Permissions
-
-- **Ask** — Confirm network and external access.
-- **Automatic** — Allow a predefined network check.
-- **Full access** — Run Build tools without confirmation.
-- **Read only** — Confirm file changes.
-
-File edits show only the operation and file path.
-
-## Sessions and settings
-
-New conversations open in Chat, which sends only your messages and the values you set, as `llama-cli` and `ollama run` do: no tools and no instructions from Ferret. Plan can inspect files and returns a Markdown plan, and Build can change files. Each conversation keeps its mode; older conversations open in Chat. `/regen` repeats the last answer and `/clear` starts a new conversation.
-
-- Sessions (SQLite) — `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
-- Managed models — `$XDG_DATA_HOME/argvus/ferret/models/`.
-- Shared ARGVUS settings — `~/.config/argvus/config/extensions.json` → `ferret.default_model`, `ferret.model_directory`, `ferret.inference`, `ferret.models`.
-
-`$XDG_DATA_HOME/argvus/prompt` → `$XDG_DATA_HOME/argvus/ferret`.
+Each launch opens a new conversation. When you resume a conversation from another directory, Enter switches to its directory and Esc cancels.
 
 ## Inference settings
 
-`Alt+S`, `/settings` or `/set` without arguments opens the settings screen. Values you leave unset use the defaults of the model and the runtime, as with `llama-cli` and `ollama run`. Ferret only sets the context, which defaults to 4096 tokens.
+Values you do not set use the defaults of the model and the runtime, as in `llama-cli` and `ollama run`, and are not sent. Ferret only sets the context: 4096 tokens unless you choose another value.
 
-- `/set -c=2048 -t=4 -ngl=4 --temp=0.7` sets values with llama.cpp flags or long names such as `context=2048`. `/set reset --temp` and `/set reset all` clear them. With an Ollama model, `-c`, `-t` and `-ngl` set `num_ctx`, `num_thread` and `num_gpu`.
-- The screen shows each value, its flag and where it comes from. `Tab` switches between global values and overrides for the current model. `Ctrl+S` saves and `Ctrl+O` copies the equivalent `llama-server` command or Ollama options.
-- Changing a launch value restarts `llama-server` on the next message. `extra_args` passes other `llama-server` flags, except flags that open the network or replace the model.
-- After each reply, the status line shows `[ Prompt: … t/s | Generation: … t/s ]` and the context in use.
-- The positional form `/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -` still works but is deprecated. Stored settings are converted on the next start, and default values are no longer sent.
+### The /set command
+
+```text
+/set --temp=0.7 -c=4096            set values with llama.cpp flags
+/set temperature=0.7 context=4096  or with the setting names
+/set reset --temp                  clear one value
+/set reset all                     clear every global value
+/set                               open the settings screen
+```
+
+Every value needs `=`, and one line can set several values. `/set` changes the global values and then shows the equivalent command. With an Ollama model, `-c`, `-t`, `-ngl` and `-b` set `num_ctx`, `num_thread`, `num_gpu` and `num_batch`. `extra_args` takes the rest of the line, for example `/set extra_args=--no-warmup --mlock`.
+
+The positional form `/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -` still works but is deprecated.
+
+### Settings screen
+
+`Alt+S`, `/settings` or `/set` without arguments opens the settings screen. Each row shows the value, its flag and where it comes from: model default, Ferret default, global or this model. Rows that the current runtime does not use are dimmed. The bottom of the screen shows the equivalent command.
+
+| Key | Action |
+|---|---|
+| ↑ / ↓, PgUp / PgDn, Home / End | Move |
+| Enter | Edit the value; Enter applies, Esc cancels and an empty value clears it |
+| ← / → | Choose among the allowed values or the detected devices |
+| Del, Backspace | Clear the value |
+| Tab | Switch between global values and the values of the current model |
+| Ctrl+S | Save |
+| Ctrl+O | Copy the equivalent `llama-server` command or Ollama options |
+| Esc | Close; with unsaved changes, Enter discards them and any other key keeps editing |
+
+Model values override global values for that model only. GGUF models are identified by their path and Ollama models by their name.
+
+### Launch settings (llama.cpp)
+
+These are `llama-server` options. A change restarts `llama-server` on the next message.
+
+| Setting | Flags | Values | Meaning |
+|---|---|---|---|
+| `device` | `--device`, `-dev` | `none` or names separated by commas, such as `Vulkan0` | Devices used for inference. `none` uses only the CPU. |
+| `gpu_layers` | `-ngl`, `--gpu-layers`, `--n-gpu-layers` | number, `auto`, `all` | Model layers placed on the GPU. |
+| `threads` | `-t`, `--threads` | 1 or more | CPU threads used to generate. |
+| `threads_batch` | `-tb`, `--threads-batch` | 1 or more | CPU threads used to read the prompt. |
+| `context` | `-c`, `--ctx-size` | 256 to 4194304 | Context size in tokens. Default: 4096. |
+| `batch` | `-b`, `--batch-size` | 1 or more | Logical batch size for reading the prompt. |
+| `ubatch` | `-ub`, `--ubatch-size` | 1 or more | Physical batch size. |
+| `flash_attn` | `-fa`, `--flash-attn` | `on`, `off`, `auto` | Flash attention. |
+| `cache_type_k` | `-ctk`, `--cache-type-k` | `f32`, `f16`, `bf16`, `f8_e4m3`, `q8_0`, `q4_0`, `q4_1`, `iq4_nl`, `q5_0`, `q5_1` | Data type of the K cache. Quantized types use less memory. |
+| `cache_type_v` | `-ctv`, `--cache-type-v` | same as `cache_type_k` | Data type of the V cache. |
+| `load_mode` | `-lm`, `--load-mode` | `auto`, `none`, `mmap`, `mlock`, `mmap+mlock`, `dio` | How the model file is loaded into memory. |
+| `extra_args` | — | `llama-server` arguments | Other `llama-server` options. |
+
+### Sampling settings (llama.cpp and Ollama)
+
+These values travel with each request and apply to the next message without a restart.
+
+| Setting | Flags | Values | Meaning |
+|---|---|---|---|
+| `temperature` | `--temp`, `--temperature` | 0 to 5 | Randomness of the answer. Lower values are more predictable. |
+| `top_k` | `--top-k` | 0 to 100000 | Choose only among the k most likely tokens. 0 disables it. |
+| `top_p` | `--top-p` | 0 to 1 | Choose among the most likely tokens up to this total probability. |
+| `min_p` | `--min-p` | 0 to 1 | Discard tokens less likely than this fraction of the most likely token. |
+| `typical_p` | `--typical`, `--typical-p` | 0 to 1 | Locally typical sampling. 1 disables it. |
+| `repeat_penalty` | `--repeat-penalty` | 0 to 5 | Penalty for repeated tokens. 1 disables it. |
+| `repeat_last_n` | `--repeat-last-n` | -1 or more | Recent tokens checked for repetition. -1 uses the whole context. |
+| `presence_penalty` | `--presence-penalty` | -2 to 2 | Penalty for tokens that already appeared. |
+| `frequency_penalty` | `--frequency-penalty` | -2 to 2 | Penalty that grows with how often a token appeared. |
+| `seed` | `-s`, `--seed` | 0 to 4294967295 | Random seed. The same seed and values repeat the answer. |
+| `max_tokens` | `-n`, `--n-predict`, `--predict` | 1 or more, less than the context | Maximum length of the answer. Sent to Ollama as `num_predict`. |
+
+### Ollama settings
+
+| Setting | Flags | Values | Meaning |
+|---|---|---|---|
+| `num_ctx` | `-c` with an Ollama model | 256 to 4194304 | Context size. Default: 4096. |
+| `num_gpu` | `-ngl` with an Ollama model | -1 or more | Layers placed on the GPU. |
+| `num_thread` | `-t` with an Ollama model | 1 or more | CPU threads. |
+| `num_batch` | `-b` with an Ollama model | 1 or more | Batch size for reading the prompt. |
+| `keep_alive` | — | duration such as `5m`, `1h`, `0` or `-1` | How long Ollama keeps the model loaded. `-1` keeps it loaded. |
+| `think` | — | `on`, `off` | Reasoning of models that support it. Sent only to those models. |
+
+### Arguments managed by Ferret
+
+Ferret always starts `llama-server` with the model, `--host 127.0.0.1`, a free port, a random API key, `--offline`, `--no-webui`, `--jinja`, `--parallel 1` and `--no-context-shift`. `extra_args` rejects options that open the server to the network, enable its web interface, tools or agent, or load another model, such as `--host`, `--port`, `--api-key`, `-m` and `-hf`. An option that has its own setting, such as `-c`, is refused with the name of that setting.
+
+### Speed and context
+
+After each answer, the status line shows `[ Prompt: … t/s | Generation: … t/s ]`, as `llama-cli` does, and the context in use. When a conversation no longer fits in the context, Ferret leaves the oldest turns out of the request and shows a warning. They remain in the saved conversation. Ferret reserves `max_tokens`, or a quarter of the context, for the answer.
+
+## Permissions
+
+`/permissions` chooses what Build can do:
+
+- **Ask**: confirm network access and access outside the project. Commands run in a Bubblewrap sandbox without network.
+- **Automatic**: like Ask, and also allows a predefined network check.
+- **Full access**: run Build tools without confirmation, directly under your account.
+- **Read only**: confirm file changes. Commands see the project as read-only.
+
+Deleting a file and overwriting a file that changed always ask for confirmation: F6 approves and F7 declines. File edits show only the operation and the file path; Ctrl+T shows the tool results. Changing the working directory returns the permission to Ask.
+
+## Files and configuration
+
+- Conversations (SQLite): `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
+- Managed models: `$XDG_DATA_HOME/argvus/ferret/models/`.
+- ARGVUS settings: `~/.config/argvus/config/extensions.json`, under `ferret`:
+  - `default_model`: the model selected at startup;
+  - `model_directory`: the model directory;
+  - `inference`: the global inference settings;
+  - `models`: the values of each model.
+
+Settings stored by older versions are converted on the next start. Values equal to the old defaults are removed, so the model defaults apply. Data in `$XDG_DATA_HOME/argvus/prompt` moves to `$XDG_DATA_HOME/argvus/ferret`.
+
+## Troubleshooting
+
+- **“ARGVUS Ferret requires the optional argvus-ai package”**: install it with `sudo pacman -S argvus-ai`.
+- **No GPU in `llama-server --list-devices`**: install `ggml-vulkan` and the Vulkan driver for your GPU, then check `vulkaninfo --summary`.
+- **`llama-server` does not start or runs out of memory**: lower `-ngl`, the context (`-c`) or use `-ctk=q8_0 -ctv=q8_0`. `--device=none` runs on the CPU.
+- **An Ollama model is missing from the picker**: download it with `ollama pull` and check that Ollama is 0.40 or newer with `ollama --version`.
+- **“The latest turn and system prompt exceed the model context”**: increase the context with `-c` or shorten the message.

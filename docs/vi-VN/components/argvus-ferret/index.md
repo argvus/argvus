@@ -1,71 +1,306 @@
 # ARGVUS Ferret
 
-ARGVUS Ferret hỗ trợ trò chuyện cục bộ với mô hình GGUF và Ollama. Hãy cài gói tùy chọn `argvus-ai` để ứng dụng xuất hiện trong trình khởi chạy và menu AI.
+ARGVUS Ferret là ứng dụng trò chuyện trong terminal dành cho mô hình ngôn ngữ cục bộ. Ứng dụng chạy mô hình GGUF bằng llama.cpp và các mô hình đã cài trong Ollama. Quá trình suy luận diễn ra hoàn toàn trên máy của bạn: Ferret chỉ giao tiếp với runtime qua giao diện loopback và từ chối các mô hình đám mây của Ollama.
 
 ```bash
 argvus ferret
 argvus ferret --workspace /path/to/project
+argvus ferret --help
+```
+
+`--workspace` mở Ferret với một thư mục dự án mà Plan và Build có thể đọc và sửa. Khi được mở bên ngoài terminal, chẳng hạn từ trình khởi chạy, Ferret sẽ mở trong một cửa sổ terminal.
+
+## Gói
+
+| Gói | Bắt buộc | Cung cấp |
+|---|---|---|
+| `argvus` | Có | Lệnh `argvus ferret`. Phụ thuộc vào `llama-cpp`, `ollama` 0.40 trở lên và `bubblewrap`. |
+| `argvus-ai` | Có | Bật Ferret và thêm vào trình khởi chạy cùng menu AI. Thiếu gói này, `argvus ferret` sẽ dừng và hướng dẫn cách cài. |
+| `llama-cpp` | Có | `llama-server` để chạy mô hình GGUF, và `llama-cli`. |
+| `ggml` | Có | Thư viện tensor của llama.cpp cùng backend CPU. Được cài cùng `llama-cpp`. |
+| `ollama` | Có | Runtime Ollama và lệnh `ollama`. |
+| `bubblewrap` | Có | Sandbox cho các lệnh do Build chạy. |
+
+```bash
+sudo pacman -S --needed argvus-ai llama-cpp ollama
+```
+
+Không có backend GPU, cả hai runtime đều chạy trên CPU. Gỡ `argvus-ai` vẫn giữ lại các cuộc trò chuyện và mô hình.
+
+## Tăng tốc bằng GPU
+
+### llama.cpp với Vulkan
+
+Vulkan hoạt động với GPU AMD, Intel và NVIDIA. Hãy cài backend Vulkan của llama.cpp, trình nạp Vulkan và driver cho GPU của bạn.
+
+| Gói | Mục đích |
+|---|---|
+| `ggml-vulkan` | Backend Vulkan của llama.cpp. Phụ thuộc vào `ggml` và `vulkan-icd-loader`. |
+| `vulkan-icd-loader` | Trình nạp Vulkan, dùng để tìm các driver Vulkan đã cài. |
+| `vulkan-radeon` | Driver Vulkan cho GPU AMD. |
+| `vulkan-intel` | Driver Vulkan cho GPU Intel. |
+| `nvidia-utils` | Driver Vulkan cho GPU NVIDIA dùng driver độc quyền. |
+| `vulkan-nouveau` | Driver Vulkan cho GPU NVIDIA dùng driver mở Nouveau. |
+| `vulkan-tools` | Tùy chọn. Cung cấp `vulkaninfo` để kiểm tra driver. |
+
+```bash
+sudo pacman -S --needed ggml-vulkan vulkan-icd-loader vulkan-radeon   # AMD
+sudo pacman -S --needed ggml-vulkan vulkan-icd-loader vulkan-intel    # Intel
+sudo pacman -S --needed ggml-vulkan vulkan-icd-loader nvidia-utils    # NVIDIA
+```
+
+Kiểm tra GPU đã được nhận diện:
+
+```bash
+vulkaninfo --summary
+llama-server --list-devices
 ```
 
 ```text
-/models
+Available devices:
+  Vulkan0: NVIDIA GeForce GTX 750 Ti (2294 MiB, 1030 MiB free)
 ```
 
-`Enter` gửi · `Shift+Enter` xuống dòng · `F2` Cảnh báo · `?` phím tắt · `← / /resume` hội thoại.
+Trong Ferret, `/devices` hiển thị cùng danh sách đó, phiên bản llama.cpp và Ollama, cùng bộ nhớ hệ thống. Chọn thiết bị và số lớp của mô hình đặt lên thiết bị đó:
 
-Mỗi lần mở ứng dụng sẽ bắt đầu cuộc trò chuyện mới. Dùng `/sessions` để tiếp tục cuộc trò chuyện cũ. Nhấn Enter để xác nhận đổi thư mục hoặc Esc để hủy.
+```text
+/set --device=Vulkan0 -ngl=all
+```
 
-- Thư mục làm việc — `/cd ../` · `!pwd`
-- Xóa cuộc trò chuyện — `/sessions` → `Ctrl+D` → `Ctrl+D`
-- Lịch sử nhập — `↑` / `↓`
-- Xóa / Thoát — `Ctrl+C` / `Ctrl+C Ctrl+C`
-- `.agents/skills/example/SKILL.md` → `$example`
+Nếu mô hình không vừa bộ nhớ video, hãy dùng ít lớp hơn, chẳng hạn `-ngl=20`. Các lớp còn lại chạy trên CPU. `--device=none` chỉ dùng CPU. Nếu không đặt thiết bị, llama.cpp sẽ tự chọn; khi đó nếu `llama-server` không khởi động được, Ferret sẽ gợi ý `--device=none` hoặc một thiết bị cụ thể.
 
-Nhập `/` để lọc lệnh và nhấn Tab để hoàn thành. Các lệnh như `!pwd` chạy trong shell cục bộ. Đầu ra (tối đa 32 KiB) được lưu vào cuộc trò chuyện và gửi cho mô hình cùng tin nhắn tiếp theo. Nhấn Esc để ngắt.
+`ggml` còn liệt kê các backend tùy chọn khác: `ggml-cuda` (NVIDIA CUDA), `ggml-hip` (AMD ROCm), `ggml-blas` (BLAS trên CPU) và `ggml-openvino` (OpenVINO).
 
-Văn bản tự xuống dòng và ô nhập mở rộng tối đa sáu dòng. Chế độ hiện tại (Chat, Plan hoặc Build) hiển thị cạnh cảnh báo. Shift+Tab chuyển lần lượt giữa các chế độ, còn `/chat`, `/plan` và `/build` chọn trực tiếp một chế độ.
+### Ollama
 
-`?` → `Ctrl+T` · `F3` · `PgUp` / `PgDn` · `@path/to/file` · `Alt+M` (`/models`)
+`ollama-vulkan` bổ sung tăng tốc Vulkan cho Ollama. Gói này phụ thuộc vào `ollama` và `vulkan-icd-loader`, và dùng cùng các driver nêu trên. Arch Linux còn cung cấp `ollama-cuda` cho NVIDIA CUDA và `ollama-rocm` cho AMD ROCm.
 
-Danh sách mô hình mở ở phía dưới. Dấu chấm đánh dấu mô hình hiện tại. Cột thứ hai hiển thị siêu dữ liệu GGUF hoặc thông tin Ollama nếu có.
+```bash
+sudo pacman -S --needed ollama-vulkan
+```
 
-Đầu ra lệnh được thu gọn. Nhấn Ctrl+T để mở rộng. Gợi ý kỹ năng dùng AGENTS.md và thư mục kỹ năng của dự án.
+Ferret dùng dịch vụ Ollama tại `127.0.0.1:11434`. Nếu dịch vụ chưa chạy, Ferret khởi động `ollama serve` với mô hình đám mây bị tắt và mỗi lần chỉ nạp một mô hình, rồi dừng nó khi thoát. Để Ollama luôn chạy, hãy bật dịch vụ bằng `sudo systemctl enable --now ollama`. Ollama tự quyết định số lớp đặt lên GPU; `/set -ngl=N` đặt `num_gpu` cho mô hình Ollama.
 
-Cuộc trò chuyện hiển thị Markdown đã định dạng và tô màu cú pháp cho các khối mã được nhận diện. Dấu phân cách khối mã và ký hiệu tiêu đề vẫn hiển thị. `Ctrl+O` sao chép Markdown gốc, bao gồm dấu phân cách khối mã và tên ngôn ngữ.
+### Ví dụ: GTX 750 Ti
 
-Plan có thể đọc tệp dự án. F6 thực hiện kế hoạch trong Build để tạo và sửa tệp. Ctrl+T hiển thị kết quả.
+Với GTX 750 Ti (2 GiB) và Qwen2.5 3B Q4_K_M, hãy dùng `Vulkan0`, 3 lớp trên GPU, 4 luồng, ngữ cảnh 2048 và nhiệt độ 0,7:
 
-Xóa tệp / Ghi đè tệp đã thay đổi → `F6` Cho phép · `F7` Từ chối.
+```text
+/set --device=Vulkan0 -ngl=3 -t=4 -c=2048 --temp=0.7
+```
 
-`/sessions` · Chi tiết phiên · ↑/↓ · Enter · Esc · n · Ctrl+D ×2.
+Cùng các giá trị đó trong llama.cpp là `llama-cli -m model.gguf --device Vulkan0 -ngl 3 -t 4 -c 2048 --temp 0.7`. Với cùng giá trị, tốc độ mà Ferret báo cáo khớp với `llama-cli`.
 
-`F2` — Cảnh báo. k Giữ · Esc Bỏ · Ctrl+O Sao chép.
+## Lấy mô hình
 
-`/permissions` — Quyền
+Tải mô hình GGUF từ Hugging Face bằng llama.cpp. Tùy chọn `-hf` tải kho lưu trữ và bản lượng tử hóa vào bộ nhớ đệm của llama.cpp trong lần dùng đầu tiên:
 
-- **Hỏi** — Xác nhận truy cập mạng và bên ngoài.
-- **Tự động** — Cho phép một truy vấn mạng định sẵn.
-- **Toàn quyền** — Chạy công cụ Build không cần xác nhận.
-- **Chỉ đọc** — Xác nhận thay đổi tệp.
+```bash
+llama-cli -hf bartowski/Qwen2.5-1.5B-Instruct-GGUF:Q4_K_M
+```
 
-Khi sửa tệp, Ferret chỉ hiển thị thao tác và đường dẫn tệp.
+Tải mô hình Ollama:
 
-## Phiên và cấu hình
+```bash
+ollama pull qwen2.5-coder:1.5b
+```
 
-Cuộc trò chuyện mới mở ở chế độ Chat. Giống `llama-cli` và `ollama run`, Chat chỉ gửi tin nhắn của bạn và các giá trị bạn đã đặt, không kèm công cụ hay chỉ dẫn của Ferret. Plan đọc tệp và trình bày kế hoạch bằng Markdown, còn Build có thể sửa tệp. Mỗi cuộc trò chuyện giữ chế độ riêng; các cuộc trò chuyện cũ mở ở Chat. `/regen` tạo lại câu trả lời cuối và `/clear` bắt đầu cuộc trò chuyện mới.
+`/models` hoặc `Alt+M` mở bộ chọn mô hình. Danh sách gồm:
 
-- Phiên (SQLite) — `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
-- Mô hình được quản lý — `$XDG_DATA_HOME/argvus/ferret/models/`.
-- Cấu hình ARGVUS dùng chung — `~/.config/argvus/config/extensions.json` → `ferret.default_model`, `ferret.model_directory`, `ferret.inference`, `ferret.models`.
+- các tệp GGUF trong thư mục mô hình, mặc định là `$XDG_DATA_HOME/argvus/ferret/models/` (đổi bằng `/storage`);
+- các tệp GGUF trong `~/.cache/huggingface/hub`, `~/.cache/llama.cpp` và `$HF_HUB_CACHE` hoặc `$HF_HOME/hub`;
+- các tệp GGUF đã thêm bằng `/import`;
+- các mô hình của Ollama đang chạy.
 
-`$XDG_DATA_HOME/argvus/prompt` → `$XDG_DATA_HOME/argvus/ferret`.
+Mô hình GGUF bị chia phần chỉ xuất hiện một lần, theo phần đầu tiên, và chỉ khi đủ mọi phần. Dấu chấm đánh dấu mô hình hiện tại. Cột thứ hai hiển thị mô tả GGUF hoặc thông tin Ollama. Gõ để lọc; Enter để chọn và Esc để đóng. Bạn cũng có thể nhập đường dẫn tuyệt đối của tệp GGUF hoặc tên mô hình Ollama. Ferret chỉ dùng mô hình Ollama cục bộ: tên kết thúc bằng `:cloud` hoặc `-cloud` sẽ bị từ chối.
+
+## Chế độ
+
+| Chế độ | Hành vi |
+|---|---|
+| Chat | Mặc định. Giống `llama-cli` và `ollama run`, chỉ gửi tin nhắn của bạn và các giá trị bạn đã đặt, không kèm công cụ hay chỉ dẫn của Ferret. |
+| Plan | Liệt kê, tìm kiếm và đọc tệp dự án rồi trả lời bằng kế hoạch Markdown. Lệnh `!` bị chặn. |
+| Build | Tạo và sửa tệp, chạy lệnh theo mức quyền. |
+
+Chân trang hiển thị chế độ hiện tại. Shift+Tab chuyển lần lượt giữa các chế độ, còn `/chat`, `/plan` và `/build` chọn trực tiếp một chế độ. Mỗi cuộc trò chuyện giữ chế độ riêng; các cuộc trò chuyện cũ mở ở Chat. Sau khi có kế hoạch, F6 thực hiện kế hoạch trong Build và F7 tiếp tục lập kế hoạch.
+
+## Bàn phím
+
+| Phím | Thao tác |
+|---|---|
+| Enter | Gửi |
+| Shift+Enter, Alt+Enter, Ctrl+J | Xuống dòng |
+| ↑ / ↓ | Lịch sử nhập |
+| Home / Ctrl+A, End / Ctrl+E | Đầu hoặc cuối dòng |
+| Shift+Tab | Chat / Plan / Build |
+| Alt+M | Bộ chọn mô hình |
+| Alt+S | Cài đặt suy luận |
+| ← | Các cuộc trò chuyện |
+| F2 | Cảnh báo: k giữ · Esc bỏ · Ctrl+O sao chép |
+| F3 | Tìm văn bản |
+| Ctrl+T | Mở rộng đầu ra của lệnh và công cụ |
+| PgUp / PgDn | Cuộn cuộc trò chuyện |
+| Ctrl+O | Sao chép câu trả lời cuối dưới dạng Markdown |
+| F6 / F7 | Chấp nhận hoặc từ chối kế hoạch hay thao tác với tệp |
+| Esc | Ngắt câu trả lời hoặc lệnh |
+| Ctrl+C / Ctrl+C Ctrl+C | Xóa ô nhập / thoát |
+| Ctrl+D × 2 | Xóa cuộc trò chuyện |
+| ? | Phím tắt |
+
+Văn bản tự xuống dòng và ô nhập mở rộng tối đa sáu dòng. Nhập `/` để lọc lệnh và nhấn Tab để hoàn thành. Cuộc trò chuyện hiển thị Markdown đã định dạng và tô màu cú pháp; dấu phân cách khối mã và ký hiệu tiêu đề vẫn hiển thị. Ctrl+O sao chép Markdown gốc, gồm dấu phân cách khối mã và tên ngôn ngữ.
+
+## Lệnh
+
+| Lệnh | Thao tác |
+|---|---|
+| `/chat`, `/plan`, `/build` | Chọn chế độ. |
+| `/new`, `/clear` | Bắt đầu cuộc trò chuyện mới ở Chat. |
+| `/sessions`, `/resume` | Mở danh sách cuộc trò chuyện: ↑/↓ · Enter · Esc · n mới · Ctrl+D ×2 xóa. |
+| `/rename TIÊU_ĐỀ` | Đổi tên cuộc trò chuyện. |
+| `/delete confirm` | Xóa cuộc trò chuyện. |
+| `/export TỆP` | Lưu cuộc trò chuyện dạng Markdown vào thư mục làm việc. Tệp không được tồn tại sẵn. |
+| `/retry`, `/regen` | Tạo lại câu trả lời cuối. |
+| `/edit VĂN_BẢN` | Thay tin nhắn cuối của bạn và tạo lại câu trả lời. |
+| `/system VĂN_BẢN` | Đặt tin nhắn hệ thống của cuộc trò chuyện. |
+| `/models`, `/gguf` | Mở bộ chọn mô hình; `/gguf` chỉ liệt kê tệp GGUF. |
+| `/default MÔ_HÌNH` | Lưu mô hình mặc định. |
+| `/import ĐƯỜNG_DẪN` | Thêm tệp GGUF vào bộ chọn bằng đường dẫn tuyệt đối. |
+| `/forget ĐƯỜNG_DẪN` | Gỡ tệp GGUF đã nhập khỏi bộ chọn. Tệp vẫn được giữ. |
+| `/inspect ĐƯỜNG_DẪN` | Hiển thị siêu dữ liệu của tệp GGUF. |
+| `/storage THƯ_MỤC` | Đổi thư mục mô hình (đường dẫn tuyệt đối). |
+| `/devices` | Hiển thị phiên bản runtime, thiết bị llama.cpp và bộ nhớ. |
+| `/set`, `/settings` | Cài đặt suy luận, mô tả bên dưới. |
+| `/permissions` | Chọn mức quyền của Build. |
+| `/cd [THƯ_MỤC]` | Hiển thị hoặc đổi thư mục làm việc. |
+| `/workspace THƯ_MỤC` | Mở thư mục dự án trong cuộc trò chuyện mới. |
+| `/read ĐƯỜNG_DẪN` | Hiển thị tệp dự án, tối đa 32 KiB. |
+
+Các kiểu nhập khác:
+
+- `!lệnh` chạy lệnh shell trong thư mục làm việc, ví dụ `!pwd`. Đầu ra (tối đa 32 KiB) được thu gọn dưới lệnh, lưu vào cuộc trò chuyện và gửi kèm tin nhắn tiếp theo. Esc để ngắt. Không dùng được trong Plan.
+- `@path/to/file` đính kèm tệp dự án vào tin nhắn.
+- `$example` dùng skill `.agents/skills/example/SKILL.md`. Gợi ý lấy từ `AGENTS.md` và thư mục skill của dự án.
+
+Mỗi lần mở sẽ bắt đầu một cuộc trò chuyện mới. Khi tiếp tục cuộc trò chuyện của thư mục khác, Enter chuyển sang thư mục đó và Esc hủy.
 
 ## Cài đặt suy luận
 
-`Alt+S`, `/settings` hoặc `/set` không có đối số sẽ mở màn hình cài đặt. Giá trị bạn không đặt sẽ dùng mặc định của mô hình và runtime, giống `llama-cli` và `ollama run`. Ferret chỉ đặt ngữ cảnh, mặc định là 4096 token.
+Giá trị bạn không đặt sẽ dùng mặc định của mô hình và runtime, giống `llama-cli` và `ollama run`, và không được gửi đi. Ferret chỉ đặt ngữ cảnh: 4096 token, trừ khi bạn chọn giá trị khác.
 
-- `/set -c=2048 -t=4 -ngl=4 --temp=0.7` đặt giá trị bằng cờ của llama.cpp hoặc tên dài như `context=2048`. `/set reset --temp` và `/set reset all` xóa chúng. Với mô hình Ollama, `-c`, `-t` và `-ngl` lần lượt đặt `num_ctx`, `num_thread` và `num_gpu`.
-- Màn hình hiển thị từng giá trị, cờ và nguồn của nó. `Tab` chuyển giữa giá trị chung và giá trị của mô hình hiện tại. `Ctrl+S` lưu và `Ctrl+O` sao chép lệnh `llama-server` tương đương hoặc tùy chọn Ollama.
-- Đổi một giá trị khởi chạy sẽ khởi động lại `llama-server` ở tin nhắn tiếp theo. `extra_args` chuyển thêm cờ khác cho `llama-server`, trừ các cờ mở mạng hoặc thay mô hình.
-- Sau mỗi câu trả lời, dòng trạng thái hiển thị `[ Prompt: … t/s | Generation: … t/s ]` và ngữ cảnh đang dùng.
-- Dạng theo vị trí `/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -` vẫn hoạt động nhưng đã lỗi thời. Cài đặt đã lưu được chuyển đổi ở lần khởi chạy kế tiếp và giá trị mặc định không còn được gửi.
+### Lệnh /set
+
+```text
+/set --temp=0.7 -c=4096            đặt giá trị bằng cờ của llama.cpp
+/set temperature=0.7 context=4096  hoặc bằng tên cài đặt
+/set reset --temp                  xóa một giá trị
+/set reset all                     xóa mọi giá trị chung
+/set                               mở màn hình cài đặt
+```
+
+Mỗi giá trị cần dấu `=`, và một dòng có thể đặt nhiều giá trị. `/set` đổi các giá trị chung rồi hiển thị lệnh tương đương. Với mô hình Ollama, `-c`, `-t`, `-ngl` và `-b` lần lượt đặt `num_ctx`, `num_thread`, `num_gpu` và `num_batch`. `extra_args` nhận phần còn lại của dòng, ví dụ `/set extra_args=--no-warmup --mlock`.
+
+Dạng theo vị trí `/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -` vẫn hoạt động nhưng đã lỗi thời.
+
+### Màn hình cài đặt
+
+`Alt+S`, `/settings` hoặc `/set` không có đối số sẽ mở màn hình cài đặt. Mỗi dòng hiển thị giá trị, cờ và nguồn: mặc định của mô hình, mặc định của Ferret, chung hoặc mô hình này. Các dòng mà runtime hiện tại không dùng sẽ bị làm mờ. Cuối màn hình hiển thị lệnh tương đương.
+
+| Phím | Thao tác |
+|---|---|
+| ↑ / ↓, PgUp / PgDn, Home / End | Di chuyển |
+| Enter | Sửa giá trị; Enter áp dụng, Esc hủy, giá trị trống sẽ xóa |
+| ← / → | Chọn trong các giá trị cho phép hoặc thiết bị đã phát hiện |
+| Del, Backspace | Xóa giá trị |
+| Tab | Chuyển giữa giá trị chung và giá trị của mô hình hiện tại |
+| Ctrl+S | Lưu |
+| Ctrl+O | Sao chép lệnh `llama-server` tương đương hoặc tùy chọn Ollama |
+| Esc | Đóng; nếu còn thay đổi chưa lưu, Enter sẽ bỏ chúng và phím khác tiếp tục chỉnh sửa |
+
+Giá trị của mô hình chỉ thay thế giá trị chung cho chính mô hình đó. Mô hình GGUF được nhận diện theo đường dẫn, mô hình Ollama theo tên.
+
+### Cài đặt khởi chạy (llama.cpp)
+
+Đây là các tùy chọn của `llama-server`. Thay đổi sẽ khởi động lại `llama-server` ở tin nhắn tiếp theo.
+
+| Cài đặt | Cờ | Giá trị | Ý nghĩa |
+|---|---|---|---|
+| `device` | `--device`, `-dev` | `none` hoặc các tên cách nhau bằng dấu phẩy, như `Vulkan0` | Thiết bị dùng để suy luận. `none` chỉ dùng CPU. |
+| `gpu_layers` | `-ngl`, `--gpu-layers`, `--n-gpu-layers` | số, `auto`, `all` | Các lớp mô hình đặt lên GPU. |
+| `threads` | `-t`, `--threads` | từ 1 trở lên | Luồng CPU dùng để sinh văn bản. |
+| `threads_batch` | `-tb`, `--threads-batch` | từ 1 trở lên | Luồng CPU dùng để đọc prompt. |
+| `context` | `-c`, `--ctx-size` | 256 đến 4194304 | Kích thước ngữ cảnh tính bằng token. Mặc định: 4096. |
+| `batch` | `-b`, `--batch-size` | từ 1 trở lên | Kích thước lô logic khi đọc prompt. |
+| `ubatch` | `-ub`, `--ubatch-size` | từ 1 trở lên | Kích thước lô vật lý. |
+| `flash_attn` | `-fa`, `--flash-attn` | `on`, `off`, `auto` | Flash attention. |
+| `cache_type_k` | `-ctk`, `--cache-type-k` | `f32`, `f16`, `bf16`, `f8_e4m3`, `q8_0`, `q4_0`, `q4_1`, `iq4_nl`, `q5_0`, `q5_1` | Kiểu dữ liệu của bộ nhớ đệm K. Kiểu lượng tử hóa dùng ít bộ nhớ hơn. |
+| `cache_type_v` | `-ctv`, `--cache-type-v` | giống `cache_type_k` | Kiểu dữ liệu của bộ nhớ đệm V. |
+| `load_mode` | `-lm`, `--load-mode` | `auto`, `none`, `mmap`, `mlock`, `mmap+mlock`, `dio` | Cách nạp tệp mô hình vào bộ nhớ. |
+| `extra_args` | — | đối số của `llama-server` | Các tùy chọn khác của `llama-server`. |
+
+### Cài đặt lấy mẫu (llama.cpp và Ollama)
+
+Các giá trị này đi kèm mỗi yêu cầu và có hiệu lực từ tin nhắn tiếp theo, không cần khởi động lại.
+
+| Cài đặt | Cờ | Giá trị | Ý nghĩa |
+|---|---|---|---|
+| `temperature` | `--temp`, `--temperature` | 0 đến 5 | Độ ngẫu nhiên của câu trả lời. Giá trị thấp dễ đoán hơn. |
+| `top_k` | `--top-k` | 0 đến 100000 | Chỉ chọn trong k token có xác suất cao nhất. 0 để tắt. |
+| `top_p` | `--top-p` | 0 đến 1 | Chọn trong các token có xác suất cao nhất cho tới tổng xác suất này. |
+| `min_p` | `--min-p` | 0 đến 1 | Loại các token có xác suất thấp hơn tỉ lệ này so với token có xác suất cao nhất. |
+| `typical_p` | `--typical`, `--typical-p` | 0 đến 1 | Lấy mẫu điển hình cục bộ. 1 để tắt. |
+| `repeat_penalty` | `--repeat-penalty` | 0 đến 5 | Phạt token bị lặp. 1 để tắt. |
+| `repeat_last_n` | `--repeat-last-n` | từ -1 trở lên | Số token gần nhất được kiểm tra lặp. -1 dùng toàn bộ ngữ cảnh. |
+| `presence_penalty` | `--presence-penalty` | -2 đến 2 | Phạt token đã xuất hiện. |
+| `frequency_penalty` | `--frequency-penalty` | -2 đến 2 | Mức phạt tăng theo số lần token xuất hiện. |
+| `seed` | `-s`, `--seed` | 0 đến 4294967295 | Hạt giống ngẫu nhiên. Cùng hạt giống và cùng giá trị sẽ lặp lại câu trả lời. |
+| `max_tokens` | `-n`, `--n-predict`, `--predict` | từ 1 trở lên, nhỏ hơn ngữ cảnh | Độ dài tối đa của câu trả lời. Gửi tới Ollama dưới tên `num_predict`. |
+
+### Cài đặt Ollama
+
+| Cài đặt | Cờ | Giá trị | Ý nghĩa |
+|---|---|---|---|
+| `num_ctx` | `-c` với mô hình Ollama | 256 đến 4194304 | Kích thước ngữ cảnh. Mặc định: 4096. |
+| `num_gpu` | `-ngl` với mô hình Ollama | từ -1 trở lên | Số lớp đặt lên GPU. |
+| `num_thread` | `-t` với mô hình Ollama | từ 1 trở lên | Luồng CPU. |
+| `num_batch` | `-b` với mô hình Ollama | từ 1 trở lên | Kích thước lô khi đọc prompt. |
+| `keep_alive` | — | khoảng thời gian như `5m`, `1h`, `0` hoặc `-1` | Thời gian Ollama giữ mô hình trong bộ nhớ. `-1` giữ mãi. |
+| `think` | — | `on`, `off` | Suy luận của các mô hình hỗ trợ. Chỉ gửi cho các mô hình đó. |
+
+### Đối số do Ferret quản lý
+
+Ferret luôn khởi chạy `llama-server` với mô hình, `--host 127.0.0.1`, một cổng trống, khóa API ngẫu nhiên, `--offline`, `--no-webui`, `--jinja`, `--parallel 1` và `--no-context-shift`. `extra_args` từ chối các tùy chọn mở máy chủ ra mạng, bật giao diện web, công cụ hay tác tử của nó, hoặc nạp mô hình khác, chẳng hạn `--host`, `--port`, `--api-key`, `-m` và `-hf`. Tùy chọn đã có cài đặt riêng, như `-c`, sẽ bị từ chối kèm tên cài đặt đó.
+
+### Tốc độ và ngữ cảnh
+
+Sau mỗi câu trả lời, dòng trạng thái hiển thị `[ Prompt: … t/s | Generation: … t/s ]` giống `llama-cli`, cùng ngữ cảnh đang dùng. Khi cuộc trò chuyện không còn vừa ngữ cảnh, Ferret bỏ các lượt cũ nhất khỏi yêu cầu và hiển thị cảnh báo. Các lượt đó vẫn nằm trong cuộc trò chuyện đã lưu. Ferret dành `max_tokens`, hoặc một phần tư ngữ cảnh, cho câu trả lời.
+
+## Quyền
+
+`/permissions` chọn những gì Build được làm:
+
+- **Hỏi**: xác nhận truy cập mạng và truy cập ngoài dự án. Lệnh chạy trong sandbox Bubblewrap không có mạng.
+- **Tự động**: như Hỏi, và cho phép thêm một truy vấn mạng định sẵn.
+- **Toàn quyền**: chạy công cụ Build không cần xác nhận, trực tiếp bằng tài khoản của bạn.
+- **Chỉ đọc**: xác nhận thay đổi tệp. Lệnh chỉ thấy dự án ở chế độ chỉ đọc.
+
+Xóa tệp và ghi đè tệp đã thay đổi luôn cần xác nhận: F6 cho phép và F7 từ chối. Khi sửa tệp, chỉ thao tác và đường dẫn tệp được hiển thị; Ctrl+T hiển thị kết quả của công cụ. Đổi thư mục làm việc sẽ đưa quyền về Hỏi.
+
+## Tệp và cấu hình
+
+- Cuộc trò chuyện (SQLite): `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
+- Mô hình được quản lý: `$XDG_DATA_HOME/argvus/ferret/models/`.
+- Cấu hình ARGVUS: `~/.config/argvus/config/extensions.json`, trong mục `ferret`:
+  - `default_model`: mô hình được chọn khi mở;
+  - `model_directory`: thư mục mô hình;
+  - `inference`: cài đặt suy luận chung;
+  - `models`: giá trị cho từng mô hình.
+
+Cài đặt do phiên bản cũ lưu sẽ được chuyển đổi ở lần khởi chạy kế tiếp. Các giá trị trùng với mặc định cũ sẽ bị xóa để mặc định của mô hình được áp dụng. Dữ liệu trong `$XDG_DATA_HOME/argvus/prompt` được chuyển sang `$XDG_DATA_HOME/argvus/ferret`.
+
+## Khắc phục sự cố
+
+- **Ferret báo cần `argvus-ai`**: cài bằng `sudo pacman -S argvus-ai`.
+- **Không có GPU trong `llama-server --list-devices`**: cài `ggml-vulkan` và driver Vulkan cho GPU của bạn, rồi kiểm tra `vulkaninfo --summary`.
+- **`llama-server` không khởi động hoặc thiếu bộ nhớ**: giảm `-ngl` hoặc ngữ cảnh (`-c`), hoặc dùng `-ctk=q8_0 -ctv=q8_0`. `--device=none` chạy trên CPU.
+- **Mô hình Ollama không có trong bộ chọn**: tải bằng `ollama pull` và kiểm tra bằng `ollama --version` rằng Ollama là bản 0.40 trở lên.
+- **Ferret báo tin nhắn cuối vượt quá ngữ cảnh**: tăng ngữ cảnh bằng `-c` hoặc rút ngắn tin nhắn.
