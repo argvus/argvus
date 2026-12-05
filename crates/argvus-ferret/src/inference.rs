@@ -23,34 +23,14 @@ pub enum Model {
   Ollama(String),
 }
 
-#[derive(Clone, PartialEq, Debug, serde::Deserialize, serde::Serialize)]
-#[serde(default)]
-pub struct Options {
-  pub device: String,
-  pub gpu_layers: u16,
-  pub threads: u16,
-  pub context: u32,
-  pub temperature: f32,
-  pub max_tokens: u32,
-  pub top_p: f32,
-  pub top_k: u32,
-  pub repeat_penalty: f32,
-  pub seed: Option<u32>,
-}
+pub use crate::settings::Options;
 
-impl Default for Options {
-  fn default() -> Self {
-    Self {
-      device: "none".into(),
-      gpu_layers: 0,
-      threads: 4,
-      context: 2048,
-      temperature: 0.7,
-      max_tokens: 512,
-      top_p: 0.95,
-      top_k: 40,
-      repeat_penalty: 1.1,
-      seed: None,
+impl Model {
+  /// The runtime that serves this model.
+  pub fn backend(&self) -> crate::settings::Backend {
+    match self {
+      Self::Gguf(_) => crate::settings::Backend::LlamaServer,
+      Self::Ollama(_) => crate::settings::Backend::Ollama,
     }
   }
 }
@@ -71,12 +51,24 @@ pub enum StreamEvent<'a> {
   ToolCall(Value),
 }
 
-#[derive(Clone, Copy, Debug, Default)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Metrics {
+  /// Prompt tokens evaluated for this request, without reused cache entries.
   pub prompt_tokens: Option<u64>,
+  /// Prompt tokens reused from the runtime cache (`llama-server` only).
+  pub cached_tokens: Option<u64>,
   pub output_tokens: Option<u64>,
   pub prompt_tokens_per_second: Option<f64>,
   pub output_tokens_per_second: Option<f64>,
+}
+
+impl Metrics {
+  /// Tokens the conversation occupies after this response: the whole prompt,
+  /// cached or evaluated, plus the generated reply.
+  pub fn context_tokens(&self) -> Option<u64> {
+    let prompt = self.prompt_tokens? + self.cached_tokens.unwrap_or(0);
+    Some(prompt + self.output_tokens.unwrap_or(0))
+  }
 }
 
 struct OwnedChild {
@@ -171,15 +163,8 @@ impl Runtime {
               "--parallel",
               "1",
               "--no-context-shift",
-              "--device",
-              &options.device,
-              "-ngl",
-              &options.gpu_layers.to_string(),
-              "-t",
-              &options.threads.to_string(),
-              "-c",
-              &options.context.to_string(),
             ])
+            .args(crate::settings::launch_arguments(options))
             .env("LLAMA_ARG_API_KEY", &api_key);
           drop(listener);
           let mut runtime = Self {
@@ -486,7 +471,8 @@ impl Runtime {
     mut update: impl FnMut(StreamEvent<'_>),
   ) -> Result<()> {
     let ToolRequest { mut tools, schema } = request;
-    let (path, mut body) = if self.ollama {
+    let mut thinking = false;
+    let (path, local) = if self.ollama {
       let Model::Ollama(name) = model else {
         return Err("Model does not belong to the active runtime".into());
       };
@@ -506,12 +492,15 @@ impl Runtime {
         .send()?
         .error_for_status()?
         .json()?;
-      if !metadata["capabilities"]
-        .as_array()
-        .is_some_and(|items| items.iter().any(|item| item == "tools"))
-      {
+      let capability = |name: &str| {
+        metadata["capabilities"]
+          .as_array()
+          .is_some_and(|items| items.iter().any(|item| item == name))
+      };
+      if !capability("tools") {
         tools = None;
       }
+      thinking = capability("thinking");
       if ["remote_host", "remote_model"].iter().any(|field| {
         metadata[*field]
           .as_str()
@@ -519,27 +508,11 @@ impl Runtime {
       }) {
         return Err("Remote Ollama models are unavailable in ARGVUS Ferret".into());
       }
-      (
-        "/api/chat",
-        json!({
-          "model": local, "messages": messages, "stream": true,
-          "options": {
-            "temperature": options.temperature, "num_predict": options.max_tokens,
-            "num_ctx": options.context, "num_thread": options.threads, "num_gpu": options.gpu_layers, "top_p": options.top_p,
-            "top_k": options.top_k, "repeat_penalty": options.repeat_penalty,
-          }
-        }),
-      )
+      ("/api/chat", Some(local))
     } else {
-      (
-        "/v1/chat/completions",
-        json!({
-          "messages": messages, "stream": true, "max_tokens": options.max_tokens,
-          "temperature": options.temperature, "top_p": options.top_p,
-          "top_k": options.top_k, "repeat_penalty": options.repeat_penalty,
-        }),
-      )
+      ("/v1/chat/completions", None)
     };
+    let mut body = request_body(local.as_deref(), messages, options, thinking);
     if let Some(schema) = schema {
       if self.ollama {
         body["format"] = schema.clone();
@@ -551,16 +524,6 @@ impl Runtime {
       body["messages"] = native_messages(messages, self.ollama)?;
       body["tools"] = tools.clone();
       body["parallel_tool_calls"] = json!(false);
-    }
-    if self.ollama && self._child.is_some() {
-      body["keep_alive"] = json!("5m");
-    }
-    if let Some(seed) = options.seed {
-      if self.ollama {
-        body["options"]["seed"] = json!(seed);
-      } else {
-        body["seed"] = json!(seed);
-      }
     }
     let executor = tokio::runtime::Builder::new_current_thread()
       .enable_all()
@@ -683,6 +646,7 @@ impl Runtime {
     if self.ollama && chunk["done"] == true {
       update(StreamEvent::Metrics(Metrics {
         prompt_tokens: chunk["prompt_eval_count"].as_u64(),
+        cached_tokens: None,
         output_tokens: chunk["eval_count"].as_u64(),
         prompt_tokens_per_second: rate(&chunk, "prompt_eval_count", "prompt_eval_duration"),
         output_tokens_per_second: rate(&chunk, "eval_count", "eval_duration"),
@@ -690,12 +654,44 @@ impl Runtime {
     } else if let Some(timings) = chunk["timings"].as_object() {
       update(StreamEvent::Metrics(Metrics {
         prompt_tokens: timings.get("prompt_n").and_then(Value::as_u64),
+        cached_tokens: timings.get("cache_n").and_then(Value::as_u64),
         output_tokens: timings.get("predicted_n").and_then(Value::as_u64),
         prompt_tokens_per_second: timings.get("prompt_per_second").and_then(Value::as_f64),
         output_tokens_per_second: timings.get("predicted_per_second").and_then(Value::as_f64),
       }));
     }
     Ok(chunk["done"] == true)
+  }
+}
+
+/// Chat request with only the values the user set. `ollama_model` selects
+/// the Ollama `/api/chat` shape; `None` builds a `/v1/chat/completions` body.
+/// `think` is sent only to Ollama models that report the capability.
+fn request_body(
+  ollama_model: Option<&str>,
+  messages: &[Message],
+  options: &Options,
+  thinking: bool,
+) -> Value {
+  match ollama_model {
+    Some(model) => {
+      let (inner, top) = crate::settings::ollama_request(options);
+      let mut body =
+        json!({"model": model, "messages": messages, "stream": true, "options": inner});
+      for (key, value) in top {
+        if key != "think" || thinking {
+          body[key] = value;
+        }
+      }
+      body
+    }
+    None => {
+      let mut body = json!({"messages": messages, "stream": true});
+      for (key, value) in crate::settings::request_fields(options) {
+        body[key] = value;
+      }
+      body
+    }
   }
 }
 
@@ -880,13 +876,7 @@ mod tests {
       socket.write_all(b"\xa9\"}}]}\n\n").unwrap();
       let _ = release.recv_timeout(Duration::from_secs(5));
     });
-    let runtime = Runtime {
-      endpoint,
-      client: Client::new(),
-      _child: None,
-      ollama: false,
-      api_key: None,
-    };
+    let runtime = fake_runtime(endpoint, false);
     let mut text = String::new();
     let options = Options::default();
     runtime
@@ -906,17 +896,130 @@ mod tests {
     assert_eq!(text, "hé");
   }
 
+  /// Accept one HTTP request, return its JSON body, and answer with `reply`.
+  fn serve_once(listener: TcpListener, reply: &'static [u8]) -> thread::JoinHandle<Value> {
+    use std::io::{BufRead, Read, Write};
+    thread::spawn(move || {
+      let (socket, _) = listener.accept().unwrap();
+      socket
+        .set_read_timeout(Some(Duration::from_secs(5)))
+        .unwrap();
+      let mut reader = BufReader::new(socket);
+      let mut length = 0;
+      loop {
+        let mut line = String::new();
+        reader.read_line(&mut line).unwrap();
+        if line.trim().is_empty() {
+          break;
+        }
+        if let Some((name, value)) = line.split_once(':')
+          && name.eq_ignore_ascii_case("content-length")
+        {
+          length = value.trim().parse().unwrap();
+        }
+      }
+      let mut body = vec![0; length];
+      reader.read_exact(&mut body).unwrap();
+      let mut socket = reader.into_inner();
+      socket
+        .write_all(
+          b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: close\r\n\r\n",
+        )
+        .unwrap();
+      socket.write_all(reply).unwrap();
+      serde_json::from_slice(&body).unwrap()
+    })
+  }
+
+  fn fake_runtime(endpoint: SocketAddr, ollama: bool) -> Runtime {
+    Runtime {
+      endpoint,
+      client: Client::new(),
+      _child: None,
+      ollama,
+      api_key: None,
+    }
+  }
+
+  #[test]
+  fn plain_chat_sends_only_messages_and_values_the_user_set() {
+    let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+    let endpoint = listener.local_addr().unwrap();
+    let server = serve_once(
+      listener,
+      b"data: {\"choices\":[{\"delta\":{\"content\":\"ok\"}}]}\n\n\
+        data: {\"choices\":[{\"delta\":{}}],\"timings\":{\"cache_n\":30,\"prompt_n\":12,\"predicted_n\":5,\"prompt_per_second\":42.7,\"predicted_per_second\":14.8}}\n\n\
+        data: [DONE]\n\n",
+    );
+    let mut options = Options::default();
+    options.sampling.temperature = Some(0.0);
+    options.sampling.seed = Some(1);
+    let messages = [Message {
+      role: crate::Role::User,
+      content: "Which command finds files on Linux?".into(),
+    }];
+    let mut text = String::new();
+    let mut metrics = None;
+    fake_runtime(endpoint, false)
+      .chat_events(
+        &Model::Gguf(PathBuf::new()),
+        &options,
+        &messages,
+        &AtomicBool::new(false),
+        |event| match event {
+          StreamEvent::Text(piece) => text.push_str(piece),
+          StreamEvent::Metrics(value) => metrics = Some(value),
+          _ => {}
+        },
+      )
+      .unwrap();
+    assert_eq!(
+      server.join().unwrap(),
+      json!({
+        "messages": [{"role": "user", "content": "Which command finds files on Linux?"}],
+        "stream": true,
+        "temperature": 0.0,
+        "seed": 1
+      })
+    );
+    assert_eq!(text, "ok");
+    let metrics = metrics.unwrap();
+    assert_eq!(metrics.context_tokens(), Some(47));
+    assert_eq!(metrics.output_tokens_per_second, Some(14.8));
+  }
+
+  #[test]
+  fn ollama_requests_keep_model_defaults_except_the_context() {
+    let messages = [Message {
+      role: crate::Role::User,
+      content: "hi".into(),
+    }];
+    let body = request_body(Some("qwen:local"), &messages, &Options::default(), true);
+    assert_eq!(
+      body,
+      json!({"model": "qwen:local", "messages": [{"role": "user", "content": "hi"}], "stream": true, "options": {"num_ctx": 4096}})
+    );
+    let mut options = Options::default();
+    options.ollama.think = Some("on".into());
+    options.ollama.keep_alive = Some("10m".into());
+    let body = request_body(Some("qwen:local"), &messages, &options, false);
+    assert_eq!(body["keep_alive"], "10m");
+    assert!(body.get("think").is_none());
+    let body = request_body(Some("qwen:local"), &messages, &options, true);
+    assert_eq!(body["think"], true);
+  }
+
   #[test]
   #[ignore = "requires a local GGUF and the installed llama-server"]
   fn local_llama_stream() {
     let model = Model::Gguf(std::env::var_os("ARGVUS_TEST_GGUF").unwrap().into());
     let gpu = std::env::var("ARGVUS_TEST_GPU").ok();
-    let options = Options {
-      max_tokens: 24,
-      device: gpu.clone().unwrap_or_else(|| "none".into()),
-      gpu_layers: if gpu.is_some() { 3 } else { 0 },
-      ..Options::default()
-    };
+    let mut options = Options::default();
+    options.sampling.max_tokens = Some(24);
+    options.launch.device = Some(gpu.clone().unwrap_or_else(|| "none".into()));
+    if gpu.is_some() {
+      options.launch.gpu_layers = Some(crate::settings::GpuLayers::Count(3));
+    }
     let canceled = AtomicBool::new(false);
     let runtime = Runtime::start(&model, &options, &canceled).unwrap();
     let messages = [Message {
@@ -938,10 +1041,8 @@ mod tests {
   fn local_ollama_stream() {
     let name = std::env::var("ARGVUS_TEST_OLLAMA_MODEL").unwrap();
     let model = Model::Ollama(name.clone());
-    let options = Options {
-      max_tokens: 24,
-      ..Options::default()
-    };
+    let mut options = Options::default();
+    options.sampling.max_tokens = Some(24);
     let canceled = AtomicBool::new(false);
     let runtime = Runtime::start(&model, &options, &canceled).unwrap();
     assert!(

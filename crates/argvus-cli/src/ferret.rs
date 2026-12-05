@@ -15,7 +15,9 @@ use argvus_ferret::{Conversation, History, Message, Role};
 use crate::exec::{Failure, Outcome, is_executable};
 
 use argvus_ferret::Permission;
+use argvus_ferret::settings::{LaunchOptions, SetCommand};
 mod agent;
+mod config;
 mod shell;
 mod tui_frontend;
 
@@ -93,7 +95,10 @@ impl Drop for Generation {
   }
 }
 
-type InferenceJob = Box<dyn FnOnce(&mut Option<(Model, Options, Runtime)>) + Send>;
+/// The running runtime and what it was started with. Only GGUF runtimes
+/// depend on launch settings; sampling values travel with each request.
+type CachedRuntime = (Model, Option<LaunchOptions>, Runtime);
+type InferenceJob = Box<dyn FnOnce(&mut Option<CachedRuntime>) + Send>;
 
 struct Chat {
   inference_worker: mpsc::Sender<InferenceJob>,
@@ -108,7 +113,7 @@ struct Chat {
   model_output: String,
   available_models: Vec<String>,
   model_descriptions: ModelDescriptions,
-  options: Options,
+  settings: config::InferenceSettings,
   id: Option<i64>,
   revision: i64,
   conversation: Conversation,
@@ -197,13 +202,7 @@ impl Chat {
         configuration = store.load_effective().map_err(Failure::new)?;
       }
     }
-    let options = configuration
-      .get("/extensions/ferret/inference")
-      .cloned()
-      .map(serde_json::from_value)
-      .transpose()
-      .map_err(Failure::new)?
-      .unwrap_or_default();
+    let (settings, warnings) = config::InferenceSettings::load(&configuration, &store);
     let model_directory = configuration
       .get("/extensions/ferret/model_directory")
       .and_then(serde_json::Value::as_str)
@@ -257,14 +256,14 @@ impl Chat {
       model_output: String::new(),
       available_models: Vec::new(),
       model_descriptions: ModelDescriptions::new(),
-      options,
+      settings,
       id: None,
       revision: 0,
       conversation: blank(),
       generation: None,
       response: String::new(),
-      status: String::new(),
-      warnings: Vec::new(),
+      status: warnings.last().cloned().unwrap_or_default(),
+      warnings,
     })
   }
 
@@ -393,7 +392,7 @@ impl Chat {
       return self.send_message(model_name, &input, Some(index), false);
     }
     if input.starts_with('/') {
-      return self.action(input.trim());
+      return self.action(model_name, input.trim());
     }
     self.send_message(model_name, input, None, false)
   }
@@ -525,21 +524,18 @@ impl Chat {
         },
       );
     }
-    let options = self.options.clone();
+    let options = self.settings.layers(model_name).effective();
     let model_lock = self.directory.join("inference.lock");
     let (sender, events) = mpsc::channel();
     let canceled = Arc::new(AtomicBool::new(false));
     let worker_cancel = Arc::clone(&canceled);
     self.inference_worker.send(Box::new(move |cache| {
       let result = inference_lock(&model_lock).and_then(|_lease| {
-        if !cache.as_ref().is_some_and(|(m,o,_)| m == &model && o == &options) {
-          cache.take();
-          *cache = Some((model.clone(), options.clone(), Runtime::start(&model, &options, &worker_cancel)?));
-        }
+        ensure_runtime(cache, &model, &options, &worker_cancel)?;
         let (_, _, runtime) = cache.as_ref().ok_or("Runtime unavailable")?;
 
         let exact = matches!(model, Model::Gguf(_));
-        let budget = options.context.saturating_sub(options.max_tokens) as usize;
+        let budget = reply_budget(&options, &model);
         let mut project_reads = std::collections::HashMap::new();
         let mut external_reads = std::collections::HashMap::new();
         let mut current_turn = messages.len() - 1;
@@ -792,7 +788,59 @@ impl Chat {
     Ok(())
   }
 
-  fn action(&mut self, input: &str) -> Result<(), Failure> {
+  /// Apply `/set` to the global settings. Without arguments it shows the
+  /// effective settings as the equivalent command.
+  fn set(&mut self, model_name: &str, arguments: &str) -> Result<(), Failure> {
+    let failure =
+      |error: argvus_ferret::settings::SettingsError| Failure::new(config::error_text(&error));
+    let before = self.settings.layers(model_name).effective();
+    let mut settings = self.settings.clone();
+    match argvus_ferret::settings::parse_set(arguments, config::backend(model_name))
+      .map_err(failure)?
+    {
+      SetCommand::Open => {
+        self.model_output = self.equivalent_command(model_name);
+        return Ok(());
+      }
+      SetCommand::Assign(assignments) => {
+        for assignment in &assignments {
+          assignment.apply(&mut settings.global);
+        }
+      }
+      SetCommand::ResetAll => settings.global = Options::default(),
+      SetCommand::Legacy(options) => {
+        settings.global = *options;
+        self.warn(tr("settings_deprecated").into());
+      }
+    }
+    settings.save()?;
+    self.settings = settings;
+    let after = self.settings.layers(model_name).effective();
+    self.status = if model_name.trim().starts_with('/') && before.launch != after.launch {
+      tr("settings_restart")
+    } else {
+      tr("settings_applied")
+    }
+    .into();
+    self.model_output = self.equivalent_command(model_name);
+    Ok(())
+  }
+
+  /// The command that reproduces the effective settings of `model_name`.
+  fn equivalent_command(&self, model_name: &str) -> String {
+    let model_name = model_name.trim();
+    let options = self.settings.layers(model_name).effective();
+    let path = if model_name.is_empty() {
+      "MODEL.gguf"
+    } else {
+      model_name
+    };
+    let gguf = (config::backend(model_name) == argvus_ferret::settings::Backend::LlamaServer)
+      .then_some(path);
+    argvus_ferret::settings::equivalent_command(&options, gguf)
+  }
+
+  fn action(&mut self, model_name: &str, input: &str) -> Result<(), Failure> {
     match input {
       "/plan" | "/build" => {
         self.build_mode = input == "/build";
@@ -963,77 +1011,11 @@ impl Chat {
       self.status = tr("settings_applied").into();
       return Ok(());
     }
-    if let Some(value) = input.strip_prefix("/set ") {
-      let fields: Vec<_> = value.split_whitespace().collect();
-      let [
-        device,
-        layers,
-        threads,
-        context,
-        temperature,
-        maximum,
-        top_p,
-        top_k,
-        repeat_penalty,
-        seed,
-      ] = fields.as_slice()
-      else {
-        return Err(Failure::new(tr("settings_hint")));
-      };
-      let options = Options {
-        device: (*device).to_owned(),
-        gpu_layers: layers
-          .parse()
-          .map_err(|_| Failure::new(tr("settings_hint")))?,
-        threads: threads
-          .parse()
-          .map_err(|_| Failure::new(tr("settings_hint")))?,
-        context: context
-          .parse()
-          .map_err(|_| Failure::new(tr("settings_hint")))?,
-        temperature: temperature
-          .parse()
-          .map_err(|_| Failure::new(tr("settings_hint")))?,
-        max_tokens: maximum
-          .parse()
-          .map_err(|_| Failure::new(tr("settings_hint")))?,
-        top_p: top_p
-          .parse()
-          .map_err(|_| Failure::new(tr("settings_hint")))?,
-        top_k: top_k
-          .parse()
-          .map_err(|_| Failure::new(tr("settings_hint")))?,
-        repeat_penalty: repeat_penalty
-          .parse()
-          .map_err(|_| Failure::new(tr("settings_hint")))?,
-        seed: if *seed == "-" {
-          None
-        } else {
-          Some(
-            seed
-              .parse()
-              .map_err(|_| Failure::new(tr("settings_hint")))?,
-          )
-        },
-      };
-      if options.threads == 0
-        || options.max_tokens == 0
-        || options.context <= options.max_tokens
-        || !options.temperature.is_finite()
-        || options.temperature < 0.0
-        || !(0.0..=1.0).contains(&options.top_p)
-        || !options.repeat_penalty.is_finite()
-        || options.repeat_penalty <= 0.0
-      {
-        return Err(Failure::new(tr("settings_hint")));
-      }
-      let stored = serde_json::to_value(&options).map_err(Failure::new)?;
-      argvus_config_core::ConfigStore::from_environment()
-        .and_then(|store| store.update("/extensions/ferret/inference", stored))
-        .map_err(Failure::new)?;
-      self.options = options;
-      self.model_output = tr("settings_applied").into();
-      return Ok(());
+    if let Some(arguments) = input
+      .strip_prefix("/set")
+      .filter(|rest| rest.is_empty() || rest.starts_with(char::is_whitespace))
+    {
+      return self.set(model_name, arguments);
     }
     let directory = self.model_directory.clone();
     let selectable = matches!(input.split_whitespace().next(), Some("/gguf" | "/models"));
@@ -1234,7 +1216,51 @@ impl Chat {
   }
 }
 
-fn inference_lock(path: &Path) -> Result<std::fs::File, Box<dyn std::error::Error + Send + Sync>> {
+type WorkerError = Box<dyn std::error::Error + Send + Sync>;
+
+/// Reuse the cached runtime unless the model or, for GGUF models, the launch
+/// settings changed. Sampling changes never restart `llama-server`.
+fn ensure_runtime(
+  cache: &mut Option<CachedRuntime>,
+  model: &Model,
+  options: &Options,
+  canceled: &AtomicBool,
+) -> Result<(), WorkerError> {
+  let launch = matches!(model, Model::Gguf(_)).then(|| options.launch.clone());
+  if cache
+    .as_ref()
+    .is_some_and(|(cached, started, _)| cached == model && started == &launch)
+  {
+    return Ok(());
+  }
+  cache.take();
+  let runtime = Runtime::start(model, options, canceled).map_err(|error| -> WorkerError {
+    // Without --device, llama.cpp picks the GPU; a weak one can fail here.
+    if launch
+      .as_ref()
+      .is_some_and(|launch| launch.device.is_none())
+    {
+      format!("{error}\n{}", tr("gpu_start_hint")).into()
+    } else {
+      error
+    }
+  })?;
+  *cache = Some((model.clone(), launch, runtime));
+  Ok(())
+}
+
+/// Prompt tokens available after reserving room for the reply: `max_tokens`
+/// when set, otherwise a quarter of the context.
+fn reply_budget(options: &Options, model: &Model) -> usize {
+  let context = options.context_for(model.backend()) as usize;
+  let reserve = options
+    .sampling
+    .max_tokens
+    .map_or(context / 4, |limit| limit as usize);
+  context.saturating_sub(reserve)
+}
+
+fn inference_lock(path: &Path) -> Result<std::fs::File, WorkerError> {
   use std::os::fd::AsRawFd;
   use std::os::unix::fs::OpenOptionsExt;
 
@@ -1262,8 +1288,9 @@ mod live_agent_tests {
     let model = std::env::var("ARGVUS_TEST_AGENT_MODEL").unwrap();
     let root = tempfile::tempdir().unwrap();
     let mut chat = Chat::open(Some(root.path().into()), root.path()).unwrap();
-    chat.options.context = 4096;
-    chat.options.temperature = 0.0;
+    chat.settings.global.launch.context = Some(4096);
+    chat.settings.global.ollama.num_ctx = Some(4096);
+    chat.settings.global.sampling.temperature = Some(0.0);
     let run = |chat: &mut Chat, input: &str| {
       if input.is_empty() {
         chat.implement_plan(&model).unwrap();
@@ -1286,7 +1313,7 @@ mod live_agent_tests {
       );
     };
     assert!(chat.build_mode);
-    chat.action("/plan").unwrap();
+    chat.action(&model, "/plan").unwrap();
     run(
       &mut chat,
       "Plan to create hello.txt containing hello. Give a short plan.",
