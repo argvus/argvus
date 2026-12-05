@@ -32,7 +32,7 @@
   "history": "इतिहास",
   "cancel": "रद्द करें",
   "tui_keys": "Enter  भेजें\nShift+Enter / Alt+Enter / Ctrl+J  नई पंक्ति\nShift+Tab  Plan / Build\n←  बातचीत\nF2  चेतावनियाँ\nCtrl+O  Response copied\nHome / Ctrl+A  ⇤     End / Ctrl+E  ⇥\nPgUp / PgDn  ↑ ↓\nEsc  रद्द करें\n↑ ↓  इनपुट इतिहास\nCtrl+C × 2  साफ़ करें / बाहर निकलें\nCtrl+D × 2  बातचीत हटाएँ",
-  "actions_hint": "Type /help for model management and settings",
+  "actions_hint": "Type / for model management and settings",
   "actions": "/models · /set · /new · /resume · /rename · /plan · /build · /workspace · /read\n/inspect · /import · /forget · /devices · /retry · /edit · /system · /export",
   "settings_hint": "/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -",
   "settings_applied": "Inference settings updated",
@@ -102,5 +102,18 @@
   "help_session": "सत्र",
   "help_transcript": "वार्तालाप",
   "help_find": "पाठ खोजें",
-  "help_shell": "शेल कमांड"
+  "help_shell": "शेल कमांड",
+  "permissions": "अनुमतियाँ",
+  "perm_ask": "पूछें",
+  "perm_auto": "स्वचालित",
+  "perm_full": "पूर्ण पहुँच",
+  "perm_read": "केवल पढ़ें",
+  "perm_ask_desc": "नेटवर्क और बाहरी पहुँच की पुष्टि करें",
+  "perm_auto_desc": "पूर्वनिर्धारित नेटवर्क अनुरोध की अनुमति दें",
+  "perm_full_desc": "बिना पुष्टि Build उपकरण चलाएँ",
+  "perm_read_desc": "फ़ाइल बदलाव की पुष्टि करें",
+  "warnings_title": "चेतावनियाँ",
+  "warning_keys": "k रखें · Esc हटाएँ · Ctrl+O कॉपी",
+  "network_access": "नेटवर्क पहुँच",
+  "commands": "कमांड"
 }

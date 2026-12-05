@@ -32,7 +32,7 @@
   "history": "ইতিহাস",
   "cancel": "বাতিল",
   "tui_keys": "Enter  পাঠান\nShift+Enter / Alt+Enter / Ctrl+J  নতুন লাইন\nShift+Tab  Plan / Build\n←  কথোপকথন\nF2  সতর্কতা\nCtrl+O  Response copied\nHome / Ctrl+A  ⇤     End / Ctrl+E  ⇥\nPgUp / PgDn  ↑ ↓\nEsc  বাতিল\n↑ ↓  ইনপুটের ইতিহাস\nCtrl+C × 2  মুছুন / বন্ধ করুন\nCtrl+D × 2  কথোপকথন মুছুন",
-  "actions_hint": "Type /help for model management and settings",
+  "actions_hint": "Type / for model management and settings",
   "actions": "/models · /set · /new · /resume · /rename · /plan · /build · /workspace · /read\n/inspect · /import · /forget · /devices · /retry · /edit · /system · /export",
   "settings_hint": "/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -",
   "settings_applied": "Inference settings updated",
@@ -102,5 +102,18 @@
   "help_session": "সেশন",
   "help_transcript": "কথোপকথন",
   "help_find": "লেখা খুঁজুন",
-  "help_shell": "শেল কমান্ড"
+  "help_shell": "শেল কমান্ড",
+  "permissions": "অনুমতি",
+  "perm_ask": "জিজ্ঞাসা করুন",
+  "perm_auto": "স্বয়ংক্রিয়",
+  "perm_full": "পূর্ণ প্রবেশাধিকার",
+  "perm_read": "শুধু পড়া",
+  "perm_ask_desc": "নেটওয়ার্ক ও বাহ্যিক প্রবেশ নিশ্চিত করুন",
+  "perm_auto_desc": "নির্ধারিত নেটওয়ার্ক অনুরোধ অনুমোদন করুন",
+  "perm_full_desc": "নিশ্চিতকরণ ছাড়া Build সরঞ্জাম চালান",
+  "perm_read_desc": "ফাইল পরিবর্তন নিশ্চিত করুন",
+  "warnings_title": "সতর্কতা",
+  "warning_keys": "k রাখুন · Esc সরান · Ctrl+O কপি",
+  "network_access": "নেটওয়ার্ক প্রবেশাধিকার",
+  "commands": "কমান্ড"
 }

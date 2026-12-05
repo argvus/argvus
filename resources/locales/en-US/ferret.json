@@ -32,7 +32,7 @@
   "history": "History",
   "cancel": "Cancel",
   "tui_keys": "Enter  send\nShift+Enter / Alt+Enter / Ctrl+J  new line\nShift+Tab  Plan / Build\n←  threads\nF2  Warnings\nCtrl+O  Response copied\nHome / Ctrl+A  ⇤     End / Ctrl+E  ⇥\nPgUp / PgDn  ↑ ↓\nEsc  Cancel\n↑ ↓  Prompt history\nCtrl+C × 2  Clear / Exit\nCtrl+D × 2  Delete thread",
-  "actions_hint": "Type /help for model management and settings",
+  "actions_hint": "Type / for model management and settings",
   "actions": "/models · /set · /new · /resume · /rename · /plan · /build · /workspace · /read\n/inspect · /import · /forget · /devices · /retry · /edit · /system · /export",
   "settings_hint": "/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -",
   "settings_applied": "Inference settings updated",
@@ -102,5 +102,18 @@
   "help_session": "Session",
   "help_transcript": "Transcript",
   "help_find": "Find text",
-  "help_shell": "Shell command"
+  "help_shell": "Shell command",
+  "permissions": "Permissions",
+  "perm_ask": "Ask",
+  "perm_auto": "Automatic",
+  "perm_full": "Full access",
+  "perm_read": "Read only",
+  "perm_ask_desc": "Confirm network and external access",
+  "perm_auto_desc": "Allow a predefined network check",
+  "perm_full_desc": "Run Build tools without confirmation",
+  "perm_read_desc": "Confirm file changes",
+  "warnings_title": "Warnings",
+  "warning_keys": "k Keep · Esc Dismiss · Ctrl+O Copy",
+  "network_access": "Network access",
+  "commands": "Commands"
 }

@@ -33,8 +33,17 @@ Danh sách mô hình mở ở phía dưới. Dấu chấm đánh dấu mô hình
 
 Cuộc trò chuyện hiển thị Markdown đã định dạng và tô màu cú pháp cho các khối mã được nhận diện. `Ctrl+O` sao chép Markdown gốc, bao gồm dấu phân cách khối mã và tên ngôn ngữ.
 
-Plan có thể đọc tệp dự án. F6 thực hiện kế hoạch trong Build để tạo và sửa tệp. Với lệnh shell, F6 cho phép chạy và F7 từ chối. Ctrl+T hiển thị kết quả.
+Plan có thể đọc tệp dự án. F6 thực hiện kế hoạch trong Build để tạo và sửa tệp. Ctrl+T hiển thị kết quả.
 
 Xóa tệp / Ghi đè tệp đã thay đổi → `F6` Cho phép · `F7` Từ chối.
 
 `/sessions` · Chi tiết phiên · ↑/↓ · Enter · Esc · n · Ctrl+D ×2.
+
+`F2` — Cảnh báo. k Giữ · Esc Bỏ · Ctrl+O Sao chép.
+
+`/permissions` — Quyền
+
+- **Hỏi** — Xác nhận truy cập mạng và bên ngoài.
+- **Tự động** — Cho phép một truy vấn mạng định sẵn.
+- **Toàn quyền** — Chạy công cụ Build không cần xác nhận.
+- **Chỉ đọc** — Xác nhận thay đổi tệp.

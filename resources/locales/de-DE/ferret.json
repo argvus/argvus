@@ -32,7 +32,7 @@
   "history": "Verlauf",
   "cancel": "Abbrechen",
   "tui_keys": "Enter  senden\nShift+Enter / Alt+Enter / Ctrl+J  Zeilenumbruch\nShift+Tab  Plan / Build\n←  Unterhaltungen\nF2  Warnungen\nCtrl+O  Response copied\nHome / Ctrl+A  ⇤     End / Ctrl+E  ⇥\nPgUp / PgDn  ↑ ↓\nEsc  Abbrechen\n↑ ↓  Eingabeverlauf\nCtrl+C × 2  Leeren / Beenden\nCtrl+D × 2  Chat löschen",
-  "actions_hint": "Type /help for model management and settings",
+  "actions_hint": "Type / for model management and settings",
   "actions": "/models · /set · /new · /resume · /rename · /plan · /build · /workspace · /read\n/inspect · /import · /forget · /devices · /retry · /edit · /system · /export",
   "settings_hint": "/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -",
   "settings_applied": "Inference settings updated",
@@ -102,5 +102,18 @@
   "help_session": "Sitzung",
   "help_transcript": "Verlauf",
   "help_find": "Text suchen",
-  "help_shell": "Shell-Befehl"
+  "help_shell": "Shell-Befehl",
+  "permissions": "Berechtigungen",
+  "perm_ask": "Nachfragen",
+  "perm_auto": "Automatisch",
+  "perm_full": "Vollzugriff",
+  "perm_read": "Nur lesen",
+  "perm_ask_desc": "Netzwerk und externe Zugriffe bestätigen",
+  "perm_auto_desc": "Eine vordefinierte Netzabfrage zulassen",
+  "perm_full_desc": "Build-Werkzeuge ohne Rückfrage ausführen",
+  "perm_read_desc": "Dateiänderungen bestätigen",
+  "warnings_title": "Warnungen",
+  "warning_keys": "k Behalten · Esc Verwerfen · Ctrl+O Kopieren",
+  "network_access": "Netzwerkzugriff",
+  "commands": "Befehle"
 }

@@ -17,7 +17,7 @@ const COMMANDS: &[(&str, &str)] = &[
   ("/export", "path"),
   ("/forget", "path"),
   ("/gguf", ""),
-  ("/help", ""),
+  ("/permissions", ""),
   ("/import", "path"),
   ("/inspect", "path"),
   ("/models", ""),
@@ -54,7 +54,7 @@ fn draw_help(
       .map_or("", |(_, v)| v)
   };
   let compose = [
-    ("/", "/help"),
+    ("/", tr("commands")),
     ("@", tr("read")),
     ("!", tr("help_shell")),
     ("Enter", description("Enter")),
@@ -148,7 +148,7 @@ fn command_description(name: &str) -> &str {
     "/system" => tr("system"),
     "/plan" => "Plan",
     "/build" => "Build",
-    "/help" => "F2",
+    "/permissions" => tr("permissions"),
     "/edit" => tr("edit"),
     "/export" => tr("export"),
     "/forget" => tr("forget"),
@@ -157,14 +157,6 @@ fn command_description(name: &str) -> &str {
     "/retry" => tr("retry"),
     _ => "",
   }
-}
-
-pub(super) fn command_help() -> String {
-  COMMANDS
-    .iter()
-    .map(|(name, args)| format!("{name} {args}"))
-    .collect::<Vec<_>>()
-    .join("\n")
 }
 
 fn syntax_pattern(language: argvus_ferret::markdown::Language) -> &'static regex::Regex {
@@ -572,7 +564,15 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
   let mut thread_help = false;
   let mut detail = None;
   let mut thread_index = 0usize;
-  let mut info = None::<bool>; // true for commands and warnings, false for shortcut help
+  let levels = [
+    super::Permission::Ask,
+    super::Permission::Auto,
+    super::Permission::Full,
+    super::Permission::ReadOnly,
+  ];
+  let mut permission_index = None::<usize>;
+  let mut warning_index = 0usize;
+  let mut info = None::<bool>; // true for warnings, false for shortcut help
   let mut transcript_end = 0u16;
   let mut transcript_page = 1u16;
   let mut plan_dismissed = false;
@@ -823,7 +823,11 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
           draft,
         );
       }
-      if !suggestions.is_empty() && choosing_model.is_none() && threads.is_none() && info.is_none()
+      if !suggestions.is_empty()
+        && choosing_model.is_none()
+        && threads.is_none()
+        && permission_index.is_none()
+        && info.is_none()
       {
         use ratatui::{
           layout::Rect,
@@ -856,7 +860,12 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
           &mut ListState::default().with_selected(Some(suggestion)),
         );
       }
-      if choosing_model.is_none() && threads.is_none() && info.is_none() && !draft.is_empty() {
+      if choosing_model.is_none()
+        && threads.is_none()
+        && permission_index.is_none()
+        && info.is_none()
+        && !draft.is_empty()
+      {
         frame.set_cursor_position((
           draft.x + (column as u16).min(draft.width - 1),
           draft.y + (row - offset) as u16,
@@ -1134,35 +1143,134 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
         frame.render_widget(Paragraph::new(footer).wrap(Wrap { trim: false }), outer[1]);
         return;
       }
-      if info == Some(true) {
-        use ratatui::{layout::Rect, widgets::Clear};
+      if info == Some(true) || permission_index.is_some() {
+        use ratatui::{
+          layout::Rect,
+          widgets::{Clear, Padding},
+        };
         let screen = frame.area();
-        let w = screen.width.saturating_sub(2).min(85);
-        let h = screen.height.saturating_sub(2).min(20);
-        let rect = Rect::new(
-          screen.x + (screen.width - w) / 2,
-          screen.y + (screen.height - h) / 2,
-          w,
-          h,
-        );
-        frame.render_widget(Clear, rect);
-        let block = Block::bordered()
-          .style(base.bg(theme.surface))
-          .border_style(Style::default().fg(theme.accent));
-        {
-          let content = if chat.warnings.is_empty() {
-            tr("no_warnings").to_owned()
-          } else {
-            chat.warnings.join("\n")
-          };
-          frame.render_widget(
-            Paragraph::new(content)
-              .wrap(Wrap { trim: false })
-              .scroll((info_scroll, 0))
-              .block(block.title(format!("⚠ {} · F2", chat.warnings.len()))),
-            rect,
+        let width = usize::from(screen.width.saturating_sub(4).max(1));
+        let mut lines = vec![];
+        let picking = permission_index.is_some();
+        let heading = if picking {
+          tr("permissions")
+        } else {
+          tr("warnings_title")
+        };
+        lines.push(Line::styled(
+          heading,
+          base
+            .bg(theme.surface)
+            .add_modifier(ratatui::style::Modifier::BOLD),
+        ));
+        lines.push(Line::default());
+        let mut selected_start = 0;
+        if let Some(selected) = permission_index {
+          for (i, key) in ["perm_ask", "perm_auto", "perm_full", "perm_read"]
+            .iter()
+            .enumerate()
+          {
+            let label = format!(
+              "{} {}. {}{}",
+              if i == selected { "›" } else { " " },
+              i + 1,
+              tr(key),
+              if levels[i] == chat.conversation.permission {
+                format!(" ({})", tr("current_session"))
+              } else {
+                String::new()
+              }
+            );
+            let description = tr(
+              [
+                "perm_ask_desc",
+                "perm_auto_desc",
+                "perm_full_desc",
+                "perm_read_desc",
+              ][i],
+            );
+            let col = width.min(32);
+            let style = if i == selected {
+              base
+                .fg(theme.selected_foreground)
+                .bg(theme.selected_background)
+            } else {
+              base.bg(theme.surface)
+            };
+            if i == selected {
+              selected_start = lines.len();
+            }
+            let inline = width > 50;
+            let available = if inline { width - col } else { width };
+            for (n, part) in draft_lines(description, description.len(), available)
+              .0
+              .iter()
+              .enumerate()
+            {
+              if n == 0 && !inline {
+                lines.push(Line::styled(label.clone(), style));
+              }
+              let prefix = if inline {
+                format!("{:<col$}", if n == 0 { label.as_str() } else { "" })
+              } else {
+                String::new()
+              };
+              lines.push(
+                Line::from(vec![
+                  Span::styled(prefix, style),
+                  Span::styled(
+                    part.clone(),
+                    if i == selected {
+                      style
+                    } else {
+                      style.fg(theme.muted)
+                    },
+                  ),
+                ])
+                .style(style),
+              );
+            }
+          }
+        } else {
+          let warning = chat
+            .warnings
+            .get(warning_index)
+            .map(String::as_str)
+            .unwrap_or(tr("no_warnings"));
+          lines.extend(
+            draft_lines(warning, warning.len(), width)
+              .0
+              .into_iter()
+              .skip(usize::from(info_scroll))
+              .map(Line::raw),
           );
         }
+        let h = (lines.len() + 3).min(screen.height as usize) as u16;
+        let rect = Rect::new(screen.x, screen.bottom() - h, screen.width, h);
+        let body = Rect::new(rect.x, rect.y, rect.width, h.saturating_sub(1));
+        frame.render_widget(Clear, rect);
+        frame.render_widget(
+          Paragraph::new(lines)
+            .scroll((
+              selected_start.saturating_sub(body.height.saturating_sub(3) as usize) as u16,
+              0,
+            ))
+            .block(
+              Block::default()
+                .padding(Padding::new(2, 1, 1, 0))
+                .style(base.bg(theme.surface)),
+            ),
+          body,
+        );
+        frame.render_widget(
+          Paragraph::new(if picking {
+            tr("model_picker_keys")
+          } else {
+            tr("warning_keys")
+          }),
+          Rect::new(rect.x, rect.bottom() - 1, rect.width, 1),
+        );
+        return;
       }
       if let Some(index) = choosing_model {
         use ratatui::{
@@ -1240,7 +1348,12 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
     }
     let key = match event::read()? {
       Event::Key(key) => key,
-      Event::Paste(text) if choosing_model.is_none() && info.is_none() && threads.is_none() => {
+      Event::Paste(text)
+        if choosing_model.is_none()
+          && permission_index.is_none()
+          && info.is_none()
+          && threads.is_none() =>
+      {
         let text = text.replace("\r\n", "\n").replace('\r', "\n");
         recalled = None;
         exit_armed = None;
@@ -1253,7 +1366,11 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
     if key.kind == KeyEventKind::Release {
       continue;
     }
-    if key.kind == KeyEventKind::Press && matches!(key.code, KeyCode::F(6) | KeyCode::F(7)) {
+    if info.is_none()
+      && permission_index.is_none()
+      && key.kind == KeyEventKind::Press
+      && matches!(key.code, KeyCode::F(6) | KeyCode::F(7))
+    {
       let accept = key.code == KeyCode::F(6);
       if let Some((_, reply)) = chat.approval.take() {
         let _ = reply.send(accept);
@@ -1283,6 +1400,52 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
     }
     if !matches!(key.code, KeyCode::Up | KeyCode::Down) {
       recalled = None;
+    }
+    if let Some(i) = permission_index {
+      match key.code {
+        KeyCode::Esc => permission_index = None,
+        KeyCode::Up => permission_index = Some(i.saturating_sub(1)),
+        KeyCode::Down => permission_index = Some((i + 1).min(3)),
+        KeyCode::Char(c @ '1'..='4') => permission_index = Some((c as u8 - b'1') as usize),
+        KeyCode::Enter => {
+          let old = chat.conversation.permission;
+          chat.conversation.permission = levels[i];
+          if let Err(e) = chat.save() {
+            chat.conversation.permission = old;
+            chat.warn(e.message().into());
+          }
+          permission_index = None;
+        }
+        _ => {}
+      }
+      continue;
+    }
+    if info == Some(true) {
+      match key.code {
+        KeyCode::Char('k') => {
+          warning_index += 1;
+          info_scroll = 0;
+          if warning_index >= chat.warnings.len() {
+            info = None;
+          }
+        }
+        KeyCode::Esc => {
+          if warning_index < chat.warnings.len() {
+            chat.warnings.remove(warning_index);
+          }
+          info = None;
+        }
+        KeyCode::Char('o') if key.modifiers == KeyModifiers::CONTROL => {
+          if let Some(text) = chat.warnings.get(warning_index) {
+            chat.copy_text(text.clone());
+            continue;
+          }
+        }
+        _ => {}
+      }
+      if info.is_none() {
+        continue;
+      }
     }
     if info.is_some() {
       match key.code {
@@ -1520,6 +1683,14 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
     } else if key.code != KeyCode::Esc {
       dismissed = None;
     }
+    if key.code == KeyCode::Enter && input.trim() == "/permissions" && chat.generation.is_none() {
+      permission_index = levels
+        .iter()
+        .position(|p| *p == chat.conversation.permission);
+      input.clear();
+      cursor = 0;
+      continue;
+    }
     let resume_command = key.code == KeyCode::Enter
       && key.modifiers.is_empty()
       && matches!(input.trim(), "/resume" | "/sessions");
@@ -1578,6 +1749,7 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
       (KeyCode::BackTab, _) if chat.generation.is_none() => chat.build_mode = !chat.build_mode,
       (KeyCode::Esc, _) if chat.generation.is_some() => chat.cancel(),
       (KeyCode::F(2), _) => {
+        warning_index = 0;
         info = Some(true);
         info_scroll = 0;
       }

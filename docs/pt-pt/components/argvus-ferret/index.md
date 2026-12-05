@@ -55,8 +55,17 @@ A saída da shell fica recolhida junto ao comando. Ctrl+T expande a saída. As s
 
 A conversa apresenta Markdown formatado e realça a sintaxe dos blocos de código reconhecidos. `Ctrl+O` copia o Markdown original, incluindo os delimitadores e a linguagem do bloco.
 
-Plan permite consultar ficheiros do projeto. F6 implementa a proposta em Build, que pode criar e editar ficheiros. Para comandos de shell, F6 executa o comando apresentado e F7 recusa. Ctrl+T mostra os resultados.
+Plan permite consultar ficheiros do projeto. F6 implementa a proposta em Build, que pode criar e editar ficheiros. Ctrl+T mostra os resultados.
 
 Eliminar ficheiro / Substituir ficheiro alterado → `F6` Aprovar · `F7` Recusar.
 
 `/sessions` · Detalhes da sessão · ↑/↓ · Enter · Esc · n · Ctrl+D ×2.
+
+`F2` — Avisos. k Manter · Esc Dispensar · Ctrl+O Copiar.
+
+`/permissions` — Permissões
+
+- **Perguntar** — Confirmar acesso à rede e fora do projeto.
+- **Automático** — Permitir uma consulta de rede predefinida.
+- **Acesso total** — Executar ferramentas de Build sem confirmação.
+- **Só de leitura** — Confirmar alterações em ficheiros.

@@ -32,7 +32,7 @@
   "history": "История",
   "cancel": "Отмена",
   "tui_keys": "Enter  отправить\nShift+Enter / Alt+Enter / Ctrl+J  новая строка\nShift+Tab  Plan / Build\n←  диалоги\nF2  Предупреждения\nCtrl+O  Response copied\nHome / Ctrl+A  ⇤     End / Ctrl+E  ⇥\nPgUp / PgDn  ↑ ↓\nEsc  Отмена\n↑ ↓  История ввода\nCtrl+C × 2  Очистить / Выйти\nCtrl+D × 2  Удалить чат",
-  "actions_hint": "Type /help for model management and settings",
+  "actions_hint": "Type / for model management and settings",
   "actions": "/models · /set · /new · /resume · /rename · /plan · /build · /workspace · /read\n/inspect · /import · /forget · /devices · /retry · /edit · /system · /export",
   "settings_hint": "/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -",
   "settings_applied": "Inference settings updated",
@@ -102,5 +102,18 @@
   "help_session": "Сеанс",
   "help_transcript": "Переписка",
   "help_find": "Найти текст",
-  "help_shell": "Команда оболочки"
+  "help_shell": "Команда оболочки",
+  "permissions": "Разрешения",
+  "perm_ask": "Спрашивать",
+  "perm_auto": "Автоматически",
+  "perm_full": "Полный доступ",
+  "perm_read": "Только чтение",
+  "perm_ask_desc": "Подтверждать сетевой и внешний доступ",
+  "perm_auto_desc": "Разрешить заданный сетевой запрос",
+  "perm_full_desc": "Запускать инструменты Build без подтверждения",
+  "perm_read_desc": "Подтверждать изменения файлов",
+  "warnings_title": "Предупреждения",
+  "warning_keys": "k Оставить · Esc Убрать · Ctrl+O Копировать",
+  "network_access": "Доступ к сети",
+  "commands": "Команды"
 }

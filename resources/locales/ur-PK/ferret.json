@@ -32,7 +32,7 @@
   "history": "سرگزشت",
   "cancel": "منسوخ",
   "tui_keys": "Enter  بھیجیں\nShift+Enter / Alt+Enter / Ctrl+J  نئی سطر\nShift+Tab  Plan / Build\n←  گفتگو\nF2  انتباہات\nCtrl+O  Response copied\nHome / Ctrl+A  ⇤     End / Ctrl+E  ⇥\nPgUp / PgDn  ↑ ↓\nEsc  منسوخ\n↑ ↓  اندراج کی تاریخ\nCtrl+C × 2  صاف کریں / بند کریں\nCtrl+D × 2  گفتگو حذف کریں",
-  "actions_hint": "Type /help for model management and settings",
+  "actions_hint": "Type / for model management and settings",
   "actions": "/models · /set · /new · /resume · /rename · /plan · /build · /workspace · /read\n/inspect · /import · /forget · /devices · /retry · /edit · /system · /export",
   "settings_hint": "/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -",
   "settings_applied": "Inference settings updated",
@@ -102,5 +102,18 @@
   "help_session": "سیشن",
   "help_transcript": "گفتگو کا ریکارڈ",
   "help_find": "متن تلاش کریں",
-  "help_shell": "شیل کمانڈ"
+  "help_shell": "شیل کمانڈ",
+  "permissions": "اجازتیں",
+  "perm_ask": "پوچھیں",
+  "perm_auto": "خودکار",
+  "perm_full": "مکمل رسائی",
+  "perm_read": "صرف پڑھیں",
+  "perm_ask_desc": "نیٹ ورک اور بیرونی رسائی کی تصدیق کریں",
+  "perm_auto_desc": "پہلے سے مقرر نیٹ ورک درخواست کی اجازت دیں",
+  "perm_full_desc": "تصدیق کے بغیر Build ٹولز چلائیں",
+  "perm_read_desc": "فائل کی تبدیلیوں کی تصدیق کریں",
+  "warnings_title": "انتباہات",
+  "warning_keys": "k رکھیں · Esc ہٹائیں · Ctrl+O کاپی",
+  "network_access": "نیٹ ورک تک رسائی",
+  "commands": "کمانڈز"
 }

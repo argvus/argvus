@@ -9,12 +9,30 @@ use std::path::{Component, Path, PathBuf};
 #[derive(serde::Deserialize)]
 #[serde(tag = "tool", rename_all = "snake_case", deny_unknown_fields)]
 pub(super) enum Action {
-  Delete { path: PathBuf },
-  Search { path: PathBuf, query: String },
-  Shell { command: String },
-  List { path: PathBuf },
-  Read { path: PathBuf },
-  Write { path: PathBuf, content: String },
+  Delete {
+    path: PathBuf,
+  },
+  Search {
+    path: PathBuf,
+    query: String,
+  },
+  Shell {
+    command: String,
+    #[serde(default)]
+    network: bool,
+    #[serde(default)]
+    unrestricted: bool,
+  },
+  List {
+    path: PathBuf,
+  },
+  Read {
+    path: PathBuf,
+  },
+  Write {
+    path: PathBuf,
+    content: String,
+  },
 }
 
 pub(super) fn tools(build: bool) -> serde_json::Value {
@@ -39,10 +57,20 @@ pub(super) fn tools(build: bool) -> serde_json::Value {
     if !build && matches!(name, "write" | "delete" | "shell") {
       continue;
     }
-    let props: serde_json::Map<String, Value> = fields
+    let mut props: serde_json::Map<String, Value> = fields
       .iter()
       .map(|field| (field.to_string(), json!({"type":"string"})))
       .collect();
+    if name == "shell" {
+      props.insert(
+        "network".into(),
+        json!({"type":"boolean","description":"Request internet access"}),
+      );
+      props.insert(
+        "unrestricted".into(),
+        json!({"type":"boolean","description":"Request execution outside the workspace sandbox"}),
+      );
+    }
     tools.push(json!({"type":"function","function":{"name":name,"description":description,"parameters":{"type":"object","properties":props,"required":fields}}}));
   }
   json!(tools)
@@ -56,7 +84,7 @@ pub(super) fn action_schema(tools: &serde_json::Value) -> serde_json::Value {
     .flatten()
     .map(|t| t["function"]["name"].clone())
     .collect();
-  json!({"type":"object","properties":{"tool":{"type":"string","enum":names},"arguments":{"type":"object","properties":{"path":{"type":"string","pattern":"^[^/].*$","description":"Relative to the working directory. For a file in the directory use its bare filename."},"content":{"type":"string"},"query":{"type":"string"},"command":{"type":"string"}},"additionalProperties":false}},"required":["tool","arguments"],"additionalProperties":false})
+  json!({"type":"object","properties":{"tool":{"type":"string","enum":names},"arguments":{"type":"object","properties":{"path":{"type":"string","description":"Relative to the working directory. For a file in the directory use its bare filename."},"content":{"type":"string"},"query":{"type":"string"},"command":{"type":"string"},"network":{"type":"boolean"},"unrestricted":{"type":"boolean"}},"additionalProperties":false}},"required":["tool","arguments"],"additionalProperties":false})
 }
 
 fn directory(root: &Path, relative: &Path) -> io::Result<File> {
@@ -80,6 +108,17 @@ fn directory(root: &Path, relative: &Path) -> io::Result<File> {
 }
 
 impl Action {
+  pub(super) fn path_mut(&mut self) -> Option<&mut PathBuf> {
+    match self {
+      Self::Shell { .. } => None,
+      Self::Read { path }
+      | Self::Delete { path }
+      | Self::List { path }
+      | Self::Search { path, .. }
+      | Self::Write { path, .. } => Some(path),
+    }
+  }
+
   pub(super) fn run(
     self,
     root: &Path,

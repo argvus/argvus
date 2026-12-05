@@ -33,8 +33,17 @@ La sortie du shell est repliée sous la commande. Ctrl+T la développe. Les sugg
 
 La conversation affiche le Markdown mis en forme avec une coloration syntaxique pour les blocs de code reconnus. `Ctrl+O` copie le Markdown original avec les délimiteurs et le nom du langage.
 
-Plan permet de consulter les fichiers. F6 lance la réalisation en mode Build, qui peut créer et modifier des fichiers. Pour une commande shell, F6 autorise son exécution et F7 la refuse. Ctrl+T affiche les résultats.
+Plan permet de consulter les fichiers. F6 lance la réalisation en mode Build, qui peut créer et modifier des fichiers. Ctrl+T affiche les résultats.
 
 Supprimer le fichier / Écraser le fichier modifié → `F6` Autoriser · `F7` Refuser.
 
 `/sessions` · Détails de session · ↑/↓ · Enter · Esc · n · Ctrl+D ×2.
+
+`F2` — Avertissements. k Conserver · Esc Ignorer · Ctrl+O Copier.
+
+`/permissions` — Autorisations
+
+- **Demander** — Confirmer les accès réseau et externes.
+- **Automatique** — Autoriser une requête réseau prédéfinie.
+- **Accès complet** — Exécuter les outils Build sans confirmation.
+- **Lecture seule** — Confirmer les modifications de fichiers.

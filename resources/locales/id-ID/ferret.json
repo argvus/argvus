@@ -32,7 +32,7 @@
   "history": "Riwayat",
   "cancel": "Batal",
   "tui_keys": "Enter  kirim\nShift+Enter / Alt+Enter / Ctrl+J  baris baru\nShift+Tab  Plan / Build\n←  percakapan\nF2  Peringatan\nCtrl+O  Response copied\nHome / Ctrl+A  ⇤     End / Ctrl+E  ⇥\nPgUp / PgDn  ↑ ↓\nEsc  Batal\n↑ ↓  Riwayat masukan\nCtrl+C × 2  Bersihkan / Keluar\nCtrl+D × 2  Hapus percakapan",
-  "actions_hint": "Type /help for model management and settings",
+  "actions_hint": "Type / for model management and settings",
   "actions": "/models · /set · /new · /resume · /rename · /plan · /build · /workspace · /read\n/inspect · /import · /forget · /devices · /retry · /edit · /system · /export",
   "settings_hint": "/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -",
   "settings_applied": "Inference settings updated",
@@ -102,5 +102,18 @@
   "help_session": "Sesi",
   "help_transcript": "Transkrip",
   "help_find": "Cari teks",
-  "help_shell": "Perintah shell"
+  "help_shell": "Perintah shell",
+  "permissions": "Izin",
+  "perm_ask": "Tanyakan",
+  "perm_auto": "Otomatis",
+  "perm_full": "Akses penuh",
+  "perm_read": "Hanya baca",
+  "perm_ask_desc": "Konfirmasi akses jaringan dan akses eksternal",
+  "perm_auto_desc": "Izinkan permintaan jaringan yang telah ditentukan",
+  "perm_full_desc": "Jalankan alat Build tanpa konfirmasi",
+  "perm_read_desc": "Konfirmasi perubahan berkas",
+  "warnings_title": "Peringatan",
+  "warning_keys": "k Simpan · Esc Buang · Ctrl+O Salin",
+  "network_access": "Akses jaringan",
+  "commands": "Perintah"
 }

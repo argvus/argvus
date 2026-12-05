@@ -32,7 +32,7 @@
   "history": "历史",
   "cancel": "取消",
   "tui_keys": "Enter  发送\nShift+Enter / Alt+Enter / Ctrl+J  换行\nShift+Tab  Plan / Build\n←  会话\nF2  警告\nCtrl+O  Response copied\nHome / Ctrl+A  ⇤     End / Ctrl+E  ⇥\nPgUp / PgDn  ↑ ↓\nEsc  取消\n↑ ↓  输入历史\nCtrl+C × 2  清空 / 退出\nCtrl+D × 2  删除会话",
-  "actions_hint": "Type /help for model management and settings",
+  "actions_hint": "Type / for model management and settings",
   "actions": "/models · /set · /new · /resume · /rename · /plan · /build · /workspace · /read\n/inspect · /import · /forget · /devices · /retry · /edit · /system · /export",
   "settings_hint": "/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -",
   "settings_applied": "Inference settings updated",
@@ -102,5 +102,18 @@
   "help_session": "会话",
   "help_transcript": "对话记录",
   "help_find": "查找文本",
-  "help_shell": "Shell 命令"
+  "help_shell": "Shell 命令",
+  "permissions": "权限",
+  "perm_ask": "询问",
+  "perm_auto": "自动",
+  "perm_full": "完全访问",
+  "perm_read": "只读",
+  "perm_ask_desc": "确认网络访问和项目外访问",
+  "perm_auto_desc": "允许预定义的网络查询",
+  "perm_full_desc": "无需确认即可执行 Build 工具",
+  "perm_read_desc": "确认文件更改",
+  "warnings_title": "警告",
+  "warning_keys": "k 保留 · Esc 移除 · Ctrl+O 复制",
+  "network_access": "网络访问",
+  "commands": "命令"
 }

@@ -56,8 +56,17 @@ Shell output is folded under the command. Ctrl+T expands it. Skill suggestions u
 
 The conversation displays formatted Markdown with syntax highlighting for recognized code blocks. `Ctrl+O` copies the original Markdown, including code fences and language tags.
 
-Plan can inspect project files. F6 implements a proposal in Build, which can create and edit files. For a shell request, F6 runs the displayed command and F7 declines it. Ctrl+T shows tool results.
+Plan can inspect project files. F6 implements a proposal in Build, which can create and edit files. Ctrl+T shows tool results.
 
 Delete file / Overwrite changed file → `F6` Approve · `F7` Decline.
 
 `/sessions` · Session details · ↑/↓ · Enter · Esc · n · Ctrl+D ×2.
+
+`F2` — Warnings. k Keep · Esc Dismiss · Ctrl+O Copy.
+
+`/permissions` — Permissions
+
+- **Ask** — Confirm network and external access.
+- **Automatic** — Allow a predefined network check.
+- **Full access** — Run Build tools without confirmation.
+- **Read only** — Confirm file changes.

@@ -14,6 +14,7 @@ use argvus_ferret::{Conversation, History, Message, Role};
 
 use crate::exec::{Failure, Outcome, is_executable};
 
+use argvus_ferret::Permission;
 mod agent;
 mod shell;
 mod tui_frontend;
@@ -132,6 +133,7 @@ fn skill_file(root: &Path, name: &str) -> io::Result<String> {
 
 fn blank() -> Conversation {
   Conversation {
+    permission: Permission::Ask,
     directory: None,
     title: String::new(),
     model: None,
@@ -261,9 +263,6 @@ impl Chat {
   }
 
   fn copy_response(&mut self) {
-    use std::io::Write;
-    use std::process::{Command, Stdio};
-
     let Some(message) = self
       .conversation
       .messages
@@ -273,6 +272,11 @@ impl Chat {
     else {
       return;
     };
+    self.copy_text(message.content.clone());
+  }
+  fn copy_text(&mut self, text: String) {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
     let result = (|| -> io::Result<()> {
       let mut process = Command::new("wl-copy")
         .stdin(Stdio::piped())
@@ -280,7 +284,7 @@ impl Chat {
         .stderr(Stdio::null())
         .spawn()?;
       if let Some(mut input) = process.stdin.take() {
-        input.write_all(message.content.as_bytes())?;
+        input.write_all(text.as_bytes())?;
       }
       if process.wait()?.success() {
         Ok(())
@@ -448,6 +452,7 @@ impl Chat {
     }
     let format_guidance = "By default, answer in Markdown. Use inline backticks for commands and identifiers. Put code examples inside triple-backtick fences with the language when known. Follow explicit requests for a different output format.";
     let build = self.build_mode;
+    let permission = self.conversation.permission;
     let root = self.cwd.clone();
     let mode = if build {
       "You are the coding agent. To create a file use write with path and content directly. Use read before modifying an existing file. Shell is for running terminal commands such as tests. Never use shell to perform file edits."
@@ -484,7 +489,8 @@ impl Chat {
 
         let exact = matches!(model, Model::Gguf(_));
         let budget = options.context.saturating_sub(options.max_tokens) as usize;
-        let mut reads = std::collections::HashMap::new();
+        let mut project_reads = std::collections::HashMap::new();
+        let mut external_reads = std::collections::HashMap::new();
         let mut current_turn = messages.len() - 1;
         let tools = agent::tools(build);
         let schema = agent::action_schema(&tools);
@@ -619,7 +625,7 @@ impl Chat {
             }
             return Ok(());
           };
-          let action = match serde_json::from_str::<agent::Action>(json.trim()) {
+          let mut action = match serde_json::from_str::<agent::Action>(json.trim()) {
             Ok(action)=>action,
             Err(error)=>{messages.push(Message{role:Role::User,content:format!("Invalid tool call: {error}. Retry using the declared fields.")}); structured=true;continue;}
           };
@@ -629,29 +635,42 @@ impl Chat {
             agent::Action::Read { path } => format!("Read {}", path.display()),
             agent::Action::List { path } => format!("List {}", path.display()),
             agent::Action::Write { path, .. } => format!("Write {}", path.display()),
-            agent::Action::Shell { command } => format!("Shell {}", command.escape_default()),
+            agent::Action::Shell { command,.. } => format!("Shell {}", command.escape_default()),
           };
-          let mut confirmation = None;
+          let mut external=false;
+          let mut tool_root=root.as_path();
+          if build && let Some(path)=action.path_mut() && path.is_absolute(){
+            if let Ok(relative)=path.strip_prefix(&root){*path=relative.into();}
+            else {external=true;tool_root=Path::new("/");*path=path.strip_prefix("/").unwrap().into();}
+          }
+          let reads = if external { &mut external_reads } else { &mut project_reads };
+          let mut confirmation=external.then(||title.clone());
           if build {
             match &action {
-              agent::Action::Shell { command } => {
-                confirmation = Some(format!("{} $ {}", root.display(), command.escape_default()))
+              agent::Action::Shell {command,network,unrestricted} => {
+                // Only this exact metadata request is eligible for automatic internet access.
+                let automatic=permission==Permission::Auto && command=="curl -q --head https://huggingface.co/";
+                if *unrestricted || (*network && !automatic) || permission == Permission::ReadOnly {
+                  confirmation=Some(format!("{} · {} $ {}",if *unrestricted {tr("perm_full")}else if *network {tr("network_access")}else {tr("help_shell")},root.display(),command.escape_default()));
+                }
               }
               agent::Action::Delete { path } => {
-                let current = argvus_ferret::workspace::read_text(&root, path, 65536)?;
+                let current = argvus_ferret::workspace::read_text(tool_root, path, 65536)?;
                 reads.insert(path.clone(), current);
-                confirmation = Some(format!("{} {}", tr("delete_file"), path.display()));
+                confirmation = Some(title.clone());
               }
               agent::Action::Write { path, .. } if reads.contains_key(path) => {
-                let current = argvus_ferret::workspace::read_text(&root, path, 65536)?;
+                let current = argvus_ferret::workspace::read_text(tool_root, path, 65536)?;
                 if reads.get(path) != Some(&current) {
                   reads.insert(path.clone(), current);
-                  confirmation = Some(format!("{} {}", tr("overwrite_changed"), path.display()));
+                  confirmation = Some(format!("{} {}", tr("overwrite_changed"), tool_root.join(path).display()));
                 }
               }
               _ => {}
             }
           }
+          if permission==Permission::ReadOnly && matches!(action,agent::Action::Write{..}) { confirmation=Some(title.clone()); }
+          if permission==Permission::Full {confirmation=None;}
           let accepted = if let Some(prompt) = confirmation {
             let (reply, wait) = mpsc::channel();
             sender
@@ -677,10 +696,10 @@ impl Chat {
             Err(io::Error::other(tr("declined")))
           } else {
             match action {
-              agent::Action::Shell { command } if build => {
-                shell::run(&root, &command, &worker_cancel)
+              agent::Action::Shell { command,network,unrestricted } if build => {
+                if unrestricted || permission==Permission::Full {shell::run(&root,&command,&worker_cancel)}else{shell::isolated(&root,&command,permission!=Permission::ReadOnly,network,&worker_cancel)}
               }
-              action => action.run(&root, build, &mut reads),
+              action => action.run(tool_root, build, reads),
             }
           };
           if outcome.is_ok() { needs_action=false; }
@@ -742,10 +761,15 @@ impl Chat {
       if !path.is_dir() {
         return Err(Failure::new(tr("invalid_workspace")));
       }
+      let previous_permission = self.conversation.permission;
+      if path != self.cwd {
+        self.conversation.permission = Permission::Ask;
+      }
       let previous = std::mem::replace(&mut self.cwd, path.clone());
       if self.id.is_some()
         && let Err(error) = self.save()
       {
+        self.conversation.permission = previous_permission;
         self.cwd = previous;
         self.conversation.directory = Some(self.cwd.clone());
         return Err(error);
@@ -778,10 +802,7 @@ impl Chat {
           .map_err(Failure::new)?;
       return Ok(());
     }
-    if input == "/help" {
-      self.model_output = tui_frontend::command_help();
-      return Ok(());
-    }
+
     if let Some(title) = input.strip_prefix("/rename ") {
       self.conversation.title = title.trim().into();
       self.save()?;

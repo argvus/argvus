@@ -7,10 +7,73 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 pub(super) fn run(cwd: &Path, command: &str, canceled: &AtomicBool) -> io::Result<String> {
+  let mut process = Command::new(std::env::var_os("SHELL").unwrap_or_else(|| "/bin/sh".into()));
+  process.args(["-c", command]);
+  execute(cwd, process, canceled)
+}
+
+pub(super) fn isolated(
+  cwd: &Path,
+  command: &str,
+  writable: bool,
+  network: bool,
+  canceled: &AtomicBool,
+) -> io::Result<String> {
+  let mut process = Command::new("/usr/bin/bwrap");
+  process.args([
+    "--die-with-parent",
+    "--new-session",
+    "--unshare-all",
+    "--clearenv",
+    "--setenv",
+    "PATH",
+    "/usr/bin",
+    "--setenv",
+    "HOME",
+    "/tmp",
+    "--ro-bind",
+    "/usr",
+    "/usr",
+    "--symlink",
+    "usr/bin",
+    "/bin",
+    "--symlink",
+    "usr/lib",
+    "/lib",
+    "--symlink",
+    "usr/lib",
+    "/lib64",
+    "--dev",
+    "/dev",
+    "--proc",
+    "/proc",
+    "--tmpfs",
+    "/tmp",
+  ]);
+  if network {
+    process.args([
+      "--share-net",
+      "--ro-bind",
+      "/etc/resolv.conf",
+      "/etc/resolv.conf",
+      "--ro-bind",
+      "/etc/ssl",
+      "/etc/ssl",
+    ]);
+  }
+  process
+    .arg(if writable { "--bind" } else { "--ro-bind" })
+    .arg(cwd)
+    .args([
+      "/project", "--chdir", "/project", "--", "/bin/sh", "-c", command,
+    ]);
+  execute(cwd, process, canceled)
+}
+
+fn execute(cwd: &Path, mut process: Command, canceled: &AtomicBool) -> io::Result<String> {
   let (mut output, writer) = UnixStream::pair()?;
   output.set_nonblocking(true)?;
-  let mut child = Command::new(std::env::var_os("SHELL").unwrap_or_else(|| "/bin/sh".into()))
-    .args(["-c", command])
+  let mut child = process
     .current_dir(cwd)
     .process_group(0)
     .stdin(Stdio::null())

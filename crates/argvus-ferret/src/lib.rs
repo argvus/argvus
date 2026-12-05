@@ -2,7 +2,7 @@
 
 mod history;
 
-pub use history::{Conversation, History, Message, Role};
+pub use history::{Conversation, History, Message, Permission, Role};
 
 use std::net::SocketAddr;
 

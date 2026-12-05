@@ -32,7 +32,7 @@
   "history": "Historique",
   "cancel": "Annuler",
   "tui_keys": "Enter  envoyer\nShift+Enter / Alt+Enter / Ctrl+J  saut de ligne\nShift+Tab  Plan / Build\n←  conversations\nF2  Avertissements\nCtrl+O  Response copied\nHome / Ctrl+A  ⇤     End / Ctrl+E  ⇥\nPgUp / PgDn  ↑ ↓\nEsc  Annuler\n↑ ↓  Historique de saisie\nCtrl+C × 2  Effacer / Quitter\nCtrl+D × 2  Supprimer la conversation",
-  "actions_hint": "Type /help for model management and settings",
+  "actions_hint": "Type / for model management and settings",
   "actions": "/models · /set · /new · /resume · /rename · /plan · /build · /workspace · /read\n/inspect · /import · /forget · /devices · /retry · /edit · /system · /export",
   "settings_hint": "/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -",
   "settings_applied": "Inference settings updated",
@@ -102,5 +102,18 @@
   "help_session": "Session",
   "help_transcript": "Transcription",
   "help_find": "Rechercher du texte",
-  "help_shell": "Commande shell"
+  "help_shell": "Commande shell",
+  "permissions": "Autorisations",
+  "perm_ask": "Demander",
+  "perm_auto": "Automatique",
+  "perm_full": "Accès complet",
+  "perm_read": "Lecture seule",
+  "perm_ask_desc": "Confirmer les accès réseau et externes",
+  "perm_auto_desc": "Autoriser une requête réseau prédéfinie",
+  "perm_full_desc": "Exécuter les outils Build sans confirmation",
+  "perm_read_desc": "Confirmer les modifications de fichiers",
+  "warnings_title": "Avertissements",
+  "warning_keys": "k Conserver · Esc Ignorer · Ctrl+O Copier",
+  "network_access": "Accès réseau",
+  "commands": "Commandes"
 }

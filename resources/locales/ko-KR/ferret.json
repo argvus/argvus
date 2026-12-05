@@ -32,7 +32,7 @@
   "history": "기록",
   "cancel": "취소",
   "tui_keys": "Enter  보내기\nShift+Enter / Alt+Enter / Ctrl+J  줄 바꿈\nShift+Tab  Plan / Build\n←  대화\nF2  경고\nCtrl+O  Response copied\nHome / Ctrl+A  ⇤     End / Ctrl+E  ⇥\nPgUp / PgDn  ↑ ↓\nEsc  취소\n↑ ↓  입력 기록\nCtrl+C × 2  지우기 / 종료\nCtrl+D × 2  대화 삭제",
-  "actions_hint": "Type /help for model management and settings",
+  "actions_hint": "Type / for model management and settings",
   "actions": "/models · /set · /new · /resume · /rename · /plan · /build · /workspace · /read\n/inspect · /import · /forget · /devices · /retry · /edit · /system · /export",
   "settings_hint": "/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -",
   "settings_applied": "Inference settings updated",
@@ -102,5 +102,18 @@
   "help_session": "세션",
   "help_transcript": "대화 기록",
   "help_find": "텍스트 검색",
-  "help_shell": "셸 명령"
+  "help_shell": "셸 명령",
+  "permissions": "권한",
+  "perm_ask": "묻기",
+  "perm_auto": "자동",
+  "perm_full": "전체 접근",
+  "perm_read": "읽기 전용",
+  "perm_ask_desc": "네트워크 및 외부 접근 확인",
+  "perm_auto_desc": "사전 정의된 네트워크 요청 허용",
+  "perm_full_desc": "확인 없이 Build 도구 실행",
+  "perm_read_desc": "파일 변경 확인",
+  "warnings_title": "경고",
+  "warning_keys": "k 유지 · Esc 삭제 · Ctrl+O 복사",
+  "network_access": "네트워크 접근",
+  "commands": "명령"
 }

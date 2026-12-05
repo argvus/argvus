@@ -32,7 +32,7 @@
   "history": "Lịch sử",
   "cancel": "Hủy",
   "tui_keys": "Enter  gửi\nShift+Enter / Alt+Enter / Ctrl+J  xuống dòng\nShift+Tab  Plan / Build\n←  hội thoại\nF2  Cảnh báo\nCtrl+O  Response copied\nHome / Ctrl+A  ⇤     End / Ctrl+E  ⇥\nPgUp / PgDn  ↑ ↓\nEsc  Hủy\n↑ ↓  Lịch sử nhập\nCtrl+C × 2  Xóa / Thoát\nCtrl+D × 2  Xóa cuộc trò chuyện",
-  "actions_hint": "Type /help for model management and settings",
+  "actions_hint": "Type / for model management and settings",
   "actions": "/models · /set · /new · /resume · /rename · /plan · /build · /workspace · /read\n/inspect · /import · /forget · /devices · /retry · /edit · /system · /export",
   "settings_hint": "/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -",
   "settings_applied": "Inference settings updated",
@@ -102,5 +102,18 @@
   "help_session": "Phiên",
   "help_transcript": "Bản ghi",
   "help_find": "Tìm văn bản",
-  "help_shell": "Lệnh shell"
+  "help_shell": "Lệnh shell",
+  "permissions": "Quyền",
+  "perm_ask": "Hỏi",
+  "perm_auto": "Tự động",
+  "perm_full": "Toàn quyền",
+  "perm_read": "Chỉ đọc",
+  "perm_ask_desc": "Xác nhận truy cập mạng và bên ngoài",
+  "perm_auto_desc": "Cho phép một truy vấn mạng định sẵn",
+  "perm_full_desc": "Chạy công cụ Build không cần xác nhận",
+  "perm_read_desc": "Xác nhận thay đổi tệp",
+  "warnings_title": "Cảnh báo",
+  "warning_keys": "k Giữ · Esc Bỏ · Ctrl+O Sao chép",
+  "network_access": "Truy cập mạng",
+  "commands": "Lệnh"
 }

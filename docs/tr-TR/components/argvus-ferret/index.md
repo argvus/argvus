@@ -33,8 +33,17 @@ Komut çıktısı daraltılmış görünür. Ctrl+T çıktıyı genişletir. Bec
 
 Sohbet, biçimlendirilmiş Markdown gösterir ve tanınan kod bloklarında sözdizimini renklendirir. `Ctrl+O`, kod bloğu sınırları ve dil etiketleriyle birlikte özgün Markdown metnini kopyalar.
 
-Plan dosyaları okuyabilir. F6 planı Build modunda uygular; bu mod dosya oluşturabilir ve düzenleyebilir. Kabuk komutunu F6 çalıştırır, F7 reddeder. Ctrl+T sonuçları gösterir.
+Plan dosyaları okuyabilir. F6 planı Build modunda uygular; bu mod dosya oluşturabilir ve düzenleyebilir. Ctrl+T sonuçları gösterir.
 
 Dosyayı sil / Değişen dosyanın üzerine yaz → `F6` Onayla · `F7` Reddet.
 
 `/sessions` · Oturum ayrıntıları · ↑/↓ · Enter · Esc · n · Ctrl+D ×2.
+
+`F2` — Uyarılar. k Sakla · Esc Kaldır · Ctrl+O Kopyala.
+
+`/permissions` — İzinler
+
+- **Sor** — Ağ ve dış erişimi onayla.
+- **Otomatik** — Önceden tanımlı ağ sorgusuna izin ver.
+- **Tam erişim** — Build araçlarını onaysız çalıştır.
+- **Salt okunur** — Dosya değişikliklerini onayla.

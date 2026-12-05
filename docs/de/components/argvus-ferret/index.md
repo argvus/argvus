@@ -33,8 +33,17 @@ Die Shell-Ausgabe erscheint eingeklappt unter dem Befehl. Ctrl+T klappt sie aus.
 
 Der Chat zeigt formatiertes Markdown mit Syntaxhervorhebung für erkannte Codeblöcke. `Ctrl+O` kopiert das ursprüngliche Markdown einschließlich der Blockbegrenzungen und Sprachangaben.
 
-Plan kann Projektdateien lesen. F6 setzt den Vorschlag in Build um und erlaubt das Erstellen und Bearbeiten von Dateien. Bei Shell-Befehlen führt F6 den angezeigten Befehl aus, F7 lehnt ihn ab. Ctrl+T zeigt die Ergebnisse.
+Plan kann Projektdateien lesen. F6 setzt den Vorschlag in Build um und erlaubt das Erstellen und Bearbeiten von Dateien. Ctrl+T zeigt die Ergebnisse.
 
 Datei löschen / Geänderte Datei überschreiben → `F6` Zulassen · `F7` Ablehnen.
 
 `/sessions` · Sitzungsdetails · ↑/↓ · Enter · Esc · n · Ctrl+D ×2.
+
+`F2` — Warnungen. k Behalten · Esc Verwerfen · Ctrl+O Kopieren.
+
+`/permissions` — Berechtigungen
+
+- **Nachfragen** — Netzwerk und externe Zugriffe bestätigen.
+- **Automatisch** — Eine vordefinierte Netzabfrage zulassen.
+- **Vollzugriff** — Build-Werkzeuge ohne Rückfrage ausführen.
+- **Nur lesen** — Dateiänderungen bestätigen.

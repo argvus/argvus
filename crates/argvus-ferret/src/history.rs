@@ -19,8 +19,20 @@ pub struct Message {
   pub content: String,
 }
 
+#[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum Permission {
+  #[default]
+  Ask,
+  Auto,
+  Full,
+  ReadOnly,
+}
+
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 pub struct Conversation {
+  #[serde(default)]
+  pub permission: Permission,
   #[serde(default)]
   pub directory: Option<std::path::PathBuf>,
   pub title: String,
@@ -177,6 +189,7 @@ mod tests {
   fn stale_edits_do_not_overwrite_latest_revision() -> rusqlite::Result<()> {
     let history = History::open(Path::new(":memory:"))?;
     let mut conversation = Conversation {
+      permission: Permission::Ask,
       directory: None,
       title: "First".into(),
       model: None,
@@ -184,6 +197,7 @@ mod tests {
     };
     let id = history.create(&conversation)?;
     conversation.title = "Latest".into();
+    conversation.permission = Permission::ReadOnly;
     assert!(history.save(id, 0, &conversation)?);
     conversation.title = "Stale".into();
     assert!(!history.save(id, 0, &conversation)?);
@@ -201,6 +215,7 @@ mod tests {
     let conversation: Conversation =
       serde_json::from_str(r#"{"title":"older","messages":[],"model":null}"#).unwrap();
     assert_eq!(conversation.directory, None);
+    assert_eq!(conversation.permission, Permission::Ask);
   }
 
   #[test]

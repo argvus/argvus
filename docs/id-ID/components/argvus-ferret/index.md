@@ -33,8 +33,17 @@ Keluaran perintah tampil ringkas. Ctrl+T membukanya. Saran skill menggunakan AGE
 
 Percakapan menampilkan Markdown terformat dengan penyorotan sintaks untuk blok kode yang dikenali. `Ctrl+O` menyalin Markdown asli beserta pembatas blok dan nama bahasa.
 
-Plan dapat membaca berkas proyek. F6 menjalankan rencana dalam Build untuk membuat dan menyunting berkas. F6 menyetujui perintah shell dan F7 menolaknya. Ctrl+T menampilkan hasil.
+Plan dapat membaca berkas proyek. F6 menjalankan rencana dalam Build untuk membuat dan menyunting berkas. Ctrl+T menampilkan hasil.
 
 Hapus berkas / Timpa berkas yang berubah → `F6` Izinkan · `F7` Tolak.
 
 `/sessions` · Detail sesi · ↑/↓ · Enter · Esc · n · Ctrl+D ×2.
+
+`F2` — Peringatan. k Simpan · Esc Buang · Ctrl+O Salin.
+
+`/permissions` — Izin
+
+- **Tanyakan** — Konfirmasi akses jaringan dan akses eksternal.
+- **Otomatis** — Izinkan permintaan jaringan yang telah ditentukan.
+- **Akses penuh** — Jalankan alat Build tanpa konfirmasi.
+- **Hanya baca** — Konfirmasi perubahan berkas.

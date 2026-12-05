@@ -32,7 +32,7 @@
   "history": "السجل",
   "cancel": "إلغاء",
   "tui_keys": "Enter  إرسال\nShift+Enter / Alt+Enter / Ctrl+J  سطر جديد\nShift+Tab  Plan / Build\n←  المحادثات\nF2  تحذيرات\nCtrl+O  Response copied\nHome / Ctrl+A  ⇤     End / Ctrl+E  ⇥\nPgUp / PgDn  ↑ ↓\nEsc  إلغاء\n↑ ↓  سجل الإدخال\nCtrl+C × 2  مسح / خروج\nCtrl+D × 2  حذف المحادثة",
-  "actions_hint": "Type /help for model management and settings",
+  "actions_hint": "Type / for model management and settings",
   "actions": "/models · /set · /new · /resume · /rename · /plan · /build · /workspace · /read\n/inspect · /import · /forget · /devices · /retry · /edit · /system · /export",
   "settings_hint": "/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -",
   "settings_applied": "Inference settings updated",
@@ -102,5 +102,18 @@
   "help_session": "الجلسة",
   "help_transcript": "سجل المحادثة",
   "help_find": "بحث في النص",
-  "help_shell": "أمر الصدفة"
+  "help_shell": "أمر الصدفة",
+  "permissions": "الأذونات",
+  "perm_ask": "اسأل",
+  "perm_auto": "تلقائي",
+  "perm_full": "وصول كامل",
+  "perm_read": "قراءة فقط",
+  "perm_ask_desc": "تأكيد الشبكة والوصول الخارجي",
+  "perm_auto_desc": "السماح باستعلام شبكة محدد مسبقًا",
+  "perm_full_desc": "تشغيل أدوات Build دون تأكيد",
+  "perm_read_desc": "تأكيد تغييرات الملفات",
+  "warnings_title": "التحذيرات",
+  "warning_keys": "k احتفظ · Esc تجاهل · Ctrl+O نسخ",
+  "network_access": "الوصول إلى الشبكة",
+  "commands": "الأوامر"
 }

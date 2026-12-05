@@ -14,7 +14,7 @@ Shell submissions use a separate process group with noninteractive stdin. The wo
 
 ## Agent execution
 
-Plan exposes project-relative list, search and read operations. Build adds direct writes and interactive approval for shell commands, file deletion and overwriting a file changed since its last read. F6 accepts the displayed operation and F7 declines it. The worker rechecks the file contents before applying an approved replacement or deletion. Shell approval authorizes the displayed command under the current user account.
+Plan exposes project-relative list, search and read operations. Build applies the permission level stored in the conversation. Ask and Auto run local model shell commands inside a Bubblewrap workspace with networking disabled by default. Auto also permits the predefined Hugging Face metadata request. External paths, unrestricted shell, deletions through the file tool and changed-file replacements require approval. Read Only requires approval for writes and shell requests and mounts the workspace read-only for sandboxed commands. Full access runs Build tools directly under the current account. F6 accepts the displayed operation and F7 declines it. The worker rechecks the file contents before applying an approved replacement or deletion.
 
 The adapters accept streamed function calls from llama.cpp and tool-capable Ollama models. The worker validates arguments against the local action type and enforces the current mode at execution. A constrained JSON decision can select an action when implementing a plan. A turn has a maximum of sixteen inference steps. The session stores proposed plans with a distinct message role and translates that role to assistant when building the inference request.
 

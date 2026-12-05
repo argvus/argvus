@@ -33,8 +33,17 @@ argvus ferret --workspace /path/to/project
 
 对话会显示排版后的 Markdown，并为已识别的代码块添加语法高亮。`Ctrl+O` 会复制原始 Markdown，包括代码围栏和语言标记。
 
-Plan 模式可以查阅项目文件。按 F6 在 Build 模式实施计划，创建和编辑文件。对于 shell 命令，按 F6 执行，按 F7 拒绝。按 Ctrl+T 查看结果。
+Plan 模式可以查阅项目文件。按 F6 在 Build 模式实施计划，创建和编辑文件。按 Ctrl+T 查看结果。
 
 删除文件 / 覆盖已更改的文件 → `F6` 允许 · `F7` 拒绝.
 
 `/sessions` · 会话详情 · ↑/↓ · Enter · Esc · n · Ctrl+D ×2.
+
+`F2` — 警告. k 保留 · Esc 移除 · Ctrl+O 复制.
+
+`/permissions` — 权限
+
+- **询问** — 确认网络访问和项目外访问.
+- **自动** — 允许预定义的网络查询.
+- **完全访问** — 无需确认即可执行 Build 工具.
+- **只读** — 确认文件更改.

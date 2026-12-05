@@ -32,7 +32,7 @@
   "history": "Geçmiş",
   "cancel": "İptal",
   "tui_keys": "Enter  gönder\nShift+Enter / Alt+Enter / Ctrl+J  yeni satır\nShift+Tab  Plan / Build\n←  sohbetler\nF2  Uyarılar\nCtrl+O  Response copied\nHome / Ctrl+A  ⇤     End / Ctrl+E  ⇥\nPgUp / PgDn  ↑ ↓\nEsc  İptal\n↑ ↓  Girdi geçmişi\nCtrl+C × 2  Temizle / Çık\nCtrl+D × 2  Sohbeti sil",
-  "actions_hint": "Type /help for model management and settings",
+  "actions_hint": "Type / for model management and settings",
   "actions": "/models · /set · /new · /resume · /rename · /plan · /build · /workspace · /read\n/inspect · /import · /forget · /devices · /retry · /edit · /system · /export",
   "settings_hint": "/set Vulkan0 3 4 2048 0.7 512 0.95 40 1.1 -",
   "settings_applied": "Inference settings updated",
@@ -102,5 +102,18 @@
   "help_session": "Oturum",
   "help_transcript": "Döküm",
   "help_find": "Metin ara",
-  "help_shell": "Kabuk komutu"
+  "help_shell": "Kabuk komutu",
+  "permissions": "İzinler",
+  "perm_ask": "Sor",
+  "perm_auto": "Otomatik",
+  "perm_full": "Tam erişim",
+  "perm_read": "Salt okunur",
+  "perm_ask_desc": "Ağ ve dış erişimi onayla",
+  "perm_auto_desc": "Önceden tanımlı ağ sorgusuna izin ver",
+  "perm_full_desc": "Build araçlarını onaysız çalıştır",
+  "perm_read_desc": "Dosya değişikliklerini onayla",
+  "warnings_title": "Uyarılar",
+  "warning_keys": "k Sakla · Esc Kaldır · Ctrl+O Kopyala",
+  "network_access": "Ağ erişimi",
+  "commands": "Komutlar"
 }
