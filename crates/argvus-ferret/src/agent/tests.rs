@@ -12,9 +12,12 @@ use super::*;
 use crate::inference::Model;
 
 /// One scripted runtime reply.
+#[derive(Clone)]
 enum Reply {
   Text(&'static str),
   Call(&'static str, Value),
+  /// Several native calls in one reply.
+  Calls(Vec<(&'static str, Value)>),
   /// The runtime rejects native tools.
   Reject,
 }
@@ -88,11 +91,7 @@ impl ChatBackend for ScriptedBackend {
       .push((sent, request.messages.to_vec()));
     let mut replies = self.replies.borrow_mut();
     let reply = if self.repeat && replies.len() == 1 {
-      match &replies[0] {
-        Reply::Call(name, arguments) => Reply::Call(name, arguments.clone()),
-        Reply::Text(text) => Reply::Text(text),
-        Reply::Reject => Reply::Reject,
-      }
+      replies[0].clone()
     } else {
       replies.pop_front().expect("unexpected request")
     };
@@ -112,6 +111,15 @@ impl ChatBackend for ScriptedBackend {
         name: name.into(),
         arguments,
       })),
+      Reply::Calls(calls) => {
+        for (name, arguments) in calls {
+          on_event(StreamEvent::ToolCall(ToolCall {
+            id: String::new(),
+            name: name.into(),
+            arguments,
+          }));
+        }
+      }
       Reply::Reject => return Err(BackendError::ToolsUnsupported),
     }
     Ok(())
@@ -208,6 +216,22 @@ fn calls(outcome: &TurnOutcome) -> Vec<(String, String)> {
     .iter()
     .flat_map(|message| &message.tool_calls)
     .map(|call| (call.id.clone(), call.name.clone()))
+    .collect()
+}
+
+/// The stored results as `(call id, content, is_error)`.
+fn results(outcome: &TurnOutcome) -> Vec<(String, String, bool)> {
+  outcome
+    .messages
+    .iter()
+    .filter(|message| message.role == Role::Tool)
+    .map(|message| {
+      (
+        message.tool_call_id.clone().unwrap(),
+        message.content.clone(),
+        message.is_error,
+      )
+    })
     .collect()
 }
 
@@ -396,11 +420,64 @@ fn runtime_rejecting_tools_falls_back_to_the_text_protocol() {
 }
 
 #[test]
-fn invalid_arguments_and_unknown_tools_ask_for_a_structured_retry() {
+fn invalid_calls_are_answered_and_retried_with_a_structured_step() {
+  // Calls that name a tool are answered with an error result; the
+  // malformed native JSON keeps its parse error for the model.
+  for (reply, reason) in [
+    (Reply::Call("read", json!({"path": 1})), "invalid type"),
+    (Reply::Call("fly", json!({})), "unknown tool `fly`"),
+    (
+      Reply::Call("read", json!("{\"path\":")),
+      "the arguments are not valid JSON",
+    ),
+  ] {
+    let mut harness = Harness::new();
+    let name = match &reply {
+      Reply::Call(name, _) => *name,
+      _ => unreachable!(),
+    };
+    let backend = ScriptedBackend::new(
+      true,
+      vec![
+        reply,
+        Reply::Text(r#"{"tool":"read","arguments":{"path":"a.txt"}}"#),
+        Reply::Text("alpha"),
+      ],
+    );
+    let approver = ScriptedApprover::new(vec![]);
+    let (outcome, _) = harness.run(
+      &backend,
+      &approver,
+      true,
+      Permission::Ask,
+      false,
+      &not_canceled(),
+    );
+    assert_eq!(outcome.stop, Stop::Answered);
+    assert_eq!(backend.sent(), [Sent::Native, Sent::Schema, Sent::Native]);
+    assert_eq!(
+      calls(&outcome),
+      [
+        ("call_0".into(), name.into()),
+        ("call_1".into(), "read".into())
+      ]
+    );
+    let stored = results(&outcome);
+    assert!(stored[0].2);
+    assert!(
+      stored[0].1.starts_with("Invalid tool call: ") && stored[0].1.contains(reason),
+      "{}",
+      stored[0].1
+    );
+    assert_eq!(stored[1], ("call_1".into(), "alpha\n".into(), false));
+  }
+}
+
+#[test]
+fn replies_that_name_no_tool_ask_for_a_structured_retry() {
   for reply in [
-    Reply::Call("read", json!({"path": 1})),
-    Reply::Call("fly", json!({})),
     Reply::Text("FERRET_TOOL {broken"),
+    Reply::Text("FERRET_TOOL {\"path\":\"a.txt\"}"),
   ] {
     let mut harness = Harness::new();
     let backend = ScriptedBackend::new(
@@ -455,11 +532,127 @@ fn plan_refuses_changes_without_asking() {
     &not_canceled(),
   );
   assert!(harness.project.path().join("a.txt").exists());
-  assert!(calls(&outcome).is_empty());
-  assert!(backend.last_request().iter().any(|message| message.content
-    == "Return the proposed plan in Markdown. This operation is unavailable in Plan mode."));
+  assert_eq!(
+    results(&outcome),
+    [(
+      "call_0".into(),
+      "Return the proposed plan in Markdown. This operation is unavailable in Plan mode.".into(),
+      true
+    )]
+  );
+  assert!(
+    backend
+      .last_request()
+      .iter()
+      .any(|message| message.role == Role::Tool && message.is_error)
+  );
   // A reply that ends with a question stays an assistant message.
   assert_eq!(outcome.messages.last().unwrap().role, Role::Assistant);
+}
+
+#[test]
+fn several_calls_in_one_step_run_in_order_with_their_own_approval() {
+  let mut harness = Harness::new();
+  std::fs::write(harness.project.path().join("b.txt"), "beta\n").unwrap();
+  let backend = ScriptedBackend::new(
+    true,
+    vec![
+      Reply::Calls(vec![
+        ("read", json!({"path": "a.txt"})),
+        ("delete", json!({"path": "b.txt"})),
+        ("list", json!({"path": "."})),
+      ]),
+      Reply::Text("Done."),
+    ],
+  );
+  let approver = ScriptedApprover::new(vec![ApprovalReply::Approved]);
+  let (outcome, events) = harness.run(
+    &backend,
+    &approver,
+    true,
+    Permission::Ask,
+    false,
+    &not_canceled(),
+  );
+  assert_eq!(outcome.stop, Stop::Answered);
+  assert_eq!(*approver.asked.borrow(), [ApprovalReason::Confirm]);
+  // One assistant message carries the three calls, then their results.
+  assert_eq!(outcome.messages[0].tool_calls.len(), 3);
+  assert_eq!(
+    results(&outcome),
+    [
+      ("call_0".into(), "alpha\n".into(), false),
+      ("call_1".into(), "Deleted b.txt".into(), false),
+      ("call_2".into(), "a.txt".into(), false),
+    ]
+  );
+  let started = events
+    .iter()
+    .filter(|event| matches!(event, AgentEvent::ToolStarted(_)))
+    .count();
+  assert_eq!(started, 3);
+  let request = backend.last_request();
+  let tools: Vec<_> = request
+    .iter()
+    .filter(|message| message.role == Role::Tool)
+    .collect();
+  assert_eq!(tools.len(), 3);
+}
+
+#[test]
+fn cancel_in_the_middle_of_a_step_answers_the_remaining_calls() {
+  let mut harness = Harness::new();
+  let backend = ScriptedBackend::new(
+    true,
+    vec![Reply::Calls(vec![
+      ("read", json!({"path": "a.txt"})),
+      ("delete", json!({"path": "a.txt"})),
+      ("list", json!({"path": "."})),
+    ])],
+  );
+  let approver = ScriptedApprover::new(vec![ApprovalReply::Canceled]);
+  let (outcome, _) = harness.run(
+    &backend,
+    &approver,
+    true,
+    Permission::Ask,
+    false,
+    &not_canceled(),
+  );
+  assert_eq!(outcome.stop, Stop::Canceled);
+  assert!(harness.project.path().join("a.txt").exists());
+  let stored = results(&outcome);
+  assert_eq!(stored[0], ("call_0".into(), "alpha\n".into(), false));
+  assert_eq!(stored[1].1, NOT_RUN);
+  assert_eq!(stored[2].1, NOT_RUN);
+}
+
+#[test]
+fn an_invalid_structured_reply_is_retried_instead_of_ending_the_turn() {
+  let mut harness = Harness::new();
+  let backend = ScriptedBackend::new(
+    true,
+    vec![
+      Reply::Text("I will write the file now."),
+      Reply::Text(r#"{"tool":"write","arguments":{"path":"b.txt","content":"beta"}}"#),
+      Reply::Text("Created."),
+    ],
+  );
+  let approver = ScriptedApprover::new(vec![]);
+  let (outcome, _) = harness.run(
+    &backend,
+    &approver,
+    true,
+    Permission::Ask,
+    true,
+    &not_canceled(),
+  );
+  assert_eq!(outcome.stop, Stop::Answered);
+  assert_eq!(backend.sent(), [Sent::Schema, Sent::Schema, Sent::Native]);
+  assert!(backend.requests.borrow()[1].1.iter().any(|message| {
+    message.role == Role::User && message.content.contains("not the requested JSON object")
+  }));
+  assert!(harness.project.path().join("b.txt").exists());
 }
 
 #[test]

@@ -50,8 +50,10 @@ pub enum Strategy {
 pub enum Decoded {
   /// A final answer in text.
   Answer,
-  Call(ToolCall),
-  /// A call the model formatted wrongly, with the reason for the model.
+  /// One or more calls, run in order.
+  Calls(Vec<ToolCall>),
+  /// A call the model formatted so wrongly that no tool can be named, with
+  /// the reason for the model.
   Invalid(String),
 }
 
@@ -95,40 +97,41 @@ impl Strategy {
     encoded
   }
 
-  /// Read the tool call from the reply. Native replies may still use the
+  /// Read the tool calls from the reply. Native replies may still use the
   /// text form, which the system prompt offers as a fallback.
-  ///
-  /// # Errors
-  ///
-  /// A structured reply that is not the requested JSON object ends the
-  /// turn, as before.
-  pub fn decode(self, answer: &str, native: Option<ToolCall>) -> Result<Decoded, Error> {
+  pub fn decode(self, answer: &str, native: Vec<ToolCall>) -> Decoded {
     match self {
       Self::JsonSchema => decode_structured(answer),
-      Self::Native | Self::TextProtocol => Ok(match native {
-        Some(call) => Decoded::Call(call),
-        None => decode_text(answer),
-      }),
+      Self::Native | Self::TextProtocol if !native.is_empty() => Decoded::Calls(native),
+      Self::Native | Self::TextProtocol => decode_text(answer),
     }
   }
 }
 
 /// `{"tool": name, "arguments": {...}}` from a structured step.
-fn decode_structured(answer: &str) -> Result<Decoded, Error> {
-  let decision: Value = serde_json::from_str(answer.trim())?;
-  let arguments = decision
+fn decode_structured(answer: &str) -> Decoded {
+  let decision: Value = match serde_json::from_str(answer.trim()) {
+    Ok(decision) => decision,
+    Err(error) => {
+      return Decoded::Invalid(format!(
+        "the reply is not the requested JSON object ({error})"
+      ));
+    }
+  };
+  let Some(arguments) = decision
     .get("arguments")
     .filter(|arguments| arguments.is_object())
-    .ok_or("Missing tool arguments")?
-    .clone();
-  Ok(match decision["tool"].as_str() {
-    Some(name) => Decoded::Call(ToolCall {
+  else {
+    return Decoded::Invalid("missing object `arguments`".into());
+  };
+  match decision["tool"].as_str() {
+    Some(name) => Decoded::Calls(vec![ToolCall {
       id: String::new(),
       name: name.to_owned(),
-      arguments,
-    }),
+      arguments: arguments.clone(),
+    }]),
     None => Decoded::Invalid("missing tool name".into()),
-  })
+  }
 }
 
 /// `FERRET_TOOL {"tool": name, ...arguments}` written as text.
@@ -141,11 +144,11 @@ fn decode_text(answer: &str) -> Decoded {
     Err(error) => return Decoded::Invalid(error.to_string()),
   };
   match arguments.remove("tool") {
-    Some(Value::String(name)) => Decoded::Call(ToolCall {
+    Some(Value::String(name)) => Decoded::Calls(vec![ToolCall {
       id: String::new(),
       name,
       arguments: arguments.into(),
-    }),
+    }]),
     _ => Decoded::Invalid("missing field `tool`".into()),
   }
 }
@@ -228,42 +231,38 @@ mod tests {
   #[test]
   fn replies_decode_for_each_strategy() {
     let text = r#"FERRET_TOOL {"tool":"read","path":"a.txt"}"#;
-    let expected = Decoded::Call(ToolCall {
+    let expected = Decoded::Calls(vec![ToolCall {
       id: String::new(),
       ..call()
-    });
-    assert_eq!(Strategy::TextProtocol.decode(text, None).unwrap(), expected);
-    assert_eq!(Strategy::Native.decode(text, None).unwrap(), expected);
+    }]);
+    assert_eq!(Strategy::TextProtocol.decode(text, Vec::new()), expected);
+    assert_eq!(Strategy::Native.decode(text, Vec::new()), expected);
     assert_eq!(
-      Strategy::Native.decode("", Some(call())).unwrap(),
-      Decoded::Call(call())
+      Strategy::Native.decode("", vec![call(), call()]),
+      Decoded::Calls(vec![call(), call()])
     );
     assert_eq!(
-      Strategy::TextProtocol.decode("Done.", None).unwrap(),
+      Strategy::TextProtocol.decode("Done.", Vec::new()),
       Decoded::Answer
     );
-    assert!(matches!(
-      Strategy::TextProtocol
-        .decode("FERRET_TOOL {oops", None)
-        .unwrap(),
-      Decoded::Invalid(_)
-    ));
-    assert!(matches!(
-      Strategy::TextProtocol
-        .decode(r#"FERRET_TOOL {"path":"a"}"#, None)
-        .unwrap(),
-      Decoded::Invalid(_)
-    ));
+    for invalid in ["FERRET_TOOL {oops", r#"FERRET_TOOL {"path":"a"}"#] {
+      assert!(matches!(
+        Strategy::TextProtocol.decode(invalid, Vec::new()),
+        Decoded::Invalid(_)
+      ));
+    }
     let structured = r#"{"tool":"read","arguments":{"path":"a.txt"}}"#;
     assert_eq!(
-      Strategy::JsonSchema.decode(structured, None).unwrap(),
+      Strategy::JsonSchema.decode(structured, Vec::new()),
       expected
     );
-    assert!(Strategy::JsonSchema.decode("plain text", None).is_err());
-    assert!(
-      Strategy::JsonSchema
-        .decode(r#"{"tool":"read"}"#, None)
-        .is_err()
-    );
+    // A structured reply that is not the requested object is reported back
+    // instead of ending the turn.
+    for invalid in ["plain text", r#"{"tool":"read"}"#] {
+      assert!(matches!(
+        Strategy::JsonSchema.decode(invalid, Vec::new()),
+        Decoded::Invalid(_)
+      ));
+    }
   }
 }

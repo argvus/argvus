@@ -42,12 +42,15 @@ pub enum StreamEvent<'a> {
   Reasoning(&'a str),
   Metrics(Metrics),
   /// A native tool call, complete once the stream ended. Its id is empty
-  /// when the runtime does not assign one.
+  /// when the runtime does not assign one. Arguments that are not valid
+  /// JSON arrive as the raw text, for the agent to report to the model.
   ToolCall(ToolCall),
 }
 
-/// A native tool call assembled from streamed fragments. OpenAI-style
-/// streams split the arguments into string pieces; Ollama sends an object.
+/// Calls one reply may request.
+const CALL_LIMIT: usize = 32;
+
+/// A native tool call assembled from streamed fragments.
 #[derive(Default)]
 struct PendingCall {
   id: String,
@@ -73,19 +76,55 @@ impl PendingCall {
     }
   }
 
-  fn finish(self) -> Result<Option<ToolCall>> {
+  fn finish(self) -> Option<ToolCall> {
     if self.name.is_empty() {
-      return Ok(None);
+      return None;
     }
-    let arguments: Value = serde_json::from_str(&self.arguments)?;
-    if !arguments.is_object() {
-      return Err("Invalid tool arguments".into());
-    }
-    Ok(Some(ToolCall {
+    let arguments = if self.arguments.trim().is_empty() {
+      Value::Object(serde_json::Map::new())
+    } else {
+      serde_json::from_str(&self.arguments).unwrap_or(Value::String(self.arguments))
+    };
+    Some(ToolCall {
       id: self.id,
       name: self.name,
       arguments,
-    }))
+    })
+  }
+}
+
+/// The calls of one reply. OpenAI-style streams send each call in string
+/// pieces tagged with its `index`; Ollama sends every call whole.
+#[derive(Default)]
+struct PendingCalls(Vec<PendingCall>);
+
+impl PendingCalls {
+  fn absorb(&mut self, fragment: &Value, ollama: bool) -> Result<()> {
+    let starts = |field: &Value| field.as_str().is_some_and(|text| !text.is_empty());
+    let position = match fragment["index"].as_u64() {
+      _ if ollama => self.0.len(),
+      Some(index) => usize::try_from(index).unwrap_or(usize::MAX),
+      None
+        if self.0.is_empty()
+          || starts(&fragment["id"])
+          || starts(&fragment["function"]["name"]) =>
+      {
+        self.0.len()
+      }
+      None => self.0.len() - 1,
+    };
+    if position >= CALL_LIMIT {
+      return Err("The model requested too many tools in one step".into());
+    }
+    if position >= self.0.len() {
+      self.0.resize_with(position + 1, PendingCall::default);
+    }
+    self.0[position].absorb(fragment);
+    Ok(())
+  }
+
+  fn finish(self) -> Vec<ToolCall> {
+    self.0.into_iter().filter_map(PendingCall::finish).collect()
   }
 }
 
@@ -150,10 +189,13 @@ fn wire_messages(messages: &[Message], ollama: bool) -> Value {
         .iter()
         .map(|call| {
           names.insert(call.id.as_str(), call.name.as_str());
-          let arguments = if ollama {
-            call.arguments.clone()
-          } else {
-            json!(call.arguments.to_string())
+          // Malformed arguments are kept as their raw text: OpenAI-style
+          // servers receive it unchanged, Ollama an empty object.
+          let arguments = match &call.arguments {
+            Value::Object(_) if ollama => call.arguments.clone(),
+            _ if ollama => json!({}),
+            Value::String(raw) => json!(raw),
+            arguments => json!(arguments.to_string()),
           };
           json!({"id": call.id, "type": "function", "function": {"name": call.name, "arguments": arguments}})
         })
@@ -639,9 +681,12 @@ impl Runtime {
     request: reqwest::RequestBuilder,
     update: &mut dyn FnMut(StreamEvent<'_>),
   ) -> Result<()> {
-    let mut call = PendingCall::default();
-    stream_lines(request, |line| self.read_chat_line(line, &mut call, update)).await?;
-    if let Some(call) = call.finish()? {
+    let mut calls = PendingCalls::default();
+    stream_lines(request, |line| {
+      self.read_chat_line(line, &mut calls, update)
+    })
+    .await?;
+    for call in calls.finish() {
       update(StreamEvent::ToolCall(call));
     }
     Ok(())
@@ -650,7 +695,7 @@ impl Runtime {
   fn read_chat_line(
     &self,
     line: &str,
-    call: &mut PendingCall,
+    calls: &mut PendingCalls,
     update: &mut dyn FnMut(StreamEvent<'_>),
   ) -> Result<bool> {
     let payload = if self.ollama {
@@ -675,13 +720,8 @@ impl Runtime {
     } else {
       &chunk["choices"][0]["delta"]
     };
-    if let Some(calls) = delta["tool_calls"].as_array() {
-      for fragment in calls {
-        if calls.len() > 1 || fragment["index"].as_u64().unwrap_or(0) > 0 {
-          return Err("Only one tool per step is supported".into());
-        }
-        call.absorb(fragment);
-      }
+    for fragment in delta["tool_calls"].as_array().into_iter().flatten() {
+      calls.absorb(fragment, self.ollama)?;
     }
     let part = if self.ollama {
       &chunk["message"]["content"]
@@ -947,6 +987,7 @@ mod tests {
     let server = serve_once(
       listener,
       b"data: {\"choices\":[{\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"abc\",\"type\":\"function\",\"function\":{\"name\":\"re\",\"arguments\":\"{\\\"pa\"}}]}}]}\n\n\
+        data: {\"choices\":[{\"delta\":{\"tool_calls\":[{\"index\":1,\"id\":\"def\",\"type\":\"function\",\"function\":{\"name\":\"list\",\"arguments\":\"{\\\"path\\\":\"}}]}}]}\n\n\
         data: {\"choices\":[{\"delta\":{\"tool_calls\":[{\"index\":0,\"function\":{\"name\":\"ad\",\"arguments\":\"th\\\":\\\"a.txt\\\"}\"}}]}}]}\n\n\
         data: [DONE]\n\n",
     );
@@ -969,14 +1010,30 @@ mod tests {
     let body = server.join().unwrap();
     assert_eq!(body["tools"], declarations);
     assert_eq!(body["parallel_tool_calls"], false);
+    // Two interleaved calls; the unfinished arguments of the second stay as
+    // text for the agent to report.
     assert_eq!(
       calls,
-      [ToolCall {
-        id: "abc".into(),
-        name: "read".into(),
-        arguments: json!({"path": "a.txt"}),
-      }]
+      [
+        ToolCall {
+          id: "abc".into(),
+          name: "read".into(),
+          arguments: json!({"path": "a.txt"}),
+        },
+        ToolCall {
+          id: "def".into(),
+          name: "list".into(),
+          arguments: json!("{\"path\":"),
+        }
+      ]
     );
+    let wire = wire_messages(&[Message::tool_request(calls[1].clone())], false);
+    assert_eq!(
+      wire[0]["tool_calls"][0]["function"]["arguments"],
+      "{\"path\":"
+    );
+    let wire = wire_messages(&[Message::tool_request(calls[1].clone())], true);
+    assert_eq!(wire[0]["tool_calls"][0]["function"]["arguments"], json!({}));
   }
 
   /// Accept one HTTP request and return the socket, the request line and
@@ -1056,7 +1113,7 @@ mod tests {
     let server = serve_ollama(
       listener,
       r#"{"capabilities":["completion","tools"]}"#,
-      b"{\"message\":{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"list\",\"arguments\":{\"path\":\".\"}}}]},\"done\":false}\n\
+      b"{\"message\":{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"index\":0,\"name\":\"list\",\"arguments\":{\"path\":\".\"}}},{\"function\":{\"index\":1,\"name\":\"read\",\"arguments\":{\"path\":\"a\"}}}]},\"done\":false}\n\
         {\"message\":{\"role\":\"assistant\",\"content\":\"\"},\"done\":true,\"eval_count\":4,\"eval_duration\":1000000000}\n",
     );
     let runtime = fake_runtime(endpoint, true);
@@ -1098,13 +1155,21 @@ mod tests {
       json!({"path": "a"})
     );
     assert_eq!(body["messages"][2]["tool_name"], "read");
+    // Ollama ignores `parallel_tool_calls` and may send several calls.
     assert_eq!(
       calls,
-      [ToolCall {
-        id: String::new(),
-        name: "list".into(),
-        arguments: json!({"path": "."}),
-      }]
+      [
+        ToolCall {
+          id: String::new(),
+          name: "list".into(),
+          arguments: json!({"path": "."}),
+        },
+        ToolCall {
+          id: String::new(),
+          name: "read".into(),
+          arguments: json!({"path": "a"}),
+        }
+      ]
     );
     assert_eq!(metrics.unwrap().output_tokens_per_second, Some(4.0));
   }

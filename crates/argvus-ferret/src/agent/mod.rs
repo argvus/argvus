@@ -34,9 +34,11 @@ pub const MAX_STEPS: usize = 16;
 const CHOOSE_TOOL_PROMPT: &str = "Choose the appropriate tool for the requested task. Return JSON of the form {\"tool\":\"write\",\"arguments\":{\"path\":\"filename\",\"content\":\"file contents\"}} for file creation. Never prefix a relative filename with a slash. For other operations choose the corresponding tool.";
 /// Sent when the model answers in text while implementing a plan.
 const SELECT_ACTION_PROMPT: &str = "Select the next actual local operation to implement my request. Return only its JSON object with tool and arguments at top level. Use the exact project-relative path I requested.";
-/// Sent when Plan asks for a tool that changes the system.
+/// The result of a Plan call to a tool that changes the system.
 const PLAN_ONLY_PROMPT: &str =
   "Return the proposed plan in Markdown. This operation is unavailable in Plan mode.";
+/// The result of a call that came after the turn stopped.
+const NOT_RUN: &str = "Not run: the turn stopped before this call.";
 
 /// How the tools travel in one request.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -205,15 +207,19 @@ pub fn run_turn(
 struct Reply {
   strategy: Strategy,
   answer: String,
-  native: Option<ToolCall>,
+  native: Vec<ToolCall>,
   /// The reply was shown while it streamed.
   streamed: bool,
 }
 
-/// How a tool call leaves the turn.
-enum CallEnd {
-  Continue,
-  Stop(Stop),
+/// What became of one tool call.
+enum Called {
+  /// The model receives `output`; the turn goes on.
+  Result { output: String, is_error: bool },
+  /// The model receives `output` and the turn ends with `stop`.
+  Last { output: String, stop: Stop },
+  /// The call did not run and the turn ends.
+  Interrupted(Stop),
 }
 
 struct Turn<'a> {
@@ -235,6 +241,8 @@ struct Turn<'a> {
   force_call: bool,
   /// The turn implements a plan and no tool has succeeded yet.
   awaiting_action: bool,
+  /// `ToolStarted` was sent for the call being handled.
+  announced: bool,
   declarations: Value,
   schema: Value,
 }
@@ -258,6 +266,7 @@ impl<'a> Turn<'a> {
       next_call,
       force_call: config.require_action,
       awaiting_action: config.require_action,
+      announced: false,
       declarations,
       schema,
       config,
@@ -289,14 +298,11 @@ impl<'a> Turn<'a> {
         return Stop::Canceled;
       }
       let answer = strip_thinking(reply.answer);
-      let decoded = match reply.strategy.decode(&answer, reply.native) {
-        Ok(decoded) => decoded,
-        Err(error) => return Stop::Failed(error.to_string()),
-      };
+      let decoded = reply.strategy.decode(&answer, reply.native);
       if reply.strategy == Strategy::JsonSchema {
         self.force_call = false;
       }
-      let call = match decoded {
+      let calls = match decoded {
         Decoded::Answer if self.awaiting_action => {
           self.force_call = true;
           self
@@ -317,21 +323,86 @@ impl<'a> Turn<'a> {
           self.retry_invalid(&reason);
           continue;
         }
-        Decoded::Call(call) => call,
+        Decoded::Calls(calls) => calls,
       };
-      let Some(tool) = tools::find(&call.name) else {
-        self.retry_invalid(&format!("unknown tool `{}`", call.name));
-        continue;
-      };
-      if let Err(reason) = tool.validate(&call.arguments) {
-        self.retry_invalid(&reason);
-        continue;
-      }
-      if let CallEnd::Stop(stop) = self.call_tool(tool, call, events, approver, canceled) {
+      if let Some(stop) = self.run_calls(calls, events, approver, canceled) {
         return stop;
       }
     }
     Stop::StepLimit
+  }
+
+  /// Run the calls of one step in order, each with its own approval, and
+  /// record every call with its result. A call that cannot run is answered
+  /// with an error the model can act on. Calls after a stop are answered as
+  /// not run, unless none of the step's calls ran, in which case the step
+  /// leaves no trace.
+  fn run_calls(
+    &mut self,
+    calls: Vec<ToolCall>,
+    events: &mut dyn FnMut(AgentEvent),
+    approver: &dyn Approver,
+    canceled: &AtomicBool,
+  ) -> Option<Stop> {
+    let mut requested = Vec::with_capacity(calls.len());
+    let mut results = Vec::with_capacity(calls.len());
+    let mut stop = None;
+    let mut any_valid = false;
+    for mut call in calls {
+      if call.id.is_empty() {
+        call.id = format!("call_{}", self.next_call);
+      }
+      self.next_call += 1;
+      self.announced = false;
+      let (output, is_error) = if stop.is_some() {
+        (NOT_RUN.to_owned(), true)
+      } else {
+        any_valid |= self.is_valid(&call);
+        match self.call_tool(&call, events, approver, canceled) {
+          Called::Result { output, is_error } => (output, is_error),
+          Called::Last { output, stop: end } => {
+            stop = Some(end);
+            (output, true)
+          }
+          Called::Interrupted(end) if results.is_empty() => return Some(end),
+          Called::Interrupted(end) => {
+            stop = Some(end);
+            (NOT_RUN.to_owned(), true)
+          }
+        }
+      };
+      if stop.is_none() && canceled.load(Ordering::Relaxed) {
+        stop = Some(Stop::Canceled);
+      }
+      let result = Message::tool_result(call.id.clone(), output.clone(), is_error);
+      if !self.announced {
+        events(AgentEvent::ToolStarted(call.clone()));
+      }
+      events(AgentEvent::ToolFinished {
+        id: call.id.clone(),
+        output,
+        is_error,
+      });
+      requested.push(call);
+      results.push(result);
+    }
+    if !any_valid {
+      self.force_call = true;
+    }
+    let request = Message {
+      tool_calls: requested,
+      ..Message::new(Role::Assistant, "")
+    };
+    self.transcript.push(request.clone());
+    self.transcript.extend(results.iter().cloned());
+    self.produced.push(request);
+    self.produced.extend(results);
+    stop
+  }
+
+  /// The call names a known tool with arguments that match its fields.
+  fn is_valid(&self, call: &ToolCall) -> bool {
+    tools::find(&call.name).is_some_and(|tool| check_arguments(tool, &call.arguments).is_ok())
   }
 
   /// Ask the model for one step, falling back to the text protocol when the
@@ -364,7 +435,7 @@ impl<'a> Turn<'a> {
       let mut reply = Reply {
         strategy,
         answer: String::new(),
-        native: None,
+        native: Vec::new(),
         streamed: false,
       };
       // A plan streams as soon as it starts with a heading, unless the model
@@ -388,7 +459,7 @@ impl<'a> Turn<'a> {
             reply.streamed = true;
           }
         }
-        StreamEvent::ToolCall(call) => reply.native = Some(call),
+        StreamEvent::ToolCall(call) => reply.native.push(call),
         StreamEvent::Reasoning(text) => events(AgentEvent::Reasoning(text.to_owned())),
         StreamEvent::Metrics(metrics) => events(AgentEvent::Metrics(metrics)),
       });
@@ -436,25 +507,33 @@ impl<'a> Turn<'a> {
     Ok(())
   }
 
-  /// Tell the model what was wrong with its call and require a structured
-  /// step.
+  /// Tell the model what was wrong with a reply that names no tool and
+  /// require a structured step.
   fn retry_invalid(&mut self, reason: &str) {
-    self.transcript.push(Message::new(
-      Role::User,
-      format!("Invalid tool call: {reason}. Retry using the declared fields."),
-    ));
+    self
+      .transcript
+      .push(Message::new(Role::User, invalid_call(reason)));
     self.force_call = true;
   }
 
-  /// Approve, run and record one valid tool call.
+  /// Check, approve and run one tool call.
   fn call_tool(
     &mut self,
-    tool: &'static dyn Tool,
-    mut call: ToolCall,
+    call: &ToolCall,
     events: &mut dyn FnMut(AgentEvent),
     approver: &dyn Approver,
     canceled: &AtomicBool,
-  ) -> CallEnd {
+  ) -> Called {
+    let failure = |output: String| Called::Result {
+      output,
+      is_error: true,
+    };
+    let Some(tool) = tools::find(&call.name) else {
+      return failure(invalid_call(&format!("unknown tool `{}`", call.name)));
+    };
+    if let Err(reason) = check_arguments(tool, &call.arguments) {
+      return failure(invalid_call(&reason));
+    }
     let TurnConfig {
       build,
       permission,
@@ -463,15 +542,8 @@ impl<'a> Turn<'a> {
     } = self.config;
     let access = tool.access(&call.arguments);
     if !build && access != Access::Read {
-      self
-        .transcript
-        .push(Message::new(Role::User, PLAN_ONLY_PROMPT));
-      return CallEnd::Continue;
+      return failure(PLAN_ONLY_PROMPT.into());
     }
-    if call.id.is_empty() {
-      call.id = format!("call_{}", self.next_call);
-    }
-    self.next_call += 1;
     // The stored call keeps the model's arguments; execution uses paths
     // relative to the directory they resolve against.
     let mut arguments = call.arguments.clone();
@@ -496,7 +568,7 @@ impl<'a> Turn<'a> {
     let changed = if build {
       match tool.prepare(&arguments, &mut context) {
         Ok(changed) => changed,
-        Err(error) => return CallEnd::Stop(Stop::Failed(error.to_string())),
+        Err(error) => return failure(format!("Tool failed: {error}")),
       }
     } else {
       false
@@ -510,14 +582,9 @@ impl<'a> Turn<'a> {
       changed,
       automatic_network: policy::is_automatic_network(permission, command),
     });
-    let approval = match decision {
-      Decision::Allow => Ok(()),
-      Decision::Deny(_) => {
-        self
-          .transcript
-          .push(Message::new(Role::User, PLAN_ONLY_PROMPT));
-        return CallEnd::Continue;
-      }
+    match decision {
+      Decision::Allow => {}
+      Decision::Deny(_) => return failure(PLAN_ONLY_PROMPT.into()),
       Decision::Ask(reason) => {
         let target = (reason == ApprovalReason::OverwriteChanged)
           .then(|| arguments.get("path").and_then(Value::as_str))
@@ -525,48 +592,42 @@ impl<'a> Turn<'a> {
           .map(|path| tool_root.join(path));
         let prompt = ApprovalPrompt {
           reason,
-          call: &call,
+          call,
           project: root,
           target,
         };
         match approver.ask(&prompt, canceled) {
-          ApprovalReply::Approved => Ok(()),
-          ApprovalReply::Declined(reason) => Err(reason),
-          ApprovalReply::Canceled => return CallEnd::Stop(Stop::Canceled),
+          ApprovalReply::Approved => {}
+          ApprovalReply::Declined(reason) => {
+            if self.awaiting_action {
+              self.force_call = true;
+            }
+            return Called::Last {
+              output: format!("Tool failed: {reason}"),
+              stop: Stop::Declined,
+            };
+          }
+          ApprovalReply::Canceled => return Called::Interrupted(Stop::Canceled),
         }
       }
-    };
-    let declined = approval.is_err();
-    events(AgentEvent::ToolStarted(call.clone()));
-    let outcome = approval.and_then(|()| {
-      tool
-        .run(&arguments, &mut context)
-        .map_err(|error| error.to_string())
-    });
-    if outcome.is_ok() {
-      self.awaiting_action = false;
-      self.edited_files |= access.edits_files();
-    } else if self.awaiting_action {
-      self.force_call = true;
     }
-    let (output, is_error) = match outcome {
-      Ok(output) => (output, false),
-      Err(reason) => (format!("Tool failed: {reason}"), true),
-    };
-    let id = call.id.clone();
-    let request = Message::tool_request(call);
-    let result = Message::tool_result(id.clone(), output.clone(), is_error);
-    self.transcript.extend([request.clone(), result.clone()]);
-    self.produced.extend([request, result]);
-    events(AgentEvent::ToolFinished {
-      id,
-      output,
-      is_error,
-    });
-    if declined {
-      CallEnd::Stop(Stop::Declined)
-    } else {
-      CallEnd::Continue
+    events(AgentEvent::ToolStarted(call.clone()));
+    self.announced = true;
+    match tool.run(&arguments, &mut context) {
+      Ok(output) => {
+        self.awaiting_action = false;
+        self.edited_files |= access.edits_files();
+        Called::Result {
+          output,
+          is_error: false,
+        }
+      }
+      Err(error) => {
+        if self.awaiting_action {
+          self.force_call = true;
+        }
+        failure(format!("Tool failed: {error}"))
+      }
     }
   }
 
@@ -586,6 +647,24 @@ impl<'a> Turn<'a> {
       messages: self.produced,
       stop,
     }
+  }
+}
+
+/// What the model reads about a call it must correct.
+fn invalid_call(reason: &str) -> String {
+  format!("Invalid tool call: {reason}. Retry using the declared fields.")
+}
+
+/// Check the arguments of a call. Native arguments that were not valid JSON
+/// arrive as the raw text, so the model learns what was wrong with them.
+fn check_arguments(tool: &dyn Tool, arguments: &Value) -> Result<(), String> {
+  match arguments {
+    Value::Object(_) => tool.validate(arguments),
+    Value::String(raw) => Err(match serde_json::from_str::<Value>(raw) {
+      Err(error) => format!("the arguments are not valid JSON ({error})"),
+      Ok(_) => "the arguments must be one JSON object".into(),
+    }),
+    _ => Err("the arguments must be one JSON object".into()),
   }
 }
 
