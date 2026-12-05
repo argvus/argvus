@@ -10,6 +10,9 @@ pub struct Style {
   pub emphasis: bool,
   pub code: bool,
   pub link: bool,
+  /// The ```` ``` ```` lines around a fenced code block. They stay visible so
+  /// a copied answer keeps its Markdown, as in `llama-cli`.
+  pub fence: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -42,6 +45,11 @@ impl Language {
 pub fn render(markdown: &str, mut emit: impl FnMut(&str, Style)) {
   let mut style = Style::default();
   let mut next_number: Vec<Option<u64>> = Vec::new();
+  let mut fenced = false;
+  let fence = Style {
+    fence: true,
+    ..Style::default()
+  };
   for event in Parser::new_ext(
     markdown,
     Options::ENABLE_TABLES | Options::ENABLE_STRIKETHROUGH,
@@ -49,12 +57,17 @@ pub fn render(markdown: &str, mut emit: impl FnMut(&str, Style)) {
     match event {
       Event::Start(Tag::Strong) => style.bold = true,
       Event::Start(Tag::Emphasis) => style.emphasis = true,
-      Event::Start(Tag::Heading { level, .. }) => style.heading = level as u8,
+      Event::Start(Tag::Heading { level, .. }) => {
+        style.heading = level as u8;
+        emit(&format!("{} ", "#".repeat(level as usize)), style);
+      }
       Event::Start(Tag::CodeBlock(kind)) => {
-        style.code = true;
         if let pulldown_cmark::CodeBlockKind::Fenced(info) = kind {
+          emit(&format!("```{info}\n"), fence);
           style.language = Language::from_info(&info);
+          fenced = true;
         }
+        style.code = true;
       }
       Event::Start(Tag::BlockQuote(_)) => emit("│ ", style),
       Event::Start(Tag::Link { .. }) => style.link = true,
@@ -76,6 +89,9 @@ pub fn render(markdown: &str, mut emit: impl FnMut(&str, Style)) {
       Event::End(TagEnd::CodeBlock) => {
         style.code = false;
         style.language = None;
+        if std::mem::take(&mut fenced) {
+          emit("```\n", fence);
+        }
         emit("\n", style);
       }
       Event::End(TagEnd::Link) => style.link = false,
@@ -130,5 +146,25 @@ mod tests {
         .iter()
         .any(|(text, style)| text.contains("let value") && style.language == Some(Language::Rust))
     );
+  }
+
+  #[test]
+  fn fences_and_heading_markers_stay_visible() {
+    let mut text = String::new();
+    let mut fences = Vec::new();
+    render(
+      "## Find files\n\n```bash\nfind . -name '*.rs'\n```\n",
+      |chunk, style| {
+        text.push_str(chunk);
+        if style.fence {
+          fences.push(chunk.to_owned());
+        }
+      },
+    );
+    assert_eq!(
+      text,
+      "## Find files\n\n```bash\nfind . -name '*.rs'\n```\n\n"
+    );
+    assert_eq!(fences, ["```bash\n", "```\n"]);
   }
 }

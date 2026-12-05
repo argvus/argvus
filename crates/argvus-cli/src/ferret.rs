@@ -543,6 +543,7 @@ impl Chat {
       );
     }
     let options = self.settings.layers(model_name).effective();
+    let context = options.context_for(model.backend());
     let model_lock = self.directory.join("inference.lock");
     let (sender, events) = mpsc::channel();
     let canceled = Arc::new(AtomicBool::new(false));
@@ -596,7 +597,7 @@ impl Chat {
                   return;
                 }
                 StreamEvent::Reasoning(_) => return,
-                StreamEvent::Metrics(metrics) => match metrics_progress(&metrics) {
+                StreamEvent::Metrics(metrics) => match metrics_progress(&metrics, context) {
                   Some(progress) => Update::Progress(progress),
                   None => return,
                 },
@@ -754,6 +755,7 @@ impl Chat {
     mut messages: Vec<Message>,
   ) -> Result<(), Failure> {
     let options = self.settings.layers(model_name).effective();
+    let context = options.context_for(model.backend());
     let model_lock = self.directory.join("inference.lock");
     let (sender, events) = mpsc::channel();
     let canceled = Arc::new(AtomicBool::new(false));
@@ -776,7 +778,7 @@ impl Chat {
           runtime.chat_events(&model, &options, &messages, &worker_cancel, |event| {
             let update = match event {
               StreamEvent::Text(text) => Update::Token(text.to_owned()),
-              StreamEvent::Metrics(metrics) => match metrics_progress(&metrics) {
+              StreamEvent::Metrics(metrics) => match metrics_progress(&metrics, context) {
                 Some(progress) => Update::Progress(progress),
                 None => return,
               },
@@ -1305,19 +1307,40 @@ fn fit_context(
   Ok(())
 }
 
-/// Token counts and speed reported after a response.
-fn metrics_progress(metrics: &argvus_ferret::inference::Metrics) -> Option<String> {
-  let mut values = Vec::new();
-  if let Some(tokens) = metrics.prompt_tokens {
-    values.push(format!("{}: {tokens}", tr("prompt_tokens")));
+/// Speed line shown after a response, in the form printed by `llama-cli`,
+/// followed by the context the conversation now occupies.
+fn metrics_progress(metrics: &argvus_ferret::inference::Metrics, context: u32) -> Option<String> {
+  metrics_line(metrics, context, tr("turn_metrics"), tr("context_usage"))
+}
+
+/// Fill the `{prompt}`/`{generation}` speed and `{used}`/`{total}` context
+/// templates. Missing rates show as a dash.
+fn metrics_line(
+  metrics: &argvus_ferret::inference::Metrics,
+  context: u32,
+  speed: &str,
+  usage: &str,
+) -> Option<String> {
+  let used = metrics.context_tokens();
+  if metrics.prompt_tokens_per_second.is_none()
+    && metrics.output_tokens_per_second.is_none()
+    && used.is_none()
+  {
+    return None;
   }
-  if let Some(tokens) = metrics.output_tokens {
-    values.push(format!("{}: {tokens}", tr("output_tokens")));
+  let rate = |value: Option<f64>| value.map_or_else(|| "—".to_owned(), |rate| format!("{rate:.1}"));
+  let mut line = speed
+    .replace("{prompt}", &rate(metrics.prompt_tokens_per_second))
+    .replace("{generation}", &rate(metrics.output_tokens_per_second));
+  if let Some(used) = used {
+    line.push_str(" · ");
+    line.push_str(
+      &usage
+        .replace("{used}", &used.to_string())
+        .replace("{total}", &context.to_string()),
+    );
   }
-  if let Some(rate) = metrics.output_tokens_per_second {
-    values.push(format!("{rate:.1} tokens/s"));
-  }
-  (!values.is_empty()).then(|| values.join(" · "))
+  Some(line)
 }
 
 /// Prompt tokens available after reserving room for the reply: `max_tokens`
@@ -1347,6 +1370,47 @@ fn inference_lock(path: &Path) -> Result<std::fs::File, WorkerError> {
     return Err(tr("inference_busy").into());
   }
   Ok(file)
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+  use argvus_ferret::inference::Metrics;
+
+  #[test]
+  fn metrics_show_speed_like_llama_cli_and_the_context_use() {
+    let metrics = Metrics {
+      prompt_tokens: Some(12),
+      cached_tokens: Some(30),
+      output_tokens: Some(5),
+      prompt_tokens_per_second: Some(42.71),
+      output_tokens_per_second: Some(14.84),
+    };
+    let speed = "[ Prompt: {prompt} t/s | Generation: {generation} t/s ]";
+    let usage = "Context: {used}/{total}";
+    assert_eq!(
+      metrics_line(&metrics, 4096, speed, usage).as_deref(),
+      Some("[ Prompt: 42.7 t/s | Generation: 14.8 t/s ] · Context: 47/4096")
+    );
+    let speed_only = Metrics {
+      output_tokens_per_second: Some(9.0),
+      ..Metrics::default()
+    };
+    assert_eq!(
+      metrics_line(&speed_only, 4096, speed, usage).as_deref(),
+      Some("[ Prompt: — t/s | Generation: 9.0 t/s ]")
+    );
+    assert_eq!(metrics_line(&Metrics::default(), 4096, speed, usage), None);
+  }
+
+  #[test]
+  fn reply_budget_reserves_the_limit_or_a_quarter_of_the_context() {
+    let mut options = Options::default();
+    let model = Model::Gguf(PathBuf::from("/m.gguf"));
+    assert_eq!(reply_budget(&options, &model), 3072);
+    options.sampling.max_tokens = Some(512);
+    assert_eq!(reply_budget(&options, &model), 3584);
+  }
 }
 
 #[cfg(test)]

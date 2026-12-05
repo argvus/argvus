@@ -222,6 +222,9 @@ fn render_markdown(
     if format.link {
       style = style.fg(theme.link).add_modifier(Modifier::UNDERLINED);
     }
+    if format.fence {
+      style = style.fg(theme.muted);
+    }
     for (index, part) in chunk.split('\n').enumerate() {
       if index > 0 {
         output.push(Line::default());
@@ -229,12 +232,6 @@ fn render_markdown(
       if !part.is_empty()
         && let Some(line) = output.last_mut()
       {
-        if plan && format.heading > 0 && line.spans.is_empty() {
-          line.spans.push(Span::styled(
-            format!("{} ", "#".repeat(format.heading.into())),
-            style,
-          ));
-        }
         if let Some(language) = format.language {
           let mut end = 0;
           for token in syntax_pattern(language).captures_iter(part) {
