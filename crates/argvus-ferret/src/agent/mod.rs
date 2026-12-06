@@ -367,6 +367,8 @@ impl<'a> Turn<'a> {
       .iter()
       .map(|message| message.tool_calls.len())
       .sum();
+    // Files earlier turns wrote stay known while they are unchanged.
+    let project_reads = tools::known_files(&messages, config.root);
     let (system, transcript): (Vec<_>, Vec<_>) = messages
       .into_iter()
       .partition(|message| message.role == Role::System);
@@ -381,7 +383,7 @@ impl<'a> Turn<'a> {
       produced: Vec::new(),
       visible: String::new(),
       edited_files: false,
-      project_reads: HashMap::new(),
+      project_reads,
       external_reads: HashMap::new(),
       next_call,
       force_call: config.require_action,

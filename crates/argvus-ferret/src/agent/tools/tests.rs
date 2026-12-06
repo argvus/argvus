@@ -2,6 +2,7 @@ use std::fs;
 use std::os::unix::fs::symlink;
 
 use super::*;
+use crate::{Message, Role, ToolCall};
 
 fn context<'a>(
   root: &'a Path,
@@ -192,13 +193,20 @@ fn edits_replace_one_exact_match_of_a_file_that_was_read() {
   fs::write(root.join("a.rs"), "let threads = 4;\nlet batch = 4;\n").unwrap();
   let mut reads = HashMap::new();
   let edit = |old: &str, new: &str| json!({"path": "a.rs", "old_string": old, "new_string": new});
-  // Without a read first.
-  let error = call(root, &mut reads, "edit", edit("threads = 4", "threads = 8")).unwrap_err();
-  assert!(error.to_string().contains("Read the file"), "{error}");
-  call(root, &mut reads, "read", json!({"path": "a.rs"})).unwrap();
-  // Not found and ambiguous.
+  // Without a read, a missing text is refused with the contents, which
+  // then count as read; the next refusal only names the problem.
+  let error = call(root, &mut reads, "edit", edit("threads = 5", "x")).unwrap_err();
+  assert!(
+    error
+      .to_string()
+      .ends_with("Current content:\nlet threads = 4;\nlet batch = 4;\n"),
+    "{error}"
+  );
+  assert!(reads.contains_key(Path::new("a.rs")));
   let error = call(root, &mut reads, "edit", edit("threads = 5", "x")).unwrap_err();
   assert!(error.to_string().contains("not found"), "{error}");
+  assert!(!error.to_string().contains("Current content"), "{error}");
+  // Ambiguous.
   let error = call(root, &mut reads, "edit", edit("= 4", "= 8")).unwrap_err();
   assert!(error.to_string().contains("appears 2 times"), "{error}");
   assert_eq!(
@@ -498,4 +506,164 @@ fn long_results_are_cut_with_a_note() {
   let kept = cut.split("\n[truncated: ").next().unwrap();
   assert!(kept.len() <= OUTPUT_LIMIT);
   assert!(cut.ends_with(&format!("[truncated: {} bytes]", long.len() - kept.len())));
+}
+
+#[test]
+fn edits_of_an_unread_file_apply_a_unique_match() {
+  let project = tempfile::tempdir().unwrap();
+  let root = project.path();
+  fs::write(root.join("a.txt"), "alpha\nbeta\n").unwrap();
+  let mut reads = HashMap::new();
+  let arguments = json!({"path": "a.txt", "old_string": "beta", "new_string": "gamma"});
+  let report = call(root, &mut reads, "edit", arguments).unwrap();
+  assert!(report.starts_with("Edited a.txt\n"), "{report}");
+  assert_eq!(
+    fs::read_to_string(root.join("a.txt")).unwrap(),
+    "alpha\ngamma\n"
+  );
+  // The model saw one line, so replacing the whole file still needs the
+  // contents first.
+  assert!(!reads.contains_key(Path::new("a.txt")));
+  let write = json!({"path": "a.txt", "content": "lost\n"});
+  let error = call(root, &mut reads, "write", write).unwrap_err();
+  assert!(
+    error
+      .to_string()
+      .contains("Current content:\nalpha\ngamma\n"),
+    "{error}"
+  );
+}
+
+#[test]
+fn files_too_long_to_show_in_an_error_must_be_read_before_a_write() {
+  let project = tempfile::tempdir().unwrap();
+  let root = project.path();
+  let long: String = (1..=400).map(|line| format!("line {line}\n")).collect();
+  fs::write(root.join("long.txt"), &long).unwrap();
+  let mut reads = HashMap::new();
+  let write = json!({"path": "long.txt", "content": "short\n"});
+  for _ in 0..2 {
+    let error = call(root, &mut reads, "write", write.clone()).unwrap_err();
+    assert!(error.to_string().contains("read it"), "{error}");
+    assert!(!error.to_string().contains("line 1"), "{error}");
+  }
+  let missing = json!({"path": "long.txt", "old_string": "absent", "new_string": "x"});
+  let error = call(root, &mut reads, "edit", missing).unwrap_err();
+  assert!(!error.to_string().contains("Current content"), "{error}");
+  assert!(reads.is_empty());
+  assert_eq!(fs::read_to_string(root.join("long.txt")).unwrap(), long);
+}
+
+#[test]
+fn empty_files_are_filled_by_edit_or_write_and_errors_point_to_write() {
+  let project = tempfile::tempdir().unwrap();
+  let root = project.path();
+  let edit = |old: &str| json!({"path": "empty.txt", "old_string": old, "new_string": "william"});
+  fs::write(root.join("empty.txt"), "").unwrap();
+  let mut reads = HashMap::new();
+  // A text to replace cannot be in an empty file.
+  let error = call(root, &mut reads, "edit", edit("x")).unwrap_err();
+  assert_eq!(
+    error.to_string(),
+    "The file is empty: use write with the full content"
+  );
+  // An empty old_string fills it.
+  call(root, &mut reads, "edit", edit("")).unwrap();
+  assert_eq!(
+    fs::read_to_string(root.join("empty.txt")).unwrap(),
+    "william"
+  );
+  // Once it has content, an empty old_string is refused with a way out.
+  let error = call(root, &mut reads, "edit", edit("")).unwrap_err();
+  assert!(error.to_string().contains("use write"), "{error}");
+  // An existing blank file the model never read is simply written.
+  fs::write(root.join("blank.txt"), "\n").unwrap();
+  let mut fresh = HashMap::new();
+  let write = json!({"path": "blank.txt", "content": "william\n"});
+  let report = call(root, &mut fresh, "write", write).unwrap();
+  assert!(report.starts_with("Wrote blank.txt\n"), "{report}");
+  assert_eq!(
+    fs::read_to_string(root.join("blank.txt")).unwrap(),
+    "william\n"
+  );
+}
+
+#[test]
+fn writes_over_an_unread_file_show_it_and_the_repeated_call_replaces_it() {
+  let project = tempfile::tempdir().unwrap();
+  let root = project.path();
+  fs::write(root.join("notes.txt"), "keep me\n").unwrap();
+  let mut reads = HashMap::new();
+  let write = json!({"path": "notes.txt", "content": "new\n"});
+  let error = call(root, &mut reads, "write", write.clone()).unwrap_err();
+  assert!(
+    error.to_string().ends_with("Current content:\nkeep me\n"),
+    "{error}"
+  );
+  assert_eq!(
+    fs::read_to_string(root.join("notes.txt")).unwrap(),
+    "keep me\n"
+  );
+  call(root, &mut reads, "write", write).unwrap();
+  assert_eq!(fs::read_to_string(root.join("notes.txt")).unwrap(), "new\n");
+}
+
+#[test]
+fn known_files_replay_earlier_writes_while_the_disk_still_matches() {
+  let project = tempfile::tempdir().unwrap();
+  let root = project.path();
+  let request = |id: &str, name: &str, arguments: Value| Message {
+    tool_calls: vec![ToolCall {
+      id: id.into(),
+      name: name.into(),
+      arguments,
+    }],
+    ..Message::new(Role::Assistant, "")
+  };
+  let result = |id: &str, is_error: bool| Message::tool_result(id, "", is_error);
+  let absolute = root.join("b.txt").to_string_lossy().into_owned();
+  let messages = vec![
+    Message::new(Role::User, "create files"),
+    request("1", "write", json!({"path": "./a.txt", "content": ""})),
+    result("1", false),
+    request(
+      "2",
+      "edit",
+      json!({"path": "a.txt", "old_string": "", "new_string": "one one\n"}),
+    ),
+    result("2", false),
+    request(
+      "3",
+      "edit",
+      json!({"path": "a.txt", "old_string": "one", "new_string": "two", "replace_all": true}),
+    ),
+    result("3", false),
+    // A failed call changes nothing.
+    request("4", "write", json!({"path": "a.txt", "content": "lost"})),
+    result("4", true),
+    request("5", "write", json!({"path": absolute, "content": "b\n"})),
+    result("5", false),
+    request("6", "write", json!({"path": "c.txt", "content": "c\n"})),
+    result("6", false),
+    request("7", "write", json!({"path": "gone.txt", "content": "g"})),
+    result("7", false),
+    request("8", "delete", json!({"path": "gone.txt"})),
+    result("8", false),
+    request(
+      "9",
+      "write",
+      json!({"path": "/elsewhere/d.txt", "content": "d"}),
+    ),
+    result("9", false),
+  ];
+  fs::write(root.join("a.txt"), "two two\n").unwrap();
+  fs::write(root.join("b.txt"), "b\n").unwrap();
+  // Changed outside Ferret since it was written.
+  fs::write(root.join("c.txt"), "changed\n").unwrap();
+  fs::write(root.join("gone.txt"), "g").unwrap();
+  let known = known_files(&messages, root);
+  let mut paths: Vec<_> = known.keys().cloned().collect();
+  paths.sort();
+  assert_eq!(paths, [PathBuf::from("a.txt"), PathBuf::from("b.txt")]);
+  assert_eq!(known[Path::new("a.txt")], "two two\n");
 }

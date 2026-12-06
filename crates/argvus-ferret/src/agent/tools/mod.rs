@@ -24,6 +24,8 @@ mod delegate;
 mod files;
 mod search;
 
+pub(super) use files::known_files;
+
 /// Largest project file a tool reads, compares or searches.
 const FILE_LIMIT: u64 = 1 << 20;
 /// Bytes of one tool result sent back to the model.

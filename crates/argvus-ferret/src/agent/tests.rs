@@ -188,6 +188,8 @@ struct Harness {
   hooks: Hooks,
   /// Extension tools offered with Ferret's own.
   tools: Vec<&'static dyn Tool>,
+  /// Earlier turns, sent between the guidance and the new request.
+  history: Vec<Message>,
 }
 
 /// What `read` returns for the harness file `a.txt`.
@@ -205,6 +207,7 @@ impl Harness {
       grants: Grants::new(),
       hooks: Hooks::default(),
       tools: Vec::new(),
+      history: Vec::new(),
     }
   }
 
@@ -217,10 +220,12 @@ impl Harness {
     require_action: bool,
     canceled: &AtomicBool,
   ) -> (TurnOutcome, Vec<AgentEvent>) {
-    let messages = vec![
-      Message::new(Role::System, "Project guidance: keep it short."),
-      Message::new(Role::User, "do it"),
-    ];
+    let mut messages = vec![Message::new(
+      Role::System,
+      "Project guidance: keep it short.",
+    )];
+    messages.extend(self.history.iter().cloned());
+    messages.push(Message::new(Role::User, "do it"));
     let mut events = Vec::new();
     let profile = profile::built_in(profile::default_name(build)).unwrap();
     let config = TurnConfig {
@@ -1131,9 +1136,7 @@ fn edits_ask_with_a_diff_in_read_only_and_bad_edits_never_ask() {
   let backend = ScriptedBackend::new(
     true,
     vec![
-      // Without a read the edit fails before anyone is asked.
-      Reply::Call("edit", edit("alpha")),
-      Reply::Call("read", json!({"path": "a.txt"})),
+      // A text that is not in the file fails before anyone is asked.
       Reply::Call("edit", edit("missing")),
       Reply::Call("edit", edit("alpha")),
       Reply::Text("Done."),
@@ -1153,9 +1156,13 @@ fn edits_ask_with_a_diff_in_read_only_and_bad_edits_never_ask() {
   let diff = "--- a/a.txt\n+++ b/a.txt\n@@ -1 +1 @@\n-alpha\n+omega\n";
   assert_eq!(*approver.previews.borrow(), [Some(diff.to_owned())]);
   let stored = results(&outcome);
-  assert!(stored[0].1.contains("Read the file"), "{:?}", stored[0]);
-  assert!(stored[0].2 && stored[2].2 && !stored[3].2);
-  assert_eq!(stored[3].1, format!("Edited a.txt\n{diff}"));
+  assert!(
+    stored[0].1.contains("Current content:\nalpha"),
+    "{:?}",
+    stored[0]
+  );
+  assert!(stored[0].2 && !stored[1].2);
+  assert_eq!(stored[1].1, format!("Edited a.txt\n{diff}"));
   assert_eq!(
     std::fs::read_to_string(harness.project.path().join("a.txt")).unwrap(),
     "omega\n"
@@ -1662,4 +1669,55 @@ fn a_failing_pre_shell_hook_blocks_the_command() {
     stored[0].1
   );
   assert!(!harness.project.path().join("c.txt").exists());
+}
+
+#[test]
+fn a_file_written_in_an_earlier_turn_is_filled_without_a_read() {
+  let mut harness = Harness::new();
+  let create = ScriptedBackend::new(
+    true,
+    vec![
+      Reply::Call("write", json!({"path": "canin.txt", "content": ""})),
+      Reply::Text("Created."),
+    ],
+  );
+  let approver = ScriptedApprover::new(Vec::new());
+  let (first, _) = harness.run(
+    &create,
+    &approver,
+    true,
+    Permission::Auto,
+    false,
+    &not_canceled(),
+  );
+  assert_eq!(first.stop, Stop::Answered);
+  harness
+    .history
+    .push(Message::new(Role::User, "create canin.txt"));
+  harness.history.extend(first.messages);
+  // The second turn fills the empty file it wrote, as a small model tries.
+  let fill = ScriptedBackend::new(
+    true,
+    vec![
+      Reply::Call(
+        "edit",
+        json!({"path": "canin.txt", "old_string": "", "new_string": "william"}),
+      ),
+      Reply::Text("Done."),
+    ],
+  );
+  let (second, _) = harness.run(
+    &fill,
+    &approver,
+    true,
+    Permission::Auto,
+    false,
+    &not_canceled(),
+  );
+  assert_eq!(second.stop, Stop::Answered);
+  assert!(!results(&second)[0].2, "{:?}", results(&second));
+  assert_eq!(
+    std::fs::read_to_string(harness.project.path().join("canin.txt")).unwrap(),
+    "william"
+  );
 }
