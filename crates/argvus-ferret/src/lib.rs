@@ -45,5 +45,6 @@ pub mod context;
 pub mod gguf;
 pub mod inference;
 pub mod markdown;
+pub mod mcp;
 pub mod settings;
 pub mod workspace;

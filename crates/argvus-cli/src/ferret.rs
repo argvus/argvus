@@ -13,6 +13,7 @@ use argvus_ferret::agent::hooks::Hooks;
 use argvus_ferret::agent::policy::{Access, ApprovalReason};
 use argvus_ferret::agent::profile::{self, Origin, Profile, ProfileError};
 use argvus_ferret::agent::tools::EXTENSION_SEPARATOR;
+use argvus_ferret::agent::tools::Tool;
 use argvus_ferret::agent::{
   AgentEvent, ApprovalPrompt, ApprovalReply, Approver, BackendError, ChatBackend, ChatRequest,
   Delegation, Extensions, Grants, Stop, StrategyCache, TokenCount, ToolEncoding, TurnConfig,
@@ -20,6 +21,7 @@ use argvus_ferret::agent::{
 };
 use argvus_ferret::checkpoint::Checkpoints;
 use argvus_ferret::inference::{Model, Options, Runtime, StreamEvent};
+use argvus_ferret::mcp;
 use argvus_ferret::{Conversation, History, Message, Mode, Role, ToolCall};
 
 use crate::exec::{Failure, Outcome, is_executable};
@@ -28,6 +30,7 @@ use argvus_ferret::Permission;
 use argvus_ferret::settings::{LaunchOptions, SetCommand};
 mod config;
 mod headless;
+mod native_tools;
 mod settings_view;
 mod tasks;
 mod tui_frontend;
@@ -133,6 +136,45 @@ type InferenceJob = Box<dyn FnOnce(&mut WorkerState) + Send>;
 struct WorkerState {
   runtime: Option<CachedRuntime>,
   strategies: StrategyCache,
+  /// The running MCP servers' tools and the configuration they started
+  /// from; a changed configuration restarts them.
+  mcp: Option<(mcp::Servers, Vec<mcp::McpTool>)>,
+}
+
+impl WorkerState {
+  /// The tools of the MCP servers in `servers`, starting them when the
+  /// configuration changed. Servers that fail are reported and left out.
+  fn mcp_tools(&mut self, servers: &mcp::Servers, sender: &mpsc::Sender<Update>) {
+    if self
+      .mcp
+      .as_ref()
+      .is_some_and(|(running, _)| running == servers)
+    {
+      return;
+    }
+    // The old servers exit before the new ones start.
+    self.mcp = None;
+    let (tools, failures) = mcp::start_all(servers);
+    for (name, error) in failures {
+      let warning = tr("mcp_failed")
+        .replace("{name}", &name)
+        .replace("{error}", &error);
+      let _ = sender.send(Update::Warning(warning));
+    }
+    self.mcp = Some((servers.clone(), tools));
+  }
+}
+
+/// The MCP servers of the user's configuration, `ferret.mcp` in
+/// `extensions.json`. Projects cannot add servers.
+fn mcp_servers() -> Result<mcp::Servers, String> {
+  let store =
+    argvus_config_core::ConfigStore::from_environment().map_err(|error| error.to_string())?;
+  let configuration = store.load_effective().map_err(|error| error.to_string())?;
+  match configuration.get("/extensions/ferret/mcp") {
+    Some(value) => mcp::parse_servers(value),
+    None => Ok(mcp::Servers::new()),
+  }
 }
 
 /// Asks the user through the frontend and waits for the answer.
@@ -938,6 +980,10 @@ impl Chat {
       self.warn_once(tr("hooks_invalid").replace("{error}", &error));
       Hooks::default()
     });
+    let servers = mcp_servers().unwrap_or_else(|error| {
+      self.warn_once(tr("mcp_invalid").replace("{error}", &error));
+      mcp::Servers::new()
+    });
     let settings = self.settings.clone();
     let model_lock = self.directory.join("inference.lock");
     let (sender, events) = mpsc::channel();
@@ -957,10 +1003,19 @@ impl Chat {
       .inference_worker
       .send(Box::new(move |state| {
         let result = inference_lock(&model_lock).and_then(|_lease| {
+          state.mcp_tools(&servers, &sender);
           let WorkerState {
             runtime,
             strategies,
+            mcp,
           } = state;
+          let mut extension_tools: Vec<&dyn Tool> = native_tools::available().collect();
+          extension_tools.extend(
+            mcp
+              .iter()
+              .flat_map(|(_, tools)| tools)
+              .map(|tool| tool as &dyn Tool),
+          );
           ensure_runtime(runtime, &model, &options, &worker_cancel)?;
           let backend = SwitchingBackend::new(runtime, &worker_cancel);
           backend.know(&model, &options);
@@ -990,7 +1045,7 @@ impl Chat {
               settings: &agent_settings,
             }),
             extensions: Extensions {
-              tools: &[],
+              tools: &extension_tools,
               hooks: Some(&hooks),
             },
           };
