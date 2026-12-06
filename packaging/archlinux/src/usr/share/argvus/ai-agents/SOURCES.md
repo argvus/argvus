@@ -2,7 +2,7 @@
 
 These assets identify the supported third-party agents; their use does not imply endorsement. Provider marks remain the property of their respective owners. No product screenshots are simulated.
 
-- `codex.png`: https://avatars.githubusercontent.com/u/14957082?v=4&s=256
+- `codex.svg`: origin to be confirmed. It replaces the former `codex.png` (https://avatars.githubusercontent.com/u/14957082?v=4&s=256).
 - `claude.svg`: https://raw.githubusercontent.com/simple-icons/simple-icons/develop/icons/claude.svg
 - `opencode.svg`: https://raw.githubusercontent.com/anomalyco/opencode/dev/packages/console/app/src/asset/brand/opencode-logo-dark-square.svg
 
@@ -21,3 +21,5 @@ The OpenAI organization mark is sourced from its official GitHub organization an
 - `kimi.svg`: official KIMI color symbol only (without wordmark): https://moonshotai.github.io/Branding-Guide/scenarios/04-k-only/k-only-light.svg.
 
 - `gemini.svg`: https://commons.wikimedia.org/wiki/File:Google_Gemini_icon_2025.svg (multicolor Google Gemini icon extracted from Google’s About Gemini page; Gemini CLI upstream: https://github.com/google-gemini/gemini-cli).
+
+- `argvus-ferret.svg`: official ARGVUS Ferret icon, an ARGVUS project asset (not a third-party brand mark). It identifies the ARGVUS Ferret entries (`ferret`, `mind`, `prompt`) in the selector.

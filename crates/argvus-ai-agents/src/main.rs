@@ -13,11 +13,11 @@ use std::{
 };
 
 const CATALOG: [(&str, &str, &str); 12] = [
-  ("ferret", "ARGVUS Ferret", "prompt.svg"),
-  ("mind", "ARGVUS Ferret", "prompt.svg"),
-  ("prompt", "ARGVUS Ferret", "prompt.svg"),
+  ("ferret", "ARGVUS Ferret", "argvus-ferret.svg"),
+  ("mind", "ARGVUS Ferret", "argvus-ferret.svg"),
+  ("prompt", "ARGVUS Ferret", "argvus-ferret.svg"),
   ("opencode", "OpenCode", "opencode.svg"),
-  ("codex", "OpenAI Codex", "codex.png"),
+  ("codex", "OpenAI Codex", "codex.svg"),
   ("agy", "Google Antigravity", "antigravity.svg"),
   ("qwen", "Qwen Code", "qwen.svg"),
   ("gemini", "Gemini CLI", "gemini.svg"),

@@ -1,4 +1,5 @@
-<svg width="300" height="300" viewBox="0 0 300 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 841 841"><title>Opencode — framed icon</title><defs><linearGradient id="ob-frame-front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3552"/><stop offset="1" stop-color="#1a2236"/></linearGradient><linearGradient id="ob-frame-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#151e2e"/><stop offset="0.5" stop-color="#080c16"/><stop offset="1" stop-color="#151e2e"/></linearGradient></defs><rect x="37" y="101.5" width="776" height="701" rx="135" fill="url(#ob-frame-side)"/><rect x="37" y="41.5" width="776" height="702" rx="135" fill="url(#ob-frame-front)"/><svg width="534.00000000" height="534.00000000" viewBox="0 0 300 300" fill="none" x="158.00000000" y="124.50000000">
 <g transform="translate(30, 0)">
 <g clip-path="url(#clip0_1401_86283)">
 <mask id="mask0_1401_86283" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="300">
@@ -15,4 +16,4 @@
 <rect width="240" height="300" fill="white"/>
 </clipPath>
 </defs>
-</svg>
+</svg></svg>
