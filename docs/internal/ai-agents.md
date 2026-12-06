@@ -10,6 +10,17 @@ appearance configuration, and Hyprland applies the blur and fade rules.
 Brand images are packaged under `/usr/share/argvus/ai-agents` and fit into
 uniform logical slots while preserving their proportions.
 
+Brand SVGs in that directory must each contain exactly one `<svg>` element,
+with no nested `<svg>` and no Inkscape or Sodipodi editor metadata. Framed
+artwork that kept its mark in an inner `<svg>` with its own viewBox is now
+flattened into a `<g transform>`. The ARGVUS Launcher loads these files
+through the theme symlinks `argvus-ai-<id>.svg` in the hicolor icon theme,
+with Qt's SVG loader, which draws only the outer frame of a nested `<svg>`.
+The GTK selector uses resvg and is not affected by this rule. The regression
+test `every_agent_icon_is_flat_and_renders` in
+`crates/argvus-ai-agents/src/view.rs` enforces the rule and checks that each
+catalog icon still renders.
+
 Selecting a card closes the selector and invokes `argvus-ai launch ID`. That
 command creates a separate Kitty session for the agent.
 
