@@ -8,6 +8,8 @@ These assets identify the supported third-party agents; their use does not imply
 
 The OpenAI organization mark is sourced from its official GitHub organization and identifies Codex’s provider. The Claude glyph is distributed by Simple Icons (CC0); see https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md. OpenCode artwork is sourced from its official brand asset directory. Keep the marks unmodified.
 
+Packaging note: the framed files keep the artwork and its geometry, but the mark is placed with a `<g transform>` instead of a nested `<svg>`, and editor metadata is removed. The ARGVUS Launcher loads these files through Qt’s SVG loader, which draws only the outer frame for a nested `<svg>`. `crates/argvus-ai-agents` tests this rule.
+
 - `antigravity.svg`: https://antigravity.google/assets/image/brand/antigravity-icon__full-color.svg (official Google Antigravity press assets).
 - `qwen.svg`: https://raw.githubusercontent.com/simple-icons/simple-icons/develop/icons/qwen.svg (Simple Icons; Qwen Code project: https://github.com/QwenLM/qwen-code).
 

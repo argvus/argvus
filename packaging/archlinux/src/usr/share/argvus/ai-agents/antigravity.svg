@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 841 841"><title>Antigravity — framed icon</title><defs><linearGradient id="ob-frame-front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3552"/><stop offset="1" stop-color="#1a2236"/></linearGradient><linearGradient id="ob-frame-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#151e2e"/><stop offset="0.5" stop-color="#080c16"/><stop offset="1" stop-color="#151e2e"/></linearGradient></defs><rect x="37" y="101.5" width="776" height="701" rx="135" fill="url(#ob-frame-side)"/><rect x="37" y="41.5" width="776" height="702" rx="135" fill="url(#ob-frame-front)"/><svg width="695.14360313" height="695.14360313" viewBox="0 0 180 180" fill="none" x="78.10704961" y="43.92819843">
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 841 841"><title>Antigravity — framed icon</title><defs><linearGradient id="ob-frame-front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3552"/><stop offset="1" stop-color="#1a2236"/></linearGradient><linearGradient id="ob-frame-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#151e2e"/><stop offset="0.5" stop-color="#080c16"/><stop offset="1" stop-color="#151e2e"/></linearGradient></defs><rect x="37" y="101.5" width="776" height="701" rx="135" fill="url(#ob-frame-side)"/><rect x="37" y="41.5" width="776" height="702" rx="135" fill="url(#ob-frame-front)"/><g transform="translate(78.107 43.9282) scale(3.861909)">
 <path d="M144.248 149.062C151.748 154.688 162.998 150.938 152.685 140.625C121.748 110.625 128.31 28.125 89.8727 28.125C51.4352 28.125 57.9977 110.625 27.0602 140.625C15.8102 151.875 27.9977 154.688 35.4977 149.062C64.5602 129.375 62.6852 94.6875 89.8727 94.6875C117.06 94.6875 115.185 129.375 144.248 149.062Z" fill="#3186FF"/>
 <mask id="mask0_6001_409" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="22" y="28" width="136" height="125">
 <path d="M144.248 149.062C151.748 154.688 162.998 150.938 152.685 140.625C121.748 110.625 128.31 28.125 89.8727 28.125C51.4352 28.125 57.9977 110.625 27.0602 140.625C15.8102 151.875 27.9977 154.688 35.4977 149.062C64.5602 129.375 62.6852 94.6875 89.8727 94.6875C117.06 94.6875 115.185 129.375 144.248 149.062Z" fill="white"/>
@@ -74,4 +74,4 @@
 <feGaussianBlur stdDeviation="18.4865"/>
 </filter>
 </defs>
-</svg></svg>
+</g></svg>

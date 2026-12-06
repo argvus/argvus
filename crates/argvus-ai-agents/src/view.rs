@@ -374,4 +374,27 @@ mod tests {
     assert_eq!(column_count(800), 2);
     assert_eq!(column_count(500), 1);
   }
+
+  /// The Quickshell launcher loads these same files through Qt's SVG loader,
+  /// which draws only the outer frame when the mark is a nested `<svg>`. Every
+  /// agent icon must therefore be a single `<svg>` element that still renders.
+  #[test]
+  fn every_agent_icon_is_flat_and_renders() {
+    let icons = concat!(
+      env!("CARGO_MANIFEST_DIR"),
+      "/../../packaging/archlinux/src/usr/share/argvus/ai-agents"
+    );
+    for (id, _, file) in crate::CATALOG {
+      if file.ends_with(".svg") {
+        let path = std::path::Path::new(icons).join(file);
+        let source = std::fs::read_to_string(&path).unwrap_or_else(|error| panic!("{id}: {error}"));
+        assert_eq!(
+          source.matches("<svg").count(),
+          1,
+          "{id}: the mark must not be a nested <svg>"
+        );
+        assert!(load_icon(&path).is_some(), "{id}: the icon does not render");
+      }
+    }
+  }
 }
