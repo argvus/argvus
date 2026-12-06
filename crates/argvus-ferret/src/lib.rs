@@ -39,6 +39,7 @@ mod tests {
 pub mod agent;
 pub mod benchmark;
 pub mod catalog;
+pub mod checkpoint;
 pub mod compact;
 pub mod context;
 pub mod gguf;

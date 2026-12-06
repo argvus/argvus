@@ -16,6 +16,7 @@ use argvus_ferret::agent::{
   Delegation, Grants, Stop, StrategyCache, TokenCount, ToolEncoding, TurnConfig, TurnOutcome,
   run_turn, shell,
 };
+use argvus_ferret::checkpoint::Checkpoints;
 use argvus_ferret::inference::{Model, Options, Runtime, StreamEvent};
 use argvus_ferret::{Conversation, History, Message, Mode, Role, ToolCall};
 
@@ -933,6 +934,13 @@ impl Chat {
     self.turn_start = self.conversation.messages.len();
     self.activity.clear();
     let mut grants = self.grants.clone();
+    // A Build turn of a stored conversation records the project for /undo,
+    // under the index of its user message.
+    let checkpoint = self
+      .id
+      .filter(|_| build)
+      .zip(Checkpoints::from_environment())
+      .map(|(session, checkpoints)| (checkpoints, session, self.turn_start - 1));
     self
       .inference_worker
       .send(Box::new(move |state| {
@@ -978,14 +986,29 @@ impl Chat {
               }
             }
           };
-          Ok(run_turn(
+          let checkpoint = checkpoint.filter(|(checkpoints, session, turn)| {
+            let begun = checkpoints.begin(&root, *session, *turn);
+            if let Err(error) = &begun {
+              let warning = tr("checkpoint_failed").replace("{error}", &error.to_string());
+              let _ = sender.send(Update::Warning(warning));
+            }
+            begun.is_ok()
+          });
+          let outcome = run_turn(
             &backend,
             config,
             messages,
             &mut forward,
             &approver,
             &worker_cancel,
-          ))
+          );
+          if let Some((checkpoints, session, turn)) = checkpoint
+            && let Err(error) = checkpoints.finish(session, turn)
+          {
+            let warning = tr("checkpoint_failed").replace("{error}", &error.to_string());
+            let _ = sender.send(Update::Warning(warning));
+          }
+          Ok(outcome)
         });
         let _ = sender.send(match result {
           Ok(outcome) => Update::TurnFinished(outcome, grants),
@@ -1233,6 +1256,7 @@ impl Chat {
       }
       "/compact" => return self.compact(model_name),
       "/bench" => return self.bench(model_name),
+      "/undo" => return self.undo(),
       _ => {}
     }
     if input == "/cd" {

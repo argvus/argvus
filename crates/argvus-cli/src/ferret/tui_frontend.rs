@@ -39,6 +39,7 @@ const COMMANDS: &[(&str, &str)] = &[
   ("/settings", ""),
   ("/storage", "directory"),
   ("/system", "message"),
+  ("/undo", ""),
   ("/workspace", "directory"),
 ];
 
@@ -169,6 +170,7 @@ fn command_description(name: &str) -> &str {
     "/retry" | "/regen" => tr("retry"),
     "/compact" => tr("compact"),
     "/bench" => tr("bench"),
+    "/undo" => tr("undo"),
     _ => "",
   }
 }

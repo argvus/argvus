@@ -7,8 +7,9 @@ use std::sync::mpsc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use argvus_ferret::agent::strip_thinking;
+use argvus_ferret::checkpoint::{Checkpoints, Restored};
 use argvus_ferret::inference::{Model, Options, Runtime, StreamEvent};
-use argvus_ferret::{Benchmark, Message, Summary, benchmark, compact, context};
+use argvus_ferret::{Benchmark, Message, Role, Summary, benchmark, compact, context};
 
 use super::{
   Chat, Generation, Update, WorkerError, ensure_runtime, inference_lock, model_from, tr,
@@ -110,6 +111,37 @@ impl Chat {
     )
   }
 
+  /// Undo the latest Build turn that has a checkpoint: bring back the
+  /// files it changed and remove it, and the turns after it, from the
+  /// conversation.
+  pub(super) fn undo(&mut self) -> Result<(), Failure> {
+    if self.generation.is_some() {
+      return Ok(());
+    }
+    let messages = &self.conversation.messages;
+    let found = self
+      .id
+      .zip(Checkpoints::from_environment())
+      .and_then(|(session, checkpoints)| {
+        let turn = checkpoints.turns(session).into_iter().find(|turn| {
+          messages
+            .get(*turn)
+            .is_some_and(|message| message.role == Role::User)
+        })?;
+        Some((checkpoints, session, turn))
+      });
+    let Some((checkpoints, session, turn)) = found else {
+      self.status = tr("no_checkpoint").into();
+      return Ok(());
+    };
+    let restored = checkpoints.undo(session, turn).map_err(Failure::new)?;
+    self.conversation.truncate(turn);
+    self.save()?;
+    self.model_output = undo_report(&restored);
+    self.status = tr("undone").replace("{count}", &restored.restored.len().to_string());
+    Ok(())
+  }
+
   /// Store a `/bench` run and show it next to the earlier ones.
   pub(super) fn show_benchmark(&mut self, model: &str, run: &Benchmark) {
     let previous = match self.history.benchmarks(model, benchmark::PREVIOUS_RUNS) {
@@ -162,6 +194,20 @@ impl Chat {
     self.status = tr("working").into();
     Ok(())
   }
+}
+
+/// The files `/undo` restored, then those it kept because they changed
+/// after the turn.
+fn undo_report(restored: &Restored) -> String {
+  let mut lines: Vec<String> = restored.restored.clone();
+  if !restored.kept.is_empty() {
+    if !lines.is_empty() {
+      lines.push(String::new());
+    }
+    lines.push(tr("undo_kept").to_owned());
+    lines.extend(restored.kept.iter().cloned());
+  }
+  lines.join("\n")
 }
 
 /// The `/bench` result: the new run, then the earlier runs with the change
