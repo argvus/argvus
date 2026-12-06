@@ -337,7 +337,7 @@ git diff | argvus ferret -p - --mode plan
 
 ## 推理设置
 
-未设置的值与 `llama-cli` 和 `ollama run` 一样，使用模型和运行时的默认值，并且不会发送。Ferret 只设置上下文：除非你另行选择，否则为 4096 个 token。
+未设置的值与 `llama-cli` 和 `ollama run` 一样，使用模型和运行时的默认值，并且不会发送。Ferret 只设置上下文：除非你另行选择，否则聊天为 4096 个 token，Plan 和 Build 为 8192 个 token。
 
 ### /set 命令
 
@@ -380,7 +380,7 @@ git diff | argvus ferret -p - --mode plan
 | `gpu_layers` | `-ngl`、`--gpu-layers`、`--n-gpu-layers` | 数字、`auto`、`all` | 放到 GPU 上的模型层。 |
 | `threads` | `-t`、`--threads` | 1 及以上 | 生成时使用的 CPU 线程。 |
 | `threads_batch` | `-tb`、`--threads-batch` | 1 及以上 | 读取提示词时使用的 CPU 线程。 |
-| `context` | `-c`、`--ctx-size` | 256 至 4194304 | 以 token 计的上下文大小。默认：4096。 |
+| `context` | `-c`、`--ctx-size` | 256 至 4194304 | 以 token 计的上下文大小。默认：聊天 4096，Plan 和 Build 8192。 |
 | `batch` | `-b`、`--batch-size` | 1 及以上 | 读取提示词时的逻辑批大小。 |
 | `ubatch` | `-ub`、`--ubatch-size` | 1 及以上 | 物理批大小。 |
 | `flash_attn` | `-fa`、`--flash-attn` | `on`、`off`、`auto` | Flash attention。 |
@@ -411,7 +411,7 @@ git diff | argvus ferret -p - --mode plan
 
 | 设置 | 参数 | 取值 | 含义 |
 |---|---|---|---|
-| `num_ctx` | Ollama 模型下的 `-c` | 256 至 4194304 | 上下文大小。默认：4096。 |
+| `num_ctx` | Ollama 模型下的 `-c` | 256 至 4194304 | 上下文大小。默认：聊天 4096，Plan 和 Build 8192。 |
 | `num_gpu` | Ollama 模型下的 `-ngl` | -1 及以上 | 放到 GPU 上的层数。 |
 | `num_thread` | Ollama 模型下的 `-t` | 1 及以上 | CPU 线程。 |
 | `num_batch` | Ollama 模型下的 `-b` | 1 及以上 | 读取提示词时的批大小。 |
@@ -445,7 +445,7 @@ Ferret 启动 `llama-server` 时总是带上模型、`--host 127.0.0.1`、一个
 
 每次回答后，状态行会像 `llama-cli` 一样显示 `[ Prompt: … t/s | Generation: … t/s ]`，并显示已用的上下文。当会话超出上下文时，Ferret 会把最早的轮次排除在请求之外并显示警告。这些轮次仍保存在会话中。Ferret 会为回答预留 `max_tokens`，或上下文的四分之一。
 
-在 Plan 和 Build 中，Ferret 会先把最早的工具结果替换为一条简短说明，告诉模型如何重新读取，并完整保留最新的结果；之后才会排除轮次。上下文小于 8192 个 token 时，Plan 和 Build 会显示警告：按 Alt+S 打开设置即可调大。
+在 Plan 和 Build 中，Ferret 会先把最早的工具结果替换为一条简短说明，告诉模型如何重新读取，并完整保留最新的结果；之后才会排除轮次。未设置上下文时，Plan 和 Build 使用 8192 个 token。你设置的小于 8192 的值会在 Plan 和 Build 中显示警告：按 Alt+S 打开设置即可调大。
 
 `/compact` 请当前模型总结除最后两个轮次之外的所有轮次。之后的请求会用总结代替这些轮次，再次执行 `/compact` 会扩展总结。保存的会话保留全部消息；编辑或重新生成已被总结的消息会删除总结。
 

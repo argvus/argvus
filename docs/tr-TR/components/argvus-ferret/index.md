@@ -337,7 +337,7 @@ Yanıt standart çıkışa gider; araç çağrıları, görev verilen ajanların
 
 ## Çıkarım ayarları
 
-Belirlemediğiniz değerler, `llama-cli` ve `ollama run` gibi modelin ve çalışma ortamının varsayılanlarını kullanır ve gönderilmez. Ferret yalnızca bağlamı belirler: başka bir değer seçmezseniz 4096 belirteç.
+Belirlemediğiniz değerler, `llama-cli` ve `ollama run` gibi modelin ve çalışma ortamının varsayılanlarını kullanır ve gönderilmez. Ferret yalnızca bağlamı belirler: başka bir değer seçmezseniz Chat'te 4096, Plan ve Build'de 8192 belirteç.
 
 ### /set komutu
 
@@ -380,7 +380,7 @@ Bunlar `llama-server` seçenekleridir. Bir değişiklik, sonraki mesajda `llama-
 | `gpu_layers` | `-ngl`, `--gpu-layers`, `--n-gpu-layers` | sayı, `auto`, `all` | GPU'ya yerleştirilen model katmanları. |
 | `threads` | `-t`, `--threads` | 1 veya daha fazla | Üretim için CPU iş parçacıkları. |
 | `threads_batch` | `-tb`, `--threads-batch` | 1 veya daha fazla | İstemi okumak için CPU iş parçacıkları. |
-| `context` | `-c`, `--ctx-size` | 256 ile 4194304 arası | Belirteç cinsinden bağlam boyutu. Varsayılan: 4096. |
+| `context` | `-c`, `--ctx-size` | 256 ile 4194304 arası | Belirteç cinsinden bağlam boyutu. Varsayılan: Chat'te 4096, Plan ve Build'de 8192. |
 | `batch` | `-b`, `--batch-size` | 1 veya daha fazla | İstem okunurken mantıksal toplu iş boyutu. |
 | `ubatch` | `-ub`, `--ubatch-size` | 1 veya daha fazla | Fiziksel toplu iş boyutu. |
 | `flash_attn` | `-fa`, `--flash-attn` | `on`, `off`, `auto` | Flash attention. |
@@ -411,7 +411,7 @@ Bu değerler her istekle gider ve yeniden başlatma olmadan sonraki mesajdan iti
 
 | Ayar | Bayraklar | Değerler | Anlamı |
 |---|---|---|---|
-| `num_ctx` | Ollama modelinde `-c` | 256 ile 4194304 arası | Bağlam boyutu. Varsayılan: 4096. |
+| `num_ctx` | Ollama modelinde `-c` | 256 ile 4194304 arası | Bağlam boyutu. Varsayılan: Chat'te 4096, Plan ve Build'de 8192. |
 | `num_gpu` | Ollama modelinde `-ngl` | -1 veya daha fazla | GPU'ya yerleştirilen katmanlar. |
 | `num_thread` | Ollama modelinde `-t` | 1 veya daha fazla | CPU iş parçacıkları. |
 | `num_batch` | Ollama modelinde `-b` | 1 veya daha fazla | İstem okunurken toplu iş boyutu. |
@@ -445,7 +445,7 @@ Ferret, `llama-server` uygulamasını her zaman model, `--host 127.0.0.1`, boş 
 
 Her yanıttan sonra durum satırı, `llama-cli` gibi `[ Prompt: … t/s | Generation: … t/s ]` bilgisini ve kullanılan bağlamı gösterir. Sohbet bağlama sığmadığında Ferret en eski turları istekten çıkarır ve bir uyarı gösterir. Bu turlar kaydedilen sohbette kalır. Ferret yanıt için `max_tokens` değerini veya bağlamın dörtte birini ayırır.
 
-Plan ve Build'de Ferret önce en eski araç sonuçlarını, modele bunları nasıl yeniden okuyacağını söyleyen kısa bir notla değiştirir ve en son sonucu eksiksiz tutar; turları ancak bundan sonra çıkarır. Bağlam 8192 belirtecin altındaysa Plan ve Build bir uyarı gösterir: Alt+S, bağlamı artırmak için ayarları açar.
+Plan ve Build'de Ferret önce en eski araç sonuçlarını, modele bunları nasıl yeniden okuyacağını söyleyen kısa bir notla değiştirir ve en son sonucu eksiksiz tutar; turları ancak bundan sonra çıkarır. Bağlamı siz ayarlamadıysanız Plan ve Build 8192 belirteç kullanır. Sizin ayarladığınız 8192'nin altındaki bir değer Plan ve Build'de uyarı gösterir: Alt+S, bağlamı artırmak için ayarları açar.
 
 `/compact`, geçerli modelden son iki tur dışındaki tüm turları özetlemesini ister. Sonraki istekler bu turların yerine özeti gönderir ve yeni bir `/compact` özeti genişletir. Kaydedilen sohbet tüm mesajları tutar; özetlenmiş bir mesajı düzenlemek veya yeniden üretmek özeti kaldırır.
 

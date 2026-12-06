@@ -337,7 +337,7 @@ Câu trả lời được ghi ra đầu ra chuẩn; lời gọi công cụ, các
 
 ## Cài đặt suy luận
 
-Giá trị bạn không đặt sẽ dùng mặc định của mô hình và runtime, giống `llama-cli` và `ollama run`, và không được gửi đi. Ferret chỉ đặt ngữ cảnh: 4096 token, trừ khi bạn chọn giá trị khác.
+Giá trị bạn không đặt sẽ dùng mặc định của mô hình và runtime, giống `llama-cli` và `ollama run`, và không được gửi đi. Ferret chỉ đặt ngữ cảnh: 4096 token ở Chat và 8192 ở Plan và Build, trừ khi bạn chọn giá trị khác.
 
 ### Lệnh /set
 
@@ -380,7 +380,7 @@ Giá trị của mô hình chỉ thay thế giá trị chung cho chính mô hìn
 | `gpu_layers` | `-ngl`, `--gpu-layers`, `--n-gpu-layers` | số, `auto`, `all` | Các lớp mô hình đặt lên GPU. |
 | `threads` | `-t`, `--threads` | từ 1 trở lên | Luồng CPU dùng để sinh văn bản. |
 | `threads_batch` | `-tb`, `--threads-batch` | từ 1 trở lên | Luồng CPU dùng để đọc prompt. |
-| `context` | `-c`, `--ctx-size` | 256 đến 4194304 | Kích thước ngữ cảnh tính bằng token. Mặc định: 4096. |
+| `context` | `-c`, `--ctx-size` | 256 đến 4194304 | Kích thước ngữ cảnh tính bằng token. Mặc định: 4096 ở Chat, 8192 ở Plan và Build. |
 | `batch` | `-b`, `--batch-size` | từ 1 trở lên | Kích thước lô logic khi đọc prompt. |
 | `ubatch` | `-ub`, `--ubatch-size` | từ 1 trở lên | Kích thước lô vật lý. |
 | `flash_attn` | `-fa`, `--flash-attn` | `on`, `off`, `auto` | Flash attention. |
@@ -411,7 +411,7 @@ Các giá trị này đi kèm mỗi yêu cầu và có hiệu lực từ tin nh�
 
 | Cài đặt | Cờ | Giá trị | Ý nghĩa |
 |---|---|---|---|
-| `num_ctx` | `-c` với mô hình Ollama | 256 đến 4194304 | Kích thước ngữ cảnh. Mặc định: 4096. |
+| `num_ctx` | `-c` với mô hình Ollama | 256 đến 4194304 | Kích thước ngữ cảnh. Mặc định: 4096 ở Chat, 8192 ở Plan và Build. |
 | `num_gpu` | `-ngl` với mô hình Ollama | từ -1 trở lên | Số lớp đặt lên GPU. |
 | `num_thread` | `-t` với mô hình Ollama | từ 1 trở lên | Luồng CPU. |
 | `num_batch` | `-b` với mô hình Ollama | từ 1 trở lên | Kích thước lô khi đọc prompt. |
@@ -445,7 +445,7 @@ Ferret luôn khởi chạy `llama-server` với mô hình, `--host 127.0.0.1`, m
 
 Sau mỗi câu trả lời, dòng trạng thái hiển thị `[ Prompt: … t/s | Generation: … t/s ]` giống `llama-cli`, cùng ngữ cảnh đang dùng. Khi cuộc trò chuyện không còn vừa ngữ cảnh, Ferret bỏ các lượt cũ nhất khỏi yêu cầu và hiển thị cảnh báo. Các lượt đó vẫn nằm trong cuộc trò chuyện đã lưu. Ferret dành `max_tokens`, hoặc một phần tư ngữ cảnh, cho câu trả lời.
 
-Trong Plan và Build, Ferret trước tiên thay các kết quả công cụ cũ nhất bằng một ghi chú ngắn cho mô hình biết cách đọc lại chúng, và giữ nguyên kết quả mới nhất; chỉ sau đó nó mới bỏ các lượt. Với ngữ cảnh dưới 8192 token, Plan và Build hiển thị cảnh báo: Alt+S mở phần cài đặt để tăng ngữ cảnh.
+Trong Plan và Build, Ferret trước tiên thay các kết quả công cụ cũ nhất bằng một ghi chú ngắn cho mô hình biết cách đọc lại chúng, và giữ nguyên kết quả mới nhất; chỉ sau đó nó mới bỏ các lượt. Nếu bạn không đặt ngữ cảnh, Plan và Build dùng 8192 token. Giá trị dưới 8192 do bạn đặt sẽ hiển thị cảnh báo ở Plan và Build: Alt+S mở phần cài đặt để tăng ngữ cảnh.
 
 `/compact` yêu cầu mô hình hiện tại tóm tắt mọi lượt trừ hai lượt cuối. Các yêu cầu sau gửi bản tóm tắt thay cho những lượt đó, và một lần `/compact` mới sẽ mở rộng bản tóm tắt. Cuộc trò chuyện đã lưu vẫn giữ mọi tin nhắn; sửa hoặc sinh lại một tin nhắn đã được tóm tắt sẽ xóa bản tóm tắt.
 

@@ -337,7 +337,7 @@ La respuesta va a la salida estándar; las llamadas a herramientas, los pasos de
 
 ## Ajustes de inferencia
 
-Los valores que no defines usan los predeterminados del modelo y del runtime, como en `llama-cli` y `ollama run`, y no se envían. Ferret solo fija el contexto: 4096 tokens salvo que elijas otro valor.
+Los valores que no defines usan los predeterminados del modelo y del runtime, como en `llama-cli` y `ollama run`, y no se envían. Ferret solo fija el contexto: 4096 tokens en Chat y 8192 en Plan y Build, salvo que elijas otro valor.
 
 ### El comando /set
 
@@ -380,7 +380,7 @@ Son opciones de `llama-server`. Un cambio reinicia `llama-server` con el siguien
 | `gpu_layers` | `-ngl`, `--gpu-layers`, `--n-gpu-layers` | número, `auto`, `all` | Capas del modelo situadas en la GPU. |
 | `threads` | `-t`, `--threads` | 1 o más | Hilos de CPU para generar. |
 | `threads_batch` | `-tb`, `--threads-batch` | 1 o más | Hilos de CPU para leer el prompt. |
-| `context` | `-c`, `--ctx-size` | 256 a 4194304 | Tamaño del contexto en tokens. Predeterminado: 4096. |
+| `context` | `-c`, `--ctx-size` | 256 a 4194304 | Tamaño del contexto en tokens. Predeterminado: 4096 en Chat, 8192 en Plan y Build. |
 | `batch` | `-b`, `--batch-size` | 1 o más | Tamaño lógico del lote al leer el prompt. |
 | `ubatch` | `-ub`, `--ubatch-size` | 1 o más | Tamaño físico del lote. |
 | `flash_attn` | `-fa`, `--flash-attn` | `on`, `off`, `auto` | Flash attention. |
@@ -411,7 +411,7 @@ Estos valores viajan con cada petición y se aplican desde el siguiente mensaje,
 
 | Ajuste | Flags | Valores | Significado |
 |---|---|---|---|
-| `num_ctx` | `-c` con un modelo de Ollama | 256 a 4194304 | Tamaño del contexto. Predeterminado: 4096. |
+| `num_ctx` | `-c` con un modelo de Ollama | 256 a 4194304 | Tamaño del contexto. Predeterminado: 4096 en Chat, 8192 en Plan y Build. |
 | `num_gpu` | `-ngl` con un modelo de Ollama | -1 o más | Capas situadas en la GPU. |
 | `num_thread` | `-t` con un modelo de Ollama | 1 o más | Hilos de CPU. |
 | `num_batch` | `-b` con un modelo de Ollama | 1 o más | Tamaño del lote al leer el prompt. |
@@ -445,7 +445,7 @@ Ferret siempre inicia `llama-server` con el modelo, `--host 127.0.0.1`, un puert
 
 Tras cada respuesta, la línea de estado muestra `[ Prompt: … t/s | Generation: … t/s ]`, como `llama-cli`, y el contexto en uso. Cuando una conversación ya no cabe en el contexto, Ferret deja fuera de la petición los turnos más antiguos y muestra un aviso. Siguen en la conversación guardada. Ferret reserva `max_tokens`, o una cuarta parte del contexto, para la respuesta.
 
-En Plan y Build, Ferret primero sustituye los resultados de herramientas más antiguos por una nota breve que indica al modelo cómo volver a leerlos, y mantiene completo el resultado más reciente; solo después deja turnos fuera. Con un contexto inferior a 8192 tokens, Plan y Build muestran un aviso: Alt+S abre los ajustes para aumentarlo.
+En Plan y Build, Ferret primero sustituye los resultados de herramientas más antiguos por una nota breve que indica al modelo cómo volver a leerlos, y mantiene completo el resultado más reciente; solo después deja turnos fuera. Si no defines el contexto, Plan y Build usan 8192 tokens. Un valor inferior a 8192 que hayas definido muestra un aviso en Plan y Build: Alt+S abre los ajustes para aumentarlo.
 
 `/compact` pide al modelo actual un resumen de todos los turnos excepto los dos últimos. Las solicitudes siguientes envían el resumen en lugar de esos turnos, y un nuevo `/compact` lo amplía. La conversación guardada conserva todos los mensajes; editar o regenerar un mensaje resumido elimina el resumen.
 

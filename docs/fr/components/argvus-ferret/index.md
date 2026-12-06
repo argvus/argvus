@@ -337,7 +337,7 @@ La réponse va sur la sortie standard ; les appels d’outils, les étapes des a
 
 ## Paramètres d’inférence
 
-Les valeurs non définies utilisent les réglages par défaut du modèle et du runtime, comme avec `llama-cli` et `ollama run`, et ne sont pas envoyées. Ferret fixe seulement le contexte : 4096 jetons, sauf si vous choisissez une autre valeur.
+Les valeurs non définies utilisent les réglages par défaut du modèle et du runtime, comme avec `llama-cli` et `ollama run`, et ne sont pas envoyées. Ferret fixe seulement le contexte : 4096 jetons en Chat et 8192 en Plan et Build, sauf si vous choisissez une autre valeur.
 
 ### La commande /set
 
@@ -380,7 +380,7 @@ Ce sont des options de `llama-server`. Une modification redémarre `llama-server
 | `gpu_layers` | `-ngl`, `--gpu-layers`, `--n-gpu-layers` | nombre, `auto`, `all` | Couches du modèle placées sur le GPU. |
 | `threads` | `-t`, `--threads` | 1 ou plus | Threads du processeur pour la génération. |
 | `threads_batch` | `-tb`, `--threads-batch` | 1 ou plus | Threads du processeur pour la lecture du prompt. |
-| `context` | `-c`, `--ctx-size` | 256 à 4194304 | Taille du contexte en jetons. Défaut : 4096. |
+| `context` | `-c`, `--ctx-size` | 256 à 4194304 | Taille du contexte en jetons. Défaut : 4096 en Chat, 8192 en Plan et Build. |
 | `batch` | `-b`, `--batch-size` | 1 ou plus | Taille logique du lot à la lecture du prompt. |
 | `ubatch` | `-ub`, `--ubatch-size` | 1 ou plus | Taille physique du lot. |
 | `flash_attn` | `-fa`, `--flash-attn` | `on`, `off`, `auto` | Flash attention. |
@@ -411,7 +411,7 @@ Ces valeurs accompagnent chaque requête et s’appliquent dès le message suiva
 
 | Paramètre | Options | Valeurs | Signification |
 |---|---|---|---|
-| `num_ctx` | `-c` avec un modèle Ollama | 256 à 4194304 | Taille du contexte. Défaut : 4096. |
+| `num_ctx` | `-c` avec un modèle Ollama | 256 à 4194304 | Taille du contexte. Défaut : 4096 en Chat, 8192 en Plan et Build. |
 | `num_gpu` | `-ngl` avec un modèle Ollama | -1 ou plus | Couches placées sur le GPU. |
 | `num_thread` | `-t` avec un modèle Ollama | 1 ou plus | Threads du processeur. |
 | `num_batch` | `-b` avec un modèle Ollama | 1 ou plus | Taille du lot à la lecture du prompt. |
@@ -445,7 +445,7 @@ Ferret lance toujours `llama-server` avec le modèle, `--host 127.0.0.1`, un por
 
 Après chaque réponse, la ligne d’état affiche `[ Prompt: … t/s | Generation: … t/s ]`, comme `llama-cli`, ainsi que le contexte utilisé. Quand une conversation ne tient plus dans le contexte, Ferret retire de la requête les tours les plus anciens et affiche un avertissement. Ils restent dans la conversation enregistrée. Ferret réserve `max_tokens`, ou un quart du contexte, pour la réponse.
 
-En Plan et Build, Ferret remplace d’abord les résultats d’outils les plus anciens par une courte note qui indique au modèle comment les relire, en gardant entier le résultat le plus récent ; ensuite seulement il retire des tours. Avec un contexte inférieur à 8192 tokens, Plan et Build affichent un avertissement : Alt+S ouvre les paramètres pour l’augmenter.
+En Plan et Build, Ferret remplace d’abord les résultats d’outils les plus anciens par une courte note qui indique au modèle comment les relire, en gardant entier le résultat le plus récent ; ensuite seulement il retire des tours. Si vous ne définissez pas le contexte, Plan et Build utilisent 8192 jetons. Une valeur inférieure à 8192 que vous avez définie affiche un avertissement en Plan et Build : Alt+S ouvre les paramètres pour l’augmenter.
 
 `/compact` demande au modèle actuel de résumer tous les tours sauf les deux derniers. Les requêtes suivantes envoient le résumé à la place de ces tours, et un nouveau `/compact` le complète. La conversation enregistrée garde tous les messages ; modifier ou régénérer un message résumé supprime le résumé.
 

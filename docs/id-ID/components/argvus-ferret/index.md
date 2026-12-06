@@ -337,7 +337,7 @@ Jawaban dikirim ke keluaran standar; panggilan alat, langkah agen yang didelegas
 
 ## Pengaturan inferensi
 
-Nilai yang tidak Anda tetapkan memakai bawaan model dan runtime, seperti pada `llama-cli` dan `ollama run`, dan tidak dikirim. Ferret hanya menetapkan konteks: 4096 token kecuali Anda memilih nilai lain.
+Nilai yang tidak Anda tetapkan memakai bawaan model dan runtime, seperti pada `llama-cli` dan `ollama run`, dan tidak dikirim. Ferret hanya menetapkan konteks: 4096 token di Chat dan 8192 di Plan dan Build, kecuali Anda memilih nilai lain.
 
 ### Perintah /set
 
@@ -380,7 +380,7 @@ Ini adalah opsi `llama-server`. Perubahan memulai ulang `llama-server` pada pesa
 | `gpu_layers` | `-ngl`, `--gpu-layers`, `--n-gpu-layers` | angka, `auto`, `all` | Lapisan model yang ditempatkan di GPU. |
 | `threads` | `-t`, `--threads` | 1 atau lebih | Thread CPU untuk menghasilkan jawaban. |
 | `threads_batch` | `-tb`, `--threads-batch` | 1 atau lebih | Thread CPU untuk membaca prompt. |
-| `context` | `-c`, `--ctx-size` | 256 hingga 4194304 | Ukuran konteks dalam token. Bawaan: 4096. |
+| `context` | `-c`, `--ctx-size` | 256 hingga 4194304 | Ukuran konteks dalam token. Bawaan: 4096 di Chat, 8192 di Plan dan Build. |
 | `batch` | `-b`, `--batch-size` | 1 atau lebih | Ukuran batch logis saat membaca prompt. |
 | `ubatch` | `-ub`, `--ubatch-size` | 1 atau lebih | Ukuran batch fisik. |
 | `flash_attn` | `-fa`, `--flash-attn` | `on`, `off`, `auto` | Flash attention. |
@@ -411,7 +411,7 @@ Nilai ini dikirim bersama setiap permintaan dan berlaku mulai pesan berikutnya t
 
 | Pengaturan | Flag | Nilai | Arti |
 |---|---|---|---|
-| `num_ctx` | `-c` pada model Ollama | 256 hingga 4194304 | Ukuran konteks. Bawaan: 4096. |
+| `num_ctx` | `-c` pada model Ollama | 256 hingga 4194304 | Ukuran konteks. Bawaan: 4096 di Chat, 8192 di Plan dan Build. |
 | `num_gpu` | `-ngl` pada model Ollama | -1 atau lebih | Lapisan yang ditempatkan di GPU. |
 | `num_thread` | `-t` pada model Ollama | 1 atau lebih | Thread CPU. |
 | `num_batch` | `-b` pada model Ollama | 1 atau lebih | Ukuran batch saat membaca prompt. |
@@ -445,7 +445,7 @@ Ferret selalu menjalankan `llama-server` dengan model, `--host 127.0.0.1`, port 
 
 Setelah setiap jawaban, baris status menampilkan `[ Prompt: … t/s | Generation: … t/s ]`, seperti `llama-cli`, dan konteks yang terpakai. Jika percakapan tidak lagi muat dalam konteks, Ferret mengeluarkan giliran tertua dari permintaan dan menampilkan peringatan. Giliran itu tetap ada di percakapan yang tersimpan. Ferret menyisihkan `max_tokens`, atau seperempat konteks, untuk jawaban.
 
-Di Plan dan Build, Ferret lebih dulu mengganti hasil alat yang paling lama dengan catatan singkat yang memberi tahu model cara membacanya lagi, dan mempertahankan hasil terbaru secara utuh; baru setelah itu Ferret mengeluarkan giliran. Dengan konteks di bawah 8192 token, Plan dan Build menampilkan peringatan: Alt+S membuka pengaturan untuk menaikkannya.
+Di Plan dan Build, Ferret lebih dulu mengganti hasil alat yang paling lama dengan catatan singkat yang memberi tahu model cara membacanya lagi, dan mempertahankan hasil terbaru secara utuh; baru setelah itu Ferret mengeluarkan giliran. Jika Anda tidak menetapkan konteks, Plan dan Build memakai 8192 token. Nilai di bawah 8192 yang Anda tetapkan menampilkan peringatan di Plan dan Build: Alt+S membuka pengaturan untuk menaikkannya.
 
 `/compact` meminta model saat ini meringkas semua giliran kecuali dua giliran terakhir. Permintaan berikutnya mengirim ringkasan sebagai pengganti giliran tersebut, dan `/compact` berikutnya memperluasnya. Percakapan yang tersimpan tetap berisi semua pesan; mengedit atau membuat ulang pesan yang sudah diringkas menghapus ringkasan.
 

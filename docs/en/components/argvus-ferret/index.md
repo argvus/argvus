@@ -337,7 +337,7 @@ The answer goes to standard output; tool calls, the steps of delegated agents an
 
 ## Inference settings
 
-Values you do not set use the defaults of the model and the runtime, as in `llama-cli` and `ollama run`, and are not sent. Ferret only sets the context: 4096 tokens unless you choose another value.
+Values you do not set use the defaults of the model and the runtime, as in `llama-cli` and `ollama run`, and are not sent. Ferret only sets the context: 4096 tokens in Chat and 8192 in Plan and Build, unless you choose another value.
 
 ### The /set command
 
@@ -380,7 +380,7 @@ These are `llama-server` options. A change restarts `llama-server` on the next m
 | `gpu_layers` | `-ngl`, `--gpu-layers`, `--n-gpu-layers` | number, `auto`, `all` | Model layers placed on the GPU. |
 | `threads` | `-t`, `--threads` | 1 or more | CPU threads used to generate. |
 | `threads_batch` | `-tb`, `--threads-batch` | 1 or more | CPU threads used to read the prompt. |
-| `context` | `-c`, `--ctx-size` | 256 to 4194304 | Context size in tokens. Default: 4096. |
+| `context` | `-c`, `--ctx-size` | 256 to 4194304 | Context size in tokens. Default: 4096 in Chat, 8192 in Plan and Build. |
 | `batch` | `-b`, `--batch-size` | 1 or more | Logical batch size for reading the prompt. |
 | `ubatch` | `-ub`, `--ubatch-size` | 1 or more | Physical batch size. |
 | `flash_attn` | `-fa`, `--flash-attn` | `on`, `off`, `auto` | Flash attention. |
@@ -411,7 +411,7 @@ These values travel with each request and apply to the next message without a re
 
 | Setting | Flags | Values | Meaning |
 |---|---|---|---|
-| `num_ctx` | `-c` with an Ollama model | 256 to 4194304 | Context size. Default: 4096. |
+| `num_ctx` | `-c` with an Ollama model | 256 to 4194304 | Context size. Default: 4096 in Chat, 8192 in Plan and Build. |
 | `num_gpu` | `-ngl` with an Ollama model | -1 or more | Layers placed on the GPU. |
 | `num_thread` | `-t` with an Ollama model | 1 or more | CPU threads. |
 | `num_batch` | `-b` with an Ollama model | 1 or more | Batch size for reading the prompt. |
@@ -445,7 +445,7 @@ Ferret always starts `llama-server` with the model, `--host 127.0.0.1`, a free p
 
 After each answer, the status line shows `[ Prompt: … t/s | Generation: … t/s ]`, as `llama-cli` does, and the context in use. When a conversation no longer fits in the context, Ferret leaves the oldest turns out of the request and shows a warning. They remain in the saved conversation. Ferret reserves `max_tokens`, or a quarter of the context, for the answer.
 
-In Plan and Build, Ferret first replaces the oldest tool results with a short note that tells the model how to read them again, keeping the latest result whole; only then does it leave turns out. With a context below 8192 tokens, Plan and Build show a warning: Alt+S opens the settings to raise it.
+In Plan and Build, Ferret first replaces the oldest tool results with a short note that tells the model how to read them again, keeping the latest result whole; only then does it leave turns out. When you do not set the context, Plan and Build use 8192 tokens. A value below 8192 that you set shows a warning in Plan and Build: Alt+S opens the settings to raise it.
 
 `/compact` asks the current model to summarize every turn except the last two. Later requests send the summary in place of those turns, and a new `/compact` extends it. The saved conversation keeps all messages; editing or regenerating a summarized message removes the summary.
 

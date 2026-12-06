@@ -337,7 +337,7 @@ git diff | argvus ferret -p - --mode plan
 
 ## 추론 설정
 
-설정하지 않은 값은 `llama-cli`, `ollama run`처럼 모델과 런타임의 기본값을 따르며 전송되지 않습니다. Ferret은 컨텍스트만 설정하며, 다른 값을 고르지 않으면 4096 토큰입니다.
+설정하지 않은 값은 `llama-cli`, `ollama run`처럼 모델과 런타임의 기본값을 따르며 전송되지 않습니다. Ferret은 컨텍스트만 설정하며, 다른 값을 고르지 않으면 채팅은 4096 토큰, Plan과 Build는 8192 토큰입니다.
 
 ### /set 명령
 
@@ -380,7 +380,7 @@ git diff | argvus ferret -p - --mode plan
 | `gpu_layers` | `-ngl`, `--gpu-layers`, `--n-gpu-layers` | 숫자, `auto`, `all` | GPU에 올리는 모델 레이어. |
 | `threads` | `-t`, `--threads` | 1 이상 | 생성에 쓰는 CPU 스레드. |
 | `threads_batch` | `-tb`, `--threads-batch` | 1 이상 | 프롬프트를 읽을 때 쓰는 CPU 스레드. |
-| `context` | `-c`, `--ctx-size` | 256 ~ 4194304 | 토큰 단위 컨텍스트 크기. 기본값: 4096. |
+| `context` | `-c`, `--ctx-size` | 256 ~ 4194304 | 토큰 단위 컨텍스트 크기. 기본값: 채팅 4096, Plan과 Build 8192. |
 | `batch` | `-b`, `--batch-size` | 1 이상 | 프롬프트를 읽을 때의 논리 배치 크기. |
 | `ubatch` | `-ub`, `--ubatch-size` | 1 이상 | 물리 배치 크기. |
 | `flash_attn` | `-fa`, `--flash-attn` | `on`, `off`, `auto` | Flash attention. |
@@ -411,7 +411,7 @@ git diff | argvus ferret -p - --mode plan
 
 | 설정 | 플래그 | 값 | 의미 |
 |---|---|---|---|
-| `num_ctx` | Ollama 모델의 `-c` | 256 ~ 4194304 | 컨텍스트 크기. 기본값: 4096. |
+| `num_ctx` | Ollama 모델의 `-c` | 256 ~ 4194304 | 컨텍스트 크기. 기본값: 채팅 4096, Plan과 Build 8192. |
 | `num_gpu` | Ollama 모델의 `-ngl` | -1 이상 | GPU에 올리는 레이어. |
 | `num_thread` | Ollama 모델의 `-t` | 1 이상 | CPU 스레드. |
 | `num_batch` | Ollama 모델의 `-b` | 1 이상 | 프롬프트를 읽을 때의 배치 크기. |
@@ -445,7 +445,7 @@ Ferret은 항상 모델, `--host 127.0.0.1`, 빈 포트, 무작위 API 키, `--o
 
 답변마다 상태 줄에 `llama-cli`와 같은 형식의 `[ Prompt: … t/s | Generation: … t/s ]`와 사용 중인 컨텍스트가 표시됩니다. 대화가 컨텍스트에 더 이상 들어가지 않으면 Ferret은 가장 오래된 차례를 요청에서 빼고 경고를 보여 줍니다. 저장된 대화에는 그대로 남습니다. 답변용으로 `max_tokens` 또는 컨텍스트의 4분의 1을 남겨 둡니다.
 
-Plan과 Build에서 Ferret은 먼저 가장 오래된 도구 결과를 모델이 다시 읽는 방법을 알려 주는 짧은 메모로 바꾸고, 가장 최근 결과는 그대로 둡니다. 그다음에야 차례를 뺍니다. 컨텍스트가 8192 토큰보다 작으면 Plan과 Build에 경고가 표시되며, Alt+S로 설정을 열어 늘릴 수 있습니다.
+Plan과 Build에서 Ferret은 먼저 가장 오래된 도구 결과를 모델이 다시 읽는 방법을 알려 주는 짧은 메모로 바꾸고, 가장 최근 결과는 그대로 둡니다. 그다음에야 차례를 뺍니다. 컨텍스트를 설정하지 않으면 Plan과 Build는 8192 토큰을 사용합니다. 직접 설정한 8192 토큰 미만 값은 Plan과 Build에서 경고가 표시되며, Alt+S로 설정을 열어 늘릴 수 있습니다.
 
 `/compact`는 마지막 두 차례를 뺀 모든 차례를 현재 모델에 요약하게 합니다. 이후 요청은 그 차례 대신 요약을 보내며, `/compact`를 다시 실행하면 요약이 확장됩니다. 저장된 대화에는 모든 메시지가 남습니다. 요약된 메시지를 편집하거나 다시 생성하면 요약이 지워집니다.
 
