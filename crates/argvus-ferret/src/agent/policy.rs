@@ -23,6 +23,10 @@ pub enum Access {
   Network,
   /// Runs a command outside the sandbox.
   Unrestricted,
+  /// Acts outside the project through a program the user installed or
+  /// configured, such as an MCP server or the `argvus` command: it may
+  /// change the system, so it is confirmed unless access is full.
+  System,
 }
 
 impl Access {
@@ -108,6 +112,7 @@ pub fn decide(situation: &Situation) -> Decision {
     Access::Network if situation.permission == Permission::Auto && allowed => Allow,
     Access::Network => Ask(ApprovalReason::Command(Access::Network)),
     Access::Unrestricted => Ask(ApprovalReason::Command(Access::Unrestricted)),
+    Access::System => Ask(ApprovalReason::Confirm),
   }
 }
 
@@ -135,13 +140,14 @@ mod tests {
     Permission::Full,
     Permission::ReadOnly,
   ];
-  const ACCESSES: [Access; 6] = [
+  const ACCESSES: [Access; 7] = [
     Access::Read,
     Access::Write,
     Access::Delete,
     Access::Execute,
     Access::Network,
     Access::Unrestricted,
+    Access::System,
   ];
 
   /// The rule as it was written inline in the frontend loop, with two
@@ -178,7 +184,7 @@ mod tests {
         confirmation = Some(ApprovalReason::Command(access));
       }
     }
-    if access == Access::Delete {
+    if matches!(access, Access::Delete | Access::System) {
       confirmation = Some(ApprovalReason::Confirm);
     }
     if access == Access::Write && changed {
@@ -208,7 +214,7 @@ mod tests {
                 );
                 // Commands have no path, and only commands match the
                 // allowlist; skip the impossible combinations.
-                if (shell && (external || changed))
+                if ((shell || access == Access::System) && (external || changed))
                   || (access != Access::Write && changed)
                   || (allowed && !shell)
                 {
@@ -234,7 +240,7 @@ mod tests {
         }
       }
     }
-    assert_eq!(cases, 112);
+    assert_eq!(cases, 120);
   }
 
   #[test]

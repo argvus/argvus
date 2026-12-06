@@ -92,10 +92,15 @@ fn plan_gets_the_reading_tools_and_schemas_list_every_field() {
 #[test]
 fn toolsets_follow_the_agent_and_name_the_agents_to_delegate_to() {
   let agents = vec![("explorer".to_owned(), "Finds code".to_owned())];
-  let reader = Toolset::new(true, |tool| matches!(tool, "read" | "grep"), agents.clone());
+  let reader = Toolset::new(
+    true,
+    |tool| matches!(tool, "read" | "grep"),
+    agents.clone(),
+    &[],
+  );
   assert_eq!(reader.names(), ["read", "grep"]);
   assert!(reader.find("shell").is_none() && reader.agents().is_empty());
-  let planner = Toolset::new(false, |_| true, agents);
+  let planner = Toolset::new(false, |_| true, agents, &[]);
   assert_eq!(
     planner.names(),
     ["read", "grep", "glob", "list", "delegate"]
@@ -111,7 +116,7 @@ fn toolsets_follow_the_agent_and_name_the_agents_to_delegate_to() {
   );
   // Without agents there is nothing to delegate to.
   assert!(
-    Toolset::new(true, |_| true, Vec::new())
+    Toolset::new(true, |_| true, Vec::new(), &[])
       .find("delegate")
       .is_none()
   );

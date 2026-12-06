@@ -9,12 +9,14 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver};
 use std::thread;
 
+use argvus_ferret::agent::hooks::Hooks;
 use argvus_ferret::agent::policy::{Access, ApprovalReason};
 use argvus_ferret::agent::profile::{self, Origin, Profile, ProfileError};
+use argvus_ferret::agent::tools::EXTENSION_SEPARATOR;
 use argvus_ferret::agent::{
   AgentEvent, ApprovalPrompt, ApprovalReply, Approver, BackendError, ChatBackend, ChatRequest,
-  Delegation, Grants, Stop, StrategyCache, TokenCount, ToolEncoding, TurnConfig, TurnOutcome,
-  run_turn, shell,
+  Delegation, Extensions, Grants, Stop, StrategyCache, TokenCount, ToolEncoding, TurnConfig,
+  TurnOutcome, run_turn, shell,
 };
 use argvus_ferret::checkpoint::Checkpoints;
 use argvus_ferret::inference::{Model, Options, Runtime, StreamEvent};
@@ -255,6 +257,12 @@ fn tool_title(call: &ToolCall) -> String {
     }
     // Calls stored by earlier versions.
     "search" => format!("Search {path}"),
+    // Extension tools, such as MCP tools: the approval shows what they
+    // receive.
+    name if name.contains(EXTENSION_SEPARATOR) => {
+      let arguments: String = call.arguments.to_string().chars().take(160).collect();
+      format!("{name} {arguments}")
+    }
     name => name.to_owned(),
   }
 }
@@ -926,6 +934,10 @@ impl Chat {
     let context = options.context_for(model.backend());
     let root = self.cwd.clone();
     let profiles = profile::available(&self.cwd).0;
+    let hooks = Hooks::load(&self.cwd).unwrap_or_else(|error| {
+      self.warn_once(tr("hooks_invalid").replace("{error}", &error));
+      Hooks::default()
+    });
     let settings = self.settings.clone();
     let model_lock = self.directory.join("inference.lock");
     let (sender, events) = mpsc::channel();
@@ -977,6 +989,10 @@ impl Chat {
               profiles: &profiles,
               settings: &agent_settings,
             }),
+            extensions: Extensions {
+              tools: &[],
+              hooks: Some(&hooks),
+            },
           };
           let approver = ChannelApprover { sender: &sender };
           let mut forward = |event| {

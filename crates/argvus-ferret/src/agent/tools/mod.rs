@@ -57,10 +57,14 @@ pub struct Prepared {
   pub preview: Option<String>,
 }
 
+/// Separates the parts of an extension tool name, such as
+/// `mcp__server__tool`. Ferret's own tools never contain it.
+pub const EXTENSION_SEPARATOR: &str = "__";
+
 /// One operation offered to the model.
 pub trait Tool: Sync {
-  fn name(&self) -> &'static str;
-  fn description(&self) -> &'static str;
+  fn name(&self) -> &str;
+  fn description(&self) -> &str;
   /// JSON Schema of the arguments.
   fn parameters(&self) -> Value;
   /// Plan does not offer the tool.
@@ -121,17 +125,33 @@ fn offered(build: bool) -> impl Iterator<Item = &'static dyn Tool> {
 }
 
 /// The tools one turn offers: those of the mode that the agent allows,
-/// and `delegate` when there are agents to hand tasks to.
-pub struct Toolset {
-  tools: Vec<&'static dyn Tool>,
+/// Ferret's own first, then the extension tools the frontend provides, and
+/// `delegate` when there are agents to hand tasks to.
+pub struct Toolset<'a> {
+  tools: Vec<&'a dyn Tool>,
+  /// Every extension tool of the turn, offered or not.
+  extensions: &'a [&'a dyn Tool],
   /// Agents `delegate` may run, as `(name, description)`.
   agents: Vec<(String, String)>,
 }
 
-impl Toolset {
-  pub fn new(build: bool, allows: impl Fn(&str) -> bool, agents: Vec<(String, String)>) -> Self {
-    let mut tools: Vec<&'static dyn Tool> =
-      offered(build).filter(|tool| allows(tool.name())).collect();
+impl<'a> Toolset<'a> {
+  pub fn new(
+    build: bool,
+    allows: impl Fn(&str) -> bool,
+    agents: Vec<(String, String)>,
+    extensions: &'a [&'a dyn Tool],
+  ) -> Self {
+    let mut tools: Vec<&'a dyn Tool> = offered(build)
+      .map(|tool| tool as &'a dyn Tool)
+      .chain(
+        extensions
+          .iter()
+          .copied()
+          .filter(|tool| build || !tool.build_only()),
+      )
+      .filter(|tool| allows(tool.name()))
+      .collect();
     let agents = if allows(delegate::Delegate.name()) {
       agents
     } else {
@@ -140,15 +160,30 @@ impl Toolset {
     if !agents.is_empty() {
       tools.push(&delegate::Delegate);
     }
-    Self { tools, agents }
+    Self {
+      tools,
+      extensions,
+      agents,
+    }
   }
 
   /// The offered tool named `name`.
-  pub fn find(&self, name: &str) -> Option<&'static dyn Tool> {
+  pub fn find(&self, name: &str) -> Option<&'a dyn Tool> {
     self.tools.iter().copied().find(|tool| tool.name() == name)
   }
 
-  pub fn names(&self) -> Vec<&'static str> {
+  /// Any tool named `name`, whether or not this turn offers it.
+  pub fn known(&self, name: &str) -> Option<&'a dyn Tool> {
+    find_any(name).or_else(|| {
+      self
+        .extensions
+        .iter()
+        .copied()
+        .find(|tool| tool.name() == name)
+    })
+  }
+
+  pub fn names(&self) -> Vec<&str> {
     self.tools.iter().map(|tool| tool.name()).collect()
   }
 
@@ -202,12 +237,12 @@ impl Toolset {
 
 /// Native function declarations of every tool of the mode.
 pub fn declarations(build: bool) -> Value {
-  Toolset::new(build, |_| true, Vec::new()).declarations()
+  Toolset::new(build, |_| true, Vec::new(), &[]).declarations()
 }
 
 /// The text protocol list of every tool of the mode.
 pub fn signatures(build: bool) -> String {
-  Toolset::new(build, |_| true, Vec::new()).signatures()
+  Toolset::new(build, |_| true, Vec::new(), &[]).signatures()
 }
 
 /// `name(required, optional?)` for one tool.
@@ -317,7 +352,7 @@ where
 }
 
 /// `path` without `.` components, the form reads are recorded under.
-fn clean(path: &Path) -> PathBuf {
+pub(super) fn clean(path: &Path) -> PathBuf {
   path
     .components()
     .filter(|part| *part != Component::CurDir)

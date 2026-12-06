@@ -279,7 +279,7 @@ mod tests {
     for build in [false, true] {
       let profile =
         crate::agent::profile::built_in(crate::agent::profile::default_name(build)).unwrap();
-      let tools = Toolset::new(build, |_| true, Vec::new());
+      let tools = Toolset::new(build, |_| true, Vec::new(), &[]);
       let native = instructions(&profile.prompt, &tools, Strategy::Native);
       let schema = instructions(&profile.prompt, &tools, Strategy::JsonSchema);
       let text = instructions(&profile.prompt, &tools, Strategy::TextProtocol);

@@ -12,6 +12,11 @@ use std::time::Duration;
 /// Bytes of combined stdout and stderr kept from one command.
 const OUTPUT_LIMIT: usize = 32768;
 
+/// The command whose output this is exited with status 0.
+pub fn succeeded(output: &str) -> bool {
+  output.ends_with("\n[exit status: 0]")
+}
+
 /// Run `command` with the user's shell in `cwd`, without a sandbox.
 ///
 /// # Errors

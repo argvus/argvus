@@ -10,6 +10,7 @@ use std::fmt;
 use std::io;
 use std::path::Path;
 
+use super::tools::EXTENSION_SEPARATOR;
 use crate::settings::Options;
 use crate::{Mode, Permission};
 
@@ -131,12 +132,16 @@ impl Profile {
     }
   }
 
-  /// The profile offers `tool`.
+  /// The profile offers `tool`. An entry that ends in `__` offers every
+  /// extension tool whose name starts with it, such as `mcp__` or
+  /// `mcp__github__`.
   pub fn allows(&self, tool: &str) -> bool {
-    self
-      .tools
-      .as_ref()
-      .is_none_or(|tools| tools.iter().any(|allowed| allowed == tool))
+    self.tools.as_ref().is_none_or(|tools| {
+      tools.iter().any(|allowed| {
+        allowed == tool
+          || (allowed.ends_with(EXTENSION_SEPARATOR) && tool.starts_with(allowed.as_str()))
+      })
+    })
   }
 
   /// Apply the profile's step limit and temperature to `options`.
@@ -359,7 +364,10 @@ fn tool_list(value: Field) -> Result<Vec<String>, ProfileError> {
   };
   let mut tools: Vec<String> = Vec::with_capacity(items.len());
   for tool in items {
-    if tool != DELEGATE && super::tools::find(&tool).is_none() {
+    // Extension tools are known only when a turn starts, so their names
+    // are accepted as written.
+    let extension = tool.contains(EXTENSION_SEPARATOR);
+    if tool != DELEGATE && !extension && super::tools::find(&tool).is_none() {
       return Err(ProfileError::UnknownTool(tool));
     }
     if !tools.contains(&tool) {

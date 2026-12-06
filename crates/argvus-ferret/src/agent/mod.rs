@@ -5,6 +5,7 @@
 //! typed messages the frontend stores: each tool request, its result and
 //! the final reply.
 
+pub mod hooks;
 pub mod policy;
 pub mod profile;
 pub mod shell;
@@ -18,10 +19,11 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use serde_json::Value;
+use serde_json::{Value, json};
 
 use crate::inference::{Metrics, Model, Options, StreamEvent};
 use crate::{Message, Permission, Role, ToolCall, context};
+use hooks::Hooks;
 use policy::{Access, ApprovalReason, Decision, Situation};
 use profile::Profile;
 use strategy::instructions;
@@ -47,6 +49,8 @@ const PLAN_ONLY_PROMPT: &str =
 const NOT_RUN: &str = "Not run: the turn stopped before this call.";
 /// Bytes of a delegated agent's answer returned to the caller.
 const SUMMARY_LIMIT: usize = 2048;
+/// The name hooks ask approval under, and the tool their grants use.
+pub const HOOK: &str = "hook";
 
 /// How the tools travel in one request.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -233,6 +237,16 @@ pub struct Delegation<'a> {
 /// The model and settings of an agent, or why it cannot run.
 pub type AgentSettings<'a> = dyn Fn(&Profile) -> Result<(Model, Options), String> + 'a;
 
+/// What the frontend adds to Ferret's own tools.
+#[derive(Clone, Copy, Default)]
+pub struct Extensions<'a> {
+  /// Tools offered after Ferret's own, such as MCP tools. Their names
+  /// contain [`tools::EXTENSION_SEPARATOR`].
+  pub tools: &'a [&'a dyn Tool],
+  /// Commands the project runs around tool calls.
+  pub hooks: Option<&'a Hooks>,
+}
+
 /// Settings of one turn.
 pub struct TurnConfig<'a> {
   pub model: &'a Model,
@@ -252,6 +266,8 @@ pub struct TurnConfig<'a> {
   pub profile: &'a Profile,
   /// `None` keeps the turn from delegating, as in a delegated agent.
   pub delegation: Option<Delegation<'a>>,
+  /// Extension tools and project hooks; delegated agents receive them too.
+  pub extensions: Extensions<'a>,
 }
 
 /// Run one Plan or Build turn. `messages` is the request transcript: the
@@ -320,7 +336,7 @@ struct Turn<'a> {
   /// Prompt tokens the runtime reported per estimated token in the last
   /// request, when it reports the whole prompt.
   calibration: Option<f64>,
-  toolset: Toolset,
+  toolset: Toolset<'a>,
   declarations: Value,
   schema: Value,
   /// The model's last answer.
@@ -339,7 +355,12 @@ impl<'a> Turn<'a> {
           .collect()
       })
       .unwrap_or_default();
-    let toolset = Toolset::new(config.build, |tool| config.profile.allows(tool), agents);
+    let toolset = Toolset::new(
+      config.build,
+      |tool| config.profile.allows(tool),
+      agents,
+      config.extensions.tools,
+    );
     let declarations = toolset.declarations();
     let schema = tools::action_schema(&declarations);
     let next_call = messages
@@ -526,7 +547,10 @@ impl<'a> Turn<'a> {
   /// tool the turn does not offer still counts: the model reads why it
   /// cannot use it and needs no structured retry.
   fn is_valid(&self, call: &ToolCall) -> bool {
-    tools::find_any(&call.name).is_some_and(|tool| check_arguments(tool, &call.arguments).is_ok())
+    self
+      .toolset
+      .known(&call.name)
+      .is_some_and(|tool| check_arguments(tool, &call.arguments).is_ok())
   }
 
   /// Ask the model for one step, falling back to the text protocol when the
@@ -695,7 +719,7 @@ impl<'a> Turn<'a> {
       is_error: true,
     };
     let Some(tool) = self.toolset.find(&call.name) else {
-      return failure(match tools::find_any(&call.name) {
+      return failure(match self.toolset.known(&call.name) {
         // Plan answers changes with its own rule, whatever the agent.
         Some(tool) if !self.config.build && tool.build_only() => PLAN_ONLY_PROMPT.into(),
         Some(_) => invalid_call(&format!(
@@ -815,12 +839,61 @@ impl<'a> Turn<'a> {
         }
       }
     }
+    let hooks = self.config.extensions.hooks.filter(|_| build);
+    let mut hook_run = HookRun {
+      permission,
+      root,
+      options,
+      grants: &mut *self.config.grants,
+      approver,
+      canceled,
+    };
+    if let (Some(hooks), Some(command)) = (hooks, arguments.get("command").and_then(Value::as_str))
+      && tool.name() == "shell"
+    {
+      for hook in &hooks.pre_shell {
+        let hook = hooks::expand(hook, "{command}", command);
+        if let Err(output) = hook_run.run(&hook) {
+          return failure(tools::bounded(format!(
+            "Blocked by the project hook `{hook}`:\n{output}"
+          )));
+        }
+      }
+    }
     events(AgentEvent::ToolStarted(call.clone()));
     self.announced = true;
-    match tool.run(&arguments, &mut context) {
-      Ok(output) => {
+    let result = tool.run(&arguments, &mut context);
+    match result {
+      Ok(mut output) => {
         self.awaiting_action = false;
         self.edited_files |= access.edits_files();
+        if let (Some(hooks), Some(path)) = (hooks, arguments.get("path").and_then(Value::as_str))
+          && access.edits_files()
+          && !external
+        {
+          for hook in &hooks.post_edit {
+            let hook = hooks::expand(hook, "{path}", path);
+            match hook_run.run(&hook) {
+              Ok(_) => output.push_str(&format!("\n\nHook `{hook}` passed.")),
+              Err(failed) => output.push_str(&format!("\n\nHook `{hook}` failed:\n{failed}")),
+            }
+          }
+          // A hook may have rewritten the file, as a formatter does: what
+          // the model saw is what the file holds now.
+          let key = tools::clean(Path::new(path));
+          if let std::collections::hash_map::Entry::Occupied(mut seen) =
+            self.project_reads.entry(key)
+          {
+            match std::fs::read_to_string(root.join(path)) {
+              Ok(text) => {
+                seen.insert(text);
+              }
+              Err(_) => {
+                seen.remove();
+              }
+            }
+          }
+        }
         Called::Result {
           output: tools::bounded(output),
           is_error: false,
@@ -893,6 +966,7 @@ impl<'a> Turn<'a> {
       grants: &mut *self.config.grants,
       profile,
       delegation: None,
+      extensions: self.config.extensions,
     };
     let mut forward = |event| {
       events(AgentEvent::Subagent {
@@ -944,6 +1018,83 @@ impl<'a> Turn<'a> {
       messages: self.produced,
       stop,
       answer: self.answer,
+    }
+  }
+}
+
+/// What a project hook needs from the turn.
+struct HookRun<'b> {
+  permission: Permission,
+  root: &'b Path,
+  options: &'b Options,
+  grants: &'b mut Grants,
+  approver: &'b dyn Approver,
+  canceled: &'b AtomicBool,
+}
+
+impl HookRun<'_> {
+  /// Run `command` as the model's `shell` call would run: decided by the
+  /// policy, asking under the name [`HOOK`] when it says so, in the
+  /// sandbox. Returns the output, as an error when the command failed or
+  /// did not run.
+  fn run(&mut self, command: &str) -> Result<String, String> {
+    let shell = tools::find("shell").ok_or("The shell tool is missing")?;
+    let call = ToolCall {
+      id: HOOK.into(),
+      name: shell.name().into(),
+      arguments: json!({ "command": command }),
+    };
+    let shell_options = &self.options.shell;
+    let allow = shell_options.shell_allow.as_deref().unwrap_or_default();
+    let decision = policy::decide(&Situation {
+      permission: self.permission,
+      build: true,
+      access: Access::Execute,
+      external: false,
+      changed: false,
+      allowed: policy::is_allowed(command, allow),
+    });
+    match decision {
+      Decision::Allow => {}
+      Decision::Deny(_) => return Err("Hooks do not run in Plan.".into()),
+      Decision::Ask(reason) => {
+        let grant = Grant {
+          tool: HOOK.into(),
+          reason,
+        };
+        if !self.grants.contains(&grant) {
+          let prompt = ApprovalPrompt {
+            reason,
+            call: &call,
+            project: self.root,
+            target: None,
+            preview: None,
+            agent: Some(HOOK),
+          };
+          match self.approver.ask(&prompt, self.canceled) {
+            ApprovalReply::Approved => {}
+            ApprovalReply::AlwaysAllow => {
+              self.grants.insert(grant);
+            }
+            _ => return Err("The user declined the hook.".into()),
+          }
+        }
+      }
+    }
+    let mut reads = HashMap::new();
+    let mut context = ToolContext {
+      root: self.root,
+      project: self.root,
+      build: true,
+      permission: self.permission,
+      reads: &mut reads,
+      ro_binds: shell_options.ro_binds.as_deref().unwrap_or_default(),
+      canceled: self.canceled,
+    };
+    match shell.run(&call.arguments, &mut context) {
+      Ok(output) if shell::succeeded(&output) => Ok(output),
+      Ok(output) => Err(output),
+      Err(error) => Err(error.to_string()),
     }
   }
 }

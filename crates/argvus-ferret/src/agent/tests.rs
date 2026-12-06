@@ -185,6 +185,9 @@ struct Harness {
   options: Options,
   strategies: StrategyCache,
   grants: Grants,
+  hooks: Hooks,
+  /// Extension tools offered with Ferret's own.
+  tools: Vec<&'static dyn Tool>,
 }
 
 /// What `read` returns for the harness file `a.txt`.
@@ -200,6 +203,8 @@ impl Harness {
       options: Options::default(),
       strategies: StrategyCache::new(),
       grants: Grants::new(),
+      hooks: Hooks::default(),
+      tools: Vec::new(),
     }
   }
 
@@ -229,6 +234,10 @@ impl Harness {
       grants: &mut self.grants,
       profile: &profile,
       delegation: None,
+      extensions: Extensions {
+        tools: &self.tools,
+        hooks: Some(&self.hooks),
+      },
     };
     let outcome = run_turn(
       backend,
@@ -995,6 +1004,7 @@ fn call_ids_continue_after_earlier_turns() {
     grants: &mut harness.grants,
     profile: &planner,
     delegation: None,
+    extensions: Extensions::default(),
   };
   let outcome = run_turn(
     &backend,
@@ -1208,6 +1218,7 @@ fn every_request_starts_with_one_system_message_in_order() {
     grants: &mut harness.grants,
     profile: &coder,
     delegation: None,
+    extensions: Extensions::default(),
   };
   run_turn(
     &backend,
@@ -1290,6 +1301,7 @@ impl Harness {
         profiles: &profiles,
         settings: &settings,
       }),
+      extensions: Extensions::default(),
     };
     let outcome = run_turn(
       backend,
@@ -1320,6 +1332,7 @@ fn only_the_planner_proposes_plans() {
     grants: &mut harness.grants,
     profile: &explorer,
     delegation: None,
+    extensions: Extensions::default(),
   };
   let outcome = run_turn(
     &backend,
@@ -1471,4 +1484,182 @@ fn agents_use_only_the_tools_of_their_profile() {
   assert!(stored[0].2);
   let system = &backend.requests.borrow()[0].1[0].content;
   assert!(system.contains("You are the helper.") && !system.contains("coding agent"));
+}
+
+/// An extension tool, as an MCP server provides one, that echoes its text.
+struct Echo;
+
+impl Tool for Echo {
+  fn name(&self) -> &str {
+    "mcp__demo__echo"
+  }
+  fn description(&self) -> &str {
+    "Echo the text."
+  }
+  fn parameters(&self) -> Value {
+    json!({"type":"object","properties":{"text":{"type":"string"}},"required":["text"]})
+  }
+  fn build_only(&self) -> bool {
+    false
+  }
+  fn access(&self, _arguments: &Value) -> Access {
+    Access::Read
+  }
+  fn validate(&self, arguments: &Value) -> Result<(), String> {
+    arguments
+      .get("text")
+      .and_then(Value::as_str)
+      .map(drop)
+      .ok_or_else(|| "text is required".into())
+  }
+  fn run(&self, arguments: &Value, _context: &mut ToolContext<'_>) -> std::io::Result<String> {
+    Ok(format!(
+      "echo {}",
+      arguments["text"].as_str().unwrap_or_default()
+    ))
+  }
+}
+
+static ECHO: Echo = Echo;
+
+#[test]
+fn extension_tools_are_offered_and_run_like_ferret_tools() {
+  let mut harness = Harness::new();
+  harness.tools.push(&ECHO);
+  let backend = ScriptedBackend::new(
+    true,
+    vec![
+      Reply::Call("mcp__demo__echo", json!({"text": "hi"})),
+      Reply::Text("Done."),
+    ],
+  );
+  let approver = ScriptedApprover::new(vec![]);
+  let (outcome, _) = harness.run(
+    &backend,
+    &approver,
+    false,
+    Permission::Ask,
+    false,
+    &not_canceled(),
+  );
+  assert_eq!(outcome.stop, Stop::Answered);
+  assert_eq!(results(&outcome)[0].1, "echo hi");
+  // Plan offers the extension tool because it only reads.
+  let toolset = Toolset::new(false, |_| true, Vec::new(), &harness.tools);
+  assert!(toolset.names().contains(&"mcp__demo__echo"));
+  assert_eq!(
+    check_arguments(&ECHO, &json!({})),
+    Err("text is required".to_owned())
+  );
+}
+
+#[test]
+fn profiles_allow_extension_tools_by_prefix() {
+  let profile = |tools: &[&str]| Profile {
+    tools: Some(tools.iter().map(|tool| tool.to_string()).collect()),
+    ..profile::built_in(profile::CODER).unwrap()
+  };
+  assert!(profile(&["mcp__"]).allows("mcp__demo__echo"));
+  assert!(profile(&["mcp__demo__"]).allows("mcp__demo__echo"));
+  assert!(!profile(&["mcp__other__"]).allows("mcp__demo__echo"));
+  assert!(!profile(&["mcp"]).allows("mcp__demo__echo"));
+  assert!(profile(&["mcp__demo__echo"]).allows("mcp__demo__echo"));
+}
+
+#[test]
+fn post_edit_hooks_run_after_a_change_and_their_result_reaches_the_model() {
+  let mut harness = Harness::new();
+  harness.hooks.post_edit = vec!["printf hooked > {path}".into()];
+  let backend = ScriptedBackend::new(
+    true,
+    vec![
+      Reply::Call("write", json!({"path": "b.txt", "content": "raw"})),
+      Reply::Text("Done."),
+    ],
+  );
+  let approver = ScriptedApprover::new(vec![]);
+  let (outcome, _) = harness.run(
+    &backend,
+    &approver,
+    true,
+    Permission::Full,
+    false,
+    &not_canceled(),
+  );
+  assert_eq!(outcome.stop, Stop::Answered);
+  let written = std::fs::read_to_string(harness.project.path().join("b.txt")).unwrap();
+  assert_eq!(written, "hooked");
+  let output = &results(&outcome)[0].1;
+  assert!(
+    output.contains("Hook `printf hooked > 'b.txt'` passed."),
+    "{output}"
+  );
+}
+
+#[test]
+fn hooks_ask_like_commands_and_a_declined_hook_is_reported() {
+  let mut harness = Harness::new();
+  harness.hooks.post_edit = vec!["true".into()];
+  let backend = ScriptedBackend::new(
+    true,
+    vec![
+      Reply::Call("write", json!({"path": "b.txt", "content": "raw"})),
+      Reply::Text("Done."),
+    ],
+  );
+  let approver = ScriptedApprover::new(vec![
+    ApprovalReply::Approved,
+    ApprovalReply::Declined(String::new()),
+  ]);
+  let (outcome, _) = harness.run(
+    &backend,
+    &approver,
+    true,
+    Permission::ReadOnly,
+    false,
+    &not_canceled(),
+  );
+  assert_eq!(
+    *approver.asked.borrow(),
+    [
+      ApprovalReason::Confirm,
+      ApprovalReason::Command(Access::Execute)
+    ]
+  );
+  assert_eq!(*approver.agents.borrow(), [None, Some(HOOK.to_owned())]);
+  let output = &results(&outcome)[0].1;
+  assert!(
+    output.ends_with("Hook `true` failed:\nThe user declined the hook."),
+    "{output}"
+  );
+}
+
+#[test]
+fn a_failing_pre_shell_hook_blocks_the_command() {
+  let mut harness = Harness::new();
+  harness.hooks.pre_shell = vec!["case {command} in *touch*) exit 1 ;; esac".into()];
+  let backend = ScriptedBackend::new(
+    true,
+    vec![
+      Reply::Call("shell", json!({"command": "touch c.txt"})),
+      Reply::Text("Done."),
+    ],
+  );
+  let approver = ScriptedApprover::new(vec![]);
+  let (outcome, _) = harness.run(
+    &backend,
+    &approver,
+    true,
+    Permission::Full,
+    false,
+    &not_canceled(),
+  );
+  let stored = results(&outcome);
+  assert!(stored[0].2);
+  assert!(
+    stored[0].1.starts_with("Blocked by the project hook"),
+    "{}",
+    stored[0].1
+  );
+  assert!(!harness.project.path().join("c.txt").exists());
 }
