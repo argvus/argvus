@@ -8,6 +8,9 @@ use serde::{Deserialize, Serialize};
 /// tool results as typed fields instead of text markers.
 const SCHEMA_VERSION: i64 = 4;
 
+/// How many sent prompts the history keeps for recall.
+const PROMPT_LIMIT: i64 = 1000;
+
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Role {
@@ -227,6 +230,11 @@ impl History {
          output_tokens INTEGER,
          output_rate REAL,
          created INTEGER NOT NULL
+       );
+       CREATE TABLE IF NOT EXISTS prompts (
+         id INTEGER PRIMARY KEY AUTOINCREMENT,
+         text TEXT NOT NULL,
+         created INTEGER NOT NULL
        );",
     )?;
     transaction.commit()?;
@@ -367,6 +375,44 @@ impl History {
           created: row.get(5)?,
         })
       })?
+      .collect()
+  }
+
+  /// Remember a prompt the user sent, for recall with ↑ in any session. A
+  /// blank prompt or a repeat of the latest one is not stored again, and only
+  /// the newest `PROMPT_LIMIT` prompts are kept.
+  pub fn record_prompt(&self, text: &str) -> rusqlite::Result<()> {
+    if text.trim().is_empty() {
+      return Ok(());
+    }
+    let latest: Option<String> = self
+      .0
+      .query_row(
+        "SELECT text FROM prompts ORDER BY id DESC LIMIT 1",
+        [],
+        |row| row.get(0),
+      )
+      .optional()?;
+    if latest.as_deref() == Some(text) {
+      return Ok(());
+    }
+    self.0.execute(
+      "INSERT INTO prompts (text, created) VALUES (?1, unixepoch())",
+      [text],
+    )?;
+    self.0.execute(
+      "DELETE FROM prompts WHERE id <= (SELECT max(id) FROM prompts) - ?1",
+      [PROMPT_LIMIT],
+    )?;
+    Ok(())
+  }
+
+  /// The remembered prompts, oldest first.
+  pub fn prompts(&self) -> rusqlite::Result<Vec<String>> {
+    self
+      .0
+      .prepare("SELECT text FROM prompts ORDER BY id")?
+      .query_map([], |row| row.get(0))?
       .collect()
   }
 
@@ -666,6 +712,46 @@ mod tests {
     conversation.truncate(1);
     assert_eq!(conversation.summary, None);
     assert_eq!(conversation.messages.len(), 1);
+  }
+
+  #[test]
+  fn prompts_are_recalled_oldest_first_without_consecutive_repeats() -> rusqlite::Result<()> {
+    let history = History::open(Path::new(":memory:"))?;
+    for prompt in ["first", "second", "second", "  ", "first"] {
+      history.record_prompt(prompt)?;
+    }
+    assert_eq!(history.prompts()?, ["first", "second", "first"]);
+    Ok(())
+  }
+
+  #[test]
+  fn only_the_newest_prompts_are_kept() -> rusqlite::Result<()> {
+    let history = History::open(Path::new(":memory:"))?;
+    for index in 0..PROMPT_LIMIT + 5 {
+      history.record_prompt(&format!("prompt {index}"))?;
+    }
+    let prompts = history.prompts()?;
+    assert_eq!(prompts.len(), usize::try_from(PROMPT_LIMIT).unwrap());
+    assert_eq!(prompts[0], "prompt 5");
+    assert_eq!(
+      prompts.last().map(String::as_str),
+      Some(format!("prompt {}", PROMPT_LIMIT + 4).as_str())
+    );
+    Ok(())
+  }
+
+  #[test]
+  fn an_existing_history_gains_the_prompt_table() -> rusqlite::Result<()> {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("history.sqlite3");
+    History::open(&path)?
+      .0
+      .execute_batch("DROP TABLE prompts;")?;
+    let history = History::open(&path)?;
+    history.record_prompt("kept")?;
+    drop(history);
+    assert_eq!(History::open(&path)?.prompts()?, ["kept"]);
+    Ok(())
   }
 
   #[test]
