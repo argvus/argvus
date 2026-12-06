@@ -6,6 +6,7 @@ ARGVUS Ferret 是一个在终端中与本地语言模型对话的应用。它用
 argvus ferret
 argvus ferret --workspace /path/to/project
 argvus ferret --help
+argvus ferret -p "审查未提交的更改" --agent reviewer --permission read-only
 ```
 
 `--workspace` 会打开一个项目目录，Plan 和 Build 可以读取和修改其中的文件。如果在终端之外启动 Ferret，例如从启动器启动，它会在终端窗口中打开。
@@ -142,6 +143,49 @@ ollama pull qwen2.5-coder:1.5b
 
 `grep` 和 `glob` 会跳过被 `.gitignore` 和 `.ignore` 排除的文件以及二进制文件。所有工具都不跟随符号链接，也不进入 `.git`；`list`、`grep` 和 `glob` 还会跳过 `target` 和 `node_modules`。模型从每个结果中最多接收 16 KiB。
 
+### ARGVUS 与 MCP 工具
+
+安装了 `/usr/bin/argvus` 时，模型还有以下工具：
+
+| 工具 | 作用 | Plan |
+|---|---|---|
+| `argvus__theme_list` | 列出已安装的桌面主题（`argvus theme list`）。 | 是 |
+| `argvus__theme_check` | 检查项目中的主题目录（`argvus theme check`）。 | 是 |
+| `argvus__diagnostics` | 检查软件包文件、失败的服务、会话和 Hyprland 配置错误（`argvus update verify`）。 | 是 |
+| `argvus__theme_apply` | 应用已安装的主题（`argvus theme apply`）。 | 否 |
+
+MCP 服务器的工具命名为 `mcp__服务器__工具`。服务器只能在你的 ARGVUS 设置中配置，位于 `~/.config/argvus/config/extensions.json` 的 `ferret.mcp` 下；项目不能添加服务器：
+
+```json
+{
+  "ferret": {
+    "mcp": {
+      "files": { "command": "mcp-server-filesystem", "args": ["/home/me/notes"], "env": {}, "enabled": true }
+    }
+  }
+}
+```
+
+Ferret 在第一个 Plan 或 Build 轮次启动已启用的服务器，并通过标准输入和输出与它们通信。服务器名称可以包含字母、数字和 `-`。配置更改后服务器会重启；无法启动的服务器会在警告中列出并被跳过。服务器标记为只读的工具无需确认即可运行，在 Plan 中也一样。其他 MCP 工具和 `argvus__theme_apply` 在沙盒之外执行：它们只在 Build 中可用，并且除非权限为完全访问，否则都会请求确认。
+
+在项目智能体的 `tools` 字段中，以 `__` 结尾的名称（例如 `mcp__files__` 或 `argvus__`）允许所有以它开头的工具。
+
+### 项目钩子
+
+在包含 `AGENTS.md` 的项目中，`.agents/hooks.json` 列出在工具调用前后运行的命令：
+
+```json
+{
+  "post_edit": ["cargo fmt -- {path}"],
+  "pre_shell": ["./scripts/check-command {command}"]
+}
+```
+
+- `post_edit` 命令在 `edit`、`write` 或 `delete` 更改项目文件后运行；`{path}` 是该文件。模型会读到每个钩子是否通过，以及失败钩子的输出。
+- `pre_shell` 命令在每次 `shell` 调用之前运行；`{command}` 是该命令。失败的钩子会阻止这次调用，模型会读到它的输出。
+
+值会为 shell 加上引号。钩子像 `shell` 调用一样运行：在沙盒中，使用相同的权限和批准；其批准显示为 `hook`。无效的文件会被忽略并显示警告。
+
 ## 智能体
 
 智能体是一组带有自身工具和限制的指令。默认情况下，Plan 中由 `planner` 回答，Build 中由 `coder` 回答，F6 始终用 `coder` 实施计划。Chat 不使用智能体。
@@ -236,6 +280,9 @@ frontmatter 之后的文本是智能体的指令，不能为空。其他字段�
 | `/retry`、`/regen` | 重新生成上一条回答。 |
 | `/edit 文本` | 替换你的上一条消息并重新生成。 |
 | `/system 文本` | 设置会话的系统消息。 |
+| `/compact` | 用当前模型总结较早的轮次，详见“速度与上下文”。 |
+| `/undo` | 恢复上一个 Build 轮次更改的文件并移除该轮次，详见“Checkpoints”。 |
+| `/bench` | 测量当前模型的速度，详见“Benchmark”。 |
 | `/models`、`/gguf` | 打开模型选择器；`/gguf` 只列出 GGUF 文件。 |
 | `/default 模型` | 保存默认模型。 |
 | `/import 路径` | 按绝对路径把 GGUF 文件加入选择器。 |
@@ -257,6 +304,36 @@ frontmatter 之后的文本是智能体的指令，不能为空。其他字段�
 - `$example` 使用技能 `.agents/skills/example/SKILL.md`。建议来自 `AGENTS.md` 和项目的技能目录。
 
 每次启动都会打开新会话。恢复其他目录的会话时，Enter 切换到该会话的目录，Esc 取消。
+
+### Checkpoints
+
+每个 Build 轮次之前，Ferret 会记录项目文件，轮次结束后再记录一次。`/undo` 会恢复仍有检查点的最近一个轮次所更改的文件，并从会话中移除该轮次及其后的消息。再次执行 `/undo` 会再退回一个轮次。轮次之后被更改的文件（例如在你的编辑器中）会被保留并列出。Ferret 为每个会话保留最近 20 个检查点。
+
+在 Git 仓库中，检查点是 `refs/ferret/` 下用单独索引创建的提交：你的索引、分支和 stash 都不会改变。在其他目录中，Ferret 最多复制 2000 个文件、64 MiB 到 `$XDG_STATE_HOME/argvus/ferret/checkpoints/`，并跳过 `.git`、`target` 和 `node_modules`。命令在项目之外更改的文件不会被恢复。
+
+### Benchmark
+
+`/bench` 向当前模型发送相同的提示，以温度 0 和种子 1 生成 128 个 token，并显示提示处理速度和生成速度。每次运行都会连同模型的启动设置一起保存，结果会显示同一模型最近五次运行及速度变化，便于比较 `/set` 的取值。
+
+## 无界面模式
+
+`-p 任务` 在没有界面的情况下运行一个轮次，适用于脚本和 Makefile：
+
+```bash
+argvus ferret -p "审查未提交的更改" --agent reviewer --permission read-only
+git diff | argvus ferret -p - --mode plan
+```
+
+| 选项 | 取值 |
+|---|---|
+| `-p`、`--prompt` | 任务。`-` 表示从标准输入读取。 |
+| `--agent` | 智能体名称。 |
+| `--mode` | `chat`、`plan` 或 `build`。默认：`build`。 |
+| `--permission` | `ask`、`auto`、`full` 或 `read-only`。默认：`ask`。 |
+| `--model` | Ollama 模型或 GGUF 绝对路径。默认：已保存的默认模型。 |
+| `--workspace` | 项目目录。默认：当前目录。 |
+
+回答写到标准输出；工具调用、委派智能体的步骤和警告写到标准错误。没有人能批准调用，因此需要确认的调用会被拒绝，模型会得知原因；请用 `--permission` 选择任务所需的权限。会话不会被保存。轮次以回答结束时退出状态为 0，停止或失败时为 1，选项无效或缺少模型时为 2。
 
 ## 推理设置
 
@@ -370,6 +447,8 @@ Ferret 启动 `llama-server` 时总是带上模型、`--host 127.0.0.1`、一个
 
 在 Plan 和 Build 中，Ferret 会先把最早的工具结果替换为一条简短说明，告诉模型如何重新读取，并完整保留最新的结果；之后才会排除轮次。上下文小于 8192 个 token 时，Plan 和 Build 会显示警告：按 Alt+S 打开设置即可调大。
 
+`/compact` 请当前模型总结除最后两个轮次之外的所有轮次。之后的请求会用总结代替这些轮次，再次执行 `/compact` 会扩展总结。保存的会话保留全部消息；编辑或重新生成已被总结的消息会删除总结。
+
 ## 权限
 
 `/permissions` 决定 Build 可以做什么：
@@ -383,14 +462,17 @@ Ferret 启动 `llama-server` 时总是带上模型、`--host 127.0.0.1`、一个
 
 ## 文件与配置
 
-- 会话（SQLite）：`$XDG_DATA_HOME/argvus/ferret/history.sqlite3`（`~/.local/share/argvus/ferret/history.sqlite3`）。
+- 会话和 `/bench` 结果（SQLite）：`$XDG_DATA_HOME/argvus/ferret/history.sqlite3`（`~/.local/share/argvus/ferret/history.sqlite3`）。
+- Git 之外的检查点：`$XDG_STATE_HOME/argvus/ferret/checkpoints/`（`~/.local/state/argvus/ferret/checkpoints/`）。
+- 项目钩子：包含 `AGENTS.md` 的项目中的 `.agents/hooks.json`。
 - 托管模型：`$XDG_DATA_HOME/argvus/ferret/models/`。
 - ARGVUS 配置：`~/.config/argvus/config/extensions.json` 中的 `ferret`：
   - `default_model`：启动时选择的模型；
   - `model_directory`：模型目录；
   - `inference`：全局推理设置；
   - `models`：每个模型的值；
-  - `shell`：Shell 设置 `allow` 和 `ro_binds`。
+  - `shell`：Shell 设置 `allow` 和 `ro_binds`；
+  - `mcp`：MCP 服务器，每个都有 `command`、`args`、`env` 和 `enabled`。
 
 旧版本保存的设置会在下次启动时转换。与旧默认值相同的值会被移除，从而使用模型的默认值。`$XDG_DATA_HOME/argvus/prompt` 中的数据会移动到 `$XDG_DATA_HOME/argvus/ferret`。
 

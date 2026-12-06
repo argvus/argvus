@@ -6,6 +6,7 @@ ARGVUS Ferret là ứng dụng trò chuyện trong terminal dành cho mô hình 
 argvus ferret
 argvus ferret --workspace /path/to/project
 argvus ferret --help
+argvus ferret -p "Xem xét các thay đổi chưa commit" --agent reviewer --permission read-only
 ```
 
 `--workspace` mở Ferret với một thư mục dự án mà Plan và Build có thể đọc và sửa. Khi được mở bên ngoài terminal, chẳng hạn từ trình khởi chạy, Ferret sẽ mở trong một cửa sổ terminal.
@@ -142,6 +143,49 @@ Mô hình làm việc với dự án qua các công cụ sau. Plan có bốn cô
 
 `grep` và `glob` bỏ qua các tệp bị loại trừ bởi `.gitignore` và `.ignore` cùng các tệp nhị phân. Không công cụ nào đi theo liên kết tượng trưng hoặc vào `.git`; `list`, `grep` và `glob` cũng bỏ qua `target` và `node_modules`. Mô hình nhận tối đa 16 KiB của mỗi kết quả.
 
+### Công cụ ARGVUS và MCP
+
+Khi `/usr/bin/argvus` được cài, mô hình còn có các công cụ sau:
+
+| Công cụ | Chức năng | Plan |
+|---|---|---|
+| `argvus__theme_list` | Liệt kê các chủ đề desktop đã cài (`argvus theme list`). | Có |
+| `argvus__theme_check` | Kiểm tra một thư mục chủ đề trong dự án (`argvus theme check`). | Có |
+| `argvus__diagnostics` | Kiểm tra tệp của các gói, dịch vụ bị lỗi, phiên làm việc và lỗi cấu hình Hyprland (`argvus update verify`). | Có |
+| `argvus__theme_apply` | Áp dụng một chủ đề đã cài (`argvus theme apply`). | Không |
+
+Công cụ của máy chủ MCP có tên `mcp__MÁY_CHỦ__CÔNG_CỤ`. Máy chủ chỉ được cấu hình trong cài đặt ARGVUS của bạn, tại `ferret.mcp` trong `~/.config/argvus/config/extensions.json`; dự án không thể thêm máy chủ:
+
+```json
+{
+  "ferret": {
+    "mcp": {
+      "files": { "command": "mcp-server-filesystem", "args": ["/home/me/notes"], "env": {}, "enabled": true }
+    }
+  }
+}
+```
+
+Ferret khởi động các máy chủ được bật ở lượt Plan hoặc Build đầu tiên và giao tiếp với chúng qua đầu vào và đầu ra chuẩn. Tên máy chủ có thể chứa chữ cái, chữ số và `-`. Khi cấu hình thay đổi, các máy chủ khởi động lại; máy chủ không khởi động được sẽ được báo trong một cảnh báo và bị bỏ qua. Các công cụ mà máy chủ đánh dấu là chỉ đọc chạy không cần xác nhận, kể cả trong Plan. Các công cụ MCP khác và `argvus__theme_apply` hoạt động ngoài sandbox: chỉ có trong Build và cần xác nhận, trừ khi quyền là Toàn quyền.
+
+Trong trường `tools` của tác tử dự án, tên kết thúc bằng `__`, như `mcp__files__` hoặc `argvus__`, cho phép mọi công cụ bắt đầu bằng tên đó.
+
+### Hook của dự án
+
+Trong dự án có `AGENTS.md`, `.agents/hooks.json` liệt kê các lệnh chạy xung quanh lời gọi công cụ:
+
+```json
+{
+  "post_edit": ["cargo fmt -- {path}"],
+  "pre_shell": ["./scripts/check-command {command}"]
+}
+```
+
+- Lệnh `post_edit` chạy sau khi `edit`, `write` hoặc `delete` thay đổi một tệp của dự án; `{path}` là tệp đó. Mô hình đọc được mỗi hook có đạt hay không, và đầu ra của hook bị lỗi.
+- Lệnh `pre_shell` chạy trước mỗi lời gọi `shell`; `{command}` là lệnh. Hook bị lỗi sẽ chặn lời gọi, và mô hình đọc đầu ra của nó.
+
+Các giá trị được đặt trong dấu nháy cho shell. Hook chạy như lời gọi `shell`: trong sandbox, với cùng quyền và cùng phê duyệt; phần phê duyệt của chúng hiển thị `hook`. Tệp không hợp lệ bị bỏ qua kèm cảnh báo.
+
 ## Tác tử
 
 Tác tử là một tập chỉ dẫn với công cụ và giới hạn riêng. Mặc định, `planner` trả lời trong Plan và `coder` trong Build, và F6 luôn thực hiện kế hoạch bằng `coder`. Chat không dùng tác tử.
@@ -236,6 +280,9 @@ Văn bản tự xuống dòng và ô nhập mở rộng tối đa sáu dòng. Nh
 | `/retry`, `/regen` | Tạo lại câu trả lời cuối. |
 | `/edit VĂN_BẢN` | Thay tin nhắn cuối của bạn và tạo lại câu trả lời. |
 | `/system VĂN_BẢN` | Đặt tin nhắn hệ thống của cuộc trò chuyện. |
+| `/compact` | Tóm tắt các lượt cũ bằng mô hình hiện tại, như mô tả trong Tốc độ và ngữ cảnh. |
+| `/undo` | Khôi phục các tệp mà lượt Build cuối đã thay đổi và xóa lượt đó, như mô tả trong Checkpoints. |
+| `/bench` | Đo tốc độ của mô hình hiện tại, như mô tả trong Benchmark. |
 | `/models`, `/gguf` | Mở bộ chọn mô hình; `/gguf` chỉ liệt kê tệp GGUF. |
 | `/default MÔ_HÌNH` | Lưu mô hình mặc định. |
 | `/import ĐƯỜNG_DẪN` | Thêm tệp GGUF vào bộ chọn bằng đường dẫn tuyệt đối. |
@@ -257,6 +304,36 @@ Các kiểu nhập khác:
 - `$example` dùng skill `.agents/skills/example/SKILL.md`. Gợi ý lấy từ `AGENTS.md` và thư mục skill của dự án.
 
 Mỗi lần mở sẽ bắt đầu một cuộc trò chuyện mới. Khi tiếp tục cuộc trò chuyện của thư mục khác, Enter chuyển sang thư mục đó và Esc hủy.
+
+### Checkpoints
+
+Trước mỗi lượt Build, Ferret ghi lại các tệp của dự án, và sau lượt đó lại ghi lại lần nữa. `/undo` khôi phục các tệp mà lượt gần nhất còn điểm kiểm tra đã thay đổi, rồi xóa lượt đó cùng các tin nhắn sau nó khỏi cuộc trò chuyện. Lặp lại `/undo` sẽ lùi thêm một lượt. Tệp đã thay đổi sau lượt, ví dụ trong trình soạn thảo của bạn, được giữ lại và liệt kê. Ferret giữ 20 điểm kiểm tra gần nhất của mỗi cuộc trò chuyện.
+
+Trong kho Git, điểm kiểm tra là các commit dưới `refs/ferret/` được tạo bằng một chỉ mục riêng: chỉ mục, nhánh và stash của bạn không thay đổi. Trong các thư mục khác, Ferret sao chép tối đa 2000 tệp và 64 MiB vào `$XDG_STATE_HOME/argvus/ferret/checkpoints/`, bỏ qua `.git`, `target` và `node_modules`. Tệp bị lệnh thay đổi ngoài dự án sẽ không được khôi phục.
+
+### Benchmark
+
+`/bench` gửi cùng một prompt tới mô hình hiện tại, sinh 128 token với nhiệt độ 0 và seed 1, rồi hiển thị tốc độ xử lý prompt và tốc độ sinh. Mỗi lần chạy được lưu cùng cài đặt khởi chạy của mô hình, và kết quả hiển thị năm lần chạy gần nhất của cùng mô hình kèm mức thay đổi tốc độ, để bạn so sánh các giá trị `/set`.
+
+## Chế độ headless
+
+`-p NHIỆM_VỤ` chạy một lượt không có giao diện, dành cho script và Makefile:
+
+```bash
+argvus ferret -p "Xem xét các thay đổi chưa commit" --agent reviewer --permission read-only
+git diff | argvus ferret -p - --mode plan
+```
+
+| Tùy chọn | Giá trị |
+|---|---|
+| `-p`, `--prompt` | Nhiệm vụ. `-` đọc nhiệm vụ từ đầu vào chuẩn. |
+| `--agent` | Tên một tác tử. |
+| `--mode` | `chat`, `plan` hoặc `build`. Mặc định: `build`. |
+| `--permission` | `ask`, `auto`, `full` hoặc `read-only`. Mặc định: `ask`. |
+| `--model` | Một mô hình Ollama hoặc đường dẫn GGUF tuyệt đối. Mặc định: mô hình mặc định đã lưu. |
+| `--workspace` | Thư mục dự án. Mặc định: thư mục hiện tại. |
+
+Câu trả lời được ghi ra đầu ra chuẩn; lời gọi công cụ, các bước của tác tử được giao việc và cảnh báo được ghi ra luồng lỗi chuẩn. Không ai có thể phê duyệt lời gọi, nên các lời gọi cần xác nhận sẽ bị từ chối và mô hình được báo lý do; hãy chọn bằng `--permission` những gì nhiệm vụ cần. Cuộc trò chuyện không được lưu. Mã thoát là 0 khi lượt kết thúc bằng một câu trả lời, 1 khi lượt dừng hoặc lỗi, và 2 khi tùy chọn không hợp lệ hoặc thiếu mô hình.
 
 ## Cài đặt suy luận
 
@@ -370,6 +447,8 @@ Sau mỗi câu trả lời, dòng trạng thái hiển thị `[ Prompt: … t/s 
 
 Trong Plan và Build, Ferret trước tiên thay các kết quả công cụ cũ nhất bằng một ghi chú ngắn cho mô hình biết cách đọc lại chúng, và giữ nguyên kết quả mới nhất; chỉ sau đó nó mới bỏ các lượt. Với ngữ cảnh dưới 8192 token, Plan và Build hiển thị cảnh báo: Alt+S mở phần cài đặt để tăng ngữ cảnh.
 
+`/compact` yêu cầu mô hình hiện tại tóm tắt mọi lượt trừ hai lượt cuối. Các yêu cầu sau gửi bản tóm tắt thay cho những lượt đó, và một lần `/compact` mới sẽ mở rộng bản tóm tắt. Cuộc trò chuyện đã lưu vẫn giữ mọi tin nhắn; sửa hoặc sinh lại một tin nhắn đã được tóm tắt sẽ xóa bản tóm tắt.
+
 ## Quyền
 
 `/permissions` chọn những gì Build được làm:
@@ -383,14 +462,17 @@ Xóa tệp, ghi đè tệp đã thay đổi và mọi tệp ngoài thư mục l�
 
 ## Tệp và cấu hình
 
-- Cuộc trò chuyện (SQLite): `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
+- Cuộc trò chuyện và kết quả `/bench` (SQLite): `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
+- Điểm kiểm tra ngoài Git: `$XDG_STATE_HOME/argvus/ferret/checkpoints/` (`~/.local/state/argvus/ferret/checkpoints/`).
+- Hook của dự án: `.agents/hooks.json` trong dự án có `AGENTS.md`.
 - Mô hình được quản lý: `$XDG_DATA_HOME/argvus/ferret/models/`.
 - Cấu hình ARGVUS: `~/.config/argvus/config/extensions.json`, trong mục `ferret`:
   - `default_model`: mô hình được chọn khi mở;
   - `model_directory`: thư mục mô hình;
   - `inference`: cài đặt suy luận chung;
   - `models`: giá trị cho từng mô hình;
-  - `shell`: `allow` và `ro_binds`, các cài đặt shell.
+  - `shell`: `allow` và `ro_binds`, các cài đặt shell;
+  - `mcp`: các máy chủ MCP, mỗi máy chủ có `command`, `args`, `env` và `enabled`.
 
 Cài đặt do phiên bản cũ lưu sẽ được chuyển đổi ở lần khởi chạy kế tiếp. Các giá trị trùng với mặc định cũ sẽ bị xóa để mặc định của mô hình được áp dụng. Dữ liệu trong `$XDG_DATA_HOME/argvus/prompt` được chuyển sang `$XDG_DATA_HOME/argvus/ferret`.
 

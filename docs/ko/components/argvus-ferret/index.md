@@ -6,6 +6,7 @@ ARGVUS Ferret는 로컬 언어 모델과 대화하는 터미널 애플리케이�
 argvus ferret
 argvus ferret --workspace /path/to/project
 argvus ferret --help
+argvus ferret -p "커밋하지 않은 변경 사항을 검토해 줘" --agent reviewer --permission read-only
 ```
 
 `--workspace`를 지정하면 Plan과 Build가 읽고 변경할 수 있는 프로젝트 디렉터리를 연 상태로 시작합니다. 런처처럼 터미널 밖에서 실행하면 터미널 창에서 열립니다.
@@ -142,6 +143,49 @@ ollama pull qwen2.5-coder:1.5b
 
 `grep`과 `glob`은 `.gitignore`와 `.ignore`로 제외된 파일과 바이너리 파일을 건너뜁니다. 어떤 도구도 심볼릭 링크를 따라가거나 `.git`에 들어가지 않으며, `list`, `grep`, `glob`은 `target`과 `node_modules`도 건너뜁니다. 모델은 결과마다 최대 16 KiB를 받습니다.
 
+### ARGVUS와 MCP 도구
+
+`/usr/bin/argvus`가 설치되어 있으면 모델은 다음 도구도 사용합니다.
+
+| 도구 | 하는 일 | Plan |
+|---|---|---|
+| `argvus__theme_list` | 설치된 데스크톱 테마를 나열합니다(`argvus theme list`). | 예 |
+| `argvus__theme_check` | 프로젝트의 테마 디렉터리를 검사합니다(`argvus theme check`). | 예 |
+| `argvus__diagnostics` | 패키지 파일, 실패한 서비스, 세션, Hyprland 설정 오류를 검사합니다(`argvus update verify`). | 예 |
+| `argvus__theme_apply` | 설치된 테마를 적용합니다(`argvus theme apply`). | 아니요 |
+
+MCP 서버의 도구 이름은 `mcp__서버__도구`입니다. 서버는 ARGVUS 설정에서만 구성하며, `~/.config/argvus/config/extensions.json`의 `ferret.mcp` 아래에 둡니다. 프로젝트는 서버를 추가할 수 없습니다.
+
+```json
+{
+  "ferret": {
+    "mcp": {
+      "files": { "command": "mcp-server-filesystem", "args": ["/home/me/notes"], "env": {}, "enabled": true }
+    }
+  }
+}
+```
+
+Ferret은 활성화된 서버를 첫 Plan 또는 Build 차례에 시작하고 표준 입출력으로 통신합니다. 서버 이름에는 영문자, 숫자, `-`를 쓸 수 있습니다. 설정이 바뀌면 서버가 다시 시작되며, 시작하지 못한 서버는 경고에 표시되고 제외됩니다. 서버가 읽기 전용으로 표시한 도구는 Plan에서도 확인 없이 실행됩니다. 나머지 MCP 도구와 `argvus__theme_apply`는 샌드박스 밖에서 동작하므로 Build에서만 사용할 수 있고, 권한이 전체 접근이 아니면 확인을 요청합니다.
+
+프로젝트 에이전트의 `tools` 필드에서 `mcp__files__`나 `argvus__`처럼 `__`로 끝나는 이름은 그 이름으로 시작하는 모든 도구를 허용합니다.
+
+### 프로젝트 훅
+
+`AGENTS.md`가 있는 프로젝트에서 `.agents/hooks.json`은 도구 호출 전후에 실행할 명령을 나열합니다.
+
+```json
+{
+  "post_edit": ["cargo fmt -- {path}"],
+  "pre_shell": ["./scripts/check-command {command}"]
+}
+```
+
+- `post_edit` 명령은 `edit`, `write`, `delete`가 프로젝트 파일을 바꾼 뒤 실행됩니다. `{path}`는 그 파일입니다. 모델은 각 훅의 통과 여부와 실패한 훅의 출력을 받습니다.
+- `pre_shell` 명령은 각 `shell` 호출 전에 실행됩니다. `{command}`는 그 명령입니다. 실패한 훅은 호출을 막고, 모델은 그 출력을 받습니다.
+
+값은 셸에 맞게 따옴표로 묶입니다. 훅은 `shell` 호출처럼 샌드박스에서 같은 권한과 승인으로 실행되며, 승인에는 `hook`이 표시됩니다. 잘못된 파일은 경고와 함께 무시됩니다.
+
 ## 에이전트
 
 에이전트는 자체 도구와 제한을 가진 지침 묶음입니다. 기본적으로 Plan에서는 `planner`, Build에서는 `coder`가 답하며, F6은 계획을 항상 `coder`로 실행합니다. Chat은 에이전트를 쓰지 않습니다.
@@ -236,6 +280,9 @@ frontmatter 뒤의 텍스트가 에이전트의 지침이며 비워 둘 수 없�
 | `/retry`, `/regen` | 마지막 답변을 다시 생성합니다. |
 | `/edit 텍스트` | 마지막 메시지를 바꾸고 다시 생성합니다. |
 | `/system 텍스트` | 대화의 시스템 메시지를 설정합니다. |
+| `/compact` | 현재 모델로 이전 차례를 요약합니다. 속도와 컨텍스트를 참고하세요. |
+| `/undo` | 마지막 Build 차례가 바꾼 파일을 복원하고 그 차례를 지웁니다. Checkpoints를 참고하세요. |
+| `/bench` | 현재 모델의 속도를 측정합니다. Benchmark를 참고하세요. |
 | `/models`, `/gguf` | 모델 선택기를 엽니다. `/gguf`는 GGUF 파일만 보여 줍니다. |
 | `/default 모델` | 기본 모델을 저장합니다. |
 | `/import 경로` | 절대 경로로 GGUF 파일을 선택기에 추가합니다. |
@@ -257,6 +304,36 @@ frontmatter 뒤의 텍스트가 에이전트의 지침이며 비워 둘 수 없�
 - `$example`은 스킬 `.agents/skills/example/SKILL.md`를 사용합니다. 제안은 `AGENTS.md`와 프로젝트의 스킬 폴더에서 가져옵니다.
 
 실행할 때마다 새 대화가 열립니다. 다른 디렉터리의 대화를 다시 열면 Enter로 그 디렉터리로 바꾸고 Esc로 취소합니다.
+
+### Checkpoints
+
+Ferret은 각 Build 차례 전에 프로젝트 파일을 기록하고, 차례가 끝난 뒤 다시 기록합니다. `/undo`는 체크포인트가 남아 있는 가장 최근 차례가 바꾼 파일을 복원하고, 그 차례와 이후 메시지를 대화에서 지웁니다. `/undo`를 반복하면 한 차례씩 더 되돌아갑니다. 차례가 끝난 뒤 편집기 등에서 바뀐 파일은 유지되고 목록에 표시됩니다. Ferret은 대화마다 최근 체크포인트 20개를 보관합니다.
+
+Git 저장소에서 체크포인트는 별도 인덱스로 만든 `refs/ferret/` 아래의 커밋입니다. 사용자의 인덱스, 브랜치, stash는 바뀌지 않습니다. 다른 디렉터리에서는 `.git`, `target`, `node_modules`를 건너뛰고 최대 2000개 파일, 64 MiB를 `$XDG_STATE_HOME/argvus/ferret/checkpoints/`에 복사합니다. 프로젝트 밖에서 명령이 바꾼 파일은 복원되지 않습니다.
+
+### Benchmark
+
+`/bench`는 현재 모델에 같은 프롬프트를 보내 온도 0, 시드 1로 128 토큰을 생성하고 프롬프트 처리 속도와 생성 속도를 보여 줍니다. 각 실행은 모델의 시작 설정과 함께 저장되며, 결과에는 같은 모델의 최근 다섯 번 실행과 속도 변화가 표시되어 `/set` 값을 비교할 수 있습니다.
+
+## 헤드리스 모드
+
+`-p 작업`은 스크립트와 Makefile을 위해 인터페이스 없이 한 차례를 실행합니다.
+
+```bash
+argvus ferret -p "커밋하지 않은 변경 사항을 검토해 줘" --agent reviewer --permission read-only
+git diff | argvus ferret -p - --mode plan
+```
+
+| 옵션 | 값 |
+|---|---|
+| `-p`, `--prompt` | 작업. `-`는 표준 입력에서 읽습니다. |
+| `--agent` | 에이전트 이름. |
+| `--mode` | `chat`, `plan`, `build`. 기본값: `build`. |
+| `--permission` | `ask`, `auto`, `full`, `read-only`. 기본값: `ask`. |
+| `--model` | Ollama 모델 또는 GGUF 절대 경로. 기본값: 저장된 기본 모델. |
+| `--workspace` | 프로젝트 디렉터리. 기본값: 현재 디렉터리. |
+
+답변은 표준 출력으로, 도구 호출, 작업을 맡은 에이전트의 단계, 경고는 표준 오류로 나갑니다. 호출을 승인할 사람이 없으므로 확인이 필요한 호출은 거부되고 모델에 그 이유가 전달됩니다. 작업에 필요한 권한은 `--permission`으로 고르세요. 대화는 저장되지 않습니다. 종료 상태는 차례가 답변으로 끝나면 0, 멈추거나 실패하면 1, 옵션이 잘못되었거나 모델이 없으면 2입니다.
 
 ## 추론 설정
 
@@ -370,6 +447,8 @@ Ferret은 항상 모델, `--host 127.0.0.1`, 빈 포트, 무작위 API 키, `--o
 
 Plan과 Build에서 Ferret은 먼저 가장 오래된 도구 결과를 모델이 다시 읽는 방법을 알려 주는 짧은 메모로 바꾸고, 가장 최근 결과는 그대로 둡니다. 그다음에야 차례를 뺍니다. 컨텍스트가 8192 토큰보다 작으면 Plan과 Build에 경고가 표시되며, Alt+S로 설정을 열어 늘릴 수 있습니다.
 
+`/compact`는 마지막 두 차례를 뺀 모든 차례를 현재 모델에 요약하게 합니다. 이후 요청은 그 차례 대신 요약을 보내며, `/compact`를 다시 실행하면 요약이 확장됩니다. 저장된 대화에는 모든 메시지가 남습니다. 요약된 메시지를 편집하거나 다시 생성하면 요약이 지워집니다.
+
 ## 권한
 
 `/permissions`로 Build가 할 수 있는 일을 정합니다:
@@ -383,7 +462,9 @@ Plan과 Build에서 Ferret은 먼저 가장 오래된 도구 결과를 모델이
 
 ## 파일과 설정
 
-- 대화(SQLite): `$XDG_DATA_HOME/argvus/ferret/history.sqlite3`(`~/.local/share/argvus/ferret/history.sqlite3`).
+- 대화와 `/bench` 결과(SQLite): `$XDG_DATA_HOME/argvus/ferret/history.sqlite3`(`~/.local/share/argvus/ferret/history.sqlite3`).
+- Git 밖의 체크포인트: `$XDG_STATE_HOME/argvus/ferret/checkpoints/`(`~/.local/state/argvus/ferret/checkpoints/`).
+- 프로젝트 훅: `AGENTS.md`가 있는 프로젝트의 `.agents/hooks.json`.
 - 관리 모델: `$XDG_DATA_HOME/argvus/ferret/models/`.
 - ARGVUS 설정: `~/.config/argvus/config/extensions.json`의 `ferret`:
   - `default_model`: 시작할 때 선택되는 모델
@@ -391,6 +472,7 @@ Plan과 Build에서 Ferret은 먼저 가장 오래된 도구 결과를 모델이
   - `inference`: 전역 추론 설정
   - `models`: 모델별 값
   - `shell`: 셸 설정인 `allow`와 `ro_binds`
+  - `mcp`: MCP 서버. 각각 `command`, `args`, `env`, `enabled`를 가집니다
 
 이전 버전에서 저장한 설정은 다음 시작 때 변환됩니다. 이전 기본값과 같은 값은 지워지고 모델의 기본값이 적용됩니다. `$XDG_DATA_HOME/argvus/prompt`의 데이터는 `$XDG_DATA_HOME/argvus/ferret`로 옮겨집니다.
 

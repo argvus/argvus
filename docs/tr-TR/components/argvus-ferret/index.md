@@ -6,6 +6,7 @@ ARGVUS Ferret, yerel dil modelleri için terminalde çalışan bir sohbet uygula
 argvus ferret
 argvus ferret --workspace /path/to/project
 argvus ferret --help
+argvus ferret -p "Commit edilmemiş değişiklikleri incele" --agent reviewer --permission read-only
 ```
 
 `--workspace`, Ferret'i Plan ve Build'in okuyup değiştirebileceği bir proje diziniyle açar. Ferret terminal dışından, örneğin başlatıcıdan açılırsa bir terminal penceresinde açılır.
@@ -142,6 +143,49 @@ Model proje üzerinde bu araçlarla çalışır. Plan ilk dördüne ve `delegate
 
 `grep` ve `glob`, `.gitignore` ve `.ignore` ile dışlanan dosyaları ve ikili dosyaları atlar. Hiçbir araç sembolik bağlantıları izlemez veya `.git` içine girmez; `list`, `grep` ve `glob` ayrıca `target` ve `node_modules` dizinlerini atlar. Model her sonucun en fazla 16 KiB'ını alır.
 
+### ARGVUS ve MCP araçları
+
+`/usr/bin/argvus` kuruluysa modelin şu araçları da olur:
+
+| Araç | Ne yapar | Plan |
+|---|---|---|
+| `argvus__theme_list` | Kurulu masaüstü temalarını listeler (`argvus theme list`). | Evet |
+| `argvus__theme_check` | Projedeki bir tema dizinini denetler (`argvus theme check`). | Evet |
+| `argvus__diagnostics` | Paket dosyalarını, başarısız hizmetleri, oturumu ve Hyprland yapılandırma hatalarını denetler (`argvus update verify`). | Evet |
+| `argvus__theme_apply` | Kurulu bir temayı uygular (`argvus theme apply`). | Hayır |
+
+MCP sunucularının araçları `mcp__SUNUCU__ARAÇ` olarak adlandırılır. Sunucular yalnızca ARGVUS ayarlarınızda, `~/.config/argvus/config/extensions.json` içindeki `ferret.mcp` altında yapılandırılır; bir proje sunucu ekleyemez:
+
+```json
+{
+  "ferret": {
+    "mcp": {
+      "files": { "command": "mcp-server-filesystem", "args": ["/home/me/notes"], "env": {}, "enabled": true }
+    }
+  }
+}
+```
+
+Ferret etkin sunucuları ilk Plan veya Build turunda başlatır ve onlarla standart giriş ve çıkış üzerinden konuşur. Sunucu adı harf, rakam ve `-` içerebilir. Yapılandırma değişince sunucular yeniden başlar; başlamayan bir sunucu bir uyarıda bildirilir ve dışarıda bırakılır. Sunucunun salt okunur olarak işaretlediği araçlar onay almadan, Plan'da da çalışır. Diğer MCP araçları ve `argvus__theme_apply` korumalı alanın dışında çalışır: yalnızca Build'de kullanılabilir ve izin Tam erişim değilse onay ister.
+
+Bir proje ajanının `tools` alanında `__` ile biten bir ad, örneğin `mcp__files__` veya `argvus__`, onunla başlayan tüm araçlara izin verir.
+
+### Proje kancaları
+
+`AGENTS.md` içeren bir projede `.agents/hooks.json`, araç çağrılarının çevresinde çalışan komutları listeler:
+
+```json
+{
+  "post_edit": ["cargo fmt -- {path}"],
+  "pre_shell": ["./scripts/check-command {command}"]
+}
+```
+
+- `post_edit` komutları, `edit`, `write` veya `delete` bir proje dosyasını değiştirdikten sonra çalışır; `{path}` dosyadır. Model her kancanın geçip geçmediğini ve başarısız bir kancanın çıktısını okur.
+- `pre_shell` komutları her `shell` çağrısından önce çalışır; `{command}` komuttur. Başarısız bir kanca çağrıyı engeller ve model onun çıktısını okur.
+
+Değerler kabuk için tırnak içine alınır. Kancalar `shell` çağrıları gibi çalışır: korumalı alanda, aynı izin ve onaylarla; onaylarında `hook` görünür. Geçersiz bir dosya bir uyarıyla yok sayılır.
+
 ## Ajanlar
 
 Ajan, kendi araçları ve sınırları olan bir talimat kümesidir. Varsayılan olarak Plan'da `planner`, Build'de `coder` yanıt verir ve F6 bir planı her zaman `coder` ile uygular. Chat ajan kullanmaz.
@@ -236,6 +280,9 @@ Metin otomatik olarak alt satıra kayar ve giriş alanı altı satıra kadar gen
 | `/retry`, `/regen` | Son yanıtı yeniden üretir. |
 | `/edit METİN` | Son mesajınızı değiştirir ve yeniden üretir. |
 | `/system METİN` | Sohbetin sistem mesajını belirler. |
+| `/compact` | Eski turları geçerli modelle özetler; Hız ve bağlam bölümünde anlatılır. |
+| `/undo` | Son Build turunun değiştirdiği dosyaları geri yükler ve turu kaldırır; Checkpoints bölümünde anlatılır. |
+| `/bench` | Geçerli modelin hızını ölçer; Benchmark bölümünde anlatılır. |
 | `/models`, `/gguf` | Model seçiciyi açar; `/gguf` yalnızca GGUF dosyalarını listeler. |
 | `/default MODEL` | Varsayılan modeli kaydeder. |
 | `/import YOL` | Mutlak yoluyla bir GGUF dosyasını seçiciye ekler. |
@@ -257,6 +304,36 @@ Diğer girdiler:
 - `$example`, `.agents/skills/example/SKILL.md` becerisini kullanır. Öneriler `AGENTS.md` ve projenin beceri dizininden gelir.
 
 Her açılış yeni bir sohbet başlatır. Başka bir dizindeki sohbete dönerken Enter o dizine geçer, Esc iptal eder.
+
+### Checkpoints
+
+Ferret her Build turundan önce proje dosyalarını kaydeder ve turdan sonra yeniden kaydeder. `/undo`, hâlâ kontrol noktası olan en son turun değiştirdiği dosyaları geri yükler ve o turu ve sonraki mesajları sohbetten kaldırır. `/undo` tekrarlanınca bir tur daha geri gider. Turdan sonra, örneğin düzenleyicinizde değişen bir dosya korunur ve listelenir. Ferret her sohbetin son 20 kontrol noktasını saklar.
+
+Bir Git deposunda kontrol noktaları, ayrı bir indeksle oluşturulan `refs/ferret/` altındaki commit'lerdir: indeksiniz, dallarınız ve stash'iniz değişmez. Diğer dizinlerde Ferret, `.git`, `target` ve `node_modules` dizinlerini atlayarak en fazla 2000 dosyayı ve 64 MiB'ı `$XDG_STATE_HOME/argvus/ferret/checkpoints/` içine kopyalar. Proje dışında komutların değiştirdiği dosyalar geri yüklenmez.
+
+### Benchmark
+
+`/bench`, geçerli modele aynı istemi gönderir, sıcaklık 0 ve tohum 1 ile 128 belirteç üretir ve istem ile üretim hızını gösterir. Her çalıştırma modelin başlatma ayarlarıyla kaydedilir; sonuç, aynı modelin son beş çalıştırmasını hız değişimiyle gösterir, böylece `/set` değerlerini karşılaştırabilirsiniz.
+
+## Arayüzsüz kip
+
+`-p GÖREV`, betikler ve Makefile'lar için arayüz olmadan tek bir tur çalıştırır:
+
+```bash
+argvus ferret -p "Commit edilmemiş değişiklikleri incele" --agent reviewer --permission read-only
+git diff | argvus ferret -p - --mode plan
+```
+
+| Seçenek | Değerler |
+|---|---|
+| `-p`, `--prompt` | Görev. `-` görevi standart girişten okur. |
+| `--agent` | Bir ajan adı. |
+| `--mode` | `chat`, `plan` veya `build`. Varsayılan: `build`. |
+| `--permission` | `ask`, `auto`, `full` veya `read-only`. Varsayılan: `ask`. |
+| `--model` | Bir Ollama modeli veya mutlak bir GGUF yolu. Varsayılan: kayıtlı varsayılan model. |
+| `--workspace` | Proje dizini. Varsayılan: geçerli dizin. |
+
+Yanıt standart çıkışa gider; araç çağrıları, görev verilen ajanların adımları ve uyarılar standart hataya gider. Bir çağrıyı onaylayacak kimse yoktur; bu yüzden onay isteyecek çağrılar reddedilir ve modele nedeni söylenir; görevin ihtiyacını `--permission` ile seçin. Sohbet kaydedilmez. Çıkış kodu, tur bir yanıtla biterse 0, durursa veya başarısız olursa 1, geçersiz seçeneklerde veya model yoksa 2'dir.
 
 ## Çıkarım ayarları
 
@@ -370,6 +447,8 @@ Her yanıttan sonra durum satırı, `llama-cli` gibi `[ Prompt: … t/s | Genera
 
 Plan ve Build'de Ferret önce en eski araç sonuçlarını, modele bunları nasıl yeniden okuyacağını söyleyen kısa bir notla değiştirir ve en son sonucu eksiksiz tutar; turları ancak bundan sonra çıkarır. Bağlam 8192 belirtecin altındaysa Plan ve Build bir uyarı gösterir: Alt+S, bağlamı artırmak için ayarları açar.
 
+`/compact`, geçerli modelden son iki tur dışındaki tüm turları özetlemesini ister. Sonraki istekler bu turların yerine özeti gönderir ve yeni bir `/compact` özeti genişletir. Kaydedilen sohbet tüm mesajları tutar; özetlenmiş bir mesajı düzenlemek veya yeniden üretmek özeti kaldırır.
+
 ## İzinler
 
 `/permissions`, Build'in neler yapabileceğini seçer:
@@ -383,14 +462,17 @@ Bir dosyayı silmek, değişmiş bir dosyanın üzerine yazmak ve çalışma diz
 
 ## Dosyalar ve yapılandırma
 
-- Sohbetler (SQLite): `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
+- Sohbetler ve `/bench` sonuçları (SQLite): `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
+- Git dışındaki kontrol noktaları: `$XDG_STATE_HOME/argvus/ferret/checkpoints/` (`~/.local/state/argvus/ferret/checkpoints/`).
+- Proje kancaları: `AGENTS.md` içeren bir projede `.agents/hooks.json`.
 - Yönetilen modeller: `$XDG_DATA_HOME/argvus/ferret/models/`.
 - ARGVUS yapılandırması: `~/.config/argvus/config/extensions.json`, `ferret` altında:
   - `default_model`: açılışta seçilen model;
   - `model_directory`: model dizini;
   - `inference`: genel çıkarım ayarları;
   - `models`: her modelin değerleri;
-  - `shell`: `allow` ve `ro_binds`, kabuk ayarları.
+  - `shell`: `allow` ve `ro_binds`, kabuk ayarları;
+  - `mcp`: her biri `command`, `args`, `env` ve `enabled` içeren MCP sunucuları.
 
 Eski sürümlerin kaydettiği ayarlar sonraki açılışta dönüştürülür. Eski varsayılanlara eşit değerler kaldırılır ve modelin varsayılanları geçerli olur. `$XDG_DATA_HOME/argvus/prompt` içindeki veriler `$XDG_DATA_HOME/argvus/ferret` dizinine taşınır.
 

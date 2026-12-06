@@ -6,6 +6,7 @@ ARGVUS Ferret は、ローカルの言語モデルと対話するためのター
 argvus ferret
 argvus ferret --workspace /path/to/project
 argvus ferret --help
+argvus ferret -p "コミットされていない変更をレビューして" --agent reviewer --permission read-only
 ```
 
 `--workspace` を指定すると、Plan と Build が読み書きできるプロジェクトディレクトリを開いて起動します。ランチャーなどターミナル以外から起動した場合は、ターミナルウィンドウで開きます。
@@ -142,6 +143,49 @@ ollama pull qwen2.5-coder:1.5b
 
 `grep` と `glob` は `.gitignore` と `.ignore` で除外されたファイルとバイナリファイルをスキップします。どのツールもシンボリックリンクをたどらず、`.git` に入りません。`list`、`grep`、`glob` は `target` と `node_modules` もスキップします。モデルが受け取る結果は 1 件あたり最大 16 KiB です。
 
+### ARGVUS と MCP のツール
+
+`/usr/bin/argvus` がインストールされていると、モデルは次のツールも使えます。
+
+| ツール | 内容 | Plan |
+|---|---|---|
+| `argvus__theme_list` | インストール済みのデスクトップテーマを一覧表示します（`argvus theme list`）。 | 可 |
+| `argvus__theme_check` | プロジェクト内のテーマディレクトリを検査します（`argvus theme check`）。 | 可 |
+| `argvus__diagnostics` | パッケージのファイル、失敗したサービス、セッション、Hyprland の設定エラーを検査します（`argvus update verify`）。 | 可 |
+| `argvus__theme_apply` | インストール済みのテーマを適用します（`argvus theme apply`）。 | 不可 |
+
+MCP サーバーのツールは `mcp__サーバー__ツール` という名前になります。サーバーは ARGVUS の設定でのみ構成でき、`~/.config/argvus/config/extensions.json` の `ferret.mcp` に記述します。プロジェクトからは追加できません。
+
+```json
+{
+  "ferret": {
+    "mcp": {
+      "files": { "command": "mcp-server-filesystem", "args": ["/home/me/notes"], "env": {}, "enabled": true }
+    }
+  }
+}
+```
+
+Ferret は有効なサーバーを最初の Plan または Build のやり取りで起動し、標準入出力で通信します。サーバー名には英字、数字、`-` を使えます。設定が変わるとサーバーは再起動し、起動できなかったサーバーは警告に表示されて除外されます。サーバーが読み取り専用と示したツールは、Plan でも確認なしで実行されます。それ以外の MCP ツールと `argvus__theme_apply` はサンドボックスの外で動作するため、Build でのみ使え、権限がフルアクセスでない限り確認を求めます。
+
+プロジェクトのエージェントの `tools` フィールドでは、`mcp__files__` や `argvus__` のように `__` で終わる名前を書くと、その名前で始まるすべてのツールを許可できます。
+
+### プロジェクトのフック
+
+`AGENTS.md` があるプロジェクトでは、`.agents/hooks.json` にツール呼び出しの前後で実行するコマンドを書けます。
+
+```json
+{
+  "post_edit": ["cargo fmt -- {path}"],
+  "pre_shell": ["./scripts/check-command {command}"]
+}
+```
+
+- `post_edit` のコマンドは、`edit`、`write`、`delete` がプロジェクトのファイルを変更した後に実行されます。`{path}` はそのファイルです。モデルは各フックが成功したかどうかと、失敗したフックの出力を受け取ります。
+- `pre_shell` のコマンドは、各 `shell` 呼び出しの前に実行されます。`{command}` はそのコマンドです。失敗したフックは呼び出しを止め、モデルはその出力を受け取ります。
+
+値はシェル用に引用符で囲まれます。フックは `shell` 呼び出しと同じく、サンドボックス内で同じ権限と承認のもとに実行され、承認には `hook` と表示されます。無効なファイルは警告を出して無視されます。
+
 ## エージェント
 
 エージェントは、専用のツールと制限を持つ指示の集まりです。既定では Plan で `planner`、Build で `coder` が応答し、F6 は計画を常に `coder` で実施します。Chat ではエージェントを使いません。
@@ -236,6 +280,9 @@ frontmatter の後のテキストがエージェントの指示で、空には�
 | `/retry`、`/regen` | 最後の回答を再生成します。 |
 | `/edit テキスト` | 最後のメッセージを置き換えて再生成します。 |
 | `/system テキスト` | 会話のシステムメッセージを設定します。 |
+| `/compact` | 現在のモデルで古いやり取りを要約します。「速度とコンテキスト」を参照してください。 |
+| `/undo` | 最後の Build のやり取りで変更されたファイルを復元し、そのやり取りを削除します。「Checkpoints」を参照してください。 |
+| `/bench` | 現在のモデルの速度を測定します。「Benchmark」を参照してください。 |
 | `/models`、`/gguf` | モデル選択を開きます。`/gguf` は GGUF ファイルだけを表示します。 |
 | `/default モデル` | 既定のモデルを保存します。 |
 | `/import パス` | 絶対パスで GGUF ファイルを一覧に追加します。 |
@@ -257,6 +304,36 @@ frontmatter の後のテキストがエージェントの指示で、空には�
 - `$example` でスキル `.agents/skills/example/SKILL.md` を使います。候補は `AGENTS.md` とプロジェクトのスキルフォルダーから表示されます。
 
 起動するたびに新しい会話が開きます。別のディレクトリの会話を再開するときは、Enter でそのディレクトリに切り替え、Esc で取り消します。
+
+### Checkpoints
+
+Ferret は Build の各やり取りの前にプロジェクトのファイルを記録し、やり取りの後にもう一度記録します。`/undo` は、チェックポイントが残っている最新のやり取りで変更されたファイルを復元し、そのやり取りと以降のメッセージを会話から削除します。`/undo` を繰り返すと、さらに 1 つ前に戻ります。やり取りの後に、たとえばエディターで変更されたファイルは残され、一覧に表示されます。Ferret は会話ごとに最新 20 個のチェックポイントを保持します。
+
+Git リポジトリでは、チェックポイントは別のインデックスで作られた `refs/ferret/` 以下のコミットです。あなたのインデックス、ブランチ、stash は変わりません。それ以外のディレクトリでは、Ferret は `.git`、`target`、`node_modules` を除いて最大 2000 ファイル、64 MiB を `$XDG_STATE_HOME/argvus/ferret/checkpoints/` にコピーします。プロジェクト外でコマンドが変更したファイルは復元されません。
+
+### Benchmark
+
+`/bench` は現在のモデルに同じプロンプトを送り、温度 0、シード 1 で 128 トークンを生成して、プロンプト処理と生成の速度を表示します。各実行はモデルの起動時の設定とともに保存され、結果には同じモデルの直近 5 回の実行と速度の変化が表示されるので、`/set` の値を比較できます。
+
+## ヘッドレスモード
+
+`-p タスク` は、スクリプトや Makefile 向けに、インターフェースなしで 1 回のやり取りを実行します。
+
+```bash
+argvus ferret -p "コミットされていない変更をレビューして" --agent reviewer --permission read-only
+git diff | argvus ferret -p - --mode plan
+```
+
+| オプション | 値 |
+|---|---|
+| `-p`、`--prompt` | タスク。`-` を指定すると標準入力から読み込みます。 |
+| `--agent` | エージェント名。 |
+| `--mode` | `chat`、`plan`、`build`。既定値: `build`。 |
+| `--permission` | `ask`、`auto`、`full`、`read-only`。既定値: `ask`。 |
+| `--model` | Ollama のモデル、または GGUF の絶対パス。既定値: 保存済みの既定モデル。 |
+| `--workspace` | プロジェクトのディレクトリ。既定値: 現在のディレクトリ。 |
+
+回答は標準出力に、ツール呼び出し、委任されたエージェントの手順、警告は標準エラー出力に書き出されます。呼び出しを承認できる人がいないため、確認が必要な呼び出しは拒否され、モデルにはその理由が伝えられます。タスクに必要な権限を `--permission` で選んでください。会話は保存されません。終了ステータスは、やり取りが回答で終わると 0、停止または失敗すると 1、オプションが無効かモデルがない場合は 2 です。
 
 ## 推論の設定
 
@@ -370,6 +447,8 @@ Ferret は常に、モデル、`--host 127.0.0.1`、空きポート、ランダ�
 
 Plan と Build では、Ferret はまず古いツール結果を、モデルに再読み込みの方法を伝える短い注記に置き換え、最新の結果はそのまま残します。それでも収まらない場合にだけやり取りを外します。コンテキストが 8192 トークン未満の場合、Plan と Build は警告を表示します。Alt+S で設定を開いて増やせます。
 
+`/compact` は、最後の 2 回を除くすべてのやり取りを現在のモデルに要約させます。以降のリクエストではそれらのやり取りの代わりに要約が送られ、もう一度 `/compact` を実行すると要約が拡張されます。保存された会話にはすべてのメッセージが残ります。要約済みのメッセージを編集または再生成すると、要約は削除されます。
+
 ## 権限
 
 `/permissions` で Build にできることを選びます:
@@ -383,7 +462,9 @@ Plan と Build では、Ferret はまず古いツール結果を、モデルに�
 
 ## ファイルと設定
 
-- 会話（SQLite）: `$XDG_DATA_HOME/argvus/ferret/history.sqlite3`（`~/.local/share/argvus/ferret/history.sqlite3`）。
+- 会話と `/bench` の結果（SQLite）: `$XDG_DATA_HOME/argvus/ferret/history.sqlite3`（`~/.local/share/argvus/ferret/history.sqlite3`）。
+- Git 以外のチェックポイント: `$XDG_STATE_HOME/argvus/ferret/checkpoints/`（`~/.local/state/argvus/ferret/checkpoints/`）。
+- プロジェクトのフック: `AGENTS.md` があるプロジェクトの `.agents/hooks.json`。
 - 管理対象モデル: `$XDG_DATA_HOME/argvus/ferret/models/`。
 - ARGVUS の設定: `~/.config/argvus/config/extensions.json` の `ferret`:
   - `default_model`: 起動時に選択されるモデル
@@ -391,6 +472,7 @@ Plan と Build では、Ferret はまず古いツール結果を、モデルに�
   - `inference`: 全体の推論設定
   - `models`: モデルごとの値
   - `shell`: シェル設定の `allow` と `ro_binds`
+  - `mcp`: MCP サーバー。それぞれ `command`、`args`、`env`、`enabled` を持ちます
 
 以前のバージョンで保存した設定は、次回起動時に変換されます。以前の既定値と同じ値は削除され、モデルの既定値が使われます。`$XDG_DATA_HOME/argvus/prompt` のデータは `$XDG_DATA_HOME/argvus/ferret` に移動します。
 

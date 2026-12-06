@@ -6,6 +6,7 @@ ARGVUS Ferret adalah aplikasi obrolan di terminal untuk model bahasa lokal. Apli
 argvus ferret
 argvus ferret --workspace /path/to/project
 argvus ferret --help
+argvus ferret -p "Tinjau perubahan yang belum di-commit" --agent reviewer --permission read-only
 ```
 
 `--workspace` membuka Ferret dengan direktori proyek yang dapat dibaca dan diubah oleh Plan dan Build. Jika Ferret dijalankan di luar terminal, misalnya dari peluncur, Ferret terbuka di jendela terminal.
@@ -142,6 +143,49 @@ Model bekerja pada proyek melalui alat-alat ini. Plan memiliki empat alat pertam
 
 `grep` dan `glob` melewati berkas yang diabaikan oleh `.gitignore` dan `.ignore` serta berkas biner. Tidak ada alat yang mengikuti tautan simbolik atau masuk ke `.git`; `list`, `grep`, dan `glob` juga melewati `target` dan `node_modules`. Model menerima paling banyak 16 KiB dari setiap hasil.
 
+### Alat ARGVUS dan MCP
+
+Jika `/usr/bin/argvus` terpasang, model juga memiliki alat berikut:
+
+| Alat | Fungsinya | Plan |
+|---|---|---|
+| `argvus__theme_list` | Mencantumkan tema desktop yang terpasang (`argvus theme list`). | Ya |
+| `argvus__theme_check` | Memeriksa direktori tema di proyek (`argvus theme check`). | Ya |
+| `argvus__diagnostics` | Memeriksa berkas paket, layanan yang gagal, sesi, dan galat konfigurasi Hyprland (`argvus update verify`). | Ya |
+| `argvus__theme_apply` | Menerapkan tema yang terpasang (`argvus theme apply`). | Tidak |
+
+Alat dari server MCP bernama `mcp__SERVER__ALAT`. Server hanya dikonfigurasi di pengaturan ARGVUS Anda, di bawah `ferret.mcp` dalam `~/.config/argvus/config/extensions.json`; proyek tidak dapat menambahkannya:
+
+```json
+{
+  "ferret": {
+    "mcp": {
+      "files": { "command": "mcp-server-filesystem", "args": ["/home/me/notes"], "env": {}, "enabled": true }
+    }
+  }
+}
+```
+
+Ferret memulai server yang aktif pada giliran Plan atau Build pertama dan berkomunikasi dengannya melalui masukan dan keluaran standar. Nama server boleh berisi huruf, angka, dan `-`. Saat konfigurasi berubah, server dimulai ulang; server yang gagal dimulai dilaporkan dalam peringatan dan tidak digunakan. Alat yang ditandai server sebagai hanya baca berjalan tanpa konfirmasi, juga di Plan. Alat MCP lainnya dan `argvus__theme_apply` bekerja di luar sandbox: hanya tersedia di Build dan meminta konfirmasi kecuali izinnya Akses penuh.
+
+Di bidang `tools` milik agen proyek, nama yang diakhiri `__`, seperti `mcp__files__` atau `argvus__`, mengizinkan semua alat yang diawali dengannya.
+
+### Hook proyek
+
+Di proyek dengan `AGENTS.md`, `.agents/hooks.json` mencantumkan perintah yang berjalan di sekitar panggilan alat:
+
+```json
+{
+  "post_edit": ["cargo fmt -- {path}"],
+  "pre_shell": ["./scripts/check-command {command}"]
+}
+```
+
+- Perintah `post_edit` berjalan setelah `edit`, `write`, atau `delete` mengubah berkas proyek; `{path}` adalah berkasnya. Model membaca apakah setiap hook lulus, serta keluaran hook yang gagal.
+- Perintah `pre_shell` berjalan sebelum setiap panggilan `shell`; `{command}` adalah perintahnya. Hook yang gagal memblokir panggilan, dan model membaca keluarannya.
+
+Nilai diberi tanda kutip untuk shell. Hook berjalan seperti panggilan `shell`: di sandbox, dengan izin dan persetujuan yang sama; persetujuannya menampilkan `hook`. Berkas yang tidak valid diabaikan dengan peringatan.
+
 ## Agen
 
 Agen adalah sekumpulan instruksi dengan alat dan batasnya sendiri. Secara default, `planner` menjawab dalam Plan dan `coder` dalam Build, dan F6 selalu menjalankan rencana dengan `coder`. Chat tidak memakai agen.
@@ -236,6 +280,9 @@ Teks otomatis beralih baris dan kolom masukan bertambah hingga enam baris. Ketik
 | `/retry`, `/regen` | Membuat ulang jawaban terakhir. |
 | `/edit TEKS` | Mengganti pesan terakhir Anda lalu membuat ulang jawaban. |
 | `/system TEKS` | Menetapkan pesan sistem percakapan. |
+| `/compact` | Meringkas giliran lama dengan model saat ini, seperti dijelaskan di Kecepatan dan konteks. |
+| `/undo` | Memulihkan berkas yang diubah giliran Build terakhir dan menghapus giliran itu, seperti dijelaskan di Checkpoints. |
+| `/bench` | Mengukur kecepatan model saat ini, seperti dijelaskan di Benchmark. |
 | `/models`, `/gguf` | Membuka pemilih model; `/gguf` hanya menampilkan berkas GGUF. |
 | `/default MODEL` | Menyimpan model bawaan. |
 | `/import JALUR` | Menambahkan berkas GGUF ke pemilih melalui jalur absolut. |
@@ -257,6 +304,36 @@ Masukan lain:
 - `$example` memakai skill `.agents/skills/example/SKILL.md`. Saran berasal dari `AGENTS.md` dan direktori skill proyek.
 
 Setiap kali dijalankan, Ferret membuka percakapan baru. Saat melanjutkan percakapan dari direktori lain, Enter berpindah ke direktorinya dan Esc membatalkan.
+
+### Checkpoints
+
+Sebelum setiap giliran Build, Ferret merekam berkas proyek, lalu merekamnya lagi setelah giliran. `/undo` memulihkan berkas yang diubah oleh giliran terbaru yang masih memiliki checkpoint dan menghapus giliran itu serta pesan sesudahnya dari percakapan. Mengulang `/undo` mundur satu giliran lagi. Berkas yang berubah setelah giliran, misalnya di editor Anda, dipertahankan dan dicantumkan. Ferret menyimpan 20 checkpoint terakhir dari setiap percakapan.
+
+Di repositori Git, checkpoint adalah commit di bawah `refs/ferret/` yang dibuat dengan indeks terpisah: indeks, branch, dan stash Anda tidak berubah. Di direktori lain, Ferret menyalin hingga 2000 berkas dan 64 MiB ke `$XDG_STATE_HOME/argvus/ferret/checkpoints/`, melewati `.git`, `target`, dan `node_modules`. Berkas yang diubah perintah di luar proyek tidak dipulihkan.
+
+### Benchmark
+
+`/bench` mengirim prompt yang sama ke model saat ini, menghasilkan 128 token dengan suhu 0 dan seed 1, lalu menampilkan kecepatan prompt dan generasi. Setiap jalankan disimpan bersama pengaturan peluncuran model, dan hasilnya menampilkan lima jalankan terakhir dari model yang sama beserta perubahan kecepatannya, sehingga Anda dapat membandingkan nilai `/set`.
+
+## Mode headless
+
+`-p TUGAS` menjalankan satu giliran tanpa antarmuka, untuk skrip dan Makefile:
+
+```bash
+argvus ferret -p "Tinjau perubahan yang belum di-commit" --agent reviewer --permission read-only
+git diff | argvus ferret -p - --mode plan
+```
+
+| Opsi | Nilai |
+|---|---|
+| `-p`, `--prompt` | Tugasnya. `-` membacanya dari masukan standar. |
+| `--agent` | Nama agen. |
+| `--mode` | `chat`, `plan`, atau `build`. Bawaan: `build`. |
+| `--permission` | `ask`, `auto`, `full`, atau `read-only`. Bawaan: `ask`. |
+| `--model` | Model Ollama atau jalur GGUF absolut. Bawaan: model bawaan yang tersimpan. |
+| `--workspace` | Direktori proyek. Bawaan: direktori saat ini. |
+
+Jawaban dikirim ke keluaran standar; panggilan alat, langkah agen yang didelegasikan, dan peringatan dikirim ke galat standar. Tidak ada yang dapat menyetujui panggilan, jadi panggilan yang akan meminta konfirmasi ditolak dan model diberi tahu alasannya; pilih dengan `--permission` apa yang dibutuhkan tugas. Percakapan tidak disimpan. Kode keluar adalah 0 jika giliran selesai dengan jawaban, 1 jika berhenti atau gagal, dan 2 untuk opsi tidak valid atau model tidak ada.
 
 ## Pengaturan inferensi
 
@@ -370,6 +447,8 @@ Setelah setiap jawaban, baris status menampilkan `[ Prompt: … t/s | Generation
 
 Di Plan dan Build, Ferret lebih dulu mengganti hasil alat yang paling lama dengan catatan singkat yang memberi tahu model cara membacanya lagi, dan mempertahankan hasil terbaru secara utuh; baru setelah itu Ferret mengeluarkan giliran. Dengan konteks di bawah 8192 token, Plan dan Build menampilkan peringatan: Alt+S membuka pengaturan untuk menaikkannya.
 
+`/compact` meminta model saat ini meringkas semua giliran kecuali dua giliran terakhir. Permintaan berikutnya mengirim ringkasan sebagai pengganti giliran tersebut, dan `/compact` berikutnya memperluasnya. Percakapan yang tersimpan tetap berisi semua pesan; mengedit atau membuat ulang pesan yang sudah diringkas menghapus ringkasan.
+
 ## Izin
 
 `/permissions` memilih apa yang boleh dilakukan Build:
@@ -383,14 +462,17 @@ Menghapus berkas, menimpa berkas yang berubah, dan setiap berkas di luar direkto
 
 ## Berkas dan konfigurasi
 
-- Percakapan (SQLite): `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
+- Percakapan dan hasil `/bench` (SQLite): `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
+- Checkpoint di luar Git: `$XDG_STATE_HOME/argvus/ferret/checkpoints/` (`~/.local/state/argvus/ferret/checkpoints/`).
+- Hook proyek: `.agents/hooks.json` di proyek dengan `AGENTS.md`.
 - Model terkelola: `$XDG_DATA_HOME/argvus/ferret/models/`.
 - Konfigurasi ARGVUS: `~/.config/argvus/config/extensions.json`, di bawah `ferret`:
   - `default_model`: model yang dipilih saat mulai;
   - `model_directory`: direktori model;
   - `inference`: pengaturan inferensi global;
   - `models`: nilai untuk tiap model;
-  - `shell`: `allow` dan `ro_binds`, pengaturan shell.
+  - `shell`: `allow` dan `ro_binds`, pengaturan shell;
+  - `mcp`: server MCP, masing-masing dengan `command`, `args`, `env`, dan `enabled`.
 
 Pengaturan yang disimpan versi lama dikonversi saat peluncuran berikutnya. Nilai yang sama dengan bawaan lama dihapus sehingga bawaan model berlaku. Data di `$XDG_DATA_HOME/argvus/prompt` dipindahkan ke `$XDG_DATA_HOME/argvus/ferret`.
 

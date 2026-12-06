@@ -6,6 +6,7 @@ ARGVUS Ferret est une application de conversation en terminal pour les modèles 
 argvus ferret
 argvus ferret --workspace /path/to/project
 argvus ferret --help
+argvus ferret -p "Relis les modifications non commitées" --agent reviewer --permission read-only
 ```
 
 `--workspace` ouvre Ferret avec un dossier de projet que Plan et Build peuvent lire et modifier. Lancé hors d’un terminal, par exemple depuis le lanceur, Ferret s’ouvre dans une fenêtre de terminal.
@@ -142,6 +143,49 @@ Le modèle travaille sur le projet avec ces outils. Plan dispose des quatre prem
 
 `grep` et `glob` ignorent les fichiers exclus par `.gitignore` et `.ignore` ainsi que les fichiers binaires. Aucun outil ne suit les liens symboliques ni n’entre dans `.git` ; `list`, `grep` et `glob` ignorent aussi `target` et `node_modules`. Le modèle reçoit au plus 16 Kio de chaque résultat.
 
+### Outils ARGVUS et MCP
+
+Quand `/usr/bin/argvus` est installé, le modèle dispose aussi de ces outils :
+
+| Outil | Ce qu’il fait | Plan |
+|---|---|---|
+| `argvus__theme_list` | Liste les thèmes de bureau installés (`argvus theme list`). | Oui |
+| `argvus__theme_check` | Vérifie un dossier de thème du projet (`argvus theme check`). | Oui |
+| `argvus__diagnostics` | Vérifie les fichiers des paquets, les services en échec, la session et les erreurs de configuration de Hyprland (`argvus update verify`). | Oui |
+| `argvus__theme_apply` | Applique un thème installé (`argvus theme apply`). | Non |
+
+Les outils des serveurs MCP s’appellent `mcp__SERVEUR__OUTIL`. Les serveurs se configurent uniquement dans vos paramètres ARGVUS, sous `ferret.mcp` dans `~/.config/argvus/config/extensions.json` ; un projet ne peut pas en ajouter :
+
+```json
+{
+  "ferret": {
+    "mcp": {
+      "files": { "command": "mcp-server-filesystem", "args": ["/home/me/notes"], "env": {}, "enabled": true }
+    }
+  }
+}
+```
+
+Ferret démarre les serveurs activés au premier tour Plan ou Build et communique avec eux par l’entrée et la sortie standard. Le nom d’un serveur peut contenir des lettres, des chiffres et `-`. Quand la configuration change, les serveurs redémarrent ; un serveur qui ne démarre pas est signalé par un avertissement et laissé de côté. Les outils que le serveur marque en lecture seule s’exécutent sans confirmation, y compris en Plan. Les autres outils MCP et `argvus__theme_apply` agissent hors du bac à sable : ils ne sont disponibles qu’en Build et demandent une confirmation, sauf si l’autorisation est Accès complet.
+
+Dans le champ `tools` d’un agent du projet, un nom terminé par `__`, comme `mcp__files__` ou `argvus__`, autorise tous les outils qui commencent ainsi.
+
+### Hooks du projet
+
+Dans un projet avec `AGENTS.md`, `.agents/hooks.json` liste des commandes exécutées autour des appels d’outils :
+
+```json
+{
+  "post_edit": ["cargo fmt -- {path}"],
+  "pre_shell": ["./scripts/check-command {command}"]
+}
+```
+
+- Les commandes de `post_edit` s’exécutent après qu’`edit`, `write` ou `delete` a modifié un fichier du projet ; `{path}` est le fichier. Le modèle lit si chaque hook a réussi, et la sortie d’un hook en échec.
+- Les commandes de `pre_shell` s’exécutent avant chaque appel à `shell` ; `{command}` est la commande. Un hook en échec bloque l’appel, et le modèle lit sa sortie.
+
+Les valeurs sont mises entre guillemets pour le shell. Les hooks s’exécutent comme les appels à `shell` : dans le bac à sable, avec la même autorisation et les mêmes approbations ; leur approbation affiche `hook`. Un fichier invalide est ignoré avec un avertissement.
+
 ## Agents
 
 Un agent est un ensemble d’instructions avec ses propres outils et limites. Par défaut, `planner` répond en Plan et `coder` en Build, et F6 réalise toujours un plan avec `coder`. Chat n’utilise aucun agent.
@@ -236,6 +280,9 @@ La saisie revient à la ligne et s’agrandit jusqu’à six lignes. Tapez `/` p
 | `/retry`, `/regen` | Générer à nouveau la dernière réponse. |
 | `/edit TEXTE` | Remplacer votre dernier message et générer à nouveau. |
 | `/system TEXTE` | Définir le message système de la conversation. |
+| `/compact` | Résumer les anciens tours avec le modèle actuel, comme décrit dans Vitesse et contexte. |
+| `/undo` | Restaurer les fichiers modifiés par le dernier tour Build et retirer ce tour, comme décrit dans Checkpoints. |
+| `/bench` | Mesurer la vitesse du modèle actuel, comme décrit dans Benchmark. |
 | `/models`, `/gguf` | Ouvrir le sélecteur de modèles ; `/gguf` n’affiche que les fichiers GGUF. |
 | `/default MODÈLE` | Enregistrer le modèle par défaut. |
 | `/import CHEMIN` | Ajouter au sélecteur un fichier GGUF par son chemin absolu. |
@@ -257,6 +304,36 @@ Autres saisies :
 - `$example` utilise la skill `.agents/skills/example/SKILL.md`. Les suggestions proviennent de `AGENTS.md` et du dossier de skills du projet.
 
 Chaque lancement ouvre une nouvelle conversation. En reprenant une conversation d’un autre dossier, Entrée passe dans son dossier et Échap annule.
+
+### Checkpoints
+
+Avant chaque tour Build, Ferret enregistre les fichiers du projet, puis les enregistre de nouveau après le tour. `/undo` restaure les fichiers modifiés par le tour le plus récent qui a encore un checkpoint et retire ce tour et les messages suivants de la conversation. Répéter `/undo` remonte d’un tour de plus. Un fichier modifié après le tour, par exemple dans votre éditeur, est conservé et listé. Ferret garde les 20 derniers checkpoints de chaque conversation.
+
+Dans un dépôt Git, les checkpoints sont des commits sous `refs/ferret/` créés avec un index séparé : votre index, vos branches et votre stash ne changent pas. Dans les autres dossiers, Ferret copie jusqu’à 2000 fichiers et 64 Mio dans `$XDG_STATE_HOME/argvus/ferret/checkpoints/`, en ignorant `.git`, `target` et `node_modules`. Les fichiers modifiés par des commandes hors du projet ne sont pas restaurés.
+
+### Benchmark
+
+`/bench` envoie le même prompt au modèle actuel, génère 128 tokens avec une température de 0 et la graine 1, et affiche la vitesse du prompt et de la génération. Chaque exécution est enregistrée avec les paramètres de lancement du modèle, et le résultat montre les cinq dernières exécutions du même modèle avec l’écart de vitesse, pour comparer des valeurs de `/set`.
+
+## Mode headless
+
+`-p TÂCHE` exécute un tour sans l’interface, pour les scripts et les Makefiles :
+
+```bash
+argvus ferret -p "Relis les modifications non commitées" --agent reviewer --permission read-only
+git diff | argvus ferret -p - --mode plan
+```
+
+| Option | Valeurs |
+|---|---|
+| `-p`, `--prompt` | La tâche. `-` la lit sur l’entrée standard. |
+| `--agent` | Le nom d’un agent. |
+| `--mode` | `chat`, `plan` ou `build`. Par défaut : `build`. |
+| `--permission` | `ask`, `auto`, `full` ou `read-only`. Par défaut : `ask`. |
+| `--model` | Un modèle Ollama ou un chemin GGUF absolu. Par défaut : le modèle par défaut enregistré. |
+| `--workspace` | Le dossier du projet. Par défaut : le dossier courant. |
+
+La réponse va sur la sortie standard ; les appels d’outils, les étapes des agents délégués et les avertissements vont sur la sortie d’erreur. Personne ne peut approuver un appel : les appels qui demanderaient une confirmation sont refusés et le modèle en apprend la raison ; choisissez avec `--permission` ce dont la tâche a besoin. La conversation n’est pas enregistrée. Le code de sortie est 0 quand le tour se termine par une réponse, 1 quand il s’arrête ou échoue et 2 pour des options invalides ou un modèle manquant.
 
 ## Paramètres d’inférence
 
@@ -370,6 +447,8 @@ Après chaque réponse, la ligne d’état affiche `[ Prompt: … t/s | Generati
 
 En Plan et Build, Ferret remplace d’abord les résultats d’outils les plus anciens par une courte note qui indique au modèle comment les relire, en gardant entier le résultat le plus récent ; ensuite seulement il retire des tours. Avec un contexte inférieur à 8192 tokens, Plan et Build affichent un avertissement : Alt+S ouvre les paramètres pour l’augmenter.
 
+`/compact` demande au modèle actuel de résumer tous les tours sauf les deux derniers. Les requêtes suivantes envoient le résumé à la place de ces tours, et un nouveau `/compact` le complète. La conversation enregistrée garde tous les messages ; modifier ou régénérer un message résumé supprime le résumé.
+
 ## Autorisations
 
 `/permissions` choisit ce que Build peut faire :
@@ -383,14 +462,17 @@ La suppression d’un fichier, l’écrasement d’un fichier modifié et tout f
 
 ## Fichiers et configuration
 
-- Conversations (SQLite) : `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
+- Conversations et résultats de `/bench` (SQLite) : `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
+- Checkpoints hors Git : `$XDG_STATE_HOME/argvus/ferret/checkpoints/` (`~/.local/state/argvus/ferret/checkpoints/`).
+- Hooks du projet : `.agents/hooks.json` dans un projet avec `AGENTS.md`.
 - Modèles gérés : `$XDG_DATA_HOME/argvus/ferret/models/`.
 - Configuration ARGVUS : `~/.config/argvus/config/extensions.json`, sous `ferret` :
   - `default_model` : le modèle sélectionné au démarrage ;
   - `model_directory` : le dossier des modèles ;
   - `inference` : les paramètres d’inférence globaux ;
   - `models` : les valeurs de chaque modèle ;
-  - `shell` : `allow` et `ro_binds`, les paramètres du shell.
+  - `shell` : `allow` et `ro_binds`, les paramètres du shell ;
+  - `mcp` : les serveurs MCP, chacun avec `command`, `args`, `env` et `enabled`.
 
 Les paramètres enregistrés par d’anciennes versions sont convertis au démarrage suivant. Les valeurs égales aux anciens défauts sont retirées pour que les défauts du modèle s’appliquent. Les données de `$XDG_DATA_HOME/argvus/prompt` sont déplacées vers `$XDG_DATA_HOME/argvus/ferret`.
 
