@@ -27,6 +27,7 @@ use argvus_ferret::{Conversation, History, Message, Mode, Role, ToolCall};
 use crate::exec::{Failure, Outcome, is_executable};
 
 use argvus_ferret::Permission;
+use argvus_ferret::model_size::{self, SMALL_MODEL_PARAMETERS};
 use argvus_ferret::settings::{AGENT_CONTEXT, LaunchOptions, SetCommand};
 mod config;
 mod headless;
@@ -384,6 +385,23 @@ fn small_context_warning(mode: Mode, context: u32) -> Option<String> {
     .then(|| tr("context_small").replace("{context}", &context.to_string()))
 }
 
+/// The notice a Plan or Build turn shows once per model when the model has
+/// fewer than [`SMALL_MODEL_PARAMETERS`] parameters: such models often
+/// fail at tool calls but chat well, so Chat mode is suggested.
+fn small_model_warning(model: &str, parameters: Option<u64>) -> Option<String> {
+  let parameters = parameters.filter(|count| *count < SMALL_MODEL_PARAMETERS)?;
+  // A GGUF model is named by its file, an Ollama model as written.
+  let name = Path::new(model)
+    .file_name()
+    .filter(|_| model.starts_with('/'))
+    .map_or(model.into(), |name| name.to_string_lossy());
+  Some(
+    tr("small_model")
+      .replace("{model}", &name)
+      .replace("{size}", &model_size::label(parameters)),
+  )
+}
+
 /// The error a stopped turn reports, if any.
 fn stop_error(stop: &Stop) -> Option<String> {
   match stop {
@@ -426,6 +444,9 @@ struct Chat {
   persist: bool,
   /// How the latest turn ended and its answer, for headless runs.
   last_turn: Option<(Stop, String)>,
+  /// Models whose size an agent turn already checked in this session, so
+  /// the small-model notice appears once per model.
+  sized_models: std::collections::HashSet<String>,
 }
 
 /// The agent that answers one message.
@@ -690,6 +711,7 @@ impl Chat {
       activity: Vec::new(),
       persist: true,
       last_turn: None,
+      sized_models: std::collections::HashSet::new(),
     })
   }
 
@@ -986,6 +1008,7 @@ impl Chat {
       mcp::Servers::new()
     });
     let settings = self.settings.clone();
+    let check_size = self.sized_models.insert(turn_model_name.clone());
     let model_lock = self.directory.join("inference.lock");
     let (sender, events) = mpsc::channel();
     let canceled = Arc::new(AtomicBool::new(false));
@@ -1018,6 +1041,13 @@ impl Chat {
               .map(|tool| tool as &dyn Tool),
           );
           ensure_runtime(runtime, &model, &options, &worker_cancel)?;
+          if check_size
+            && let Some((_, _, started)) = runtime.as_ref()
+            && let Some(warning) =
+              small_model_warning(&turn_model_name, started.parameter_count(&model))
+          {
+            let _ = sender.send(Update::Warning(warning));
+          }
           let backend = SwitchingBackend::new(runtime, &worker_cancel);
           backend.know(&model, &options);
           // Delegated agents start with the settings of their own model.
@@ -1900,6 +1930,23 @@ mod tests {
     assert_eq!(small_context_warning(Mode::Build, 8192), None);
     assert!(small_context_warning(Mode::Plan, 4096).is_some());
     assert!(small_context_warning(Mode::Build, 8191).is_some());
+  }
+
+  #[test]
+  fn small_models_are_pointed_to_chat_mode_once_their_size_is_known() {
+    assert_eq!(small_model_warning("qwen2.5:7b", Some(7_000_000_000)), None);
+    assert_eq!(small_model_warning("custom", None), None);
+    let warning = small_model_warning(
+      "/models/Qwen2.5-3B-Instruct-Q4_K_M.gguf",
+      Some(3_085_938_688),
+    )
+    .unwrap();
+    assert!(
+      warning.contains("Qwen2.5-3B-Instruct-Q4_K_M.gguf"),
+      "{warning}"
+    );
+    assert!(!warning.contains("/models"), "{warning}");
+    assert!(warning.contains("3.1B"), "{warning}");
   }
 
   #[test]

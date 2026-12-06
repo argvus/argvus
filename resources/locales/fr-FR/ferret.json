@@ -45,6 +45,7 @@
   "mcp_invalid": "Configuration MCP ignorée : {error}",
   "mcp_failed": "Serveur MCP {name} indisponible : {error}",
   "context_small": "Un contexte de {context} jetons est faible pour Plan et Build. Utilisez 8192 ou plus (Alt+S ouvre les paramètres).",
+  "small_model": "{model} est un petit modèle ({size} paramètres) et peut échouer avec les outils de fichiers de Plan et Build. Le mode Chat lui convient le mieux (Shift+Tab ou /chat).",
   "settings_global_only": "Ce réglage s’applique à tous les modèles",
   "settings_group_agent": "Agent · Plan et Build",
   "settings_group_shell": "Shell · bac à sable et permission Auto",

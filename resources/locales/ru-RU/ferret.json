@@ -45,6 +45,7 @@
   "mcp_invalid": "Конфигурация MCP пропущена: {error}",
   "mcp_failed": "Сервер MCP {name} недоступен: {error}",
   "context_small": "Контекста в {context} токенов мало для Plan и Build. Используйте 8192 или больше (Alt+S открывает настройки).",
+  "small_model": "{model} — небольшая модель ({size} параметров), она может ошибаться с файловыми инструментами Plan и Build. Ей лучше подходит режим Chat (Shift+Tab или /chat).",
   "settings_global_only": "Этот параметр действует для всех моделей",
   "settings_group_agent": "Агент · Plan и Build",
   "settings_group_shell": "Shell · песочница и разрешение Auto",

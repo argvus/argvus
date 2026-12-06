@@ -45,6 +45,7 @@
   "mcp_invalid": "MCP yapılandırması yok sayıldı: {error}",
   "mcp_failed": "MCP sunucusu {name} kullanılamıyor: {error}",
   "context_small": "{context} token bağlam Plan ve Build için küçük. 8192 veya daha fazlasını kullanın (Alt+S ayarları açar).",
+  "small_model": "{model} küçük bir model ({size} parametre) ve Plan ile Build'in dosya araçlarında başarısız olabilir. En uygunu Chat modudur (Shift+Tab veya /chat).",
   "settings_global_only": "Bu ayar tüm modeller için geçerlidir",
   "settings_group_agent": "Ajan · Plan ve Build",
   "settings_group_shell": "Shell · korumalı alan ve Auto izni",

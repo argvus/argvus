@@ -733,6 +733,22 @@ impl Runtime {
     Ok(metadata)
   }
 
+  /// The parameter count of `model` from its metadata, or else from its
+  /// name; `None` when neither states it.
+  pub fn parameter_count(&self, model: &Model) -> Option<u64> {
+    match model {
+      Model::Gguf(path) => crate::gguf::inspect(path)
+        .ok()
+        .and_then(|metadata| crate::model_size::from_gguf(&metadata))
+        .or_else(|| crate::model_size::from_name(&path.to_string_lossy())),
+      Model::Ollama(name) => self
+        .local_metadata(name)
+        .ok()
+        .and_then(|metadata| crate::model_size::from_ollama(&metadata))
+        .or_else(|| crate::model_size::from_name(name)),
+    }
+  }
+
   /// Ask for the metadata of `name` again after it is pulled or deleted.
   fn forget_metadata(&self, name: &str) {
     self

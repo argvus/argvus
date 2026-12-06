@@ -45,6 +45,7 @@
   "mcp_invalid": "MCP ترتیب نظرانداز کی گئی: {error}",
   "mcp_failed": "MCP سرور {name} دستیاب نہیں: {error}",
   "context_small": "{context} ٹوکن کا سیاق Plan اور Build کے لیے چھوٹا ہے۔ 8192 یا زیادہ استعمال کریں (Alt+S ترتیبات کھولتا ہے)۔",
+  "small_model": "{model} ایک چھوٹا ماڈل ہے ({size} پیرامیٹرز) اور Plan اور Build کے فائل ٹولز میں ناکام ہو سکتا ہے۔ اس کے لیے Chat موڈ بہترین ہے (Shift+Tab یا /chat)۔",
   "settings_global_only": "یہ ترتیب تمام ماڈلز پر لاگو ہوتی ہے",
   "settings_group_agent": "ایجنٹ · Plan اور Build",
   "settings_group_shell": "Shell · سینڈ باکس اور Auto اجازت",

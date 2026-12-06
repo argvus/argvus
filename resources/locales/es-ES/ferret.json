@@ -45,6 +45,7 @@
   "mcp_invalid": "Configuración MCP ignorada: {error}",
   "mcp_failed": "Servidor MCP {name} no disponible: {error}",
   "context_small": "Un contexto de {context} tokens es pequeño para Plan y Build. Usa 8192 o más (Alt+S abre la configuración).",
+  "small_model": "{model} es un modelo pequeño ({size} parámetros) y puede fallar con las herramientas de archivos de Plan y Build. El modo Chat es el más adecuado para él (Shift+Tab o /chat).",
   "settings_global_only": "Este ajuste se aplica a todos los modelos",
   "settings_group_agent": "Agente · Plan y Build",
   "settings_group_shell": "Shell · sandbox y permiso Auto",

@@ -45,6 +45,7 @@
   "mcp_invalid": "MCP 설정을 무시했습니다: {error}",
   "mcp_failed": "MCP 서버 {name}을(를) 사용할 수 없습니다: {error}",
   "context_small": "{context} 토큰 컨텍스트는 Plan과 Build에 작습니다. 8192 이상을 사용하세요(Alt+S로 설정 열기).",
+  "small_model": "{model}은(는) 작은 모델({size} 매개변수)이라 Plan과 Build의 파일 도구에서 실패할 수 있습니다. Chat 모드가 가장 적합합니다(Shift+Tab 또는 /chat).",
   "settings_global_only": "이 설정은 모든 모델에 적용됩니다",
   "settings_group_agent": "에이전트 · Plan 및 Build",
   "settings_group_shell": "Shell · 샌드박스 및 Auto 권한",
