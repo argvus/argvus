@@ -9,7 +9,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use argvus_ferret::agent::strip_thinking;
 use argvus_ferret::checkpoint::{Checkpoints, Restored};
 use argvus_ferret::inference::{Model, Options, Runtime, StreamEvent};
-use argvus_ferret::{Benchmark, Message, Role, Summary, benchmark, compact, context};
+use argvus_ferret::{Benchmark, Message, Mode, Role, Summary, benchmark, compact, context};
 
 use super::{
   Chat, Generation, Update, WorkerError, ensure_runtime, inference_lock, model_from, tr,
@@ -30,6 +30,18 @@ impl Chat {
     )
   }
 
+  /// The settings the conversation's turns run with: Plan and Build raise
+  /// a context the user did not set. Using them here keeps the runtime
+  /// loaded between a turn and `/compact` or `/bench`.
+  fn conversation_options(&self, model_name: &str) -> Options {
+    let options = self.settings.layers(model_name).effective();
+    if self.conversation.mode == Mode::Chat {
+      options
+    } else {
+      options.for_agent()
+    }
+  }
+
   /// Summarize the conversation up to the latest turns with the model. The
   /// messages stay stored; later requests send the summary instead.
   pub(super) fn compact(&mut self, model_name: &str) -> Result<(), Failure> {
@@ -45,7 +57,7 @@ impl Chat {
       self.status = tr("nothing_to_compact").into();
       return Ok(());
     };
-    let options = self.settings.layers(model_name).effective();
+    let options = self.conversation_options(model_name);
     // The estimate counts two bytes per token; a quarter of the budget is
     // left for the instructions and the summary.
     let limit = context::reply_budget(&options, model.backend()) * 3 / 4 * 2;
@@ -78,7 +90,7 @@ impl Chat {
   pub(super) fn bench(&mut self, model_name: &str) -> Result<(), Failure> {
     let model_name = model_name.trim().to_owned();
     let model = model_from(&model_name).ok_or_else(|| Failure::new(tr("choose_model")))?;
-    let options = self.settings.layers(&model_name).effective();
+    let options = self.conversation_options(&model_name);
     let measured = benchmark::options(&options);
     let settings = benchmark::settings(&options, matches!(model, Model::Gguf(_)));
     let job_model = model.clone();

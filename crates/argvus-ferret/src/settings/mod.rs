@@ -21,6 +21,11 @@ use serde_json::{Map, Value};
 /// Context size sent when neither the user nor a model override set one.
 pub const DEFAULT_CONTEXT: u32 = 4096;
 
+/// Context size of Plan and Build turns when no layer sets one. Their
+/// requests also carry the agent instructions, the tool declarations and
+/// the tool results, which do not fit well in `DEFAULT_CONTEXT`.
+pub const AGENT_CONTEXT: u32 = 8192;
+
 /// Model steps a Plan or Build turn may take unless `max_steps` is set.
 pub const DEFAULT_MAX_STEPS: u32 = 16;
 
@@ -258,6 +263,15 @@ impl Options {
     }
   }
 
+  /// The options of a Plan or Build turn: a context no layer set becomes
+  /// `AGENT_CONTEXT`. A value the user chose, smaller or larger, is kept.
+  #[must_use]
+  pub fn for_agent(mut self) -> Self {
+    self.launch.context.get_or_insert(AGENT_CONTEXT);
+    self.ollama.num_ctx.get_or_insert(AGENT_CONTEXT);
+    self
+  }
+
   /// Model steps a Plan or Build turn may take.
   pub fn max_steps(&self) -> u32 {
     self.agent.max_steps.unwrap_or(DEFAULT_MAX_STEPS)
@@ -451,6 +465,20 @@ mod tests {
     assert!(!migrated);
     assert!(options.is_empty());
     assert_eq!(options.context(), DEFAULT_CONTEXT);
+  }
+
+  #[test]
+  fn agent_turns_raise_only_an_unset_context() {
+    let agent = Options::default().for_agent();
+    assert_eq!(agent.context_for(Backend::LlamaServer), AGENT_CONTEXT);
+    assert_eq!(agent.context_for(Backend::Ollama), AGENT_CONTEXT);
+    let mut chosen = Options::default();
+    chosen.launch.context = Some(2048);
+    chosen.ollama.num_ctx = Some(16384);
+    let agent = chosen.clone().for_agent();
+    assert_eq!(agent.context(), 2048);
+    assert_eq!(agent.num_ctx(), 16384);
+    assert_eq!(Options::default().context(), DEFAULT_CONTEXT);
   }
 
   #[test]

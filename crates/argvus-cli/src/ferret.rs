@@ -27,7 +27,7 @@ use argvus_ferret::{Conversation, History, Message, Mode, Role, ToolCall};
 use crate::exec::{Failure, Outcome, is_executable};
 
 use argvus_ferret::Permission;
-use argvus_ferret::settings::{LaunchOptions, SetCommand};
+use argvus_ferret::settings::{AGENT_CONTEXT, LaunchOptions, SetCommand};
 mod config;
 mod headless;
 mod native_tools;
@@ -376,12 +376,9 @@ fn agent_updates(event: AgentEvent, context: u32) -> Vec<Update> {
   }
 }
 
-/// Context size below which Plan and Build turns tend to drop or elide
-/// the files they read.
-const AGENT_CONTEXT: u32 = 8192;
-
 /// The warning a Plan or Build turn shows before it starts with a context
-/// smaller than `AGENT_CONTEXT`.
+/// smaller than `AGENT_CONTEXT`. Plan and Build use `AGENT_CONTEXT` unless
+/// the user chose a context, so only a smaller chosen value warns.
 fn small_context_warning(mode: Mode, context: u32) -> Option<String> {
   (mode != Mode::Chat && context < AGENT_CONTEXT)
     .then(|| tr("context_small").replace("{context}", &context.to_string()))
@@ -971,7 +968,11 @@ impl Chat {
       self.warn_once(model_switch_warning(&agent.name, &turn_model_name));
       model_from(&turn_model_name).ok_or_else(|| Failure::new(tr("choose_model")))?
     };
-    let mut options = self.settings.layers(&turn_model_name).effective();
+    let mut options = self
+      .settings
+      .layers(&turn_model_name)
+      .effective()
+      .for_agent();
     agent.apply(&mut options);
     let context = options.context_for(model.backend());
     let root = self.cwd.clone();
@@ -1023,7 +1024,7 @@ impl Chat {
           let agent_settings = |delegated: &Profile| {
             let name = delegated.model.as_deref().unwrap_or(&turn_model_name);
             let delegated_model = model_from(name).ok_or_else(|| tr("choose_model").to_owned())?;
-            let options = settings.layers(name).effective();
+            let options = settings.layers(name).effective().for_agent();
             if delegated_model != model {
               let _ = sender.send(Update::Warning(model_switch_warning(&delegated.name, name)));
             }
