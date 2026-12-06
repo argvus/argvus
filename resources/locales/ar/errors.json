@@ -1,4 +1,5 @@
 {
   "save_failed": "غير قادر على إنقاذ التغييرات",
-  "not_found": "البند لم يعثر عليه"
+  "not_found": "البند لم يعثر عليه",
+  "ferret_requires_ai": "يتطلب ARGVUS Ferret الحزمة الاختيارية argvus-ai. ثبّتها باستخدام: sudo pacman -S argvus-ai"
 }

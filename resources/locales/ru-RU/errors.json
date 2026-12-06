@@ -1,4 +1,5 @@
 {
   "save_failed": "Не удалось сохранить изменения",
-  "not_found": "Товар не найден"
+  "not_found": "Товар не найден",
+  "ferret_requires_ai": "Для ARGVUS Ferret требуется необязательный пакет argvus-ai. Установите его командой: sudo pacman -S argvus-ai"
 }

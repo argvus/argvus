@@ -1,4 +1,5 @@
 {
   "save_failed": "変更を保存できません",
-  "not_found": "アイテムが見つかりません"
+  "not_found": "アイテムが見つかりません",
+  "ferret_requires_ai": "ARGVUS Ferret にはオプションの argvus-ai パッケージが必要です。インストールするには次を実行してください: sudo pacman -S argvus-ai"
 }

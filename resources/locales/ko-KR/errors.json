@@ -1,4 +1,5 @@
 {
   "save_failed": "변경사항을 저장할 수 없습니다.",
-  "not_found": "항목을 찾을 수 없습니다"
+  "not_found": "항목을 찾을 수 없습니다",
+  "ferret_requires_ai": "ARGVUS Ferret를 사용하려면 선택 패키지 argvus-ai가 필요합니다. 다음 명령으로 설치하세요: sudo pacman -S argvus-ai"
 }

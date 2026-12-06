@@ -17,8 +17,6 @@ mod dictation;
 mod dictation_result;
 mod dispatch;
 mod exec;
-mod ferret;
-mod ferret_actions;
 mod focus_status;
 mod launcher_desktop;
 mod launcher_picker;

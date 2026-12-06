@@ -1,4 +1,5 @@
 {
   "save_failed": "Tak bisa menyimpan perubahan",
-  "not_found": "Butir tidak ditemukan"
+  "not_found": "Butir tidak ditemukan",
+  "ferret_requires_ai": "ARGVUS Ferret memerlukan paket opsional argvus-ai. Pasang dengan: sudo pacman -S argvus-ai"
 }

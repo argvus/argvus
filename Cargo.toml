@@ -1,7 +1,6 @@
 [workspace]
 resolver = "2"
 members = [
-  "crates/argvus-ferret",
   "crates/argvus-calculator",
   "crates/argvus-lifecycle",
   "crates/argvus-session-actions",

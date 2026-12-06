@@ -14,10 +14,6 @@ name = "argvus"
 path = "src/main.rs"
 
 [dependencies]
-unicode-segmentation.workspace = true
-unicode-width.workspace = true
-regex = "1"
-argvus-ferret = { path = "../argvus-ferret" }
 argvus-web-apps = { path = "../argvus-web-apps" }
 argvus-theme.workspace = true
 argvus-tui.workspace = true

@@ -14,9 +14,6 @@ makedepends=('cargo' 'pkgconf' 'gtk4' 'gtk4-layer-shell')
 options=('!debug' '!lto')
 
 depends=(
-    'bubblewrap'
-    'llama-cpp'
-    'ollama>=0.40'
 	'curl'
 	'gtk4'
 	'gtk4-layer-shell'
@@ -109,9 +106,7 @@ optdepends=(
 	'chromium: run websites in application mode with ARGVUS Web Apps'
 	'git: install custom themes from Git repositories'
 	'openssh: install custom themes over SSH'
-    'argvus-ai: ARGVUS Ferret and AI agent desktop integration'
-    'ggml-vulkan: Vulkan acceleration for llama.cpp'
-    'ollama-vulkan: Vulkan acceleration for Ollama'
+    'argvus-ai: AI agents and ARGVUS Ferret'
 	'argvus-pentest: authorized security auditing and penetration testing tools'
 	'argvus-themes: install all official ARGVUS themes'
 	'argvus-boot-splash: display the boot splash during system startup'

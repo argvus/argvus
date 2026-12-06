@@ -1,1 +1,1 @@
-{"save_failed":"Unable to save changes","not_found":"Item not found"}
+{"save_failed":"Unable to save changes","not_found":"Item not found","ferret_requires_ai":"ARGVUS Ferret requires the optional argvus-ai package. Install it with: sudo pacman -S argvus-ai"}

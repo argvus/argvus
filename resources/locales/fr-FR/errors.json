@@ -1,4 +1,5 @@
 {
   "save_failed": "Impossible d'enregistrer les modifications",
-  "not_found": "Article introuvable"
+  "not_found": "Article introuvable",
+  "ferret_requires_ai": "ARGVUS Ferret nécessite le paquet facultatif argvus-ai. Installez-le avec: sudo pacman -S argvus-ai"
 }

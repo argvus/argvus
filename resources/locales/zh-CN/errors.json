@@ -1,4 +1,5 @@
 {
   "save_failed": "无法保存更改",
-  "not_found": "未找到项目"
+  "not_found": "未找到项目",
+  "ferret_requires_ai": "ARGVUS Ferret 需要可选软件包 argvus-ai。请使用以下命令安装: sudo pacman -S argvus-ai"
 }

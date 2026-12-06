@@ -1,4 +1,5 @@
 {
   "save_failed": "পরিবর্তন সংরক্ষণ করা যায়নি",
-  "not_found": "বস্তু পাওয়া যায়নি"
+  "not_found": "বস্তু পাওয়া যায়নি",
+  "ferret_requires_ai": "ARGVUS Ferret-এর জন্য ঐচ্ছিক argvus-ai প্যাকেজ প্রয়োজন। ইনস্টল করুন: sudo pacman -S argvus-ai"
 }

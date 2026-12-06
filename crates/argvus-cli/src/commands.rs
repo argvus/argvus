@@ -74,6 +74,7 @@ private_commands! {
   Launcher => "launcher" => "launcher",
   Snippets => "snippets" => "snippets",
   GameSnake => "game-snake" => "game-snake",
+  Ferret => "ferret" => "ferret",
   DiskUsageAnalyzer => "du" => "argvus-du",
   TaskbarActions => "taskbar-actions" => "taskbar-actions",
   Ssh => "ssh" => "ssh",

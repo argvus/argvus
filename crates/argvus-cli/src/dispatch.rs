@@ -3,7 +3,7 @@
 
 use crate::commands::{
   GAME_SNAKE, LOADING_THEME_BINARY, PrivateCommand, REMOVABLE_DEVICES, ScriptRoute,
-  TASKBAR_CALENDAR, required_executable,
+  TASKBAR_CALENDAR, required_executable, resolve_executable,
 };
 use crate::exec::{Failure, Outcome, is_executable, replace_process};
 use crate::{apps, control_center, focus_status, script, setup, usage, welcome};
@@ -143,7 +143,7 @@ pub fn run(arguments: &[OsString]) -> Outcome {
       _ => exec_private(PrivateCommand::Calculator, rest),
     },
     "ai-agents" => ai_agents(rest),
-    "ferret" | "mind" | "prompt" => crate::ferret::run(rest),
+    "ferret" | "mind" | "prompt" => ferret(rest),
     "launcher" => match rest {
       [arg] if arg == "--help" || arg == "-h" => {
         println!("usage: argvus launcher [--gui|--tui]");
@@ -285,6 +285,20 @@ fn run_config(arguments: &[OsString]) -> Outcome {
   Ok(argvus_config_core::cli::run_command(owned_arguments(
     arguments,
   )?))
+}
+
+/// Starts ARGVUS Ferret. Its executable comes with the `argvus-ferret` package,
+/// which the optional `argvus-ai` package installs; Ferret opens its own
+/// terminal window when started without one.
+fn ferret(arguments: &[OsString]) -> Outcome {
+  let Some(ferret) = resolve_executable(PrivateCommand::Ferret.executable_name()) else {
+    let language = argvus_i18n::Lang::for_domain(&argvus_i18n::user_locale(), "errors");
+    return Err(Failure::new(argvus_i18n::tr(
+      language,
+      "ferret_requires_ai",
+    )));
+  };
+  Err(replace_process(Command::new(ferret).args(arguments)))
 }
 
 /// Starts the game directly in a terminal, or inside the terminal wrapper when
@@ -488,7 +502,6 @@ pub(crate) fn picker_terminal(name: &str, args: &[OsString]) -> Outcome {
   let argvus = std::env::current_exe().map_err(|error| Failure::new(error.to_string()))?;
   let locale = argvus_i18n::user_locale();
   let title = match name {
-    "ferret" => "ARGVUS Ferret",
     "launcher" => argvus_i18n::tr(
       argvus_i18n::Lang::for_domain(&locale, "launcher"),
       "universal.grid_title",

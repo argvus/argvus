@@ -1,4 +1,5 @@
 {
   "save_failed": "परिवर्तन को बचाने में असमर्थ",
-  "not_found": "मद नहीं मिला"
+  "not_found": "मद नहीं मिला",
+  "ferret_requires_ai": "ARGVUS Ferret के लिए वैकल्पिक argvus-ai पैकेज आवश्यक है। इसे स्थापित करें: sudo pacman -S argvus-ai"
 }

@@ -33,7 +33,7 @@ power, display, network, notifications and themes — all packaged for Arch Linu
 
 ## Features
 
-- **ARGVUS Ferret** — [Local chat with GGUF and Ollama models](docs/en/components/argvus-ferret/index.md), enabled by the optional `argvus-ai` package.
+- **ARGVUS Ferret** — [Local chat with GGUF and Ollama models](https://github.com/argvus/argvus-ferret). Ferret comes from the `argvus-ferret` package, which the optional `argvus-ai` package installs; `argvus ferret` starts it.
 
 - **ARGVUS Web Apps** — [Manage and launch websites as desktop applications](docs/en/components/argvus-web-apps/index.md) with `argvus web-apps` in GTK or the terminal.
 
@@ -190,6 +190,7 @@ sudo pacman -S blueman starship kooha nwg-look
 | Package | Repository |
 |---------|------------|
 | argvus-app-profiles | [argvus/argvus-app-profiles](https://github.com/argvus/argvus-app-profiles) |
+| argvus-ferret | [argvus/argvus-ferret](https://github.com/argvus/argvus-ferret) |
 | argvus-appearance | [argvus/argvus-appearance](https://github.com/argvus/argvus-appearance) |
 | argvus-boot-splash | [argvus/argvus-boot-splash](https://github.com/argvus/argvus-boot-splash) |
 | argvus-branding | [argvus/argvus-branding](https://github.com/argvus/argvus-branding) |
