@@ -1,5 +1,7 @@
 # ARGVUS Ferret
 
+ARGVUS Ferret `argvus-ai` içinde kullanılabiliyorsa yapay zekâ ajanları menüsünde ilk sırada görünür.
+
 ARGVUS Ferret, yerel dil modelleri için terminalde çalışan bir sohbet uygulamasıdır. GGUF modellerini llama.cpp ile, Ollama'ya kurulu modelleri Ollama ile çalıştırır. Çıkarım bilgisayarınızda kalır: Ferret çalışma ortamlarıyla yalnızca loopback arabirimi üzerinden konuşur ve Ollama bulut modellerini reddeder.
 
 ```bash

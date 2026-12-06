@@ -1,5 +1,7 @@
 # ARGVUS Ferret
 
+`argvus-ai` で ARGVUS Ferret が利用可能な場合、AI エージェントメニューに最初に表示されます。
+
 ARGVUS Ferret は、ローカルの言語モデルと対話するためのターミナルアプリです。GGUF モデルは llama.cpp で、Ollama にインストールしたモデルは Ollama で実行します。推論はコンピューター内で完結します。Ferret はループバックインターフェースだけでランタイムと通信し、Ollama のクラウドモデルは使用しません。
 
 ```bash

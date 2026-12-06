@@ -1,5 +1,7 @@
 # ARGVUS Ferret
 
+Khi ARGVUS Ferret có trong `argvus-ai`, ứng dụng xuất hiện đầu tiên trong menu tác nhân AI.
+
 ARGVUS Ferret là ứng dụng trò chuyện trong terminal dành cho mô hình ngôn ngữ cục bộ. Ứng dụng chạy mô hình GGUF bằng llama.cpp và các mô hình đã cài trong Ollama. Quá trình suy luận diễn ra hoàn toàn trên máy của bạn: Ferret chỉ giao tiếp với runtime qua giao diện loopback và từ chối các mô hình đám mây của Ollama.
 
 ```bash

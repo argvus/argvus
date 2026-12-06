@@ -1,5 +1,7 @@
 # ARGVUS Ferret
 
+Wenn ARGVUS Ferret in `argvus-ai` verfügbar ist, steht es im KI-Agentenmenü an erster Stelle.
+
 ARGVUS Ferret ist eine Chat-Anwendung im Terminal für lokale Sprachmodelle. Sie führt GGUF-Modelle mit llama.cpp und in Ollama installierte Modelle aus. Die Inferenz bleibt auf Ihrem Rechner: Ferret spricht mit den Laufzeiten nur über die Loopback-Schnittstelle und lehnt Cloud-Modelle von Ollama ab.
 
 ```bash

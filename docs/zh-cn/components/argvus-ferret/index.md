@@ -1,5 +1,7 @@
 # ARGVUS Ferret
 
+如果 `argvus-ai` 中提供 ARGVUS Ferret，它会首先出现在 AI 代理菜单中。
+
 ARGVUS Ferret 是一个在终端中与本地语言模型对话的应用。它用 llama.cpp 运行 GGUF 模型，也可以运行安装在 Ollama 中的模型。推理只在你的电脑上进行：Ferret 只通过回环接口与运行时通信，并拒绝 Ollama 的云端模型。
 
 ```bash

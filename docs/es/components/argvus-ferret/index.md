@@ -1,5 +1,7 @@
 # ARGVUS Ferret
 
+Cuando ARGVUS Ferret está disponible en `argvus-ai`, aparece primero en el menú de agentes de IA.
+
 ARGVUS Ferret es una aplicación de chat en la terminal para modelos de lenguaje locales. Ejecuta modelos GGUF con llama.cpp y modelos instalados en Ollama. La inferencia se queda en tu equipo: Ferret se comunica con los runtimes solo a través de la interfaz de loopback y rechaza los modelos en la nube de Ollama.
 
 ```bash

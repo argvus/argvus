@@ -1,5 +1,7 @@
 # ARGVUS Ferret
 
+Jika tersedia dalam `argvus-ai`, ARGVUS Ferret muncul pertama di menu agen AI.
+
 ARGVUS Ferret adalah aplikasi obrolan di terminal untuk model bahasa lokal. Aplikasi ini menjalankan model GGUF dengan llama.cpp dan model yang terpasang di Ollama. Inferensi tetap berada di komputer Anda: Ferret berkomunikasi dengan runtime hanya melalui antarmuka loopback dan menolak model cloud Ollama.
 
 ```bash

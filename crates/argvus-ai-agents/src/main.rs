@@ -13,13 +13,13 @@ use std::{
 };
 
 const CATALOG: [(&str, &str, &str); 12] = [
+  ("ferret", "ARGVUS Ferret", "prompt.svg"),
+  ("mind", "ARGVUS Ferret", "prompt.svg"),
+  ("prompt", "ARGVUS Ferret", "prompt.svg"),
   ("opencode", "OpenCode", "opencode.svg"),
   ("codex", "OpenAI Codex", "codex.png"),
   ("agy", "Google Antigravity", "antigravity.svg"),
   ("qwen", "Qwen Code", "qwen.svg"),
-  ("ferret", "ARGVUS Ferret", "prompt.svg"),
-  ("mind", "ARGVUS Ferret", "prompt.svg"),
-  ("prompt", "ARGVUS Ferret", "prompt.svg"),
   ("gemini", "Gemini CLI", "gemini.svg"),
   ("claude", "Claude Code", "claude.svg"),
   ("hermes", "Hermes", "hermes.svg"),
@@ -210,6 +210,15 @@ fn dialog(message: &str, confirmation: Option<(&str, &str)>) -> Result<bool, Exi
 #[cfg(test)]
 mod tests {
   use super::*;
+
+  #[test]
+  fn local_agent_is_first_for_each_supported_alias() {
+    for local in ["ferret", "mind", "prompt"] {
+      let requested = ["codex", "opencode", local];
+      let first = CATALOG.iter().find(|entry| requested.contains(&entry.0));
+      assert_eq!(first.map(|entry| entry.0), Some(local));
+    }
+  }
 
   #[test]
   fn searches_all_terms_without_accents_or_case() {
