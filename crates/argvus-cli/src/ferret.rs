@@ -34,6 +34,7 @@ mod headless;
 mod native_tools;
 mod settings_view;
 mod tasks;
+mod threads_view;
 mod tui_frontend;
 
 const USAGE: &str = "argvus ferret [--workspace DIRECTORY]";

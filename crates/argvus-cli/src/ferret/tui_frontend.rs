@@ -142,7 +142,7 @@ fn draw_help(
   }
 }
 
-fn command_description(name: &str) -> &str {
+fn command_description(name: &str) -> &'static str {
   match name {
     "/sessions" | "/resume" => tr("history"),
     "/new" | "/clear" => tr("new"),
@@ -175,6 +175,36 @@ fn command_description(name: &str) -> &str {
   }
 }
 
+/// The completions shown above the composer. The selected row takes the
+/// selection colours whole: the accent of a command name would otherwise
+/// vanish into the selection background.
+fn suggestion_list(
+  suggestions: &[(&str, &str)],
+  skills: &std::collections::BTreeMap<String, String>,
+  theme: &argvus_theme::Theme,
+) -> ratatui::widgets::List<'static> {
+  use ratatui::style::Style;
+  use ratatui::text::{Line, Span};
+  let base = Style::default().fg(theme.foreground).bg(theme.surface);
+  ratatui::widgets::List::new(suggestions.iter().map(|(name, usage)| {
+    if let Some(desc) = skills.get(*name).filter(|_| name.starts_with('$')) {
+      Line::raw(format!("{:<28} [Skill] {desc}", &name[1..]))
+    } else {
+      Line::from(vec![
+        Span::styled(format!("{name:<14}"), Style::default().fg(theme.accent)),
+        Span::styled(command_description(name), Style::default().fg(theme.muted)),
+        Span::raw(format!(" {usage}")),
+      ])
+    }
+  }))
+  .style(base)
+  .highlight_style(
+    Style::default()
+      .bg(theme.selected_background)
+      .fg(theme.selected_foreground),
+  )
+}
+
 fn syntax_pattern(language: argvus_ferret::markdown::Language) -> &'static regex::Regex {
   use argvus_ferret::markdown::Language::*;
   use std::sync::LazyLock;
@@ -202,7 +232,7 @@ fn render_tui_transcript(text: &str, theme: &argvus_theme::Theme) -> ratatui::te
   render_markdown(text, theme, false)
 }
 
-fn render_markdown(
+pub(super) fn render_markdown(
   text: &str,
   theme: &argvus_theme::Theme,
   plan: bool,
@@ -347,6 +377,46 @@ fn plan_lines(
     ));
   }
   output
+}
+
+/// `path` with the home directory written as `~`.
+fn abbreviate_home(path: &std::path::Path, home: Option<&std::path::Path>) -> String {
+  match home.and_then(|home| path.strip_prefix(home).ok()) {
+    Some(rest) if rest.as_os_str().is_empty() => "~".into(),
+    Some(rest) => format!("~/{}", rest.display()),
+    None => path.display().to_string(),
+  }
+}
+
+/// The name, version and working directory heading the transcript, as
+/// coding agents show them when they open.
+fn banner_lines(
+  cwd: &std::path::Path,
+  home: Option<&std::path::Path>,
+  theme: &argvus_theme::Theme,
+) -> Vec<ratatui::text::Line<'static>> {
+  use ratatui::style::{Modifier, Style};
+  use ratatui::text::{Line, Span};
+  let base = Style::default().bg(theme.background);
+  let bold = Modifier::BOLD;
+  vec![
+    Line::from(vec![
+      Span::styled(" >_ ", base.fg(theme.accent).add_modifier(bold)),
+      Span::styled(
+        "ARGVUS Ferret",
+        base.fg(theme.foreground).add_modifier(bold),
+      ),
+      Span::styled(
+        format!(" (v{})", env!("CARGO_PKG_VERSION")),
+        base.fg(theme.muted),
+      ),
+    ]),
+    Line::styled(
+      format!("    {}", abbreviate_home(cwd, home)),
+      base.fg(theme.muted),
+    ),
+    Line::default(),
+  ]
 }
 
 /// How the transcript is laid out for one frame.
@@ -587,35 +657,29 @@ pub(super) fn run(workspace: Option<std::path::PathBuf>, origin: std::path::Path
   Ok(ExitCode::SUCCESS)
 }
 
-type SessionRow = (i64, String, String, Option<i64>, usize);
-fn session_rows(
-  chat: &Chat,
-  expanded: &std::collections::HashSet<String>,
-) -> io::Result<Vec<SessionRow>> {
-  let all = chat.history.session_rows().map_err(io::Error::other)?;
-  let mut visible = Vec::new();
-  for group in all.chunk_by(|a, b| a.2 == b.2) {
-    let limit = if expanded.contains(&group[0].2) {
-      group.len()
-    } else {
-      10.min(group.len())
-    };
-    visible.extend(
-      group[..limit]
+/// Store a sent prompt for ↑ recall; a storage failure only warns.
+fn remember_prompt(chat: &mut Chat, input: &str) {
+  if let Err(error) = chat.history.record_prompt(input) {
+    chat.warn(error.to_string());
+  }
+}
+
+/// The prompts ↑ walks through: every session's, or this conversation's when
+/// the history cannot be read.
+fn recall_entries(chat: &mut Chat) -> Vec<String> {
+  match chat.history.prompts() {
+    Ok(prompts) => prompts,
+    Err(error) => {
+      chat.warn(error.to_string());
+      chat
+        .conversation
+        .messages
         .iter()
-        .map(|(id, title, dir, time)| (*id, title.clone(), dir.clone(), *time, group.len())),
-    );
-    if limit < group.len() {
-      visible.push((
-        0,
-        format!("{} (+{})", tr("show_more"), group.len() - limit),
-        group[0].2.clone(),
-        None,
-        group.len(),
-      ));
+        .filter(|message| message.role == super::Role::User)
+        .map(|message| message.content.clone())
+        .collect()
     }
   }
-  Ok(visible)
 }
 
 fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io::Result<()> {
@@ -646,13 +710,7 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
     )?;
     mode.0 = true;
   }
-  let mut resume_pending = None;
-  let mut threads = None::<Vec<SessionRow>>;
-  let mut delete_pending = None;
-  let mut expanded_groups = std::collections::HashSet::new();
-  let mut thread_help = false;
-  let mut detail = None;
-  let mut thread_index = 0usize;
+  let mut threads = None::<super::threads_view::ThreadsView>;
   let levels = [
     super::Permission::Ask,
     super::Permission::Auto,
@@ -671,7 +729,8 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
   let mut match_index = 0usize;
   let mut info_scroll = 0u16;
   let mut exit_armed = None::<std::time::Instant>;
-  let mut recalled = None::<(usize, String)>;
+  // Prompts recalled with ↑/↓, the position among them and the draft to restore.
+  let mut recalled = None::<(Vec<String>, usize, String)>;
   let mut cursor = 0usize;
   let mut model = chat
     .conversation
@@ -803,9 +862,16 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
       .chain(skills.iter().map(|name| (name.as_str(), "")))
       .collect();
     suggestion = suggestion.min(suggestions.len().saturating_sub(1));
+    if let Some(view) = threads.as_mut() {
+      view.refresh(chat);
+    }
     terminal.draw(|frame| {
       if let Some(view) = settings_view.as_mut() {
         view.draw(frame, frame.area(), &theme);
+        return;
+      }
+      if let Some(view) = threads.as_mut() {
+        view.draw(frame, &theme, chat);
         return;
       }
       let base = Style::default().fg(theme.foreground).bg(theme.background);
@@ -833,6 +899,10 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
         },
         &theme,
       );
+      let home = std::env::var_os("HOME").map(std::path::PathBuf::from);
+      text
+        .lines
+        .splice(0..0, banner_lines(&chat.cwd, home.as_deref(), &theme));
       if chat.generation.is_none()
         && chat.conversation.mode == Mode::Plan
         && !plan_dismissed
@@ -987,7 +1057,7 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
       {
         use ratatui::{
           layout::Rect,
-          widgets::{Clear, List, ListState},
+          widgets::{Clear, ListState},
         };
         let height = areas[1].height.min(10).min(suggestions.len() as u16);
         let area = Rect::new(
@@ -997,21 +1067,8 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
           height,
         );
         frame.render_widget(Clear, area);
-        let list = List::new(suggestions.iter().map(|(name, usage)| {
-          if let Some(desc) = skill_catalog.get(*name).filter(|_| name.starts_with('$')) {
-            Line::raw(format!("{:<28} [Skill] {desc}", &name[1..]))
-          } else {
-            Line::from(vec![
-              Span::styled(format!("{name:<14}"), Style::default().fg(theme.accent)),
-              Span::styled(command_description(name), Style::default().fg(theme.muted)),
-              Span::raw(format!(" {usage}")),
-            ])
-          }
-        }))
-        .style(base.bg(theme.surface))
-        .highlight_style(Style::default().bg(theme.selected_background));
         frame.render_stateful_widget(
-          list,
+          suggestion_list(&suggestions, &skill_catalog, &theme),
           area,
           &mut ListState::default().with_selected(Some(suggestion)),
         );
@@ -1137,173 +1194,6 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
         .style(base.fg(theme.muted)),
         status,
       );
-      if let Some(rows) = &threads {
-        use ratatui::widgets::{Borders, Clear, Row, Table, TableState};
-        let screen = frame.area();
-        frame.render_widget(Clear, screen);
-        let keys = format!(
-          "?  Esc  ↑/↓  Enter  n · {}    Ctrl+D ×2 · {}",
-          tr("new"),
-          tr("session_delete")
-        );
-        let notice = if resume_pending.is_some() {
-          chat.status.as_str()
-        } else if delete_pending.is_some() {
-          tr("session_delete")
-        } else if thread_help {
-          tr("session_keys")
-        } else {
-          ""
-        };
-        let footer = format!("{notice}\n{keys}");
-        let width = usize::from(screen.width.max(1));
-        let height = footer
-          .lines()
-          .map(|l| {
-            unicode_width::UnicodeWidthStr::width(l)
-              .div_ceil(width)
-              .max(1)
-          })
-          .sum::<usize>()
-          + usize::from(!notice.is_empty());
-        let outer = Layout::vertical([
-          Constraint::Min(1),
-          Constraint::Length(height.min(usize::from(screen.height / 2)) as u16),
-        ])
-        .split(screen);
-        let panes = if screen.width >= 76 {
-          Layout::horizontal([Constraint::Percentage(68), Constraint::Fill(1)])
-        } else {
-          Layout::vertical([Constraint::Percentage(55), Constraint::Fill(1)])
-        }
-        .split(outer[0]);
-        let now = chrono::Utc::now().timestamp();
-        let entries = rows
-          .iter()
-          .enumerate()
-          .map(|(i, (id, title, dir, updated, count))| {
-            let group = i == 0 || rows[i - 1].2 != *dir;
-            let label = if group {
-              format!("{dir}  {count}\n{title}")
-            } else {
-              title.clone()
-            };
-            let age = updated
-              .map(|t| {
-                let n = (now - t).max(0);
-                if n < 60 {
-                  format!("{n}s")
-                } else if n < 3600 {
-                  format!("{}m", n / 60)
-                } else if n < 86400 {
-                  format!("{}h", n / 3600)
-                } else {
-                  format!("{}d", n / 86400)
-                }
-              })
-              .unwrap_or_else(|| "—".into());
-            let prefix = if group { "\n" } else { "" };
-            Row::new([
-              label,
-              if *id == 0 {
-                String::new()
-              } else {
-                format!(
-                  "{prefix}{}",
-                  if Some(*id) == chat.id {
-                    tr("current_session")
-                  } else {
-                    tr("saved_session")
-                  }
-                )
-              },
-              if *id == 0 {
-                String::new()
-              } else {
-                format!("{prefix}{age}")
-              },
-            ])
-            .height(if group { 2 } else { 1 })
-          });
-        let table = Table::new(
-          entries,
-          [
-            Constraint::Fill(1),
-            Constraint::Length(11),
-            Constraint::Length(9),
-          ],
-        )
-        .header(
-          Row::new([tr("threads"), tr("session_status"), tr("updated")])
-            .style(base.fg(theme.muted)),
-        )
-        .row_highlight_style(
-          base
-            .bg(theme.selected_background)
-            .fg(theme.selected_foreground),
-        )
-        .highlight_symbol("› ");
-        frame.render_stateful_widget(
-          table,
-          panes[0],
-          &mut TableState::default().with_selected(Some(thread_index)),
-        );
-        let selected = rows.get(thread_index).filter(|r| r.0 != 0);
-        if selected.map(|r| r.0) != detail.as_ref().map(|(id, _)| *id) {
-          detail =
-            selected.and_then(|r| chat.history.load(r.0).ok().flatten().map(|(_, c)| (r.0, c)));
-        }
-        let details = detail
-          .as_ref()
-          .map(|(id, c)| {
-            let last = |user| {
-              c.messages
-                .iter()
-                .rev()
-                .find(|m| {
-                  if user {
-                    m.role == super::Role::User
-                  } else {
-                    matches!(m.role, super::Role::Assistant | super::Role::Plan)
-                      && m.tool_calls.is_empty()
-                  }
-                })
-                .map_or("—", |m| m.content.as_str())
-            };
-            format!(
-              "{}\n{}\n\n{}\n{}\n\n{}\n{}\n\n{}\n{}\n\n{}\n{}",
-              c.title,
-              if Some(*id) == chat.id {
-                tr("current_session")
-              } else {
-                tr("saved_session")
-              },
-              tr("models"),
-              c.model.as_deref().unwrap_or("—"),
-              tr("cwd"),
-              selected.map_or("—", |r| r.2.as_str()),
-              tr("last_message"),
-              last(false),
-              tr("user"),
-              last(true)
-            )
-          })
-          .unwrap_or_default();
-        frame.render_widget(
-          Paragraph::new(details).wrap(Wrap { trim: false }).block(
-            Block::default()
-              .borders(if screen.width >= 76 {
-                Borders::LEFT
-              } else {
-                Borders::TOP
-              })
-              .title(tr("details")),
-          ),
-          panes[1],
-        );
-        frame.render_widget(Paragraph::new(footer).wrap(Wrap { trim: false }), outer[1]);
-        return;
-      }
       if info == Some(true) || permission_index.is_some() {
         use ratatui::{
           layout::Rect,
@@ -1551,6 +1441,7 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
     }
     if info.is_none()
       && permission_index.is_none()
+      && threads.is_none()
       && key.kind == KeyEventKind::Press
       && let Some(approval) = chat.approval.as_mut()
     {
@@ -1593,6 +1484,7 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
     }
     if info.is_none()
       && permission_index.is_none()
+      && threads.is_none()
       && key.kind == KeyEventKind::Press
       && matches!(key.code, KeyCode::F(6) | KeyCode::F(7))
     {
@@ -1680,40 +1572,16 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
       }
       continue;
     }
-    if let Some(rows) = &threads {
-      if key.code != KeyCode::Enter && resume_pending.take().is_some() {
+    if let Some(view) = threads.as_mut() {
+      use super::threads_view::Action;
+      // Any other key drops the directory confirmation shown in the status.
+      if key.code != KeyCode::Enter && view.resume_pending.is_some() {
         chat.status.clear();
       }
-      if key.code == KeyCode::Char('d') && key.modifiers == KeyModifiers::CONTROL {
-        if key.kind != KeyEventKind::Press {
-          continue;
-        }
-        if let Some((id, ..)) = rows.get(thread_index).filter(|r| r.0 != 0) {
-          if let Some((target, revision)) = delete_pending.take() {
-            if target == *id {
-              match chat.history.delete(target, revision) {
-                Ok(true) => {
-                  if chat.id == Some(target) {
-                    chat.clear();
-                  }
-                  threads = Some(session_rows(chat, &expanded_groups)?);
-                  thread_index =
-                    thread_index.min(threads.as_ref().map_or(0, |r| r.len().saturating_sub(1)));
-                }
-                Ok(false) => chat.warn(tr("changed").into()),
-                Err(error) => chat.warn(error.to_string()),
-              }
-            }
-          } else if let Some((revision, _)) = chat.history.load(*id).map_err(io::Error::other)? {
-            delete_pending = Some((*id, revision));
-          }
-        }
-        continue;
-      }
-      delete_pending = None;
-      match key.code {
-        KeyCode::Char('?') => thread_help = !thread_help,
-        KeyCode::Char('n') => {
+      match view.handle(key, chat.generation.is_some()) {
+        Action::None => {}
+        Action::Close => threads = None,
+        Action::New => {
           chat
             .submit(&model, "/new")
             .map_err(|e| io::Error::other(e.message().to_owned()))?;
@@ -1721,64 +1589,68 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
           input.clear();
           cursor = 0;
         }
-        KeyCode::Enter if rows.get(thread_index).is_some_and(|r| r.0 == 0) => {
-          expanded_groups.insert(rows[thread_index].2.clone());
-          threads = Some(session_rows(chat, &expanded_groups)?);
-        }
-        KeyCode::Esc => threads = None,
-        KeyCode::Up => thread_index = thread_index.saturating_sub(1),
-        KeyCode::Down => thread_index = (thread_index + 1).min(rows.len().saturating_sub(1)),
-        KeyCode::Enter => {
-          if let Some((id, ..)) = rows.get(thread_index).filter(|r| r.0 != 0) {
-            match chat.history.load(*id) {
-              Ok(Some((revision, conversation))) => {
-                if (conversation.directory.as_ref() != Some(&chat.cwd) || !chat.cwd.is_dir())
-                  && resume_pending != Some((*id, revision))
-                {
-                  let saved = conversation.directory.as_deref();
-                  let destination = saved.filter(|path| path.is_dir()).unwrap_or(&chat.cwd);
-                  let origin = match saved {
-                    Some(path) if !path.is_dir() => {
-                      format!("{} ({})", path.display(), tr("invalid_workspace"))
-                    }
-                    Some(_) => chat.cwd.display().to_string(),
-                    None => "?".into(),
-                  };
-                  chat.status = format!(
-                    "{}: {origin} → {} · Enter / Esc",
-                    tr("cwd"),
-                    destination.display()
-                  );
-                  resume_pending = Some((*id, revision));
-                  continue;
-                }
-                resume_pending = None;
-                chat.status.clear();
-                if let Some(path) = &conversation.directory
-                  && path.is_dir()
-                {
-                  chat.cwd.clone_from(path);
-                  chat.workspace = Some(path.clone());
-                }
-                if chat.id != Some(*id) {
-                  chat.clear();
-                }
-                chat.id = Some(*id);
-                chat.revision = revision;
-                model = conversation
-                  .model
-                  .clone()
-                  .or_else(|| chat.default_model.clone())
-                  .unwrap_or_default();
-                chat.conversation = conversation;
-              }
-              Ok(None) => chat.warn(tr("changed").into()),
-              Err(e) => chat.warn(e.to_string()),
+        Action::ArmDelete(id) => match chat.history.load(id) {
+          Ok(Some((revision, _))) => view.delete_pending = Some((id, revision)),
+          Ok(None) => chat.warn(tr("changed").into()),
+          Err(error) => chat.warn(error.to_string()),
+        },
+        Action::Delete(id, revision) => match chat.history.delete(id, revision) {
+          Ok(true) => {
+            if chat.id == Some(id) {
+              chat.clear();
+            }
+            if let Err(error) = view.reload(chat) {
+              chat.warn(error.to_string());
             }
           }
-          threads = None;
-        }
-        _ => {}
+          Ok(false) => chat.warn(tr("changed").into()),
+          Err(error) => chat.warn(error.to_string()),
+        },
+        Action::Open(id) => match chat.history.load(id) {
+          Ok(Some((revision, conversation))) => {
+            if (conversation.directory.as_ref() != Some(&chat.cwd) || !chat.cwd.is_dir())
+              && view.resume_pending != Some((id, revision))
+            {
+              let saved = conversation.directory.as_deref();
+              let destination = saved.filter(|path| path.is_dir()).unwrap_or(&chat.cwd);
+              let origin = match saved {
+                Some(path) if !path.is_dir() => {
+                  format!("{} ({})", path.display(), tr("invalid_workspace"))
+                }
+                Some(_) => chat.cwd.display().to_string(),
+                None => "?".into(),
+              };
+              chat.status = format!(
+                "{}: {origin} → {} · Enter / Esc",
+                tr("cwd"),
+                destination.display()
+              );
+              view.resume_pending = Some((id, revision));
+              continue;
+            }
+            chat.status.clear();
+            if let Some(path) = &conversation.directory
+              && path.is_dir()
+            {
+              chat.cwd.clone_from(path);
+              chat.workspace = Some(path.clone());
+            }
+            if chat.id != Some(id) {
+              chat.clear();
+            }
+            chat.id = Some(id);
+            chat.revision = revision;
+            model = conversation
+              .model
+              .clone()
+              .or_else(|| chat.default_model.clone())
+              .unwrap_or_default();
+            chat.conversation = conversation;
+            threads = None;
+          }
+          Ok(None) => chat.warn(tr("changed").into()),
+          Err(error) => chat.warn(error.to_string()),
+        },
       }
       continue;
     }
@@ -1919,6 +1791,7 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
       && matches!(input.trim(), "/settings" | "/set")
       && chat.generation.is_none()
     {
+      remember_prompt(chat, &input);
       settings_view = Some(super::settings_view::SettingsView::open(
         &chat.settings,
         &model,
@@ -1928,6 +1801,7 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
       continue;
     }
     if key.code == KeyCode::Enter && input.trim() == "/permissions" && chat.generation.is_none() {
+      remember_prompt(chat, &input);
       permission_index = levels
         .iter()
         .position(|p| *p == chat.conversation.permission);
@@ -1938,19 +1812,15 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
     let resume_command = key.code == KeyCode::Enter
       && key.modifiers.is_empty()
       && matches!(input.trim(), "/resume" | "/sessions");
-    if chat.generation.is_none()
-      && (resume_command || (key.code == KeyCode::Left && input.is_empty()))
+    // The threads can be browsed while a turn runs; opening another waits.
+    if (resume_command && chat.generation.is_none())
+      || (key.code == KeyCode::Left && input.is_empty())
     {
-      detail = None;
-      thread_help = false;
-      match session_rows(chat, &expanded_groups) {
-        Ok(rows) => {
-          thread_index = rows
-            .iter()
-            .position(|(id, ..)| Some(*id) == chat.id)
-            .unwrap_or(0);
-          threads = Some(rows);
+      match super::threads_view::ThreadsView::open(chat) {
+        Ok(view) => {
+          threads = Some(view);
           if resume_command {
+            remember_prompt(chat, &input);
             input.clear();
             cursor = 0;
           }
@@ -1971,24 +1841,20 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
         chat.status = tr("confirm_exit").into();
       }
       (KeyCode::Up | KeyCode::Down, KeyModifiers::NONE) => {
-        let entries: Vec<_> = chat
-          .conversation
-          .messages
-          .iter()
-          .filter(|message| message.role == super::Role::User)
-          .collect();
-        let (index, draft) = recalled.get_or_insert_with(|| (entries.len(), input.clone()));
-        *index = if key.code == KeyCode::Up {
-          index.saturating_sub(1)
-        } else {
-          (*index + 1).min(entries.len())
-        };
-        input.clone_from(
-          entries
-            .get(*index)
-            .map_or(&*draft, |message| &message.content),
-        );
-        cursor = input.len();
+        if recalled.is_none() {
+          let entries = recall_entries(chat);
+          let end = entries.len();
+          recalled = Some((entries, end, input.clone()));
+        }
+        if let Some((entries, index, draft)) = recalled.as_mut() {
+          *index = if key.code == KeyCode::Up {
+            index.saturating_sub(1)
+          } else {
+            (*index + 1).min(entries.len())
+          };
+          input.clone_from(entries.get(*index).unwrap_or(draft));
+          cursor = input.len();
+        }
       }
       (KeyCode::BackTab, _) if chat.generation.is_none() => {
         chat.set_mode(chat.conversation.mode.next());
@@ -2035,6 +1901,7 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
           chat.available_models.clear();
         }
         plan_dismissed = false;
+        remember_prompt(chat, &input);
         match chat.submit(&model, &input) {
           Ok(()) => {
             input.clear();
@@ -2137,6 +2004,52 @@ mod tests {
   }
 
   use super::draft_lines;
+
+  #[test]
+  fn the_selected_suggestion_stays_readable() {
+    use ratatui::{Terminal, backend::TestBackend, widgets::ListState};
+    let theme = argvus_theme::Theme::load();
+    let list = super::suggestion_list(
+      &[("/agent", "[name]"), ("/agents", "")],
+      &std::collections::BTreeMap::new(),
+      &theme,
+    );
+    let mut terminal = Terminal::new(TestBackend::new(40, 2)).unwrap();
+    terminal
+      .draw(|frame| {
+        frame.render_stateful_widget(
+          list,
+          frame.area(),
+          &mut ListState::default().with_selected(Some(0)),
+        )
+      })
+      .unwrap();
+    let buffer = terminal.backend().buffer();
+    // The command name, its description and the unselected row.
+    for x in [1, 15] {
+      assert_eq!(buffer[(x, 0)].fg, theme.selected_foreground);
+      assert_eq!(buffer[(x, 0)].bg, theme.selected_background);
+    }
+    assert_eq!(buffer[(1, 1)].fg, theme.accent);
+  }
+
+  #[test]
+  fn the_banner_names_ferret_and_abbreviates_home() {
+    use std::path::Path;
+    let theme = argvus_theme::Theme::load();
+    let home = Path::new("/home/user");
+    let lines = super::banner_lines(Path::new("/home/user/project"), Some(home), &theme);
+    assert_eq!(
+      lines[0].to_string(),
+      format!(" >_ ARGVUS Ferret (v{})", env!("CARGO_PKG_VERSION"))
+    );
+    assert_eq!(lines[1].to_string(), "    ~/project");
+    assert_eq!(super::abbreviate_home(home, Some(home)), "~");
+    assert_eq!(
+      super::abbreviate_home(Path::new("/srv"), Some(home)),
+      "/srv"
+    );
+  }
 
   #[test]
   fn conversation_roles_and_activity_render_in_the_transcript() {
