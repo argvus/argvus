@@ -125,6 +125,8 @@ Model GGUF terpisah muncul sekali, lewat bagian pertamanya, dan hanya jika semua
 
 Footer menampilkan mode saat ini. Shift+Tab berpindah antarmode, sedangkan `/chat`, `/plan`, dan `/build` langsung memilih satu mode. Setiap percakapan menyimpan modenya; percakapan lama dibuka dalam Chat. Setelah rencana muncul, F6 menjalankannya dalam Build dan F7 melanjutkan perencanaan. Dalam Plan dan Build, sebuah agen yang menjawab, seperti dijelaskan di Agen.
 
+Pada giliran Plan atau Build pertama dengan sebuah model dalam sesi, Ferret memeriksa ukuran model: jumlah parameter dalam metadata GGUF (`general.parameter_count` atau `general.size_label`), ukuran parameter yang dilaporkan Ollama, atau ukuran dalam nama model seperti `3B`. Model dengan kurang dari 7 miliar parameter menampilkan peringatan, sekali per model per sesi, bahwa model itu mungkin gagal dengan alat berkas Plan dan Build dan bahwa mode Chat (Shift+Tab atau `/chat`) paling cocok untuknya. Plan dan Build tetap tersedia. Dalam mode headless, peringatan dikirim ke standar error seperti peringatan lainnya.
+
 ### Alat
 
 Model bekerja pada proyek melalui alat-alat ini. Plan memiliki empat alat pertama dan `delegate`.
@@ -135,11 +137,13 @@ Model bekerja pada proyek melalui alat-alat ini. Plan memiliki empat alat pertam
 | `grep` | Mencari ekspresi reguler di proyek, sebuah direktori, atau sebuah berkas dan mengembalikan `jalur:baris: teks`, hingga 200 kecocokan. |
 | `glob` | Menemukan berkas berdasarkan pola jalur, misalnya `src/**/*.rs`. |
 | `list` | Menampilkan direktori sebagai pohon, hingga tiga tingkat. |
-| `edit` | Mengganti teks persis dalam berkas yang telah dibaca model dan belum berubah sejak itu. Teks harus muncul satu kali, kecuali model meminta mengganti semua kemunculan. |
-| `write` | Membuat berkas beserta direktori yang belum ada, atau mengganti seluruh berkas yang telah dibaca model. |
+| `edit` | Mengganti teks persis dalam berkas. Model tidak perlu membaca berkas terlebih dahulu. Teks harus muncul satu kali, kecuali model meminta mengganti semua kemunculan. Berkas yang berubah sejak dibaca model ditolak. Berkas kosong diisi saat model memberikan `old_string` kosong. |
+| `write` | Membuat berkas beserta direktori yang belum ada, atau mengganti seluruh berkas yang telah dibaca atau ditulis model. Berkas yang sudah ada tetapi kosong langsung ditulis. Berkas yang sudah ada namun belum dibaca model ditolak: jika ukurannya hingga 2 KiB, isinya dikembalikan ke model dan mengulangi pemanggilan akan menggantinya; berkas yang lebih panjang harus dibaca terlebih dahulu. |
 | `delete` | Menghapus berkas. |
 | `shell` | Menjalankan perintah, seperti dijelaskan di Izin. |
 | `delegate` | Menyerahkan tugas kepada agen lain, seperti dijelaskan di Agen. |
+
+Berkas yang dibuat atau diubah Ferret dengan `write` atau `edit` pada giliran sebelumnya dalam percakapan yang sama dianggap telah dibaca selama isinya di disk tidak berubah, sehingga model dapat mengubahnya tanpa membacanya lagi. `edit` pada berkas yang belum pernah dibaca model tidak membuat seluruh berkas dianggap telah dibaca.
 
 `grep` dan `glob` melewati berkas yang diabaikan oleh `.gitignore` dan `.ignore` serta berkas biner. Tidak ada alat yang mengikuti tautan simbolik atau masuk ke `.git`; `list`, `grep`, dan `glob` juga melewati `target` dan `node_modules`. Model menerima paling banyak 16 KiB dari setiap hasil.
 

@@ -125,6 +125,8 @@ Mô hình GGUF bị chia phần chỉ xuất hiện một lần, theo phần đ�
 
 Chân trang hiển thị chế độ hiện tại. Shift+Tab chuyển lần lượt giữa các chế độ, còn `/chat`, `/plan` và `/build` chọn trực tiếp một chế độ. Mỗi cuộc trò chuyện giữ chế độ riêng; các cuộc trò chuyện cũ mở ở Chat. Sau khi có kế hoạch, F6 thực hiện kế hoạch trong Build và F7 tiếp tục lập kế hoạch. Trong Plan và Build, một tác tử trả lời, như mô tả trong phần Tác tử.
 
+Ở lượt Plan hoặc Build đầu tiên với một mô hình trong phiên, Ferret kiểm tra kích thước mô hình: số tham số trong siêu dữ liệu GGUF (`general.parameter_count` hoặc `general.size_label`), kích thước tham số mà Ollama báo cáo, hoặc kích thước trong tên mô hình như `3B`. Mô hình có ít hơn 7 tỷ tham số hiển thị cảnh báo, mỗi mô hình một lần trong phiên, rằng nó có thể lỗi với các công cụ tệp của Plan và Build và chế độ Chat (Shift+Tab hoặc `/chat`) phù hợp nhất với nó. Plan và Build vẫn khả dụng. Ở chế độ headless, cảnh báo được ghi vào đầu ra lỗi chuẩn như các cảnh báo khác.
+
 ### Công cụ
 
 Mô hình làm việc với dự án qua các công cụ sau. Plan có bốn công cụ đầu và `delegate`.
@@ -135,11 +137,13 @@ Mô hình làm việc với dự án qua các công cụ sau. Plan có bốn cô
 | `grep` | Tìm một biểu thức chính quy trong dự án, một thư mục hoặc một tệp và trả về `đường_dẫn:dòng: nội_dung`, tối đa 200 kết quả. |
 | `glob` | Tìm tệp theo mẫu đường dẫn, như `src/**/*.rs`. |
 | `list` | Hiển thị thư mục dạng cây, tối đa ba cấp. |
-| `edit` | Thay một đoạn văn bản chính xác trong tệp mà mô hình đã đọc và chưa thay đổi kể từ đó. Đoạn văn bản phải xuất hiện đúng một lần, trừ khi mô hình yêu cầu thay mọi lần xuất hiện. |
-| `write` | Tạo tệp cùng các thư mục còn thiếu, hoặc thay toàn bộ một tệp mà mô hình đã đọc. |
+| `edit` | Thay một đoạn văn bản chính xác trong tệp. Mô hình không cần đọc tệp trước. Đoạn văn bản phải xuất hiện đúng một lần, trừ khi mô hình yêu cầu thay mọi lần xuất hiện. Tệp đã thay đổi kể từ khi mô hình đọc sẽ bị từ chối. Tệp rỗng được điền nội dung khi mô hình truyền `old_string` rỗng. |
+| `write` | Tạo tệp cùng các thư mục còn thiếu, hoặc thay toàn bộ tệp mà mô hình đã đọc hoặc ghi. Tệp hiện có nhưng rỗng được ghi trực tiếp. Tệp hiện có mà mô hình chưa đọc sẽ bị từ chối: nếu tệp tối đa 2 KiB, nội dung được trả về cho mô hình và lặp lại lệnh gọi sẽ thay thế tệp; tệp dài hơn phải được đọc trước. |
 | `delete` | Xóa một tệp. |
 | `shell` | Chạy một lệnh, như mô tả trong phần Quyền. |
 | `delegate` | Giao một nhiệm vụ cho tác tử khác, như mô tả trong phần Tác tử. |
+
+Các tệp mà Ferret đã tạo hoặc thay đổi bằng `write` hoặc `edit` trong các lượt trước của cùng cuộc trò chuyện được coi là đã đọc, miễn là nội dung trên đĩa không thay đổi, nên mô hình có thể sửa chúng mà không cần đọc lại. `edit` trên một tệp mà mô hình chưa đọc không làm toàn bộ tệp được coi là đã đọc.
 
 `grep` và `glob` bỏ qua các tệp bị loại trừ bởi `.gitignore` và `.ignore` cùng các tệp nhị phân. Không công cụ nào đi theo liên kết tượng trưng hoặc vào `.git`; `list`, `grep` và `glob` cũng bỏ qua `target` và `node_modules`. Mô hình nhận tối đa 16 KiB của mỗi kết quả.
 

@@ -125,6 +125,8 @@ A split GGUF model appears once, by its first part, and only when all parts are 
 
 The footer shows the current mode. Shift+Tab cycles the modes, and `/chat`, `/plan` and `/build` select one. Each conversation keeps its mode; older conversations open in Chat. After a plan, F6 implements it in Build and F7 keeps planning. Plan and Build turns are answered by an agent, described in Agents.
 
+On the first Plan or Build turn with a model in a session, Ferret checks the model size: the parameter count in GGUF metadata (`general.parameter_count` or `general.size_label`), the parameter size Ollama reports, or a size in the model name such as `3B`. A model with fewer than 7 billion parameters shows a warning, once per model per session, that it may fail with the file tools of Plan and Build and that Chat mode (Shift+Tab or `/chat`) suits it best. Plan and Build stay available. In headless mode the warning goes to standard error like other warnings.
+
 ### Tools
 
 The model works on the project through these tools. Plan has the first four and `delegate`.
@@ -135,11 +137,13 @@ The model works on the project through these tools. Plan has the first four and 
 | `grep` | Searches the project, a directory or a file for a regular expression and returns `path:line: text`, up to 200 matches. |
 | `glob` | Finds files by path pattern, such as `src/**/*.rs`. |
 | `list` | Shows a directory as a tree, up to three levels. |
-| `edit` | Replaces exact text in a file the model has read and that has not changed since. The text must appear once unless the model asks to replace every occurrence. |
-| `write` | Creates a file and its missing directories, or replaces a whole file the model has read. |
+| `edit` | Replaces exact text in a file. The model does not need to read the file first. The text must appear once unless the model asks to replace every occurrence. A file that changed since the model read it is refused. An empty file is filled when the model passes an empty `old_string`. |
+| `write` | Creates a file and its missing directories, or replaces a whole file the model has read or written. An existing empty file is written directly. An existing file the model has not read is refused: when it is up to 2 KiB, its content is returned and repeating the call replaces it; a longer file must be read first. |
 | `delete` | Deletes a file. |
 | `shell` | Runs a command, as described in Permissions. |
 | `delegate` | Gives a task to another agent, as described in Agents. |
+
+Files that Ferret created or changed with `write` or `edit` in earlier turns of the same conversation count as read while they are unchanged on disk, so the model can change them without reading them again. An `edit` of a file the model has not read does not make the whole file count as read.
 
 `grep` and `glob` skip files ignored by `.gitignore` and `.ignore`, and binary files. None of the tools follows symbolic links or enters `.git`; `list`, `grep` and `glob` also skip `target` and `node_modules`. The model receives at most 16 KiB of each result.
 

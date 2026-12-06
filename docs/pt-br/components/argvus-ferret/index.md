@@ -125,6 +125,8 @@ Um modelo GGUF dividido aparece uma vez, pela primeira parte, e só quando todas
 
 O rodapé mostra o modo atual. Shift+Tab alterna entre os modos, e `/chat`, `/plan` e `/build` escolhem um deles. Cada conversa guarda o próprio modo; conversas antigas abrem em Chat. Depois de um plano, F6 o implementa em Build e F7 continua o planejamento. Em Plan e Build, quem responde é um agente, descrito em Agentes.
 
+No primeiro turno de Plan ou Build com um modelo em uma sessão, o Ferret verifica o tamanho do modelo: a contagem de parâmetros nos metadados GGUF (`general.parameter_count` ou `general.size_label`), o tamanho de parâmetros informado pelo Ollama ou um tamanho no nome do modelo, como `3B`. Um modelo com menos de 7 bilhões de parâmetros mostra um aviso, uma vez por modelo e por sessão, de que pode falhar com as ferramentas de arquivo de Plan e Build e de que o modo Chat (Shift+Tab ou `/chat`) é o mais indicado para ele. Plan e Build continuam disponíveis. No modo sem interface, o aviso vai para a saída de erro padrão, como os demais avisos.
+
 ### Ferramentas
 
 O modelo trabalha no projeto por meio destas ferramentas. O Plan tem as quatro primeiras e `delegate`.
@@ -135,11 +137,13 @@ O modelo trabalha no projeto por meio destas ferramentas. O Plan tem as quatro p
 | `grep` | Procura uma expressão regular no projeto, em um diretório ou em um arquivo e devolve `caminho:linha: texto`, até 200 ocorrências. |
 | `glob` | Encontra arquivos por padrão de caminho, como `src/**/*.rs`. |
 | `list` | Mostra um diretório em árvore, até três níveis. |
-| `edit` | Substitui um texto exato em um arquivo que o modelo leu e que não mudou desde então. O texto precisa aparecer uma vez, a menos que o modelo peça para substituir todas as ocorrências. |
-| `write` | Cria um arquivo e os diretórios que faltam, ou substitui inteiro um arquivo que o modelo leu. |
+| `edit` | Substitui um texto exato em um arquivo. O modelo não precisa ler o arquivo antes. O texto precisa aparecer uma vez, a menos que o modelo peça para substituir todas as ocorrências. Um arquivo alterado desde a leitura pelo modelo é recusado. Um arquivo vazio é preenchido quando o modelo envia um `old_string` vazio. |
+| `write` | Cria um arquivo e os diretórios que faltam, ou substitui inteiro um arquivo que o modelo leu ou escreveu. Um arquivo existente e vazio é escrito diretamente. Um arquivo existente que o modelo não leu é recusado: se tiver até 2 KiB, o conteúdo volta ao modelo e repetir a chamada o substitui; um arquivo maior precisa ser lido antes. |
 | `delete` | Exclui um arquivo. |
 | `shell` | Executa um comando, como descrito em Permissões. |
 | `delegate` | Passa uma tarefa a outro agente, como descrito em Agentes. |
+
+Os arquivos que o Ferret criou ou alterou com `write` ou `edit` em turnos anteriores da mesma conversa contam como lidos enquanto o conteúdo em disco não mudar, então o modelo pode alterá-los sem lê-los de novo. Um `edit` em um arquivo que o modelo não leu não faz o arquivo inteiro contar como lido.
 
 `grep` e `glob` ignoram arquivos listados em `.gitignore` e `.ignore` e arquivos binários. Nenhuma ferramenta segue links simbólicos nem entra em `.git`; `list`, `grep` e `glob` também pulam `target` e `node_modules`. O modelo recebe no máximo 16 KiB de cada resultado.
 

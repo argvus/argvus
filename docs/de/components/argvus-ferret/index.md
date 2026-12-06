@@ -125,6 +125,8 @@ Ein geteiltes GGUF-Modell erscheint einmal, über seinen ersten Teil, und nur we
 
 Die Fußzeile zeigt den aktuellen Modus. Umschalt+Tab wechselt reihum, `/chat`, `/plan` und `/build` wählen einen Modus direkt. Jede Unterhaltung behält ihren Modus; ältere Unterhaltungen öffnen in Chat. Nach einem Plan setzt F6 ihn in Build um, F7 plant weiter. In Plan und Build antwortet ein Agent, beschrieben unter Agenten.
 
+Beim ersten Plan- oder Build-Durchgang mit einem Modell in einer Sitzung prüft Ferret die Größe des Modells: die Parameteranzahl in den GGUF-Metadaten (`general.parameter_count` oder `general.size_label`), die Parametergröße, die Ollama meldet, oder eine Größe im Modellnamen wie `3B`. Ein Modell mit weniger als 7 Milliarden Parametern zeigt einmal pro Modell und Sitzung eine Warnung, dass es mit den Dateiwerkzeugen von Plan und Build scheitern kann und dass der Chat-Modus (Shift+Tab oder `/chat`) am besten passt. Plan und Build bleiben verfügbar. Im Headless-Modus geht die Warnung wie andere Warnungen auf die Standardfehlerausgabe.
+
 ### Werkzeuge
 
 Das Modell arbeitet mit diesen Werkzeugen am Projekt. Plan hat die ersten vier und `delegate`.
@@ -135,11 +137,13 @@ Das Modell arbeitet mit diesen Werkzeugen am Projekt. Plan hat die ersten vier u
 | `grep` | Sucht einen regulären Ausdruck im Projekt, in einem Verzeichnis oder einer Datei und liefert `Pfad:Zeile: Text`, bis zu 200 Treffer. |
 | `glob` | Findet Dateien über ein Pfadmuster wie `src/**/*.rs`. |
 | `list` | Zeigt ein Verzeichnis als Baum, bis zu drei Ebenen. |
-| `edit` | Ersetzt exakten Text in einer Datei, die das Modell gelesen hat und die sich seitdem nicht geändert hat. Der Text muss genau einmal vorkommen, außer das Modell verlangt, alle Vorkommen zu ersetzen. |
-| `write` | Legt eine Datei samt fehlender Verzeichnisse an oder ersetzt eine gelesene Datei vollständig. |
+| `edit` | Ersetzt exakten Text in einer Datei. Das Modell muss die Datei nicht vorher lesen. Der Text muss genau einmal vorkommen, außer das Modell verlangt, alle Vorkommen zu ersetzen. Eine Datei, die sich seit dem Lesen durch das Modell geändert hat, wird abgelehnt. Eine leere Datei wird gefüllt, wenn das Modell ein leeres `old_string` übergibt. |
+| `write` | Legt eine Datei samt fehlender Verzeichnisse an oder ersetzt eine Datei vollständig, die das Modell gelesen oder geschrieben hat. Eine vorhandene leere Datei wird direkt beschrieben. Eine vorhandene Datei, die das Modell nicht gelesen hat, wird abgelehnt: Ist sie bis zu 2 KiB groß, wird ihr Inhalt an das Modell zurückgegeben, und ein Wiederholen des Aufrufs ersetzt sie; eine längere Datei muss vorher gelesen werden. |
 | `delete` | Löscht eine Datei. |
 | `shell` | Führt einen Befehl aus, wie unter Berechtigungen beschrieben. |
 | `delegate` | Übergibt eine Aufgabe an einen anderen Agenten, wie unter Agenten beschrieben. |
+
+Dateien, die Ferret in früheren Durchgängen derselben Unterhaltung mit `write` oder `edit` angelegt oder geändert hat, gelten als gelesen, solange ihr Inhalt auf der Festplatte unverändert ist. Das Modell kann sie daher ohne erneutes Lesen ändern. Ein `edit` an einer Datei, die das Modell nicht gelesen hat, macht die ganze Datei nicht zu einer gelesenen Datei.
 
 `grep` und `glob` überspringen Dateien, die `.gitignore` oder `.ignore` ausschließen, sowie Binärdateien. Kein Werkzeug folgt symbolischen Links oder betritt `.git`; `list`, `grep` und `glob` überspringen auch `target` und `node_modules`. Das Modell erhält höchstens 16 KiB jedes Ergebnisses.
 

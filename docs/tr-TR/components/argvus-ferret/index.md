@@ -125,6 +125,8 @@ Parçalı bir GGUF modeli, tüm parçaları mevcutsa ilk parçasıyla bir kez g�
 
 Alt bilgi geçerli kipi gösterir. Shift+Tab kipler arasında geçiş yapar; `/chat`, `/plan` ve `/build` doğrudan birini seçer. Her sohbet kendi kipini saklar; eski sohbetler Chat ile açılır. Bir plandan sonra F6 onu Build'de uygular, F7 planlamaya devam eder. Plan ve Build'de bir ajan yanıt verir; Ajanlar bölümüne bakın.
 
+Bir oturumda bir modelle ilk Plan veya Build turunda Ferret model boyutunu denetler: GGUF üst verisindeki parametre sayısı (`general.parameter_count` veya `general.size_label`), Ollama'nın bildirdiği parametre boyutu veya `3B` gibi model adındaki bir boyut. Parametre sayısı 7 milyardan az olan bir model, oturumda model başına bir kez, Plan ve Build'in dosya araçlarıyla başarısız olabileceğini ve Chat modunun (Shift+Tab veya `/chat`) onun için en uygun olduğunu belirten bir uyarı gösterir. Plan ve Build kullanılabilir kalır. Başsız (headless) modda uyarı, diğer uyarılar gibi standart hataya yazılır.
+
 ### Araçlar
 
 Model proje üzerinde bu araçlarla çalışır. Plan ilk dördüne ve `delegate` aracına sahiptir.
@@ -135,11 +137,13 @@ Model proje üzerinde bu araçlarla çalışır. Plan ilk dördüne ve `delegate
 | `grep` | Projede, bir dizinde veya bir dosyada düzenli ifade arar ve en fazla 200 eşleşmeyi `yol:satır: metin` olarak döndürür. |
 | `glob` | `src/**/*.rs` gibi bir yol kalıbıyla dosya bulur. |
 | `list` | Bir dizini en fazla üç düzeyli ağaç olarak gösterir. |
-| `edit` | Modelin okuduğu ve o zamandan beri değişmemiş bir dosyada tam metni değiştirir. Model tüm geçişlerin değiştirilmesini istemedikçe metin bir kez geçmelidir. |
-| `write` | Bir dosyayı eksik dizinleriyle birlikte oluşturur veya modelin okuduğu bir dosyayı tümüyle değiştirir. |
+| `edit` | Bir dosyada tam metni değiştirir. Modelin dosyayı önceden okuması gerekmez. Model tüm geçişlerin değiştirilmesini istemedikçe metin bir kez geçmelidir. Modelin okumasından sonra değişmiş dosya reddedilir. Model boş bir `old_string` gönderdiğinde boş dosya doldurulur. |
+| `write` | Bir dosyayı eksik dizinleriyle birlikte oluşturur veya modelin okuduğu ya da yazdığı bir dosyayı tümüyle değiştirir. Var olan boş dosya doğrudan yazılır. Modelin okumadığı var olan bir dosya reddedilir: 2 KiB'a kadarsa içeriği modele geri verilir ve çağrının tekrarı dosyayı değiştirir; daha uzun dosyanın önce okunması gerekir. |
 | `delete` | Bir dosyayı siler. |
 | `shell` | İzinler bölümünde anlatıldığı gibi bir komut çalıştırır. |
 | `delegate` | Ajanlar bölümünde anlatıldığı gibi bir görevi başka bir ajana verir. |
+
+Aynı konuşmanın önceki turlarında Ferret'in `write` veya `edit` ile oluşturduğu ya da değiştirdiği dosyalar, diskteki içerikleri değişmediği sürece okunmuş sayılır; model bu dosyaları yeniden okumadan değiştirebilir. Modelin okumadığı bir dosyada yapılan `edit`, dosyanın tamamını okunmuş saydırmaz.
 
 `grep` ve `glob`, `.gitignore` ve `.ignore` ile dışlanan dosyaları ve ikili dosyaları atlar. Hiçbir araç sembolik bağlantıları izlemez veya `.git` içine girmez; `list`, `grep` ve `glob` ayrıca `target` ve `node_modules` dizinlerini atlar. Model her sonucun en fazla 16 KiB'ını alır.
 
