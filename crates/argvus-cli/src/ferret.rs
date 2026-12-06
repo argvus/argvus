@@ -24,6 +24,7 @@ use crate::exec::{Failure, Outcome, is_executable};
 use argvus_ferret::Permission;
 use argvus_ferret::settings::{LaunchOptions, SetCommand};
 mod config;
+mod headless;
 mod settings_view;
 mod tasks;
 mod tui_frontend;
@@ -39,7 +40,7 @@ fn tr(key: &str) -> &'static str {
 
 pub fn run(args: &[OsString]) -> Outcome {
   if matches!(args, [arg] if arg == "--help" || arg == "-h") {
-    println!("{USAGE}");
+    println!("{USAGE}\n{}", headless::USAGE);
     return Ok(ExitCode::SUCCESS);
   }
   if !is_executable(Path::new("/usr/bin/argvus-ai")) {
@@ -49,6 +50,9 @@ pub fn run(args: &[OsString]) -> Outcome {
     [flag, path, rest @ ..] if flag == "--launch-directory" => (PathBuf::from(path), rest),
     _ => (std::env::current_dir().map_err(Failure::new)?, args),
   };
+  if let Some(request) = headless::parse(args)? {
+    return headless::run(request, &origin);
+  }
   let workspace = match args {
     [] => None,
     [arg] if arg == "--tui" => None,
@@ -369,6 +373,11 @@ struct Chat {
   warnings: Vec<String>,
   /// Steps of delegated agents in the running turn.
   activity: Vec<String>,
+  /// The conversation is stored in the history. Headless runs keep it in
+  /// memory only.
+  persist: bool,
+  /// How the latest turn ended and its answer, for headless runs.
+  last_turn: Option<(Stop, String)>,
 }
 
 /// The agent that answers one message.
@@ -631,11 +640,16 @@ impl Chat {
       status: warnings.last().cloned().unwrap_or_default(),
       warnings,
       activity: Vec::new(),
+      persist: true,
+      last_turn: None,
     })
   }
 
   fn save(&mut self) -> Result<(), Failure> {
     self.conversation.directory = Some(self.cwd.clone());
+    if !self.persist {
+      return Ok(());
+    }
     if let Some(id) = self.id {
       if !self
         .history
@@ -1511,6 +1525,12 @@ impl Chat {
             self.warnings.push(error.clone());
             self.status = error;
           }
+          let stop = if canceled {
+            Stop::Canceled
+          } else {
+            outcome.stop.clone()
+          };
+          self.last_turn = Some((stop, outcome.answer.clone()));
           // The outcome is authoritative: it replaces what was shown live.
           self.response.clear();
           let start = self.turn_start.min(self.conversation.messages.len());
@@ -1587,6 +1607,12 @@ impl Chat {
           self.activity.clear();
           let canceled = generation.canceled.load(Ordering::Relaxed);
           self.generation = None;
+          let stop = match &result {
+            _ if canceled => Stop::Canceled,
+            Ok(()) => Stop::Answered,
+            Err(error) => Stop::Failed(error.clone()),
+          };
+          self.last_turn = Some((stop, self.response.clone()));
           self.status = if canceled {
             tr("canceled").into()
           } else if let Err(error) = result {
