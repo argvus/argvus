@@ -258,7 +258,7 @@ frontmatter 之后的文本是智能体的指令，不能为空。其他字段�
 | ← | 会话列表 |
 | F2 | 警告：k 保留 · Esc 移除 · Ctrl+O 复制 |
 | F3 | 查找文本 |
-| Ctrl+T | 展开命令和工具的输出 |
+| Ctrl+T | 展开命令、工具的输出和思考内容 |
 | PgUp / PgDn | 滚动对话 |
 | Ctrl+O | 以 Markdown 复制最后一条回答 |
 | y / n / a / s | 批准工具时：允许、拒绝并可附理由、始终允许此工具、停止本轮 |
@@ -444,6 +444,10 @@ git diff | argvus ferret -p - --mode plan
 ### 由 Ferret 管理的参数
 
 Ferret 启动 `llama-server` 时总是带上模型、`--host 127.0.0.1`、一个空闲端口、随机 API 密钥、`--offline`、`--no-webui`、`--jinja`、`--parallel 1` 和 `--no-context-shift`。`extra_args` 会拒绝向网络开放服务器、启用其 Web 界面、工具或代理、或加载其他模型的选项，例如 `--host`、`--port`、`--api-key`、`-m` 和 `-hf`。有专门设置的选项（例如 `-c`）会被拒绝，并提示对应的设置名称。
+
+### 推理
+
+`qwen3` 等模型会先推理再作答，并先流式输出推理内容。Ferret 会在一个淡色区块中实时显示，标题为"思考中…"，并展示最后六行。回答开始后，该区块会折叠为一行"思考 · N 行 · Ctrl+T"，按 Ctrl+T 可展开。Ferret 不保存推理内容，也不会把它发回模型。Plan 与 Build 会在每个步骤显示推理；委派智能体的推理保持隐藏。若想让 Ollama 模型回答更快，可用 `/set think off` 或在设置（Alt+S）中关闭推理。无界面模式下，模型开始推理时，Ferret 会在标准错误中写入"思考中…"提示；推理内容本身不会打印。
 
 ### 速度与上下文
 

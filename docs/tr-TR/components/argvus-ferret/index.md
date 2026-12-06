@@ -258,7 +258,7 @@ Frontmatter'dan sonraki metin ajanın talimatlarıdır ve boş olamaz. Diğer al
 | ← | Sohbetler |
 | F2 | Uyarılar: k sakla · Esc kaldır · Ctrl+O kopyala |
 | F3 | Metin ara |
-| Ctrl+T | Komut ve araç çıktısını genişlet |
+| Ctrl+T | Komut, araç çıktısını ve düşünceyi genişlet |
 | PgUp / PgDn | Sohbeti kaydır |
 | Ctrl+O | Son yanıtı Markdown olarak kopyala |
 | y / n / a / s | Araç onayında: izin ver, isteğe bağlı bir gerekçeyle reddet, bu araca her zaman izin ver, turu durdur |
@@ -444,6 +444,10 @@ Bu değerler geneldir: bir model bunları geçersiz kılamaz.
 ### Ferret'in yönettiği bağımsız değişkenler
 
 Ferret, `llama-server` uygulamasını her zaman model, `--host 127.0.0.1`, boş bir bağlantı noktası, rastgele bir API anahtarı, `--offline`, `--no-webui`, `--jinja`, `--parallel 1` ve `--no-context-shift` ile başlatır. `extra_args`, sunucuyu ağa açan, web arayüzünü, araçlarını veya ajanını etkinleştiren ya da başka bir model yükleyen seçenekleri reddeder; örneğin `--host`, `--port`, `--api-key`, `-m` ve `-hf`. `-c` gibi kendi ayarı olan bir seçenek, o ayarın adı belirtilerek reddedilir.
+
+### Akıl yürütme
+
+`qwen3` gibi bazı modeller yanıt vermeden önce akıl yürütür ve bu akıl yürütmeyi önce akıtır. Ferret bunu canlı olarak, son altı satırıyla birlikte soluk bir "Düşünüyor…" bloğunda gösterir. Yanıt başladığında blok "Düşünce · N satır · Ctrl+T" olarak tek satıra katlanır ve Ctrl+T ile genişletilir. Ferret akıl yürütmeyi kaydetmez ve modele geri göndermez. Plan ve Build bunu her adım için gösterir; görev verilen ajanların akıl yürütmesi gizli kalır. Bir Ollama modelinden daha hızlı yanıt için akıl yürütmeyi `/set think off` ile ya da ayarlarda (Alt+S) kapatın. Arayüzsüz kipte model akıl yürütmeye başladığında Ferret standart hataya "Düşünüyor…" bildirimi yazar; akıl yürütmenin kendisi yazdırılmaz.
 
 ### Hız ve bağlam
 

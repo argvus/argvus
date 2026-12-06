@@ -258,7 +258,7 @@ Avec `delegate`, un agent confie une tâche autonome à un autre agent. L’agen
 | ← | Conversations |
 | F2 | Avertissements : k conserver · Échap ignorer · Ctrl+O copier |
 | F3 | Rechercher du texte |
-| Ctrl+T | Déplier la sortie des commandes et des outils |
+| Ctrl+T | Déplier la sortie des commandes, des outils et le raisonnement |
 | PgPréc / PgSuiv | Faire défiler la conversation |
 | Ctrl+O | Copier la dernière réponse en Markdown |
 | y / n / a / s | Lors de l’approbation d’un outil : autoriser, refuser avec un motif facultatif, toujours autoriser cet outil, arrêter le tour |
@@ -444,6 +444,10 @@ Dans `/set`, une liste prend les mots suivants jusqu’au paramètre suivant, pa
 ### Arguments gérés par Ferret
 
 Ferret lance toujours `llama-server` avec le modèle, `--host 127.0.0.1`, un port libre, une clé d’API aléatoire, `--offline`, `--no-webui`, `--jinja`, `--parallel 1` et `--no-context-shift`. `extra_args` refuse les options qui ouvrent le serveur au réseau, activent son interface web, ses outils ou son agent, ou chargent un autre modèle, comme `--host`, `--port`, `--api-key`, `-m` et `-hf`. Une option qui a son propre paramètre, comme `-c`, est refusée avec le nom de ce paramètre.
+
+### Raisonnement
+
+Certains modèles, comme `qwen3`, raisonnent avant de répondre et diffusent d’abord ce raisonnement. Ferret l’affiche en direct dans un bloc atténué « Réflexion… » avec les six dernières lignes. Quand la réponse commence, le bloc se replie en une ligne, « Réflexion · N lignes · Ctrl+T », et Ctrl+T le déplie. Ferret n’enregistre pas le raisonnement et ne le renvoie pas au modèle. Plan et Build l’affichent pour chaque étape ; le raisonnement des agents délégués reste masqué. Pour des réponses plus rapides avec un modèle Ollama, désactivez-le avec `/set think off` ou dans les paramètres (Alt+S). En mode headless, Ferret écrit l’avis « Réflexion… » sur la sortie d’erreur quand le modèle commence à raisonner ; le raisonnement lui-même n’est pas affiché.
 
 ### Vitesse et contexte
 

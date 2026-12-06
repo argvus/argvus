@@ -258,7 +258,7 @@ Mit `delegate` übergibt ein Agent eine in sich geschlossene Aufgabe an einen an
 | ← | Unterhaltungen |
 | F2 | Warnungen: k behalten · Esc verwerfen · Ctrl+O kopieren |
 | F3 | Text suchen |
-| Ctrl+T | Ausgabe von Befehlen und Werkzeugen ausklappen |
+| Ctrl+T | Ausgabe von Befehlen, Werkzeugen und Überlegungen ausklappen |
 | Bild↑ / Bild↓ | Unterhaltung blättern |
 | Ctrl+O | Letzte Antwort als Markdown kopieren |
 | y / n / a / s | Bei einer Werkzeugfreigabe: zulassen, mit optionalem Grund ablehnen, dieses Werkzeug immer zulassen, den Durchgang beenden |
@@ -444,6 +444,10 @@ In `/set` nimmt eine Liste die folgenden Wörter bis zur nächsten Einstellung a
 ### Von Ferret verwaltete Argumente
 
 Ferret startet `llama-server` immer mit dem Modell, `--host 127.0.0.1`, einem freien Port, einem zufälligen API-Schlüssel, `--offline`, `--no-webui`, `--jinja`, `--parallel 1` und `--no-context-shift`. `extra_args` lehnt Optionen ab, die den Server für das Netzwerk öffnen, seine Weboberfläche, Werkzeuge oder seinen Agenten aktivieren oder ein anderes Modell laden, etwa `--host`, `--port`, `--api-key`, `-m` und `-hf`. Eine Option mit eigener Einstellung, etwa `-c`, wird mit dem Namen dieser Einstellung abgelehnt.
+
+### Überlegungen
+
+Manche Modelle, etwa `qwen3`, überlegen vor der Antwort und streamen diese Überlegung zuerst. Ferret zeigt sie live in einem gedämpften Block „Denkt nach…“ mit den letzten sechs Zeilen. Sobald die Antwort beginnt, klappt der Block auf eine Zeile zusammen, „Überlegung · N Zeilen · Ctrl+T“, und Ctrl+T klappt ihn auf. Ferret speichert die Überlegung nicht und sendet sie nicht an das Modell zurück. Plan und Build zeigen sie für jeden Schritt; die Überlegungen delegierter Agenten bleiben verborgen. Für schnellere Antworten eines Ollama-Modells schalten Sie das Überlegen mit `/set think off` oder in den Einstellungen (Alt+S) aus. Im Headless-Modus schreibt Ferret, sobald das Modell zu überlegen beginnt, den Hinweis „Denkt nach…“ auf die Standardfehlerausgabe; die Überlegung selbst wird nicht ausgegeben.
 
 ### Geschwindigkeit und Kontext
 

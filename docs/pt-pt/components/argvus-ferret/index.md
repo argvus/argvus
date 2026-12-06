@@ -258,7 +258,7 @@ Com `delegate`, um agente passa uma tarefa completa a outro agente. O agente del
 | ← | Conversas |
 | F2 | Avisos: k manter · Esc dispensar · Ctrl+O copiar |
 | F3 | Procurar texto |
-| Ctrl+T | Expandir a saída de comandos e ferramentas |
+| Ctrl+T | Expandir a saída de comandos, ferramentas e raciocínio |
 | PgUp / PgDn | Percorrer a conversa |
 | Ctrl+O | Copiar a última resposta em Markdown |
 | y / n / a / s | Na aprovação de uma ferramenta: permitir, recusar com um motivo opcional, permitir sempre esta ferramenta, parar o turno |
@@ -444,6 +444,10 @@ No `/set`, uma lista recebe as palavras seguintes até ao parâmetro seguinte, p
 ### Argumentos controlados pelo Ferret
 
 O Ferret inicia sempre o `llama-server` com o modelo, `--host 127.0.0.1`, uma porta livre, uma chave de API aleatória, `--offline`, `--no-webui`, `--jinja`, `--parallel 1` e `--no-context-shift`. `extra_args` recusa opções que abrem o servidor à rede, ativam a interface web, as ferramentas ou o agente, ou carregam outro modelo, como `--host`, `--port`, `--api-key`, `-m` e `-hf`. Uma opção com parâmetro próprio, como `-c`, é recusada com o nome desse parâmetro.
+
+### Raciocínio
+
+Alguns modelos, como `qwen3`, raciocinam antes de responder e transmitem primeiro esse raciocínio. O Ferret mostra-o em direto num bloco esbatido "A pensar…" com as últimas seis linhas. Quando a resposta começa, o bloco reduz-se a uma linha, "Raciocínio · N linhas · Ctrl+T", e Ctrl+T expande-o. O Ferret não guarda o raciocínio nem o envia de volta ao modelo. O Plan e o Build mostram-no em cada passo; o raciocínio dos agentes delegados fica oculto. Para respostas mais rápidas de um modelo do Ollama, desative o raciocínio com `/set think off` ou nas definições (Alt+S). No modo headless, o Ferret escreve o aviso "A pensar…" no erro padrão quando o modelo começa a raciocinar; o raciocínio em si não é impresso.
 
 ### Velocidade e contexto
 

@@ -258,7 +258,7 @@ Dengan `delegate`, agen menyerahkan tugas yang berdiri sendiri kepada agen lain.
 | ← | Percakapan |
 | F2 | Peringatan: k simpan · Esc buang · Ctrl+O salin |
 | F3 | Cari teks |
-| Ctrl+T | Buka keluaran perintah dan alat |
+| Ctrl+T | Buka keluaran perintah, alat, dan penalaran |
 | PgUp / PgDn | Gulir percakapan |
 | Ctrl+O | Salin jawaban terakhir sebagai Markdown |
 | y / n / a / s | Saat persetujuan alat: izinkan, tolak dengan alasan opsional, selalu izinkan alat ini, hentikan giliran |
@@ -444,6 +444,10 @@ Di `/set`, daftar mengambil kata-kata berikutnya sampai pengaturan berikutnya, m
 ### Argumen yang dikelola Ferret
 
 Ferret selalu menjalankan `llama-server` dengan model, `--host 127.0.0.1`, port kosong, kunci API acak, `--offline`, `--no-webui`, `--jinja`, `--parallel 1`, dan `--no-context-shift`. `extra_args` menolak opsi yang membuka server ke jaringan, mengaktifkan antarmuka web, alat, atau agennya, atau memuat model lain, misalnya `--host`, `--port`, `--api-key`, `-m`, dan `-hf`. Opsi yang punya pengaturan sendiri, seperti `-c`, ditolak dengan menyebut nama pengaturan tersebut.
+
+### Penalaran
+
+Beberapa model, seperti `qwen3`, bernalar sebelum menjawab dan mengirim penalaran itu lebih dulu. Ferret menampilkannya secara langsung dalam blok redup "Berpikir…" dengan enam baris terakhir. Saat jawaban dimulai, blok itu melipat menjadi satu baris, "Penalaran · N baris · Ctrl+T", dan Ctrl+T membukanya. Ferret tidak menyimpan penalaran dan tidak mengirimnya kembali ke model. Plan dan Build menampilkannya untuk setiap langkah; penalaran agen yang didelegasikan tetap tersembunyi. Untuk jawaban lebih cepat dari model Ollama, matikan dengan `/set think off` atau di pengaturan (Alt+S). Dalam mode headless, Ferret menulis pemberitahuan "Berpikir…" ke galat standar saat model mulai bernalar; penalarannya sendiri tidak dicetak.
 
 ### Kecepatan dan konteks
 

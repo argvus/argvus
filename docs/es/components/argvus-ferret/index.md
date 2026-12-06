@@ -258,7 +258,7 @@ Con `delegate`, un agente pasa una tarea completa a otro agente. El agente deleg
 | ← | Conversaciones |
 | F2 | Avisos: k conservar · Esc descartar · Ctrl+O copiar |
 | F3 | Buscar texto |
-| Ctrl+T | Expandir la salida de comandos y herramientas |
+| Ctrl+T | Expandir la salida de comandos, herramientas y razonamiento |
 | RePág / AvPág | Desplazar la conversación |
 | Ctrl+O | Copiar la última respuesta en Markdown |
 | y / n / a / s | En la aprobación de una herramienta: permitir, rechazar con un motivo opcional, permitir siempre esta herramienta, detener el turno |
@@ -444,6 +444,10 @@ En `/set`, una lista toma las palabras siguientes hasta el próximo ajuste, por 
 ### Argumentos que controla Ferret
 
 Ferret siempre inicia `llama-server` con el modelo, `--host 127.0.0.1`, un puerto libre, una clave de API aleatoria, `--offline`, `--no-webui`, `--jinja`, `--parallel 1` y `--no-context-shift`. `extra_args` rechaza las opciones que abren el servidor a la red, activan su interfaz web, sus herramientas o su agente, o cargan otro modelo, como `--host`, `--port`, `--api-key`, `-m` y `-hf`. Una opción que tiene su propio ajuste, como `-c`, se rechaza indicando el nombre de ese ajuste.
+
+### Razonamiento
+
+Algunos modelos, como `qwen3`, razonan antes de responder y transmiten primero ese razonamiento. Ferret lo muestra en directo en un bloque atenuado "Pensando…" con las últimas seis líneas. Cuando empieza la respuesta, el bloque se pliega en una línea, "Razonamiento · N líneas · Ctrl+T", y Ctrl+T lo despliega. Ferret no guarda el razonamiento ni lo envía de vuelta al modelo. Plan y Build lo muestran en cada paso; el razonamiento de los agentes delegados permanece oculto. Para respuestas más rápidas con un modelo de Ollama, desactívalo con `/set think off` o en los ajustes (Alt+S). En modo headless, Ferret escribe el aviso "Pensando…" en la salida de error cuando el modelo empieza a razonar; el razonamiento en sí no se imprime.
 
 ### Velocidad y contexto
 

@@ -258,7 +258,7 @@ Với `delegate`, một tác tử giao một nhiệm vụ trọn vẹn cho tác 
 | ← | Các cuộc trò chuyện |
 | F2 | Cảnh báo: k giữ · Esc bỏ · Ctrl+O sao chép |
 | F3 | Tìm văn bản |
-| Ctrl+T | Mở rộng đầu ra của lệnh và công cụ |
+| Ctrl+T | Mở rộng đầu ra của lệnh, công cụ và suy luận |
 | PgUp / PgDn | Cuộn cuộc trò chuyện |
 | Ctrl+O | Sao chép câu trả lời cuối dưới dạng Markdown |
 | y / n / a / s | Khi duyệt một công cụ: cho phép, từ chối kèm lý do tùy chọn, luôn cho phép công cụ này, dừng lượt |
@@ -444,6 +444,10 @@ Trong `/set`, một danh sách nhận các từ tiếp theo cho đến cài đ�
 ### Đối số do Ferret quản lý
 
 Ferret luôn khởi chạy `llama-server` với mô hình, `--host 127.0.0.1`, một cổng trống, khóa API ngẫu nhiên, `--offline`, `--no-webui`, `--jinja`, `--parallel 1` và `--no-context-shift`. `extra_args` từ chối các tùy chọn mở máy chủ ra mạng, bật giao diện web, công cụ hay tác tử của nó, hoặc nạp mô hình khác, chẳng hạn `--host`, `--port`, `--api-key`, `-m` và `-hf`. Tùy chọn đã có cài đặt riêng, như `-c`, sẽ bị từ chối kèm tên cài đặt đó.
+
+### Suy luận
+
+Một số mô hình, như `qwen3`, suy luận trước khi trả lời và phát luồng phần suy luận đó trước. Ferret hiển thị trực tiếp trong một khối mờ "Đang suy nghĩ…" với sáu dòng cuối. Khi câu trả lời bắt đầu, khối thu gọn thành một dòng, "Suy luận · N dòng · Ctrl+T", và Ctrl+T mở rộng nó. Ferret không lưu phần suy luận và không gửi lại cho mô hình. Plan và Build hiển thị ở từng bước; phần suy luận của tác tử được giao việc vẫn ẩn. Để có câu trả lời nhanh hơn với mô hình Ollama, tắt suy luận bằng `/set think off` hoặc trong cài đặt (Alt+S). Ở chế độ headless, khi mô hình bắt đầu suy luận, Ferret ghi thông báo "Đang suy nghĩ…" ra luồng lỗi chuẩn; bản thân phần suy luận không được in.
 
 ### Tốc độ và ngữ cảnh
 

@@ -258,7 +258,7 @@ Con `delegate`, un agente affida un compito autonomo a un altro agente. L’agen
 | ← | Conversazioni |
 | F2 | Avvisi: k mantieni · Esc ignora · Ctrl+O copia |
 | F3 | Cerca testo |
-| Ctrl+T | Espandi l’output di comandi e strumenti |
+| Ctrl+T | Espandi l’output di comandi, strumenti e ragionamento |
 | PagSu / PagGiù | Scorri la conversazione |
 | Ctrl+O | Copia l’ultima risposta in Markdown |
 | y / n / a / s | All’approvazione di uno strumento: consenti, rifiuta con un motivo facoltativo, consenti sempre questo strumento, ferma il turno |
@@ -444,6 +444,10 @@ In `/set`, un elenco prende le parole seguenti fino all’impostazione successiv
 ### Argomenti gestiti da Ferret
 
 Ferret avvia sempre `llama-server` con il modello, `--host 127.0.0.1`, una porta libera, una chiave API casuale, `--offline`, `--no-webui`, `--jinja`, `--parallel 1` e `--no-context-shift`. `extra_args` rifiuta le opzioni che aprono il server alla rete, attivano la sua interfaccia web, i suoi strumenti o il suo agente, o caricano un altro modello, come `--host`, `--port`, `--api-key`, `-m` e `-hf`. Un’opzione che ha una propria impostazione, come `-c`, viene rifiutata indicando il nome di quell’impostazione.
+
+### Ragionamento
+
+Alcuni modelli, come `qwen3`, ragionano prima di rispondere e ne trasmettono per primo il ragionamento. Ferret lo mostra in tempo reale in un blocco attenuato "Sta pensando…" con le ultime sei righe. Quando inizia la risposta, il blocco si riduce a una riga, "Ragionamento · N righe · Ctrl+T", e Ctrl+T lo espande. Ferret non salva il ragionamento e non lo rimanda al modello. Plan e Build lo mostrano per ogni passo; il ragionamento degli agenti delegati resta nascosto. Per risposte più rapide con un modello Ollama, disattivalo con `/set think off` o nelle impostazioni (Alt+S). In modalità headless, Ferret scrive l’avviso "Sta pensando…" sullo standard error quando il modello inizia a ragionare; il ragionamento stesso non viene stampato.
 
 ### Velocità e contesto
 

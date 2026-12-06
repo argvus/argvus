@@ -258,7 +258,7 @@ With `delegate`, an agent gives a self-contained task to another agent. The dele
 | ← | Conversations |
 | F2 | Warnings: k keep · Esc dismiss · Ctrl+O copy |
 | F3 | Find text |
-| Ctrl+T | Expand command and tool output |
+| Ctrl+T | Expand command, tool output and reasoning |
 | PgUp / PgDn | Scroll the conversation |
 | Ctrl+O | Copy the last answer as Markdown |
 | F6 / F7 | Approve or decline a plan or a tool call |
@@ -337,7 +337,7 @@ git diff | argvus ferret -p - --mode plan
 | `--model` | An Ollama model or an absolute GGUF path. Default: the saved default model. |
 | `--workspace` | The project directory. Default: the current directory. |
 
-The answer goes to standard output; tool calls, the steps of delegated agents and warnings go to standard error. Nobody can approve a call, so calls that would ask are declined and the model is told why; choose `--permission` for what the task needs. The conversation is not saved. The exit status is 0 when the turn finishes with an answer, 1 when it stops or fails and 2 for invalid options or a missing model.
+The answer goes to standard output; tool calls, the steps of delegated agents, warnings go to standard error. Nobody can approve a call, so calls that would ask are declined and the model is told why; choose `--permission` for what the task needs. The conversation is not saved. The exit status is 0 when the turn finishes with an answer, 1 when it stops or fails and 2 for invalid options or a missing model.
 
 ## Inference settings
 
@@ -444,6 +444,10 @@ In `/set`, a list takes the following words up to the next setting, for example 
 ### Arguments managed by Ferret
 
 Ferret always starts `llama-server` with the model, `--host 127.0.0.1`, a free port, a random API key, `--offline`, `--no-webui`, `--jinja`, `--parallel 1` and `--no-context-shift`. `extra_args` rejects options that open the server to the network, enable its web interface, tools or agent, or load another model, such as `--host`, `--port`, `--api-key`, `-m` and `-hf`. An option that has its own setting, such as `-c`, is refused with the name of that setting.
+
+### Reasoning
+
+Models that reason before they answer, such as `qwen3`, stream their reasoning first. Ferret shows it live in a dimmed "Thinking…" block with the last six lines. When the answer starts, the block folds into one line, "Thought · N lines · Ctrl+T", and Ctrl+T expands it. Ferret neither saves the reasoning nor sends it back to the model. Plan and Build show it for each step; the reasoning of delegated agents stays hidden. To get faster answers from an Ollama model, turn reasoning off with `/set think off` or in the settings (Alt+S). In headless mode, Ferret writes the same "Thinking…" notice to standard error when the model starts reasoning; the reasoning itself is not printed.
 
 ### Speed and context
 
