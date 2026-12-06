@@ -13,7 +13,7 @@ pub(super) fn run(
   let (action, argument) = input.split_once(char::is_whitespace).unwrap_or((input, ""));
   let argument = argument.trim();
   match action {
-    "/models" | "/gguf" => {
+    "/model" | "/gguf" => {
       let mut results = Vec::new();
       let mut roots = vec![directory.to_path_buf()];
       if let Some(cache) = std::env::var_os("XDG_CACHE_HOME")
@@ -44,7 +44,7 @@ pub(super) fn run(
           parts.first() == Some(file) && parts.iter().all(|part| Path::new(part).is_file())
         })
       });
-      if action == "/models" {
+      if action == "/model" {
         for (name, summary) in Runtime::running_ollama_catalog().unwrap_or_default() {
           if !summary.is_empty() {
             descriptions.insert(name.clone(), summary);

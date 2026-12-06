@@ -106,7 +106,7 @@ Baixe um modelo do Ollama:
 ollama pull qwen2.5-coder:1.5b
 ```
 
-`/models` ou `Alt+M` abre o seletor de modelos. Ele lista:
+`/model` ou `Alt+M` abre o seletor de modelos. Ele lista:
 
 - arquivos GGUF no diretório de modelos, por padrão `$XDG_DATA_HOME/argvus/ferret/models/` (altere com `/storage`);
 - arquivos GGUF em `~/.cache/huggingface/hub`, `~/.cache/llama.cpp` e `$HF_HUB_CACHE` ou `$HF_HOME/hub`;
@@ -287,7 +287,7 @@ O prompt quebra o texto e cresce até seis linhas. Digite `/` para filtrar os co
 | `/compact` | Resume os turnos antigos com o modelo atual, como descrito em Velocidade e contexto. |
 | `/undo` | Restaura os arquivos alterados pelo último turno Build e remove o turno, como descrito em Checkpoints. |
 | `/bench` | Mede a velocidade do modelo atual, como descrito em Benchmark. |
-| `/models`, `/gguf` | Abre o seletor de modelos; `/gguf` lista apenas arquivos GGUF. |
+| `/model`, `/gguf` | Abre o seletor de modelos e o painel de nível de raciocínio; `/gguf` lista apenas arquivos GGUF. |
 | `/default MODELO` | Salva o modelo padrão. |
 | `/import CAMINHO` | Adiciona um arquivo GGUF, por caminho absoluto, ao seletor. |
 | `/forget CAMINHO` | Remove do seletor um GGUF importado. O arquivo é mantido. |
@@ -420,7 +420,6 @@ Esses valores seguem com cada requisição e valem a partir da próxima mensagem
 | `num_thread` | `-t` com um modelo Ollama | 1 ou mais | Threads de CPU. |
 | `num_batch` | `-b` com um modelo Ollama | 1 ou mais | Tamanho do lote ao ler o prompt. |
 | `keep_alive` | — | duração como `5m`, `1h`, `0` ou `-1` | Por quanto tempo o Ollama mantém o modelo carregado. `-1` o mantém carregado. |
-| `think` | — | `on`, `off` | Raciocínio dos modelos que oferecem suporte. Enviado apenas a esses modelos. |
 
 ### Parâmetros do agente (Plan e Build)
 
@@ -447,7 +446,13 @@ O Ferret sempre inicia o `llama-server` com o modelo, `--host 127.0.0.1`, uma po
 
 ### Raciocínio
 
-Alguns modelos, como `qwen3`, raciocinam antes de responder e transmitem esse raciocínio primeiro. O Ferret mostra-o ao vivo num bloco esmaecido "Pensando…" com as últimas seis linhas. Quando a resposta começa, o bloco se recolhe em uma linha, "Raciocínio · N linhas · Ctrl+T", e Ctrl+T o expande. O Ferret não salva o raciocínio nem o envia de volta ao modelo. Plan e Build o mostram a cada passo; o raciocínio dos agentes delegados continua oculto. Para respostas mais rápidas de um modelo do Ollama, desative o raciocínio com `/set think off` ou nas configurações (Alt+S). No modo headless, o Ferret escreve o aviso "Pensando…" na saída de erro quando o modelo começa a raciocinar; o raciocínio em si não é impresso.
+| Parâmetro | Flags | Valores | Significado |
+|---|---|---|---|
+| `effort` | — | `off`, `on`, `low`, `medium`, `high` | Nível de raciocínio para Ollama e llama.cpp. Defina no grupo Raciocínio das configurações ou com `/set effort=high`; `reasoning` e `think` são aliases. |
+
+Alguns modelos, como `qwen3`, raciocinam antes de responder e transmitem esse raciocínio primeiro. O Ferret mostra-o ao vivo num bloco esmaecido "Pensando…" com as últimas seis linhas. Quando a resposta começa, o bloco se recolhe em uma linha, "Raciocínio · N linhas · Ctrl+T", e Ctrl+T o expande. O Ferret não salva o raciocínio nem o envia de volta ao modelo. Plan e Build o mostram a cada passo; o raciocínio dos agentes delegados continua oculto. Para respostas mais rápidas de um modelo do Ollama, desative o raciocínio com `/set effort=off` ou nas configurações (Alt+S). No modo headless, o Ferret escreve o aviso "Pensando…" na saída de erro quando o modelo começa a raciocinar; o raciocínio em si não é impresso.
+
+Ao escolher um modelo que aceita nível de raciocínio, abre-se o painel «Selecione o nível de raciocínio de <model>». Enter salva o nível como padrão desse modelo para todas as conversas e descarta uma escolha feita só para a conversa atual. `s` usa o nível apenas na conversa atual; ele é salvo com ela e mantido ao retomá-la. Esc volta à lista de modelos. «(padrão)» marca o padrão do próprio modelo e «(atual)» o nível em uso. Modelos sem controle de raciocínio são selecionados diretamente. Os níveis dependem do modelo: gpt-oss aceita baixo, médio (padrão) e alto; modelos de raciocínio como qwen3 aceitam desligado e ligado (padrão ligado); os demais não recebem nenhuma configuração. Um nível não aceito é ajustado: ligado vira o padrão do modelo, desligado no gpt-oss vira baixo (o gpt-oss não consegue desligar o raciocínio), e qualquer nível em um modelo desligado/ligado vira ligado. O nível aplicado é a escolha da conversa, depois a configuração do modelo e depois a configuração global.
 
 ### Velocidade e contexto
 

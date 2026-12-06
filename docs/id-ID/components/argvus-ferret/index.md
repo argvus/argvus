@@ -106,7 +106,7 @@ Unduh model Ollama:
 ollama pull qwen2.5-coder:1.5b
 ```
 
-`/models` atau `Alt+M` membuka pemilih model. Isinya:
+`/model` atau `Alt+M` membuka pemilih model. Isinya:
 
 - berkas GGUF di direktori model, secara bawaan `$XDG_DATA_HOME/argvus/ferret/models/` (ubah dengan `/storage`);
 - berkas GGUF di `~/.cache/huggingface/hub`, `~/.cache/llama.cpp`, dan `$HF_HUB_CACHE` atau `$HF_HOME/hub`;
@@ -287,7 +287,7 @@ Teks otomatis beralih baris dan kolom masukan bertambah hingga enam baris. Ketik
 | `/compact` | Meringkas giliran lama dengan model saat ini, seperti dijelaskan di Kecepatan dan konteks. |
 | `/undo` | Memulihkan berkas yang diubah giliran Build terakhir dan menghapus giliran itu, seperti dijelaskan di Checkpoints. |
 | `/bench` | Mengukur kecepatan model saat ini, seperti dijelaskan di Benchmark. |
-| `/models`, `/gguf` | Membuka pemilih model; `/gguf` hanya menampilkan berkas GGUF. |
+| `/model`, `/gguf` | Membuka pemilih model dan panel tingkat penalaran; `/gguf` hanya menampilkan berkas GGUF. |
 | `/default MODEL` | Menyimpan model bawaan. |
 | `/import JALUR` | Menambahkan berkas GGUF ke pemilih melalui jalur absolut. |
 | `/forget JALUR` | Menghapus GGUF yang diimpor dari pemilih. Berkasnya tetap ada. |
@@ -420,7 +420,6 @@ Nilai ini dikirim bersama setiap permintaan dan berlaku mulai pesan berikutnya t
 | `num_thread` | `-t` pada model Ollama | 1 atau lebih | Thread CPU. |
 | `num_batch` | `-b` pada model Ollama | 1 atau lebih | Ukuran batch saat membaca prompt. |
 | `keep_alive` | — | durasi seperti `5m`, `1h`, `0`, atau `-1` | Berapa lama Ollama menjaga model tetap dimuat. `-1` menjaganya terus dimuat. |
-| `think` | — | `on`, `off` | Penalaran model yang mendukungnya. Hanya dikirim ke model tersebut. |
 
 ### Pengaturan agen (Plan dan Build)
 
@@ -447,7 +446,13 @@ Ferret selalu menjalankan `llama-server` dengan model, `--host 127.0.0.1`, port 
 
 ### Penalaran
 
-Beberapa model, seperti `qwen3`, bernalar sebelum menjawab dan mengirim penalaran itu lebih dulu. Ferret menampilkannya secara langsung dalam blok redup "Berpikir…" dengan enam baris terakhir. Saat jawaban dimulai, blok itu melipat menjadi satu baris, "Penalaran · N baris · Ctrl+T", dan Ctrl+T membukanya. Ferret tidak menyimpan penalaran dan tidak mengirimnya kembali ke model. Plan dan Build menampilkannya untuk setiap langkah; penalaran agen yang didelegasikan tetap tersembunyi. Untuk jawaban lebih cepat dari model Ollama, matikan dengan `/set think off` atau di pengaturan (Alt+S). Dalam mode headless, Ferret menulis pemberitahuan "Berpikir…" ke galat standar saat model mulai bernalar; penalarannya sendiri tidak dicetak.
+| Pengaturan | Flag | Nilai | Arti |
+|---|---|---|---|
+| `effort` | — | `off`, `on`, `low`, `medium`, `high` | Tingkat penalaran untuk Ollama dan llama.cpp. Atur di grup Penalaran pada pengaturan atau dengan `/set effort=high`; `reasoning` dan `think` diterima sebagai alias. |
+
+Beberapa model, seperti `qwen3`, bernalar sebelum menjawab dan mengirim penalaran itu lebih dulu. Ferret menampilkannya secara langsung dalam blok redup "Berpikir…" dengan enam baris terakhir. Saat jawaban dimulai, blok itu melipat menjadi satu baris, "Penalaran · N baris · Ctrl+T", dan Ctrl+T membukanya. Ferret tidak menyimpan penalaran dan tidak mengirimnya kembali ke model. Plan dan Build menampilkannya untuk setiap langkah; penalaran agen yang didelegasikan tetap tersembunyi. Untuk jawaban lebih cepat dari model Ollama, matikan dengan `/set effort=off` atau di pengaturan (Alt+S). Dalam mode headless, Ferret menulis pemberitahuan "Berpikir…" ke galat standar saat model mulai bernalar; penalarannya sendiri tidak dicetak.
+
+Memilih model yang menerima tingkat penalaran membuka panel «Pilih tingkat penalaran untuk <model>». Enter menyimpan tingkat itu sebagai bawaan model untuk semua percakapan dan menghapus pilihan yang hanya berlaku untuk percakapan saat ini. `s` hanya memakai tingkat itu di percakapan saat ini; tingkat disimpan bersama percakapan dan tetap dipakai saat dilanjutkan. Esc kembali ke daftar model. «(bawaan)» menandai bawaan model dan «(saat ini)» tingkat yang dipakai. Model tanpa kontrol penalaran langsung dipilih. Tingkat bergantung pada model: gpt-oss menerima Rendah, Sedang (bawaan), dan Tinggi; model penalaran seperti qwen3 menerima Mati dan Nyala (bawaan Nyala); model lain tidak menerima pengaturan apa pun. Tingkat yang tidak diterima disesuaikan: Nyala menjadi bawaan model, Mati pada gpt-oss menjadi Rendah (gpt-oss tidak bisa mematikan penalaran), dan tingkat apa pun pada model Mati/Nyala menjadi Nyala. Tingkat yang berlaku: pilihan percakapan, lalu pengaturan model, lalu pengaturan global.
 
 ### Kecepatan dan konteks
 

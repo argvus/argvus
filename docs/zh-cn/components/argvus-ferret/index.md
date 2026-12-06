@@ -106,7 +106,7 @@ llama-cli -hf bartowski/Qwen2.5-1.5B-Instruct-GGUF:Q4_K_M
 ollama pull qwen2.5-coder:1.5b
 ```
 
-`/models` 或 `Alt+M` 打开模型选择器，其中列出：
+`/model` 或 `Alt+M` 打开模型选择器，其中列出：
 
 - 模型目录中的 GGUF 文件，默认为 `$XDG_DATA_HOME/argvus/ferret/models/`（用 `/storage` 修改）；
 - `~/.cache/huggingface/hub`、`~/.cache/llama.cpp` 以及 `$HF_HUB_CACHE` 或 `$HF_HOME/hub` 中的 GGUF 文件；
@@ -287,7 +287,7 @@ frontmatter 之后的文本是智能体的指令，不能为空。其他字段�
 | `/compact` | 用当前模型总结较早的轮次，详见“速度与上下文”。 |
 | `/undo` | 恢复上一个 Build 轮次更改的文件并移除该轮次，详见“Checkpoints”。 |
 | `/bench` | 测量当前模型的速度，详见“Benchmark”。 |
-| `/models`、`/gguf` | 打开模型选择器；`/gguf` 只列出 GGUF 文件。 |
+| `/model`, `/gguf` | 打开模型选择器和推理强度面板；`/gguf` 只列出 GGUF 文件。 |
 | `/default 模型` | 保存默认模型。 |
 | `/import 路径` | 按绝对路径把 GGUF 文件加入选择器。 |
 | `/forget 路径` | 从选择器中移除导入的 GGUF。文件保留。 |
@@ -420,7 +420,6 @@ git diff | argvus ferret -p - --mode plan
 | `num_thread` | Ollama 模型下的 `-t` | 1 及以上 | CPU 线程。 |
 | `num_batch` | Ollama 模型下的 `-b` | 1 及以上 | 读取提示词时的批大小。 |
 | `keep_alive` | — | 时长，例如 `5m`、`1h`、`0` 或 `-1` | Ollama 保持模型加载的时间。`-1` 表示一直保持。 |
-| `think` | — | `on`、`off` | 支持推理的模型的思考过程。只发送给这类模型。 |
 
 ### 代理设置（Plan 与 Build）
 
@@ -447,7 +446,13 @@ Ferret 启动 `llama-server` 时总是带上模型、`--host 127.0.0.1`、一个
 
 ### 推理
 
-`qwen3` 等模型会先推理再作答，并先流式输出推理内容。Ferret 会在一个淡色区块中实时显示，标题为"思考中…"，并展示最后六行。回答开始后，该区块会折叠为一行"思考 · N 行 · Ctrl+T"，按 Ctrl+T 可展开。Ferret 不保存推理内容，也不会把它发回模型。Plan 与 Build 会在每个步骤显示推理；委派智能体的推理保持隐藏。若想让 Ollama 模型回答更快，可用 `/set think off` 或在设置（Alt+S）中关闭推理。无界面模式下，模型开始推理时，Ferret 会在标准错误中写入"思考中…"提示；推理内容本身不会打印。
+| 设置 | 参数 | 取值 | 含义 |
+|---|---|---|---|
+| `effort` | — | `off`, `on`, `low`, `medium`, `high` | Ollama 与 llama.cpp 的推理强度。可在设置的推理分组中设置，或使用 `/set effort=high`；`reasoning` 和 `think` 为别名。 |
+
+`qwen3` 等模型会先推理再作答，并先流式输出推理内容。Ferret 会在一个淡色区块中实时显示，标题为"思考中…"，并展示最后六行。回答开始后，该区块会折叠为一行"思考 · N 行 · Ctrl+T"，按 Ctrl+T 可展开。Ferret 不保存推理内容，也不会把它发回模型。Plan 与 Build 会在每个步骤显示推理；委派智能体的推理保持隐藏。若想让 Ollama 模型回答更快，可用 `/set effort=off` 或在设置（Alt+S）中关闭推理。无界面模式下，模型开始推理时，Ferret 会在标准错误中写入"思考中…"提示；推理内容本身不会打印。
+
+选择支持推理强度的模型后，会打开面板「选择 <model> 的推理强度」。Enter 将该强度保存为此模型在所有会话中的默认值，并清除仅针对当前会话的选择；`s` 仅在当前会话中使用该强度，它随会话保存，恢复会话时保留；Esc 返回模型列表。「(默认)」标记模型自身的默认值，「(当前)」标记正在使用的强度。不支持推理控制的模型会直接选中。强度取决于模型：gpt-oss 接受低、中（默认）、高；qwen3 等推理模型接受关闭和开启（默认开启）；其他模型不发送任何设置。模型不接受的强度会被调整：开启变为模型默认强度；gpt-oss 上的关闭变为低（gpt-oss 无法停止推理）；关闭/开启模型上的任何强度变为开启。生效顺序：当前会话的选择、模型设置、全局设置。
 
 ### 速度与上下文
 

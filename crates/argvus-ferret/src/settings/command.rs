@@ -125,9 +125,6 @@ pub fn ollama_request(options: &Options) -> (Map<String, Value>, Map<String, Val
       OllamaField::Option(name) => {
         inner.insert(name.to_owned(), value);
       }
-      OllamaField::Top("think") => {
-        top.insert("think".into(), Value::Bool(value == "on"));
-      }
       OllamaField::Top(name) => {
         top.insert(name.to_owned(), value);
       }
@@ -238,10 +235,10 @@ mod tests {
       Value::Object(inner),
       json!({"num_ctx": 8192, "temperature": 0.7, "seed": 1, "num_predict": 256})
     );
-    assert_eq!(
-      Value::Object(top),
-      json!({"keep_alive": "10m", "think": false})
-    );
+    assert_eq!(Value::Object(top), json!({"keep_alive": "10m"}));
+    // `think` names the reasoning effort, which each runtime receives in
+    // its own form at request time.
+    assert_eq!(options.effort(), Some(crate::reasoning::Effort::Off));
   }
 
   #[test]

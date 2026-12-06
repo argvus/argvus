@@ -106,7 +106,7 @@ Tải mô hình Ollama:
 ollama pull qwen2.5-coder:1.5b
 ```
 
-`/models` hoặc `Alt+M` mở bộ chọn mô hình. Danh sách gồm:
+`/model` hoặc `Alt+M` mở bộ chọn mô hình. Danh sách gồm:
 
 - các tệp GGUF trong thư mục mô hình, mặc định là `$XDG_DATA_HOME/argvus/ferret/models/` (đổi bằng `/storage`);
 - các tệp GGUF trong `~/.cache/huggingface/hub`, `~/.cache/llama.cpp` và `$HF_HUB_CACHE` hoặc `$HF_HOME/hub`;
@@ -287,7 +287,7 @@ Văn bản tự xuống dòng và ô nhập mở rộng tối đa sáu dòng. Nh
 | `/compact` | Tóm tắt các lượt cũ bằng mô hình hiện tại, như mô tả trong Tốc độ và ngữ cảnh. |
 | `/undo` | Khôi phục các tệp mà lượt Build cuối đã thay đổi và xóa lượt đó, như mô tả trong Checkpoints. |
 | `/bench` | Đo tốc độ của mô hình hiện tại, như mô tả trong Benchmark. |
-| `/models`, `/gguf` | Mở bộ chọn mô hình; `/gguf` chỉ liệt kê tệp GGUF. |
+| `/model`, `/gguf` | Mở bộ chọn mô hình và bảng mức suy luận; `/gguf` chỉ liệt kê tệp GGUF. |
 | `/default MÔ_HÌNH` | Lưu mô hình mặc định. |
 | `/import ĐƯỜNG_DẪN` | Thêm tệp GGUF vào bộ chọn bằng đường dẫn tuyệt đối. |
 | `/forget ĐƯỜNG_DẪN` | Gỡ tệp GGUF đã nhập khỏi bộ chọn. Tệp vẫn được giữ. |
@@ -420,7 +420,6 @@ Các giá trị này đi kèm mỗi yêu cầu và có hiệu lực từ tin nh�
 | `num_thread` | `-t` với mô hình Ollama | từ 1 trở lên | Luồng CPU. |
 | `num_batch` | `-b` với mô hình Ollama | từ 1 trở lên | Kích thước lô khi đọc prompt. |
 | `keep_alive` | — | khoảng thời gian như `5m`, `1h`, `0` hoặc `-1` | Thời gian Ollama giữ mô hình trong bộ nhớ. `-1` giữ mãi. |
-| `think` | — | `on`, `off` | Suy luận của các mô hình hỗ trợ. Chỉ gửi cho các mô hình đó. |
 
 ### Cài đặt tác tử (Plan và Build)
 
@@ -447,7 +446,13 @@ Ferret luôn khởi chạy `llama-server` với mô hình, `--host 127.0.0.1`, m
 
 ### Suy luận
 
-Một số mô hình, như `qwen3`, suy luận trước khi trả lời và phát luồng phần suy luận đó trước. Ferret hiển thị trực tiếp trong một khối mờ "Đang suy nghĩ…" với sáu dòng cuối. Khi câu trả lời bắt đầu, khối thu gọn thành một dòng, "Suy luận · N dòng · Ctrl+T", và Ctrl+T mở rộng nó. Ferret không lưu phần suy luận và không gửi lại cho mô hình. Plan và Build hiển thị ở từng bước; phần suy luận của tác tử được giao việc vẫn ẩn. Để có câu trả lời nhanh hơn với mô hình Ollama, tắt suy luận bằng `/set think off` hoặc trong cài đặt (Alt+S). Ở chế độ headless, khi mô hình bắt đầu suy luận, Ferret ghi thông báo "Đang suy nghĩ…" ra luồng lỗi chuẩn; bản thân phần suy luận không được in.
+| Cài đặt | Cờ | Giá trị | Ý nghĩa |
+|---|---|---|---|
+| `effort` | — | `off`, `on`, `low`, `medium`, `high` | Mức suy luận cho Ollama và llama.cpp. Đặt trong nhóm Suy luận của cài đặt hoặc bằng `/set effort=high`; `reasoning` và `think` được chấp nhận như bí danh. |
+
+Một số mô hình, như `qwen3`, suy luận trước khi trả lời và phát luồng phần suy luận đó trước. Ferret hiển thị trực tiếp trong một khối mờ "Đang suy nghĩ…" với sáu dòng cuối. Khi câu trả lời bắt đầu, khối thu gọn thành một dòng, "Suy luận · N dòng · Ctrl+T", và Ctrl+T mở rộng nó. Ferret không lưu phần suy luận và không gửi lại cho mô hình. Plan và Build hiển thị ở từng bước; phần suy luận của tác tử được giao việc vẫn ẩn. Để có câu trả lời nhanh hơn với mô hình Ollama, tắt suy luận bằng `/set effort=off` hoặc trong cài đặt (Alt+S). Ở chế độ headless, khi mô hình bắt đầu suy luận, Ferret ghi thông báo "Đang suy nghĩ…" ra luồng lỗi chuẩn; bản thân phần suy luận không được in.
+
+Chọn mô hình hỗ trợ mức suy luận sẽ mở bảng «Chọn mức suy luận cho <model>». Enter lưu mức đó làm mặc định của mô hình cho mọi cuộc trò chuyện và xóa lựa chọn chỉ dành cho cuộc trò chuyện hiện tại. `s` chỉ dùng mức đó trong cuộc trò chuyện hiện tại; mức được lưu cùng cuộc trò chuyện và giữ nguyên khi tiếp tục. Esc quay lại danh sách mô hình. «(mặc định)» đánh dấu mặc định riêng của mô hình, «(hiện tại)» đánh dấu mức đang dùng. Mô hình không có điều khiển suy luận được chọn trực tiếp. Các mức phụ thuộc vào mô hình: gpt-oss nhận thấp, trung bình (mặc định) và cao; mô hình suy luận như qwen3 nhận tắt và bật (mặc định bật); mô hình khác không nhận cài đặt nào. Mức không được chấp nhận sẽ được điều chỉnh: bật thành mặc định của mô hình, tắt trên gpt-oss thành thấp (gpt-oss không thể tắt suy luận), và mọi mức trên mô hình tắt/bật thành bật. Mức có hiệu lực: lựa chọn của cuộc trò chuyện, rồi cài đặt mô hình, rồi cài đặt chung.
 
 ### Tốc độ và ngữ cảnh
 

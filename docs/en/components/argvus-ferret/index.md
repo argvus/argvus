@@ -106,7 +106,7 @@ Download an Ollama model:
 ollama pull qwen2.5-coder:1.5b
 ```
 
-`/models` or `Alt+M` opens the model picker. It lists:
+`/model` or `Alt+M` opens the model picker. It lists:
 
 - GGUF files in the model directory, `$XDG_DATA_HOME/argvus/ferret/models/` by default (change it with `/storage`);
 - GGUF files in `~/.cache/huggingface/hub`, `~/.cache/llama.cpp` and `$HF_HUB_CACHE` or `$HF_HOME/hub`;
@@ -287,7 +287,7 @@ The prompt wraps and grows up to six lines. Type `/` to filter commands and Tab 
 | `/compact` | Summarize older turns with the current model, as described in Speed and context. |
 | `/undo` | Restore the files changed by the last Build turn and remove the turn, as described in Checkpoints. |
 | `/bench` | Measure the speed of the current model, as described in Benchmark. |
-| `/models`, `/gguf` | Open the model picker; `/gguf` lists only GGUF files. |
+| `/model`, `/gguf` | Open the model picker and its reasoning level panel; `/gguf` lists only GGUF files. |
 | `/default MODEL` | Save the default model. |
 | `/import PATH` | Add a GGUF file, by absolute path, to the picker. |
 | `/forget PATH` | Remove an imported GGUF from the picker. The file is kept. |
@@ -420,7 +420,6 @@ These values travel with each request and apply to the next message without a re
 | `num_thread` | `-t` with an Ollama model | 1 or more | CPU threads. |
 | `num_batch` | `-b` with an Ollama model | 1 or more | Batch size for reading the prompt. |
 | `keep_alive` | — | duration such as `5m`, `1h`, `0` or `-1` | How long Ollama keeps the model loaded. `-1` keeps it loaded. |
-| `think` | — | `on`, `off` | Reasoning of models that support it. Sent only to those models. |
 
 ### Agent settings (Plan and Build)
 
@@ -447,7 +446,13 @@ Ferret always starts `llama-server` with the model, `--host 127.0.0.1`, a free p
 
 ### Reasoning
 
-Models that reason before they answer, such as `qwen3`, stream their reasoning first. Ferret shows it live in a dimmed "Thinking…" block with the last six lines. When the answer starts, the block folds into one line, "Thought · N lines · Ctrl+T", and Ctrl+T expands it. Ferret neither saves the reasoning nor sends it back to the model. Plan and Build show it for each step; the reasoning of delegated agents stays hidden. To get faster answers from an Ollama model, turn reasoning off with `/set think off` or in the settings (Alt+S). In headless mode, Ferret writes the same "Thinking…" notice to standard error when the model starts reasoning; the reasoning itself is not printed.
+| Setting | Flags | Values | Meaning |
+|---|---|---|---|
+| `effort` | — | `off`, `on`, `low`, `medium`, `high` | Reasoning level for Ollama and llama.cpp. Set it in the Reasoning group of the settings or with `/set effort=high`; `reasoning` and `think` are accepted as aliases. |
+
+Models that reason before they answer, such as `qwen3`, stream their reasoning first. Ferret shows it live in a dimmed "Thinking…" block with the last six lines. When the answer starts, the block folds into one line, "Thought · N lines · Ctrl+T", and Ctrl+T expands it. Ferret neither saves the reasoning nor sends it back to the model. Plan and Build show it for each step; the reasoning of delegated agents stays hidden. To get faster answers from an Ollama model, turn reasoning off with `/set effort=off` or in the settings (Alt+S). In headless mode, Ferret writes the same "Thinking…" notice to standard error when the model starts reasoning; the reasoning itself is not printed.
+
+Choosing a model that accepts a reasoning level opens the panel "Select reasoning level for <model>". Enter saves the level as that model's default for every conversation and clears a choice made only for the current conversation. `s` uses the level only in the current conversation; it is saved with that conversation and kept when it is resumed. Esc returns to the model list. "(default)" marks the model's own default and "(current)" the level in use. Models without a reasoning control are selected directly. The levels depend on the model: gpt-oss accepts low, medium (default) and high; reasoning models such as qwen3 accept off and on (default on); other models receive no setting. A level the model does not accept is fitted: on becomes the model's default, off on gpt-oss becomes low because gpt-oss cannot stop reasoning, and a level on an off/on model becomes on. The level in effect is the current conversation's choice, then the model's setting, then the global setting.
 
 ### Speed and context
 

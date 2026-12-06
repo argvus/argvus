@@ -106,7 +106,7 @@ Bir Ollama modeli indirin:
 ollama pull qwen2.5-coder:1.5b
 ```
 
-`/models` veya `Alt+M` model seçiciyi açar. Listede şunlar bulunur:
+`/model` veya `Alt+M` model seçiciyi açar. Listede şunlar bulunur:
 
 - model dizinindeki GGUF dosyaları; varsayılan dizin `$XDG_DATA_HOME/argvus/ferret/models/` (`/storage` ile değiştirilir);
 - `~/.cache/huggingface/hub`, `~/.cache/llama.cpp` ve `$HF_HUB_CACHE` veya `$HF_HOME/hub` içindeki GGUF dosyaları;
@@ -287,7 +287,7 @@ Metin otomatik olarak alt satıra kayar ve giriş alanı altı satıra kadar gen
 | `/compact` | Eski turları geçerli modelle özetler; Hız ve bağlam bölümünde anlatılır. |
 | `/undo` | Son Build turunun değiştirdiği dosyaları geri yükler ve turu kaldırır; Checkpoints bölümünde anlatılır. |
 | `/bench` | Geçerli modelin hızını ölçer; Benchmark bölümünde anlatılır. |
-| `/models`, `/gguf` | Model seçiciyi açar; `/gguf` yalnızca GGUF dosyalarını listeler. |
+| `/model`, `/gguf` | Model seçiciyi ve akıl yürütme düzeyi panelini açar; `/gguf` yalnızca GGUF dosyalarını listeler. |
 | `/default MODEL` | Varsayılan modeli kaydeder. |
 | `/import YOL` | Mutlak yoluyla bir GGUF dosyasını seçiciye ekler. |
 | `/forget YOL` | İçe aktarılan bir GGUF'yi seçiciden kaldırır. Dosya korunur. |
@@ -420,7 +420,6 @@ Bu değerler her istekle gider ve yeniden başlatma olmadan sonraki mesajdan iti
 | `num_thread` | Ollama modelinde `-t` | 1 veya daha fazla | CPU iş parçacıkları. |
 | `num_batch` | Ollama modelinde `-b` | 1 veya daha fazla | İstem okunurken toplu iş boyutu. |
 | `keep_alive` | — | `5m`, `1h`, `0` veya `-1` gibi bir süre | Ollama'nın modeli ne kadar süre yüklü tutacağı. `-1` sürekli yüklü tutar. |
-| `think` | — | `on`, `off` | Destekleyen modellerde akıl yürütme. Yalnızca bu modellere gönderilir. |
 
 ### Ajan ayarları (Plan ve Build)
 
@@ -447,7 +446,13 @@ Ferret, `llama-server` uygulamasını her zaman model, `--host 127.0.0.1`, boş 
 
 ### Akıl yürütme
 
-`qwen3` gibi bazı modeller yanıt vermeden önce akıl yürütür ve bu akıl yürütmeyi önce akıtır. Ferret bunu canlı olarak, son altı satırıyla birlikte soluk bir "Düşünüyor…" bloğunda gösterir. Yanıt başladığında blok "Düşünce · N satır · Ctrl+T" olarak tek satıra katlanır ve Ctrl+T ile genişletilir. Ferret akıl yürütmeyi kaydetmez ve modele geri göndermez. Plan ve Build bunu her adım için gösterir; görev verilen ajanların akıl yürütmesi gizli kalır. Bir Ollama modelinden daha hızlı yanıt için akıl yürütmeyi `/set think off` ile ya da ayarlarda (Alt+S) kapatın. Arayüzsüz kipte model akıl yürütmeye başladığında Ferret standart hataya "Düşünüyor…" bildirimi yazar; akıl yürütmenin kendisi yazdırılmaz.
+| Ayar | Bayraklar | Değerler | Anlamı |
+|---|---|---|---|
+| `effort` | — | `off`, `on`, `low`, `medium`, `high` | Ollama ve llama.cpp için akıl yürütme düzeyi. Ayarlardaki Akıl yürütme grubunda ya da `/set effort=high` ile ayarlanır; `reasoning` ve `think` takma ad olarak kabul edilir. |
+
+`qwen3` gibi bazı modeller yanıt vermeden önce akıl yürütür ve bu akıl yürütmeyi önce akıtır. Ferret bunu canlı olarak, son altı satırıyla birlikte soluk bir "Düşünüyor…" bloğunda gösterir. Yanıt başladığında blok "Düşünce · N satır · Ctrl+T" olarak tek satıra katlanır ve Ctrl+T ile genişletilir. Ferret akıl yürütmeyi kaydetmez ve modele geri göndermez. Plan ve Build bunu her adım için gösterir; görev verilen ajanların akıl yürütmesi gizli kalır. Bir Ollama modelinden daha hızlı yanıt için akıl yürütmeyi `/set effort=off` ile ya da ayarlarda (Alt+S) kapatın. Arayüzsüz kipte model akıl yürütmeye başladığında Ferret standart hataya "Düşünüyor…" bildirimi yazar; akıl yürütmenin kendisi yazdırılmaz.
+
+Akıl yürütme düzeyi kabul eden bir model seçilince «<model> için akıl yürütme düzeyini seçin» paneli açılır. Enter, düzeyi o modelin tüm konuşmalardaki varsayılanı yapar ve yalnızca geçerli konuşma için yapılmış seçimi kaldırır. `s` düzeyi yalnızca geçerli konuşmada kullanır; konuşmayla birlikte kaydedilir ve devam ettirildiğinde korunur. Esc model listesine döner. «(varsayılan)» modelin kendi varsayılanını, «(geçerli)» kullanılan düzeyi gösterir. Akıl yürütme denetimi olmayan modeller doğrudan seçilir. Düzeyler modele göre değişir: gpt-oss düşük, orta (varsayılan) ve yüksek kabul eder; qwen3 gibi akıl yürütme modelleri kapalı ve açık (varsayılan açık) kabul eder; diğer modellere hiçbir ayar gönderilmez. Kabul edilmeyen düzey uyarlanır: açık, modelin varsayılan düzeyi olur; gpt-oss üzerinde kapalı düşük olur (gpt-oss akıl yürütmeyi kapatamaz); kapalı/açık modellerde her düzey açık olur. Geçerli düzey; konuşmanın seçimi, sonra modelin ayarı, sonra genel ayardır.
 
 ### Hız ve bağlam
 

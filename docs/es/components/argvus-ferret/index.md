@@ -106,7 +106,7 @@ Descarga un modelo de Ollama:
 ollama pull qwen2.5-coder:1.5b
 ```
 
-`/models` o `Alt+M` abre el selector de modelos. Muestra:
+`/model` o `Alt+M` abre el selector de modelos. Muestra:
 
 - los archivos GGUF del directorio de modelos, por defecto `$XDG_DATA_HOME/argvus/ferret/models/` (cámbialo con `/storage`);
 - los archivos GGUF de `~/.cache/huggingface/hub`, `~/.cache/llama.cpp` y `$HF_HUB_CACHE` o `$HF_HOME/hub`;
@@ -287,7 +287,7 @@ El texto se ajusta y la entrada crece hasta seis líneas. Escribe `/` para filtr
 | `/compact` | Resume los turnos antiguos con el modelo actual, como se describe en Velocidad y contexto. |
 | `/undo` | Restaura los archivos cambiados por el último turno Build y elimina el turno, como se describe en Checkpoints. |
 | `/bench` | Mide la velocidad del modelo actual, como se describe en Benchmark. |
-| `/models`, `/gguf` | Abre el selector de modelos; `/gguf` muestra solo archivos GGUF. |
+| `/model`, `/gguf` | Abre el selector de modelos y su panel de nivel de razonamiento; `/gguf` muestra solo archivos GGUF. |
 | `/default MODELO` | Guarda el modelo predeterminado. |
 | `/import RUTA` | Añade al selector un archivo GGUF por su ruta absoluta. |
 | `/forget RUTA` | Quita del selector un GGUF importado. El archivo se conserva. |
@@ -420,7 +420,6 @@ Estos valores viajan con cada petición y se aplican desde el siguiente mensaje,
 | `num_thread` | `-t` con un modelo de Ollama | 1 o más | Hilos de CPU. |
 | `num_batch` | `-b` con un modelo de Ollama | 1 o más | Tamaño del lote al leer el prompt. |
 | `keep_alive` | — | duración como `5m`, `1h`, `0` o `-1` | Tiempo que Ollama mantiene el modelo cargado. `-1` lo mantiene siempre cargado. |
-| `think` | — | `on`, `off` | Razonamiento de los modelos que lo admiten. Solo se envía a esos modelos. |
 
 ### Ajustes del agente (Plan y Build)
 
@@ -447,7 +446,13 @@ Ferret siempre inicia `llama-server` con el modelo, `--host 127.0.0.1`, un puert
 
 ### Razonamiento
 
-Algunos modelos, como `qwen3`, razonan antes de responder y transmiten primero ese razonamiento. Ferret lo muestra en directo en un bloque atenuado "Pensando…" con las últimas seis líneas. Cuando empieza la respuesta, el bloque se pliega en una línea, "Razonamiento · N líneas · Ctrl+T", y Ctrl+T lo despliega. Ferret no guarda el razonamiento ni lo envía de vuelta al modelo. Plan y Build lo muestran en cada paso; el razonamiento de los agentes delegados permanece oculto. Para respuestas más rápidas con un modelo de Ollama, desactívalo con `/set think off` o en los ajustes (Alt+S). En modo headless, Ferret escribe el aviso "Pensando…" en la salida de error cuando el modelo empieza a razonar; el razonamiento en sí no se imprime.
+| Ajuste | Flags | Valores | Significado |
+|---|---|---|---|
+| `effort` | — | `off`, `on`, `low`, `medium`, `high` | Nivel de razonamiento para Ollama y llama.cpp. Se define en el grupo Razonamiento de los ajustes o con `/set effort=high`; `reasoning` y `think` son alias. |
+
+Algunos modelos, como `qwen3`, razonan antes de responder y transmiten primero ese razonamiento. Ferret lo muestra en directo en un bloque atenuado "Pensando…" con las últimas seis líneas. Cuando empieza la respuesta, el bloque se pliega en una línea, "Razonamiento · N líneas · Ctrl+T", y Ctrl+T lo despliega. Ferret no guarda el razonamiento ni lo envía de vuelta al modelo. Plan y Build lo muestran en cada paso; el razonamiento de los agentes delegados permanece oculto. Para respuestas más rápidas con un modelo de Ollama, desactívalo con `/set effort=off` o en los ajustes (Alt+S). En modo headless, Ferret escribe el aviso "Pensando…" en la salida de error cuando el modelo empieza a razonar; el razonamiento en sí no se imprime.
+
+Al elegir un modelo que admite un nivel de razonamiento, se abre el panel «Selecciona el nivel de razonamiento de <model>». Enter guarda el nivel como predeterminado de ese modelo para todas las conversaciones y descarta una elección hecha solo para la conversación actual. `s` lo usa solo en la conversación actual; se guarda con ella y se mantiene al reanudarla. Esc vuelve a la lista de modelos. «(predeterminado)» marca el valor propio del modelo y «(actual)» el nivel en uso. Los modelos sin control de razonamiento se seleccionan directamente. Los niveles dependen del modelo: gpt-oss admite bajo, medio (predeterminado) y alto; los modelos de razonamiento como qwen3 admiten desactivado y activado (predeterminado activado); los demás no reciben ningún ajuste. Un nivel no admitido se ajusta: activado pasa al predeterminado del modelo, desactivado en gpt-oss pasa a bajo (gpt-oss no puede dejar de razonar) y cualquier nivel en un modelo desactivado/activado pasa a activado. El nivel efectivo es la elección de la conversación, luego el ajuste del modelo y después el global.
 
 ### Velocidad y contexto
 

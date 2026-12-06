@@ -137,6 +137,10 @@ pub struct Conversation {
   pub directory: Option<std::path::PathBuf>,
   pub title: String,
   pub model: Option<String>,
+  /// The reasoning effort chosen for this conversation only; it overrides
+  /// the model and global settings.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub reasoning: Option<String>,
   pub messages: Vec<Message>,
   /// What `/compact` wrote about the messages before `Summary::first`.
   /// Those messages stay stored; requests send the summary instead.
@@ -532,6 +536,7 @@ mod tests {
       directory: None,
       title: "First".into(),
       model: None,
+      reasoning: None,
       messages: Vec::new(),
       summary: None,
     };

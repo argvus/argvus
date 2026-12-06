@@ -106,7 +106,7 @@ Ein Ollama-Modell herunterladen:
 ollama pull qwen2.5-coder:1.5b
 ```
 
-`/models` oder `Alt+M` öffnet die Modellauswahl. Sie zeigt:
+`/model` oder `Alt+M` öffnet die Modellauswahl. Sie zeigt:
 
 - GGUF-Dateien im Modellverzeichnis, standardmäßig `$XDG_DATA_HOME/argvus/ferret/models/` (änderbar mit `/storage`);
 - GGUF-Dateien in `~/.cache/huggingface/hub`, `~/.cache/llama.cpp` und `$HF_HUB_CACHE` oder `$HF_HOME/hub`;
@@ -287,7 +287,7 @@ Die Eingabe bricht um und wächst auf bis zu sechs Zeilen. Mit `/` lassen sich B
 | `/compact` | Ältere Abschnitte mit dem aktuellen Modell zusammenfassen, wie unter Geschwindigkeit und Kontext beschrieben. |
 | `/undo` | Die vom letzten Build-Abschnitt geänderten Dateien wiederherstellen und den Abschnitt entfernen, wie unter Checkpoints beschrieben. |
 | `/bench` | Die Geschwindigkeit des aktuellen Modells messen, wie unter Benchmark beschrieben. |
-| `/models`, `/gguf` | Modellauswahl öffnen; `/gguf` zeigt nur GGUF-Dateien. |
+| `/model`, `/gguf` | Modellauswahl und Denkstufe öffnen; `/gguf` zeigt nur GGUF-Dateien. |
 | `/default MODELL` | Standardmodell speichern. |
 | `/import PFAD` | GGUF-Datei über ihren absoluten Pfad zur Auswahl hinzufügen. |
 | `/forget PFAD` | Importiertes GGUF aus der Auswahl entfernen. Die Datei bleibt erhalten. |
@@ -420,7 +420,6 @@ Diese Werte gehen mit jeder Anfrage mit und gelten ab der nächsten Nachricht oh
 | `num_thread` | `-t` bei einem Ollama-Modell | 1 oder mehr | CPU-Threads. |
 | `num_batch` | `-b` bei einem Ollama-Modell | 1 oder mehr | Batchgröße beim Einlesen des Prompts. |
 | `keep_alive` | — | Dauer wie `5m`, `1h`, `0` oder `-1` | Wie lange Ollama das Modell geladen hält. `-1` hält es dauerhaft geladen. |
-| `think` | — | `on`, `off` | Denkmodus von Modellen, die ihn unterstützen. Nur an diese Modelle gesendet. |
 
 ### Agent-Einstellungen (Plan und Build)
 
@@ -447,7 +446,13 @@ Ferret startet `llama-server` immer mit dem Modell, `--host 127.0.0.1`, einem fr
 
 ### Überlegungen
 
-Manche Modelle, etwa `qwen3`, überlegen vor der Antwort und streamen diese Überlegung zuerst. Ferret zeigt sie live in einem gedämpften Block „Denkt nach…“ mit den letzten sechs Zeilen. Sobald die Antwort beginnt, klappt der Block auf eine Zeile zusammen, „Überlegung · N Zeilen · Ctrl+T“, und Ctrl+T klappt ihn auf. Ferret speichert die Überlegung nicht und sendet sie nicht an das Modell zurück. Plan und Build zeigen sie für jeden Schritt; die Überlegungen delegierter Agenten bleiben verborgen. Für schnellere Antworten eines Ollama-Modells schalten Sie das Überlegen mit `/set think off` oder in den Einstellungen (Alt+S) aus. Im Headless-Modus schreibt Ferret, sobald das Modell zu überlegen beginnt, den Hinweis „Denkt nach…“ auf die Standardfehlerausgabe; die Überlegung selbst wird nicht ausgegeben.
+| Einstellung | Flags | Werte | Bedeutung |
+|---|---|---|---|
+| `effort` | — | `off`, `on`, `low`, `medium`, `high` | Denkstufe für Ollama und llama.cpp. Einstellbar in der Gruppe „Nachdenken“ der Einstellungen oder mit `/set effort=high`; `reasoning` und `think` sind Aliase. |
+
+Manche Modelle, etwa `qwen3`, überlegen vor der Antwort und streamen diese Überlegung zuerst. Ferret zeigt sie live in einem gedämpften Block „Denkt nach…“ mit den letzten sechs Zeilen. Sobald die Antwort beginnt, klappt der Block auf eine Zeile zusammen, „Überlegung · N Zeilen · Ctrl+T“, und Ctrl+T klappt ihn auf. Ferret speichert die Überlegung nicht und sendet sie nicht an das Modell zurück. Plan und Build zeigen sie für jeden Schritt; die Überlegungen delegierter Agenten bleiben verborgen. Für schnellere Antworten eines Ollama-Modells schalten Sie das Überlegen mit `/set effort=off` oder in den Einstellungen (Alt+S) aus. Im Headless-Modus schreibt Ferret, sobald das Modell zu überlegen beginnt, den Hinweis „Denkt nach…“ auf die Standardfehlerausgabe; die Überlegung selbst wird nicht ausgegeben.
+
+Wer ein Modell wählt, das eine Denkstufe akzeptiert, öffnet das Panel „Denkstufe für <model> wählen“. Enter speichert die Stufe als Standard dieses Modells für alle Unterhaltungen und verwirft eine nur für diese Unterhaltung getroffene Wahl. `s` verwendet die Stufe nur in der aktuellen Unterhaltung; sie wird mit ihr gespeichert und bleibt beim Fortsetzen erhalten. Esc kehrt zur Modellliste zurück. „(Standard)“ kennzeichnet den eigenen Standard des Modells, „(aktuell)“ die verwendete Stufe. Modelle ohne Denksteuerung werden direkt gewählt. Die Stufen hängen vom Modell ab: gpt-oss akzeptiert Niedrig, Mittel (Standard) und Hoch; Denkmodelle wie qwen3 akzeptieren Aus und An (Standard An); andere Modelle erhalten keine Einstellung. Eine nicht akzeptierte Stufe wird angepasst: An wird zum Standard des Modells, Aus bei gpt-oss zu Niedrig (gpt-oss kann das Nachdenken nicht abschalten), und jede Stufe bei einem Aus/An-Modell zu An. Wirksam ist die Wahl der Unterhaltung, dann die Modelleinstellung, dann die globale Einstellung.
 
 ### Geschwindigkeit und Kontext
 

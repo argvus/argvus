@@ -373,6 +373,7 @@ impl SettingsView {
         let heading = match parameter.group {
           Group::Launch => "settings_group_launch",
           Group::Sampling => "settings_group_sampling",
+          Group::Reasoning => "settings_group_reasoning",
           Group::Ollama => "settings_group_ollama",
           Group::Agent => "settings_group_agent",
           Group::Shell => "settings_group_shell",

@@ -47,5 +47,6 @@ pub mod inference;
 pub mod markdown;
 pub mod mcp;
 pub mod model_size;
+pub mod reasoning;
 pub mod settings;
 pub mod workspace;

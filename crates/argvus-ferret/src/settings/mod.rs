@@ -126,8 +126,19 @@ pub struct OllamaOptions {
   pub num_batch: Option<u32>,
   #[serde(skip_serializing_if = "Option::is_none")]
   pub keep_alive: Option<String>,
-  #[serde(skip_serializing_if = "Option::is_none")]
+  /// `on` or `off`, stored before `reasoning.effort` replaced it. It is
+  /// read to convert it and never written back.
+  #[serde(skip_serializing)]
   pub think: Option<String>,
+}
+
+/// How much the model reasons; each runtime receives it in its own form
+/// (see [`crate::reasoning`]).
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ReasoningOptions {
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub effort: Option<String>,
 }
 
 /// Plan and Build settings; they never reach a runtime.
@@ -158,6 +169,7 @@ pub struct ShellOptions {
 pub struct Options {
   pub launch: LaunchOptions,
   pub sampling: SamplingOptions,
+  pub reasoning: ReasoningOptions,
   pub ollama: OllamaOptions,
   pub agent: AgentOptions,
   pub shell: ShellOptions,
@@ -216,10 +228,33 @@ impl Options {
       if let Some(object) = value.as_object_mut() {
         object.remove("version");
       }
-      return Ok((serde_json::from_value(value)?, false));
+      let mut options: Self = serde_json::from_value(value)?;
+      let converted = options.adopt_legacy_think();
+      return Ok((options, converted));
     }
     let legacy: Legacy = serde_json::from_value(value)?;
     Ok((legacy.convert(), true))
+  }
+
+  /// Move an `ollama.think` stored by an older version into
+  /// `reasoning.effort`; true when there was one to move.
+  pub fn adopt_legacy_think(&mut self) -> bool {
+    let Some(think) = self.ollama.think.take() else {
+      return false;
+    };
+    if self.reasoning.effort.is_none() && crate::reasoning::Effort::parse(&think).is_some() {
+      self.reasoning.effort = Some(think);
+    }
+    true
+  }
+
+  /// The reasoning effort set in this layer.
+  pub fn effort(&self) -> Option<crate::reasoning::Effort> {
+    self
+      .reasoning
+      .effort
+      .as_deref()
+      .and_then(crate::reasoning::Effort::parse)
   }
 
   /// The value stored in the configuration, tagged with its format version.
@@ -437,6 +472,7 @@ impl Legacy {
         max_tokens: changed(self.max_tokens, old.max_tokens),
         ..SamplingOptions::default()
       },
+      reasoning: ReasoningOptions::default(),
       ollama: OllamaOptions {
         num_ctx: Some(self.context),
         num_gpu: gpu_layers.and_then(|layers| i32::try_from(layers).ok()),
@@ -458,7 +494,7 @@ mod tests {
   fn unset_values_are_not_stored() {
     assert_eq!(
       Options::default().to_stored(),
-      json!({"version": 2, "launch": {}, "sampling": {}, "ollama": {}, "agent": {}, "shell": {}})
+      json!({"version": 2, "launch": {}, "sampling": {}, "reasoning": {}, "ollama": {}, "agent": {}, "shell": {}})
     );
     assert_eq!(Options::default().max_steps(), DEFAULT_MAX_STEPS);
     let (options, migrated) = Options::from_stored(Options::default().to_stored()).unwrap();
@@ -574,5 +610,19 @@ mod tests {
     );
     options.set(parameter("context"), Some(json!(8192)));
     assert_eq!(options.validate(), Ok(()));
+  }
+
+  #[test]
+  fn a_stored_think_becomes_the_reasoning_effort() {
+    let stored = serde_json::json!({"version": 2, "ollama": {"think": "off", "keep_alive": "5m"}});
+    let (options, converted) = Options::from_stored(stored).unwrap();
+    assert!(converted);
+    assert_eq!(options.effort(), Some(crate::reasoning::Effort::Off));
+    let written = options.to_stored();
+    assert!(written["ollama"].get("think").is_none());
+    assert_eq!(written["reasoning"]["effort"], "off");
+    assert_eq!(written["ollama"]["keep_alive"], "5m");
+    let (_, again) = Options::from_stored(written).unwrap();
+    assert!(!again);
   }
 }

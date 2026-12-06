@@ -106,7 +106,7 @@ Téléchargez un modèle Ollama :
 ollama pull qwen2.5-coder:1.5b
 ```
 
-`/models` ou `Alt+M` ouvre le sélecteur de modèles. Il affiche :
+`/model` ou `Alt+M` ouvre le sélecteur de modèles. Il affiche :
 
 - les fichiers GGUF du dossier des modèles, par défaut `$XDG_DATA_HOME/argvus/ferret/models/` (modifiable avec `/storage`) ;
 - les fichiers GGUF de `~/.cache/huggingface/hub`, `~/.cache/llama.cpp` et `$HF_HUB_CACHE` ou `$HF_HOME/hub` ;
@@ -287,7 +287,7 @@ La saisie revient à la ligne et s’agrandit jusqu’à six lignes. Tapez `/` p
 | `/compact` | Résumer les anciens tours avec le modèle actuel, comme décrit dans Vitesse et contexte. |
 | `/undo` | Restaurer les fichiers modifiés par le dernier tour Build et retirer ce tour, comme décrit dans Checkpoints. |
 | `/bench` | Mesurer la vitesse du modèle actuel, comme décrit dans Benchmark. |
-| `/models`, `/gguf` | Ouvrir le sélecteur de modèles ; `/gguf` n’affiche que les fichiers GGUF. |
+| `/model`, `/gguf` | Ouvrir le sélecteur de modèles et son panneau de niveau de raisonnement ; `/gguf` n’affiche que les fichiers GGUF. |
 | `/default MODÈLE` | Enregistrer le modèle par défaut. |
 | `/import CHEMIN` | Ajouter au sélecteur un fichier GGUF par son chemin absolu. |
 | `/forget CHEMIN` | Retirer du sélecteur un GGUF importé. Le fichier est conservé. |
@@ -420,7 +420,6 @@ Ces valeurs accompagnent chaque requête et s’appliquent dès le message suiva
 | `num_thread` | `-t` avec un modèle Ollama | 1 ou plus | Threads du processeur. |
 | `num_batch` | `-b` avec un modèle Ollama | 1 ou plus | Taille du lot à la lecture du prompt. |
 | `keep_alive` | — | durée comme `5m`, `1h`, `0` ou `-1` | Durée pendant laquelle Ollama garde le modèle chargé. `-1` le garde chargé. |
-| `think` | — | `on`, `off` | Raisonnement des modèles qui le prennent en charge. Envoyé uniquement à ces modèles. |
 
 ### Paramètres de l’agent (Plan et Build)
 
@@ -447,7 +446,13 @@ Ferret lance toujours `llama-server` avec le modèle, `--host 127.0.0.1`, un por
 
 ### Raisonnement
 
-Certains modèles, comme `qwen3`, raisonnent avant de répondre et diffusent d’abord ce raisonnement. Ferret l’affiche en direct dans un bloc atténué « Réflexion… » avec les six dernières lignes. Quand la réponse commence, le bloc se replie en une ligne, « Réflexion · N lignes · Ctrl+T », et Ctrl+T le déplie. Ferret n’enregistre pas le raisonnement et ne le renvoie pas au modèle. Plan et Build l’affichent pour chaque étape ; le raisonnement des agents délégués reste masqué. Pour des réponses plus rapides avec un modèle Ollama, désactivez-le avec `/set think off` ou dans les paramètres (Alt+S). En mode headless, Ferret écrit l’avis « Réflexion… » sur la sortie d’erreur quand le modèle commence à raisonner ; le raisonnement lui-même n’est pas affiché.
+| Paramètre | Options | Valeurs | Signification |
+|---|---|---|---|
+| `effort` | — | `off`, `on`, `low`, `medium`, `high` | Niveau de raisonnement pour Ollama et llama.cpp. Réglable dans le groupe Raisonnement des paramètres ou avec `/set effort=high` ; `reasoning` et `think` sont des alias. |
+
+Certains modèles, comme `qwen3`, raisonnent avant de répondre et diffusent d’abord ce raisonnement. Ferret l’affiche en direct dans un bloc atténué « Réflexion… » avec les six dernières lignes. Quand la réponse commence, le bloc se replie en une ligne, « Réflexion · N lignes · Ctrl+T », et Ctrl+T le déplie. Ferret n’enregistre pas le raisonnement et ne le renvoie pas au modèle. Plan et Build l’affichent pour chaque étape ; le raisonnement des agents délégués reste masqué. Pour des réponses plus rapides avec un modèle Ollama, désactivez-le avec `/set effort=off` ou dans les paramètres (Alt+S). En mode headless, Ferret écrit l’avis « Réflexion… » sur la sortie d’erreur quand le modèle commence à raisonner ; le raisonnement lui-même n’est pas affiché.
+
+Choisir un modèle qui accepte un niveau de raisonnement ouvre le panneau « Choisir le niveau de raisonnement de <model> ». Entrée enregistre le niveau comme valeur par défaut de ce modèle pour toutes les conversations et annule un choix fait pour la conversation seule. `s` ne l’utilise que dans la conversation en cours ; il est enregistré avec elle et conservé à la reprise. Échap revient à la liste des modèles. « (par défaut) » indique la valeur propre au modèle et « (actuel) » le niveau utilisé. Les modèles sans contrôle du raisonnement sont sélectionnés directement. Les niveaux dépendent du modèle : gpt-oss accepte faible, moyen (par défaut) et élevé ; les modèles de raisonnement comme qwen3 acceptent désactivé et activé (par défaut activé) ; les autres ne reçoivent aucun réglage. Un niveau non accepté est adapté : activé devient la valeur par défaut du modèle, désactivé sur gpt-oss devient faible (gpt-oss ne peut pas arrêter son raisonnement), et tout niveau sur un modèle désactivé/activé devient activé. Le niveau appliqué est le choix de la conversation, puis le réglage du modèle, puis le réglage global.
 
 ### Vitesse et contexte
 

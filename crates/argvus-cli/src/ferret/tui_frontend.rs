@@ -26,7 +26,7 @@ const COMMANDS: &[(&str, &str)] = &[
   ("/permissions", ""),
   ("/import", "path"),
   ("/inspect", "path"),
-  ("/models", ""),
+  ("/model", ""),
   ("/new", ""),
   ("/plan", ""),
   ("/read", "path"),
@@ -149,7 +149,7 @@ fn command_description(name: &str) -> &'static str {
     "/chat" => tr("mode_chat"),
     "/cd" | "/workspace" => tr("cwd"),
     "/delete" => tr("session_delete"),
-    "/models" => tr("models"),
+    "/model" => tr("model_command"),
     "/devices" => tr("probe"),
     "/gguf" => tr("gguf"),
     "/default" => tr("default_model"),
@@ -744,6 +744,8 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
   let mut scroll = u16::MAX;
   let mut theme = argvus_theme::LiveTheme::default();
   let mut choosing_model = None::<usize>;
+  // Opened from the model list, which stays open behind it for Esc.
+  let mut choosing_effort = None::<super::effort_picker::EffortPicker>;
   let mut skill_catalog = std::collections::BTreeMap::new();
   let mut catalog_root = None;
   // Agents `#` suggests, read again when the working directory changes.
@@ -1323,7 +1325,7 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
         );
         return;
       }
-      if let Some(index) = choosing_model {
+      if let Some(index) = choosing_model.filter(|_| choosing_effort.is_none()) {
         use ratatui::{
           layout::Rect,
           widgets::{Clear, Padding, Row, Table, TableState},
@@ -1392,6 +1394,9 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
             &mut TableState::default().with_selected(Some(index)),
           );
         }
+      }
+      if let Some(picker) = &choosing_effort {
+        picker.draw(frame, frame.area(), &theme);
       }
     })?;
     if !event::poll(Duration::from_millis(50))? {
@@ -1654,14 +1659,45 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
       }
       continue;
     }
+    if let Some(picker) = choosing_effort.as_mut() {
+      use super::effort_picker::Action;
+      let chosen = match picker.handle(key) {
+        Action::None => continue,
+        Action::Back => {
+          choosing_effort = None;
+          continue;
+        }
+        Action::SaveDefault(effort) => chat.save_default_effort(&picker.model, effort),
+        Action::Session(effort) => chat.use_session_effort(effort),
+      };
+      match chosen {
+        Ok(()) => {
+          model.clone_from(&picker.model);
+          choosing_effort = None;
+          choosing_model = None;
+        }
+        Err(error) => chat.warn(error.message().into()),
+      }
+      continue;
+    }
     if let Some(index) = &mut choosing_model {
       match key.code {
         KeyCode::Up => *index = index.saturating_sub(1),
         KeyCode::Down => *index = (*index + 1).min(choices.len().saturating_sub(1)),
         KeyCode::Enter => {
           if let Some(selected) = choices.get(*index) {
-            model.clone_from(*selected);
-            choosing_model = None;
+            // A model that accepts a reasoning effort asks for one first.
+            let control = chat
+              .model_reasoning
+              .get(*selected)
+              .copied()
+              .unwrap_or_default();
+            let effort = chat.effective_options(selected).effort();
+            choosing_effort = super::effort_picker::EffortPicker::new(selected, control, effort);
+            if choosing_effort.is_none() {
+              model.clone_from(*selected);
+              choosing_model = None;
+            }
           }
         }
         KeyCode::Esc => choosing_model = None,
@@ -1737,7 +1773,7 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
     {
       filter.clear();
       chat.available_models.clear();
-      match chat.submit(&model, "/models") {
+      match chat.submit(&model, "/model") {
         Ok(()) => choosing_model = Some(0),
         Err(error) => chat.warn(error.message().into()),
       }
@@ -1895,7 +1931,7 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
       (KeyCode::PageUp, _) => scroll = scroll.min(transcript_end).saturating_sub(transcript_page),
       (KeyCode::PageDown, _) => scroll = scroll.saturating_add(transcript_page).min(transcript_end),
       (KeyCode::Enter, KeyModifiers::NONE) if chat.generation.is_none() => {
-        let open_models = input.trim() == "/models";
+        let open_models = input.trim() == "/model";
         if open_models {
           filter.clear();
           chat.available_models.clear();

@@ -12,6 +12,8 @@ pub enum Group {
   Launch,
   /// Per-request values shared by both runtimes.
   Sampling,
+  /// How much the model reasons; sent to both runtimes in their own form.
+  Reasoning,
   /// Ollama-only request values.
   Ollama,
   /// Plan and Build behavior; never sent to a runtime.
@@ -25,6 +27,7 @@ impl Group {
     match self {
       Self::Launch => "launch",
       Self::Sampling => "sampling",
+      Self::Reasoning => "reasoning",
       Self::Ollama => "ollama",
       Self::Agent => "agent",
       Self::Shell => "shell",
@@ -94,7 +97,7 @@ impl Parameter {
   /// True when Ferret uses this value with the runtime serving `backend`.
   pub fn applies_to(&self, backend: Backend) -> bool {
     match backend {
-      _ if matches!(self.group, Group::Agent | Group::Shell) => true,
+      _ if matches!(self.group, Group::Reasoning | Group::Agent | Group::Shell) => true,
       Backend::LlamaServer => self.group == Group::Launch || self.request.is_some(),
       Backend::Ollama => self.ollama.is_some(),
     }
@@ -359,6 +362,15 @@ pub static PARAMETERS: &[Parameter] = &[
     COUNT
   ),
   row!(
+    "effort",
+    Reasoning,
+    &[],
+    None,
+    None,
+    None,
+    Kind::Choice(&["off", "on", "low", "medium", "high"])
+  ),
+  row!(
     "num_ctx",
     Ollama,
     &[],
@@ -407,15 +419,6 @@ pub static PARAMETERS: &[Parameter] = &[
     Kind::Duration
   ),
   row!(
-    "think",
-    Ollama,
-    &[],
-    None,
-    Some(Top("think")),
-    None,
-    Kind::Choice(&["on", "off"])
-  ),
-  row!(
     "max_steps",
     Agent,
     &[],
@@ -443,6 +446,12 @@ pub fn parameter(name: &str) -> &'static Parameter {
 /// Resolve a `/set` key: a long name, or a `llama-server` flag. With an
 /// Ollama model, flags of launch settings select the matching Ollama value.
 pub fn find(key: &str, backend: Backend) -> Option<&'static Parameter> {
+  // `think` was the Ollama-only setting that `effort` replaced.
+  let key = if matches!(key, "reasoning" | "think") {
+    "effort"
+  } else {
+    key
+  };
   if let Some(parameter) = PARAMETERS.iter().find(|parameter| parameter.name == key) {
     return Some(parameter);
   }
@@ -607,7 +616,7 @@ mod tests {
           !parameter.flags.is_empty() && parameter.request.is_some() && parameter.ollama.is_some()
         ),
         Group::Ollama => assert!(parameter.flags.is_empty() && parameter.ollama.is_some()),
-        Group::Agent | Group::Shell => assert!(
+        Group::Reasoning | Group::Agent | Group::Shell => assert!(
           parameter.flags.is_empty() && parameter.request.is_none() && parameter.ollama.is_none()
         ),
       }

@@ -34,7 +34,7 @@ impl Chat {
   /// a context the user did not set. Using them here keeps the runtime
   /// loaded between a turn and `/compact` or `/bench`.
   fn conversation_options(&self, model_name: &str) -> Options {
-    let options = self.settings.layers(model_name).effective();
+    let options = self.effective_options(model_name);
     if self.conversation.mode == Mode::Chat {
       options
     } else {

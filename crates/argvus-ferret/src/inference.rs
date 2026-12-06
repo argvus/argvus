@@ -14,6 +14,7 @@ use reqwest::blocking::Client;
 use serde_json::{Value, json};
 
 use crate::agent::{BackendError, ChatBackend, ChatRequest, TokenCount, ToolEncoding};
+use crate::reasoning::Control;
 use crate::{Message, OLLAMA_ENDPOINT, Role, ToolCall, loopback_endpoint};
 
 type Error = Box<dyn std::error::Error + Send + Sync>;
@@ -167,6 +168,9 @@ pub struct Runtime {
   _child: Option<OwnedChild>,
   ollama: bool,
   api_key: Option<String>,
+  /// What the GGUF model's chat template accepts. Ollama models are read
+  /// from their metadata on each request instead.
+  reasoning: Control,
   kept: Kept,
 }
 
@@ -285,6 +289,7 @@ impl Runtime {
             _child: Some(spawn(&mut command)?),
             ollama: false,
             api_key: Some(api_key),
+            reasoning: Control::of_gguf(&path),
             kept: Kept::default(),
           };
           match runtime.wait_ready("/v1/models", canceled) {
@@ -305,6 +310,7 @@ impl Runtime {
           _child: None,
           ollama: true,
           api_key: None,
+          reasoning: Control::None,
           kept: Kept::default(),
         };
         if !runtime.ready("/api/version") {
@@ -390,21 +396,41 @@ impl Runtime {
   }
 
   pub fn running_ollama_catalog() -> Result<Vec<(String, String)>> {
+    Self::running_ollama()?.ollama_catalog()
+  }
+
+  /// What each named model of an Ollama that is already running accepts
+  /// as reasoning effort. A model Ollama cannot describe is left out.
+  pub fn running_ollama_reasoning(names: &[String]) -> HashMap<String, Control> {
+    let Ok(runtime) = Self::running_ollama() else {
+      return HashMap::new();
+    };
+    names
+      .iter()
+      .filter_map(|name| {
+        let metadata = runtime.local_metadata(name).ok()?;
+        Some((name.clone(), Control::from_ollama(&metadata)))
+      })
+      .collect()
+  }
+
+  /// A client of the Ollama at the default endpoint, which it does not start.
+  fn running_ollama() -> Result<Self> {
     let endpoint = loopback_endpoint(OLLAMA_ENDPOINT).ok_or("Invalid Ollama endpoint")?;
     let client = Client::builder()
       .no_proxy()
       .redirect(reqwest::redirect::Policy::none())
       .timeout(Duration::from_secs(2))
       .build()?;
-    Self {
+    Ok(Self {
       endpoint,
       client,
       _child: None,
       ollama: true,
       api_key: None,
+      reasoning: Control::None,
       kept: Kept::default(),
-    }
-    .ollama_catalog()
+    })
   }
 
   pub fn ollama_models(&self) -> Result<Vec<String>> {
@@ -634,7 +660,7 @@ impl Runtime {
   /// The request body for the active runtime.
   fn request_body(&self, request: &ChatRequest<'_>) -> std::result::Result<Value, BackendError> {
     let messages = wire_messages(request.messages, self.ollama);
-    let mut thinking = false;
+    let mut reasoning = self.reasoning;
     let local = if self.ollama {
       let Model::Ollama(name) = request.model else {
         return Err(BackendError::Failed(
@@ -650,12 +676,12 @@ impl Runtime {
       if matches!(request.tools, ToolEncoding::Native(_)) && !capability("tools") {
         return Err(BackendError::ToolsUnsupported);
       }
-      thinking = capability("thinking");
+      reasoning = Control::from_ollama(&metadata);
       Some(explicit_local(name).map_err(BackendError::Failed)?)
     } else {
       None
     };
-    let mut body = request_body(local.as_deref(), messages, request.options, thinking);
+    let mut body = request_body(local.as_deref(), messages, request.options, reasoning);
     match request.tools {
       ToolEncoding::None => {}
       ToolEncoding::Native(tools) => {
@@ -899,22 +925,20 @@ impl ChatBackend for Runtime {
 
 /// Chat request with only the values the user set. `ollama_model` selects
 /// the Ollama `/api/chat` shape; `None` builds a `/v1/chat/completions` body.
-/// `think` is sent only to Ollama models that report the capability.
+/// The reasoning effort is sent only in the form `reasoning` accepts.
 fn request_body(
   ollama_model: Option<&str>,
   messages: Value,
   options: &Options,
-  thinking: bool,
+  reasoning: Control,
 ) -> Value {
-  match ollama_model {
+  let mut body = match ollama_model {
     Some(model) => {
       let (inner, top) = crate::settings::ollama_request(options);
       let mut body =
         json!({"model": model, "messages": messages, "stream": true, "options": inner});
       for (key, value) in top {
-        if key != "think" || thinking {
-          body[key] = value;
-        }
+        body[key] = value;
       }
       body
     }
@@ -925,7 +949,14 @@ fn request_body(
       }
       body
     }
+  };
+  if let Some((field, value)) = options
+    .effort()
+    .and_then(|effort| reasoning.wire(effort, ollama_model.is_some()))
+  {
+    body[field] = value;
   }
+  body
 }
 
 async fn stream_lines(
@@ -1486,6 +1517,7 @@ mod tests {
       _child: None,
       ollama,
       api_key: None,
+      reasoning: Control::None,
       kept: Kept::default(),
     }
   }
@@ -1583,20 +1615,43 @@ mod tests {
       Some("qwen:local"),
       messages.clone(),
       &Options::default(),
-      true,
+      Control::Toggle,
     );
     assert_eq!(
       body,
       json!({"model": "qwen:local", "messages": [{"role": "user", "content": "hi"}], "stream": true, "options": {"num_ctx": 4096}})
     );
     let mut options = Options::default();
-    options.ollama.think = Some("on".into());
+    options.reasoning.effort = Some("high".into());
     options.ollama.keep_alive = Some("10m".into());
-    let body = request_body(Some("qwen:local"), messages.clone(), &options, false);
+    let body = request_body(
+      Some("qwen:local"),
+      messages.clone(),
+      &options,
+      Control::None,
+    );
     assert_eq!(body["keep_alive"], "10m");
     assert!(body.get("think").is_none());
-    let body = request_body(Some("qwen:local"), messages, &options, true);
+    let body = request_body(
+      Some("qwen:local"),
+      messages.clone(),
+      &options,
+      Control::Toggle,
+    );
     assert_eq!(body["think"], true);
+    let body = request_body(
+      Some("gpt-oss:local"),
+      messages.clone(),
+      &options,
+      Control::Levels,
+    );
+    assert_eq!(body["think"], "high");
+    // llama-server renders the effort through the chat template.
+    let body = request_body(None, messages, &options, Control::Levels);
+    assert_eq!(
+      body["chat_template_kwargs"],
+      json!({"reasoning_effort": "high"})
+    );
   }
 
   #[test]

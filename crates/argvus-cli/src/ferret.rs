@@ -30,6 +30,7 @@ use argvus_ferret::Permission;
 use argvus_ferret::model_size::{self, SMALL_MODEL_PARAMETERS};
 use argvus_ferret::settings::{AGENT_CONTEXT, LaunchOptions, SetCommand};
 mod config;
+mod effort_picker;
 mod headless;
 mod native_tools;
 mod settings_view;
@@ -86,6 +87,8 @@ pub fn run(args: &[OsString]) -> Outcome {
 }
 
 type ModelDescriptions = std::collections::HashMap<String, String>;
+/// What each listed model accepts as reasoning effort.
+type ModelReasoning = std::collections::HashMap<String, argvus_ferret::reasoning::Control>;
 
 enum Update {
   ToolStarted(ToolCall),
@@ -105,7 +108,12 @@ enum Update {
   /// A step of a delegated agent.
   Activity(String),
   Warning(String),
-  ModelResult(Result<String, String>, bool, ModelDescriptions),
+  ModelResult(
+    Result<String, String>,
+    bool,
+    ModelDescriptions,
+    ModelReasoning,
+  ),
   Finished(Result<(), String>),
   /// `/compact` produced a summary.
   Compacted(argvus_ferret::Summary),
@@ -433,6 +441,7 @@ struct Chat {
   model_output: String,
   available_models: Vec<String>,
   model_descriptions: ModelDescriptions,
+  model_reasoning: ModelReasoning,
   settings: config::InferenceSettings,
   id: Option<i64>,
   revision: i64,
@@ -592,6 +601,7 @@ fn blank() -> Conversation {
     directory: None,
     title: String::new(),
     model: None,
+    reasoning: None,
     messages: Vec::new(),
     summary: None,
   }
@@ -707,6 +717,7 @@ impl Chat {
       model_output: String::new(),
       available_models: Vec::new(),
       model_descriptions: ModelDescriptions::new(),
+      model_reasoning: ModelReasoning::new(),
       settings,
       id: None,
       revision: 0,
@@ -998,11 +1009,7 @@ impl Chat {
       self.warn_once(model_switch_warning(&agent.name, &turn_model_name));
       model_from(&turn_model_name).ok_or_else(|| Failure::new(tr("choose_model")))?
     };
-    let mut options = self
-      .settings
-      .layers(&turn_model_name)
-      .effective()
-      .for_agent();
+    let mut options = self.effective_options(&turn_model_name).for_agent();
     agent.apply(&mut options);
     let context = options.context_for(model.backend());
     let root = self.cwd.clone();
@@ -1253,7 +1260,7 @@ impl Chat {
     model_name: &str,
     mut messages: Vec<Message>,
   ) -> Result<(), Failure> {
-    let options = self.settings.layers(model_name).effective();
+    let options = self.effective_options(model_name);
     let context = options.context_for(model.backend());
     let model_lock = self.directory.join("inference.lock");
     let (sender, events) = mpsc::channel();
@@ -1333,6 +1340,51 @@ impl Chat {
 
   /// Store new settings and say whether the running `llama-server` of
   /// `model_name` restarts on the next message.
+  /// The settings of `model_name` with the reasoning effort chosen for
+  /// this conversation, which overrides the model and global layers.
+  fn effective_options(&self, model_name: &str) -> Options {
+    let mut options = self.settings.layers(model_name).effective();
+    if let Some(effort) = &self.conversation.reasoning {
+      options.reasoning.effort = Some(effort.clone());
+    }
+    options
+  }
+
+  /// Store `effort` in the settings of `model_name`, for every
+  /// conversation. A choice made for this conversation only gives way.
+  fn save_default_effort(
+    &mut self,
+    model_name: &str,
+    effort: argvus_ferret::reasoning::Effort,
+  ) -> Result<(), Failure> {
+    let mut settings = self.settings.clone();
+    settings
+      .models
+      .entry(model_name.trim().to_owned())
+      .or_default()
+      .reasoning
+      .effort = Some(effort.as_str().to_owned());
+    self.apply_settings(model_name, settings)?;
+    if self.conversation.reasoning.take().is_some() && self.id.is_some() {
+      self.save()?;
+    }
+    Ok(())
+  }
+
+  /// Use `effort` in this conversation only. A conversation that is not
+  /// stored yet keeps it until its first message is saved.
+  fn use_session_effort(
+    &mut self,
+    effort: argvus_ferret::reasoning::Effort,
+  ) -> Result<(), Failure> {
+    self.conversation.reasoning = Some(effort.as_str().to_owned());
+    if self.id.is_some() {
+      self.save()?;
+    }
+    self.status = tr("settings_applied").into();
+    Ok(())
+  }
+
   fn apply_settings(
     &mut self,
     model_name: &str,
@@ -1531,8 +1583,8 @@ impl Chat {
       return self.set(model_name, arguments);
     }
     let directory = self.model_directory.clone();
-    let selectable = matches!(input.split_whitespace().next(), Some("/gguf" | "/models"));
-    let imported = if matches!(input.trim(), "/gguf" | "/models") {
+    let selectable = matches!(input.split_whitespace().next(), Some("/gguf" | "/model"));
+    let imported = if matches!(input.trim(), "/gguf" | "/model") {
       self.history.imported_models().map_err(Failure::new)?
     } else {
       Vec::new()
@@ -1542,6 +1594,7 @@ impl Chat {
     let canceled = Arc::new(AtomicBool::new(false));
     thread::spawn(move || {
       let mut descriptions = ModelDescriptions::new();
+      let mut reasoning = ModelReasoning::new();
       let result = crate::ferret_actions::run(&directory, &input, &mut descriptions);
       let result = result.map(|output| {
         if imported.is_empty() {
@@ -1559,7 +1612,17 @@ impl Chat {
         }
       });
       if selectable && let Ok(output) = &result {
+        let ollama: Vec<String> = output
+          .lines()
+          .filter(|name| !Path::new(name).is_absolute())
+          .map(str::to_owned)
+          .collect();
+        reasoning.extend(Runtime::running_ollama_reasoning(&ollama));
         for path in output.lines().filter(|path| Path::new(path).is_absolute()) {
+          reasoning.insert(
+            path.to_owned(),
+            argvus_ferret::reasoning::Control::of_gguf(Path::new(path)),
+          );
           if let Ok(metadata) = argvus_ferret::gguf::inspect(Path::new(path)) {
             let description = [
               "general.description",
@@ -1582,6 +1645,7 @@ impl Chat {
         result.map_err(|error| error.to_string()),
         selectable,
         descriptions,
+        reasoning,
       ));
     });
     self.generation = Some(Generation {
@@ -1722,7 +1786,7 @@ impl Chat {
           self.show_benchmark(&model, &run);
           changed = true;
         }
-        Ok(Update::ModelResult(result, selectable, descriptions)) => {
+        Ok(Update::ModelResult(result, selectable, descriptions, reasoning)) => {
           let canceled = generation.canceled.load(Ordering::Relaxed);
           self.generation = None;
           self.status.clear();
@@ -1733,6 +1797,7 @@ impl Chat {
               Ok(output) => {
                 if selectable {
                   self.model_descriptions = descriptions;
+                  self.model_reasoning = reasoning;
                   self.available_models = output.lines().map(str::to_owned).collect();
                 } else {
                   self.model_output = output;
