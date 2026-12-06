@@ -46,6 +46,8 @@
   "mcp_failed": "Server MCP {name} tidak tersedia: {error}",
   "context_small": "Konteks {context} token terlalu kecil untuk Plan dan Build. Gunakan 8192 atau lebih (Alt+S membuka pengaturan).",
   "small_model": "{model} adalah model kecil ({size} parameter) dan bisa gagal dengan alat berkas Plan dan Build. Mode Chat paling cocok untuknya (Shift+Tab atau /chat).",
+  "thinking": "Berpikir…",
+  "thought": "Penalaran · {lines} baris · Ctrl+T",
   "settings_global_only": "Pengaturan ini berlaku untuk semua model",
   "settings_group_agent": "Agen · Plan dan Build",
   "settings_group_shell": "Shell · sandbox dan izin Auto",

@@ -46,6 +46,8 @@
   "mcp_failed": "MCP サーバー {name} を利用できません: {error}",
   "context_small": "{context} トークンのコンテキストは Plan と Build には小さすぎます。8192 以上を使用してください（Alt+S で設定を開きます）。",
   "small_model": "{model} は小さなモデル（{size} パラメーター）のため、Plan と Build のファイルツールで失敗することがあります。Chat モードが最適です（Shift+Tab または /chat）。",
+  "thinking": "考え中…",
+  "thought": "思考 · {lines} 行 · Ctrl+T",
   "settings_global_only": "この設定はすべてのモデルに適用されます",
   "settings_group_agent": "エージェント · Plan と Build",
   "settings_group_shell": "Shell · サンドボックスと Auto 権限",

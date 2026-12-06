@@ -46,6 +46,8 @@
   "mcp_failed": "خادم MCP {name} غير متاح: {error}",
   "context_small": "سياق من {context} رمز صغير على Plan وBuild. استخدم 8192 أو أكثر (Alt+S يفتح الإعدادات).",
   "small_model": "{model} نموذج صغير ({size} معامل) وقد يفشل مع أدوات الملفات في Plan وBuild. وضع Chat هو الأنسب له (Shift+Tab أو /chat).",
+  "thinking": "يفكر…",
+  "thought": "التفكير · {lines} سطر · Ctrl+T",
   "settings_global_only": "ينطبق هذا الإعداد على كل النماذج",
   "settings_group_agent": "الوكيل · Plan وBuild",
   "settings_group_shell": "Shell · بيئة العزل وإذن Auto",

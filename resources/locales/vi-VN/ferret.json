@@ -46,6 +46,8 @@
   "mcp_failed": "Máy chủ MCP {name} không khả dụng: {error}",
   "context_small": "Ngữ cảnh {context} token là nhỏ cho Plan và Build. Hãy dùng 8192 trở lên (Alt+S mở phần cài đặt).",
   "small_model": "{model} là mô hình nhỏ ({size} tham số) và có thể thất bại với các công cụ tệp của Plan và Build. Chế độ Chat phù hợp nhất với nó (Shift+Tab hoặc /chat).",
+  "thinking": "Đang suy nghĩ…",
+  "thought": "Suy luận · {lines} dòng · Ctrl+T",
   "settings_global_only": "Cài đặt này áp dụng cho mọi mô hình",
   "settings_group_agent": "Tác tử · Plan và Build",
   "settings_group_shell": "Shell · sandbox và quyền Auto",

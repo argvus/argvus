@@ -98,6 +98,8 @@ enum Update {
   Approval(String, mpsc::Sender<ApprovalReply>),
   Shell(String, io::Result<String>),
   Token(String),
+  /// Reasoning text the model streams before its answer or its next call.
+  Reasoning(String),
   Progress(String),
   /// A step of a delegated agent.
   Activity(String),
@@ -373,7 +375,8 @@ fn agent_updates(event: AgentEvent, context: u32) -> Vec<Update> {
         .collect(),
       _ => Vec::new(),
     },
-    AgentEvent::Reasoning(_) | AgentEvent::Step(_) => Vec::new(),
+    AgentEvent::Reasoning(text) => vec![Update::Reasoning(text)],
+    AgentEvent::Step(_) => Vec::new(),
   }
 }
 
@@ -435,6 +438,9 @@ struct Chat {
   conversation: Conversation,
   generation: Option<Generation>,
   response: String,
+  /// Reasoning of the running step, shown while the model thinks as
+  /// `ollama run` and `llama-cli` do. It is never stored nor sent back.
+  reasoning: String,
   status: String,
   warnings: Vec<String>,
   /// Steps of delegated agents in the running turn.
@@ -706,6 +712,7 @@ impl Chat {
       conversation: blank(),
       generation: None,
       response: String::new(),
+      reasoning: String::new(),
       status: warnings.last().cloned().unwrap_or_default(),
       warnings,
       activity: Vec::new(),
@@ -1273,7 +1280,8 @@ impl Chat {
                 Some(progress) => Update::Progress(progress),
                 None => return,
               },
-              StreamEvent::Reasoning(_) | StreamEvent::ToolCall(_) => return,
+              StreamEvent::Reasoning(text) => Update::Reasoning(text.to_owned()),
+              StreamEvent::ToolCall(_) => return,
             };
             if sender.send(update).is_err() {
               worker_cancel.store(true, Ordering::Relaxed);
@@ -1620,6 +1628,8 @@ impl Chat {
           changed = true;
         }
         Ok(Update::ToolStarted(call)) => {
+          // The step acted on its reasoning; the next step thinks anew.
+          self.reasoning.clear();
           self.conversation.messages.push(Message::tool_request(call));
           changed = true;
         }
@@ -1659,6 +1669,7 @@ impl Chat {
           self.last_turn = Some((stop, outcome.answer.clone()));
           // The outcome is authoritative: it replaces what was shown live.
           self.response.clear();
+          self.reasoning.clear();
           let start = self.turn_start.min(self.conversation.messages.len());
           self.conversation.messages.truncate(start);
           self.conversation.messages.extend(outcome.messages);
@@ -1678,6 +1689,10 @@ impl Chat {
         Ok(Update::Token(text)) => {
           changed = true;
           self.response.push_str(&text);
+        }
+        Ok(Update::Reasoning(text)) => {
+          changed = true;
+          self.reasoning.push_str(&text);
         }
         Ok(Update::Warning(message)) => {
           self.warn(message);
@@ -1730,6 +1745,7 @@ impl Chat {
         Ok(Update::Finished(result)) => {
           let completed = result.is_ok();
           self.approval = None;
+          self.reasoning.clear();
           self.activity.clear();
           let canceled = generation.canceled.load(Ordering::Relaxed);
           self.generation = None;
@@ -1771,6 +1787,7 @@ impl Chat {
         Err(mpsc::TryRecvError::Disconnected) => {
           self.generation = None;
           self.response.clear();
+          self.reasoning.clear();
           self.warn(tr("disconnected").into());
           changed = true;
         }
@@ -1977,6 +1994,9 @@ mod tests {
         ("mcp_invalid", "{error}"),
         ("mcp_failed", "{name}"),
         ("mcp_failed", "{error}"),
+        ("small_model", "{model}"),
+        ("small_model", "{size}"),
+        ("thought", "{lines}"),
       ] {
         let text = catalog[key].as_str().unwrap_or_default();
         assert!(text.contains(placeholder), "{} {key}", path.display());
@@ -2134,6 +2154,14 @@ mod tests {
     ));
     let answer = agent_updates(nested(AgentEvent::Text("hidden".into())), 4096);
     assert!(answer.is_empty());
+    // The agent's own reasoning streams; a delegated agent's stays hidden.
+    let thinking = agent_updates(AgentEvent::Reasoning("Let me see".into()), 4096);
+    assert!(matches!(
+      thinking.as_slice(),
+      [Update::Reasoning(text)] if text == "Let me see"
+    ));
+    let nested_thinking = agent_updates(nested(AgentEvent::Reasoning("inner".into())), 4096);
+    assert!(nested_thinking.is_empty());
   }
 
   #[test]

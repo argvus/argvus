@@ -46,6 +46,8 @@
   "mcp_failed": "MCP server {name} unavailable: {error}",
   "context_small": "A {context}-token context is small for Plan and Build. Use 8192 or more (Alt+S opens the settings).",
   "small_model": "{model} is a small model ({size} parameters) and may fail with the file tools of Plan and Build. Chat mode suits it best (Shift+Tab or /chat).",
+  "thinking": "Thinking…",
+  "thought": "Thought · {lines} lines · Ctrl+T",
   "settings_global_only": "This setting applies to every model",
   "settings_group_agent": "Agent · Plan and Build",
   "settings_group_shell": "Shell · sandbox and Auto permission",

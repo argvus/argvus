@@ -46,6 +46,8 @@
   "mcp_failed": "MCP 服务器 {name} 不可用：{error}",
   "context_small": "{context} 个令牌的上下文对 Plan 和 Build 来说太小。请使用 8192 或更多（Alt+S 打开设置）。",
   "small_model": "{model} 是小模型（{size} 参数），可能无法正确使用 Plan 和 Build 的文件工具。最适合使用 Chat 模式（Shift+Tab 或 /chat）。",
+  "thinking": "思考中…",
+  "thought": "思考 · {lines} 行 · Ctrl+T",
   "settings_global_only": "此设置适用于所有模型",
   "settings_group_agent": "智能体 · Plan 与 Build",
   "settings_group_shell": "Shell · 沙箱与 Auto 权限",

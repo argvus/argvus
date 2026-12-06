@@ -46,6 +46,8 @@
   "mcp_failed": "MCP সার্ভার {name} উপলভ্য নয়: {error}",
   "context_small": "{context} টোকেনের কনটেক্সট Plan ও Build-এর জন্য ছোট। 8192 বা তার বেশি ব্যবহার করুন (Alt+S সেটিংস খোলে)।",
   "small_model": "{model} একটি ছোট মডেল ({size} প্যারামিটার) এবং Plan ও Build-এর ফাইল টুলে ব্যর্থ হতে পারে। এর জন্য Chat মোড সবচেয়ে উপযুক্ত (Shift+Tab বা /chat)।",
+  "thinking": "ভাবছে…",
+  "thought": "চিন্তা · {lines} লাইন · Ctrl+T",
   "settings_global_only": "এই সেটিং সব মডেলে প্রযোজ্য",
   "settings_group_agent": "এজেন্ট · Plan ও Build",
   "settings_group_shell": "Shell · স্যান্ডবক্স ও Auto অনুমতি",

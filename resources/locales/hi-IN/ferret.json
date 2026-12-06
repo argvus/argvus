@@ -46,6 +46,8 @@
   "mcp_failed": "MCP सर्वर {name} उपलब्ध नहीं: {error}",
   "context_small": "{context} टोकन का संदर्भ Plan और Build के लिए छोटा है। 8192 या अधिक उपयोग करें (Alt+S सेटिंग्स खोलता है)।",
   "small_model": "{model} एक छोटा मॉडल है ({size} पैरामीटर) और Plan तथा Build के फ़ाइल टूल के साथ विफल हो सकता है। इसके लिए Chat मोड सबसे उपयुक्त है (Shift+Tab या /chat)।",
+  "thinking": "सोच रहा है…",
+  "thought": "विचार · {lines} पंक्तियाँ · Ctrl+T",
   "settings_global_only": "यह सेटिंग सभी मॉडलों पर लागू होती है",
   "settings_group_agent": "एजेंट · Plan और Build",
   "settings_group_shell": "Shell · सैंडबॉक्स और Auto अनुमति",

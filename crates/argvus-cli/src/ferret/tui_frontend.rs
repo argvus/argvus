@@ -364,6 +364,7 @@ fn conversation_text(
   messages: &[super::Message],
   pending: &str,
   response: &str,
+  reasoning: &str,
   view: &TranscriptView,
   theme: &argvus_theme::Theme,
 ) -> ratatui::text::Text<'static> {
@@ -483,6 +484,12 @@ fn conversation_text(
   text
     .lines
     .extend(render_tui_transcript(pending, theme).lines);
+  text.lines.extend(reasoning_lines(
+    reasoning,
+    response.is_empty(),
+    expanded,
+    base.fg(theme.muted),
+  ));
   if !response.is_empty() {
     text.lines.extend(assistant(response, planning));
   }
@@ -498,6 +505,46 @@ fn conversation_text(
     ));
   }
   text
+}
+
+/// Reasoning lines shown below the transcript while the model thinks.
+const REASONING_LINES: usize = 6;
+
+/// The reasoning of the running step, muted. While the model only thinks,
+/// its latest lines follow a `Thinking…` heading, as `ollama run` shows
+/// them; once the answer streams, one line remains. Ctrl+T shows it whole.
+fn reasoning_lines(
+  reasoning: &str,
+  thinking: bool,
+  expanded: bool,
+  style: ratatui::style::Style,
+) -> Vec<ratatui::text::Line<'static>> {
+  use ratatui::text::Line;
+  let lines: Vec<&str> = reasoning
+    .trim()
+    .lines()
+    .filter(|line| !line.trim().is_empty())
+    .collect();
+  if lines.is_empty() {
+    return Vec::new();
+  }
+  if !thinking && !expanded {
+    let summary = tr("thought").replace("{lines}", &lines.len().to_string());
+    return vec![Line::styled(format!("• {summary}"), style), Line::default()];
+  }
+  let shown = if expanded {
+    lines.len()
+  } else {
+    REASONING_LINES
+  };
+  let mut rendered = vec![Line::styled(format!("• {}", tr("thinking")), style)];
+  rendered.extend(
+    lines[lines.len().saturating_sub(shown)..]
+      .iter()
+      .map(|line| Line::styled(format!("  {line}"), style)),
+  );
+  rendered.push(Line::default());
+  rendered
 }
 
 /// Wrap the draft and map its UTF-8 insertion point to terminal cells.
@@ -777,6 +824,7 @@ fn terminal_loop(terminal: &mut ratatui::DefaultTerminal, chat: &mut Chat) -> io
         &chat.conversation.messages,
         &chat.pending_transcript(),
         &chat.response,
+        &chat.reasoning,
         &TranscriptView {
           planning: chat.conversation.mode == Mode::Plan,
           width: usize::from(areas[1].width),
@@ -2103,6 +2151,7 @@ mod tests {
       &messages,
       "",
       "",
+      "",
       &super::TranscriptView {
         planning: false,
         width: 60,
@@ -2125,6 +2174,32 @@ mod tests {
       .collect::<Vec<_>>();
     assert!(rows.iter().any(|row| row.trim() == "• reply"));
     assert!(rows.iter().any(|row| row.contains("Working (2s")));
+  }
+
+  #[test]
+  fn reasoning_streams_while_thinking_and_folds_once_the_answer_starts() {
+    let style = ratatui::style::Style::default();
+    assert!(super::reasoning_lines(" \n", true, false, style).is_empty());
+    let reasoning: String = (1..=9).map(|step| format!("step {step}\n\n")).collect();
+    // The heading, the latest six lines and a blank line.
+    let thinking = super::reasoning_lines(&reasoning, true, false, style);
+    assert_eq!(thinking.len(), 8);
+    assert_eq!(thinking[1].to_string(), "  step 4");
+    assert_eq!(thinking[6].to_string(), "  step 9");
+    // Ctrl+T shows every line, also after the answer started.
+    assert_eq!(
+      super::reasoning_lines(&reasoning, true, true, style).len(),
+      11
+    );
+    assert_eq!(
+      super::reasoning_lines(&reasoning, false, true, style).len(),
+      11
+    );
+    // Once the answer streams, one summary line remains.
+    assert_eq!(
+      super::reasoning_lines(&reasoning, false, false, style).len(),
+      2
+    );
   }
 
   #[test]

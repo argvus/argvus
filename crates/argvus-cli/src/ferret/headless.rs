@@ -148,6 +148,8 @@ struct Progress {
   calls: HashSet<String>,
   warnings: usize,
   activity: usize,
+  /// The model was thinking at the last report.
+  thinking: bool,
 }
 
 impl Progress {
@@ -175,6 +177,13 @@ impl Progress {
       eprintln!("{warning}");
     }
     self.warnings = self.warnings.max(chat.warnings.len());
+    // The reasoning itself stays out of the output; a note says why the
+    // answer has not started yet.
+    let thinking = !chat.reasoning.is_empty();
+    if thinking && !self.thinking {
+      eprintln!("{}", tr("thinking"));
+    }
+    self.thinking = thinking;
   }
 }
 
