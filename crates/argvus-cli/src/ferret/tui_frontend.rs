@@ -10,10 +10,12 @@ use crate::exec::{Failure, Outcome};
 const COMMANDS: &[(&str, &str)] = &[
   ("/agent", "[name]"),
   ("/agents", ""),
+  ("/bench", ""),
   ("/build", ""),
   ("/cd", "[directory]"),
   ("/chat", ""),
   ("/clear", ""),
+  ("/compact", ""),
   ("/default", "model"),
   ("/delete", "confirm"),
   ("/devices", ""),
@@ -165,6 +167,8 @@ fn command_description(name: &str) -> &str {
     "/read" => tr("read"),
     "/rename" => tr("rename"),
     "/retry" | "/regen" => tr("retry"),
+    "/compact" => tr("compact"),
+    "/bench" => tr("bench"),
     _ => "",
   }
 }

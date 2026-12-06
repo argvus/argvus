@@ -1098,7 +1098,7 @@ fn locate(arguments: &mut Value, root: &Path) -> (PathBuf, bool) {
 }
 
 /// Remove `<think>` blocks, including an unterminated one at the end.
-fn strip_thinking(mut answer: String) -> String {
+pub fn strip_thinking(mut answer: String) -> String {
   while let Some(start) = answer.find("<think>") {
     let end = answer[start..]
       .find("</think>")

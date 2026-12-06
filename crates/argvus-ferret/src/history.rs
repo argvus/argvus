@@ -135,6 +135,46 @@ pub struct Conversation {
   pub title: String,
   pub model: Option<String>,
   pub messages: Vec<Message>,
+  /// What `/compact` wrote about the messages before `Summary::first`.
+  /// Those messages stay stored; requests send the summary instead.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub summary: Option<Summary>,
+}
+
+/// A model-written summary of the start of a conversation.
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+pub struct Summary {
+  /// Index of the first message sent as written.
+  pub first: usize,
+  pub text: String,
+}
+
+impl Conversation {
+  /// Keep the first `length` messages. A summary that covers removed
+  /// messages no longer describes the conversation and is dropped.
+  pub fn truncate(&mut self, length: usize) {
+    self.messages.truncate(length);
+    if self
+      .summary
+      .as_ref()
+      .is_some_and(|summary| summary.first > length)
+    {
+      self.summary = None;
+    }
+  }
+}
+
+/// One `/bench` measurement of a model.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Benchmark {
+  /// The launch flags or Ollama options the model ran with.
+  pub settings: String,
+  pub prompt_tokens: Option<i64>,
+  pub prompt_rate: Option<f64>,
+  pub output_tokens: Option<i64>,
+  pub output_rate: Option<f64>,
+  /// Seconds since the Unix epoch.
+  pub created: i64,
 }
 
 /// Conversation ID, title, working directory and last update time.
@@ -176,6 +216,19 @@ impl History {
       upgrade_tool_messages(&transaction)?;
       transaction.pragma_update(None, "user_version", SCHEMA_VERSION)?;
     }
+    // A new table, not a new body format: older versions keep opening the
+    // history and ignore it.
+    transaction.execute_batch(
+      "CREATE TABLE IF NOT EXISTS benchmarks (
+         model TEXT NOT NULL,
+         settings TEXT NOT NULL,
+         prompt_tokens INTEGER,
+         prompt_rate REAL,
+         output_tokens INTEGER,
+         output_rate REAL,
+         created INTEGER NOT NULL
+       );",
+    )?;
     transaction.commit()?;
     Ok(Self(connection))
   }
@@ -275,6 +328,46 @@ impl History {
         params![id, revision],
       )
       .map(|changed| changed == 1)
+  }
+
+  /// Store a `/bench` measurement of `model`.
+  pub fn record_benchmark(&self, model: &str, benchmark: &Benchmark) -> rusqlite::Result<()> {
+    self.0.execute(
+      "INSERT INTO benchmarks (model, settings, prompt_tokens, prompt_rate, output_tokens, output_rate, created)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+      params![
+        model,
+        benchmark.settings,
+        benchmark.prompt_tokens,
+        benchmark.prompt_rate,
+        benchmark.output_tokens,
+        benchmark.output_rate,
+        benchmark.created,
+      ],
+    )?;
+    Ok(())
+  }
+
+  /// The latest `limit` measurements of `model`, newest first.
+  pub fn benchmarks(&self, model: &str, limit: usize) -> rusqlite::Result<Vec<Benchmark>> {
+    let limit = i64::try_from(limit).unwrap_or(i64::MAX);
+    self
+      .0
+      .prepare(
+        "SELECT settings, prompt_tokens, prompt_rate, output_tokens, output_rate, created
+         FROM benchmarks WHERE model = ?1 ORDER BY created DESC, rowid DESC LIMIT ?2",
+      )?
+      .query_map(params![model, limit], |row| {
+        Ok(Benchmark {
+          settings: row.get(0)?,
+          prompt_tokens: row.get(1)?,
+          prompt_rate: row.get(2)?,
+          output_tokens: row.get(3)?,
+          output_rate: row.get(4)?,
+          created: row.get(5)?,
+        })
+      })?
+      .collect()
   }
 
   /// Return false when the conversation changed or was removed by another session.
@@ -394,6 +487,7 @@ mod tests {
       title: "First".into(),
       model: None,
       messages: Vec::new(),
+      summary: None,
     };
     let id = history.create(&conversation)?;
     conversation.title = "Latest".into();
@@ -531,6 +625,47 @@ mod tests {
     Connection::open(&path)?.pragma_update(None, "user_version", SCHEMA_VERSION + 1)?;
     assert!(History::open(&path).is_err());
     Ok(())
+  }
+
+  #[test]
+  fn benchmarks_are_listed_newest_first_per_model() -> rusqlite::Result<()> {
+    let history = History::open(Path::new(":memory:"))?;
+    let run = |settings: &str, created| Benchmark {
+      settings: settings.into(),
+      prompt_tokens: Some(512),
+      prompt_rate: Some(800.0),
+      output_tokens: Some(128),
+      output_rate: None,
+      created,
+    };
+    history.record_benchmark("a", &run("-ngl 99", 1))?;
+    history.record_benchmark("a", &run("-ngl 0", 2))?;
+    history.record_benchmark("b", &run("-t 4", 3))?;
+    assert_eq!(
+      history.benchmarks("a", 5)?,
+      [run("-ngl 0", 2), run("-ngl 99", 1)]
+    );
+    assert_eq!(history.benchmarks("a", 1)?, [run("-ngl 0", 2)]);
+    Ok(())
+  }
+
+  #[test]
+  fn truncating_before_a_summary_drops_it() {
+    let mut conversation: Conversation = serde_json::from_str(
+      r#"{"title":"t","model":null,"messages":[
+        {"role":"user","content":"a"},{"role":"assistant","content":"b"},
+        {"role":"user","content":"c"},{"role":"assistant","content":"d"}]}"#,
+    )
+    .unwrap();
+    conversation.summary = Some(Summary {
+      first: 2,
+      text: "a and b".into(),
+    });
+    conversation.truncate(2);
+    assert!(conversation.summary.is_some());
+    conversation.truncate(1);
+    assert_eq!(conversation.summary, None);
+    assert_eq!(conversation.messages.len(), 1);
   }
 
   #[test]

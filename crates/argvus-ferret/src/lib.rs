@@ -2,7 +2,9 @@
 
 mod history;
 
-pub use history::{Conversation, History, Message, Mode, Permission, Role, ToolCall};
+pub use history::{
+  Benchmark, Conversation, History, Message, Mode, Permission, Role, Summary, ToolCall,
+};
 
 use std::net::SocketAddr;
 
@@ -35,7 +37,9 @@ mod tests {
 }
 
 pub mod agent;
+pub mod benchmark;
 pub mod catalog;
+pub mod compact;
 pub mod context;
 pub mod gguf;
 pub mod inference;

@@ -25,6 +25,7 @@ use argvus_ferret::Permission;
 use argvus_ferret::settings::{LaunchOptions, SetCommand};
 mod config;
 mod settings_view;
+mod tasks;
 mod tui_frontend;
 
 const USAGE: &str = "argvus ferret [--workspace DIRECTORY]";
@@ -92,6 +93,10 @@ enum Update {
   Warning(String),
   ModelResult(Result<String, String>, bool, ModelDescriptions),
   Finished(Result<(), String>),
+  /// `/compact` produced a summary.
+  Compacted(argvus_ferret::Summary),
+  /// `/bench` measured the model named first.
+  Benchmark(String, argvus_ferret::Benchmark),
 }
 
 struct Generation {
@@ -503,6 +508,7 @@ fn blank() -> Conversation {
     title: String::new(),
     model: None,
     messages: Vec::new(),
+    summary: None,
   }
 }
 
@@ -837,7 +843,7 @@ impl Chat {
     let turn = self.turn_agent(input, implementing)?;
     let original = self.conversation.clone();
     if let Some(index) = replace {
-      self.conversation.messages.truncate(index);
+      self.conversation.truncate(index);
     }
     if self.conversation.title.is_empty() {
       self.conversation.title = input
@@ -863,8 +869,7 @@ impl Chat {
       task,
     }) = turn
     else {
-      let messages =
-        argvus_ferret::context::chat_messages(&self.conversation.messages, &references);
+      let messages = argvus_ferret::context::chat_messages(&self.request_messages(), &references);
       return self.start_chat(model, model_name, messages);
     };
     // The agent joins these system texts, in this order, after its own
@@ -880,15 +885,14 @@ impl Chat {
       ));
     }
     let (system, dialogue): (Vec<_>, Vec<_>) = self
-      .conversation
-      .messages
-      .iter()
+      .request_messages()
+      .into_iter()
       .partition(|message| message.role == Role::System);
-    messages.extend(system.into_iter().cloned());
+    messages.extend(system);
     if !references.is_empty() {
       messages.push(Message::new(Role::System, references.join("\n\n")));
     }
-    messages.extend(dialogue.into_iter().map(argvus_ferret::context::project));
+    messages.extend(dialogue.iter().map(argvus_ferret::context::project));
     // A message addressed with `#agent` reaches the model without the name.
     if let (Some(task), Some(last)) = (task, messages.last_mut()) {
       last.content = task;
@@ -1213,6 +1217,8 @@ impl Chat {
         self.clear();
         return Ok(());
       }
+      "/compact" => return self.compact(model_name),
+      "/bench" => return self.bench(model_name),
       _ => {}
     }
     if input == "/cd" {
@@ -1537,6 +1543,21 @@ impl Chat {
         }
         Ok(Update::Activity(step)) => {
           self.activity.push(step);
+          changed = true;
+        }
+        Ok(Update::Compacted(summary)) => {
+          self.generation = None;
+          self.status = tr("compacted").replace("{count}", &summary.first.to_string());
+          self.conversation.summary = Some(summary);
+          if let Err(error) = self.save() {
+            self.warn(error.message().into());
+          }
+          changed = true;
+        }
+        Ok(Update::Benchmark(model, run)) => {
+          self.generation = None;
+          self.status.clear();
+          self.show_benchmark(&model, &run);
           changed = true;
         }
         Ok(Update::ModelResult(result, selectable, descriptions)) => {
