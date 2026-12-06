@@ -1920,6 +1920,15 @@ mod tests {
         ("agent_selected", "{name}"),
         ("agent_model_switch", "{name}"),
         ("agent_model_switch", "{model}"),
+        ("compacted", "{count}"),
+        ("bench_tokens", "{prompt}"),
+        ("bench_tokens", "{generation}"),
+        ("undone", "{count}"),
+        ("checkpoint_failed", "{error}"),
+        ("hooks_invalid", "{error}"),
+        ("mcp_invalid", "{error}"),
+        ("mcp_failed", "{name}"),
+        ("mcp_failed", "{error}"),
       ] {
         let text = catalog[key].as_str().unwrap_or_default();
         assert!(text.contains(placeholder), "{} {key}", path.display());
