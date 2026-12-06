@@ -250,12 +250,12 @@ frontmatter の後のテキストがエージェントの指示で、空には�
 |---|---|
 | Enter | 送信 |
 | Shift+Enter、Alt+Enter、Ctrl+J | 改行 |
-| ↑ / ↓ | 入力履歴 |
+| ↑ / ↓ | 送信したプロンプト（すべての会話から）。最新より下で入力中の下書きを復元 |
 | Home / Ctrl+A、End / Ctrl+E | 行頭 / 行末 |
 | Shift+Tab | Chat / Plan / Build |
 | Alt+M | モデル選択 |
 | Alt+S | 推論の設定 |
-| ← | 会話一覧 |
+| ← | スレッドセンター：Tab で状態による絞り込み、g でプロジェクトごとのグループ表示。開く・作成・削除は実行中の応答が終わるまで待機 |
 | F2 | 警告: k 保持 · Esc 破棄 · Ctrl+O コピー |
 | F3 | テキスト検索 |
 | Ctrl+T | コマンドとツールの出力、推論を展開 |
@@ -277,7 +277,7 @@ frontmatter の後のテキストがエージェントの指示で、空には�
 | `/chat`、`/plan`、`/build` | モードを選びます。 |
 | `/agent [名前]`、`/agents` | 「エージェント」で説明するとおりに、エージェントを選ぶか一覧表示します。 |
 | `/new`、`/clear` | Chat で新しい会話を始めます。 |
-| `/sessions`、`/resume` | 会話一覧を開きます: ↑/↓ · Enter · Esc · n 新規 · Ctrl+D ×2 削除。 |
+| `/sessions`、`/resume` | スレッドセンターを開きます: Tab/Shift+Tab 絞り込み · g グループ · ↑/↓ · Enter · Esc · n 新規 · Ctrl+D ×2 削除。 |
 | `/rename タイトル` | 会話の名前を変更します。 |
 | `/delete confirm` | 会話を削除します。 |
 | `/export ファイル` | 会話を Markdown で作業ディレクトリに保存します。既存のファイルには保存できません。 |
@@ -470,7 +470,7 @@ Plan と Build では、Ferret はまず古いツール結果を、モデルに�
 
 ## ファイルと設定
 
-- 会話と `/bench` の結果（SQLite）: `$XDG_DATA_HOME/argvus/ferret/history.sqlite3`（`~/.local/share/argvus/ferret/history.sqlite3`）。
+- 会話、プロンプト履歴（直近1000件）、`/bench` の結果（SQLite）: `$XDG_DATA_HOME/argvus/ferret/history.sqlite3`（`~/.local/share/argvus/ferret/history.sqlite3`）。
 - Git 以外のチェックポイント: `$XDG_STATE_HOME/argvus/ferret/checkpoints/`（`~/.local/state/argvus/ferret/checkpoints/`）。
 - プロジェクトのフック: `AGENTS.md` があるプロジェクトの `.agents/hooks.json`。
 - 管理対象モデル: `$XDG_DATA_HOME/argvus/ferret/models/`。

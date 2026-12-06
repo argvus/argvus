@@ -250,12 +250,12 @@ frontmatter के बाद का टेक्स्ट एजेंट के
 |---|---|
 | Enter | भेजें |
 | Shift+Enter, Alt+Enter, Ctrl+J | नई पंक्ति |
-| ↑ / ↓ | इनपुट इतिहास |
+| ↑ / ↓ | सभी बातचीत में भेजे गए प्रॉम्प्ट; सबसे नए के बाद ↓ दबाने पर आपका ड्राफ़्ट वापस आ जाता है |
 | Home / Ctrl+A, End / Ctrl+E | पंक्ति की शुरुआत या अंत |
 | Shift+Tab | Chat / Plan / Build |
 | Alt+M | मॉडल चयन |
 | Alt+S | इनफ़रेंस सेटिंग्स |
-| ← | बातचीत |
+| ← | थ्रेड केंद्र: Tab से स्थिति के अनुसार फ़िल्टर, g से प्रोजेक्ट के अनुसार समूह। खोलना, बनाना या हटाना चल रहे जवाब के खत्म होने तक रुकता है |
 | F2 | चेतावनियाँ: k रखें · Esc हटाएँ · Ctrl+O कॉपी |
 | F3 | टेक्स्ट खोजें |
 | Ctrl+T | कमांड, टूल आउटपुट और सोच-विचार फैलाएँ |
@@ -277,7 +277,7 @@ frontmatter के बाद का टेक्स्ट एजेंट के
 | `/chat`, `/plan`, `/build` | मोड चुनें। |
 | `/agent [नाम]`, `/agents` | एजेंट में बताए अनुसार एजेंट चुनता है या उनकी सूची दिखाता है। |
 | `/new`, `/clear` | Chat में नई बातचीत शुरू करें। |
-| `/sessions`, `/resume` | बातचीत सूची खोलें: ↑/↓ · Enter · Esc · n नई · Ctrl+D ×2 हटाएँ। |
+| `/sessions`, `/resume` | थ्रेड केंद्र खोलें: Tab/Shift+Tab फ़िल्टर · g समूह · ↑/↓ · Enter · Esc · n नई · Ctrl+D ×2 हटाएँ। |
 | `/rename शीर्षक` | बातचीत का नाम बदलें। |
 | `/delete confirm` | बातचीत हटाएँ। |
 | `/export फ़ाइल` | बातचीत को कार्य फ़ोल्डर में Markdown के रूप में सहेजें। फ़ाइल पहले से मौजूद नहीं होनी चाहिए। |
@@ -470,7 +470,7 @@ Plan और Build में Ferret पहले सबसे पुराने 
 
 ## फ़ाइलें और कॉन्फ़िगरेशन
 
-- बातचीत और `/bench` के परिणाम (SQLite): `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`)।
+- बातचीत, प्रॉम्प्ट इतिहास (नवीनतम 1000) और `/bench` के परिणाम (SQLite): `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`)।
 - Git के बाहर चेकपॉइंट: `$XDG_STATE_HOME/argvus/ferret/checkpoints/` (`~/.local/state/argvus/ferret/checkpoints/`)।
 - प्रोजेक्ट हुक: `AGENTS.md` वाले प्रोजेक्ट में `.agents/hooks.json`।
 - प्रबंधित मॉडल: `$XDG_DATA_HOME/argvus/ferret/models/`।

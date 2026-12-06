@@ -250,12 +250,12 @@ You update the Markdown pages under docs/.
 |---|---|
 | Enter | Отправить |
 | Shift+Enter, Alt+Enter, Ctrl+J | Новая строка |
-| ↑ / ↓ | История ввода |
+| ↑ / ↓ | Отправленные промпты из любого чата; ↓ после самого нового восстанавливает черновик |
 | Home / Ctrl+A, End / Ctrl+E | Начало или конец строки |
 | Shift+Tab | Chat / Plan / Build |
 | Alt+M | Выбор модели |
 | Alt+S | Параметры инференса |
-| ← | Чаты |
+| ← | Центр тредов: фильтр по статусу — Tab, группировка по проекту — g. Открытие, создание или удаление ждут завершения текущего ответа |
 | F2 | Предупреждения: k оставить · Esc убрать · Ctrl+O копировать |
 | F3 | Поиск текста |
 | Ctrl+T | Развернуть вывод команд, инструментов и рассуждения |
@@ -277,7 +277,7 @@ You update the Markdown pages under docs/.
 | `/chat`, `/plan`, `/build` | Выбрать режим. |
 | `/agent [ИМЯ]`, `/agents` | Выбирает агента или показывает список, как описано в разделе «Агенты». |
 | `/new`, `/clear` | Начать новый чат в Chat. |
-| `/sessions`, `/resume` | Открыть список чатов: ↑/↓ · Enter · Esc · n новый · Ctrl+D ×2 удалить. |
+| `/sessions`, `/resume` | Открывает центр тредов: Tab/Shift+Tab фильтр · g группировка · ↑/↓ · Enter · Esc · n новый · Ctrl+D ×2 удалить. |
 | `/rename НАЗВАНИЕ` | Переименовать чат. |
 | `/delete confirm` | Удалить чат. |
 | `/export ФАЙЛ` | Сохранить чат в Markdown в рабочем каталоге. Файл не должен существовать. |
@@ -470,7 +470,7 @@ Ferret всегда запускает `llama-server` с моделью, `--host
 
 ## Файлы и настройки
 
-- Чаты и результаты `/bench` (SQLite): `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
+- Чаты, история промптов (1000 последних) и результаты `/bench` (SQLite): `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
 - Контрольные точки вне Git: `$XDG_STATE_HOME/argvus/ferret/checkpoints/` (`~/.local/state/argvus/ferret/checkpoints/`).
 - Хуки проекта: `.agents/hooks.json` в проекте с `AGENTS.md`.
 - Управляемые модели: `$XDG_DATA_HOME/argvus/ferret/models/`.

@@ -250,12 +250,12 @@ frontmatter 之后的文本是智能体的指令，不能为空。其他字段�
 |---|---|
 | Enter | 发送 |
 | Shift+Enter、Alt+Enter、Ctrl+J | 换行 |
-| ↑ / ↓ | 输入历史 |
+| ↑ / ↓ | 你发送过的提示词（所有会话）；在最新一条之后按 ↓ 恢复草稿 |
 | Home / Ctrl+A、End / Ctrl+E | 行首 / 行尾 |
 | Shift+Tab | Chat / Plan / Build |
 | Alt+M | 模型选择器 |
 | Alt+S | 推理设置 |
-| ← | 会话列表 |
+| ← | 会话中心：Tab 按状态筛选，g 按项目分组。打开、新建或删除需等待当前回复结束 |
 | F2 | 警告：k 保留 · Esc 移除 · Ctrl+O 复制 |
 | F3 | 查找文本 |
 | Ctrl+T | 展开命令、工具的输出和思考内容 |
@@ -277,7 +277,7 @@ frontmatter 之后的文本是智能体的指令，不能为空。其他字段�
 | `/chat`、`/plan`、`/build` | 选择模式。 |
 | `/agent [名称]`、`/agents` | 按“智能体”一节所述选择或列出智能体。 |
 | `/new`、`/clear` | 以 Chat 模式开始新会话。 |
-| `/sessions`、`/resume` | 打开会话列表：↑/↓ · Enter · Esc · n 新建 · Ctrl+D ×2 删除。 |
+| `/sessions`、`/resume` | 打开会话中心：Tab/Shift+Tab 筛选 · g 分组 · ↑/↓ · Enter · Esc · n 新建 · Ctrl+D ×2 删除。 |
 | `/rename 标题` | 重命名会话。 |
 | `/delete confirm` | 删除会话。 |
 | `/export 文件` | 将会话以 Markdown 保存到工作目录。文件不能已存在。 |
@@ -470,7 +470,7 @@ Ferret 启动 `llama-server` 时总是带上模型、`--host 127.0.0.1`、一个
 
 ## 文件与配置
 
-- 会话和 `/bench` 结果（SQLite）：`$XDG_DATA_HOME/argvus/ferret/history.sqlite3`（`~/.local/share/argvus/ferret/history.sqlite3`）。
+- 会话、提示词历史（最近 1000 条）和 `/bench` 结果（SQLite）：`$XDG_DATA_HOME/argvus/ferret/history.sqlite3`（`~/.local/share/argvus/ferret/history.sqlite3`）。
 - Git 之外的检查点：`$XDG_STATE_HOME/argvus/ferret/checkpoints/`（`~/.local/state/argvus/ferret/checkpoints/`）。
 - 项目钩子：包含 `AGENTS.md` 的项目中的 `.agents/hooks.json`。
 - 托管模型：`$XDG_DATA_HOME/argvus/ferret/models/`。

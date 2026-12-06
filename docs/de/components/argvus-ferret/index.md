@@ -250,12 +250,12 @@ Mit `delegate` übergibt ein Agent eine in sich geschlossene Aufgabe an einen an
 |---|---|
 | Enter | Senden |
 | Umschalt+Enter, Alt+Enter, Ctrl+J | Zeilenumbruch |
-| ↑ / ↓ | Eingabeverlauf |
+| ↑ / ↓ | Von dir gesendete Prompts aus allen Unterhaltungen; ↓ nach dem neuesten stellt deinen Entwurf wieder her |
 | Pos1 / Ctrl+A, Ende / Ctrl+E | Zeilenanfang oder -ende |
 | Umschalt+Tab | Chat / Plan / Build |
 | Alt+M | Modellauswahl |
 | Alt+S | Inferenzeinstellungen |
-| ← | Unterhaltungen |
+| ← | Thread-Zentrale: mit Tab nach Status filtern, mit g nach Projekt gruppieren. Öffnen, Anlegen oder Löschen wartet auf eine laufende Antwort |
 | F2 | Warnungen: k behalten · Esc verwerfen · Ctrl+O kopieren |
 | F3 | Text suchen |
 | Ctrl+T | Ausgabe von Befehlen, Werkzeugen und Überlegungen ausklappen |
@@ -277,7 +277,7 @@ Die Eingabe bricht um und wächst auf bis zu sechs Zeilen. Mit `/` lassen sich B
 | `/chat`, `/plan`, `/build` | Modus wählen. |
 | `/agent [NAME]`, `/agents` | Wählt oder listet die Agenten, wie unter Agenten beschrieben. |
 | `/new`, `/clear` | Neue Unterhaltung in Chat beginnen. |
-| `/sessions`, `/resume` | Liste der Unterhaltungen öffnen: ↑/↓ · Enter · Esc · n neu · Ctrl+D ×2 löschen. |
+| `/sessions`, `/resume` | Öffnet die Thread-Zentrale: Tab/Shift+Tab filtern · g gruppieren · ↑/↓ · Enter · Esc · n neu · Ctrl+D ×2 löschen. |
 | `/rename TITEL` | Unterhaltung umbenennen. |
 | `/delete confirm` | Unterhaltung löschen. |
 | `/export DATEI` | Unterhaltung als Markdown im Arbeitsverzeichnis speichern. Die Datei darf nicht existieren. |
@@ -470,7 +470,7 @@ Das Löschen einer Datei, das Überschreiben einer geänderten Datei und jede Da
 
 ## Dateien und Konfiguration
 
-- Unterhaltungen und `/bench`-Ergebnisse (SQLite): `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
+- Unterhaltungen, Prompt-Verlauf (die neuesten 1000) und `/bench`-Ergebnisse (SQLite): `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
 - Checkpoints außerhalb von Git: `$XDG_STATE_HOME/argvus/ferret/checkpoints/` (`~/.local/state/argvus/ferret/checkpoints/`).
 - Projekt-Hooks: `.agents/hooks.json` in einem Projekt mit `AGENTS.md`.
 - Verwaltete Modelle: `$XDG_DATA_HOME/argvus/ferret/models/`.

@@ -250,12 +250,12 @@ Với `delegate`, một tác tử giao một nhiệm vụ trọn vẹn cho tác 
 |---|---|
 | Enter | Gửi |
 | Shift+Enter, Alt+Enter, Ctrl+J | Xuống dòng |
-| ↑ / ↓ | Lịch sử nhập |
+| ↑ / ↓ | Các prompt bạn đã gửi, từ mọi cuộc trò chuyện; ↓ sau mục mới nhất sẽ khôi phục bản nháp |
 | Home / Ctrl+A, End / Ctrl+E | Đầu hoặc cuối dòng |
 | Shift+Tab | Chat / Plan / Build |
 | Alt+M | Bộ chọn mô hình |
 | Alt+S | Cài đặt suy luận |
-| ← | Các cuộc trò chuyện |
+| ← | Trung tâm luồng: lọc theo trạng thái bằng Tab, nhóm theo dự án bằng g. Mở, tạo hoặc xóa phải chờ câu trả lời đang chạy kết thúc |
 | F2 | Cảnh báo: k giữ · Esc bỏ · Ctrl+O sao chép |
 | F3 | Tìm văn bản |
 | Ctrl+T | Mở rộng đầu ra của lệnh, công cụ và suy luận |
@@ -277,7 +277,7 @@ Văn bản tự xuống dòng và ô nhập mở rộng tối đa sáu dòng. Nh
 | `/chat`, `/plan`, `/build` | Chọn chế độ. |
 | `/agent [TÊN]`, `/agents` | Chọn hoặc liệt kê tác tử, như mô tả trong phần Tác tử. |
 | `/new`, `/clear` | Bắt đầu cuộc trò chuyện mới ở Chat. |
-| `/sessions`, `/resume` | Mở danh sách cuộc trò chuyện: ↑/↓ · Enter · Esc · n mới · Ctrl+D ×2 xóa. |
+| `/sessions`, `/resume` | Mở trung tâm luồng: Tab/Shift+Tab lọc · g nhóm · ↑/↓ · Enter · Esc · n mới · Ctrl+D ×2 xóa. |
 | `/rename TIÊU_ĐỀ` | Đổi tên cuộc trò chuyện. |
 | `/delete confirm` | Xóa cuộc trò chuyện. |
 | `/export TỆP` | Lưu cuộc trò chuyện dạng Markdown vào thư mục làm việc. Tệp không được tồn tại sẵn. |
@@ -470,7 +470,7 @@ Xóa tệp, ghi đè tệp đã thay đổi và mọi tệp ngoài thư mục l�
 
 ## Tệp và cấu hình
 
-- Cuộc trò chuyện và kết quả `/bench` (SQLite): `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
+- Cuộc trò chuyện, lịch sử prompt (1000 mục mới nhất) và kết quả `/bench` (SQLite): `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
 - Điểm kiểm tra ngoài Git: `$XDG_STATE_HOME/argvus/ferret/checkpoints/` (`~/.local/state/argvus/ferret/checkpoints/`).
 - Hook của dự án: `.agents/hooks.json` trong dự án có `AGENTS.md`.
 - Mô hình được quản lý: `$XDG_DATA_HOME/argvus/ferret/models/`.

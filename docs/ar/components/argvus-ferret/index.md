@@ -250,12 +250,12 @@ You update the Markdown pages under docs/.
 |---|---|
 | Enter | إرسال |
 | Shift+Enter وAlt+Enter وCtrl+J | سطر جديد |
-| ↑ / ↓ | سجل الإدخال |
+| ↑ / ↓ | الرسائل التي أرسلتها من أي محادثة؛ ↓ بعد الأحدث يستعيد مسودتك |
 | Home / Ctrl+A وEnd / Ctrl+E | بداية السطر أو نهايته |
 | Shift+Tab | Chat / Plan / Build |
 | Alt+M | اختيار النموذج |
 | Alt+S | إعدادات الاستدلال |
-| ← | المحادثات |
+| ← | مركز الخيوط: الفلترة حسب الحالة بـ Tab والتجميع حسب المشروع بـ g. فتح الخيط أو إنشاؤه أو حذفه ينتظر انتهاء الرد الجاري |
 | F2 | التحذيرات: k احتفظ · Esc تجاهل · Ctrl+O نسخ |
 | F3 | البحث في النص |
 | Ctrl+T | توسيع مخرجات الأوامر والأدوات والتفكير |
@@ -277,7 +277,7 @@ You update the Markdown pages under docs/.
 | `/chat` و`/plan` و`/build` | اختيار الوضع. |
 | `/agent [الاسم]` و`/agents` | يختار الوكلاء أو يسردهم، كما هو موضح في الوكلاء. |
 | `/new` و`/clear` | بدء محادثة جديدة في Chat. |
-| `/sessions` و`/resume` | فتح قائمة المحادثات: ↑/↓ · Enter · Esc · n جديدة · Ctrl+D ×2 حذف. |
+| `/sessions` و`/resume` | فتح مركز الخيوط: Tab/Shift+Tab فلترة · g تجميع · ↑/↓ · Enter · Esc · n جديدة · Ctrl+D ×2 حذف. |
 | `/rename العنوان` | إعادة تسمية المحادثة. |
 | `/delete confirm` | حذف المحادثة. |
 | `/export الملف` | حفظ المحادثة بصيغة Markdown في مجلد العمل. يجب ألا يكون الملف موجودًا. |
@@ -470,7 +470,7 @@ git diff | argvus ferret -p - --mode plan
 
 ## الملفات والإعدادات
 
-- المحادثات ونتائج `/bench` (SQLite): `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
+- المحادثات وسجل الرسائل (آخر 1000) ونتائج `/bench` (SQLite): `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
 - نقاط الحفظ خارج Git: `$XDG_STATE_HOME/argvus/ferret/checkpoints/` (`~/.local/state/argvus/ferret/checkpoints/`).
 - خطافات المشروع: `.agents/hooks.json` في مشروع يحتوي على `AGENTS.md`.
 - النماذج المُدارة: `$XDG_DATA_HOME/argvus/ferret/models/`.

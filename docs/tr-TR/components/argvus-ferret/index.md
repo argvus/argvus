@@ -250,12 +250,12 @@ Frontmatter'dan sonraki metin ajanın talimatlarıdır ve boş olamaz. Diğer al
 |---|---|
 | Enter | Gönder |
 | Shift+Enter, Alt+Enter, Ctrl+J | Yeni satır |
-| ↑ / ↓ | Girdi geçmişi |
+| ↑ / ↓ | Tüm sohbetlerden gönderdiğiniz istemler; en yeniden sonra ↓ taslağınızı geri getirir |
 | Home / Ctrl+A, End / Ctrl+E | Satır başı veya sonu |
 | Shift+Tab | Chat / Plan / Build |
 | Alt+M | Model seçici |
 | Alt+S | Çıkarım ayarları |
-| ← | Sohbetler |
+| ← | Konu merkezi: Tab ile duruma göre filtre, g ile projeye göre gruplama. Açma, oluşturma veya silme, çalışan yanıt bitene kadar bekler |
 | F2 | Uyarılar: k sakla · Esc kaldır · Ctrl+O kopyala |
 | F3 | Metin ara |
 | Ctrl+T | Komut, araç çıktısını ve düşünceyi genişlet |
@@ -277,7 +277,7 @@ Metin otomatik olarak alt satıra kayar ve giriş alanı altı satıra kadar gen
 | `/chat`, `/plan`, `/build` | Kipi seçer. |
 | `/agent [AD]`, `/agents` | Ajanlar bölümünde anlatıldığı gibi ajan seçer veya listeler. |
 | `/new`, `/clear` | Chat'te yeni bir sohbet başlatır. |
-| `/sessions`, `/resume` | Sohbet listesini açar: ↑/↓ · Enter · Esc · n yeni · Ctrl+D ×2 sil. |
+| `/sessions`, `/resume` | Konu merkezini açar: Tab/Shift+Tab filtre · g grupla · ↑/↓ · Enter · Esc · n yeni · Ctrl+D ×2 sil. |
 | `/rename BAŞLIK` | Sohbeti yeniden adlandırır. |
 | `/delete confirm` | Sohbeti siler. |
 | `/export DOSYA` | Sohbeti çalışma dizinine Markdown olarak kaydeder. Dosya önceden var olmamalıdır. |
@@ -470,7 +470,7 @@ Bir dosyayı silmek, değişmiş bir dosyanın üzerine yazmak ve çalışma diz
 
 ## Dosyalar ve yapılandırma
 
-- Sohbetler ve `/bench` sonuçları (SQLite): `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
+- Sohbetler, istem geçmişi (en yeni 1000) ve `/bench` sonuçları (SQLite): `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
 - Git dışındaki kontrol noktaları: `$XDG_STATE_HOME/argvus/ferret/checkpoints/` (`~/.local/state/argvus/ferret/checkpoints/`).
 - Proje kancaları: `AGENTS.md` içeren bir projede `.agents/hooks.json`.
 - Yönetilen modeller: `$XDG_DATA_HOME/argvus/ferret/models/`.

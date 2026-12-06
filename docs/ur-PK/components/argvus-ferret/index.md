@@ -250,12 +250,12 @@ frontmatter کے بعد کا متن ایجنٹ کی ہدایات ہے اور خ�
 |---|---|
 | Enter | بھیجیں |
 | Shift+Enter، Alt+Enter، Ctrl+J | نئی سطر |
-| ↑ / ↓ | اندراج کی تاریخ |
+| ↑ / ↓ | تمام گفتگوؤں سے بھیجے گئے پرامپٹس؛ سب سے نئے کے بعد ↓ دبانے سے آپ کا مسودہ واپس آ جاتا ہے |
 | Home / Ctrl+A، End / Ctrl+E | سطر کا آغاز یا اختتام |
 | Shift+Tab | Chat / Plan / Build |
 | Alt+M | ماڈل کا انتخاب |
 | Alt+S | انفرنس کی ترتیبات |
-| ← | گفتگو کی فہرست |
+| ← | تھریڈ مرکز: Tab سے حالت کے مطابق فلٹر، g سے پروجیکٹ کے مطابق گروپ۔ کھولنا، بنانا یا حذف کرنا جاری جواب ختم ہونے تک انتظار کرتا ہے |
 | F2 | انتباہات: k رکھیں · Esc ہٹائیں · Ctrl+O کاپی |
 | F3 | متن تلاش کریں |
 | Ctrl+T | کمانڈز، ٹولز کا نتیجہ اور سوچ پھیلائیں |
@@ -277,7 +277,7 @@ frontmatter کے بعد کا متن ایجنٹ کی ہدایات ہے اور خ�
 | `/chat`، `/plan`، `/build` | موڈ منتخب کریں۔ |
 | `/agent [نام]`، `/agents` | ایجنٹس میں بیان کردہ طریقے سے ایجنٹ چنتا ہے یا فہرست دکھاتا ہے۔ |
 | `/new`، `/clear` | Chat میں نئی گفتگو شروع کریں۔ |
-| `/sessions`، `/resume` | گفتگو کی فہرست کھولیں: ↑/↓ · Enter · Esc · n نئی · Ctrl+D ×2 حذف۔ |
+| `/sessions`، `/resume` | تھریڈ مرکز کھولیں: Tab/Shift+Tab فلٹر · g گروپ · ↑/↓ · Enter · Esc · n نئی · Ctrl+D ×2 حذف۔ |
 | `/rename عنوان` | گفتگو کا نام بدلیں۔ |
 | `/delete confirm` | گفتگو حذف کریں۔ |
 | `/export فائل` | گفتگو کو کام کے فولڈر میں Markdown کے طور پر محفوظ کریں۔ فائل پہلے سے موجود نہیں ہونی چاہیے۔ |
@@ -470,7 +470,7 @@ Plan اور Build میں Ferret پہلے سب سے پرانے ٹول نتائج 
 
 ## فائلیں اور ترتیب
 
-- گفتگو اور `/bench` کے نتائج (SQLite): `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`)۔
+- گفتگو، پرامپٹ کی تاریخ (تازہ ترین 1000) اور `/bench` کے نتائج (SQLite): `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`)۔
 - Git سے باہر چیک پوائنٹس: `$XDG_STATE_HOME/argvus/ferret/checkpoints/` (`~/.local/state/argvus/ferret/checkpoints/`)۔
 - پروجیکٹ ہُکس: `AGENTS.md` والے پروجیکٹ میں `.agents/hooks.json`۔
 - زیرِ انتظام ماڈلز: `$XDG_DATA_HOME/argvus/ferret/models/`۔

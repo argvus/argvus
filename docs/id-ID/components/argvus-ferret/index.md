@@ -250,12 +250,12 @@ Dengan `delegate`, agen menyerahkan tugas yang berdiri sendiri kepada agen lain.
 |---|---|
 | Enter | Kirim |
 | Shift+Enter, Alt+Enter, Ctrl+J | Baris baru |
-| ↑ / ↓ | Riwayat masukan |
+| ↑ / ↓ | Prompt yang Anda kirim, dari semua percakapan; ↓ setelah yang terbaru memulihkan draf |
 | Home / Ctrl+A, End / Ctrl+E | Awal atau akhir baris |
 | Shift+Tab | Chat / Plan / Build |
 | Alt+M | Pemilih model |
 | Alt+S | Pengaturan inferensi |
-| ← | Percakapan |
+| ← | Pusat utas: filter status dengan Tab, kelompokkan per proyek dengan g. Membuka, membuat, atau menghapus menunggu jawaban yang sedang berjalan selesai |
 | F2 | Peringatan: k simpan · Esc buang · Ctrl+O salin |
 | F3 | Cari teks |
 | Ctrl+T | Buka keluaran perintah, alat, dan penalaran |
@@ -277,7 +277,7 @@ Teks otomatis beralih baris dan kolom masukan bertambah hingga enam baris. Ketik
 | `/chat`, `/plan`, `/build` | Memilih mode. |
 | `/agent [NAMA]`, `/agents` | Memilih atau menampilkan daftar agen, seperti dijelaskan di Agen. |
 | `/new`, `/clear` | Memulai percakapan baru dalam Chat. |
-| `/sessions`, `/resume` | Membuka daftar percakapan: ↑/↓ · Enter · Esc · n baru · Ctrl+D ×2 hapus. |
+| `/sessions`, `/resume` | Membuka pusat utas: Tab/Shift+Tab filter · g kelompok · ↑/↓ · Enter · Esc · n baru · Ctrl+D ×2 hapus. |
 | `/rename JUDUL` | Mengganti nama percakapan. |
 | `/delete confirm` | Menghapus percakapan. |
 | `/export BERKAS` | Menyimpan percakapan sebagai Markdown di direktori kerja. Berkas tidak boleh sudah ada. |
@@ -470,7 +470,7 @@ Menghapus berkas, menimpa berkas yang berubah, dan setiap berkas di luar direkto
 
 ## Berkas dan konfigurasi
 
-- Percakapan dan hasil `/bench` (SQLite): `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
+- Percakapan, riwayat prompt (1000 terbaru), dan hasil `/bench` (SQLite): `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`).
 - Checkpoint di luar Git: `$XDG_STATE_HOME/argvus/ferret/checkpoints/` (`~/.local/state/argvus/ferret/checkpoints/`).
 - Hook proyek: `.agents/hooks.json` di proyek dengan `AGENTS.md`.
 - Model terkelola: `$XDG_DATA_HOME/argvus/ferret/models/`.

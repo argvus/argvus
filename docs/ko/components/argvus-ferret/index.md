@@ -250,12 +250,12 @@ frontmatter 뒤의 텍스트가 에이전트의 지침이며 비워 둘 수 없�
 |---|---|
 | Enter | 보내기 |
 | Shift+Enter, Alt+Enter, Ctrl+J | 줄 바꿈 |
-| ↑ / ↓ | 입력 기록 |
+| ↑ / ↓ | 보낸 프롬프트(모든 대화)입니다. 가장 최근 항목 아래로 가면 입력 중이던 초안이 복원됩니다 |
 | Home / Ctrl+A, End / Ctrl+E | 줄의 처음 / 끝 |
 | Shift+Tab | Chat / Plan / Build |
 | Alt+M | 모델 선택기 |
 | Alt+S | 추론 설정 |
-| ← | 대화 목록 |
+| ← | 스레드 센터: Tab으로 상태별 필터, g로 프로젝트별 그룹화. 열기·만들기·삭제는 진행 중인 응답이 끝날 때까지 대기합니다 |
 | F2 | 경고: k 유지 · Esc 삭제 · Ctrl+O 복사 |
 | F3 | 텍스트 찾기 |
 | Ctrl+T | 명령, 도구 출력, 추론 펼치기 |
@@ -277,7 +277,7 @@ frontmatter 뒤의 텍스트가 에이전트의 지침이며 비워 둘 수 없�
 | `/chat`, `/plan`, `/build` | 모드를 선택합니다. |
 | `/agent [이름]`, `/agents` | 에이전트에서 설명한 대로 에이전트를 고르거나 나열합니다. |
 | `/new`, `/clear` | Chat에서 새 대화를 시작합니다. |
-| `/sessions`, `/resume` | 대화 목록을 엽니다: ↑/↓ · Enter · Esc · n 새로 만들기 · Ctrl+D ×2 삭제. |
+| `/sessions`, `/resume` | 스레드 센터를 엽니다: Tab/Shift+Tab 필터 · g 그룹 · ↑/↓ · Enter · Esc · n 새로 만들기 · Ctrl+D ×2 삭제. |
 | `/rename 제목` | 대화 이름을 바꿉니다. |
 | `/delete confirm` | 대화를 삭제합니다. |
 | `/export 파일` | 대화를 작업 디렉터리에 Markdown으로 저장합니다. 파일이 이미 있으면 안 됩니다. |
@@ -470,7 +470,7 @@ Plan과 Build에서 Ferret은 먼저 가장 오래된 도구 결과를 모델이
 
 ## 파일과 설정
 
-- 대화와 `/bench` 결과(SQLite): `$XDG_DATA_HOME/argvus/ferret/history.sqlite3`(`~/.local/share/argvus/ferret/history.sqlite3`).
+- 대화, 프롬프트 기록(최근 1000개), `/bench` 결과(SQLite): `$XDG_DATA_HOME/argvus/ferret/history.sqlite3`(`~/.local/share/argvus/ferret/history.sqlite3`).
 - Git 밖의 체크포인트: `$XDG_STATE_HOME/argvus/ferret/checkpoints/`(`~/.local/state/argvus/ferret/checkpoints/`).
 - 프로젝트 훅: `AGENTS.md`가 있는 프로젝트의 `.agents/hooks.json`.
 - 관리 모델: `$XDG_DATA_HOME/argvus/ferret/models/`.

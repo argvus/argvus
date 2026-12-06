@@ -250,12 +250,12 @@ frontmatter-এর পরের টেক্সট এজেন্টের ন�
 |---|---|
 | Enter | পাঠান |
 | Shift+Enter, Alt+Enter, Ctrl+J | নতুন লাইন |
-| ↑ / ↓ | ইনপুট ইতিহাস |
+| ↑ / ↓ | সব কথোপকথন থেকে পাঠানো প্রম্পট; সবচেয়ে নতুনের নিচে ↓ চাপলে খসড়া ফিরে আসে |
 | Home / Ctrl+A, End / Ctrl+E | লাইনের শুরু বা শেষ |
 | Shift+Tab | Chat / Plan / Build |
 | Alt+M | মডেল বাছাই |
 | Alt+S | ইনফারেন্স সেটিংস |
-| ← | কথোপকথন |
+| ← | থ্রেড কেন্দ্র: Tab দিয়ে অবস্থা অনুযায়ী ফিল্টার, g দিয়ে প্রকল্প অনুযায়ী গ্রুপ। খোলা, তৈরি বা মোছা চলমান উত্তর শেষ হওয়ার অপেক্ষা করে |
 | F2 | সতর্কতা: k রাখুন · Esc সরান · Ctrl+O কপি |
 | F3 | লেখা খুঁজুন |
 | Ctrl+T | কমান্ড, টুলের আউটপুট ও চিন্তা প্রসারিত করুন |
@@ -277,7 +277,7 @@ frontmatter-এর পরের টেক্সট এজেন্টের ন�
 | `/chat`, `/plan`, `/build` | মোড বাছাই করে। |
 | `/agent [নাম]`, `/agents` | এজেন্ট অংশে বর্ণিত উপায়ে এজেন্ট বাছাই করে বা তালিকা দেখায়। |
 | `/new`, `/clear` | Chat-এ নতুন কথোপকথন শুরু করে। |
-| `/sessions`, `/resume` | কথোপকথনের তালিকা খোলে: ↑/↓ · Enter · Esc · n নতুন · Ctrl+D ×2 মুছুন। |
+| `/sessions`, `/resume` | থ্রেড কেন্দ্র খোলে: Tab/Shift+Tab ফিল্টার · g গ্রুপ · ↑/↓ · Enter · Esc · n নতুন · Ctrl+D ×2 মুছুন। |
 | `/rename শিরোনাম` | কথোপকথনের নাম বদলায়। |
 | `/delete confirm` | কথোপকথন মুছে ফেলে। |
 | `/export ফাইল` | কথোপকথন কাজের ফোল্ডারে Markdown হিসেবে সংরক্ষণ করে। ফাইলটি আগে থেকে থাকা চলবে না। |
@@ -470,7 +470,7 @@ Plan ও Build-এ Ferret প্রথমে সবচেয়ে পুরো�
 
 ## ফাইল ও কনফিগারেশন
 
-- কথোপকথন ও `/bench`-এর ফলাফল (SQLite): `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`)।
+- কথোপকথন, প্রম্পটের ইতিহাস (সর্বশেষ ১০০০টি) ও `/bench`-এর ফলাফল (SQLite): `$XDG_DATA_HOME/argvus/ferret/history.sqlite3` (`~/.local/share/argvus/ferret/history.sqlite3`)।
 - Git-এর বাইরের চেকপয়েন্ট: `$XDG_STATE_HOME/argvus/ferret/checkpoints/` (`~/.local/state/argvus/ferret/checkpoints/`)।
 - প্রকল্প হুক: `AGENTS.md` থাকা প্রকল্পে `.agents/hooks.json`।
 - পরিচালিত মডেল: `$XDG_DATA_HOME/argvus/ferret/models/`।
