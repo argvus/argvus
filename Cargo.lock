@@ -687,6 +687,8 @@ name = "argvus-i18n"
 version = "0.1.0"
 dependencies = [
  "argvus-i18n-core",
+ "serde_json",
+ "tempfile",
 ]
 
 [[package]]
@@ -734,6 +736,7 @@ dependencies = [
  "argvus-control-center-audio",
  "argvus-control-center-core",
  "argvus-i18n-core",
+ "libc",
  "quick-xml",
  "rusqlite",
  "serde",
@@ -1032,6 +1035,7 @@ dependencies = [
 name = "argvus-tui-terminal"
 version = "0.1.0"
 dependencies = [
+ "argvus-config",
  "argvus-i18n-core",
  "argvus-theme",
  "argvus-tui",
@@ -1040,6 +1044,7 @@ dependencies = [
  "log",
  "portable-pty",
  "ratatui",
+ "serde_json",
 ]
 
 [[package]]
