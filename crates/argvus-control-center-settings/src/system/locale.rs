@@ -3,6 +3,10 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 use std::process::Stdio;
+use std::time::Duration;
+
+use argvus_control_center_core::capabilities::resolve_executable;
+use argvus_control_center_core::process::{ProcessOutput, ProcessRequest, ProcessRunner};
 
 use crate::error::SettingsError;
 
@@ -170,6 +174,135 @@ pub fn restart_active_screen_reader() -> std::io::Result<()> {
     output.status,
     detail.trim()
   )))
+}
+
+/// How long one helper of [`refresh_file_manager_language`] may run.
+const LANGUAGE_HELPER_TIMEOUT: Duration = Duration::from_secs(5);
+
+/// Moves Nautilus to the language just saved in `locale.conf`.
+///
+/// An application takes its language from the environment of the process
+/// that starts it. The new gettext variables therefore go to the user's
+/// D-Bus activation and systemd environment (D-Bus activation and services)
+/// and to Hyprland (key bindings and `exec`). The launcher adds them itself
+/// when it opens an application. A running Nautilus then quits
+/// (`nautilus -q`), and its next window opens in the new language. Nothing is
+/// quit when Nautilus is not installed or not running.
+pub fn refresh_file_manager_language(runner: &dyn ProcessRunner) -> Result<(), String> {
+  let environment = argvus_i18n::user_gettext_environment();
+  update_activation_environment(runner, &environment)?;
+  if let Err(error) = update_compositor_environment(runner, &environment) {
+    eprintln!("could not update the Hyprland environment: {error}");
+  }
+  if resolve_executable("nautilus").is_some() && process_running("nautilus") {
+    // `nautilus -q` asks the running instance to quit and exits with 255 even
+    // when it did, so only a failure to run it is reported.
+    run_helper(runner, ProcessRequest::new("nautilus").arg("-q"))?;
+  }
+  Ok(())
+}
+
+fn update_activation_environment(
+  runner: &dyn ProcessRunner,
+  environment: &[(String, String)],
+) -> Result<(), String> {
+  let assignments = environment
+    .iter()
+    .map(|(name, value)| format!("{name}={value}"));
+  // The D-Bus helper also updates systemd with --systemd; without it the
+  // systemd manager still provides the environment to D-Bus activation.
+  let request = if resolve_executable("dbus-update-activation-environment").is_some() {
+    ProcessRequest::new("dbus-update-activation-environment").arg("--systemd")
+  } else {
+    ProcessRequest::new("systemctl")
+      .arg("--user")
+      .arg("set-environment")
+  };
+  let request = assignments.fold(request, ProcessRequest::arg);
+  let program = request.program.clone();
+  let output = run_helper(runner, request)?;
+  if output.status != Some(0) {
+    let detail = String::from_utf8_lossy(&output.stderr);
+    return Err(format!(
+      "{program} exited with {:?}: {}",
+      output.status,
+      detail.trim()
+    ));
+  }
+  Ok(())
+}
+
+/// Sets the variables in the running Hyprland with `hl.env`, so the
+/// applications it starts from now on receive them. Hyprland 0.57 has no
+/// `hyprctl setenv`; `hyprctl eval` runs the Lua call. Without a Hyprland
+/// session there is nothing to update.
+fn update_compositor_environment(
+  runner: &dyn ProcessRunner,
+  environment: &[(String, String)],
+) -> Result<(), String> {
+  if std::env::var_os("HYPRLAND_INSTANCE_SIGNATURE").is_none()
+    || resolve_executable("hyprctl").is_none()
+  {
+    return Ok(());
+  }
+  let output = run_helper(
+    runner,
+    ProcessRequest::new("hyprctl")
+      .arg("eval")
+      .arg(compositor_environment_script(environment)),
+  )?;
+  let reply = String::from_utf8_lossy(&output.stdout);
+  if output.status != Some(0) || reply.trim() != "ok" {
+    return Err(format!("hyprctl eval: {}", reply.trim()));
+  }
+  Ok(())
+}
+
+/// One `hl.env("NAME", "value")` call per variable, with Lua string escapes.
+fn compositor_environment_script(environment: &[(String, String)]) -> String {
+  let quote = |text: &str| text.replace('\\', "\\\\").replace('"', "\\\"");
+  environment
+    .iter()
+    .map(|(name, value)| format!("hl.env(\"{}\", \"{}\")", quote(name), quote(value)))
+    .collect::<Vec<_>>()
+    .join("\n")
+}
+
+/// Runs one helper with a deadline. A helper that cannot start or does not
+/// finish in time is an error; its exit status is left to the caller.
+fn run_helper(
+  runner: &dyn ProcessRunner,
+  request: ProcessRequest,
+) -> Result<ProcessOutput, String> {
+  let program = request.program.clone();
+  let output = runner
+    .run(&request.timeout(LANGUAGE_HELPER_TIMEOUT))
+    .map_err(|error| format!("{program}: {error}"))?;
+  if output.timed_out {
+    return Err(format!("{program} timed out"));
+  }
+  Ok(output)
+}
+
+/// Whether a process named `name` runs as the current user.
+fn process_running(name: &str) -> bool {
+  use std::os::unix::fs::MetadataExt;
+  let Ok(own) = fs::metadata("/proc/self") else {
+    return false;
+  };
+  let Ok(entries) = fs::read_dir("/proc") else {
+    return false;
+  };
+  entries.flatten().any(|entry| {
+    entry
+      .file_name()
+      .to_str()
+      .is_some_and(|pid| pid.bytes().all(|byte| byte.is_ascii_digit()))
+      && entry
+        .metadata()
+        .is_ok_and(|metadata| metadata.uid() == own.uid())
+      && fs::read_to_string(entry.path().join("comm")).is_ok_and(|comm| comm.trim_end() == name)
+  })
 }
 
 pub fn restart_control_panel() -> std::io::Result<()> {
@@ -452,5 +585,89 @@ mod user_locale_tests {
       Err(UserLocaleError::Write(_))
     ));
     assert_eq!(fs::read_to_string(parent).unwrap(), "keep me");
+  }
+}
+
+#[cfg(test)]
+mod language_environment_tests {
+  use super::*;
+  use argvus_control_center_core::process::ProcessError;
+  use std::sync::Mutex;
+
+  struct RecordingRunner {
+    requests: Mutex<Vec<ProcessRequest>>,
+    status: Option<i32>,
+  }
+
+  impl ProcessRunner for RecordingRunner {
+    fn run(&self, request: &ProcessRequest) -> Result<ProcessOutput, ProcessError> {
+      self.requests.lock().unwrap().push(request.clone());
+      Ok(ProcessOutput {
+        stdout: Vec::new(),
+        stderr: b"failed".to_vec(),
+        status: self.status,
+        timed_out: false,
+        cancelled: false,
+      })
+    }
+  }
+
+  fn session_language_environment(regional: &str, language: &str) -> Vec<(String, String)> {
+    argvus_i18n::gettext_environment(regional, language)
+  }
+
+  #[test]
+  fn hyprland_receives_one_escaped_env_call_per_variable() {
+    let environment = vec![
+      ("LANGUAGE".to_owned(), "pt_BR".to_owned()),
+      ("ODD".to_owned(), "a\"b\\c".to_owned()),
+    ];
+    assert_eq!(
+      compositor_environment_script(&environment),
+      "hl.env(\"LANGUAGE\", \"pt_BR\")\nhl.env(\"ODD\", \"a\\\"b\\\\c\")"
+    );
+  }
+
+  #[test]
+  fn the_activation_environment_receives_every_variable_with_a_deadline() {
+    let runner = RecordingRunner {
+      requests: Mutex::new(Vec::new()),
+      status: Some(0),
+    };
+    let environment = session_language_environment("en_US.UTF-8", "pt-BR");
+    update_activation_environment(&runner, &environment).unwrap();
+    let requests = runner.requests.lock().unwrap();
+    assert_eq!(requests.len(), 1);
+    let request = &requests[0];
+    assert!(request.timeout.is_some());
+    for assignment in [
+      "LANG=en_US.UTF-8",
+      "LC_MESSAGES=en_US.UTF-8",
+      "LANGUAGE=pt_BR",
+    ] {
+      assert!(request.args.iter().any(|argument| argument == assignment));
+    }
+  }
+
+  #[test]
+  fn a_failing_environment_update_is_reported() {
+    let runner = RecordingRunner {
+      requests: Mutex::new(Vec::new()),
+      status: Some(1),
+    };
+    let environment = session_language_environment("en_US.UTF-8", "pt-BR");
+    let error = update_activation_environment(&runner, &environment).unwrap_err();
+    assert!(error.contains("exited with Some(1)") && error.contains("failed"));
+  }
+
+  #[test]
+  fn a_helper_exit_status_is_left_to_the_caller() {
+    // `nautilus -q` exits with 255 after a successful quit.
+    let runner = RecordingRunner {
+      requests: Mutex::new(Vec::new()),
+      status: Some(255),
+    };
+    let output = run_helper(&runner, ProcessRequest::new("nautilus").arg("-q")).unwrap();
+    assert_eq!(output.status, Some(255));
   }
 }

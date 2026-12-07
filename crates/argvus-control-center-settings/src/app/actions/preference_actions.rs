@@ -3,6 +3,18 @@
 use super::menu::setting_values;
 use super::*;
 
+/// Moves Nautilus to a new language without blocking the page: its helpers
+/// run on their own thread, and a failure is only logged because the
+/// language itself was saved.
+fn refresh_file_manager_language() {
+  std::thread::spawn(|| {
+    let runner = argvus_control_center_core::process::SystemProcessRunner;
+    if let Err(error) = locale::refresh_file_manager_language(&runner) {
+      eprintln!("could not move Nautilus to the new language: {error}");
+    }
+  });
+}
+
 impl App {
   pub(super) fn apply_app(&mut self, category: Category, index: usize) {
     let Some((display, binary)) = self
@@ -75,8 +87,12 @@ impl App {
     let Some(value) = self.generated_locales.get(index).cloned() else {
       return;
     };
+    let previous = argvus_i18n::user_regional_locale();
     match locale::set_lang(&value, &self.generated_locales) {
       Ok(()) => {
+        if previous != value {
+          refresh_file_manager_language();
+        }
         self.lang = Lang::detect();
         match locale::restart_control_panel() {
           Ok(()) => self.success(tr(self.lang, "control_center.user_locale_applied").to_owned()),
@@ -191,12 +207,18 @@ impl App {
     match locale::set_application_language(&locale) {
       Ok(()) => {
         self.lang = Lang::for_locale(&locale);
-        let reader = if previous.as_deref() != Some(locale.as_str()) {
+        let changed = previous.as_deref() != Some(locale.as_str());
+        if changed {
+          refresh_file_manager_language();
+        }
+        // The shell surfaces reload their texts first: restarting Orca waits
+        // for systemd and would delay the visible change.
+        let panel = locale::restart_control_panel();
+        let reader = if changed {
           locale::restart_active_screen_reader()
         } else {
           Ok(())
         };
-        let panel = locale::restart_control_panel();
         if let Err(error) = &panel {
           eprintln!("could not reload the Control Panel locale in argvus-shell: {error}");
         }
