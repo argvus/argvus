@@ -709,6 +709,23 @@ fn application_language_preference_is_parsed_separately_from_regional_locale() {
 }
 
 #[test]
+fn gettext_environment_takes_translations_from_the_interface_language() {
+  let value = |regional: &str, language: &str, name: &str| {
+    argvus_i18n::gettext_environment(regional, language)
+      .into_iter()
+      .find(|(key, _)| key == name)
+      .map(|(_, value)| value)
+      .unwrap()
+  };
+  assert_eq!(value("en_US.UTF-8", "pt-BR", "LANG"), "en_US.UTF-8");
+  assert_eq!(value("en_US.UTF-8", "pt-BR", "LC_MESSAGES"), "en_US.UTF-8");
+  assert_eq!(value("en_US.UTF-8", "pt-BR", "LANGUAGE"), "pt_BR");
+  assert_eq!(value("de_DE.UTF-8", "ar", "LANGUAGE"), "ar");
+  // Without ARGVUS_LANGUAGE the interface language is the regional locale.
+  assert_eq!(value("de_DE.UTF-8", "de_DE.UTF-8", "LANGUAGE"), "de_DE");
+}
+
+#[test]
 fn app_language_overrides_catalog_detection_without_replacing_regional_locale() {
   let _guard = env_lock().lock().unwrap();
   let root = root();

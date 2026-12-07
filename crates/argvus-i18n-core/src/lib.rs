@@ -387,6 +387,30 @@ pub fn user_regional_locale() -> String {
     .unwrap_or_else(|| "en_US.UTF-8".into())
 }
 
+/// The gettext variables of the user's saved language, as the session
+/// exports them at login (`locale_apply` in argvus-session). Applications
+/// started with them, such as Nautilus, follow a language change made during
+/// the session.
+pub fn user_gettext_environment() -> Vec<(String, String)> {
+  gettext_environment(&user_regional_locale(), &user_locale())
+}
+
+/// `LANG` and `LC_MESSAGES` keep the regional locale; `LANGUAGE` picks the
+/// translations from the interface language (`pt-BR` becomes `pt_BR`, an
+/// encoding suffix is dropped).
+pub fn gettext_environment(regional_locale: &str, language: &str) -> Vec<(String, String)> {
+  let language = language
+    .split('.')
+    .next()
+    .unwrap_or(language)
+    .replace('-', "_");
+  vec![
+    ("LANG".to_owned(), regional_locale.to_owned()),
+    ("LC_MESSAGES".to_owned(), regional_locale.to_owned()),
+    ("LANGUAGE".to_owned(), language),
+  ]
+}
+
 pub fn detect_locale_from(root: &Path) -> String {
   resolve_locale(root, &user_locale()).unwrap_or_else(|| FALLBACK_LOCALE.to_owned())
 }

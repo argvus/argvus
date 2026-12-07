@@ -35,6 +35,17 @@ pub fn run(arguments: &[String]) -> ExitCode {
       println!("{}", detect_locale_from(&root));
       ExitCode::SUCCESS
     }
+    Some("environment") => {
+      // The gettext variables of the saved language, for long-running shells
+      // that start applications after the language changed.
+      let environment: serde_json::Map<String, serde_json::Value> =
+        argvus_i18n::user_gettext_environment()
+          .into_iter()
+          .map(|(name, value)| (name, value.into()))
+          .collect();
+      println!("{}", serde_json::Value::Object(environment));
+      ExitCode::SUCCESS
+    }
     Some("list") => {
       for locale in discover_locales(&root) {
         println!("{}\t{}\t{}", locale.locale, locale.name, locale.native_name);
@@ -55,7 +66,7 @@ pub fn run(arguments: &[String]) -> ExitCode {
     },
     _ => {
       eprintln!(
-        "usage: argvus-i18n <get DOMAIN KEY [name=value ...]|locale|list|validate [LOCALE]>"
+        "usage: argvus-i18n <get DOMAIN KEY [name=value ...]|locale|environment|list|validate [LOCALE]>"
       );
       ExitCode::from(2)
     }
