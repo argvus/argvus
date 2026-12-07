@@ -139,6 +139,7 @@ pub(crate) fn run() -> io::Result<()> {
   let mut client_refresh = engine.refresh_clients();
   let mut refreshed_at = Instant::now();
   let mut application = None::<thread::JoinHandle<bool>>;
+  let mut initial_search_pending = false;
   install_panic_hook();
   let mut terminal = TerminalGuard::new()?;
   let mut dirty = true;
@@ -186,7 +187,11 @@ pub(crate) fn run() -> io::Result<()> {
           }
           let initial = state.settings.is_none();
           state.settings = Some(settings);
-          if initial || locale_changed {
+          if initial && !client_refresh.is_finished() {
+            // The first answer waits for the application list, so it is not
+            // drawn once without applications and again with them.
+            initial_search_pending = true;
+          } else if initial || locale_changed {
             state.search(&engine);
           }
         }
@@ -214,13 +219,22 @@ pub(crate) fn run() -> io::Result<()> {
       }
       dirty = true;
     }
+    if initial_search_pending && client_refresh.is_finished() {
+      initial_search_pending = false;
+      state.search(&engine);
+    }
     if dirty {
       terminal
         .terminal_mut()
         .draw(|frame| view::draw(frame, &theme, &state, lang, hints, settings_labels))?;
       dirty = false;
     }
-    if !event::poll(Duration::from_millis(70))? {
+    // Engine answers are read between key polls: poll briefly while one is
+    // expected, so results are drawn as soon as they arrive.
+    let awaiting_engine =
+      initial_search_pending || state.settings.is_none() || state.shown_sequence != state.sequence;
+    let poll_interval = Duration::from_millis(if awaiting_engine { 8 } else { 70 });
+    if !event::poll(poll_interval)? {
       continue;
     }
     let key = match event::read()? {

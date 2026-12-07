@@ -162,14 +162,16 @@ fn serve(localize: fn(&mut [Entry], &str)) -> Result<(), String> {
   let mut file_results = Vec::new();
   let mut recent_order = crate::usage::recent_order().unwrap_or_default();
   let mut last = Instant::now();
-  let mut checked = Instant::now();
+  // `None` asks for the update and language check on the next turn: a resumed
+  // engine may have slept through a package upgrade or a language change.
+  let mut checked = Some(Instant::now());
   let mut current = Request::default();
   let mut devices: Option<Vec<Entry>> = None;
   let mut visible: Vec<Entry> = Vec::new();
   let mut reported_sequence = None;
   ready(&settings, language);
   loop {
-    if !suspended && checked.elapsed() > CHECK_INTERVAL {
+    if !suspended && checked.is_none_or(|checked| checked.elapsed() > CHECK_INTERVAL) {
       // Pacman replaces the executable while the old process is still running.
       // Wait for the replacement to exist before asking Quickshell to restart us.
       if let (Some(path), Some(running)) = (&executable_path, &running_executable)
@@ -186,7 +188,7 @@ fn serve(localize: fn(&mut [Entry], &str)) -> Result<(), String> {
         search_stop.store(true, Ordering::Relaxed);
         search_pending = true;
       }
-      checked = Instant::now();
+      checked = Some(Instant::now());
       let next_language = providers::language();
       if next_language != language {
         language = next_language;
@@ -201,10 +203,13 @@ fn serve(localize: fn(&mut [Entry], &str)) -> Result<(), String> {
         ready(&settings, language);
       }
     }
-    if suspended && !index_busy {
-      break;
-    }
-    if !suspended && !busy && (pending || last.elapsed() > REFRESH_INTERVAL) {
+    // Provider commands start only after the first answer of an opening, so
+    // they do not compete with the first frame for the CPU.
+    if !suspended
+      && !busy
+      && reported_sequence.is_some()
+      && (pending || last.elapsed() > REFRESH_INTERVAL)
+    {
       active_stop = Arc::new(AtomicBool::new(false));
       refresh(sender.clone(), settings.clone(), Arc::clone(&active_stop));
       pending = false;
@@ -256,10 +261,19 @@ fn serve(localize: fn(&mut [Entry], &str)) -> Result<(), String> {
         });
       }
     }
-    let message = match receiver.recv_timeout(Duration::from_millis(100)) {
-      Ok(message) => message,
-      Err(mpsc::RecvTimeoutError::Timeout) => continue,
-      Err(_) => break,
+    // A suspended engine stays resident for the next opening and sleeps until
+    // a message arrives; the periodic checks only matter while it is visible.
+    let message = if suspended {
+      match receiver.recv() {
+        Ok(message) => message,
+        Err(_) => break,
+      }
+    } else {
+      match receiver.recv_timeout(Duration::from_millis(100)) {
+        Ok(message) => message,
+        Err(mpsc::RecvTimeoutError::Timeout) => continue,
+        Err(_) => break,
+      }
     };
     let mut redraw = current.op == "query" && !suspended;
     match message {
@@ -346,7 +360,10 @@ fn serve(localize: fn(&mut [Entry], &str)) -> Result<(), String> {
           }
         }
         "query" => {
-          suspended = false;
+          if suspended {
+            suspended = false;
+            checked = None;
+          }
           redraw = true;
           current = request;
           file_results.clear();
@@ -480,12 +497,26 @@ fn serve(localize: fn(&mut [Entry], &str)) -> Result<(), String> {
                   Action::Window(_) if !entry.usage_id.is_empty() => Some(entry.usage_id.as_str()),
                   _ => None,
                 };
+                // The frontend launches the application as soon as it reads
+                // this event; the durable history write follows it. The
+                // environment carries the language saved now, which the
+                // long-running frontend did not inherit when the language
+                // changed during the session.
+                let environment: serde_json::Map<String, serde_json::Value> =
+                  argvus_i18n::user_gettext_environment()
+                    .into_iter()
+                    .map(|(name, value)| (name, value.into()))
+                    .collect();
+                emit(json!({
+                  "event": "activate",
+                  "action": entry.action,
+                  "environment": environment,
+                }));
                 if let Some(application_id) = application_id
                   && let Err(error) = crate::usage::record(application_id)
                 {
                   eprintln!("launcher usage history: {error}");
                 }
-                emit(json!({"event":"activate","action":entry.action}));
                 redraw = false;
               }
               Action::Window(_) => {

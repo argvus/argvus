@@ -19,6 +19,99 @@ fn executable(path: &Path, source: &str) {
 }
 
 #[test]
+fn application_activation_carries_the_language_saved_during_the_session() {
+  let temporary = tempfile::tempdir().unwrap();
+  let config = temporary.path().join("config");
+  fs::create_dir_all(config.join("argvus/config")).unwrap();
+  fs::write(
+    config.join("argvus/config/launcher.json"),
+    r#"{"sources":["applications"],"recent_files":false,"index_enabled":false}"#,
+  )
+  .unwrap();
+  let mut child = Command::new(env!("CARGO_BIN_EXE_argvus"))
+    .args(["launcher-engine", "serve"])
+    .env("HOME", temporary.path())
+    .env("ARGVUS_CONFIG_HOME", &config)
+    .env("XDG_CONFIG_HOME", &config)
+    .env_remove("ARGVUS_CONFIG_BIN")
+    .env("XDG_CACHE_HOME", temporary.path().join("cache"))
+    .env("ARGVUS_I18N_DIR", "../../resources/locales")
+    // The engine started in English; the language changes afterwards.
+    .env("LANG", "en_US.UTF-8")
+    .env("LANGUAGE", "en_US")
+    .stdin(Stdio::piped())
+    .stdout(Stdio::piped())
+    .stderr(Stdio::null())
+    .spawn()
+    .unwrap();
+  fs::write(
+    config.join("locale.conf"),
+    "LANG=en_US.UTF-8\nARGVUS_LANGUAGE=pt-BR\n",
+  )
+  .unwrap();
+  let mut input = child.stdin.take().unwrap();
+  let (sender, receiver) = mpsc::channel();
+  let output = child.stdout.take().unwrap();
+  std::thread::spawn(move || {
+    for line in BufReader::new(output).lines() {
+      let Ok(value) = serde_json::from_str::<Value>(&line.unwrap()) else {
+        continue;
+      };
+      if sender.send(value).is_err() {
+        break;
+      }
+    }
+  });
+  let application = json!({
+    "id": "application:argvus-language-probe.desktop",
+    "title": "Language Probe",
+    "category": "applications",
+    "action": {"kind": "application", "value": "argvus-language-probe.desktop"},
+  });
+  for request in [
+    json!({"op":"clients","entries":[application]}),
+    json!({"op":"query","sequence":1,"query":"language probe","category":"applications"}),
+  ] {
+    writeln!(input, "{request}").unwrap();
+  }
+  let result = (|| {
+    loop {
+      let value = receiver
+        .recv_timeout(Duration::from_secs(5))
+        .map_err(|error| error.to_string())?;
+      if value["event"] == "results"
+        && value["sequence"] == 1
+        && value["entries"]
+          .as_array()
+          .is_some_and(|entries| !entries.is_empty())
+      {
+        let id = value["entries"][0]["id"].clone();
+        writeln!(input, "{}", json!({"op":"activate","id":id})).unwrap();
+        break;
+      }
+    }
+    loop {
+      let value = receiver
+        .recv_timeout(Duration::from_secs(5))
+        .map_err(|error| error.to_string())?;
+      if value["event"] == "activate" {
+        let environment = &value["environment"];
+        if environment["LANGUAGE"] != "pt_BR"
+          || environment["LANG"] != "en_US.UTF-8"
+          || environment["LC_MESSAGES"] != "en_US.UTF-8"
+        {
+          return Err(format!("unexpected environment: {environment}"));
+        }
+        return Ok(());
+      }
+    }
+  })();
+  let _ = child.kill();
+  let _ = child.wait();
+  result.unwrap();
+}
+
+#[test]
 fn tui_application_survives_terminal_shutdown() -> io::Result<()> {
   let temporary = tempfile::tempdir()?;
   let root = temporary.path();
@@ -337,8 +430,15 @@ fn universal_session_isolates_failed_providers_and_keeps_query_sequences() {
         break;
       }
     }
+    // The opener runs detached: the launcher closes once it started, and the
+    // opened file is recorded a moment later.
+    let opened = root.join("opened");
+    let deadline = std::time::Instant::now() + Duration::from_secs(5);
+    while !opened.exists() && std::time::Instant::now() < deadline {
+      std::thread::sleep(Duration::from_millis(10));
+    }
     assert_eq!(
-      fs::read_to_string(root.join("opened")).unwrap(),
+      fs::read_to_string(&opened).unwrap(),
       document.to_string_lossy()
     );
     writeln!(input, "{}", json!({"op":"clear_index"})).unwrap();
@@ -351,12 +451,27 @@ fn universal_session_isolates_failed_providers_and_keeps_query_sequences() {
       }
     }
     assert!(!root.join("cache/argvus/launcher/index.sqlite3").exists());
+    // A suspended engine stays resident for the next opening and answers the
+    // query that resumes it.
     writeln!(input, "{}", json!({"op":"suspend"})).unwrap();
+    match receiver.recv_timeout(Duration::from_millis(300)) {
+      Err(mpsc::RecvTimeoutError::Disconnected) => {
+        return Err("launcher exited on suspend".into());
+      }
+      Ok(_) | Err(mpsc::RecvTimeoutError::Timeout) => {}
+    }
+    writeln!(
+      input,
+      "{}",
+      json!({"op":"query","sequence":15,"query":"relatorio","category":""})
+    )
+    .unwrap();
     loop {
-      match receiver.recv_timeout(Duration::from_secs(5)) {
-        Ok(_) => {}
-        Err(mpsc::RecvTimeoutError::Disconnected) => break,
-        Err(error) => return Err(format!("launcher did not exit on suspend: {error}")),
+      let value = receiver
+        .recv_timeout(Duration::from_secs(5))
+        .map_err(|error| format!("suspended launcher did not resume: {error}"))?;
+      if value["event"] == "results" && value["sequence"] == 15 {
+        break;
       }
     }
     Ok::<_, String>(())

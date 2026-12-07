@@ -17,6 +17,7 @@ use std::io::{self, IsTerminal};
 use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode, Stdio};
+use std::sync::OnceLock;
 
 /// The options of one launch.
 struct Options {
@@ -330,16 +331,27 @@ fn argvus_on_path() -> bool {
 }
 
 /// A configuration value of `argvus config get`, or empty when it fails.
+/// One effective configuration value, formatted as `argvus config get POINTER
+/// --effective --raw` prints it. The document is read once per process, in
+/// place of one `argvus config` process for every value.
 fn config_value(pointer: &str) -> String {
-  let output = Command::new("argvus")
-    .args(["config", "get", pointer, "--effective", "--raw"])
-    .stderr(Stdio::null())
-    .output();
-  match output {
-    Ok(output) if output.status.success() => String::from_utf8_lossy(&output.stdout)
-      .trim_end_matches('\n')
-      .to_string(),
-    _ => String::new(),
+  static DOCUMENT: OnceLock<Option<argvus_config_core::ConfigDocument>> = OnceLock::new();
+  let document = DOCUMENT.get_or_init(|| {
+    argvus_config_core::ConfigStore::from_environment()
+      .and_then(|store| store.load_effective())
+      .ok()
+  });
+  let Some(document) = document else {
+    return String::new();
+  };
+  raw_value(document.get(pointer))
+}
+
+fn raw_value(value: Option<&serde_json::Value>) -> String {
+  match value {
+    Some(serde_json::Value::String(text)) => text.clone(),
+    Some(other) => other.to_string(),
+    None => serde_json::Value::Null.to_string(),
   }
 }
 
@@ -459,8 +471,12 @@ fn runtime_kitty_config(options: &Options, selection: Selection) -> Result<PathB
   Ok(destination)
 }
 
-/// Writes a file, creating its directory first.
+/// Writes a file, creating its directory first. A file that already holds
+/// `content` is left alone: most windows open with an unchanged profile.
 fn write_file(path: &Path, content: &str) -> Result<(), ExitCode> {
+  if fs::read(path).is_ok_and(|current| current == content.as_bytes()) {
+    return Ok(());
+  }
   if let Some(parent) = path.parent() {
     fs::create_dir_all(parent).map_err(|_| ExitCode::from(1))?;
   }
@@ -475,7 +491,15 @@ fn write_file(path: &Path, content: &str) -> Result<(), ExitCode> {
 
 #[cfg(test)]
 mod tests {
-  use super::parse;
+  use super::{parse, raw_value};
+
+  #[test]
+  fn raw_values_match_the_config_command_output() {
+    assert_eq!(raw_value(Some(&serde_json::json!("15"))), "15");
+    assert_eq!(raw_value(Some(&serde_json::json!(true))), "true");
+    assert_eq!(raw_value(Some(&serde_json::json!(15))), "15");
+    assert_eq!(raw_value(None), "null");
+  }
 
   fn arguments(values: &[&str]) -> Vec<String> {
     values.iter().map(|value| value.to_string()).collect()

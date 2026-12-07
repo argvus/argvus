@@ -1,10 +1,18 @@
 //! Adapters for existing ARGVUS contracts. Provider failures are isolated.
 use crate::search::{Action, Entry};
 use argvus_i18n::{Lang, tr};
-use std::{path::PathBuf, process::Command};
+use std::{
+  os::unix::process::CommandExt,
+  path::PathBuf,
+  process::{Command, Stdio},
+};
 
+/// The launcher catalog for the user's ARGVUS language. It resolves the
+/// locale directly, without loading the Control Center catalog first.
 pub fn language() -> Lang {
-  Lang::for_domain(&Lang::detect().locale(), "launcher")
+  let locale = argvus_i18n::resolve_installed_locale(&argvus_i18n::user_locale())
+    .unwrap_or_else(|| argvus_i18n::FALLBACK_LOCALE.to_owned());
+  Lang::for_domain(&locale, "launcher")
 }
 pub fn argvus() -> PathBuf {
   std::env::current_exe()
@@ -190,6 +198,10 @@ fn audio_backend() -> argvus_control_center_audio::backend::AudioBackend<
   )
 }
 
+/// Starts the command for an action. Window and audio actions finish at once
+/// and report their result; the others open a program that can keep running
+/// (the Control Center, an editor, a terminal or a file viewer), so they are
+/// started detached and the launcher closes as soon as the program started.
 pub fn activate(action: &Action) -> Result<(), String> {
   let mut command = Command::new(argvus());
   match action {
@@ -208,6 +220,7 @@ pub fn activate(action: &Action) -> Result<(), String> {
     }
     Action::Window(address) => {
       command.args(["windows", "activate", address]);
+      return run_to_completion(command);
     }
     Action::Help => {
       command.args(["control-center", "shortcuts", "list"]);
@@ -223,10 +236,23 @@ pub fn activate(action: &Action) -> Result<(), String> {
     }
     _ => return Err("activation belongs to the frontend".into()),
   }
+  spawn_detached(command, "action")
+}
+
+/// Opens a file with its default application. `xdg-open` runs that
+/// application in the foreground outside a known desktop, so waiting for it
+/// would keep the launcher open until the viewer exits.
+pub fn open_file(path: &std::path::Path) -> Result<(), String> {
+  let mut command = Command::new("xdg-open");
+  command.arg(path);
+  spawn_detached(command, "xdg-open")
+}
+
+fn run_to_completion(mut command: Command) -> Result<(), String> {
   let status = command
-    .stdout(std::process::Stdio::null())
-    .stderr(std::process::Stdio::null())
-    .stdin(std::process::Stdio::null())
+    .stdout(Stdio::null())
+    .stderr(Stdio::null())
+    .stdin(Stdio::null())
     .status()
     .map_err(|e| e.to_string())?;
   if status.success() {
@@ -236,17 +262,29 @@ pub fn activate(action: &Action) -> Result<(), String> {
   }
 }
 
-pub fn open_file(path: &std::path::Path) -> Result<(), String> {
-  let status = Command::new("xdg-open")
-    .arg(path)
-    .stdin(std::process::Stdio::null())
-    .stdout(std::process::Stdio::null())
-    .stderr(std::process::Stdio::null())
-    .status()
-    .map_err(|error| error.to_string())?;
-  if status.success() {
-    Ok(())
-  } else {
-    Err(format!("xdg-open exited with {status}"))
+/// Starts `command` in a new session and returns once it runs. A thread
+/// collects its exit status, so the resident engine keeps no zombie, and a
+/// late failure is logged because the launcher has already closed.
+fn spawn_detached(mut command: Command, label: &'static str) -> Result<(), String> {
+  command
+    .stdin(Stdio::null())
+    .stdout(Stdio::null())
+    .stderr(Stdio::null());
+  // SAFETY: setsid is async-signal-safe and runs in the child before exec.
+  // The program must outlive a terminal launcher without its controlling TTY.
+  unsafe {
+    command.pre_exec(|| {
+      if libc::setsid() < 0 {
+        return Err(std::io::Error::last_os_error());
+      }
+      Ok(())
+    });
   }
+  let mut child = command.spawn().map_err(|error| error.to_string())?;
+  std::thread::spawn(move || match child.wait() {
+    Ok(status) if !status.success() => eprintln!("launcher {label}: exited with {status}"),
+    Ok(_) => {}
+    Err(error) => eprintln!("launcher {label}: {error}"),
+  });
+  Ok(())
 }

@@ -691,10 +691,57 @@ fn recent_with(
   else {
     return Vec::new();
   };
-  let Ok(contents) = fs::read(data.join("recently-used.xbel")) else {
+  recent_bookmarks(&data.join("recently-used.xbel"))
+    .into_iter()
+    .filter(|path| valid_path(path, settings, roots, system))
+    .collect()
+}
+
+/// The parsed bookmark list of one `recently-used.xbel`, with the file
+/// metadata it was read from.
+struct RecentBookmarks {
+  source: PathBuf,
+  modified: Option<std::time::SystemTime>,
+  length: u64,
+  paths: Vec<PathBuf>,
+}
+
+/// Local paths listed in `recently-used.xbel`, in file order. The file is
+/// parsed again only when its modification time or size changes, because a
+/// search runs on every typed character.
+fn recent_bookmarks(source: &Path) -> Vec<PathBuf> {
+  static CACHE: std::sync::Mutex<Option<RecentBookmarks>> = std::sync::Mutex::new(None);
+  let Ok(metadata) = fs::metadata(source) else {
     return Vec::new();
   };
-  let mut reader = quick_xml::Reader::from_reader(contents.as_slice());
+  let modified = metadata.modified().ok();
+  let length = metadata.len();
+  let mut cache = CACHE
+    .lock()
+    .unwrap_or_else(std::sync::PoisonError::into_inner);
+  if let Some(cached) = cache.as_ref()
+    && cached.source == source
+    && cached.modified.is_some()
+    && cached.modified == modified
+    && cached.length == length
+  {
+    return cached.paths.clone();
+  }
+  let Ok(contents) = fs::read(source) else {
+    return Vec::new();
+  };
+  let paths = parse_bookmarks(&contents);
+  *cache = Some(RecentBookmarks {
+    source: source.to_path_buf(),
+    modified,
+    length,
+    paths: paths.clone(),
+  });
+  paths
+}
+
+fn parse_bookmarks(contents: &[u8]) -> Vec<PathBuf> {
+  let mut reader = quick_xml::Reader::from_reader(contents);
   let mut paths = Vec::new();
   loop {
     match reader.read_event() {
@@ -708,7 +755,6 @@ fn recent_with(
             .decoded_and_normalized_value(quick_xml::XmlVersion::default(), reader.decoder())
             && let Ok(url) = url::Url::parse(&value)
             && let Ok(path) = url.to_file_path()
-            && valid_path(&path, settings, roots, system)
           {
             paths.push(path);
           }
@@ -760,5 +806,23 @@ mod tests {
       )
       .unwrap();
     assert_eq!(matches, 1);
+  }
+
+  #[test]
+  fn recent_bookmarks_follow_changes_to_the_bookmark_file() {
+    let temporary = tempfile::tempdir().unwrap();
+    let source = temporary.path().join("recently-used.xbel");
+    let bookmark = |href: &str| {
+      format!("<?xml version=\"1.0\"?><xbel><bookmark href=\"{href}\"></bookmark></xbel>")
+    };
+    fs::write(&source, bookmark("file:///tmp/first.txt")).unwrap();
+    assert_eq!(recent_bookmarks(&source), [PathBuf::from("/tmp/first.txt")]);
+    fs::write(&source, bookmark("file:///tmp/second-file.txt")).unwrap();
+    assert_eq!(
+      recent_bookmarks(&source),
+      [PathBuf::from("/tmp/second-file.txt")]
+    );
+    fs::remove_file(&source).unwrap();
+    assert!(recent_bookmarks(&source).is_empty());
   }
 }
