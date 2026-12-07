@@ -5,6 +5,7 @@
   "theme": "native",
   "alignment": "center",
   "position": "bottom",
+  "tile_mode": false,
   "visibility": "always_visible",
   "icon_size": 48,
   "magnification": true,

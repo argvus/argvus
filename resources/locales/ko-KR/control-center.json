@@ -54,6 +54,7 @@
   "control_center.dodge_any": "모든 창",
   "control_center.dodge_maximized": "최대화된 창",
   "control_center.dock_pinned": "고정 앱",
+  "control_center.dock_tile_mode": "Tile Windows에서 표시",
   "control_center.dock_hide_delay": "숨기기 지연(ms)",
   "control_center.dock_settings": "독 설정",
   "control_center.dock_alignment": "정렬",

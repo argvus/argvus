@@ -54,6 +54,7 @@
   "control_center.dodge_any": "कोई भी विंडो",
   "control_center.dodge_maximized": "अधिकतम विंडो",
   "control_center.dock_pinned": "पिन किए गए ऐप",
+  "control_center.dock_tile_mode": "Tile Windows में दिखाएँ",
   "control_center.dock_hide_delay": "छिपाने का विलंब (मिलीसेकंड)",
   "control_center.dock_settings": "डॉक सेटिंग",
   "control_center.dock_alignment": "संरेखण",

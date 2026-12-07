@@ -54,6 +54,7 @@
   "control_center.dodge_any": "Herhangi bir pencere",
   "control_center.dodge_maximized": "Büyütülmüş pencereler",
   "control_center.dock_pinned": "Sabitlenmiş uygulamalar",
+  "control_center.dock_tile_mode": "Tile Windows modunda göster",
   "control_center.dock_hide_delay": "Gizleme gecikmesi (ms)",
   "control_center.dock_settings": "Dock ayarları",
   "control_center.dock_alignment": "Hizalama",

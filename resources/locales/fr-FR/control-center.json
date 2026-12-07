@@ -54,6 +54,7 @@
   "control_center.dodge_any": "Toute fenêtre",
   "control_center.dodge_maximized": "Fenêtres maximisées",
   "control_center.dock_pinned": "Applications épinglées",
+  "control_center.dock_tile_mode": "Afficher dans Tile Windows",
   "control_center.dock_hide_delay": "Délai de masquage (ms)",
   "control_center.dock_settings": "Paramètres du Dock",
   "control_center.dock_alignment": "Alignement",

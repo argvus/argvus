@@ -8,6 +8,13 @@ struct Setting {
 }
 
 const SETTINGS: &[Setting] = &[
+  // Floating Windows always shows the Dock; this only opts Tile Windows in.
+  Setting {
+    key: "tile_mode",
+    label: "dock_tile_mode",
+    values: &["false", "true"],
+    default: 0,
+  },
   Setting {
     key: "all_workspaces",
     label: "dock_workspace_scope",

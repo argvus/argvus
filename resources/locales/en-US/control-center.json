@@ -54,6 +54,7 @@
   "control_center.dodge_any": "Any window",
   "control_center.dodge_maximized": "Maximized windows",
   "control_center.dock_pinned": "Pinned applications",
+  "control_center.dock_tile_mode": "Show in Tile Windows",
   "control_center.dock_hide_delay": "Hide delay (ms)",
   "control_center.dock_settings": "Dock Settings",
   "control_center.dock_alignment": "Alignment",

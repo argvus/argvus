@@ -8,6 +8,9 @@
     "dock": {
       "type": "object",
       "properties": {
+        "tile_mode": {
+          "type": "boolean"
+        },
         "position": {
           "enum": [
             "top",

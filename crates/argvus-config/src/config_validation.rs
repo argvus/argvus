@@ -854,7 +854,7 @@ pub(super) fn validate_dock(document: &ConfigDocument) -> ConfigResult<()> {
         "reveal_delay" => value.as_u64().is_some_and(|n| n <= 3000),
         "current_monitor" | "keyboard_reveal" | "drag_visible" | "menu_visible"
         | "fullscreen_hide" | "window_count" | "all_workspaces" | "group_windows"
-        | "picker_hover" => value.is_boolean(),
+        | "picker_hover" | "tile_mode" => value.is_boolean(),
         "indicator_style" => value.as_str().is_some_and(|s| {
           matches!(
             s,
@@ -934,5 +934,16 @@ mod tests {
       settings["docklets"],
       serde_json::json!(["devices", "clipboard"])
     );
+    assert_eq!(settings["tile_mode"], serde_json::json!(false));
+  }
+
+  #[test]
+  fn dock_tile_mode_must_be_boolean() {
+    let mut document = ConfigDocument::default();
+    document
+      .sections
+      .insert("dock".into(), serde_json::json!({ "tile_mode": "yes" }));
+
+    assert!(validate_dock(&document).is_err());
   }
 }

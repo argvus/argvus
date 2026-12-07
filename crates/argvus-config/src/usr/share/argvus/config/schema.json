@@ -9,6 +9,7 @@
       "type": "object",
       "properties": {
         "position": { "enum": ["top", "bottom", "left", "right"] },
+        "tile_mode": { "type": "boolean" },
         "theme": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$" },
         "alignment": { "enum": ["start", "center", "end", "fill"] },
         "visibility": { "enum": ["always_visible", "auto_hide", "intelligent_hide", "dodge_active", "dodge_any", "dodge_maximized"] },

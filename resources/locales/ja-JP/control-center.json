@@ -54,6 +54,7 @@
   "control_center.dodge_any": "すべてのウィンドウ",
   "control_center.dodge_maximized": "最大化ウィンドウ",
   "control_center.dock_pinned": "固定アプリ",
+  "control_center.dock_tile_mode": "Tile Windows で表示",
   "control_center.dock_hide_delay": "非表示の遅延（ミリ秒）",
   "control_center.dock_settings": "Dock 設定",
   "control_center.dock_alignment": "配置",

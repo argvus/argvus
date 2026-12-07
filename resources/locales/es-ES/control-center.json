@@ -54,6 +54,7 @@
   "control_center.dodge_any": "Cualquier ventana",
   "control_center.dodge_maximized": "Ventanas maximizadas",
   "control_center.dock_pinned": "Aplicaciones fijadas",
+  "control_center.dock_tile_mode": "Mostrar en Tile Windows",
   "control_center.dock_hide_delay": "Retardo al ocultar (ms)",
   "control_center.dock_settings": "Ajustes del Dock",
   "control_center.dock_alignment": "Alineación",

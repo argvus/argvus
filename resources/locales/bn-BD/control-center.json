@@ -54,6 +54,7 @@
   "control_center.dodge_any": "যেকোনো উইন্ডো",
   "control_center.dodge_maximized": "সর্বাধিক আকারের উইন্ডো",
   "control_center.dock_pinned": "পিন করা অ্যাপ",
+  "control_center.dock_tile_mode": "Tile Windows-এ দেখান",
   "control_center.dock_hide_delay": "লুকানোর বিলম্ব (মিলিসেকেন্ড)",
   "control_center.dock_settings": "ডক সেটিংস",
   "control_center.dock_alignment": "সারিবদ্ধকরণ",

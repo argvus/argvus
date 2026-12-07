@@ -54,6 +54,7 @@
   "control_center.dodge_any": "任意窗口",
   "control_center.dodge_maximized": "最大化窗口",
   "control_center.dock_pinned": "固定应用",
+  "control_center.dock_tile_mode": "在 Tile Windows 中显示",
   "control_center.dock_hide_delay": "隐藏延迟（毫秒）",
   "control_center.dock_settings": "程序坞设置",
   "control_center.dock_alignment": "对齐",

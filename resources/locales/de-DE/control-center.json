@@ -54,6 +54,7 @@
   "control_center.dodge_any": "Jedes Fenster",
   "control_center.dodge_maximized": "Maximierte Fenster",
   "control_center.dock_pinned": "Angeheftete Anwendungen",
+  "control_center.dock_tile_mode": "In Tile Windows anzeigen",
   "control_center.dock_hide_delay": "Ausblendverzögerung (ms)",
   "control_center.dock_settings": "Dock-Einstellungen",
   "control_center.dock_alignment": "Ausrichtung",

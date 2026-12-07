@@ -54,6 +54,7 @@
   "control_center.dodge_any": "Любое окно",
   "control_center.dodge_maximized": "Развёрнутые окна",
   "control_center.dock_pinned": "Закреплённые приложения",
+  "control_center.dock_tile_mode": "Показывать в Tile Windows",
   "control_center.dock_hide_delay": "Задержка скрытия (мс)",
   "control_center.dock_settings": "Настройки дока",
   "control_center.dock_alignment": "Выравнивание",

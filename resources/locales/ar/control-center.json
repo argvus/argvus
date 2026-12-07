@@ -54,6 +54,7 @@
   "control_center.dodge_any": "أي نافذة",
   "control_center.dodge_maximized": "النوافذ المكبرة",
   "control_center.dock_pinned": "التطبيقات المثبتة",
+  "control_center.dock_tile_mode": "إظهار في Tile Windows",
   "control_center.dock_hide_delay": "مهلة الإخفاء (مللي ثانية)",
   "control_center.dock_settings": "إعدادات الشريط",
   "control_center.dock_alignment": "المحاذاة",
