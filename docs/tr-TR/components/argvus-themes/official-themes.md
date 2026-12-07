@@ -46,7 +46,6 @@ Modu değiştirmek için **Kontrol Merkezi → Görünüm → Mod**'u açın ve 
 | Monokai Koyu | `argvus-theme-monokai-dark` | `#78DCE8` |
 | Bayan Sis | `argvus-theme-lady-mist` | `#354B78` |
 | Amélie Dark | `argvus-theme-amelie-dark` | `#FAA2CA` |
-| Doctor Doom Dark | `argvus-theme-doctor-doom-dark` | `#4ADE80` |
 
 ## Işık temaları
 

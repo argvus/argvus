@@ -46,7 +46,6 @@ description: سرکاری ARGVUS تھیم کیٹلاگ، ڈیفالٹ ہائی �
 | مونوکائی ڈارک | `argvus-theme-monokai-dark ` | `#78DCE8` |
 | لیڈی مسٹ | `argvus-theme-lady-mist ` | `#354B78` |
 | Amélie Dark | `argvus-theme-amelie-dark` | `#FAA2CA` |
-| Doctor Doom Dark | `argvus-theme-doctor-doom-dark` | `#4ADE80` |
 
 ## ہلکے تھیمز
 

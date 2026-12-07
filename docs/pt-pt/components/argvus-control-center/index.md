@@ -3,7 +3,7 @@ title: Centro de Controlo
 description: Configure as partes persistentes do seu desktop ARGVUS.
 ---
 
-Os papéis de parede do Doctor Doom Dark ficam em **Papéis de parede → Arte → Escuro**. A mudança de tema usa a imagem indicada no manifesto.
+A mudança de tema usa a imagem indicada no manifesto.
 
 O Control Center é a aplicação de definições do ARGVUS, com navegação orientada ao teclado. Use-o quando quiser configurar o desktop, e não apenas executar uma ação pontual.
 

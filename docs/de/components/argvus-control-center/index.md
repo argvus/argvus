@@ -3,7 +3,7 @@ title: Kontrollzentrum
 description: Konfigurieren Sie die persistenten Teile Ihres ARGVUS-Desktops.
 ---
 
-Die Bilder von Doctor Doom Dark stehen unter **Hintergrundbilder → Kunst → Dunkel**. Beim Themenwechsel gilt das im Manifest angegebene Bild.
+Beim Themenwechsel gilt das im Manifest angegebene Bild.
 Das Kontrollzentrum ist ARGVUS' Tastatur-zuerst Einstellungsanwendung. Verwenden Sie es, wenn Sie den Desktop konfigurieren möchten, anstatt eine einmalige Aktion auszuführen.
 
 Mit `/` im Control Center, außer auf Über und ARGVUS Welcome suchen, mit ↑ und ↓ ein Ziel auswählen und mit Enter öffnen. Die Fußzeile zeigt `/ Suchen`. Auf Seiten mit lokalem Filter öffnet Ctrl+F diesen Filter und `/` die globale Suche.

@@ -3,7 +3,7 @@ title: Centro de control
 description: Configure las partes persistentes de su escritorio ARGVUS.
 ---
 
-Los fondos de Doctor Doom Dark están en **Fondos de pantalla → Arte → Oscuro**. Al cambiar de tema se usa la imagen de su manifiesto.
+Al cambiar de tema se usa la imagen de su manifiesto.
 El Centro de Control es la aplicación de configuración de ARGVUS diseñada para usar principalmente con el teclado. Úsalo cuando quieras configurar el escritorio en lugar de realizar una acción única.
 
 Pulsa `/` para buscar en Control Center, excepto en Acerca de y ARGVUS Welcome. Selecciona el destino con ↑ y ↓ y ábrelo con Enter. El pie muestra `/ Buscar`. En páginas con filtro local, Ctrl+F abre ese filtro y `/` abre la búsqueda global.

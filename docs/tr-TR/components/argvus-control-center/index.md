@@ -3,7 +3,7 @@ title: Kontrol Merkezi
 description: ARGVUS masaüstünüzün kalıcı bölümlerini yapılandırın.
 ---
 
-Doctor Doom Dark duvar kâğıtları **Duvar Kâğıtları → Sanat → Koyu** bölümündedir. Tema değiştirilirken bildirgede belirtilen görsel kullanılır.
+Tema değiştirilirken bildirgede belirtilen görsel kullanılır.
 
 Kontrol Merkezi, ARGVUS'un klavye öncelikli ayarlar uygulamasıdır. Tek seferlik bir işlem gerçekleştirmek yerine masaüstünü yapılandırmak istediğinizde bunu kullanın.
 
