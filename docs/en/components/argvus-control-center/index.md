@@ -230,7 +230,7 @@ This card lists Language (the ARGVUS interface language), Regional Locale, Time 
 
 The language list discovers installed catalogs and shows native names for all 18 supported ARGVUS interface languages. Interface language does not depend on generated system locales.
 
-**Preferences > Language & Region > Language** saves `ARGVUS_LANGUAGE` in `$XDG_CONFIG_HOME/locale.conf` (default `~/.config/locale.conf`), for example `ARGVUS_LANGUAGE=pt-PT`. It changes ARGVUS applications and surfaces while preserving `LANG` for regional formatting and third-party applications. The Control Panel restarts immediately; start a new session to apply the language throughout session components. Selecting an interface language does not require administrator authorization or `locale-gen`.
+**Preferences > Language & Region > Language** saves `ARGVUS_LANGUAGE` in `$XDG_CONFIG_HOME/locale.conf` (default `~/.config/locale.conf`), for example `ARGVUS_LANGUAGE=pt-PT`. It changes ARGVUS applications and surfaces while preserving `LANG` for regional formatting and third-party applications. The Control Panel, Taskbar, Widget Telemetry and Dock reload the language in place at once; start a new session to apply the language throughout session components. Selecting an interface language does not require administrator authorization or `locale-gen`.
 
 The separate **Regional Locale** preference saves `LANG` and requires a generated system locale. It controls regional formats and the language used by third-party applications. An unconfigured ARGVUS interface uses English.
 

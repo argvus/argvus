@@ -21,7 +21,7 @@ katalog terpasang dan menampilkan nama asli mereka. Ini menyimpan `ARGVUS_LANGUA
 `LANG`; menghasilkan sebuah sistem lokal tidak diperlukan. Portugis Brasil (`pt-BR`) dan
 Portugis Eropa (`pt-PT`) adalah pilihan yang terpisah.
 Pilihan tidak diubah `/etc/locale.conf` atau regional `LANG` Mengatur.
-Komentar dan pengaturan kategori regional dipertahankan. Panel Kendali dijalankan ulang
+Komentar dan pengaturan kategori regional dipertahankan. Panel Kendali, Taskbar, Widget Telemetry dan Dock langsung memuat ulang bahasa di tempat
 setelah menyimpan; memulai sesi baru untuk menerapkan bahasa di seluruh komponen sesi.
 Pengguna tak terkonfigurasi memakai bahasa Inggris. Kontrol preferensi Locale Regional terpisah
 `LANG`, format regional, dan aplikasi pihak ketiga. Pelahap log masuk berjalan
@@ -48,9 +48,12 @@ dalam konteks, terutama otentikasi, izin, dan tindakan destruktif.
 ```sh
 argvus i18n list
 argvus i18n locale
+argvus i18n environment
 argvus i18n get common welcome name=Alice
 argvus i18n validate
 ```
+
+`argvus i18n environment` mencetak objek JSON dengan `LANG` dan `LC_MESSAGES` (lokal regional) serta `LANGUAGE` (bahasa antarmuka, dengan `-` diganti `_`).
 
 `ARGVUS_I18N_DIR` memilih akar katalog alternatif untuk pengembangan dan dipentaskan
 pemeriksaan paket. Validasi memeriksa domain, kunci, nilai string, placeholder,

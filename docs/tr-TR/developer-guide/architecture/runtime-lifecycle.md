@@ -28,6 +28,10 @@ Yapılandırma değişikliği olmayan bir oturum açma, pahalı bir işi tekrarl
 - Hazırlık, `spaces-switch.sh` ve `borders-switch.sh` (`--apply-static`) yan yana çalışır: ayrık dosyalar yazar (çubukların JSONC kenar boşlukları ve etkili geometrisi ve çubukların CSS'si ve Rofi teması).- Projeksiyon, oluşturulan dosyayı yalnızca içeriği değiştiğinde yeniden yazar. Değiştirilmemiş dosyalar olduğu gibi bırakılır, bu nedenle kararlı bir oturum açma işlemi onları yeniden fsync'lemez.
 - Hazırlığın görüntüleme adımı (`argvus config display session-prepare`) yalnızca DPMS'yi ve devre dışı bırakılan çıkışları uygular: ne yeniden yansıtır ne de birleştiriciyi yeniden yükler.
 - `argvus-session-reload.service`, Hyprland'ı yalnızca projeksiyon bildiriminde etkilenen tüketiciler arasında hyprland listelendiğinde yeniden yükleyen `argvus sessionctl reload-desktop --login`'yu çalıştırır. Masaüstü bileşenleri bunu beklemez.
+- `argvus-start`, kullanıcı `hyprland.lua` dosyasını yalnızca bir kez doğrular; aynı dosya `Hyprland --verify-config` ile ikinci kez kontrol edilmez.
+- `sessionctl import-environment`, `systemctl --user show-environment` çıktısını değişken başına değil, bir kez okur.
+- Hazırlık, `xdg-user-dirs-update` komutunu diğer adımların yanında çalıştırır ve sonunda bekler. btop temasını (`argvus system-monitor`) `spaces-switch.sh` ve `borders-switch.sh` ile birlikte uygular. Zamanlama adımları `prepare.xdg-user-dirs` ve `prepare.system-monitor-theme` adlarını taşır.
+- Oturum hedefi, istediği servisleri beklemez (`DefaultDependencies=no`). `After=` içindeki hazırlık birimleri bittiğinde ulaşılır; yükleme simgesi bunun yerine duvar kağıdı ve görev çubuğu yüzeylerini bekler.
 
 Oturum döndürücü (Wayland modundaki aktarım yardımcısı), birleştirici aktarımdan  `hyprland` `argvus sessionctl ready` hedefi başlatana kadar eşlenir, böylece tek bir döndürücü tüm başlangıcı kapsar. `PartOf=`'su yoktur, çünkü yeni bir oturum açma sırasında hedefin yeniden oluşturulması onu kaldırmamalıdır; `sessionctl` bunu açıkça durdurur ve `RuntimeMaxSec=30` herhangi bir durak gelmezse bunu sonlandırır.
 

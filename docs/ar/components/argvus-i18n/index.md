@@ -48,9 +48,12 @@ Open Control Center . Preferences . Language ' Region . Language. تكتشف ا�
 ```sh
 argvus i18n list
 argvus i18n locale
+argvus i18n environment
 argvus i18n get common welcome name=Alice
 argvus i18n validate
 ```
+
+يطبع `argvus i18n environment` كائن JSON يحوي `LANG` و`LC_MESSAGES` (اللغة الإقليمية) و`LANGUAGE` (لغة الواجهة مع استبدال `-` بـ `_`).
 
 يقوم `ARGVUS_I18N_DIR` بتحديد جذر كتالوج بديل للتطوير والتنظيم
 الشيكات الحزمة. التحقق من الصحة يتحقق من المجالات، والمفاتيح، وقيم السلسلة، والعناصر النائبة،

@@ -28,6 +28,10 @@ description: 세션 시작 및 사용자 서비스 소유권.
 - Projection은 내용이 변경된 경우에만 생성된 파일을 다시 씁니다. 변경되지 않은 파일은 그대로 두므로, 안정적인 로그인에서는 다시 fsync되지 않습니다.
 - 준비 단계의 디스플레이 단계(`argvus config display session-prepare`)는 DPMS 및 비활성 출력에만 적용됩니다: 다시 투영하지도 않고 컴포지터를 재로드하지도 않습니다.
 - `argvus-session-reload.service`는 `argvus sessionctl reload-desktop --login`를 실행하며, 이는 프로젝션 매니페스트가 영향을 받는 소비자 목록에 `hyprland`를 포함할 때만 Hyprland를 다시 로드합니다. 데스크톱 구성 요소는 이를 기다리지 않습니다.
+- `argvus-start`는 사용자 `hyprland.lua`를 한 번만 검증하므로, 같은 파일을 `Hyprland --verify-config`로 두 번째 검증하지 않습니다.
+- `sessionctl import-environment`는 변수마다 읽지 않고 `systemctl --user show-environment`를 한 번만 읽습니다.
+- 준비 단계는 `xdg-user-dirs-update`를 다른 단계와 나란히 실행하고 마지막에 그 완료를 기다립니다. btop 테마(`argvus system-monitor`)는 `spaces-switch.sh` 및 `borders-switch.sh`와 나란히 적용됩니다. 타이밍 단계 이름은 `prepare.xdg-user-dirs`와 `prepare.system-monitor-theme`입니다.
+- 세션 대상은 요청한 서비스를 기다리지 않습니다(`DefaultDependencies=no`). `After=`의 준비 단위가 끝나면 도달하며, 스피너는 대신 바탕화면과 작업 표시줄 화면을 기다립니다.
 
 세션 스피너(Wayland 모드에서의 핸드오프 헬퍼)는 `argvus sessionctl ready`가 대상 시작을 완료할 때까지 컴포지터 핸드오프에서 매핑되므로, 하나의 스피너가 전체 시작을 커버합니다. 새 로그인에서 대상을 다시 생성해야 할 때 종료하면 안 되므로 `PartOf=`는 없습니다; `sessionctl`는 이를 명시적으로 중지하며, `RuntimeMaxSec=30`는 중지가 도착하지 않으면 이를 종료합니다.
 

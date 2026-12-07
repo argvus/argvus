@@ -21,7 +21,7 @@ Oluşturulan kataloglar ve yerli isimlerini gösterir. Tasarruf eder `ARGVUS_LAN
 `LANG`; Bir sistemi yerelleştirmek gerekli değildir. Brezilyalı Portekiz (İngilizce).`pt-BR`)
 Avrupa Portekiz (İngilizce)`pt-PT`) ayrı seçimlerdir.
 Tercih değişmez `/etc/locale.conf` Ya da bölgesel `LANG` ayarlayın.
-Yorumlar ve bölgesel kategori ayarları korunmuştur. Kontrol Panel yeniden başlatılıyor
+Yorumlar ve bölgesel kategori ayarları korunmuştur. Kontrol Paneli, görev çubuğu, widget telemetrisi ve Dock dili yerinde hemen yeniden yüklüyor
 Tasarrufdan sonra; oturum bileşenleri boyunca dili uygulamak için yeni bir oturum başlat.
 Yapılanmamış kullanıcılar İngilizce kullanır. Ayrı Bölgesel Yerel tercih kontrolleri
 `LANG`, bölgesel formatlama ve üçüncü taraf uygulamaları. Giriş selamlayıcı çalışır
@@ -48,9 +48,12 @@ bağlamda, özellikle kimlik doğrulama, izinler ve yıkıcı eylemler.
 ```sh
 argvus i18n list
 argvus i18n locale
+argvus i18n environment
 argvus i18n get common welcome name=Alice
 argvus i18n validate
 ```
+
+`argvus i18n environment`, `LANG` ve `LC_MESSAGES` (bölgesel yerel) ile `LANGUAGE` (arayüz dili, `-` yerine `_` kullanılır) içeren bir JSON nesnesi yazdırır.
 
 `ARGVUS_I18N_DIR`, geliştirme ve aşamalandırma için alternatif bir katalog kökü seçer
 paket kontrolleri. Doğrulama, etki alanlarını, anahtarları, dize değerlerini, yer tutucuları,

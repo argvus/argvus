@@ -48,9 +48,12 @@ trong ngữ cảnh, đặc biệt là xác thực, quyền và hành động ph�
 ```sh
 argvus i18n list
 argvus i18n locale
+argvus i18n environment
 argvus i18n get common welcome name=Alice
 argvus i18n validate
 ```
+
+`argvus i18n environment` in ra một đối tượng JSON gồm `LANG` và `LC_MESSAGES` (khu vực địa phương) và `LANGUAGE` (ngôn ngữ giao diện, thay `-` bằng `_`).
 
 `ARGVUS_I18N_DIR` chọn gốc danh mục thay thế để phát triển và dàn dựng
 kiểm tra gói. Xác thực kiểm tra tên miền, khóa, giá trị chuỗi, phần giữ chỗ,

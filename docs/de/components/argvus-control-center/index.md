@@ -225,7 +225,7 @@ Diese Karte listet Sprache (das regionale Gebietsschema), Zeitzone, Datum & Uhrz
 
 Diese Karte listet die Sprache (die) ARGVUS Schnittstellensprache), Regional Locale, Time Zone, Date & Time, System Locales und Keyboard Layout. Language öffnet den 18-Sprachen-Selektor; Regional Locale legt das für regionale Formate und Anwendungen von Drittanbietern verwendete Locale fest.
 
-**Präferenzen > Sprache & Region > Sprache** speichert `ARGVUS_LANGUAGE` in `$XDG_CONFIG_HOME/locale.conf` (normalerweise) `~/.config/locale.conf`), z.B. `ARGVUS_LANGUAGE=pt-PT`Es ändert sich ARGVUS Anwendungen und Oberflächen unter Erhaltung `LANG` für regionale Formatierung und Drittanwendungen. Die Systemsteuerung wird sofort neu gestartet; Starten Sie eine neue Sitzung, um die Sprache in allen Sitzungskomponenten anzuwenden. Die Auswahl einer Schnittstellensprache erfordert keine Administratorautorisierung oder `locale-gen`.
+**Präferenzen > Sprache & Region > Sprache** speichert `ARGVUS_LANGUAGE` in `$XDG_CONFIG_HOME/locale.conf` (normalerweise) `~/.config/locale.conf`), z.B. `ARGVUS_LANGUAGE=pt-PT`Es ändert sich ARGVUS Anwendungen und Oberflächen unter Erhaltung `LANG` für regionale Formatierung und Drittanwendungen. Systemsteuerung, Taskleiste, Widget-Telemetrie und Dock laden die Sprache sofort direkt neu; Starten Sie eine neue Sitzung, um die Sprache in allen Sitzungskomponenten anzuwenden. Die Auswahl einer Schnittstellensprache erfordert keine Administratorautorisierung oder `locale-gen`.
 
 **Regional Locale** speichert `LANG` in derselben Datei und kontrolliert regionale Formate und die Sprache, die von Drittanwendungen verwendet wird. Seine ausgewählte UTF-8 System locale muss bereits generiert werden.
 

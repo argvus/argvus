@@ -219,7 +219,7 @@ Kartu ini mencantumkan Bahasa (lokal regional), Zona Waktu, Tanggal & Waktu, Lok
 
 Daftar Bahasa kartu ini ( ARGVUS bahasa antar-muka), Locale Regional, Zona Waktu, Tanggal & Waktu, Locales Sistem dan Tata Letak Papan Tik. Bahasa membuka pemilih 18- bahasa; Locale Regional mengatur lokal yang digunakan untuk format regional dan aplikasi partai ketiga.
 
-* * Preferensi > Bahasa & Daerah > Bahasa * * menghemat `ARGVUS_LANGUAGE` in `$XDG_CONFIG_HOME/locale.conf` (biasanya `~/.config/locale.conf`), misalnya `ARGVUS_LANGUAGE=pt-PT`Ini berubah ARGVUS aplikasi dan permukaan ketika memelihara `LANG` untuk format daerah dan aplikasi pihak ketiga. Panel Kendali segera dimulai kembali; memulai sesi baru untuk menerapkan bahasa di seluruh komponen sesi. Memilih bahasa antar muka tidak memerlukan otorisasi administrator atau `locale-gen`.
+* * Preferensi > Bahasa & Daerah > Bahasa * * menghemat `ARGVUS_LANGUAGE` in `$XDG_CONFIG_HOME/locale.conf` (biasanya `~/.config/locale.conf`), misalnya `ARGVUS_LANGUAGE=pt-PT`Ini berubah ARGVUS aplikasi dan permukaan ketika memelihara `LANG` untuk format daerah dan aplikasi pihak ketiga. Panel Kendali, Taskbar, Widget Telemetry dan Dock segera memuat ulang bahasa di tempat; memulai sesi baru untuk menerapkan bahasa di seluruh komponen sesi. Memilih bahasa antar muka tidak memerlukan otorisasi administrator atau `locale-gen`.
 
 * * Regional Locale * * menghemat `LANG` dalam berkas yang sama dan mengontrol format regional dan bahasa yang digunakan oleh aplikasi pihak ketiga. Its dipilih UTF-8 lokal sistem harus sudah dihasilkan.
 

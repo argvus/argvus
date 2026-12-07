@@ -219,7 +219,7 @@ Thẻ này liệt kê Ngôn ngữ (ngôn ngữ khu vực), Múi giờ, Ngày & G
 
 Thẻ này liệt kê Ngôn ngữ (the ARGVUS Ngôn ngữ giao diện), Vùng địa phương, Vùng làm việc thời gian, ngày và giờ, hệ thống cục bộ và bố trí bàn phím. Ngôn ngữ mở ra bộ chọn 18-language; khu vực địa phương thiết lập địa phương được sử dụng cho định dạng khu vực và ứng dụng bên thứ ba.
 
-**P tham khảo > Ngôn ngữ và Vùng > Ngôn ngữ** tiết kiệm `ARGVUS_LANGUAGE` in `$XDG_CONFIG_HOME/locale.conf` (bình thường `~/.config/locale.conf`) Thí dụ `ARGVUS_LANGUAGE=pt-PT`Nó thay đổi ARGVUS ứng dụng và bề mặt trong khi bảo tồn `LANG` để định dạng khu vực và các ứng dụng bên thứ ba. Bảng điều khiển khởi chạy lại ngay lập tức; bắt đầu một phiên chạy mới để áp dụng ngôn ngữ trong suốt các thành phần phiên chạy. Chọn một ngôn ngữ giao diện không cần thiết quyền quản trị hoặc `locale-gen`.
+**P tham khảo > Ngôn ngữ và Vùng > Ngôn ngữ** tiết kiệm `ARGVUS_LANGUAGE` in `$XDG_CONFIG_HOME/locale.conf` (bình thường `~/.config/locale.conf`) Thí dụ `ARGVUS_LANGUAGE=pt-PT`Nó thay đổi ARGVUS ứng dụng và bề mặt trong khi bảo tồn `LANG` để định dạng khu vực và các ứng dụng bên thứ ba. Bảng điều khiển, thanh tác vụ, telemetry widget và Dock tải lại ngôn ngữ tại chỗ ngay lập tức; bắt đầu một phiên chạy mới để áp dụng ngôn ngữ trong suốt các thành phần phiên chạy. Chọn một ngôn ngữ giao diện không cần thiết quyền quản trị hoặc `locale-gen`.
 
 **Tin đồn địa phương** tiết kiệm `LANG` trong cùng tập tin và điều khiển định dạng khu vực và ngôn ngữ được sử dụng bởi các ứng dụng phần ba. Đã chọn UTF-8 Hệ thống địa phương phải được tạo ra.
 

@@ -28,6 +28,10 @@ description: セッションの開始とユーザーサービスの所有権。
 - プロジェクションは、内容が変更された場合にのみ生成されたファイルを書き換えます。変更されていないファイルはそのまま残るため、安定したログインでは再度fsyncされません。
 - 準備のディスプレイステップ（`argvus config display session-prepare`）は、DPMSおよび無効化された出力にのみ適用されます：再度プロジェクションを行ったり、コンポジタをリロードしたりはしません。
 - `argvus-session-reload.service` は `argvus sessionctl reload-desktop --login` を実行し、これはプロジェクションマニフェストに `hyprland` が影響を受けるコンシューマとしてリストされている場合にのみ Hyprland をリロードします。デスクトップコンポーネントはそれを待機しません。
+- `argvus-start` はユーザーの `hyprland.lua` を一度だけ検証するため、同じファイルを `Hyprland --verify-config` で二度目に検証することはありません。
+- `sessionctl import-environment` は、変数ごとではなく `systemctl --user show-environment` を一度だけ読み取ります。
+- 準備処理は `xdg-user-dirs-update` を他のステップと並行して実行し、最後にその完了を待ちます。btop のテーマ（`argvus system-monitor`）は `spaces-switch.sh` および `borders-switch.sh` と並行して適用されます。タイミングのステップ名は `prepare.xdg-user-dirs` と `prepare.system-monitor-theme` です。
+- セッションターゲットは、要求するサービスを待ちません（`DefaultDependencies=no`）。`After=` にある準備ユニットが完了すると到達し、スピナーは代わりに壁紙とタスクバーの表面を待ちます。
 
 セッションスピナー（Wayland モードのハンドオフヘルパー）は、`argvus sessionctl ready` がターゲットを起動するまでコンポジタのハンドオフからマッピングされるため、1つのスピナーで全体の起動をカバーします。`PartOf=` はありません。新しいログインでターゲットを再生成してもそれを停止させてはいけないためです；`sessionctl` は明示的にそれを停止し、`RuntimeMaxSec=30` は停止が到達しない場合に終了させます。
 

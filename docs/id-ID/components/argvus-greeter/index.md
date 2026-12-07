@@ -16,7 +16,7 @@ PAM. Peluncur membuka penyambut dengan `argvus tui-terminal`, sehingga penyambut
 memerlukan program terminal terpisah.
 
 File konfigurasi penyambut diinstal di bawah `/etc/argvus`. Gunakan
-`argvus greeter-setup --help` untuk melihat opsi pengaturan yang disediakan paket.
+`argvus greeter-setup --help` untuk melihat opsi pengaturan yang disediakan paket. `--enable` dan `--now` memasang ulang `/etc/greetd/config.toml`, tetapi mempertahankan bagian `[initial_session]` yang ada (login otomatis yang diatur di **System Administration > Users & Groups > Users**) dan mencetak `Kept automatic login from the previous greetd config`.
 Untuk alur login, lihat [Sesi](/docs/user-guide/sessions/).
 
 Soket handoff login mengotorisasi setiap klien dengan kredensial rekan kernel. Hanya root, pemilik helper dan akun yang diautentikasi dengan salam yang dapat mengirimkan perintah kontrol. Akun lokal lainnya ditolak meskipun soket mengizinkan koneksi antar pengguna. Kerangka DRM yang telah disiapkan tetap terikat pada deskriptor aslinya; pembantu menunggu deskriptor itu sebelum mengambil alih tampilan.

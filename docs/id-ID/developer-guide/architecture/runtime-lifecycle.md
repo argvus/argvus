@@ -28,6 +28,10 @@ Login tanpa perubahan konfigurasi tidak mengulangi pekerjaan yang mahal:
 - Persiapan berjalan `spaces-switch.sh` dan `borders-switch.sh` (`--apply-static`) secara berdampingan: mereka menulis file terpisah (margin JSONC batang dan geometri efektif, serta CSS batang dan tema Rofi).- Proyeksi menulis ulang file yang dihasilkan hanya ketika isinya berubah. File yang tidak diubah dibiarkan begitu saja, jadi login yang stabil tidak akan menyinkronkannya lagi.
 - Langkah tampilan persiapan (`argvus config display session-prepare`) hanya menerapkan DPMS dan keluaran yang dinonaktifkan: tidak memproyeksikan lagi atau memuat ulang kompositor.
 - `argvus-session-reload.service` menjalankan `argvus sessionctl reload-desktop --login`, yang memuat ulang Hyprland hanya ketika manifes proyeksi mencantumkan `hyprland` di antara konsumen yang terpengaruh. Komponen desktop tidak menunggunya.
+- `argvus-start` memverifikasi `hyprland.lua` pengguna hanya sekali, sehingga file yang sama tidak diperiksa kedua kalinya dengan `Hyprland --verify-config`.
+- `sessionctl import-environment` membaca `systemctl --user show-environment` sekali, bukan sekali per variabel.
+- Persiapan menjalankan `xdg-user-dirs-update` bersama langkah lain dan menunggunya di akhir. Ia menerapkan tema btop (`argvus system-monitor`) bersama `spaces-switch.sh` dan `borders-switch.sh`. Nama langkah waktu adalah `prepare.xdg-user-dirs` dan `prepare.system-monitor-theme`.
+- Target sesi tidak menunggu layanan yang dibutuhkannya (`DefaultDependencies=no`). Target tercapai setelah unit persiapan di `After=` selesai; spinner justru menunggu permukaan wallpaper dan taskbar.
 
 Pemintal sesi (pembantu handoff dalam mode Wayland) dipetakan dari handoff kompositor hingga `argvus sessionctl ready` memulai target, sehingga satu spinner mencakup keseluruhan startup. Ia tidak memiliki `PartOf=`, karena membuat ulang target pada login baru tidak boleh menghapusnya; `sessionctl` menghentikannya secara eksplisit, dan `RuntimeMaxSec=30` mengakhirinya jika tidak ada pemberhentian yang tiba.
 

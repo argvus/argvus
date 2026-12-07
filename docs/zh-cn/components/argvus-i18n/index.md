@@ -21,7 +21,7 @@ ARGVUS 18种界面语言:阿拉伯语(`ar`孟加拉语(`bn-BD`),德语`de-DE`, (
 `LANG`;不需要生成一个系统语言。 巴西葡萄牙语`pt-BR`和
 欧语葡萄牙语`pt-PT`)是独立的选择。
 首选不修改 `/etc/locale.conf` 或区域 `LANG` 设置。
-评论和区域类别设置得到保留。 控制面板重新启动
+评论和区域类别设置得到保留。 控制面板、任务栏、小部件遥测和 Dock 会立即就地重新加载语言
 保存后; 启动一个新的会话,在整个会话组件中应用语言。
 未配置用户使用英语. 单独的区域地方偏好控制
 `LANG`、区域格式化和第三方应用程序。 登录问候器运行
@@ -43,9 +43,13 @@ ARGVUS 18种界面语言:阿拉伯语(`ar`孟加拉语(`bn-BD`),德语`de-DE`, (
 ```sh
 argvus i18n list
 argvus i18n locale
+argvus i18n environment
 argvus i18n get common welcome name=Alice
 argvus i18n validate
 ```
+
+`argvus i18n environment` 输出一个 JSON 对象，包含 `LANG` 和 `LC_MESSAGES`（区域语言）以及 `LANGUAGE`（界面语言，`-` 替换为 `_`）。
+
 `ARGVUS_I18N_DIR` 为开发和分阶段的软件包检查选择了一个备用目录根。验证会检查域、键、字符串值、占位符、空翻译以及特定语言环境的整数复数形式。验证证明的是结构完整性，而非语言准确性。
 
 ## Unicode 与字体

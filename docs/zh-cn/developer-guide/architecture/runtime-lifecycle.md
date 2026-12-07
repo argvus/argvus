@@ -28,6 +28,10 @@ description: 会话启动与用户服务所有权。
 - 投影仅在生成文件内容更改时重写文件。未更改的文件将保持不变，因此稳定登录时不会再次 fsync 它们。
 - 准备阶段的显示步骤 (`argvus config display session-prepare`) 仅应用 DPMS 和禁用的输出：它既不再次投影，也不重新加载合成器。
 - `argvus-session-reload.service` 运行 `argvus sessionctl reload-desktop --login`，只有在投影清单中将 `hyprland` 列为受影响的消费者时才重新加载 Hyprland。桌面组件不会等待它。
+- `argvus-start` 只验证一次用户的 `hyprland.lua`，因此同一文件不会再用 `Hyprland --verify-config` 检查第二次。
+- `sessionctl import-environment` 只读取一次 `systemctl --user show-environment`，而不是每个变量读取一次。
+- 准备阶段与其他步骤并行运行 `xdg-user-dirs-update`，并在结束时等待它。它与 `spaces-switch.sh`、`borders-switch.sh` 并行应用 btop 主题（`argvus system-monitor`）。计时步骤名称为 `prepare.xdg-user-dirs` 和 `prepare.system-monitor-theme`。
+- 会话目标不会等待它所需的服务（`DefaultDependencies=no`）。其 `After=` 中的准备单元完成后即达到；加载旋转图标则改为等待壁纸和任务栏的表面。
 
 会话指示器（Wayland 模式下的交接助手）从合成器交接映射，直到 `argvus sessionctl ready` 启动目标为止，因此单个指示器覆盖整个启动过程。它没有 `PartOf=`，因为在新登录时重新创建目标不能导致其关闭；`sessionctl` 会显式停止它，而 `RuntimeMaxSec=30` 会在没有停止信号时终止它。
 

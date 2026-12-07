@@ -227,7 +227,7 @@ Keys ›           the keyring, on its own page, with the search at the top
 
 此卡片列出语言( the ARGVUS 界面语言)、区域语言、时区、日期和时间、系统语言和键盘布局。 语言打开了18个语言选择器;区域地语设置了用于区域格式和第三方应用的地语.
 
-** 首选 > 语言和地区 > 语言** 保存 `ARGVUS_LANGUAGE` 内 `$XDG_CONFIG_HOME/locale.conf` (通常情况下) `~/.config/locale.conf`,例如, `ARGVUS_LANGUAGE=pt-PT`更改。 ARGVUS 维护时的应用程序和表面 `LANG` 用于区域格式化和第三方应用。 控制面板立即重新启动;开始一个新的会话,在整个会话组件中应用语言. 选择接口语言不需要管理员授权或 `locale-gen`。 。 。 。
+** 首选 > 语言和地区 > 语言** 保存 `ARGVUS_LANGUAGE` 内 `$XDG_CONFIG_HOME/locale.conf` (通常情况下) `~/.config/locale.conf`,例如, `ARGVUS_LANGUAGE=pt-PT`更改。 ARGVUS 维护时的应用程序和表面 `LANG` 用于区域格式化和第三方应用。 控制面板、任务栏、小部件遥测和 Dock 会立即就地重新加载语言;开始一个新的会话,在整个会话组件中应用语言. 选择接口语言不需要管理员授权或 `locale-gen`。 。 。 。
 
 ** 区域地方** `LANG` 在同一文件中控制区域格式和第三方应用程序使用的语言。 其选择 UTF-8 系统本地化必须已经生成 。
 

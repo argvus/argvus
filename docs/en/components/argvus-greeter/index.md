@@ -16,7 +16,7 @@ PAM. The launcher opens the greeter with `argvus tui-terminal`, so the greeter d
 need a separate terminal program.
 
 The greeter configuration files are installed under `/etc/argvus`. Use
-`argvus greeter-setup --help` to see the setup options that the package provides.
+`argvus greeter-setup --help` to see the setup options that the package provides. `--enable` and `--now` reinstall `/etc/greetd/config.toml`, but keep an existing `[initial_session]` section (automatic login set in **System Administration > Users & Groups > Users**) and print `Kept automatic login from the previous greetd config`.
 For the login flow, see [Sessions](/docs/user-guide/sessions/).
 
 The login handoff socket authorizes each client with kernel peer credentials. Only root, the helper owner and the account authenticated by greetd may send control commands. Other local accounts are refused even though the socket permits connections across users. A prepared DRM frame stays tied to its original descriptor; the helper waits for that descriptor before taking over the display.

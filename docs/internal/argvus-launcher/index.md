@@ -68,23 +68,43 @@ restart or a second process.
 The QML process keeps the engine's stdin open and exchanges one JSON object per
 line. Requests contain `op` and, for queries, a monotonic `sequence`, `query` and
 optional `category`. `clients` supplies application/window metadata, including
-whether a window is active. `ready.suspend` advertises support for retiring the
-engine after the panel closes. `activate` accepts a visible result ID; it cannot
+whether a window is active. `ready.suspend` advertises support for suspending the
+engine after the panel closes, so the engine stays resident. `activate` accepts a visible result ID; it cannot
 execute arbitrary shell text. `favorite`, `refresh`, `back`, `configure`,
 `rebuild` and `clear_index` are control operations.
 
 Events are `ready` (effective preferences), `results` (sequence and entries),
-`submenu`, `activate` (frontend action), `error` and `close`.
+`submenu`, `activate` (frontend action), `error` and `close`. `activate` is
+emitted before the usage history is saved. File opening (`xdg-open`) and
+non-window actions are started detached (`setsid`) without waiting for them.
+Every `activate` event carries `environment`, an object with `LANG`, `LC_MESSAGES`
+and `LANGUAGE` read from the user's `locale.conf` when the event is emitted
+(`argvus_i18n::user_gettext_environment`). The long-running frontend cannot
+inherit a language changed during the session, so it passes these values on: the
+QML shell starts the application with them through a `Process`, and falls back
+to `DesktopEntry.execute()` when the field is absent; the TUI
+(`launch_desktop_entry`) sets the same variables on a GIO launch context.
+The TUI launcher caches application entries by the modification times of the
+`applications/` directories and launches one entry by desktop id
+(`g_desktop_app_info_new`) instead of listing every application.
 QML discards stale sequences and preserves the selected stable ID on refresh.
 Result actions are serde-tagged enums. Provider failures are logged separately
 and leave other sources usable.
 
-The panel starts the engine when opened. The `suspend` operation cancels searches
-and retires the process after any index build already in progress. Application
-and window model changes are coalesced before sending a new snapshot. File
+The engine is resident. The Quickshell launcher starts it 3 seconds after the
+service starts (or at the first open) and keeps it running. The `suspend`
+operation cancels searches and makes the engine wait for the next message with a
+blocking receive (no timers, no CPU use) instead of exiting. On the next `query`
+it checks at once for a replaced executable and for a language change. Provider
+refresh (settings, projects, SSH) runs only after the first results of an
+opening. The presentation Loader stays loaded after the first open, and the panel
+shows the last home results of the same category immediately until fresh results
+arrive. Application and window model changes are coalesced before sending a new
+snapshot. File
 searches run on a single cancellable worker and use the same ranking as the
 other sources. File candidates come from normalized title keys and trigram
-matches, with a streaming fallback for approximate matches.
+matches, with a streaming fallback for approximate matches. `recently-used.xbel`
+is parsed once and cached by its modification time and size.
 
 The SQLite cache is `$XDG_CACHE_HOME/argvus/launcher/index.sqlite3` (falling
 back to `~/.cache`). A missing or 15-minute-old snapshot is renewed when a file

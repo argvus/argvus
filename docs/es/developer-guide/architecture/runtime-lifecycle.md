@@ -28,6 +28,10 @@ Un inicio de sesión sin cambios de configuración no repite trabajo costoso:
 - La proyección reescribe un archivo generado solo cuando su contenido cambia. Los archivos sin cambios se dejan sin modificar, por lo que un inicio de sesión estable no los sincroniza de nuevo.
 - El paso de visualización de la preparación (`argvus config display session-prepare`) se aplica solo a DPMS y salidas deshabilitadas: no vuelve a proyectar ni recarga el compositor.
 - `argvus-session-reload.service` ejecuta `argvus sessionctl reload-desktop --login`, que recarga Hyprland solo cuando el manifiesto de proyección lista a `hyprland` entre los consumidores afectados. Los componentes del escritorio no esperan a esto.
+- `argvus-start` verifica un `hyprland.lua` de usuario solo una vez, por lo que el mismo archivo no se vuelve a comprobar con `Hyprland --verify-config`.
+- `sessionctl import-environment` lee `systemctl --user show-environment` una vez en lugar de una vez por variable.
+- La preparación ejecuta `xdg-user-dirs-update` junto a los demás pasos y lo espera al final. Aplica el tema de btop (`argvus system-monitor`) junto a `spaces-switch.sh` y `borders-switch.sh`. Los pasos de tiempo son `prepare.xdg-user-dirs` y `prepare.system-monitor-theme`.
+- El objetivo de la sesión no espera a los servicios que quiere (`DefaultDependencies=no`). Se alcanza cuando terminan las unidades de preparación de su `After=`; el indicador de carga espera en cambio a las superficies del fondo de pantalla y la barra de tareas.
 
 El spinner de sesión (el ayudante de transferencia en modo Wayland) se asigna desde la transferencia del compositor hasta que `argvus sessionctl ready` haya iniciado el objetivo, por lo que un solo spinner cubre todo el inicio. No tiene `PartOf=`, porque recrear el objetivo en un nuevo inicio de sesión no debe detenerlo; `sessionctl` lo detiene explícitamente, y `RuntimeMaxSec=30` lo finaliza si no llega una detención.
 

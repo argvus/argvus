@@ -28,6 +28,10 @@ Eine Anmeldung ohne Änderung der Konfiguration wiederholt keine aufwendigen Arb
 - Die Projektion schreibt eine generierte Datei nur dann neu, wenn sich ihr Inhalt geändert hat. Unveränderte Dateien bleiben unberührt, sodass eine stabile Anmeldung sie nicht erneut fsync-ed. 
 - Der Anzeige-Schritt der Vorbereitung (`argvus config display session-prepare`) gilt nur für DPMS und deaktivierte Ausgänge: er projiziert weder erneut noch lädt er den Kompositor neu.
 - `argvus-session-reload.service` führt `argvus sessionctl reload-desktop --login` aus, das Hyprland nur dann neu lädt, wenn das Projektionsmanifest `hyprland` unter den betroffenen Verbrauchern aufführt. Die Desktop-Komponenten warten nicht darauf.
+- `argvus-start` prüft eine Benutzer-`hyprland.lua` nur einmal, sodass dieselbe Datei nicht ein zweites Mal mit `Hyprland --verify-config` geprüft wird.
+- `sessionctl import-environment` liest `systemctl --user show-environment` einmal statt einmal pro Variable.
+- Die Vorbereitung führt `xdg-user-dirs-update` neben den anderen Schritten aus und wartet am Ende darauf. Sie wendet das btop-Theme (`argvus system-monitor`) neben `spaces-switch.sh` und `borders-switch.sh` an. Die Zeitmessungsschritte heißen `prepare.xdg-user-dirs` und `prepare.system-monitor-theme`.
+- Das Sitzungsziel wartet nicht auf die Dienste, die es anfordert (`DefaultDependencies=no`). Es ist erreicht, sobald die Vorbereitungseinheiten in seinem `After=` abgeschlossen sind; der Spinner wartet stattdessen auf die Oberflächen von Hintergrund und Taskleiste.
 
 Der Sitzungsspinne (der Handoff-Helfer im Wayland-Modus) wird vom Kompositor-Handoff abgebildet, bis `argvus sessionctl ready` das Ziel gestartet hat, sodass ein einzelner Spinner den gesamten Startvorgang abdeckt. Er hat kein `PartOf=`, da das Erstellen des Ziels bei einer neuen Anmeldung es nicht herunterfahren darf; `sessionctl` stoppt ihn explizit, und `RuntimeMaxSec=30` beendet ihn, wenn kein Stopp eintrifft.
 

@@ -4,6 +4,8 @@ description: Séparez les visuels de démarrage et d'authentification.
 ---
 `argvus-greeter` fournit l'interface greetd. Le spinner de chargement de session est le mode Wayland de l'assistant de transfert (`/usr/lib/argvus/greeter/handoff --wayland`), lancé par `argvus-session-loading.service` ; la superposition GTK `argvus loading-theme` couvre les transitions de thème et les rechargements directs. `argvus-boot-splash` fournit l'écran de démarrage séparé. `argvus-lock` fournit la configuration Hyprlock.
 
+`greeter-session` lance le compositeur du greeter avec `HYPRLAND_NO_SD_VARS=1` et `HYPRLAND_NO_SD_TARGET=1`, si bien que le gestionnaire systemd de l'utilisateur du greeter ne démarre pas `hyprland-session.target` (portails, PipeWire) au niveau du greeter. Le worker du greeter répond lui-même à la première invite secrète de greetd avec le mot de passe saisi dans le formulaire (`initial_secret` dans `Command::Begin`, `crates/argvus-greeter/src/greetd.rs`), sans passer par la boucle de l'UI ; les invites suivantes vont toujours à l'UI.
+
 L'état du thème est transmis entre l'accueil et la transition de session, mais ces paquets ont des cycles de vie et des charges installées différents.
 
 Le greeter s'exécute avant la session authentifiée de l'utilisateur et utilise la frontière IPC/PAM de greetd. La superposition de chargement de session commence lorsque le nouveau socket Wayland devient disponible et se termine une fois que `argvus sessionctl ready` a démarré les composants du bureau, elle couvre donc tout le démarrage de la session. Le thème Plymouth appartient au chemin de démarrage et n'est pas l'écran de connexion. Le composant de verrouillage est utilisé après la connexion et ne remplace aucun des greeters.

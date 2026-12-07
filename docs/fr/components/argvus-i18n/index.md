@@ -21,7 +21,7 @@ les catalogues installés et montre leurs noms natifs. Il sauve `ARGVUS_LANGUAGE
 `LANG`; il n'est pas nécessaire de générer une localisation du système. Portugais brésilien (`pt-BR`) et
 Portugais européen (`pt-PT`) sont des choix séparés.
 La préférence ne modifie pas `/etc/locale.conf` ou les régions `LANG` mise en place.
-Les commentaires et les paramètres de catégorie régionale sont conservés. Le panneau de configuration est redémarré
+Les commentaires et les paramètres de catégorie régionale sont conservés. Le panneau de configuration, la barre des tâches, la télémétrie des widgets et le Dock rechargent la langue sur place immédiatement
 après l'enregistrement; commencer une nouvelle session pour appliquer la langue à tous les composants de la session.
 Les utilisateurs non configurés utilisent l'anglais. Contrôles distincts des préférences régionales locales
 `LANG`, le formatage régional et les applications tierces. L'accueil de connexion fonctionne
@@ -41,9 +41,13 @@ Utilisez des clés sémantiques et préservez les noms des espaces réservés, l
 ```sh
 argvus i18n list
 argvus i18n locale
+argvus i18n environment
 argvus i18n get common welcome name=Alice
 argvus i18n validate
 ```
+
+`argvus i18n environment` affiche un objet JSON avec `LANG` et `LC_MESSAGES` (la locale régionale) et `LANGUAGE` (la langue de l'interface, `-` remplacé par `_`).
+
 `ARGVUS_I18N_DIR` sélectionne une racine de catalogue alternative pour le développement et les vérifications des packages en cours de préparation. La validation vérifie les domaines, les clés, les valeurs de chaîne, les espaces réservés, les traductions vides et les formes plurielles entières spécifiques à la langue. La validation prouve l’intégrité structurelle, non la précision linguistique.
 
 ## Unicode et polices

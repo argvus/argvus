@@ -225,7 +225,7 @@ Esta tarjeta lista el idioma (la configuración regional), la zona horaria, la f
 
 Esta tarjeta lista Idioma (el ARGVUS idioma de la interfaz), Local Regional, Zona horaria, Fecha " Tiempo, Locales del sistema y Teclado. El lenguaje abre el selector de 18 idiomas; Regional Locale establece el local utilizado para formatos regionales y aplicaciones de terceros.
 
-**Preferencias de idioma " Región " Idioma** ahorra `ARGVUS_LANGUAGE` dentro `$XDG_CONFIG_HOME/locale.conf` (normalmente `~/.config/locale.conf`), por ejemplo `ARGVUS_LANGUAGE=pt-PT`Cambios ARGVUS aplicaciones y superficies preservando `LANG` para formato regional y aplicaciones de terceros. El Grupo de control se reinicia inmediatamente; inicia un nuevo período de sesiones para aplicar el idioma a lo largo de los componentes del período de sesiones. Seleccionar un lenguaje de interfaz no requiere autorización de administrador o `locale-gen`.
+**Preferencias de idioma " Región " Idioma** ahorra `ARGVUS_LANGUAGE` dentro `$XDG_CONFIG_HOME/locale.conf` (normalmente `~/.config/locale.conf`), por ejemplo `ARGVUS_LANGUAGE=pt-PT`Cambios ARGVUS aplicaciones y superficies preservando `LANG` para formato regional y aplicaciones de terceros. El Panel de Control, la barra de tareas, la telemetría de widgets y el Dock recargan el idioma en el lugar de inmediato; inicia un nuevo período de sesiones para aplicar el idioma a lo largo de los componentes del período de sesiones. Seleccionar un lenguaje de interfaz no requiere autorización de administrador o `locale-gen`.
 
 **Secretal Locale** salva `LANG` en el mismo archivo y controla formatos regionales y el lenguaje utilizado por aplicaciones de terceros. Su seleccionado UTF-8 sistema locale debe ser generado ya.
 

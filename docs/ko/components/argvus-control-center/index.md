@@ -225,7 +225,7 @@ Keys ›           the keyring, on its own page, with the search at the top
 
 이 카드 목록 언어 (the ARGVUS 인터페이스 언어, 지역 Locale, 시간대, 날짜 및 시간, 시스템 로컬 및 키보드 레이아웃. 언어는 18 언어 선택기를 엽니다; 지역 Locale는 지역 체재 및 제삼자 신청을 위해 사용된 Locale를 놓습니다.
 
-**Preferences > 언어 및 지역 > 언어** 저장 `ARGVUS_LANGUAGE` 내 계정 `$XDG_CONFIG_HOME/locale.conf` (일반적으로 `~/.config/locale.conf`), 예를 들면 `ARGVUS_LANGUAGE=pt-PT`. 변경 ARGVUS 응용 및 표면 보호 `LANG` 지역 서식 및 제3자 응용 프로그램. 컨트롤 패널은 즉시 재시작; 세션 구성을 통해 언어를 적용하는 새로운 세션을 시작합니다. 인터페이스 언어를 선택하면 관리자 권한이 필요하지 않습니다. `locale-gen`·
+**Preferences > 언어 및 지역 > 언어** 저장 `ARGVUS_LANGUAGE` 내 계정 `$XDG_CONFIG_HOME/locale.conf` (일반적으로 `~/.config/locale.conf`), 예를 들면 `ARGVUS_LANGUAGE=pt-PT`. 변경 ARGVUS 응용 및 표면 보호 `LANG` 지역 서식 및 제3자 응용 프로그램. 컨트롤 패널, 작업 표시줄, 위젯 텔레메트리 및 Dock은 언어를 제자리에서 즉시 다시 로드합니다; 세션 구성을 통해 언어를 적용하는 새로운 세션을 시작합니다. 인터페이스 언어를 선택하면 관리자 권한이 필요하지 않습니다. `locale-gen`·
 
 **지역** 저장 `LANG` 동일한 파일 및 제어 영역 형식 및 타사 응용 프로그램에 의해 사용되는 언어. 그 선택 UTF-8 system locale는 이미 생성되어야 합니다.
 

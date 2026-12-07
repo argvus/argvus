@@ -48,9 +48,12 @@ Unconfigured उपयोगकर्ता अंग्रेजी का उ�
 ```sh
 argvus i18n list
 argvus i18n locale
+argvus i18n environment
 argvus i18n get common welcome name=Alice
 argvus i18n validate
 ```
+
+`argvus i18n environment` एक JSON ऑब्जेक्ट प्रिंट करता है जिसमें `LANG` और `LC_MESSAGES` (क्षेत्रीय लोकेल) तथा `LANGUAGE` (इंटरफ़ेस भाषा, जिसमें `-` को `_` से बदला जाता है) होते हैं।
 
 `ARGVUS_I18N_DIR` विकास और मंचन के लिए एक वैकल्पिक कैटलॉग रूट का चयन करता है
 पैकेज की जाँच। सत्यापन डोमेन, कुंजियाँ, स्ट्रिंग मान, प्लेसहोल्डर, की जाँच करता है

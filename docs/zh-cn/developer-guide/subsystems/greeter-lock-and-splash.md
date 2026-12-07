@@ -4,6 +4,8 @@ description: 将启动和身份验证的视觉效果分开。
 ---
 `argvus-greeter` 提供 greetd 接口。会话加载旋转器是交接助手（`/usr/lib/argvus/greeter/handoff --wayland`）的 Wayland 模式，由 `argvus-session-loading.service` 启动；GTK 覆盖 `argvus loading-theme` 处理主题过渡和直接重新加载。`argvus-boot-splash` 提供单独的启动画面。`argvus-lock` 提供 Hyprlock 配置。
 
+greeter 合成器由 `greeter-session` 以 `HYPRLAND_NO_SD_VARS=1` 和 `HYPRLAND_NO_SD_TARGET=1` 启动，因此 greeter 用户的 systemd 管理器不会在 greeter 中启动 `hyprland-session.target`（门户、PipeWire）。greeter 工作进程会自行用表单中输入的密码回应 greetd 的第一个密码提示（`crates/argvus-greeter/src/greetd.rs` 中 `Command::Begin` 的 `initial_secret`），无需经过 UI 循环；后续提示仍发送给 UI。
+
 主题状态在迎宾界面和会话切换之间传递，但这些软件包具有不同的生命周期和已安装的负载。
 
 欢迎程序在用户认证会话之前运行，并使用 greetd 的 IPC/PAM 边界。当新的 Wayland 套接字可用时，会加载会话启动覆盖层，并在 `argvus sessionctl ready` 启动桌面组件后结束，因此它覆盖整个会话启动过程。Plymouth 主题属于启动路径，而不是登录屏幕。锁屏组件在登录后使用，并不替代任何一个欢迎程序。

@@ -28,6 +28,10 @@ Mục tiêu sử dụng bộ phận chuẩn bị một lần trước khi bắt 
 - Quá trình chuẩn bị chạy `spaces-switch.sh` và `borders-switch.sh` (`--apply-static`) cạnh nhau: chúng viết các tệp rời rạc (lề JSONC của các thanh và hình học hiệu quả cũng như chủ đề Rofi và CSS của các thanh).- Phép chiếu chỉ ghi lại một tệp được tạo khi nội dung của nó thay đổi. Các tệp không thay đổi sẽ được giữ nguyên, do đó, quá trình đăng nhập ổn định sẽ không đồng bộ hóa chúng lại.
 - Bước hiển thị chuẩn bị (`argvus config display session-prepare`) chỉ áp dụng DPMS và các đầu ra bị vô hiệu hóa: nó không chiếu lại cũng như không tải lại bộ tổng hợp.
 - `argvus-session-reload.service` chạy `argvus sessionctl reload-desktop --login`, chỉ tải lại Hyprland khi bảng kê khai chiếu liệt kê `hyprland` trong số những người tiêu dùng bị ảnh hưởng. Các thành phần máy tính để bàn không chờ đợi nó.
+- `argvus-start` chỉ xác minh `hyprland.lua` của người dùng một lần, nên cùng tệp đó không được kiểm tra lần thứ hai bằng `Hyprland --verify-config`.
+- `sessionctl import-environment` đọc `systemctl --user show-environment` một lần thay vì một lần cho mỗi biến.
+- Bước chuẩn bị chạy `xdg-user-dirs-update` song song với các bước khác và chờ nó ở cuối. Nó áp dụng chủ đề btop (`argvus system-monitor`) song song với `spaces-switch.sh` và `borders-switch.sh`. Tên bước đo thời gian là `prepare.xdg-user-dirs` và `prepare.system-monitor-theme`.
+- Mục tiêu phiên không chờ các dịch vụ mà nó yêu cầu (`DefaultDependencies=no`). Mục tiêu đạt được khi các đơn vị chuẩn bị trong `After=` hoàn tất; thay vào đó, vòng quay tải chờ các bề mặt hình nền và thanh tác vụ.
 
 Công cụ quay vòng phiên (trình trợ giúp chuyển giao ở chế độ Wayland) được ánh xạ từ quá trình chuyển giao của bộ tổng hợp cho đến khi `argvus sessionctl ready` bắt đầu mục tiêu, do đó, một công cụ quay vòng duy nhất sẽ bao trùm toàn bộ quá trình khởi động. Nó không có `PartOf=`, vì việc tạo lại mục tiêu khi đăng nhập mới không được gỡ bỏ nó; `sessionctl` dừng nó một cách rõ ràng và `RuntimeMaxSec=30` kết thúc nó nếu không có điểm dừng nào xuất hiện.
 

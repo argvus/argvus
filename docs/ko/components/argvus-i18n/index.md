@@ -41,9 +41,13 @@ Unconfigured 사용자는 영어를 사용합니다. 별도의 지역 Locale 선
 ```sh
 argvus i18n list
 argvus i18n locale
+argvus i18n environment
 argvus i18n get common welcome name=Alice
 argvus i18n validate
 ```
+
+`argvus i18n environment`는 `LANG`와 `LC_MESSAGES`(지역 로케일), `LANGUAGE`(인터페이스 언어, `-`는 `_`로 바뀜)를 담은 JSON 객체를 출력합니다.
+
 `ARGVUS_I18N_DIR`는 개발 및 단계별 패키지 검사를 위해 대체 카탈로그 루트를 선택합니다. 검증은 도메인, 키, 문자열 값, 플레이스홀더, 빈 번역 및 로케일별 정수 복수형을 확인합니다. 검증은 언어적 정확성이 아니라 구조적 무결성을 입증합니다.
 
 ## 유니코드 및 글꼴

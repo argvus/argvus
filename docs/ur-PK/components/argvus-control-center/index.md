@@ -14,7 +14,7 @@ About اور ARGVUS Welcome کے سوا صفحات سے تلاش کرنے کے �
 
 اس حصے میں ARGVUS کی انٹرفیس زبان، علاقائی لوکیل، ٹائم زون، تاریخ اور وقت، سسٹم لوکیل اور کی بورڈ لے آؤٹ کی ترتیبات شامل ہیں۔ **Language** سے 18 انٹرفیس زبانوں میں سے ایک منتخب کریں؛ **Regional Locale** علاقائی فارمیٹس اور تیسرے فریق کی ایپس کی زبان طے کرتا ہے۔
 
-**Control Center > Preferences > Language & Region > Language** میں منتخب زبان `ARGVUS_LANGUAGE` کے طور پر `$XDG_CONFIG_HOME/locale.conf` فائل (عام طور پر `~/.config/locale.conf`) میں محفوظ ہوتی ہے۔ مثال: `ARGVUS_LANGUAGE=pt-PT`۔ اس سے ARGVUS ایپس کی انٹرفیس زبان بدلتی ہے، جبکہ علاقائی فارمیٹس اور تیسرے فریق کی ایپس کے لیے `LANG` برقرار رہتا ہے۔ Control Panel فوراً دوبارہ شروع ہوتا ہے؛ سیشن کے دوسرے اجزا پر تبدیلی لاگو کرنے کے لیے نیا سیشن شروع کریں۔ اس کے لیے منتظم کی اجازت یا `locale-gen` درکار نہیں۔
+**Control Center > Preferences > Language & Region > Language** میں منتخب زبان `ARGVUS_LANGUAGE` کے طور پر `$XDG_CONFIG_HOME/locale.conf` فائل (عام طور پر `~/.config/locale.conf`) میں محفوظ ہوتی ہے۔ مثال: `ARGVUS_LANGUAGE=pt-PT`۔ اس سے ARGVUS ایپس کی انٹرفیس زبان بدلتی ہے، جبکہ علاقائی فارمیٹس اور تیسرے فریق کی ایپس کے لیے `LANG` برقرار رہتا ہے۔ Control Panel، Taskbar، Widget Telemetry اور Dock فوراً اپنی جگہ زبان دوبارہ لوڈ کرتے ہیں؛ سیشن کے دوسرے اجزا پر تبدیلی لاگو کرنے کے لیے نیا سیشن شروع کریں۔ اس کے لیے منتظم کی اجازت یا `locale-gen` درکار نہیں۔
 
 **Regional Locale** اسی فائل میں `LANG` محفوظ کرتا ہے۔ یہ تاریخ، وقت اور اعداد کے علاقائی فارمیٹس اور تیسرے فریق کی ایپس میں استعمال ہونے والی زبان طے کرتا ہے۔ منتخب UTF-8 سسٹم لوکیل پہلے سے تیار ہونا چاہیے۔
 
@@ -199,7 +199,7 @@ Keys ›           the keyring, on its own page, with the search at the top
 ### زبان اور علاقہ
 
 اس حصے میں ARGVUS کی انٹرفیس زبان، علاقائی لوکیل، ٹائم زون، تاریخ اور وقت، سسٹم لوکیل اور کی بورڈ لے آؤٹ کی ترتیبات شامل ہیں۔ **Language** سے 18 انٹرفیس زبانوں میں سے ایک منتخب کریں؛ **Regional Locale** علاقائی فارمیٹس اور تیسرے فریق کی ایپس کی زبان طے کرتا ہے۔
-**Control Center > Preferences > Language & Region > Language** میں منتخب زبان `ARGVUS_LANGUAGE` کے طور پر `$XDG_CONFIG_HOME/locale.conf` فائل (عام طور پر `~/.config/locale.conf`) میں محفوظ ہوتی ہے۔ مثال: `ARGVUS_LANGUAGE=pt-PT`۔ اس سے ARGVUS ایپس کی انٹرفیس زبان بدلتی ہے، جبکہ علاقائی فارمیٹس اور تیسرے فریق کی ایپس کے لیے `LANG` برقرار رہتا ہے۔ Control Panel فوراً دوبارہ شروع ہوتا ہے؛ سیشن کے دوسرے اجزا پر تبدیلی لاگو کرنے کے لیے نیا سیشن شروع کریں۔ اس کے لیے منتظم کی اجازت یا `locale-gen` درکار نہیں۔
+**Control Center > Preferences > Language & Region > Language** میں منتخب زبان `ARGVUS_LANGUAGE` کے طور پر `$XDG_CONFIG_HOME/locale.conf` فائل (عام طور پر `~/.config/locale.conf`) میں محفوظ ہوتی ہے۔ مثال: `ARGVUS_LANGUAGE=pt-PT`۔ اس سے ARGVUS ایپس کی انٹرفیس زبان بدلتی ہے، جبکہ علاقائی فارمیٹس اور تیسرے فریق کی ایپس کے لیے `LANG` برقرار رہتا ہے۔ Control Panel، Taskbar، Widget Telemetry اور Dock فوراً اپنی جگہ زبان دوبارہ لوڈ کرتے ہیں؛ سیشن کے دوسرے اجزا پر تبدیلی لاگو کرنے کے لیے نیا سیشن شروع کریں۔ اس کے لیے منتظم کی اجازت یا `locale-gen` درکار نہیں۔
 **Regional Locale** اسی فائل میں `LANG` محفوظ کرتا ہے۔ یہ تاریخ، وقت اور اعداد کے علاقائی فارمیٹس اور تیسرے فریق کی ایپس میں استعمال ہونے والی زبان طے کرتا ہے۔ منتخب UTF-8 سسٹم لوکیل پہلے سے تیار ہونا چاہیے۔
 **System Locales**، `/etc/locale.gen` میں تبدیلی کرتا ہے اور `locale-gen` چلاتا ہے۔ اسے لاگو کرنے کے لیے منتظم کی اجازت درکار ہے۔
 

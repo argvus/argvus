@@ -16,7 +16,7 @@ PAM. Trình khởi chạy mở lời chào bằng `argvus tui-terminal`, vì v�
 cần một chương trình đầu cuối riêng biệt.
 
 Các tệp cấu hình lời chào được cài đặt trong `/etc/argvus`. sử dụng
-`argvus greeter-setup --help` để xem các tùy chọn thiết lập mà gói cung cấp.
+`argvus greeter-setup --help` để xem các tùy chọn thiết lập mà gói cung cấp. `--enable` và `--now` cài lại `/etc/greetd/config.toml`, nhưng giữ lại mục `[initial_session]` hiện có (đăng nhập tự động đặt trong **System Administration > Users & Groups > Users**) và in `Kept automatic login from the previous greetd config`.
 Để biết quy trình đăng nhập, hãy xem [Phiên](/docs/user-guide/sessions/).
 
 Ổ cắm chuyển giao đăng nhập cấp phép cho mỗi khách hàng bằng thông tin xác thực ngang hàng của kernel. Chỉ root, chủ sở hữu trợ giúp và tài khoản được xác thực bằng lời chào mới có thể gửi lệnh điều khiển. Các tài khoản cục bộ khác bị từ chối mặc dù ổ cắm cho phép kết nối giữa những người dùng. Khung DRM đã chuẩn bị vẫn được gắn với bộ mô tả ban đầu của nó; người trợ giúp đợi bộ mô tả đó trước khi tiếp quản màn hình.

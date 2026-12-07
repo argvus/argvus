@@ -22,7 +22,7 @@ installed catalogs and shows their native names. It saves `ARGVUS_LANGUAGE` in
 European Portuguese (`pt-PT`) are separate choices.
 
 The preference does not modify `/etc/locale.conf` or the regional `LANG` setting.
-Comments and regional category settings are preserved. The Control Panel is restarted
+Comments and regional category settings are preserved. The Control Panel, Taskbar, Widget Telemetry and Dock reload the language in place at once
 after saving; start a new session to apply the language throughout session components.
 Unconfigured users use English. The separate Regional Locale preference controls
 `LANG`, regional formatting, and third-party applications. The login greeter runs
@@ -50,9 +50,12 @@ in context, especially authentication, permissions and destructive actions.
 ```sh
 argvus i18n list
 argvus i18n locale
+argvus i18n environment
 argvus i18n get common welcome name=Alice
 argvus i18n validate
 ```
+
+`argvus i18n environment` prints a JSON object with `LANG` and `LC_MESSAGES` (the regional locale) and `LANGUAGE` (the interface language, with `-` replaced by `_`).
 
 `ARGVUS_I18N_DIR` selects an alternative catalog root for development and staged
 package checks. Validation checks domains, keys, string values, placeholders,

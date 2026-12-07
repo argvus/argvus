@@ -4,6 +4,8 @@ description: 시작 화면과 인증 화면을 분리하십시오.
 ---
 `argvus-greeter`은 greetd 인터페이스를 제공합니다. 세션 로딩 스피너는 argvus-session-loading.service에 의해 시작된 handoff 도우미(`/usr/lib/argvus/greeter/handoff --wayland`)의 Wayland 모드입니다; GTK 오버레이  `argvus-session-loading.service` `argvus loading-theme`은 테마 전환과 직접 재로딩을 다룹니다. `argvus-boot-splash`은 별도의 부트 스플래시를 제공합니다. `argvus-lock`은 Hyprlock 구성을 제공합니다.
 
+greeter 컴포지터는 `greeter-session`이 `HYPRLAND_NO_SD_VARS=1`과 `HYPRLAND_NO_SD_TARGET=1`을 설정하여 시작하므로, greeter 사용자의 systemd 관리자는 greeter에서 `hyprland-session.target`(포털, PipeWire)을 시작하지 않습니다. greeter 워커는 greetd의 첫 번째 비밀 입력 요청에 양식에 입력된 비밀번호로 직접 응답하며(`crates/argvus-greeter/src/greetd.rs`의 `Command::Begin`에 있는 `initial_secret`), UI 루프를 거치지 않습니다. 이후 요청은 여전히 UI로 전달됩니다.
+
 테마 상태는 greeter와 세션 전환 사이에 전달되지만, 이 패키지들은 서로 다른 수명 주기와 설치된 페이로드를 가지고 있습니다.
 
 그리터는 사용자의 인증된 세션 이전에 실행되며 greetd의 IPC/PAM 경계를 사용합니다. 세션 로딩 오버레이는 새로운 Wayland 소켓이 사용 가능해지면 시작되고 `argvus sessionctl ready`가 데스크탑 구성 요소를 시작하면 종료되므로 전체 세션 시작을 포함합니다. Plymouth 테마는 부팅 경로에 속하며 로그인 화면이 아닙니다. 잠금 구성 요소는 로그인 후에 사용되며 어떤 그리터도 대체하지 않습니다.

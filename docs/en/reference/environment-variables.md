@@ -16,7 +16,7 @@ applies, plus `argvus/session.log`. Neither is a source of truth.
 
 `ARGVUS_LANGUAGE` in `$XDG_CONFIG_HOME/locale.conf` (default `~/.config/locale.conf`) selects the ARGVUS interface language from its installed catalogs. Without it, ARGVUS resolves the regional `LANG` value to a catalog and falls back to English (`en-US`). Values such as `pt_BR.UTF-8` resolve to Brazilian Portuguese (`pt-BR`); `pt-PT` explicitly selects European Portuguese.
 
-The session keeps `LANG` as the regional locale for formatting and third-party applications. `ARGVUS_LANGUAGE` does not need a generated system locale and does not replace `LANG`. The Control Panel restarts after the interface language changes; log out and back in to apply it throughout session components. The separate Regional Locale setting changes `LANG` and requires the selected UTF-8 system locale to be generated. No preference file is created automatically.
+The session keeps `LANG` as the regional locale for formatting and third-party applications. `ARGVUS_LANGUAGE` does not need a generated system locale and does not replace `LANG`. The Control Panel, Taskbar, Widget Telemetry and Dock switch to the new interface language at once; log out and back in to apply it throughout session components. The separate Regional Locale setting changes `LANG` and requires the selected UTF-8 system locale to be generated. No preference file is created automatically.
 
 `session.language`, `argvus/data/language` and `argvus/data/internal/language` are ignored legacy data. They are neither imported nor regenerated; existing files are preserved. `argvus config set` and `patch` reject new writes to `session.language` and direct callers to `locale.conf`.
 
