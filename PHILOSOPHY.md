@@ -35,6 +35,8 @@ Instead, we aim to build awareness through:
 
 We believe that sustainable growth comes from creating something genuinely valuable.
 
+This is about not buying popularity. Donations, sponsorships, grants and other financial support for development and infrastructure remain welcome.
+
 ## Community and Collaboration
 
 The community is an important part of the open-source ecosystem.
