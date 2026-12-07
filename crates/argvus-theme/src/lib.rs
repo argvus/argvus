@@ -15,6 +15,9 @@ pub struct Theme {
   pub name: String,
   pub is_light: bool,
   pub high_contrast: bool,
+  /// Whether panels draw rounded corners: false in the Sticky layout mode or
+  /// when the window rounding is off (see `Loader::rounded_corners`).
+  pub rounded_corners: bool,
   pub background: Color,
   pub foreground: Color,
   pub accent: Color,

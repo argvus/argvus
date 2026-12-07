@@ -2,6 +2,8 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use argvus_theme_core::layout::Variant;
+
 use super::parser::{self, Rgba};
 
 pub const DEFAULT_THEME: &str = "argvus-dark";
@@ -66,6 +68,8 @@ pub struct Loader {
   active_file: PathBuf,
   /// `generated/theme/current`, the build of the user's active theme.
   current_build: PathBuf,
+  /// `data/.borders`, the effective window rounding projected by `argvus config`.
+  borders_file: PathBuf,
   active_name_override: Option<String>,
   accent_override: Option<Rgba>,
   control_center: bool,
@@ -93,6 +97,7 @@ impl Loader {
       resource_dir,
       active_file: argvus_data_home().join(".active-theme"),
       current_build: argvus_data_home().join("generated/theme/current"),
+      borders_file: argvus_data_home().join(".borders"),
       active_name_override: None,
       accent_override: None,
       control_center: false,
@@ -201,8 +206,49 @@ impl Loader {
       build: fs::read_link(&self.current_build).ok(),
       active: self.active_name(),
       high_contrast: argvus_theme_core::accessibility::high_contrast(),
+      borders: self.read_borders(),
     }
   }
+
+  /// Whether terminal panels draw rounded corners, following the desktop.
+  ///
+  /// The Sticky layout mode is always square. The Spaced mode is rounded
+  /// unless the window rounding set in the Control Center is zero or off;
+  /// `argvus config` projects that effective value to `data/.borders`.
+  /// A theme chosen for another account (the greeter) cannot read that file,
+  /// so only its layout mode counts.
+  pub fn rounded_corners(&self) -> bool {
+    let active = self.active_name();
+    let (_, variant) = argvus_theme_core::render::split_variant(&active);
+    if variant == Variant::Sticky {
+      return false;
+    }
+    if self.active_name_override.is_some() {
+      return true;
+    }
+    // Without a projection yet, Spaced keeps its packaged default (rounded).
+    self
+      .read_borders()
+      .and_then(|borders| parse_rounding(&borders))
+      .is_none_or(|rounding| rounding != 0)
+  }
+
+  fn read_borders(&self) -> Option<String> {
+    if self.active_name_override.is_some() {
+      return None;
+    }
+    fs::read_to_string(&self.borders_file).ok()
+  }
+}
+
+/// Reads `rounding=<pixels>` from the `key=value` lines of `data/.borders`.
+fn parse_rounding(borders: &str) -> Option<u64> {
+  borders.lines().find_map(|line| {
+    let (key, value) = line.split_once('=')?;
+    (key.trim() == "rounding")
+      .then(|| value.trim().parse().ok())
+      .flatten()
+  })
 }
 
 /// The identity of the active palette on disk (see [`Loader::stamp`]).
@@ -211,6 +257,8 @@ pub struct ThemeStamp {
   build: Option<PathBuf>,
   active: String,
   high_contrast: bool,
+  /// The projected window borders, so a rounding change redraws the corners.
+  borders: Option<String>,
 }
 
 /// Returns whether `name` is an official ARGVUS theme identifier.
@@ -479,5 +527,72 @@ mod tests {
       assert_eq!(normalize_theme_name(name), name);
     }
     assert_eq!(normalize_theme_name("invalid"), DEFAULT_THEME);
+  }
+
+  #[test]
+  fn rounding_is_read_from_the_projected_borders() {
+    assert_eq!(
+      parse_rounding("rounded=1\nrounding=4\nthickness=1\n"),
+      Some(4)
+    );
+    assert_eq!(parse_rounding("rounded=0\nrounding=0\n"), Some(0));
+    assert_eq!(parse_rounding("thickness=1\n"), None);
+    assert_eq!(parse_rounding("rounding=wide\n"), None);
+  }
+
+  /// A loader whose user files live in a process-unique directory.
+  fn loader_in(data: &Path, active: &str) -> Loader {
+    std::fs::create_dir_all(data).unwrap();
+    std::fs::write(data.join(".active-theme"), active).unwrap();
+    Loader {
+      active_file: data.join(".active-theme"),
+      current_build: data.join("generated/theme/current"),
+      borders_file: data.join(".borders"),
+      ..Loader::new()
+    }
+  }
+
+  #[test]
+  fn corners_are_square_in_sticky_mode_or_when_rounding_is_off() {
+    let data =
+      std::env::temp_dir().join(format!("argvus-theme-corners-test-{}", std::process::id()));
+
+    // Sticky is square even when the user turned rounding back on.
+    std::fs::create_dir_all(&data).unwrap();
+    std::fs::write(data.join(".borders"), "rounded=1\nrounding=6\n").unwrap();
+    assert!(!loader_in(&data, "argvus-dark").rounded_corners());
+
+    // Spaced follows the effective rounding.
+    assert!(loader_in(&data, "argvus-dark-spaced").rounded_corners());
+    std::fs::write(data.join(".borders"), "rounded=0\nrounding=0\n").unwrap();
+    assert!(!loader_in(&data, "argvus-dark-spaced").rounded_corners());
+
+    // Without a projection, Spaced keeps its packaged rounded default.
+    std::fs::remove_file(data.join(".borders")).unwrap();
+    assert!(loader_in(&data, "argvus-dark-spaced").rounded_corners());
+
+    std::fs::remove_dir_all(&data).unwrap();
+  }
+
+  #[test]
+  fn a_theme_chosen_for_another_account_uses_only_its_layout_mode() {
+    assert!(
+      Loader::new()
+        .with_active_name("dracula-spaced")
+        .rounded_corners()
+    );
+    assert!(!Loader::new().with_active_name("dracula").rounded_corners());
+  }
+
+  #[test]
+  fn a_rounding_change_changes_the_stamp() {
+    let data = std::env::temp_dir().join(format!("argvus-theme-stamp-test-{}", std::process::id()));
+    let loader = loader_in(&data, "argvus-dark-spaced");
+    std::fs::write(data.join(".borders"), "rounding=4\n").unwrap();
+    let rounded = loader.stamp();
+    std::fs::write(data.join(".borders"), "rounding=0\n").unwrap();
+    assert_ne!(loader.stamp(), rounded);
+
+    std::fs::remove_dir_all(&data).unwrap();
   }
 }

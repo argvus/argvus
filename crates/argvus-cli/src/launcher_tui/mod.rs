@@ -55,17 +55,25 @@ impl State {
     );
   }
 
-  fn select_category(&mut self, engine: &Engine, reverse: bool) {
+  /// Category keys in tab order: `""` (all) followed by the enabled sources.
+  fn categories(&self) -> Vec<&'static str> {
     let Some(settings) = &self.settings else {
-      return;
+      return vec![""];
     };
-    let categories: Vec<_> = std::iter::once("")
+    std::iter::once("")
       .chain(
         SOURCES
           .into_iter()
           .filter(|source| settings.enabled(source)),
       )
-      .collect();
+      .collect()
+  }
+
+  fn select_category(&mut self, engine: &Engine, reverse: bool) {
+    if self.settings.is_none() {
+      return;
+    }
+    let categories = self.categories();
     let index = categories
       .iter()
       .position(|source| *source == self.category)

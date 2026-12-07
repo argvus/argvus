@@ -62,6 +62,7 @@ pub fn resolve(loader: &Loader) -> Theme {
     name: loader.active_name(),
     is_light: light,
     high_contrast: false,
+    rounded_corners: loader.rounded_corners(),
     background: color(bg),
     foreground: color(fg),
     accent: color(accent),

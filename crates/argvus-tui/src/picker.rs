@@ -5,7 +5,7 @@ use ratatui::{
   layout::{Constraint, Layout, Margin, Rect},
   style::Style,
   text::{Line, Span},
-  widgets::{Block, List, ListState, Paragraph, Wrap},
+  widgets::{Block, BorderType, List, ListState, Padding, Paragraph, Wrap},
 };
 
 pub struct PickerLayout {
@@ -24,6 +24,20 @@ pub fn selected(theme: &Theme) -> Style {
     .fg(theme.selected_foreground)
     .bg(theme.selected_background)
     .bold()
+}
+
+/// Panel with a one-cell inner margin, shared by results and preview. Its
+/// corners follow the desktop: square in Sticky mode or with rounding off.
+fn panel(theme: &Theme) -> Block<'static> {
+  let corners = if theme.rounded_corners {
+    BorderType::Rounded
+  } else {
+    BorderType::Plain
+  };
+  Block::bordered()
+    .border_type(corners)
+    .border_style(Style::new().fg(theme.border))
+    .padding(Padding::horizontal(1))
 }
 
 pub fn layout(
@@ -53,10 +67,15 @@ pub fn layout(
   };
   frame.render_widget(Block::new().style(background), area);
   let inner = area.inner(Margin::new(1, u16::from(area.height >= 19)));
-  let [header, controls, body, footer] = Layout::vertical([
+  // Breathing rows separate the controls from the grid and the grid from the
+  // key hints. They are dropped on very short terminals to keep the grid usable.
+  let breathing_row = u16::from(area.height >= 16);
+  let [header, controls, _, body, _, footer] = Layout::vertical([
     Constraint::Length(2),
     Constraint::Length(controls_height),
+    Constraint::Length(breathing_row),
     Constraint::Min(3),
+    Constraint::Length(breathing_row),
     Constraint::Length(if area.height >= 16 { 3 } else { 2 }),
   ])
   .areas(inner);
@@ -95,6 +114,27 @@ pub fn search<'a>(theme: &Theme, label: &'a str, query: &'a str) -> Line<'a> {
   Line::from(spans)
 }
 
+/// Category tabs on one line; the active label is drawn as a filled pill.
+pub fn tabs(
+  theme: &Theme,
+  labels: impl IntoIterator<Item = String>,
+  active: usize,
+) -> Line<'static> {
+  let mut spans = Vec::new();
+  for (index, label) in labels.into_iter().enumerate() {
+    if index > 0 {
+      spans.push(Span::raw("  "));
+    }
+    let style = if index == active {
+      selected(theme)
+    } else {
+      Style::new().fg(theme.muted)
+    };
+    spans.push(Span::styled(format!(" {label} "), style));
+  }
+  Line::from(spans)
+}
+
 pub fn results<'a>(
   frame: &mut Frame,
   area: Rect,
@@ -102,32 +142,68 @@ pub fn results<'a>(
   rows: impl IntoIterator<Item = Line<'a>>,
   index: Option<usize>,
 ) {
+  results_titled(frame, area, theme, rows, index, String::new());
+}
+
+/// Like [`results`], with a counter such as `3 / 12` shown on the bottom edge.
+pub fn results_titled<'a>(
+  frame: &mut Frame,
+  area: Rect,
+  theme: &Theme,
+  rows: impl IntoIterator<Item = Line<'a>>,
+  index: Option<usize>,
+  counter: String,
+) {
+  let mut block = panel(theme);
+  if !counter.is_empty() {
+    block = block.title_bottom(
+      Line::from(Span::styled(counter, Style::new().fg(theme.muted))).right_aligned(),
+    );
+  }
   let list = List::new(rows)
-    .block(Block::bordered().border_style(Style::new().fg(theme.border)))
+    .block(block)
     .highlight_symbol("› ")
     .highlight_style(selected(theme));
   frame.render_stateful_widget(list, area, &mut ListState::default().with_selected(index));
 }
 
 pub fn preview(frame: &mut Frame, area: Rect, theme: &Theme, text: Vec<Line<'_>>) {
-  let mut preview = Paragraph::new(text)
-    .style(Style::new().bg(theme.surface).fg(theme.foreground))
+  let paragraph = Paragraph::new(text)
+    .style(Style::new().fg(theme.foreground))
     .wrap(Wrap { trim: false });
-  if area.height > 2 {
-    preview = preview.block(Block::bordered().border_style(Style::new().fg(theme.border)));
+  if area.height <= 2 {
+    frame.render_widget(
+      paragraph.style(Style::new().bg(theme.surface).fg(theme.foreground)),
+      area,
+    );
+    return;
   }
-  frame.render_widget(preview, area);
+  // The surface fills the whole interior of the border, padding included, so
+  // the background meets the border; the border itself and the area outside
+  // the box keep the default background, like the results list.
+  let block = panel(theme);
+  let text_area = block.inner(area);
+  frame.render_widget(
+    Block::new().style(Style::new().bg(theme.surface)),
+    area.inner(Margin::new(1, 1)),
+  );
+  frame.render_widget(block, area);
+  frame.render_widget(paragraph, text_area);
 }
 
+/// Key hints as keycaps (`Enter`) followed by their label; empty labels are omitted.
 pub fn footer(frame: &mut Frame, area: Rect, theme: &Theme, actions: &[(&str, &str)]) {
   let mut spans = Vec::new();
   let muted = Style::new().fg(theme.muted);
+  let keycap = Style::new().fg(theme.accent).bg(theme.surface).bold();
   for (key, label) in actions {
     if !spans.is_empty() {
-      spans.push(Span::styled(" · ", muted));
+      spans.push(Span::styled("  ", muted));
     }
-    spans.push(Span::styled(*key, accent(theme)));
-    spans.push(Span::styled(format!(" {label}"), muted));
+    spans.push(Span::styled(format!(" {key} "), keycap));
+    if !label.is_empty() {
+      spans.push(Span::styled(format!(" {label}"), muted));
+    }
   }
   frame.render_widget(
     Paragraph::new(Line::from(spans)).wrap(Wrap { trim: true }),
@@ -164,16 +240,65 @@ mod tests {
           assert_eq!(buffer[(12, header_y)].symbol(), "E");
           assert_eq!(buffer[(12, header_y)].fg, theme.foreground);
           assert_eq!(buffer[(0, header_y)].bg, ratatui::style::Color::Reset);
+          // Border at x, padding at x + 1, highlighted content from x + 2.
           assert_eq!(
-            buffer[(results.x + 1, results.y + 1)].bg,
+            buffer[(results.x + 2, results.y + 1)].bg,
             theme.selected_background
           );
-          assert_eq!(buffer[(preview.x, preview.y)].bg, theme.surface);
+          if preview.height > 2 {
+            // Border stays on the default background; the fill meets it,
+            // padding column included.
+            assert_ne!(buffer[(preview.x, preview.y)].bg, theme.surface);
+            assert_eq!(buffer[(preview.x + 1, preview.y + 1)].bg, theme.surface);
+            assert_eq!(
+              buffer[(preview.x + preview.width - 2, preview.y + 1)].bg,
+              theme.surface
+            );
+          } else {
+            assert_eq!(buffer[(preview.x, preview.y)].bg, theme.surface);
+          }
           assert_eq!(results.y == preview.y, width >= 80);
+          if width >= 80 && height >= 16 {
+            // The row under the grid is the breathing row before the key hints.
+            assert_eq!(
+              buffer[(results.x, results.y + results.height)].symbol(),
+              " "
+            );
+          }
         } else {
           assert_eq!(buffer[(0, 0)].symbol(), "T");
         }
       }
+    }
+  }
+
+  #[test]
+  fn tabs_fill_only_the_active_category() {
+    let theme = Theme::load_for_theme_name_and_accent("argvus-dark", Some("#3070c0"));
+    let mut terminal = Terminal::new(TestBackend::new(40, 1)).unwrap();
+    terminal
+      .draw(|frame| {
+        let line = tabs(&theme, ["All".to_owned(), "Apps".to_owned()], 1);
+        frame.render_widget(Paragraph::new(line), frame.area());
+      })
+      .unwrap();
+    let buffer = terminal.backend().buffer();
+    // " All " occupies columns 0..5, two spaces follow, then " Apps " starts at 7.
+    assert_eq!(buffer[(1, 0)].bg, ratatui::style::Color::Reset);
+    assert_eq!(buffer[(8, 0)].symbol(), "A");
+    assert_eq!(buffer[(8, 0)].bg, theme.selected_background);
+  }
+
+  #[test]
+  fn panel_corners_follow_the_desktop_rounding() {
+    for (rounded_corners, corner) in [(false, "┌"), (true, "╭")] {
+      let mut theme = Theme::load_for_theme_name_and_accent("argvus-dark", Some("#3070c0"));
+      theme.rounded_corners = rounded_corners;
+      let mut terminal = Terminal::new(TestBackend::new(20, 5)).unwrap();
+      terminal
+        .draw(|frame| preview(frame, frame.area(), &theme, vec![Line::from("Text")]))
+        .unwrap();
+      assert_eq!(terminal.backend().buffer()[(0, 0)].symbol(), corner);
     }
   }
 }
