@@ -39,6 +39,8 @@ Die im Tisch dargestellte Farbe ist der Wert, der in `config.json` geschrieben w
 
 **Sticky** ist das kompakte Layout: Kachel-Fenster verwenden kleine interne Abstände, die äußeren Abstände sind null und die Taskleiste sitzt nah am Bildschirmrand. **Spaced** fügt größere Abstände, abgerundete Ecken, Schatten und Ränder um die Taskleiste und die Shell-Oberflächen hinzu.
 
+Terminal-Anwendungen wie Launcher, Emoji und Clipboard folgen derselben Regel: In Sticky sind die Panelecken eckig, in Spaced abgerundet, sofern die Fensterabrundung im Control Center nicht ausgeschaltet oder auf null gesetzt ist.
+
 Vorhandene `float`-Layout-Werte und `-float`-Themen-IDs werden als alte Bezeichnungen für Spaced erkannt. Neue Layout-Werte und aufgelöste Themen-IDs verwenden `spaced` und `-spaced`.
 
 Der Modus ändert die Geometrie und Oberflächenbehandlung; er erstellt keine sechste Farbenfamilie. Siehe [Themes](/docs/user-guide/appearance/) für die Auswahl und [Desktop](/docs/user-guide/desktop/) für Taskleisten- und Fensterplatzierung.

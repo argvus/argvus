@@ -40,6 +40,8 @@ The color shown in the table is the value written to `config.json` when that fam
 
 **Sticky** is the compact layout: tiled windows use small internal gaps, the outer gaps are zero and the taskbar sits close to the screen edge. **Spaced** adds larger gaps, rounded corners, shadows and margins around the taskbar and shell surfaces.
 
+Terminal applications such as the Launcher, Emoji and Clipboard follow the same rule: square panel corners in Sticky, and rounded corners in Spaced unless window rounding is turned off or set to zero in the Control Center.
+
 Existing `float` layout values and `-float` theme identifiers are recognized as legacy names for Spaced. New layout values and resolved theme identifiers use `spaced` and `-spaced`.
 
 The mode changes geometry and surface treatment; it does not create a sixth color family. See [Themes](/docs/user-guide/appearance/) for selection and [Desktop](/docs/user-guide/desktop/) for taskbar and window placement.

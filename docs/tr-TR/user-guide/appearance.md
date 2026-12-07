@@ -40,6 +40,8 @@ Tabloda gösterilen renk, o aile seçildiğinde veya **Varsayılan temaya sıfı
 
 **Yapışkan** kompakt düzendir: döşemeli pencerelerde küçük iç boşluklar kullanılır, dış boşluklar sıfırdır ve görev çubuğu ekranın kenarına yakın durur. **Aralıklı** görev çubuğu ve kabuk yüzeylerinin çevresine daha büyük boşluklar, yuvarlatılmış köşeler, gölgeler ve kenar boşlukları ekler.
 
+Launcher, Emoji ve Clipboard gibi terminal uygulamaları aynı kuralı izler: Yapışkan modda panel köşeleri kare, Aralıklı modda yuvarlaktır; ancak Control Center’da pencere yuvarlaklığı kapalıysa veya sıfırsa köşeler de karedir.
+
 Mevcut `float` düzen değerleri ve `-float` tema tanımlayıcıları, Spaced için eski adlar olarak tanınır. Yeni düzen değerleri ve çözümlenen tema tanımlayıcıları `spaced` ve `-spaced`'yu kullanır.
 
 Mod, geometriyi ve yüzey işlemini değiştirir; altıncı bir renk ailesi oluşturmaz. Seçim için [Temalar](/docs/user-guide/appearance/) ve görev çubuğu ve pencere yerleşimi için [Masaüstü](/docs/user-guide/desktop/) konusuna bakın.

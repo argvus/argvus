@@ -38,6 +38,8 @@ As vinte e três famílias abaixo são definidas pelo payload atual de temas. A 
 
 **Sticky** é o layout compacto: janelas lado a lado usam gaps internos pequenos, os gaps externos são zero e a taskbar fica próxima da borda. **Spaced** adiciona gaps maiores, cantos arredondados, sombras e margens às superfícies do shell.
 
+Aplicativos de terminal, como Launcher, Emoji e Clipboard, seguem a mesma regra: cantos retos no Sticky e arredondados no Spaced, a menos que o arredondamento das janelas esteja desativado ou em zero no Control Center.
+
 Valores de layout `float` e IDs de tema terminados em `-float` são reconhecidos como nomes legados de Spaced. Novos valores e IDs resolvidos usam `spaced` e `-spaced`.
 
 O valor mostrado na tabela é o accent gravado no `config.json` quando a família é selecionada ou quando **Restaurar padrão do tema** é usado. Um accent RGB escolhido manualmente vale até a próxima troca de tema, que o substitui pelo padrão do tema selecionado.

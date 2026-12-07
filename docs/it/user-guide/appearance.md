@@ -39,6 +39,8 @@ Il colore mostrato nella tabella è il valore scritto in `config.json` quando qu
 
 **Sticky** è il layout compatto: le finestre a mosaico utilizzano piccoli spazi interni, i margini esterni sono zero e la barra delle applicazioni è vicina al bordo dello schermo. **Spaced** aggiunge spazi maggiori, angoli arrotondati, ombre e margini intorno alla barra delle applicazioni e alle superfici della shell.
 
+Le applicazioni da terminale, come Launcher, Emoji e Clipboard, seguono la stessa regola: angoli squadrati in Sticky e arrotondati in Spaced, a meno che l’arrotondamento delle finestre non sia disattivato o impostato a zero nel Control Center.
+
 I valori di layout esistenti di `float` e gli identificatori di tema `-float` sono riconosciuti come nomi legacy per Spaced. Nuovi valori di layout e identificatori di tema risolti utilizzano `spaced` e `-spaced`.
 
 La modalità cambia la geometria e il trattamento delle superfici; non crea una sesta famiglia di colori. Vedi [Themes](/docs/user-guide/appearance/) per la selezione] e [Desktop](/docs/user-guide/desktop/) per il posizionamento della barra delle applicazioni e delle finestre].

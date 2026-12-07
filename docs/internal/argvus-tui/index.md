@@ -69,6 +69,24 @@ capabilities (search, refresh, back, quit), showing only the keys that
 apply to the current row. Texts come from the `control-center` catalog of
 `argvus-i18n` (`control_center.hint.*` keys).
 
+### Picker panels and corners
+
+The shared picker (`picker` module) draws its results and detail panels with
+`BorderType::Rounded` or `BorderType::Plain`, chosen from `Theme::rounded_corners`
+(`crates/argvus-theme/src/lib.rs`). `Loader::rounded_corners()` sets that flag from
+the layout mode of the active theme ID and the `rounding=` value in `data/.borders`
+under the ARGVUS config home (`$ARGVUS_CONFIG_HOME`, or `$XDG_CONFIG_HOME/argvus`):
+
+- Sticky is always square.
+- Spaced is rounded unless `rounding=0`. A missing `.borders` file keeps the rounded default.
+- A theme chosen for another account (the greeter cannot read that file) uses only its layout mode.
+
+`argvus config` writes `.borders` with the effective window rounding (0 when rounding is
+off). `ThemeStamp` includes the `.borders` contents, so `LiveTheme::refresh()` reloads
+the theme and redraws the corners when the rounding or the layout changes, without a restart.
+The detail panel's preview fills the inside of its border; the border and the area
+outside it keep the default background.
+
 ## Usage
 
 ARGVUS TUI is used in:

@@ -40,6 +40,8 @@ Warna yang ditampilkan dalam tabel adalah nilai yang ditulis ke `config.json` ke
 
 **Sticky** adalah tata letak yang ringkas: jendela ubin menggunakan celah internal kecil, celah luar nol, dan bilah tugas berada dekat dengan tepi layar. **Spasi** menambahkan celah yang lebih besar, sudut membulat, bayangan, dan margin di sekitar bilah tugas dan permukaan shell.
 
+Aplikasi terminal seperti Launcher, Emoji, dan Clipboard mengikuti aturan yang sama: sudut panel persegi di Sticky dan membulat di Spasi, kecuali pembulatan jendela dinonaktifkan atau diatur ke nol di Control Center.
+
 Nilai tata letak `float` dan pengidentifikasi tema `-float` yang ada diakui sebagai nama lama untuk Spaced. Nilai tata letak baru dan pengidentifikasi tema yang diselesaikan menggunakan `spaced` dan `-spaced`.
 
 Mode ini mengubah geometri dan perawatan permukaan; itu tidak menciptakan keluarga warna keenam. Lihat [Tema](/docs/user-guide/appearance/) untuk pemilihan dan [Desktop](/docs/user-guide/desktop/) untuk penempatan bilah tugas dan jendela.

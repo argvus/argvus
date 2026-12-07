@@ -39,6 +39,8 @@ description: ARGVUS 구성 요소가 공유하는 시각적 언어를 구성하�
 
 **Sticky**는 컴팩트 레이아웃으로, 타일 창은 작은 내부 간격을 사용하고 외부 간격은 0이며, 작업 표시줄은 화면 가장자리 근처에 위치합니다. **Spaced**는 더 큰 간격, 둥근 모서리, 그림자, 작업 표시줄과 셸 표면 주변의 여백을 추가합니다.
 
+Launcher, Emoji, Clipboard 같은 터미널 애플리케이션도 같은 규칙을 따릅니다. Sticky에서는 패널 모서리가 항상 직각이고, Spaced에서는 Control Center의 창 둥근 모서리가 꺼져 있거나 0으로 설정되지 않은 한 둥근 모서리를 사용합니다.
+
 기존 `float` 레이아웃 값과 `-float` 테마 식별자는 Spaced의 레거시 이름으로 인식됩니다. 새로운 레이아웃 값과 확인된 테마 식별자는 `spaced` 및 `-spaced`를 사용합니다.
 
 모드는 지오메트리와 표면 처리를 변경하며, 여섯 번째 색상 패밀리를 생성하지 않습니다. 선택 관련 내용은 [Themes](/docs/user-guide/appearance/)를, 작업 표시줄 및 창 배치 관련 내용은 [Desktop](/docs/user-guide/desktop/)를 참조하십시오.

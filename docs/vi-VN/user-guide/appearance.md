@@ -40,6 +40,8 @@ Màu hiển thị trong bảng là giá trị được ghi vào `config.json` kh
 
 **Dính** là bố cục nhỏ gọn: các cửa sổ lát gạch sử dụng các khoảng trống nhỏ bên trong, các khoảng trống bên ngoài bằng 0 và thanh tác vụ nằm sát mép màn hình. **Spaced** thêm các khoảng trống lớn hơn, các góc tròn, bóng và lề xung quanh thanh tác vụ và bề mặt vỏ.
 
+Các ứng dụng terminal như Launcher, Emoji và Clipboard tuân theo cùng quy tắc: góc khung vuông ở Dính (Sticky) và bo tròn ở Spaced, trừ khi độ bo góc cửa sổ bị tắt hoặc đặt bằng 0 trong Control Center.
+
 Các giá trị bố cục `float` hiện có và số nhận dạng chủ đề `-float` được nhận dạng là tên cũ cho Spaced. Các giá trị bố cục mới và số nhận dạng chủ đề đã giải quyết sử dụng `spaced` và `-spaced`.
 
 Chế độ thay đổi hình học và xử lý bề mặt; nó không tạo ra họ màu thứ sáu. Xem [Chủ đề](/docs/user-guide/appearance/) để lựa chọn và [Màn hình nền](/docs/user-guide/desktop/) để biết vị trí của thanh tác vụ và cửa sổ.

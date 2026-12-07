@@ -39,6 +39,8 @@ description: 配置 ARGVUS 组件共享的视觉语言。
 
 **紧凑型（Sticky）** 是紧凑布局：平铺窗口使用较小的内部间隙，外部间隙为零，任务栏靠近屏幕边缘。**宽松型（Spaced）** 增加了更大的间隙、圆角、阴影，以及任务栏和界面表面的边距。
 
+Launcher、Emoji、Clipboard 等终端应用遵循相同规则：紧凑型（Sticky）始终为直角；宽松型（Spaced）为圆角，除非在 Control Center 中关闭或将窗口圆角设为零。
+
 现有的 `float` 布局值和 `-float` 主题标识符被识别为宽松型的旧名称。新的布局值和解析后的主题标识符使用 `spaced` 和 `-spaced`。
 
 模式更改几何和表面处理；它不会创建第六个颜色系列。请参阅 [Themes](/docs/user-guide/appearance/) 以进行选择，以及 [Desktop](/docs/user-guide/desktop/) 了解任务栏和窗口布局。

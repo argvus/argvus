@@ -39,6 +39,8 @@ El color mostrado en la tabla es el valor escrito en `config.json` cuando se sel
 
 **Sticky** es la disposición compacta: las ventanas en mosaico utilizan pequeños espacios internos, los espacios exteriores son cero y la barra de tareas se encuentra cerca del borde de la pantalla. **Spaced** agrega espacios más grandes, esquinas redondeadas, sombras y márgenes alrededor de la barra de tareas y las superficies del sistema.
 
+Las aplicaciones de terminal, como Launcher, Emoji y Clipboard, siguen la misma regla: esquinas cuadradas en Sticky y redondeadas en Spaced, salvo que el redondeo de ventanas esté desactivado o en cero en el Control Center.
+
 Los valores de disposición existentes `float` y los identificadores de tema `-float` se reconocen como nombres heredados para Spaced. Los nuevos valores de disposición y los identificadores de tema resueltos usan `spaced` y `-spaced`.
 
 El modo cambia la geometría y el tratamiento de la superficie; no crea una sexta familia de color. Vea [Themes](/docs/user-guide/appearance/) para la selección y [Desktop](/docs/user-guide/desktop/) para la colocación de la barra de tareas y las ventanas.

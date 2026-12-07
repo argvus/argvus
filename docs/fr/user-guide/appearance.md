@@ -39,6 +39,8 @@ La couleur affichée dans le tableau est la valeur écrite dans `config.json` lo
 
 **Collant** est la disposition compacte : les fenêtres en mosaïque utilisent de petits espaces internes, les espaces extérieurs sont nuls et la barre des tâches est proche du bord de l'écran. **Espacé** ajoute de plus grands espaces, des coins arrondis, des ombres et des marges autour de la barre des tâches et des surfaces du shell.
 
+Les applications de terminal, comme Launcher, Emoji et Clipboard, suivent la même règle : coins carrés en Collant, arrondis en Espacé, sauf si l’arrondi des fenêtres est désactivé ou réglé sur zéro dans le Control Center.
+
 Les valeurs de disposition `float` existantes et les identifiants de thème `-float` sont reconnus comme des noms hérités pour Espacé. Les nouvelles valeurs de disposition et les identifiants de thème résolus utilisent `spaced` et `-spaced`.
 
 Le mode change la géométrie et le traitement de surface ; il ne crée pas une sixième famille de couleurs. Voir [Themes](/docs/user-guide/appearance/) pour la sélection et [Desktop](/docs/user-guide/desktop/) pour le placement de la barre des tâches et des fenêtres.
