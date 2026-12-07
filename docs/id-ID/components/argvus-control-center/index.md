@@ -612,7 +612,7 @@ Taskbar kedua muncul di setiap monitor, di tepi seberang taskbar utama. Ini hany
 
 Minimalkan menggunakan ruang kerja `special:argvus-minimized` yang dicadangkan. Jangan gunakan ruang kerja itu secara manual. Proses `argvus windows service` mencatat identitas, ruang kerja/monitor asli, geometri, layar penuh/maksimalisasi, dan status pin dalam registri runtime khusus instance kompositor di bawah `$XDG_RUNTIME_DIR/argvus`. Catatan bertahan saat layanan dimulai ulang atau memuat ulang konfigurasi, tetapi tidak melintasi sesi kompositor. Menutup jendela akan menghapus catatannya. Jika monitor hilang, pemulihan menggunakan output yang tersedia. Bilah pemulihan yang hilang atau gagal mencegah minimalisasi baru; restorasi yang gagal mempertahankan catatan dan bilah pemulihan.
 
-Sesi ini memiliki `argvus-windows.service` dan `argvus-window-bar.service`. Yang terakhir membuat anak Quickshellnya tidak aktif di Tile. Plugin hyprbars dibundel oleh `argvus-hyprland`, dibuat untuk Hyprland 0.57.0 ABI pada x86_64; itu tidak dikompilasi di direktori home pengguna. Bangun kembali plugin dengan pembaruan ABI kompositor.
+Sesi ini memiliki `argvus-windows.service` dan `argvus-window-bar.service`. Yang terakhir menampung Dock; di Tile, Dock hanya ditampilkan saat **Tampilkan di Tile Windows** diaktifkan. Plugin hyprbars dibundel oleh `argvus-hyprland`, dibuat untuk Hyprland 0.57.0 ABI pada x86_64; itu tidak dikompilasi di direktori home pengguna. Bangun kembali plugin dengan pembaruan ABI kompositor.
 
 Bilah tugas dan widget telemetri adalah permukaan independen dalam proses Quickshell yang dikelola `argvus-shell.service`. Gunakan `argvus-taskbar.service` dan `argvus-widget-telemetry.service` untuk mengontrol masing-masing permukaan.
 
@@ -693,6 +693,8 @@ Setelan dan aturan firewall disimpan sebagai draf. Simpan menulis keduanya dan m
 **Gaya Desktop > Dock**
 
 Posisi, Visibilitas, Ukuran ikon, Pembesaran, Indikator aplikasi berjalan, Pemilihan monitor, Reset Baku.
+
+Opsi pertama, **Tampilkan di Tile Windows** (`/dock/tile_mode`, nonaktif secara default), juga menampilkan Dock di Tile Windows; preferensi yang sama diatur dengan `argvus config set /dock/tile_mode true`. Floating Windows selalu menampilkan Dock dan mengabaikan preferensi ini. Reset Baku menonaktifkannya.
 
 `argvus control-center appearance dock`
 

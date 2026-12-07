@@ -649,7 +649,7 @@ A secondary Quickshell bar appears on every monitor, on the edge opposite the ma
 
 Minimization uses the reserved `special:argvus-minimized` workspace. Do not use that workspace manually. The `argvus windows service` process records identity, original workspace/monitor, geometry, fullscreen/maximization and pin state in a compositor-instance-specific runtime registry under `$XDG_RUNTIME_DIR/argvus`. Records survive a service restart or config reload, but do not cross compositor sessions. Closing a window removes its record. If a monitor disappears, restoration uses an available output. A missing or failed recovery bar prevents new minimizations; failed restoration retains the record and recovery bar.
 
-The session owns `argvus-windows.service` and `argvus-window-bar.service`. The latter keeps the Floating surface unloaded in Tile. The hyprbars plugin is bundled by `argvus-hyprland`, built for the Hyprland 0.57.0 ABI on x86_64; it is not compiled in the user's home directory. Rebuild the plugin with a compositor ABI update.
+The session owns `argvus-windows.service` and `argvus-window-bar.service`. The latter hosts the Dock; in Tile the Dock is presented only when **Show in Tile Windows** is enabled. Minimize remains a Floating Windows feature. The hyprbars plugin is bundled by `argvus-hyprland`, built for the Hyprland 0.57.0 ABI on x86_64; it is not compiled in the user's home directory. Rebuild the plugin with a compositor ABI update.
 
 Taskbar and Widget Telemetry are independent surfaces in the Quickshell process managed by `argvus-shell.service`. Use `argvus-taskbar.service` and `argvus-widget-telemetry.service` to control each surface.
 
@@ -740,7 +740,7 @@ Clipboard is enabled by default. Open it from the taskbar utility group. To stop
 
 **Firewall** keeps settings and rule edits in a draft. **Save** writes both and restarts the service. **Cancel** discards the draft. **Restart** applies the saved files. Use `Tab` to focus the action bar.
 
-**Desktop Style > Dock** controls position, visibility, icon size, magnification, running indicators and monitor selection. Changes apply while the Shell is running. Reset Defaults preserves pinned applications.
+**Desktop Style > Dock** controls position, visibility, icon size, magnification, running indicators and monitor selection. Its first option, **Show in Tile Windows** (`/dock/tile_mode`, off by default), also presents the Dock in Tile Windows; the same preference is set with `argvus config set /dock/tile_mode true`. Floating Windows always presents the Dock and ignores this preference. Changes apply while the Shell is running. Reset Defaults preserves pinned applications and turns Show in Tile Windows off.
 
 ### ARGVUS Dock Settings
 

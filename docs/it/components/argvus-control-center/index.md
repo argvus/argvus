@@ -554,7 +554,7 @@ Una seconda Taskbar appare su ogni monitor, sul lato opposto della barra delle a
 
 La minimizzazione utilizza lo spazio di lavoro riservato `special:argvus-minimized`. Non utilizzare manualmente quello spazio di lavoro. Il processo `argvus windows service` registra l'identità, lo spazio di lavoro/monitor originale, la geometria, lo stato a schermo intero/massimizzazione e lo stato di pinning in un registro runtime specifico per istanza del compositore sotto `$XDG_RUNTIME_DIR/argvus`. I record sopravvivono a un riavvio del servizio o a un ricaricamento della configurazione, ma non attraversano le sessioni del compositore. La chiusura di una finestra rimuove il suo record. Se un monitor scompare, il ripristino utilizza un'uscita disponibile. Una barra di recupero mancante o guasta impedisce nuove minimizzazioni; un ripristino fallito mantiene il record e la barra di recupero.
 
-La sessione possiede `argvus-windows.service` e `argvus-window-bar.service`. Quest'ultimo mantiene il suo figlio Quickshell dormiente in Tile. Il plugin hyprbars è incluso da `argvus-hyprland`, costruito per l'ABI Hyprland 0.57.0 su x86_64; non è compilato nella directory home dell'utente. Ricompila il plugin con un aggiornamento dell'ABI del compositore.
+La sessione possiede `argvus-windows.service` e `argvus-window-bar.service`. Quest'ultimo ospita il Dock; in Tile il Dock viene mostrato solo quando **Mostra in Tile Windows** è attivo. Il plugin hyprbars è incluso da `argvus-hyprland`, costruito per l'ABI Hyprland 0.57.0 su x86_64; non è compilato nella directory home dell'utente. Ricompila il plugin con un aggiornamento dell'ABI del compositore.
 Comandi: `argvus windows list --json`, `watch --json`, `position top|bottom`, `restore-all` e `minimize|restore|activate|maximize|close ADDRESS`. Gli indirizzi delle finestre provengono dalla lista. `position top --persist` memorizza/proietta la preferenza senza riavviare la barra principale. I dettagli della configurazione e degli errori di runtime vengono scritti nel giornale; anche i fallimenti delle azioni visibili mostrano una notifica tradotta.
 
 La barra delle applicazioni e la telemetria sono superfici indipendenti del processo Quickshell gestito da `argvus-shell.service`. Usa `argvus-taskbar.service` e `argvus-widget-telemetry.service` per controllare ogni superficie.
@@ -628,6 +628,8 @@ Il firewall mantiene impostazioni e regole in una bozza. Salva scrive entrambe e
 **Stile del desktop > Dock**
 
 Posizione, Visibilità, Dimensione delle icone, Ingrandimento, Indicatori di attività, Selezione dei monitor, Ripristina le impostazioni predefinite.
+
+La prima opzione, **Mostra in Tile Windows** (`/dock/tile_mode`, disattivata per impostazione predefinita), mostra il Dock anche in Tile Windows; la stessa preferenza si imposta con `argvus config set /dock/tile_mode true`. Floating Windows mostra sempre il Dock e ignora questa preferenza. Ripristina le impostazioni predefinite la disattiva.
 
 `argvus control-center appearance dock`
 

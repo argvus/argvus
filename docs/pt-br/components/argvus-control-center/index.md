@@ -651,7 +651,7 @@ Uma barra secundária Quickshell aparece em cada monitor, na borda oposta à tas
 
 A minimização usa o workspace reservado `special:argvus-minimized`. Não use esse workspace manualmente. O processo `argvus windows service` registra identidade, workspace/monitor de origem, geometria, tela cheia/maximização e fixação em um registro de runtime separado por instância do compositor, em `$XDG_RUNTIME_DIR/argvus`. Os registros sobrevivem ao reinício do serviço ou reload da configuração, mas não atravessam sessões do compositor. Fechar uma janela remove seu registro. Se um monitor desaparecer, a restauração usa uma saída disponível. Uma barra de recuperação ausente ou com falha impede novas minimizações; falhas de restauração preservam o registro e a barra de recuperação.
 
-A sessão gerencia `argvus-windows.service` e `argvus-window-bar.service`. O segundo mantém a superfície Floating descarregada em mosaico. O plugin hyprbars é distribuído por `argvus-hyprland`, compilado para a ABI do Hyprland 0.57.0 em x86_64; não é compilado no diretório pessoal do usuário. Recompile o plugin ao atualizar a ABI do compositor.
+A sessão gerencia `argvus-windows.service` e `argvus-window-bar.service`. O segundo hospeda a Dock; em mosaico, a Dock só é exibida quando **Exibir no Tile Windows** está ativado. O plugin hyprbars é distribuído por `argvus-hyprland`, compilado para a ABI do Hyprland 0.57.0 em x86_64; não é compilado no diretório pessoal do usuário. Recompile o plugin ao atualizar a ABI do compositor.
 
 A taskbar e o widget de telemetria são superfícies independentes no processo Quickshell gerenciado por `argvus-shell.service`. Use `argvus-taskbar.service` e `argvus-widget-telemetry.service` para controlar cada superfície.
 
@@ -736,6 +736,8 @@ O Clipboard vem ativado por padrão e abre pelo grupo de utilidades da barra de 
 O **Firewall** mantém as alterações de configuração e regras em um rascunho. **Salvar** grava ambas e reinicia o serviço. **Cancelar** descarta o rascunho. **Reiniciar** aplica os arquivos salvos. Use `Tab` para focar a barra de ações.
 
 **Estilo da área de trabalho > Dock** controla posição, visibilidade, tamanho dos ícones, ampliação, indicadores e monitores. As mudanças são aplicadas com o Shell em execução. Restaurar padrões preserva os aplicativos fixados.
+
+A primeira opção, **Exibir no Tile Windows** (`/dock/tile_mode`, desativada por padrão), também exibe a Dock em Tile Windows; a mesma preferência é definida com `argvus config set /dock/tile_mode true`. Floating Windows sempre exibe a Dock e ignora essa preferência. Restaurar padrões a desativa.
 
 ### ARGVUS Dock Settings
 

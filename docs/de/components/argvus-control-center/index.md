@@ -565,7 +565,7 @@ Eine zweite Taskbar erscheint auf jedem Monitor, am Rand gegenüber der Haupttas
 
 Die Minimierung verwendet den reservierten `special:argvus-minimized`-Arbeitsbereich. Verwenden Sie diesen Arbeitsbereich nicht manuell. Der `argvus windows service`-Prozess zeichnet Identität, ursprünglichen Arbeitsbereich/Monitor, Geometrie, Vollbild-/Maximierungs- und Anheftungsstatus in einem laufzeitregister, das spezifisch für die Kompositorinstanz unter `$XDG_RUNTIME_DIR/argvus` ist, auf. Die Aufzeichnungen überstehen einen Dienstneustart oder eine Konfigurationsneuladung, überschreiten jedoch keine Kompositorsitzungen. Das Schließen eines Fensters entfernt dessen Aufzeichnung. Wenn ein Monitor verschwindet, verwendet die Wiederherstellung ein verfügbarer Output. Eine fehlende oder gescheiterte Wiederherstellungsleiste verhindert neue Minimierungen; eine gescheiterte Wiederherstellung behält den Datensatz und die Wiederherstellungsleiste bei.
 
-Die Sitzung besitzt `argvus-windows.service` und `argvus-window-bar.service`. Letzterer hält sein Quickshell-Kind im Tile-Modus inaktiv. Das hyprbars-Plugin wird von `argvus-hyprland` mitgeliefert, gebaut für das Hyprland 0.57.0 ABI auf x86_64; es ist nicht im Home-Verzeichnis des Benutzers kompiliert. Baue das Plugin mit einem Compositor-ABI-Update neu.
+Die Sitzung besitzt `argvus-windows.service` und `argvus-window-bar.service`. Letzterer hostet das Dock; im Tile-Modus wird es nur angezeigt, wenn **In Tile Windows anzeigen** aktiviert ist. Das hyprbars-Plugin wird von `argvus-hyprland` mitgeliefert, gebaut für das Hyprland 0.57.0 ABI auf x86_64; es ist nicht im Home-Verzeichnis des Benutzers kompiliert. Baue das Plugin mit einem Compositor-ABI-Update neu.
 
 Taskleiste und Telemetrie sind unabhängige Oberflächen im Quickshell-Prozess von `argvus-shell.service`. Die Dienste `argvus-taskbar.service` und `argvus-widget-telemetry.service` steuern die einzelnen Oberflächen.
 
@@ -642,6 +642,8 @@ Die Firewall hält Einstellungen und Regeln als Entwurf. Speichern schreibt beid
 **Desktop-Stil > Dock**
 
 Position, Sichtbarkeit, Symbolgröße, Vergrößerung, Aktivitätsanzeigen, Monitorauswahl, Standardeinstellungen zurücksetzen.
+
+Die erste Option, **In Tile Windows anzeigen** (`/dock/tile_mode`, standardmäßig aus), zeigt das Dock auch in Tile-Fenstern an; dieselbe Einstellung setzt `argvus config set /dock/tile_mode true`. Floating-Fenster zeigen das Dock immer an und ignorieren diese Einstellung. Standardeinstellungen zurücksetzen schaltet sie aus.
 
 `argvus control-center appearance dock`
 

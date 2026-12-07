@@ -550,7 +550,7 @@ Wi-Fi 密码、手动 DNS 和网络搜索字段支持带括号的粘贴。粘贴
 
 最小化使用保留的 `special:argvus-minimized` 工作区。不要手动使用该工作区。`argvus windows service` 进程在特定于合成器实例的运行时注册表中，在 `$XDG_RUNTIME_DIR/argvus` 下记录身份、原始工作区/显示器、几何形状、全屏/最大化和固定状态。记录在服务重启或配置重新加载后仍然存在，但不会跨合成器会话。关闭窗口会删除其记录。如果显示器消失，恢复将使用可用的输出。缺失或恢复条失败会阻止新的最小化；恢复失败会保留记录和恢复条。
 
-会话拥有 `argvus-windows.service` 和 `argvus-window-bar.service`。后者保持其 Quickshell 子项在 Tile 中处于休眠状态。hyprbars 插件由 `argvus-hyprland` 打包，为 x86_64 上的 Hyprland 0.57.0 ABI 构建；它未在用户的主目录中编译。更新合成器 ABI 后重新构建该插件。
+会话拥有 `argvus-windows.service` 和 `argvus-window-bar.service`。后者托管 Dock；在 Tile 中，只有启用 **在 Tile Windows 中显示** 时才会显示 Dock。hyprbars 插件由 `argvus-hyprland` 打包，为 x86_64 上的 Hyprland 0.57.0 ABI 构建；它未在用户的主目录中编译。更新合成器 ABI 后重新构建该插件。
 命令：`argvus windows list --json`、`watch --json`、`position top|bottom`、`restore-all` 和 `minimize|restore|activate|maximize|close ADDRESS`。窗口地址来自列表。`position top --persist` 在不重启主栏的情况下存储/应用偏好设置。配置和运行时的错误细节会写入日志；可见的操作失败也会显示翻译后的通知。
 
 任务栏和遥测组件是由 `argvus-shell.service` 管理的 Quickshell 进程中的独立界面。使用 `argvus-taskbar.service` 和 `argvus-widget-telemetry.service` 分别控制它们。
@@ -625,6 +625,8 @@ Quickshell: `launcher/Theme.qml`
 **桌面风格 > Dock**
 
 位置, 可见性, 图标大小, 放大, 运行指示器, 显示器选择, 重置默认值.
+
+第一项 **在 Tile Windows 中显示**（`/dock/tile_mode`，默认关闭）同样在 Tile Windows 中显示 Dock；也可以使用 `argvus config set /dock/tile_mode true` 设置相同偏好。Floating Windows 始终显示 Dock，并忽略此偏好。重置默认值会将其关闭。
 
 `argvus control-center appearance dock`
 

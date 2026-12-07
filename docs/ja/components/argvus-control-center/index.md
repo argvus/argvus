@@ -558,7 +558,7 @@ Wi-Fi パスワード、手動 DNS、およびネットワーク検索フィー�
 
 最小化は予約済みの`special:argvus-minimized`ワークスペースを使用します。そのワークスペースを手動で使用しないでください。`argvus windows service`プロセスは、識別情報、元のワークスペース/モニター、ジオメトリ、フルスクリーン/最大化およびピン状態を、コンポジタインスタンス固有のランタイムレジストリ下の`$XDG_RUNTIME_DIR/argvus`に記録します。記録はサービスの再起動や設定の再読み込み後も保持されますが、コンポジタセッションをまたいで保持されることはありません。ウィンドウを閉じると、その記録は削除されます。モニターが消失した場合は、復元時に利用可能な出力が使用されます。欠落または回復バーの失敗は新しい最小化を妨げます。復元に失敗すると記録と回復バーは保持されます。
 
-セッションは`argvus-windows.service`および`argvus-window-bar.service`を所有します。後者はTile内でQuickshellの子を休止状態に保ちます。hyprbarsプラグインは`argvus-hyprland`にバンドルされており、x86_64上のHyprland 0.57.0 ABI向けにビルドされています。ユーザーのホームディレクトリでコンパイルされているわけではありません。コンポジタABIの更新時にはプラグインを再ビルドしてください。コマンド: `argvus windows list --json`、`watch --json`、`position top|bottom`、`restore-all`、および`minimize|restore|activate|maximize|close ADDRESS`。ウィンドウアドレスはリストから取得されます。`position top --persist`は、メインバーを再起動せずに設定を保存/プロジェクトします。構成および実行時のエラーの詳細はジャーナルに書き込まれます。表示されるアクション失敗も翻訳された通知として表示されます。
+セッションは`argvus-windows.service`および`argvus-window-bar.service`を所有します。後者は Dock をホストします。Tile では、**Tile Windows で表示** が有効な場合にのみ Dock が表示されます。hyprbarsプラグインは`argvus-hyprland`にバンドルされており、x86_64上のHyprland 0.57.0 ABI向けにビルドされています。ユーザーのホームディレクトリでコンパイルされているわけではありません。コンポジタABIの更新時にはプラグインを再ビルドしてください。コマンド: `argvus windows list --json`、`watch --json`、`position top|bottom`、`restore-all`、および`minimize|restore|activate|maximize|close ADDRESS`。ウィンドウアドレスはリストから取得されます。`position top --persist`は、メインバーを再起動せずに設定を保存/プロジェクトします。構成および実行時のエラーの詳細はジャーナルに書き込まれます。表示されるアクション失敗も翻訳された通知として表示されます。
 
 タスクバーとテレメトリは、`argvus-shell.service` が管理する Quickshell プロセス内の独立したサーフェスです。各サーフェスは `argvus-taskbar.service` と `argvus-widget-telemetry.service` で制御します。
 
@@ -633,6 +633,8 @@ Quickshell: `launcher/Theme.qml`
 **デスクトップスタイル > Dock**
 
 位置, 表示設定, アイコンサイズ, 拡大表示, 起動中のインジケーター, モニターの選択, デフォルトにリセット.
+
+最初の項目 **Tile Windows で表示**（`/dock/tile_mode`、既定ではオフ）は、Tile Windows でも Dock を表示します。同じ設定は `argvus config set /dock/tile_mode true` で行えます。Floating Windows では Dock は常に表示され、この設定は無視されます。デフォルトにリセットするとオフになります。
 
 `argvus control-center appearance dock`
 

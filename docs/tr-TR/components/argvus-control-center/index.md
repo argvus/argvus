@@ -605,7 +605,7 @@ Her monitörde ana görev çubuğunun karşısındaki kenarda ikinci bir Yol Çu
 
 Minimizasyon, ayrılmış `special:argvus-minimized` çalışma alanını kullanır. Bu çalışma alanını manuel olarak kullanmayın. `argvus windows service` işlemi, `$XDG_RUNTIME_DIR/argvus` altında birleştirici örneğine özgü çalışma zamanı kaydında kimliği, orijinal çalışma alanını/monitörü, geometriyi, tam ekranı/büyütmeyi ve pin durumunu kaydeder. Kayıtlar, hizmetin yeniden başlatılmasından veya yapılandırmanın yeniden yüklenmesinden sonra hayatta kalır, ancak derleyici oturumları arasında geçiş yapmaz. Bir pencerenin kapatılması kaydının kaldırılmasına neden olur. Bir monitör kaybolursa, geri yükleme mevcut bir çıkışı kullanır. Eksik veya arızalı bir kurtarma çubuğu, yeni en aza indirmeleri önler; başarısız restorasyon, kaydı ve kurtarma çubuğunu korur.
 
-Oturum, `argvus-windows.service` ve `argvus-window-bar.service`'ya sahiptir. İkincisi, Quickshell çocuğunu Tile'da hareketsiz tutuyor. Hyprbars eklentisi, x86_64 üzerinde Hyprland 0.57.0 ABI için oluşturulmuş `argvus-hyprland` tarafından paketlenmiştir; kullanıcının ana dizininde derlenmez. Eklentiyi bir besteci ABI güncellemesiyle yeniden oluşturun.
+Oturum, `argvus-windows.service` ve `argvus-window-bar.service`'ya sahiptir. İkincisi Dock'u barındırıyor; Tile'da Dock yalnızca **Tile Windows modunda göster** açıkken gösterilir. Hyprbars eklentisi, x86_64 üzerinde Hyprland 0.57.0 ABI için oluşturulmuş `argvus-hyprland` tarafından paketlenmiştir; kullanıcının ana dizininde derlenmez. Eklentiyi bir besteci ABI güncellemesiyle yeniden oluşturun.
 
 Görev çubuğu ve telemetri bileşeni, `argvus-shell.service` tarafından yönetilen Quickshell sürecindeki bağımsız yüzeylerdir. Her yüzeyi `argvus-taskbar.service` ve `argvus-widget-telemetry.service` ile denetleyin.
 
@@ -686,6 +686,8 @@ Güvenlik duvarı ayarları ve kuralları taslakta tutulur. Kaydet ikisini de ya
 **Masaüstü Style Style > Dock**
 
 Pozisyon pozisyonu, Görünürlük, Simge boyutu, Büyütme, Çalışma göstergeleri, Monitör seçimi, Tembeller.
+
+İlk seçenek **Tile Windows modunda göster** (`/dock/tile_mode`, varsayılan olarak kapalı), Dock'u Tile Windows'ta da gösterir; aynı tercih `argvus config set /dock/tile_mode true` ile ayarlanır. Floating Windows her zaman Dock'u gösterir ve bu tercihi yok sayar. Varsayılanları sıfırlamak bunu kapatır.
 
 `argvus control-center appearance dock`
 

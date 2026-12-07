@@ -655,7 +655,7 @@ Uma barra secundária Quickshell aparece em cada monitor, na borda oposta à tas
 
 A minimização usa o workspace reservado `special:argvus-minimized`. Não use esse workspace manualmente. O processo `argvus windows service` registra identidade, workspace/monitor de origem, geometria, ecrã cheia/maximização e fixação em um registro de runtime separado por instância do compositor, em `$XDG_RUNTIME_DIR/argvus`. Os registros sobrevivem ao reinício do serviço ou reload da configuração, mas não atravessam sessões do compositor. Fechar uma janela remove seu registro. Se um monitor desaparecer, a restauração usa uma saída disponível. Uma barra de recuperação ausente ou com falha impede novas minimizações; falhas de restauração preservam o registro e a barra de recuperação.
 
-A sessão gerencia `argvus-windows.service` e `argvus-window-bar.service`. O segundo mantém a superfície Floating descarregada em mosaico. O plugin hyprbars é distribuído por `argvus-hyprland`, compilado para a ABI do Hyprland 0.57.0 em x86_64; não é compilado no diretório pessoal do utilizador. Recompile o plugin ao atualizar a ABI do compositor.
+A sessão gerencia `argvus-windows.service` e `argvus-window-bar.service`. O segundo aloja a Dock; em mosaico, a Dock só é apresentada quando **Mostrar no Tile Windows** está ativo. O plugin hyprbars é distribuído por `argvus-hyprland`, compilado para a ABI do Hyprland 0.57.0 em x86_64; não é compilado no diretório pessoal do utilizador. Recompile o plugin ao atualizar a ABI do compositor.
 
 A barra de tarefas e o widget de telemetria são superfícies independentes no processo Quickshell gerido por `argvus-shell.service`. Use `argvus-taskbar.service` e `argvus-widget-telemetry.service` para controlar cada superfície.
 
@@ -742,6 +742,8 @@ A página **Firewall** mantém as alterações de configuração e regras num ra
 **Estilo da área de trabalho > Dock**
 
 Posição, Visibilidade, Tamanho dos ícones, Ampliação, Indicadores de execução, Política de monitores, Reiniciar as Predefinições.
+
+A primeira opção, **Mostrar no Tile Windows** (`/dock/tile_mode`, desativada por predefinição), também apresenta a Dock em Tile Windows; a mesma preferência define-se com `argvus config set /dock/tile_mode true`. Floating Windows apresenta sempre a Dock e ignora esta preferência. Reiniciar as Predefinições desativa-a.
 
 `argvus control-center appearance dock`
 

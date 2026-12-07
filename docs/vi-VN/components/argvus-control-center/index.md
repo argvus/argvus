@@ -612,7 +612,7 @@ Thanh Taskbar thứ hai xuất hiện trên mọi màn hình, ở cạnh đối 
 
 Giảm thiểu sử dụng không gian làm việc `special:argvus-minimized` dành riêng. Không sử dụng không gian làm việc đó một cách thủ công. Quá trình `argvus windows service` ghi lại danh tính, không gian làm việc/màn hình ban đầu, hình học, toàn màn hình/phóng to và trạng thái pin trong sổ đăng ký thời gian chạy dành riêng cho phiên bản tổng hợp trong `$XDG_RUNTIME_DIR/argvus`. Các bản ghi vẫn tồn tại sau khi khởi động lại dịch vụ hoặc tải lại cấu hình nhưng không vượt qua các phiên tổng hợp. Đóng một cửa sổ sẽ xóa bản ghi của nó. Nếu màn hình biến mất, quá trình khôi phục sẽ sử dụng đầu ra có sẵn. Thanh khôi phục bị thiếu hoặc bị lỗi sẽ ngăn cản việc giảm thiểu mới; việc khôi phục không thành công sẽ giữ lại bản ghi và thanh khôi phục.
 
-Phiên sở hữu `argvus-windows.service` và `argvus-window-bar.service`. Cái sau giữ con Quickshell của nó không hoạt động trong Ngói. Plugin hyprbars được đóng gói bởi `argvus-hyprland`, được xây dựng cho Hyprland 0.57.0 ABI trên x86_64; nó không được biên dịch trong thư mục chính của người dùng. Xây dựng lại plugin bằng bản cập nhật ABI tổng hợp.
+Phiên sở hữu `argvus-windows.service` và `argvus-window-bar.service`. Cái sau lưu trữ Dock; trong Tile, Dock chỉ được hiển thị khi bật **Hiển thị trong Tile Windows**. Plugin hyprbars được đóng gói bởi `argvus-hyprland`, được xây dựng cho Hyprland 0.57.0 ABI trên x86_64; nó không được biên dịch trong thư mục chính của người dùng. Xây dựng lại plugin bằng bản cập nhật ABI tổng hợp.
 
 Thanh tác vụ và tiện ích đo từ xa là các bề mặt độc lập trong tiến trình Quickshell do `argvus-shell.service` quản lý. Dùng `argvus-taskbar.service` và `argvus-widget-telemetry.service` để điều khiển từng bề mặt.
 
@@ -693,6 +693,8 @@ Các thay đổi cấu hình và quy tắc tường lửa nằm trong bản nhá
 **Name > Dock**
 
 Vị trí, Hiển thị, Kích thước biểu tượng, Phóng to, Chỉ báo ứng dụng đang chạy, Chọn màn hình, Đặt lại mặc định.
+
+Mục đầu tiên **Hiển thị trong Tile Windows** (`/dock/tile_mode`, mặc định tắt) cũng hiển thị Dock trong Tile Windows; cùng tùy chọn đặt bằng `argvus config set /dock/tile_mode true`. Floating Windows luôn hiển thị Dock và bỏ qua tùy chọn này. Đặt lại mặc định sẽ tắt tùy chọn.
 
 `argvus control-center appearance dock`
 

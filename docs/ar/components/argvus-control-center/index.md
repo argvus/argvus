@@ -620,7 +620,7 @@ argvus control-center hyprland animations windows
 
 يستخدم التصغير مساحة العمل المحجوزة `special:argvus-minimized`. لا تستخدم مساحة العمل هذه يدويًا. تسجل عملية `argvus windows service` الهوية ومساحة العمل/الشاشة الأصلية والهندسة وملء الشاشة/التكبير وحالة الدبوس في سجل وقت تشغيل خاص بمثيل المنضد ضمن `$XDG_RUNTIME_DIR/argvus`. تستمر السجلات في البقاء بعد إعادة تشغيل الخدمة أو إعادة تحميل التكوين، ولكنها لا تتقاطع مع جلسات عمل المُركب. يؤدي إغلاق النافذة إلى إزالة السجل الخاص بها. إذا اختفت الشاشة، فإن عملية الاستعادة تستخدم المخرجات المتوفرة. يمنع شريط الاسترداد المفقود أو الفاشل إجراء عمليات تصغير جديدة؛ تحتفظ عملية الاستعادة الفاشلة بشريط السجل والاسترداد.
 
-تمتلك الجلسة `argvus-windows.service` و`argvus-window-bar.service`. هذا الأخير يبقي طفل Quickshell الخاص به خاملًا في Tile. تم تجميع البرنامج الإضافي hyprbars بواسطة `argvus-hyprland`، المصمم لـ Hyprland 0.57.0 ABI على x86_64؛ لم يتم تجميعه في الدليل الرئيسي للمستخدم. أعد بناء المكوّن الإضافي باستخدام تحديث ABI للمركب.
+تمتلك الجلسة `argvus-windows.service` و`argvus-window-bar.service`. هذا الأخير يستضيف Dock؛ وفي Tile لا يظهر Dock إلا عند تفعيل **إظهار في Tile Windows**. تم تجميع البرنامج الإضافي hyprbars بواسطة `argvus-hyprland`، المصمم لـ Hyprland 0.57.0 ABI على x86_64؛ لم يتم تجميعه في الدليل الرئيسي للمستخدم. أعد بناء المكوّن الإضافي باستخدام تحديث ABI للمركب.
 
 شريط المهام وأداة القياس عن بُعد سطحان مستقلان في عملية Quickshell التي تديرها `argvus-shell.service`. استخدم `argvus-taskbar.service` و`argvus-widget-telemetry.service` للتحكم في كل سطح.
 
@@ -701,6 +701,8 @@ Quickshell: `launcher/Theme.qml`
 **Desktop Style > Dock**
 
 المنصب, الظهور, حجم الأيقونة, التكبير, مؤشرات التطبيقات قيد التشغيل, اختيار الشاشات, حالات التخلف.
+
+الخيار الأول **إظهار في Tile Windows** (`/dock/tile_mode`، مُعطّل افتراضيًا) يُظهر Dock أيضًا في Tile Windows؛ ويُضبط التفضيل نفسه بالأمر `argvus config set /dock/tile_mode true`. يظهر Dock دائمًا في Floating Windows ويتجاهل هذا التفضيل. إعادة الضبط الافتراضي تُعطّله.
 
 `argvus control-center appearance dock`
 
