@@ -10,7 +10,10 @@
 use crate::accent::DEFAULT_THEME;
 use crate::json_pointers;
 use crate::session_paths::{SessionPaths, font_default_value, font_state_value};
-use crate::session_reload::{ReloadContext, active_theme, run_script, sync_user_files};
+use crate::session_reload::{
+  ReloadContext, active_theme, run_script, sync_system_monitor_theme,
+  sync_user_files_except_system_monitor,
+};
 use crate::session_timing::timed;
 use std::env;
 use std::fs;
@@ -31,12 +34,13 @@ const MESSAGE_BUTTONS_DISABLED: &str = "gtk.buttons_disabled";
 /// Runs the whole session preparation. Every step is best effort, as the shell
 /// steps were, so the result is always success.
 pub fn prepare(paths: &SessionPaths, commands_dir: &Path, cache_home: &Path) -> i32 {
-  timed("prepare.xdg-user-dirs", || {
-    let _ = Command::new("xdg-user-dirs-update")
-      .stdout(Stdio::null())
-      .stderr(Stdio::null())
-      .status();
-  });
+  // No later step reads the user directories, so the update runs beside the
+  // whole preparation and is only awaited at its end.
+  let user_directories = Command::new("xdg-user-dirs-update")
+    .stdout(Stdio::null())
+    .stderr(Stdio::null())
+    .spawn()
+    .ok();
 
   timed("prepare.monitor-state", || {
     migrate_monitor_state(paths, commands_dir)
@@ -67,7 +71,9 @@ pub fn prepare(paths: &SessionPaths, commands_dir: &Path, cache_home: &Path) -> 
     commands_dir,
   };
   let mut environment: Vec<(String, String)> = Vec::new();
-  if let Some(config) = timed("prepare.user-files", || sync_user_files(&context)) {
+  if let Some(config) = timed("prepare.user-files", || {
+    sync_user_files_except_system_monitor(&context)
+  }) {
     environment.push(("YAZI_CONFIG_HOME".into(), config.display().to_string()));
   }
 
@@ -76,7 +82,13 @@ pub fn prepare(paths: &SessionPaths, commands_dir: &Path, cache_home: &Path) -> 
   let run_borders = data.join(".active-theme").is_file() || data.join(".borders").is_file();
   // The two scripts write disjoint files with `--apply-static`: spaces edits
   // the bars' JSONC margins and the effective geometry, borders the bars' CSS.
+  // The btop theme only writes btop's own files, so it runs beside them.
   std::thread::scope(|scope| {
+    scope.spawn(|| {
+      timed("prepare.system-monitor-theme", || {
+        sync_system_monitor_theme(paths)
+      });
+    });
     if run_spaces {
       scope.spawn(|| {
         timed("prepare.spaces-switch", || {
@@ -129,6 +141,11 @@ pub fn prepare(paths: &SessionPaths, commands_dir: &Path, cache_home: &Path) -> 
       .stderr(Stdio::null())
       .status();
   });
+  if let Some(mut update) = user_directories {
+    timed("prepare.xdg-user-dirs", || {
+      let _ = update.wait();
+    });
+  }
   0
 }
 

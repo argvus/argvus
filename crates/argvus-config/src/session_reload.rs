@@ -146,13 +146,25 @@ fn restart_hyprland_service() -> Result<Option<String>, String> {
 /// the reload and by session preparation. Returns the yazi directory that
 /// later children must read, when there is one.
 pub fn sync_user_files(context: &ReloadContext<'_>) -> Option<PathBuf> {
+  sync_system_monitor_theme(context.paths);
+  sync_user_files_except_system_monitor(context)
+}
+
+/// The Dunst menu and the yazi files of [`sync_user_files`], without the btop
+/// theme. Session preparation runs [`sync_system_monitor_theme`] beside the
+/// later steps instead: it starts a separate process and no desktop surface
+/// waits for it.
+pub fn sync_user_files_except_system_monitor(context: &ReloadContext<'_>) -> Option<PathBuf> {
   let paths = context.paths;
   if let Err(error) = migrate_notification_menu(paths) {
     eprintln!("argvus-config: cannot migrate Dunst menu: {error}");
   }
-  let theme = active_theme(paths);
-  sync_btop(&theme);
-  sync_yazi(paths, &theme)
+  sync_yazi(paths, &active_theme(paths))
+}
+
+/// Applies the active theme to btop through `argvus system-monitor`.
+pub fn sync_system_monitor_theme(paths: &SessionPaths) {
+  sync_btop(&active_theme(paths));
 }
 
 /// Updates the old packaged menu command in the managed Dunst configuration.
