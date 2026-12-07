@@ -128,8 +128,6 @@ pub struct LoginApp {
   prompt: AuthPrompt,
   /// Whether the next Enter submits a response to an active prompt.
   waiting_for_prompt: bool,
-  /// Initial password entered before greetd emits its secret prompt.
-  pending_secret_response: Option<String>,
   /// Prevents a second CreateSession request while greetd is processing login.
   ///
   /// greetd permits only one session configuration per worker connection. A
@@ -209,7 +207,6 @@ impl LoginApp {
         secret: true,
       },
       waiting_for_prompt: false,
-      pending_secret_response: None,
       authentication_in_progress: false,
       status: None,
       power_open: false,

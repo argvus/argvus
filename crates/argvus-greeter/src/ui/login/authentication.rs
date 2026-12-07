@@ -34,11 +34,10 @@ impl LoginApp {
       self.set_error("no_wayland_session");
       return;
     };
-    // Some PAM stacks request a password only after CreateSession; retain an
-    // initial response so it can be posted automatically when that prompt
-    // arrives.
+    // PAM asks for the password only after CreateSession. The worker answers
+    // that first secret prompt with the typed password itself.
     let initial = std::mem::take(&mut self.password);
-    self.pending_secret_response = (!initial.is_empty()).then_some(initial);
+    let initial_secret = (!initial.is_empty()).then_some(initial);
     self.authentication_in_progress = true;
     self.status = Some((self.i18n.tr("starting_authentication"), StatusKind::Info));
     self.focus = Focus::Password;
@@ -50,6 +49,7 @@ impl LoginApp {
         session: session.clone(),
         theme: self.theme_name.clone(),
         accent: self.theme_accent.clone(),
+        initial_secret,
       })
       .is_err()
     {
@@ -70,14 +70,6 @@ impl LoginApp {
     match event {
       Event::Ready => {}
       Event::AuthMessage(prompt) => {
-        // A secret prompt may arrive after the user already entered a
-        // password; post that pending response without displaying it again.
-        if prompt.secret
-          && let Some(response) = self.pending_secret_response.take()
-        {
-          let _ = self.commands.send(Command::AuthResponse(Some(response)));
-          return;
-        }
         self.prompt = prompt;
         self.waiting_for_prompt = true;
         self.focus = Focus::Password;
@@ -91,14 +83,12 @@ impl LoginApp {
       Event::Error(message) => {
         self.password.clear();
         self.waiting_for_prompt = false;
-        self.pending_secret_response = None;
         self.authentication_in_progress = false;
         self.set_status(i18n::auth_message(&self.i18n, &message), StatusKind::Error);
       }
       Event::AuthFailed(message) => {
         self.password.clear();
         self.waiting_for_prompt = false;
-        self.pending_secret_response = None;
         self.authentication_in_progress = false;
         let text = if message.is_empty() {
           self.i18n.tr("authentication_failed")
@@ -109,13 +99,11 @@ impl LoginApp {
       }
       Event::AuthPromptUnavailable => {
         self.waiting_for_prompt = false;
-        self.pending_secret_response = None;
         self.authentication_in_progress = false;
         self.set_error("no_active_auth_prompt");
       }
       Event::GreeterUnavailable => {
         self.waiting_for_prompt = false;
-        self.pending_secret_response = None;
         self.authentication_in_progress = false;
         self.set_error("login_service_unavailable");
       }

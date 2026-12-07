@@ -139,6 +139,14 @@ fi
 # shellcheck disable=SC3045
 ulimit -c 0 2>/dev/null || true
 
+# The greeter compositor is not a desktop session. Without these, Hyprland
+# imports its environment into the greeter account's systemd and D-Bus and
+# starts hyprland-session.target, which brings up portals, PipeWire and the
+# other graphical-session units: work the login screen never uses, competing
+# with its startup and torn down again at every login.
+export HYPRLAND_NO_SD_VARS=1
+export HYPRLAND_NO_SD_TARGET=1
+
 # Start the minimal Hyprland compositor. The command variants cover Arch's
 # executable naming and the development launcher without changing policy.
 if command -v start-hyprland >/dev/null 2>&1; then

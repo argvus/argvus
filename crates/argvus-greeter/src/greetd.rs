@@ -32,6 +32,10 @@ pub enum Command {
     session: Session,
     theme: String,
     accent: Option<String>,
+    /// The password typed before the session request. The worker answers the
+    /// first secret prompt with it directly, without a round trip through the
+    /// UI event loop.
+    initial_secret: Option<String>,
   },
   AuthResponse(Option<String>),
 }
@@ -89,6 +93,7 @@ pub fn spawn_worker(commands: Receiver<Command>, events: Sender<Event>) {
           session,
           theme,
           accent,
+          initial_secret,
         } => {
           // greetd allows only one CreateSession exchange per worker at a
           // time. Keep the existing socket when a repeated UI event arrives;
@@ -100,7 +105,15 @@ pub fn spawn_worker(commands: Receiver<Command>, events: Sender<Event>) {
           }
           // A failed begin operation must not leave a partially initialized
           // socket available for a later password submission.
-          state = match begin_session(username, session_uid, session, theme, accent, &events) {
+          let begin = BeginRequest {
+            username,
+            session_uid,
+            session,
+            theme,
+            accent,
+            initial_secret,
+          };
+          state = match begin_session(begin, &events) {
             Ok(state) => state,
             Err(error) => {
               warn!(%error, "could not begin greetd session");
@@ -159,15 +172,29 @@ enum WorkerState {
   },
 }
 
-/// Creates a greetd session for the selected user and session command.
-fn begin_session(
+/// The values of one `Command::Begin`.
+struct BeginRequest {
   username: String,
   session_uid: u32,
   session: Session,
   theme: String,
   accent: Option<String>,
+  initial_secret: Option<String>,
+}
+
+/// Creates a greetd session for the selected user and session command.
+fn begin_session(
+  request: BeginRequest,
   events: &Sender<Event>,
 ) -> Result<WorkerState, GreeterError> {
+  let BeginRequest {
+    username,
+    session_uid,
+    session,
+    theme,
+    accent,
+    mut initial_secret,
+  } = request;
   // greetd provides the socket path through the environment of the greeter
   // process; no socket path is guessed because that could target the wrong
   // session manager instance.
@@ -176,7 +203,15 @@ fn begin_session(
   info!(%username, "connected to greetd");
 
   Request::CreateSession { username }.write_to(&mut stream)?;
-  handle_response(&mut stream, session, theme, accent, session_uid, events)
+  handle_response(
+    &mut stream,
+    session,
+    theme,
+    accent,
+    session_uid,
+    &mut initial_secret,
+    events,
+  )
 }
 
 /// Posts one authentication response and continues processing greetd output.
@@ -190,20 +225,31 @@ fn send_auth_response(
   events: &Sender<Event>,
 ) -> Result<WorkerState, GreeterError> {
   Request::PostAuthMessageResponse { response }.write_to(stream)?;
-  handle_response(stream, session, theme, accent, session_uid, events)
+  handle_response(
+    stream,
+    session,
+    theme,
+    accent,
+    session_uid,
+    &mut None,
+    events,
+  )
 }
 
 /// Consumes greetd responses until the protocol needs UI input or terminates.
 ///
-/// Informational and error messages are acknowledged immediately. Secret and
-/// visible prompts return an `Authenticating` state with a cloned stream so
-/// subsequent UI input can continue the same protocol exchange.
+/// Informational and error messages are acknowledged immediately. The first
+/// secret prompt is answered with `pending_secret` when the user already typed
+/// a password. Other secret and visible prompts return an `Authenticating`
+/// state with a cloned stream so subsequent UI input can continue the same
+/// protocol exchange.
 fn handle_response(
   stream: &mut UnixStream,
   session: Session,
   theme: String,
   accent: Option<String>,
   session_uid: u32,
+  pending_secret: &mut Option<String>,
   events: &Sender<Event>,
 ) -> Result<WorkerState, GreeterError> {
   loop {
@@ -230,6 +276,12 @@ fn handle_response(
         auth_message_type,
         auth_message,
       } => match auth_message_type {
+        AuthMessageType::Secret if pending_secret.is_some() => {
+          Request::PostAuthMessageResponse {
+            response: pending_secret.take(),
+          }
+          .write_to(stream)?;
+        }
         AuthMessageType::Secret | AuthMessageType::Visible => {
           // Returning after a prompt prevents reading past the point where
           // greetd expects user input.
@@ -455,6 +507,7 @@ mod tests {
         "argvus-dark".into(),
         None,
         1234,
+        &mut None,
         &events,
       )
       .unwrap();
@@ -466,5 +519,53 @@ mod tests {
         }
       ));
     }
+  }
+
+  #[test]
+  fn typed_password_answers_the_first_secret_prompt_inside_the_worker() {
+    let (mut worker, mut daemon) = UnixStream::pair().unwrap();
+    let (events, received) = std::sync::mpsc::channel();
+    let session = Session {
+      id: "test".into(),
+      name: "Test".into(),
+      command: vec!["/bin/true".into()],
+      is_default: false,
+      kind: crate::session::SessionKind::Wayland,
+      desktop_names: vec![],
+    };
+    for prompt in ["Password", "Verification code"] {
+      Response::AuthMessage {
+        auth_message_type: AuthMessageType::Secret,
+        auth_message: prompt.into(),
+      }
+      .write_to(&mut daemon)
+      .unwrap();
+    }
+    let mut pending = Some("typed secret".to_string());
+    let state = handle_response(
+      &mut worker,
+      session,
+      "argvus-dark".into(),
+      None,
+      1234,
+      &mut pending,
+      &events,
+    )
+    .unwrap();
+    assert!(pending.is_none());
+    assert!(matches!(
+      Request::read_from(&mut daemon).unwrap(),
+      Request::PostAuthMessageResponse { response: Some(secret) } if secret == "typed secret"
+    ));
+    // Only the second prompt reaches the UI.
+    assert!(matches!(state, WorkerState::Authenticating { .. }));
+    let prompts: Vec<_> = received
+      .try_iter()
+      .filter_map(|event| match event {
+        Event::AuthMessage(prompt) => Some(prompt.message),
+        _ => None,
+      })
+      .collect();
+    assert_eq!(prompts, ["Verification code"]);
   }
 }

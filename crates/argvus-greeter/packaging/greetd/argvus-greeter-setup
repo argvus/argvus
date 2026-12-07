@@ -277,7 +277,22 @@ if [ -f "$TARGET_CONFIG" ] && ! cmp -s "$SOURCE_CONFIG" "$TARGET_CONFIG"; then
   printf 'Backed up existing greetd config: %s\n' "$backup"
 fi
 
+# The Control Center stores automatic login as [initial_session] in this file.
+# Carry that section into the new copy, so installing the greeter again keeps
+# the administrator's choice instead of silently turning it off.
+initial_session=""
+if [ -f "$TARGET_CONFIG" ]; then
+  initial_session="$(awk '
+    /^[[:space:]]*\[/ { in_section = ($0 ~ /^[[:space:]]*\[initial_session\][[:space:]]*(#.*)?$/) }
+    in_section { print }
+  ' "$TARGET_CONFIG")"
+fi
+
 install -Dm644 "$SOURCE_CONFIG" "$TARGET_CONFIG"
+if [ -n "$initial_session" ]; then
+  printf '\n%s\n' "$initial_session" >> "$TARGET_CONFIG"
+  printf 'Kept automatic login from the previous greetd config\n'
+fi
 printf 'Installed Argvus greetd config: %s\n' "$TARGET_CONFIG"
 
 if [ "$ENABLE" = true ]; then

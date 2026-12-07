@@ -116,12 +116,11 @@ fn section_body(contents: &str) -> Option<String> {
   let mut body = String::new();
   let mut inside = false;
   for line in contents.lines() {
-    let trimmed = line.trim();
-    if trimmed.starts_with('[') && trimmed.ends_with(']') {
+    if let Some(header) = section_header(line) {
       if inside {
         break;
       }
-      inside = trimmed == SECTION_HEADER;
+      inside = header == SECTION_HEADER;
       continue;
     }
     if inside {
@@ -132,26 +131,63 @@ fn section_body(contents: &str) -> Option<String> {
   (!body.is_empty()).then_some(body)
 }
 
-/// Value of a `key = "value"` line inside a section body, quotes stripped.
+/// The `[name]` header of a TOML table line, without a trailing comment.
+fn section_header(line: &str) -> Option<&str> {
+  let header = line.split_once('#').map_or(line, |(code, _)| code).trim();
+  (header.starts_with('[') && header.ends_with(']')).then_some(header)
+}
+
+fn is_comment(line: &str) -> bool {
+  line.trim_start().starts_with('#')
+}
+
+/// Value of a `key = value` line inside a section body. Basic (`"..."`) and
+/// literal (`'...'`) strings lose their quotes; a trailing comment is ignored.
 fn field(body: &str, key: &str) -> Option<String> {
   body.lines().find_map(|line| {
     let (name, value) = line.split_once('=')?;
-    (name.trim() == key).then(|| value.trim().trim_matches('"').to_string())
+    (name.trim() == key).then(|| string_value(value.trim()))
   })
 }
 
+fn string_value(value: &str) -> String {
+  for quote in ['"', '\''] {
+    if let Some(rest) = value.strip_prefix(quote) {
+      return rest
+        .split_once(quote)
+        .map_or(rest, |(inner, _)| inner)
+        .to_string();
+    }
+  }
+  value
+    .split_once('#')
+    .map_or(value, |(code, _)| code)
+    .trim()
+    .to_string()
+}
+
 /// Drops the `[initial_session]` section and its lines, keeping everything else.
+/// Comment lines right above the following header describe that section, so
+/// they stay.
 fn remove_section(contents: &str) -> String {
   let mut out: Vec<&str> = Vec::new();
   let mut skipping = false;
+  let mut trailing_comments: Vec<&str> = Vec::new();
   for line in contents.lines() {
-    let trimmed = line.trim();
-    if trimmed.starts_with('[') && trimmed.ends_with(']') {
-      skipping = trimmed == SECTION_HEADER;
+    if let Some(header) = section_header(line) {
+      if skipping {
+        out.append(&mut trailing_comments);
+      }
+      skipping = header == SECTION_HEADER;
       if skipping {
         continue;
       }
     } else if skipping {
+      if is_comment(line) {
+        trailing_comments.push(line);
+      } else {
+        trailing_comments.clear();
+      }
       continue;
     }
     out.push(line);
@@ -202,6 +238,36 @@ mod tests {
     let commented = format!("# a top comment\n{BASE}");
     let updated = set_user_in(&commented, Some("ghost"));
     assert!(updated.starts_with("# a top comment\n"));
+  }
+
+  #[test]
+  fn reads_hand_edited_values_and_headers() {
+    let edited = format!(
+      "{BASE}\n[initial_session]   # automatic login\ncommand = '/usr/lib/argvus/commands/session'\nuser = 'alice'  # owner\n"
+    );
+    assert_eq!(
+      field(&section_body(&edited).unwrap(), "user"),
+      Some("alice".into())
+    );
+    let unquoted = format!("{BASE}\n[initial_session]\nuser = alice # owner\n");
+    assert_eq!(
+      field(&section_body(&unquoted).unwrap(), "user"),
+      Some("alice".into())
+    );
+    let replaced = set_user_in(&edited, Some("bob"));
+    assert_eq!(replaced.matches("initial_session").count(), 1);
+    assert!(!replaced.contains("alice"));
+  }
+
+  #[test]
+  fn removing_the_section_keeps_the_comment_of_the_next_one() {
+    let contents = format!(
+      "{}\n# Extra greetd settings.\n[other]\nvalue = 1\n",
+      set_user_in(BASE, Some("alice"))
+    );
+    let removed = remove_section(&contents);
+    assert!(!removed.contains("[initial_session]"));
+    assert!(removed.contains("# Extra greetd settings.\n[other]\nvalue = 1\n"));
   }
 
   /// Test-only helper mirroring `set_user`'s transform without touching the filesystem.
