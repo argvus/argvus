@@ -59,12 +59,15 @@ Pour changer le mode, ouvrez **Centre de contrôle → Apparence → Mode** et c
 | Gruvbox Clair | `argvus-theme-gruvbox-light` | `#458588` |
 | Aquarelle | `argvus-theme-watercolor` | `#1A639C` |
 | Obsidian Clair | `argvus-theme-obsidian-light` | `#334A78` |
+| Pewter Light | `argvus-theme-pewter-light` | `#000080` |
 | Porcelain Light | `argvus-theme-porcelain-light` | `#A52253` |
 | Saffron Light | `argvus-theme-saffron-light` | `#8A4905` |
 | Celadon Light | `argvus-theme-celadon-light` | `#286347` |
 | Iris Light | `argvus-theme-iris-light` | `#6240A2` |
 | Foundry Light | `argvus-theme-foundry-light` | `#783D2A` |
 | Amélie Light | `argvus-theme-amelie-light` | `#FAA2CA` |
+
+Pewter Light propose un aspect de bureau gris classique (`#C0C0C0`) avec des accents bleu marine et un fond d'écran sarcelle uni, inspiré du [thème GTK Raleigh](https://github.com/thesquash/gtk-theme-raleigh). À la sélection, il applique aussi des coins carrés, une bordure de fenêtre de 2 px et une barre des tâches en haut, et désactive le flou, la transparence et les animations, en remplaçant les réglages actuels de disposition et d'effets de l'utilisateur. Les biseaux 3D n'apparaissent que dans la fenêtre du calendrier, le menu des périphériques amovibles et le panneau du mode fenêtre ; la barre des tâches, le lanceur, le Panneau de configuration et les notifications n'en ont aucun.
 
 ## Thèmes intégrés
 

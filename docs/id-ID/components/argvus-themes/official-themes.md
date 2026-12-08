@@ -60,12 +60,15 @@ Untuk beralih mode, buka **Pusat Kontrol → Tampilan → Mode** dan pilih **Sti
 | Lampu Gruvbox | `argvus-theme-gruvbox-light` | `#458588` |
 | Cat Air | `argvus-theme-watercolor` | `#1A639C` |
 | Cahaya Obsidian | `argvus-theme-obsidian-light` | `#334A78` |
+| Pewter Light | `argvus-theme-pewter-light` | `#000080` |
 | Porcelain Light | `argvus-theme-porcelain-light` | `#A52253` |
 | Saffron Light | `argvus-theme-saffron-light` | `#8A4905` |
 | Celadon Light | `argvus-theme-celadon-light` | `#286347` |
 | Iris Light | `argvus-theme-iris-light` | `#6240A2` |
 | Foundry Light | `argvus-theme-foundry-light` | `#783D2A` |
 | Amélie Light | `argvus-theme-amelie-light` | `#FAA2CA` |
+
+Pewter Light memiliki tampilan desktop abu-abu klasik (`#C0C0C0`) dengan aksen biru laut dan wallpaper teal polos, terinspirasi dari [tema GTK Raleigh](https://github.com/thesquash/gtk-theme-raleigh). Saat dipilih, tema ini juga menerapkan sudut persegi, border jendela 2 px, dan bilah tugas di bagian atas, serta menonaktifkan blur, transparansi, dan animasi, menggantikan pengaturan layout dan efek pengguna saat ini. Bevel 3D hanya muncul di jendela kalender, menu perangkat yang dapat dilepas, dan panel mode jendela; bilah tugas, peluncur, Panel Kontrol, dan notifikasi tidak memilikinya.
 
 ## Tema bawaan
 

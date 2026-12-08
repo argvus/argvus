@@ -59,12 +59,15 @@ description: Официальный каталог тем ARGVUS, цвета в�
 | Грувбокс Лайт | `argvus-theme-gruvbox-light` | `#458588` |
 | Акварель | `argvus-theme-watercolor` | `#1A639C` |
 | Обсидиановый свет | `argvus-theme-obsidian-light` | `#334A78` |
+| Pewter Light | `argvus-theme-pewter-light` | `#000080` |
 | Porcelain Light | `argvus-theme-porcelain-light` | `#A52253` |
 | Saffron Light | `argvus-theme-saffron-light` | `#8A4905` |
 | Celadon Light | `argvus-theme-celadon-light` | `#286347` |
 | Iris Light | `argvus-theme-iris-light` | `#6240A2` |
 | Foundry Light | `argvus-theme-foundry-light` | `#783D2A` |
 | Amélie Light | `argvus-theme-amelie-light` | `#FAA2CA` |
+
+Pewter Light имеет классический серый вид рабочего стола (`#C0C0C0`) с тёмно-синими акцентами и сплошными бирюзовыми обоями, вдохновлён [темой GTK Raleigh](https://github.com/thesquash/gtk-theme-raleigh). При выборе также применяются квадратные углы, рамка окна 2 px и верхняя панель задач, а размытие, прозрачность и анимации отключаются; текущие настройки макета и эффектов пользователя заменяются. 3D-рельеф (bevel) появляется только в окне календаря, в меню съёмных устройств и на панели режима окон; панель задач, лаунчер, Панель управления и уведомления его не имеют.
 
 ## Встроенные темы
 

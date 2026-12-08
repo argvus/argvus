@@ -59,12 +59,15 @@ Per cambiare modalità, apri **Centro di Controllo → Aspetto → Modalità** e
 | Gruvbox Chiaro | `argvus-theme-gruvbox-light` | `#458588` |
 | Acquerello | `argvus-theme-watercolor` | `#1A639C` |
 | Obsidian Chiaro | `argvus-theme-obsidian-light` | `#334A78` |
+| Pewter Light | `argvus-theme-pewter-light` | `#000080` |
 | Porcelain Light | `argvus-theme-porcelain-light` | `#A52253` |
 | Saffron Light | `argvus-theme-saffron-light` | `#8A4905` |
 | Celadon Light | `argvus-theme-celadon-light` | `#286347` |
 | Iris Light | `argvus-theme-iris-light` | `#6240A2` |
 | Foundry Light | `argvus-theme-foundry-light` | `#783D2A` |
 | Amélie Light | `argvus-theme-amelie-light` | `#FAA2CA` |
+
+Pewter Light ha un classico aspetto grigio del desktop (`#C0C0C0`) con accenti blu navy e uno sfondo verde petrolio pieno, ispirato al [tema GTK Raleigh](https://github.com/thesquash/gtk-theme-raleigh). Quando viene selezionato, applica anche angoli squadrati, un bordo della finestra di 2 px e una barra delle applicazioni in alto, e disattiva sfocatura, trasparenza e animazioni, sostituendo le impostazioni attuali di layout ed effetti dell'utente. I bordi 3D compaiono solo nella finestra del calendario, nel menu dei dispositivi rimovibili e nel pannello della modalità finestra; la barra delle applicazioni, il launcher, il Pannello di controllo e le notifiche non ne hanno.
 
 ## Temi integrati
 

@@ -60,12 +60,15 @@ To switch the mode, open **Control Center → Appearance → Mode** and choose *
 | Gruvbox Light | `argvus-theme-gruvbox-light` | `#458588` |
 | Watercolor | `argvus-theme-watercolor` | `#1A639C` |
 | Obsidian Light | `argvus-theme-obsidian-light` | `#334A78` |
+| Pewter Light | `argvus-theme-pewter-light` | `#000080` |
 | Porcelain Light | `argvus-theme-porcelain-light` | `#A52253` |
 | Saffron Light | `argvus-theme-saffron-light` | `#8A4905` |
 | Celadon Light | `argvus-theme-celadon-light` | `#286347` |
 | Iris Light | `argvus-theme-iris-light` | `#6240A2` |
 | Foundry Light | `argvus-theme-foundry-light` | `#783D2A` |
 | Amélie Light | `argvus-theme-amelie-light` | `#FAA2CA` |
+
+Pewter Light has a classic grey (`#C0C0C0`) desktop look with navy accents and a solid teal wallpaper, inspired by the [Raleigh GTK theme](https://github.com/thesquash/gtk-theme-raleigh). When selected, it also applies square corners, a 2 px window border and a top taskbar, and turns off blur, transparency and animations, replacing the user's current layout and effects settings. 3D bevels appear only in the calendar window, the removable devices menu and the window mode panel; the taskbar, launcher, Control Panel and notifications have none.
 
 ## Built-in themes
 

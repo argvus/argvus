@@ -60,12 +60,15 @@ Para trocar o modo, abra **Control Center → Aparência → Modo** e escolha **
 | Luz Gruvbox | `argvus-theme-gruvbox-light` | `#458588` |
 | Aquarela | `argvus-theme-watercolor` | `#1A639C` |
 | Luz Obsidiana | `argvus-theme-obsidian-light` | `#334A78` |
+| Pewter Light | `argvus-theme-pewter-light` | `#000080` |
 | Porcelain Light | `argvus-theme-porcelain-light` | `#A52253` |
 | Saffron Light | `argvus-theme-saffron-light` | `#8A4905` |
 | Celadon Light | `argvus-theme-celadon-light` | `#286347` |
 | Iris Light | `argvus-theme-iris-light` | `#6240A2` |
 | Foundry Light | `argvus-theme-foundry-light` | `#783D2A` |
 | Amélie Light | `argvus-theme-amelie-light` | `#FAA2CA` |
+
+O Pewter Light tem um visual clássico de área de trabalho em cinza (`#C0C0C0`), com detalhes em azul-marinho e um papel de parede verde-azulado sólido, inspirado no [tema GTK Raleigh](https://github.com/thesquash/gtk-theme-raleigh). Ao ser selecionado, ele também aplica cantos quadrados, uma borda de janela de 2 px e uma barra de tarefas no topo, e desativa o desfoque, a transparência e as animações, substituindo as configurações atuais de layout e efeitos do usuário. Os biséis 3D aparecem apenas na janela do calendário, no menu de dispositivos removíveis e no painel do modo de janela; a barra de tarefas, o lançador, o Control Panel e as notificações não têm nenhum.
 
 ## Temas nativos
 

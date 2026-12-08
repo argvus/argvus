@@ -59,12 +59,15 @@ description: 공식 ARGVUS 테마 카탈로그, 기본 하이라이트 색상, �
 | Gruvbox 라이트 | `argvus-theme-gruvbox-light` | `#458588` |
 | 수채화 | `argvus-theme-watercolor` | `#1A639C` |
 | 흑요석 빛 | `argvus-theme-obsidian-light` | `#334A78` |
+| Pewter Light | `argvus-theme-pewter-light` | `#000080` |
 | Porcelain Light | `argvus-theme-porcelain-light` | `#A52253` |
 | Saffron Light | `argvus-theme-saffron-light` | `#8A4905` |
 | Celadon Light | `argvus-theme-celadon-light` | `#286347` |
 | Iris Light | `argvus-theme-iris-light` | `#6240A2` |
 | Foundry Light | `argvus-theme-foundry-light` | `#783D2A` |
 | Amélie Light | `argvus-theme-amelie-light` | `#FAA2CA` |
+
+Pewter Light는 네이비 강조색과 단색 청록색 배경 화면을 갖춘 클래식 회색 데스크톱 외관(`#C0C0C0`)이며, [Raleigh GTK 테마](https://github.com/thesquash/gtk-theme-raleigh)에서 영감을 받았습니다. 선택하면 모서리를 사각형으로 만들고, 2 px 창 테두리와 상단 작업 표시줄을 적용하며, 흐림, 투명도, 애니메이션을 끕니다. 이때 사용자의 현재 레이아웃 및 효과 설정을 대체합니다. 3D 베벨은 달력 창, 이동식 장치 메뉴, 창 모드 패널에만 나타나며, 작업 표시줄, 런처, 제어판, 알림에는 없습니다.
 
 ## 내장 테마
 

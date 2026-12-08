@@ -59,12 +59,15 @@ Um den Modus zu wechseln, öffnen Sie **Systemsteuerung → Erscheinungsbild →
 | Gruvbox Licht | `argvus-theme-gruvbox-light` | `#458588` |
 | Aquarell | `argvus-theme-watercolor` | `#1A639C` |
 | Obsidianlicht | `argvus-theme-obsidian-light` | `#334A78` |
+| Pewter Light | `argvus-theme-pewter-light` | `#000080` |
 | Porcelain Light | `argvus-theme-porcelain-light` | `#A52253` |
 | Saffron Light | `argvus-theme-saffron-light` | `#8A4905` |
 | Celadon Light | `argvus-theme-celadon-light` | `#286347` |
 | Iris Light | `argvus-theme-iris-light` | `#6240A2` |
 | Foundry Light | `argvus-theme-foundry-light` | `#783D2A` |
 | Amélie Light | `argvus-theme-amelie-light` | `#FAA2CA` |
+
+Pewter Light hat einen klassischen grauen Desktop-Look (`#C0C0C0`) mit marineblauen Akzenten und einem einfarbig türkisfarbenen Hintergrundbild, inspiriert vom [GTK-Theme Raleigh](https://github.com/thesquash/gtk-theme-raleigh). Bei der Auswahl werden außerdem eckige Ecken, ein 2 px breiter Fensterrahmen und eine Taskleiste oben angewendet; Weichzeichnung, Transparenz und Animationen werden deaktiviert. Dabei werden die aktuellen Layout- und Effekteinstellungen des Benutzers ersetzt. 3D-Bevels erscheinen nur im Kalenderfenster, im Menü für Wechseldatenträger und im Fenstermodus-Panel; Taskleiste, Launcher, Systemsteuerung und Benachrichtigungen haben keine.
 
 ## Eingebaute Themen
 

@@ -60,12 +60,15 @@ description: سرکاری ARGVUS تھیم کیٹلاگ، ڈیفالٹ ہائی �
 | Gruvbox لائٹ | `argvus-theme-gruvbox-light ` | `#458588` |
 | پانی کا رنگ | `argvus-theme-watercolor ` | `#1A639C` |
 | Obsidian Light | `argvus-theme-obsidian-light ` | `#334A78` |
+| Pewter Light | `argvus-theme-pewter-light` | `#000080` |
 | Porcelain Light | `argvus-theme-porcelain-light` | `#A52253` |
 | Saffron Light | `argvus-theme-saffron-light` | `#8A4905` |
 | Celadon Light | `argvus-theme-celadon-light` | `#286347` |
 | Iris Light | `argvus-theme-iris-light` | `#6240A2` |
 | Foundry Light | `argvus-theme-foundry-light` | `#783D2A` |
 | Amélie Light | `argvus-theme-amelie-light` | `#FAA2CA` |
+
+Pewter Light میں نیوی لہجے اور ایک سادہ ٹیل وال پیپر کے ساتھ کلاسک خاکستری ڈیسک ٹاپ کا انداز (`#C0C0C0`) ہے، جو [Raleigh GTK تھیم](https://github.com/thesquash/gtk-theme-raleigh) سے متاثر ہے۔ منتخب کرنے پر یہ چوکور کونے، 2 px ونڈو بارڈر اور اوپر ٹاسک بار لاگو کرتا ہے، اور دھندلاپن، شفافیت اور حرکت پذیری بند کر دیتا ہے، جس سے صارف کی موجودہ لے آؤٹ اور افیکٹ کی ترتیبات بدل جاتی ہیں۔ 3D بیول صرف کیلنڈر ونڈو، ہٹانے کے قابل ڈیوائس مینو اور ونڈو موڈ پینل میں ظاہر ہوتے ہیں؛ ٹاسک بار، لانچر، کنٹرول پینل اور اطلاعات میں کوئی نہیں ہوتا۔
 
 ## بلٹ ان تھیمز
 

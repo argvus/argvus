@@ -60,12 +60,15 @@ Mỗi chủ đề hoạt động ở hai chế độ. Chế độ này độc l�
 | Đèn Gruvbox | `argvus-theme-gruvbox-light` | `#458588` |
 | Màu nước | `argvus-theme-watercolor` | `#1A639C` |
 | Ánh Sáng Obsidian | `argvus-theme-obsidian-light` | `#334A78` |
+| Pewter Light | `argvus-theme-pewter-light` | `#000080` |
 | Porcelain Light | `argvus-theme-porcelain-light` | `#A52253` |
 | Saffron Light | `argvus-theme-saffron-light` | `#8A4905` |
 | Celadon Light | `argvus-theme-celadon-light` | `#286347` |
 | Iris Light | `argvus-theme-iris-light` | `#6240A2` |
 | Foundry Light | `argvus-theme-foundry-light` | `#783D2A` |
 | Amélie Light | `argvus-theme-amelie-light` | `#FAA2CA` |
+
+Pewter Light có giao diện màn hình nền xám cổ điển (`#C0C0C0`) với điểm nhấn xanh navy và hình nền xanh ngọc một màu, lấy cảm hứng từ [chủ đề GTK Raleigh](https://github.com/thesquash/gtk-theme-raleigh). Khi được chọn, chủ đề này cũng áp dụng góc vuông, viền cửa sổ 2 px và thanh tác vụ ở đầu màn hình, đồng thời tắt làm mờ, độ trong suốt và hoạt ảnh, thay thế các thiết lập bố cục và hiệu ứng hiện tại của người dùng. Viền nổi 3D chỉ xuất hiện trong cửa sổ lịch, menu thiết bị có thể tháo rời và bảng chế độ cửa sổ; thanh tác vụ, trình khởi chạy, Bảng điều khiển và thông báo không có viền nổi nào.
 
 ## Chủ đề tích hợp
 

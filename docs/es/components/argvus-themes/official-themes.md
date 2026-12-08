@@ -59,12 +59,15 @@ Para cambiar el modo, abre **Centro de Control → Apariencia → Modo** y elige
 | Luz Gruvbox | `argvus-theme-gruvbox-light` | `#458588` |
 | Acuarela | `argvus-theme-watercolor` | `#1A639C` |
 | Luz de obsidiana | `argvus-theme-obsidian-light` | `#334A78` |
+| Pewter Light | `argvus-theme-pewter-light` | `#000080` |
 | Porcelain Light | `argvus-theme-porcelain-light` | `#A52253` |
 | Saffron Light | `argvus-theme-saffron-light` | `#8A4905` |
 | Celadon Light | `argvus-theme-celadon-light` | `#286347` |
 | Iris Light | `argvus-theme-iris-light` | `#6240A2` |
 | Foundry Light | `argvus-theme-foundry-light` | `#783D2A` |
 | Amélie Light | `argvus-theme-amelie-light` | `#FAA2CA` |
+
+Pewter Light tiene un aspecto clásico de escritorio gris (`#C0C0C0`) con acentos azul marino y un fondo de pantalla verde azulado sólido, inspirado en el [tema GTK Raleigh](https://github.com/thesquash/gtk-theme-raleigh). Al seleccionarlo, también aplica esquinas cuadradas, un borde de ventana de 2 px y una barra de tareas superior, y desactiva el desenfoque, la transparencia y las animaciones, reemplazando la configuración actual de diseño y efectos del usuario. Los biseles 3D solo aparecen en la ventana del calendario, el menú de dispositivos extraíbles y el panel del modo de ventana; la barra de tareas, el lanzador, el Panel de control y las notificaciones no tienen ninguno.
 
 ## Temas incorporados
 

@@ -59,12 +59,15 @@ description: 官方 ARGVUS 主题目录、默认高亮颜色，以及如何选�
 | Gruvbox 灯 | `argvus-theme-gruvbox-light` | `#458588` |
 |水彩| `argvus-theme-watercolor` | `#1A639C` |
 |黑曜石灯 | `argvus-theme-obsidian-light` | `#334A78` |
+| Pewter Light | `argvus-theme-pewter-light` | `#000080` |
 | Porcelain Light | `argvus-theme-porcelain-light` | `#A52253` |
 | Saffron Light | `argvus-theme-saffron-light` | `#8A4905` |
 | Celadon Light | `argvus-theme-celadon-light` | `#286347` |
 | Iris Light | `argvus-theme-iris-light` | `#6240A2` |
 | Foundry Light | `argvus-theme-foundry-light` | `#783D2A` |
 | Amélie Light | `argvus-theme-amelie-light` | `#FAA2CA` |
+
+Pewter Light 具有经典的灰色桌面外观（`#C0C0C0`），带有藏青色强调色和纯色青绿色壁纸，灵感来自 [Raleigh GTK 主题](https://github.com/thesquash/gtk-theme-raleigh)。选择后，它还会应用直角、2 px 窗口边框和顶部任务栏，并关闭模糊、透明和动画，同时替换用户当前的布局和效果设置。3D 斜面效果仅出现在日历窗口、可移动设备菜单和窗口模式面板中；任务栏、启动器、控制面板和通知均没有。
 
 ## 内置主题
 

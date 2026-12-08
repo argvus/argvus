@@ -59,12 +59,15 @@ description: 公式のARGVUSテーマカタログ、デフォルトのハイラ�
 | Gruvbox ライト | `argvus-theme-gruvbox-light` | `#458588` |
 | ウォーターカラー | `argvus-theme-watercolor` | `#1A639C` |
 |黒曜石の光 | `argvus-theme-obsidian-light` | `#334A78` |
+| Pewter Light | `argvus-theme-pewter-light` | `#000080` |
 | Porcelain Light | `argvus-theme-porcelain-light` | `#A52253` |
 | Saffron Light | `argvus-theme-saffron-light` | `#8A4905` |
 | Celadon Light | `argvus-theme-celadon-light` | `#286347` |
 | Iris Light | `argvus-theme-iris-light` | `#6240A2` |
 | Foundry Light | `argvus-theme-foundry-light` | `#783D2A` |
 | Amélie Light | `argvus-theme-amelie-light` | `#FAA2CA` |
+
+Pewter Light は、ネイビーのアクセントと単色のティール系の壁紙を組み合わせた、クラシックなグレー（`#C0C0C0`）のデスクトップ外観です。[Raleigh GTK テーマ](https://github.com/thesquash/gtk-theme-raleigh)を参考にしています。選択すると、角を四角にし、2 px のウィンドウ枠と上部のタスクバーを適用し、ぼかし、透明度、アニメーションを無効にします。ユーザーが現在設定しているレイアウトと効果の設定は置き換えられます。3D ベベルはカレンダーウィンドウ、リムーバブルデバイスのメニュー、ウィンドウモードのパネルにのみ表示されます。タスクバー、ランチャー、コントロールパネル、通知には表示されません。
 
 ## 組み込みテーマ
 

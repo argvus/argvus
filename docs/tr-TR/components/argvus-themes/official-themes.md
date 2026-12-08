@@ -60,12 +60,15 @@ Modu değiştirmek için **Kontrol Merkezi → Görünüm → Mod**'u açın ve 
 | Gruvbox Işık | `argvus-theme-gruvbox-light` | `#458588` |
 | Suluboya | `argvus-theme-watercolor` | `#1A639C` |
 | Obsidiyen Işık | `argvus-theme-obsidian-light` | `#334A78` |
+| Pewter Light | `argvus-theme-pewter-light` | `#000080` |
 | Porcelain Light | `argvus-theme-porcelain-light` | `#A52253` |
 | Saffron Light | `argvus-theme-saffron-light` | `#8A4905` |
 | Celadon Light | `argvus-theme-celadon-light` | `#286347` |
 | Iris Light | `argvus-theme-iris-light` | `#6240A2` |
 | Foundry Light | `argvus-theme-foundry-light` | `#783D2A` |
 | Amélie Light | `argvus-theme-amelie-light` | `#FAA2CA` |
+
+Pewter Light, lacivert vurgular ve düz bir turkuaz duvar kağıdıyla klasik gri bir masaüstü görünümüne (`#C0C0C0`) sahiptir ve [Raleigh GTK teması](https://github.com/thesquash/gtk-theme-raleigh) esinlenmiştir. Seçildiğinde köşeleri kare yapar, 2 px pencere kenarlığı ve üstte bir görev çubuğu uygular; bulanıklık, saydamlık ve animasyonları kapatır ve kullanıcının mevcut yerleşim ile efekt ayarlarının yerini alır. 3D kabartmalar yalnızca takvim penceresinde, çıkarılabilir aygıt menüsünde ve pencere modu panelinde görünür; görev çubuğu, başlatıcı, Denetim Masası ve bildirimlerde hiçbiri yoktur.
 
 ## Yerleşik temalar
 

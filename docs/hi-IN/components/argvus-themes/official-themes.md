@@ -60,12 +60,15 @@ description: आधिकारिक ARGVUS थीम कैटलॉग, ड�
 | ग्रुवबॉक्स लाइट | `argvus-theme-gruvbox-light` | `#458588` |
 | जल रंग | `argvus-theme-watercolor` | `#1A639C` |
 | ओब्सीडियन लाइट | `argvus-theme-obsidian-light` | `#334A78` |
+| Pewter Light | `argvus-theme-pewter-light` | `#000080` |
 | Porcelain Light | `argvus-theme-porcelain-light` | `#A52253` |
 | Saffron Light | `argvus-theme-saffron-light` | `#8A4905` |
 | Celadon Light | `argvus-theme-celadon-light` | `#286347` |
 | Iris Light | `argvus-theme-iris-light` | `#6240A2` |
 | Foundry Light | `argvus-theme-foundry-light` | `#783D2A` |
 | Amélie Light | `argvus-theme-amelie-light` | `#FAA2CA` |
+
+Pewter Light में नेवी उच्चारण और ठोस टील वॉलपेपर के साथ एक क्लासिक धूसर डेस्कटॉप रूप (`#C0C0C0`) है, जो [Raleigh GTK थीम](https://github.com/thesquash/gtk-theme-raleigh) से प्रेरित है। चुने जाने पर यह चौकोर कोने, 2 px की विंडो बॉर्डर और ऊपर का टास्कबार लागू करता है, और ब्लर, पारदर्शिता तथा एनिमेशन बंद कर देता है, जिससे उपयोगकर्ता की मौजूदा लेआउट और प्रभाव सेटिंग्स बदल जाती हैं। 3D बेवल केवल कैलेंडर विंडो, हटाने योग्य डिवाइस मेनू और विंडो मोड पैनल में दिखते हैं; टास्कबार, लॉन्चर, कंट्रोल पैनल और सूचनाओं में कोई नहीं है।
 
 ## अंतर्निर्मित थीम
 

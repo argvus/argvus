@@ -60,12 +60,15 @@ description: كتالوج سمات ARGVUS الرسمي وألوان التميي
 | جروف بوكس ​​لايت | `argvus-theme-gruvbox-light` | `#458588` |
 | ألوان مائية | `argvus-theme-watercolor` | `#1A639C` |
 | ضوء سبج | `argvus-theme-obsidian-light` | `#334A78` |
+| Pewter Light | `argvus-theme-pewter-light` | `#000080` |
 | Porcelain Light | `argvus-theme-porcelain-light` | `#A52253` |
 | Saffron Light | `argvus-theme-saffron-light` | `#8A4905` |
 | Celadon Light | `argvus-theme-celadon-light` | `#286347` |
 | Iris Light | `argvus-theme-iris-light` | `#6240A2` |
 | Foundry Light | `argvus-theme-foundry-light` | `#783D2A` |
 | Amélie Light | `argvus-theme-amelie-light` | `#FAA2CA` |
+
+يتميز Pewter Light بمظهر سطح مكتب رمادي كلاسيكي (`#C0C0C0`) مع تمييزات بحرية داكنة وخلفية زرقاء مخضرة متجانسة، مستوحى من [سمة Raleigh GTK](https://github.com/thesquash/gtk-theme-raleigh). عند تحديده، يطبّق أيضًا زوايا مربعة وحدًا لإطار النافذة بسمك 2 بكسل وشريط مهام في الأعلى، ويوقف الضبابية والشفافية والرسوم المتحركة، مستبدلًا إعدادات التخطيط والتأثيرات الحالية للمستخدم. تظهر الحواف ثلاثية الأبعاد (bevel) فقط في نافذة التقويم وقائمة الأجهزة القابلة للإزالة ولوحة وضع النوافذ؛ ولا توجد في شريط المهام أو المشغّل أو لوحة التحكم أو الإشعارات.
 
 ## المواضيع المضمنة
 

@@ -60,12 +60,15 @@ description: অফিসিয়াল ARGVUS থিম ক্যাটাল�
 | গ্রুভবক্স লাইট | `argvus-theme-gruvbox-light ` | `#458588` |
 | জলরঙ | `argvus-theme-watercolor ` | `#1A639C` |
 | অবসিডিয়ান লাইট | `argvus-theme-obsidian-light ` | `#334A78` |
+| Pewter Light | `argvus-theme-pewter-light` | `#000080` |
 | Porcelain Light | `argvus-theme-porcelain-light` | `#A52253` |
 | Saffron Light | `argvus-theme-saffron-light` | `#8A4905` |
 | Celadon Light | `argvus-theme-celadon-light` | `#286347` |
 | Iris Light | `argvus-theme-iris-light` | `#6240A2` |
 | Foundry Light | `argvus-theme-foundry-light` | `#783D2A` |
 | Amélie Light | `argvus-theme-amelie-light` | `#FAA2CA` |
+
+Pewter Light-এর একটি ক্লাসিক ধূসর ডেস্কটপ চেহারা (`#C0C0C0`) রয়েছে, যাতে নেভি অ্যাকসেন্ট এবং একটি একরঙা টিল ওয়ালপেপার আছে; এটি [Raleigh GTK থিম](https://github.com/thesquash/gtk-theme-raleigh) থেকে অনুপ্রাণিত। নির্বাচন করলে এটি বর্গাকার কোণ, ২ px উইন্ডো বর্ডার ও উপরে একটি টাস্কবার প্রয়োগ করে, এবং ব্লার, স্বচ্ছতা ও অ্যানিমেশন বন্ধ করে; ব্যবহারকারীর বর্তমান লেআউট ও ইফেক্ট সেটিংস প্রতিস্থাপন করে। ৩D বেভেল শুধুমাত্র ক্যালেন্ডার উইন্ডো, অপসারণযোগ্য ডিভাইসের মেনু এবং উইন্ডো মোড প্যানেলে দেখা যায়; টাস্কবার, লঞ্চার, কন্ট্রোল প্যানেল ও বিজ্ঞপ্তিতে কোনোটি নেই।
 
 ## অন্তর্নির্মিত থিম
 
