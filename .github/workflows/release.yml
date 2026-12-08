@@ -25,7 +25,7 @@ jobs:
       artifact: ${{ steps.checksums.outputs.artifact }}
     container: archlinux:latest
     permissions:
-      contents: read
+      contents: write
 
     steps:
       - name: Install packaging tools
@@ -141,6 +141,11 @@ jobs:
             ${{ env.sums_file }}
           if-no-files-found: error
           retention-days: 1
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        with:
+          tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
 
   publish:
     name: Publish to packages.orbitbits.com
