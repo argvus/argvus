@@ -189,7 +189,8 @@ repository, which produces the single `argvus` package. The release workflow
 (`.github/workflows/release.yml`) runs when a `v*` tag is pushed, or manually with an
 existing tag as its `tag` input (start it on branch `main`). It sets `pkgver` in the
 remote PKGBUILD from the tag, builds the package, lints it with `namcap`, writes
-`SHA256SUMS` and creates the GitHub Release with the package and `SHA256SUMS`.
+`SHA256SUMS`, and uploads both as a workflow artifact kept for one day, which
+`orbitbits/packaging` downloads. No GitHub Release is created. The OrbitBits pacman repository is not live yet, so until it is, the package is not available anywhere else.
 
 Because `argvus` is an environment metapackage whose runtime dependencies
 include Argvus components and packages that are not guaranteed to exist in the
