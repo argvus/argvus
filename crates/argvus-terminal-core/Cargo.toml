@@ -12,3 +12,6 @@ homepage.workspace = true
 [lib]
 name = "argvus_terminal_core"
 path = "src/lib.rs"
+
+[dependencies]
+argvus-theme-core.workspace = true

@@ -2,12 +2,14 @@
 //! the theme, the font, the opacity and the accent of the session; the TUI
 //! configuration includes the base one and takes the same font.
 
-use crate::is_blank;
+use crate::{is_blank, tabs};
 
 /// The settings that rewrite the base configuration.
 pub struct BaseSettings<'a> {
   /// The theme file the configuration includes.
   pub theme_file: &'a str,
+  /// The contents of that file, read for the colours of the tabs.
+  pub theme_colors: &'a str,
   pub family: &'a str,
   /// The size, with its `.0` suffix as kitty reads it.
   pub size: &'a str,
@@ -45,10 +47,11 @@ pub fn base_config(source: &str, settings: &BaseSettings) -> String {
   }
   push(&mut output, "");
   push(&mut output, "# Runtime ARGVUS accent override");
-  push(
-    &mut output,
-    &format!("active_tab_foreground   {}", settings.accent),
-  );
+  let active = tabs::active_foreground(settings.theme_colors, settings.accent);
+  push(&mut output, &format!("active_tab_foreground   {active}"));
+  if let Some(inactive) = tabs::inactive_foreground(settings.theme_colors) {
+    push(&mut output, &format!("inactive_tab_foreground {inactive}"));
+  }
   output
 }
 
@@ -109,6 +112,7 @@ mod tests {
   fn settings(opacity: Option<&str>) -> BaseSettings<'_> {
     BaseSettings {
       theme_file: "/usr/share/argvus/terminal/config/themes/argvus-dark/theme.conf",
+      theme_colors: "",
       family: "IBM Plex Mono",
       size: "13.0",
       opacity,

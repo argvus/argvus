@@ -97,6 +97,25 @@ impl Color {
     }
   }
 
+  /// The WCAG contrast ratio of two colours, from `1.0` to `21.0`. The
+  /// opacity is ignored.
+  pub fn contrast_ratio(self, other: Self) -> f64 {
+    let (first, second) = (self.relative_luminance(), other.relative_luminance());
+    (first.max(second) + 0.05) / (first.min(second) + 0.05)
+  }
+
+  fn relative_luminance(self) -> f64 {
+    let linear = |channel: u8| {
+      let value = f64::from(channel) / 255.0;
+      if value <= 0.04045 {
+        value / 12.92
+      } else {
+        ((value + 0.055) / 1.055).powf(2.4)
+      }
+    };
+    0.2126 * linear(self.red) + 0.7152 * linear(self.green) + 0.0722 * linear(self.blue)
+  }
+
   pub fn opacity(self) -> f64 {
     f64::from(self.alpha) / 255.0
   }

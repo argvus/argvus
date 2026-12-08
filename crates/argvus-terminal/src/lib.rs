@@ -319,8 +319,11 @@ fn base_config(paths: &Paths, theme: &str, profile: &str) -> Result<PathBuf, Str
   let opacity = transparency::opacity(&transparency_state());
   let accent = accent_for(paths, theme);
   let theme_file = theme_file(paths, theme)?;
+  // An unreadable theme file only loses the tab contrast check.
+  let theme_colors = fs::read_to_string(&theme_file).unwrap_or_default();
   let settings = BaseSettings {
     theme_file: &theme_file.display().to_string(),
+    theme_colors: &theme_colors,
     family: &font.family,
     size: &size,
     opacity: opacity.as_deref(),

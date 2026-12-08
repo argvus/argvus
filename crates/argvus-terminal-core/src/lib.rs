@@ -7,6 +7,7 @@ pub mod command;
 pub mod font;
 pub mod kitty;
 pub mod profile;
+mod tabs;
 pub mod transparency;
 
 /// Whitespace as the shell's `[[:space:]]` class names it.
