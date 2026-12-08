@@ -190,7 +190,7 @@ repository, which produces the single `argvus` package. The release workflow
 existing tag as its `tag` input (start it on branch `main`). It sets `pkgver` in the
 remote PKGBUILD from the tag, builds the package, lints it with `namcap`, writes
 `SHA256SUMS`, and uploads both as a workflow artifact kept for one day, which
-`orbitbits/packaging` downloads. No GitHub Release is created. The OrbitBits pacman repository is not live yet, so until it is, the package is not available anywhere else.
+`orbitbits/packaging` downloads. The package job also creates a GitHub release for the tag without generated release notes; GitHub attaches only the source archives, and no package file and no `SHA256SUMS` is attached to it. The OrbitBits pacman repository is not live yet, so until it is, the package is not available anywhere else.
 
 Because `argvus` is an environment metapackage whose runtime dependencies
 include Argvus components and packages that are not guaranteed to exist in the
