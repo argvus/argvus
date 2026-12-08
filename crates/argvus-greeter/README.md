@@ -73,9 +73,10 @@ Arch packaging can install this crate's `packaging/greetd` examples as
 documentation or adapt them into package defaults.
 
 Arch packaging is owned by this repository through
-`packaging/archlinux/pkgbuilds/remote/PKGBUILD`. Tag pushes build and publish signed
-`.pkg.tar.zst` packages to the shared
-`argvus/packages` repository.
+`packaging/archlinux/pkgbuilds/remote/PKGBUILD`. Tag pushes build the `.pkg.tar.zst`
+package and create a GitHub Release with it and `SHA256SUMS`. The release then sends a
+publish request to `orbitbits/packaging`, which signs the package and publishes it to the
+OrbitBits pacman repository. That repository is not live yet.
 
 ## greetd Configuration
 

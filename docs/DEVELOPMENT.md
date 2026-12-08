@@ -184,36 +184,37 @@ Exercise the search from another page. Check the result path, the loaded page, k
 
 ## Release flow
 
-The Arch Linux packages are built from `packaging/archlinux/pkgbuilds/remote/PKGBUILD` in this
-repository, which produces the single `argvus` package. The release
-workflow runs when a `v*` tag is pushed. It sets `pkgver` in the remote PKGBUILD from the
-tag, builds the packages, signs them and publishes each package and its `.sig` to
-`argvus/packages`:
-
-```text
-public/arch/x86_64/argvus-<version>-1-x86_64.pkg.tar.zst(.sig)
-```
-
-The workflow also updates the `argvus` repository database files with
-`repo-add -R` and signs the database artifacts.
-
-The binary package is also uploaded as a temporary GitHub Actions artifact for
-one day. It is not published through GitHub Releases.
+The Arch Linux package is built from `packaging/archlinux/pkgbuilds/remote/PKGBUILD` in this
+repository, which produces the single `argvus` package. The release workflow
+(`.github/workflows/release.yml`) runs when a `v*` tag is pushed, or manually with an
+existing tag as its `tag` input (start it on branch `main`). It sets `pkgver` in the
+remote PKGBUILD from the tag, builds the package, lints it with `namcap`, writes
+`SHA256SUMS` and creates the GitHub Release with the package and `SHA256SUMS`.
 
 Because `argvus` is an environment metapackage whose runtime dependencies
 include Argvus components and packages that are not guaranteed to exist in the
-base Arch runner, the workflow builds with `makepkg --nodeps`. Dependency
-metadata remains declared in the `PKGBUILD`; the published repository is the
-source of truth for installing those packages together.
+base Arch runner, the workflow builds with `makepkg --nodeps` and installs the
+non-ARGVUS `makedepends` and `checkdepends` beforehand. Dependency metadata
+remains declared in the `PKGBUILD`.
 
-Required repository secrets:
+A separate `publish` job sends a `publish-package` request (`package_type=arch`) to
+`orbitbits/packaging`. That repository validates the package, signs it with the
+OrbitBits key and publishes it to the `orbitbits` pacman repository at
+`https://packages.orbitbits.com/arch/$arch`. A version is listed in the database only
+when its `argvus*` dependencies are published there. Published files are immutable:
+a rebuild with different content needs a higher `pkgrel`. To retry a failed
+publication, re-run only the failed `publish` job. Pull requests never publish.
+
+The pacman repository is not live yet.
+
+Required repository secret:
 
 ```text
-PACKAGES_REPO_TOKEN
-GPG_PRIVATE_KEY
-GPG_KEY_ID
-GPG_PASSPHRASE
+ORBITBITS_PACKAGING_TOKEN
 ```
+
+It is a fine-grained token limited to `orbitbits/packaging` with **Contents: read
+and write**.
 
 Create an annotated git tag and push it to the remote:
 

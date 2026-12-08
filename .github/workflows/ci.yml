@@ -20,7 +20,7 @@ jobs:
     steps:
       - name: Install validation tools
         run: |
-          pacman -Syu --noconfirm --needed             base-devel             git             pkgconf             rust             gtk4             gtk4-layer-shell             shellcheck             sudo
+          pacman -Syu --noconfirm --needed             base-devel             git             pkgconf             rust             gtk4             gtk4-layer-shell             namcap             shellcheck             sudo
 
       - name: Checkout source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -48,3 +48,16 @@ jobs:
           set -euo pipefail
           cd "packaging/archlinux/pkgbuilds/local"
           makepkg -p PKGBUILD --printsrcinfo >/dev/null
+
+      # A pull request builds the real package but never publishes it. The tests
+      # already ran in "Validate repository".
+      - name: Build and lint the package
+        shell: bash
+        env:
+          MAKEPKG_FLAGS: --nodeps --noconfirm --cleanbuild --clean --force --nocheck
+        run: |
+          set -euo pipefail
+          useradd --create-home --shell /bin/bash builder
+          chown -R builder:builder "$GITHUB_WORKSPACE"
+          sudo -u builder env HOME=/home/builder MAKEPKG_FLAGS="$MAKEPKG_FLAGS" make build
+          sudo -u builder namcap build/dist/argvus-*.pkg.tar.zst

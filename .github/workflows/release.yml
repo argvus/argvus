@@ -19,8 +19,10 @@ concurrency:
 
 jobs:
   package:
-    name: Build and publish Arch packages
+    name: Build and release Arch Linux package
     runs-on: ubuntu-latest
+    outputs:
+      artifact: ${{ steps.checksums.outputs.artifact }}
     container: archlinux:latest
     permissions:
       contents: write
@@ -29,7 +31,7 @@ jobs:
       - name: Install packaging tools
         run: |
           pacman -Syu --noconfirm --needed \
-            base-devel git gnupg pacman-contrib rust gtk4 gtk4-layer-shell \
+            base-devel git pacman-contrib rust gtk4 gtk4-layer-shell \
             libdrm namcap shellcheck sudo
 
       - name: Checkout source
@@ -56,6 +58,11 @@ jobs:
           version="${TAG#v}"
           if [[ ! "$version" =~ ^[0-9]+(\.[0-9]+)*([._+-][A-Za-z0-9]+)*$ ]]; then
             echo "Unsupported version tag: ${TAG}" >&2
+            exit 1
+          fi
+
+          if [[ "$version" =~ ^0\.0\.0($|[._+-]) ]]; then
+            echo "::error::0.0.0 is a development version and is never released." >&2
             exit 1
           fi
 
@@ -106,151 +113,64 @@ jobs:
           fi
 
           if (( $(stat -c %s "${pkg_files[0]}") > 100 * 1024 * 1024 )); then
-            echo "::error::The package exceeds GitHub's 100 MiB limit for the package repository"
+            echo "::error::The package exceeds the 100 MiB limit of the package repository"
             exit 1
           fi
 
-          printf '%s\n' "${pkg_files[@]}" > "$RUNNER_TEMP/argvus-packages.txt"
+          {
+            echo "pkg_file=${pkg_files[0]}"
+            echo "pkg_name=$(basename "${pkg_files[0]}")"
+          } >> "$GITHUB_ENV"
 
-      - name: Sign packages
+      - name: Write checksums
+        id: checksums
         shell: bash
-        env:
-          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
-          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
-          GPG_KEY_ID: ${{ secrets.GPG_KEY_ID }}
         run: |
           set -euo pipefail
+          cd "$(dirname "$pkg_file")"
+          sha256sum "$pkg_name" > SHA256SUMS
+          echo "sums_file=$(dirname "$pkg_file")/SHA256SUMS" >> "$GITHUB_ENV"
+          echo "artifact=${pkg_name}" >> "$GITHUB_OUTPUT"
 
-          [ -n "${GPG_PRIVATE_KEY:-}" ] || { echo "::error::GPG_PRIVATE_KEY secret is not set"; exit 1; }
-          [ -n "${GPG_PASSPHRASE:-}" ] || { echo "::error::GPG_PASSPHRASE secret is not set"; exit 1; }
-          [ -n "${GPG_KEY_ID:-}" ] || { echo "::error::GPG_KEY_ID secret is not set"; exit 1; }
-
-          export GNUPGHOME
-          GNUPGHOME="$(mktemp -d)"
-          chmod 700 "$GNUPGHOME"
-          # The private key must not stay on disk for the later steps, which
-          # include third-party actions running in the same container.
-          trap 'gpgconf --kill all >/dev/null 2>&1 || true; rm -rf -- "$GNUPGHOME"' EXIT
-
-          printf '%s' "$GPG_PRIVATE_KEY" | gpg --batch --import
-          IMPORTED_GPG_KEY_ID="$(gpg --batch --list-secret-keys --with-colons | awk -F: '/^sec:/ { print $5; exit }')"
-          [ -n "$IMPORTED_GPG_KEY_ID" ] || { echo "::error::No secret GPG key was imported"; exit 1; }
-          IMPORTED_GPG_FINGERPRINT="$(gpg --batch --list-secret-keys --with-colons | awk -F: '$1 == "fpr" { print $10; exit }')"
-          [ "$IMPORTED_GPG_KEY_ID" = "$GPG_KEY_ID" ] || [ "$IMPORTED_GPG_FINGERPRINT" = "$GPG_KEY_ID" ] || { echo "::error::Imported GPG key does not match GPG_KEY_ID"; exit 1; }
-
-          mapfile -t pkg_files < "$RUNNER_TEMP/argvus-packages.txt"
-          for pkg_file in "${pkg_files[@]}"; do
-            rm -f "${pkg_file}.sig"
-            printf '%s' "$GPG_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --local-user "$GPG_KEY_ID" --detach-sign "$pkg_file"
-          done
-
-      - name: Verify package signatures
-        shell: bash
-        env:
-          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
-        run: |
-          set -euo pipefail
-
-          [ -n "${GPG_PRIVATE_KEY:-}" ] || { echo "::error::GPG_PRIVATE_KEY secret is not set"; exit 1; }
-
-          export GNUPGHOME
-          GNUPGHOME="$(mktemp -d)"
-          chmod 700 "$GNUPGHOME"
-          # The private key must not stay on disk for the later steps, which
-          # include third-party actions running in the same container.
-          trap 'gpgconf --kill all >/dev/null 2>&1 || true; rm -rf -- "$GNUPGHOME"' EXIT
-          printf '%s' "$GPG_PRIVATE_KEY" | gpg --batch --import
-
-          mapfile -t pkg_files < "$RUNNER_TEMP/argvus-packages.txt"
-          for pkg_file in "${pkg_files[@]}"; do
-            gpg --batch --verify "${pkg_file}.sig" "$pkg_file"
-          done
-
-      - name: Upload temporary package artifacts
+      - name: Upload temporary package artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: argvus-packages-${{ steps.version.outputs.version }}
+          name: ${{ env.pkg_name }}
           path: |
-            packaging/archlinux/pkgbuilds/remote/argvus*.pkg.tar.zst
-            packaging/archlinux/pkgbuilds/remote/argvus*.pkg.tar.zst.sig
+            ${{ env.pkg_file }}
+            ${{ env.sums_file }}
           if-no-files-found: error
-          retention-days: 1
-
-      - name: Checkout packages repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          repository: argvus/packages
-          path: packages-repo
-          token: ${{ secrets.PACKAGES_REPO_TOKEN }}
-
-      - name: Publish packages to argvus/packages
-        shell: bash
-        env:
-          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
-          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
-          GPG_KEY_ID: ${{ secrets.GPG_KEY_ID }}
-        run: |
-          set -euo pipefail
-
-          [ -n "${GPG_PRIVATE_KEY:-}" ] || { echo "::error::GPG_PRIVATE_KEY secret is not set"; exit 1; }
-          [ -n "${GPG_PASSPHRASE:-}" ] || { echo "::error::GPG_PASSPHRASE secret is not set"; exit 1; }
-          [ -n "${GPG_KEY_ID:-}" ] || { echo "::error::GPG_KEY_ID secret is not set"; exit 1; }
-
-          export GNUPGHOME
-          GNUPGHOME="$(mktemp -d)"
-          chmod 700 "$GNUPGHOME"
-          # The private key must not stay on disk for the later steps, which
-          # include third-party actions running in the same container.
-          trap 'gpgconf --kill all >/dev/null 2>&1 || true; rm -rf -- "$GNUPGHOME"' EXIT
-          printf '%s' "$GPG_PRIVATE_KEY" | gpg --batch --import
-          IMPORTED_GPG_KEY_ID="$(gpg --batch --list-secret-keys --with-colons | awk -F: '/^sec:/ { print $5; exit }')"
-          [ -n "$IMPORTED_GPG_KEY_ID" ] || { echo "::error::No secret GPG key was imported"; exit 1; }
-          IMPORTED_GPG_FINGERPRINT="$(gpg --batch --list-secret-keys --with-colons | awk -F: '$1 == "fpr" { print $10; exit }')"
-          [ "$IMPORTED_GPG_KEY_ID" = "$GPG_KEY_ID" ] || [ "$IMPORTED_GPG_FINGERPRINT" = "$GPG_KEY_ID" ] || { echo "::error::Imported GPG key does not match GPG_KEY_ID"; exit 1; }
-
-          gpg_sign() {
-            local target="$1"
-            rm -f "${target}.sig"
-            printf '%s' "$GPG_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --local-user "$GPG_KEY_ID" --detach-sign "$target"
-          }
-
-          repo_dir="$GITHUB_WORKSPACE/packages-repo/public/arch/x86_64"
-          mkdir -p "$repo_dir"
-
-          mapfile -t pkg_files < "$RUNNER_TEMP/argvus-packages.txt"
-          pkg_names=()
-          for pkg_file in "${pkg_files[@]}"; do
-            pkg_name="$(basename "$pkg_file")"
-            pkg_names+=("$pkg_name")
-            cp "$GITHUB_WORKSPACE/$pkg_file" "$repo_dir/$pkg_name"
-            cp "$GITHUB_WORKSPACE/$pkg_file.sig" "$repo_dir/$pkg_name.sig"
-          done
-
-          cd "$repo_dir"
-          repo-add -R argvus.db.tar.gz "${pkg_names[@]}"
-          gpg_sign argvus.db.tar.gz
-          gpg_sign argvus.files.tar.gz
-          gpg_sign argvus.db
-          gpg_sign argvus.files
-
-          cd "$GITHUB_WORKSPACE/packages-repo"
-          git config --global --add safe.directory "$PWD"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/arch/x86_64
-
-          if git diff --cached --quiet -- public/arch/x86_64; then
-            echo "No package repository changes to publish."
-            exit 0
-          fi
-
-          git commit -m "Publish argvus ${{ steps.version.outputs.version }}"
-          git push
+          retention-days: 7
 
       - name: Create GitHub release
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
           files: |
-            packaging/archlinux/pkgbuilds/remote/argvus*.pkg.tar.zst
-            packaging/archlinux/pkgbuilds/remote/argvus*.pkg.tar.zst.sig
+            ${{ env.pkg_file }}
+            ${{ env.sums_file }}
+
+  publish:
+    name: Publish to packages.orbitbits.com
+    needs: package
+    runs-on: ubuntu-latest
+    permissions: {}
+
+    steps:
+      # orbitbits/packaging downloads the artifact of this run, then validates,
+      # signs and publishes it. No signing key is needed here.
+      - name: Request publication
+        env:
+          GH_TOKEN: ${{ secrets.ORBITBITS_PACKAGING_TOKEN }}
+          ARTIFACT: ${{ needs.package.outputs.artifact }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::The ORBITBITS_PACKAGING_TOKEN secret is not set"
+            exit 1
+          fi
+          gh api repos/orbitbits/packaging/dispatches \
+            -f event_type=publish-package \
+            -f 'client_payload[package_type]=arch' \
+            -f "client_payload[source_repository]=${GITHUB_REPOSITORY}" \
+            -f "client_payload[run_id]=${GITHUB_RUN_ID}" \
+            -f "client_payload[artifact_pattern]=${ARTIFACT}"
