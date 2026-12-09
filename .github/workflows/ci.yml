@@ -25,29 +25,31 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
+      # makepkg refuses to run as root.
+      - name: Prepare build user
+        run: |
+          useradd --create-home --shell /bin/bash builder
+          chown -R builder:builder "$GITHUB_WORKSPACE"
+
       - name: Validate repository
         shell: bash
         run: |
           set -euo pipefail
-          if make -n validate >/dev/null 2>&1; then
-            make validate
-          else
-            echo "No make validate target; skipping repository validation."
-          fi
+          sudo -u builder env HOME=/home/builder make validate
 
       - name: Validate remote PKGBUILD
         shell: bash
         run: |
           set -euo pipefail
           cd "packaging/archlinux/pkgbuilds/remote"
-          makepkg -p PKGBUILD --printsrcinfo >/dev/null
+          sudo -u builder makepkg -p PKGBUILD --printsrcinfo >/dev/null
 
       - name: Validate local PKGBUILD
         shell: bash
         run: |
           set -euo pipefail
           cd "packaging/archlinux/pkgbuilds/local"
-          makepkg -p PKGBUILD --printsrcinfo >/dev/null
+          sudo -u builder makepkg -p PKGBUILD --printsrcinfo >/dev/null
 
       # A pull request builds the real package but never publishes it. The tests
       # already ran in "Validate repository".
@@ -57,7 +59,5 @@ jobs:
           MAKEPKG_FLAGS: --nodeps --noconfirm --cleanbuild --clean --force --nocheck
         run: |
           set -euo pipefail
-          useradd --create-home --shell /bin/bash builder
-          chown -R builder:builder "$GITHUB_WORKSPACE"
           sudo -u builder env HOME=/home/builder MAKEPKG_FLAGS="$MAKEPKG_FLAGS" make build
           sudo -u builder namcap build/dist/argvus-*.pkg.tar.zst

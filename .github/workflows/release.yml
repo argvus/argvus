@@ -47,6 +47,14 @@ jobs:
           printf 'builder ALL=(ALL) NOPASSWD: ALL\n' >/etc/sudoers.d/builder
           chown -R builder:builder "$GITHUB_WORKSPACE"
 
+      # Runs on the untouched checkout (the version step below changes the remote
+      # PKGBUILD only) and as builder, because makepkg refuses to run as root.
+      - name: Validate repository
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo -u builder env HOME=/home/builder make validate
+
       - name: Prepare package version
         id: version
         shell: bash
@@ -83,16 +91,6 @@ jobs:
         run: |
           set -euo pipefail
           sudo -u builder env GITHUB_WORKSPACE="$GITHUB_WORKSPACE" HOME=/home/builder bash -lc 'cd "$GITHUB_WORKSPACE/packaging/archlinux/pkgbuilds/remote" && makepkg --verifysource --nodeps && updpkgsums'
-
-      - name: Validate repository
-        shell: bash
-        run: |
-          set -euo pipefail
-          if make -n validate >/dev/null 2>&1; then
-            make validate
-          else
-            echo "No make validate target; skipping repository validation."
-          fi
 
       - name: Build packages
         shell: bash
