@@ -13,7 +13,7 @@ full copyright text.
 
 ## Requirements
 
-- Rust 1.95 or newer
+- Rust 1.100 or newer
 - a terminal supported by Crossterm, including Foot on Wayland
 - `fontconfig` (`fc-list`) for installed-font discovery
 - the ARGVUS settings resources under `/etc/argvus/control-center`

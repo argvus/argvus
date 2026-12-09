@@ -75,7 +75,7 @@ outlines are suppressed while selected settings rows retain their color highligh
 
 ## Validation
 
-Run `cargo +1.95.0 test -p argvus-calculator`, Clippy with `--all-targets -- -D warnings`,
+Run `cargo +1.100.1 test -p argvus-calculator`, Clippy with `--all-targets -- -D warnings`,
 format checking and the release build. The ignored GTK integration test additionally
 needs a real display, `ARGVUS_I18N_DIR` pointed at the source catalogs, and a floating
 Hyprland rule matching `org.argvus.CalculatorTest`; run with

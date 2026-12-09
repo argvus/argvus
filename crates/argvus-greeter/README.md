@@ -41,7 +41,7 @@ interactive terminal, so backend messages cannot corrupt the TUI layout.
 
 ## Requirements
 
-- Rust 1.95 or newer
+- Rust 1.100 or newer
 - `argvus tui-terminal` and Kitty graphics support
 - greetd
 - A Wayland compositor suitable for running the greeter, such as Hyprland
