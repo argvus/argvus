@@ -147,16 +147,16 @@ The master package depends on `argvus-desktop` for desktop applications such as 
 ## Install
 
 ```sh
-# Import the GPG key
-curl -fsSLo /tmp/argvus.gpg https://argvus.github.io/packages/arch/argvus.gpg
-sudo pacman-key --add /tmp/argvus.gpg
-ARGVUS_KEY="$(gpg --show-keys --with-colons /tmp/argvus.gpg | grep '^pub:' | head -n1 | cut -d: -f5)"
-sudo pacman-key --lsign-key "$ARGVUS_KEY"
+# Import the OrbitBits signing key and check its fingerprint
+curl -fsSLo /tmp/orbitbits.gpg https://packages.orbitbits.com/keys/orbitbits.gpg
+sudo pacman-key --add /tmp/orbitbits.gpg
+pacman-key --finger DE28149E82A46E5182C42E716FC4906130203368
+sudo pacman-key --lsign-key DE28149E82A46E5182C42E716FC4906130203368
 
-# Add the repository
-curl -fsSL https://argvus.github.io/packages/arch/argvus.conf \
-  | sudo tee /etc/pacman.d/argvus.conf
-echo "Include = /etc/pacman.d/argvus.conf" \
+# Add the OrbitBits repository
+curl -fsSL https://packages.orbitbits.com/arch/orbitbits.conf \
+  | sudo tee /etc/pacman.d/orbitbits.conf
+echo "Include = /etc/pacman.d/orbitbits.conf" \
   | sudo tee -a /etc/pacman.conf
 
 # Install
@@ -176,8 +176,8 @@ sudo pacman -S blueman starship kooha nwg-look
 ## Links
 
 - Organization: [@argvus](https://github.com/argvus/)
-- Official page: [argvus.github.io](https://argvus.github.io/)
-- Documentation: [argvus.github.io/docs/](https://argvus.github.io/docs/intro/)
+- Official page: [argvus.orbitbits.com](https://argvus.orbitbits.com/)
+- Documentation: [argvus.orbitbits.com/docs/](https://argvus.orbitbits.com/docs/intro/)
 - Repository documentation: [docs/](./docs/)
 - Development workflow: [DEVELOPMENT.md](./docs/DEVELOPMENT.md)
 - Contributing: [CONTRIBUTING.md](https://github.com/argvus/.github/blob/main/CONTRIBUTING.md)
