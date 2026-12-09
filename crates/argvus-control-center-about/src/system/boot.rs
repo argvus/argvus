@@ -100,8 +100,10 @@ pub fn bootloader(grub_version: Option<&str>) -> Option<String> {
 pub fn loader_info_from_efivar(bytes: &[u8]) -> Option<String> {
   let units = bytes
     .get(4..)?
-    .chunks_exact(2)
-    .map(|pair| u16::from_le_bytes([pair[0], pair[1]]))
+    .as_chunks::<2>()
+    .0
+    .iter()
+    .map(|pair| u16::from_le_bytes(*pair))
     .take_while(|unit| *unit != 0)
     .collect::<Vec<_>>();
   let text = String::from_utf16(&units).ok()?;

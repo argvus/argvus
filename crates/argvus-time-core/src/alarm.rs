@@ -477,7 +477,6 @@ impl AlarmBook {
 
 #[cfg(test)]
 mod tests {
-  use chrono::TimeZone as _;
   use chrono_tz::{America::Sao_Paulo, Europe::Berlin, Tz};
 
   use super::*;

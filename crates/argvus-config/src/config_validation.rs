@@ -32,12 +32,13 @@ pub(super) fn validate_appearance(document: &ConfigDocument) -> ConfigResult<()>
       "appearance.accent_custom must be a boolean".into(),
     ));
   }
-  for key in ["wallpaper_custom"] {
-    if object.get(key).is_some_and(|value| !value.is_boolean()) {
-      return Err(ConfigError::Invalid(format!(
-        "appearance.{key} must be a boolean"
-      )));
-    }
+  if object
+    .get("wallpaper_custom")
+    .is_some_and(|value| !value.is_boolean())
+  {
+    return Err(ConfigError::Invalid(
+      "appearance.wallpaper_custom must be a boolean".to_owned(),
+    ));
   }
   if let Some(mode) = object.get("gtk_mode")
     && !mode
@@ -662,10 +663,13 @@ pub(super) fn validate_power(document: &ConfigDocument) -> ConfigResult<()> {
       )));
     }
   }
-  for key in ["keep_awake"] {
-    if power.get(key).is_some_and(|value| !value.is_boolean()) {
-      return Err(ConfigError::Invalid(format!("power.{key} must be boolean")));
-    }
+  if power
+    .get("keep_awake")
+    .is_some_and(|value| !value.is_boolean())
+  {
+    return Err(ConfigError::Invalid(
+      "power.keep_awake must be boolean".to_owned(),
+    ));
   }
   for key in ["lid_battery", "lid_ac", "power_button"] {
     if power.get(key).is_some_and(|value| !value.is_string()) {

@@ -127,11 +127,11 @@ fn load_svg(data: &[u8]) -> Option<RgbaImage> {
     &mut pixmap.as_mut(),
   );
   let mut image = RgbaImage::new(width, height);
-  for (index, pixel) in pixmap.data().chunks_exact(4).enumerate() {
+  for (index, pixel) in pixmap.data().as_chunks::<4>().0.iter().enumerate() {
     image.put_pixel(
       (index % width as usize) as u32,
       (index / width as usize) as u32,
-      image::Rgba([pixel[0], pixel[1], pixel[2], pixel[3]]),
+      image::Rgba(*pixel),
     );
   }
   Some(image)

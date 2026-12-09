@@ -25,7 +25,7 @@ pub fn load_svg(path: &std::path::Path) -> Option<RgbaImage> {
 fn unpremultiply(pixmap: &resvg::tiny_skia::Pixmap) -> Option<RgbaImage> {
   let mut image = RgbaImage::new(pixmap.width(), pixmap.height());
   let data = pixmap.data();
-  for (index, pixel) in data.chunks_exact(4).enumerate() {
+  for (index, pixel) in data.as_chunks::<4>().0.iter().enumerate() {
     let (r, g, b, a) = (pixel[0], pixel[1], pixel[2], pixel[3]);
     let (r, g, b) = if a == 0 {
       (0, 0, 0)

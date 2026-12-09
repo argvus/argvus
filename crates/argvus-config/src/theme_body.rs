@@ -270,18 +270,17 @@ fn apply_taskbar(paths: &SessionPaths, theme: &str, refresh_bars: bool, fonts: &
     .and_then(|store| store.load_effective())
     .ok()
     .and_then(|document| serde_json::to_string(&document).ok());
-  for script in ["appearance/sh/taskbar-widgets-mode.sh"] {
-    if let Some(path) = user_copy::config_path(paths, script).filter(|path| path.is_file()) {
-      let mut command = Command::new(path);
-      if let Some(snapshot) = &snapshot {
-        command.env("ARGVUS_THEME_TASKBAR_SNAPSHOT", snapshot);
-      }
-      let _ = command
-        .arg("apply")
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status();
+  let script = "appearance/sh/taskbar-widgets-mode.sh";
+  if let Some(path) = user_copy::config_path(paths, script).filter(|path| path.is_file()) {
+    let mut command = Command::new(path);
+    if let Some(snapshot) = &snapshot {
+      command.env("ARGVUS_THEME_TASKBAR_SNAPSHOT", snapshot);
     }
+    let _ = command
+      .arg("apply")
+      .stdout(Stdio::null())
+      .stderr(Stdio::null())
+      .status();
   }
   if on_path("argvus") {
     let _ = run_quiet("argvus", &["widget-telemetry-toggle", "blocks", "apply"]);

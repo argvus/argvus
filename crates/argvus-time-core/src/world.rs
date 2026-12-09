@@ -153,7 +153,6 @@ pub fn day_relation(local_date: NaiveDate, other_date: NaiveDate) -> DayRelation
 
 #[cfg(test)]
 mod tests {
-  use chrono::TimeZone as _;
   use chrono_tz::{America::Sao_Paulo, Asia::Kolkata, Europe::Berlin};
 
   use super::*;
