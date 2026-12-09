@@ -6,10 +6,10 @@ description: Chạy ARGVUS bằng một lệnh.
 Cách nhanh nhất để dùng thử ARGVUS trên bản cài đặt Arch Linux mới, ngay từ TTY:
 
 ```sh
-curl -fsSL https://argvus.github.io/install.sh | sh
+curl -fsSL https://argvus.orbitbits.com/install.sh | sh
 ```
 
-Lệnh đơn này nhập và ký khóa kho lưu trữ ARGVUS, định cấu hình kho lưu trữ gói, cập nhật cơ sở dữ liệu gói và cài đặt gói `argvus` cùng với các phần phụ thuộc của nó.
+Lệnh đơn này tải xuống và kiểm tra khóa ký OrbitBits, ký khóa, định cấu hình kho lưu trữ gói OrbitBits, cập nhật cơ sở dữ liệu gói và cài đặt gói `argvus` cùng với các phần phụ thuộc của nó.
 
 Đăng xuất, chọn **ARGVUS** từ trình quản lý hiển thị của bạn (hoặc bắt đầu phiên TTY) và bạn đã đăng nhập.
 

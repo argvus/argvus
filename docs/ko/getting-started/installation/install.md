@@ -2,7 +2,7 @@
 title: ARGVUS 설치
 description: ARGVUS를 설치, 업데이트, 제거 및 구성하십시오.
 ---
-ARGVUS는 공식 ARGVUS 패키지 저장소를 통해 Arch Linux 패키지로 배포됩니다.
+ARGVUS는 서명된 OrbitBits 패키지 저장소(packages.orbitbits.com)를 통해 Arch Linux 패키지로 배포됩니다.
 
 ## 설치 전
 
@@ -18,7 +18,7 @@ Include = /etc/pacman.d/mirrorlist
 sudo pacman -Syu
 ```
 
-빠른 설치 프로그램은 ARGVUS 저장소를 구성하지만, `multilib`를 활성화하지는 않습니다.
+빠른 설치 프로그램은 OrbitBits 저장소를 구성하지만, `multilib`를 활성화하지는 않습니다.
 
 ## 빠른 설치
 
@@ -27,12 +27,12 @@ sudo pacman -Syu
 실행:
 
 ```sh
-curl -fsSL https://argvus.github.io/install.sh | sh
+curl -fsSL https://argvus.orbitbits.com/install.sh | sh
 ```
 설치 프로그램:
 
-1. ARGVUS 저장소 서명 키를 가져오고 로컬에서 서명합니다.
-2. ARGVUS 패키지 저장소를 구성합니다.
+1. OrbitBits 서명 키를 다운로드하고, 지문을 확인하고, 가져온 후 로컬에서 서명합니다.
+2. OrbitBits 패키지 저장소를 구성합니다.
 3. 패키지 데이터베이스를 업데이트합니다.
 4. `argvus` 패키지와 그 종속 항목을 설치합니다.
 
@@ -42,10 +42,10 @@ curl -fsSL https://argvus.github.io/install.sh | sh
 
 ## 저장소만 구성하기
 
-데스크톱을 설치하지 않고 ARGVUS 패키지 저장소를 구성하려면, 다음을 실행하십시오:
+데스크톱을 설치하지 않고 OrbitBits 패키지 저장소를 구성하려면, 다음을 실행하십시오:
 
 ```sh
-curl -fsSL https://argvus.github.io/repo-install.sh | sh
+curl -fsSL https://argvus.orbitbits.com/repo-install.sh | sh
 ```
 그 후에 ARGVUS를 수동으로 설치하세요:
 
@@ -59,32 +59,34 @@ sudo pacman -Syu argvus
 ### 1. 저장소 서명 키 다운로드
 
 ```sh
-curl -fsSLo /tmp/argvus.gpg https://argvus.github.io/packages/arch/argvus.gpg
+curl -fsSLo /tmp/orbitbits.gpg https://packages.orbitbits.com/keys/orbitbits.gpg
 ```
 ### 2. 서명 키 가져오기
 
 ```sh
-sudo pacman-key --add /tmp/argvus.gpg
+sudo pacman-key --add /tmp/orbitbits.gpg
 ```
 ### 3. 키를 로컬에서 서명하기
 
-```sh
-ARGVUS_KEY="$(gpg --show-keys --with-colons /tmp/argvus.gpg | grep '^pub:' | head -n1 | cut -d: -f5)"
-sudo pacman-key --lsign-key "$ARGVUS_KEY"
-```
-### 4. ARGVUS 저장소 구성하기
+첫 번째 명령은 키의 지문을 표시합니다. 키에 서명하기 전에 지문이 `DE28 149E 82A4 6E51 82C4 2E71 6FC4 9061 3020 3368`인지 확인하십시오.
 
 ```sh
-curl -fsSL https://argvus.github.io/packages/arch/argvus.conf \
-  | sudo tee /etc/pacman.d/argvus.conf
+pacman-key --finger DE28149E82A46E5182C42E716FC4906130203368
+sudo pacman-key --lsign-key DE28149E82A46E5182C42E716FC4906130203368
+```
+### 4. OrbitBits 저장소 구성하기
+
+```sh
+curl -fsSL https://packages.orbitbits.com/arch/orbitbits.conf \
+  | sudo tee /etc/pacman.d/orbitbits.conf
 ```
 `/etc/pacman.conf`에 저장소 구성을 추가하십시오:
 
 ```sh
-echo "Include = /etc/pacman.d/argvus.conf" \
+echo "Include = /etc/pacman.d/orbitbits.conf" \
   | sudo tee -a /etc/pacman.conf
 ```
-저장소 구성은 SigLevel = Required TrustedOnly과 함께 `argvus` 및 `argvus-extras`를 포함한 ARGVUS 저장소를 활성화합니다. Pacman은 패키지의 서명이 유효하고 로컬 키링에 의해 신뢰될 때만 패키지를 수락합니다.
+저장소 구성은 ARGVUS 패키지가 게시되는 `[orbitbits]` 저장소를 `SigLevel = Required`와 함께 추가합니다. Pacman은 패키지의 서명이 유효하고 로컬 키링에 의해 신뢰될 때만 패키지를 수락합니다.
 
 ### 5. ARGVUS 설치
 
@@ -106,7 +108,7 @@ ARGVUS 패키지만 업데이트하려면:
 sudo pacman -S argvus
 ```
 
-> **권장 사항:** Arch Linux는 일반적으로 개별 패키지를 업데이트하는 대신  `SigLevel = Required TrustedOnly` `sudo pacman -Syu`으로 전체 시스템 업그레이드를 권장합니다.
+> **권장 사항:** Arch Linux는 일반적으로 개별 패키지를 업데이트하는 대신  `sudo pacman -Syu`으로 전체 시스템 업그레이드를 권장합니다.
 
 ## ARGVUS 제거
 
@@ -120,17 +122,17 @@ sudo pacman -R argvus
 ```sh
 sudo pacman -Rns argvus
 ```
-### ARGVUS 저장소 제거
+### OrbitBits 저장소 제거
 
-패키지 저장소도 제거하려면, 해당 설정을 삭제하세요:
+OrbitBits 패키지 저장소도 제거하려면, 해당 설정을 삭제하세요. 이 저장소에서 설치한 다른 패키지도, ARGVUS뿐 아니라, 더 이상 업데이트를 받지 못합니다:
 
 ```sh
-sudo rm /etc/pacman.d/argvus.conf
+sudo rm /etc/pacman.d/orbitbits.conf
 ```
 그런 다음 `/etc/pacman.conf`에서 해당 줄을 제거하십시오:
 
 ```text
-Include = /etc/pacman.d/argvus.conf
+Include = /etc/pacman.d/orbitbits.conf
 ```
 다음으로 파일을 편집할 수 있습니다:
 
@@ -139,19 +141,13 @@ sudo nano /etc/pacman.conf
 ```
 ### 서명 키 제거
 
-pacman 키링에서 ARGVUS 저장소 서명 키를 제거하려면 먼저 키를 나열하십시오:
+pacman 키링에서 OrbitBits 저장소 서명 키를 제거하려면 다음 명령을 실행하십시오:
 
 ```sh
-sudo pacman-key --list
+sudo pacman-key --delete DE28149E82A46E5182C42E716FC4906130203368
 ```
-그런 다음 ARGVUS 키와 해당 키 ID를 제거하십시오:
 
-```sh
-sudo pacman-key --delete KEY_ID
-```
-`KEY_ID`를 ARGVUS 서명 키 ID로 교체하세요.
-
-> **경고:** ARGVUS 저장소를 제거할 때만 이 키를 제거하세요. 다른 저장소에서 여전히 필요한 키는 제거하지 마세요.
+> **경고:** OrbitBits 저장소를 제거할 때만 이 키를 제거하세요. 다른 OrbitBits 패키지에서 이 키가 여전히 필요할 수 있습니다.
 
 ## 사용자 구성
 

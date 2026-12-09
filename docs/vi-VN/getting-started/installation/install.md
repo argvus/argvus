@@ -3,7 +3,7 @@ title: Cài đặt ARGVUS
 description: Cài đặt, cập nhật, xóa và định cấu hình ARGVUS.
 ---
 
-ARGVUS được phân phối dưới dạng gói Arch Linux thông qua kho lưu trữ gói ARGVUS chính thức.
+ARGVUS được phân phối dưới dạng gói Arch Linux thông qua kho lưu trữ gói OrbitBits đã ký (packages.orbitbits.com).
 
 ## Trước khi cài đặt
 
@@ -20,7 +20,7 @@ Sau đó đồng bộ hóa cơ sở dữ liệu gói và thực hiện nâng c�
 sudo pacman -Syu
 ```
 
-Trình cài đặt nhanh định cấu hình kho lưu trữ ARGVUS nhưng không kích hoạt `multilib` cho bạn.
+Trình cài đặt nhanh định cấu hình kho lưu trữ OrbitBits nhưng không kích hoạt `multilib` cho bạn.
 
 ## Cài đặt nhanh
 
@@ -29,13 +29,13 @@ Khi cài đặt Arch Linux mới, bạn có thể cài đặt ARGVUS trực ti�
 Chạy:
 
 ```sh
-curl -fsSL https://argvus.github.io/install.sh | sh
+curl -fsSL https://argvus.orbitbits.com/install.sh | sh
 ```
 
 Trình cài đặt:
 
-1. Nhập và ký cục bộ khóa ký kho lưu trữ ARGVUS.
-2. Định cấu hình kho lưu trữ gói ARGVUS.
+1. Tải xuống khóa ký OrbitBits, kiểm tra dấu vân tay, nhập và ký cục bộ.
+2. Định cấu hình kho lưu trữ gói OrbitBits.
 3. Cập nhật cơ sở dữ liệu gói.
 4. Cài đặt gói `argvus` và các gói phụ thuộc của nó.
 
@@ -45,10 +45,10 @@ Sau khi cài đặt, hãy đăng xuất và chọn **ARGVUS** từ trình quản
 
 ## Chỉ cấu hình kho lưu trữ
 
-Để định cấu hình kho lưu trữ gói ARGVUS mà không cần cài đặt máy tính để bàn, hãy chạy:
+Để định cấu hình kho lưu trữ gói OrbitBits mà không cần cài đặt máy tính để bàn, hãy chạy:
 
 ```sh
-curl -fsSL https://argvus.github.io/repo-install.sh | sh
+curl -fsSL https://argvus.orbitbits.com/repo-install.sh | sh
 ```
 
 Cài đặt ARGVUS theo cách thủ công sau đó:
@@ -64,37 +64,39 @@ Nếu bạn muốn định cấu hình kho lưu trữ từng bước, hãy sử 
 ### 1. Tải xuống khóa ký kho lưu trữ
 
 ```sh
-curl -fsSLo /tmp/argvus.gpg https://argvus.github.io/packages/arch/argvus.gpg
+curl -fsSLo /tmp/orbitbits.gpg https://packages.orbitbits.com/keys/orbitbits.gpg
 ```
 
 ### 2. Nhập khóa ký
 
 ```sh
-sudo pacman-key --add /tmp/argvus.gpg
+sudo pacman-key --add /tmp/orbitbits.gpg
 ```
 
 ### 3. Ký khóa cục bộ
 
+Lệnh đầu tiên hiển thị dấu vân tay của khóa. Trước khi ký khóa, hãy xác nhận dấu vân tay là `DE28 149E 82A4 6E51 82C4 2E71 6FC4 9061 3020 3368`.
+
 ```sh
-ARGVUS_KEY="$(gpg --show-keys --with-colons /tmp/argvus.gpg | grep '^pub:' | head -n1 | cut -d: -f5)"
-sudo pacman-key --lsign-key "$ARGVUS_KEY"
+pacman-key --finger DE28149E82A46E5182C42E716FC4906130203368
+sudo pacman-key --lsign-key DE28149E82A46E5182C42E716FC4906130203368
 ```
 
-### 4. Cấu hình kho ARGVUS
+### 4. Cấu hình kho OrbitBits
 
 ```sh
-curl -fsSL https://argvus.github.io/packages/arch/argvus.conf \
-  | sudo tee /etc/pacman.d/argvus.conf
+curl -fsSL https://packages.orbitbits.com/arch/orbitbits.conf \
+  | sudo tee /etc/pacman.d/orbitbits.conf
 ```
 
 Thêm cấu hình kho lưu trữ vào `/etc/pacman.conf`:
 
 ```sh
-echo "Include = /etc/pacman.d/argvus.conf" \
+echo "Include = /etc/pacman.d/orbitbits.conf" \
   | sudo tee -a /etc/pacman.conf
 ```
 
-Cấu hình kho lưu trữ kích hoạt các kho lưu trữ ARGVUS, bao gồm `argvus` và `argvus-extras`, với `SigLevel = Required TrustedOnly`. Pacman chỉ chấp nhận các gói khi chữ ký của chúng hợp lệ và được khóa cục bộ tin cậy.
+Cấu hình kho lưu trữ thêm kho `[orbitbits]`, nơi các gói ARGVUS được xuất bản, với `SigLevel = Required`. Pacman chỉ chấp nhận các gói khi chữ ký của chúng hợp lệ và được khóa cục bộ tin cậy.
 
 ### 5. Cài đặt ARGVUS
 
@@ -134,18 +136,18 @@ Xóa ARGVUS và các phần phụ thuộc không còn được yêu cầu bởi 
 sudo pacman -Rns argvus
 ```
 
-### Xóa kho lưu trữ ARGVUS
+### Xóa kho lưu trữ OrbitBits
 
-Nếu bạn cũng muốn xóa kho lưu trữ gói, hãy xóa cấu hình của nó:
+Nếu bạn cũng muốn xóa kho lưu trữ gói OrbitBits, hãy xóa cấu hình của nó. Các gói khác được cài đặt từ kho này, không chỉ ARGVUS, cũng sẽ không còn nhận cập nhật:
 
 ```sh
-sudo rm /etc/pacman.d/argvus.conf
+sudo rm /etc/pacman.d/orbitbits.conf
 ```
 
 Sau đó xóa dòng tương ứng khỏi `/etc/pacman.conf`:
 
 ```text
-Include = /etc/pacman.d/argvus.conf
+Include = /etc/pacman.d/orbitbits.conf
 ```
 
 Bạn có thể chỉnh sửa tập tin bằng:
@@ -156,21 +158,13 @@ sudo nano /etc/pacman.conf
 
 ### Xóa khóa ký
 
-Để xóa khóa ký kho lưu trữ ARGVUS khỏi chuỗi khóa pacman, trước tiên hãy liệt kê các khóa:
+Để xóa khóa ký kho lưu trữ OrbitBits khỏi chuỗi khóa pacman, hãy chạy:
 
 ```sh
-sudo pacman-key --list
+sudo pacman-key --delete DE28149E82A46E5182C42E716FC4906130203368
 ```
 
-Sau đó xóa khóa ARGVUS bằng ID khóa của nó:
-
-```sh
-sudo pacman-key --delete KEY_ID
-```
-
-Thay thế `KEY_ID` bằng ID khóa ký ARGVUS.
-
-> **Cảnh báo:** Chỉ xóa khóa này khi bạn cũng đang xóa kho lưu trữ ARGVUS. Không xóa các khóa vẫn được các kho lưu trữ khác yêu cầu.
+> **Cảnh báo:** Chỉ xóa khóa này khi bạn cũng đang xóa kho lưu trữ OrbitBits. Các gói OrbitBits khác có thể vẫn cần khóa này.
 
 ## Cấu hình người dùng
 

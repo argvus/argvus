@@ -2,7 +2,7 @@
 title: 安装 ARGVUS
 description: 安装、更新、删除和配置 ARGVUS。
 ---
-ARGVUS 作为 Arch Linux 软件包通过官方 ARGVUS 软件包仓库分发。
+ARGVUS 作为 Arch Linux 软件包通过已签名的 OrbitBits 软件包仓库（packages.orbitbits.com）分发。
 
 ## 安装前
 
@@ -17,7 +17,7 @@ Include = /etc/pacman.d/mirrorlist
 ```sh
 sudo pacman -Syu
 ```
-快速安装程序会配置 ARGVUS 仓库，但不会为你启用 `multilib`。
+快速安装程序会配置 OrbitBits 仓库，但不会为你启用 `multilib`。
 
 ## 快速安装
 
@@ -26,12 +26,12 @@ sudo pacman -Syu
 运行：
 
 ```sh
-curl -fsSL https://argvus.github.io/install.sh | sh
+curl -fsSL https://argvus.orbitbits.com/install.sh | sh
 ```
 安装程序：
 
-1. 导入并在本地签署 ARGVUS 仓库签名密钥。
-2. 配置 ARGVUS 软件包仓库。
+1. 下载 OrbitBits 签名密钥，检查其指纹，导入并在本地签署。
+2. 配置 OrbitBits 软件包仓库。
 3. 更新软件包数据库。
 4. 安装 `argvus` 软件包及其依赖项。
 
@@ -41,10 +41,10 @@ curl -fsSL https://argvus.github.io/install.sh | sh
 
 ## 仅配置仓库
 
-若要仅配置 ARGVUS 软件包仓库而不安装桌面环境，请运行：
+若要仅配置 OrbitBits 软件包仓库而不安装桌面环境，请运行：
 
 ```sh
-curl -fsSL https://argvus.github.io/repo-install.sh | sh
+curl -fsSL https://argvus.orbitbits.com/repo-install.sh | sh
 ```
 之后手动安装 ARGVUS：
 
@@ -58,32 +58,34 @@ sudo pacman -Syu argvus
 ### 1. 下载存储库签名密钥
 
 ```sh
-curl -fsSLo /tmp/argvus.gpg https://argvus.github.io/packages/arch/argvus.gpg
+curl -fsSLo /tmp/orbitbits.gpg https://packages.orbitbits.com/keys/orbitbits.gpg
 ```
 ### 2. 导入签名密钥
 
 ```sh
-sudo pacman-key --add /tmp/argvus.gpg
+sudo pacman-key --add /tmp/orbitbits.gpg
 ```
 ### 3. 本地签署密钥
 
-```sh
-ARGVUS_KEY="$(gpg --show-keys --with-colons /tmp/argvus.gpg | grep '^pub:' | head -n1 | cut -d: -f5)"
-sudo pacman-key --lsign-key "$ARGVUS_KEY"
-```
-### 4. 配置 ARGVUS 仓库
+第一条命令显示密钥的指纹。签署之前，请确认指纹为 `DE28 149E 82A4 6E51 82C4 2E71 6FC4 9061 3020 3368`。
 
 ```sh
-curl -fsSL https://argvus.github.io/packages/arch/argvus.conf \
-  | sudo tee /etc/pacman.d/argvus.conf
+pacman-key --finger DE28149E82A46E5182C42E716FC4906130203368
+sudo pacman-key --lsign-key DE28149E82A46E5182C42E716FC4906130203368
+```
+### 4. 配置 OrbitBits 仓库
+
+```sh
+curl -fsSL https://packages.orbitbits.com/arch/orbitbits.conf \
+  | sudo tee /etc/pacman.d/orbitbits.conf
 ```
 将仓库配置添加到 `/etc/pacman.conf`：
 
 ```sh
-echo "Include = /etc/pacman.d/argvus.conf" \
+echo "Include = /etc/pacman.d/orbitbits.conf" \
   | sudo tee -a /etc/pacman.conf
 ```
-仓库配置启用了 ARGVUS 仓库，包括 `argvus`、`argvus-extras` 和 `SigLevel = Required TrustedOnly`。Pacman 仅在包的签名有效且被本地密钥环信任时才接受它们。
+仓库配置添加了 `[orbitbits]` 仓库（ARGVUS 软件包在此发布），并设置 `SigLevel = Required`。Pacman 仅在包的签名有效且被本地密钥环信任时才接受它们。
 
 ### 5. 安装 ARGVUS
 
@@ -119,17 +121,17 @@ sudo pacman -R argvus
 ```sh
 sudo pacman -Rns argvus
 ```
-### 删除 ARGVUS 仓库
+### 删除 OrbitBits 仓库
 
-如果你也想要删除软件包仓库，请删除其配置：
+如果你也想要删除 OrbitBits 软件包仓库，请删除其配置。其他通过该仓库安装的软件包（不仅是 ARGVUS）也将不再接收更新：
 
 ```sh
-sudo rm /etc/pacman.d/argvus.conf
+sudo rm /etc/pacman.d/orbitbits.conf
 ```
 然后从 `/etc/pacman.conf` 中删除相应的行：
 
 ```text
-Include = /etc/pacman.d/argvus.conf
+Include = /etc/pacman.d/orbitbits.conf
 ```
 你可以使用以下方式编辑文件：
 
@@ -138,19 +140,13 @@ sudo nano /etc/pacman.conf
 ```
 ### 移除签名密钥
 
-要从 pacman 密钥环中移除 ARGVUS 仓库的签名密钥，首先列出密钥：
+要从 pacman 密钥环中移除 OrbitBits 仓库的签名密钥，请运行：
 
 ```sh
-sudo pacman-key --list
+sudo pacman-key --delete DE28149E82A46E5182C42E716FC4906130203368
 ```
-然后使用其密钥 ID 删除 ARGVUS 密钥：
 
-```sh
-sudo pacman-key --delete KEY_ID
-```
-将 `KEY_ID` 替换为 ARGVUS 签名密钥 ID。
-
-> **警告:** 仅在你同时删除 ARGVUS 仓库时才删除此密钥。不要删除其他仓库仍需要的密钥。
+> **警告:** 仅在你同时删除 OrbitBits 仓库时才删除此密钥。其他 OrbitBits 软件包可能仍需要此密钥。
 
 ## 用户配置
 

@@ -3,7 +3,7 @@ title: ARGVUS ইনস্টল করুন
 description: ARGVUS ইনস্টল, আপডেট, অপসারণ এবং কনফিগার করুন।
 ---
 
-ARGVUS একটি আর্চ লিনাক্স প্যাকেজ হিসাবে অফিসিয়াল ARGVUS প্যাকেজ সংগ্রহস্থলের মাধ্যমে বিতরণ করা হয়।
+ARGVUS একটি আর্চ লিনাক্স প্যাকেজ হিসাবে স্বাক্ষরিত OrbitBits প্যাকেজ সংগ্রহস্থলের (packages.orbitbits.com) মাধ্যমে বিতরণ করা হয়।
 
 ## ইন্সটল করার আগে
 
@@ -20,7 +20,7 @@ Include = /etc/pacman.d/mirrorlist
 sudo pacman -Syu
 ```
 
-দ্রুত ইনস্টলারটি ARGVUS সংগ্রহস্থল কনফিগার করে, কিন্তু আপনার জন্য `multilib` সক্ষম করে না।
+দ্রুত ইনস্টলারটি OrbitBits সংগ্রহস্থল কনফিগার করে, কিন্তু আপনার জন্য `multilib` সক্ষম করে না।
 
 ## দ্রুত ইনস্টল করুন
 
@@ -29,13 +29,13 @@ sudo pacman -Syu
 চালান:
 
 ```sh
-curl -fsSL https://argvus.github.io/install.sh | sh
+curl -fsSL https://argvus.orbitbits.com/install.sh | sh
 ```
 
 ইনস্টলার:
 
-1. ARGVUS রিপোজিটরি সাইনিং কী আমদানি করে এবং স্থানীয়ভাবে স্বাক্ষর করে।
-2. ARGVUS প্যাকেজ সংগ্রহস্থল কনফিগার করে।
+1. OrbitBits সাইনিং কী ডাউনলোড করে, এর ফিঙ্গারপ্রিন্ট যাচাই করে, আমদানি করে এবং স্থানীয়ভাবে স্বাক্ষর করে।
+2. OrbitBits প্যাকেজ সংগ্রহস্থল কনফিগার করে।
 3. প্যাকেজ ডাটাবেস আপডেট করে।
 4. `argvus` প্যাকেজ এবং এর নির্ভরতা ইনস্টল করে।
 
@@ -45,10 +45,10 @@ curl -fsSL https://argvus.github.io/install.sh | sh
 
 ## শুধুমাত্র সংগ্রহস্থল কনফিগার করুন
 
-ডেস্কটপ ইনস্টল না করে ARGVUS প্যাকেজ সংগ্রহস্থল কনফিগার করতে, চালান:
+ডেস্কটপ ইনস্টল না করে OrbitBits প্যাকেজ সংগ্রহস্থল কনফিগার করতে, চালান:
 
 ```sh
-curl -fsSL https://argvus.github.io/repo-install.sh | sh
+curl -fsSL https://argvus.orbitbits.com/repo-install.sh | sh
 ```
 
 পরে ম্যানুয়ালি ARGVUS ইনস্টল করুন:
@@ -64,37 +64,39 @@ sudo pacman -Syu argvus
 ### 1. রিপোজিটরি সাইনিং কী ডাউনলোড করুন
 
 ```sh
-curl -fsSLo /tmp/argvus.gpg https://argvus.github.io/packages/arch/argvus.gpg
+curl -fsSLo /tmp/orbitbits.gpg https://packages.orbitbits.com/keys/orbitbits.gpg
 ```
 
 ### 2. সাইনিং কী আমদানি করুন
 
 ```sh
-sudo pacman-key --add /tmp/argvus.gpg
+sudo pacman-key --add /tmp/orbitbits.gpg
 ```
 
 ### 3. স্থানীয়ভাবে কীটিতে স্বাক্ষর করুন
 
+প্রথম কমান্ডটি কীয়ের ফিঙ্গারপ্রিন্ট দেখায়। স্বাক্ষর করার আগে, নিশ্চিত করুন যে এটি `DE28 149E 82A4 6E51 82C4 2E71 6FC4 9061 3020 3368`।
+
 ```sh
-ARGVUS_KEY="$(gpg --show-keys --with-colons /tmp/argvus.gpg | grep '^pub:' | head -n1 | cut -d: -f5)"
-sudo pacman-key --lsign-key "$ARGVUS_KEY"
+pacman-key --finger DE28149E82A46E5182C42E716FC4906130203368
+sudo pacman-key --lsign-key DE28149E82A46E5182C42E716FC4906130203368
 ```
 
-### 4. ARGVUS সংগ্রহস্থল কনফিগার করুন
+### 4. OrbitBits সংগ্রহস্থল কনফিগার করুন
 
 ```sh
-curl -fsSL https://argvus.github.io/packages/arch/argvus.conf \
-  | sudo tee /etc/pacman.d/argvus.conf
+curl -fsSL https://packages.orbitbits.com/arch/orbitbits.conf \
+  | sudo tee /etc/pacman.d/orbitbits.conf
 ```
 
 `/etc/pacman.conf` এ রিপোজিটরি কনফিগারেশন যোগ করুন:
 
 ```sh
-echo "Include = /etc/pacman.d/argvus.conf" \
+echo "Include = /etc/pacman.d/orbitbits.conf" \
   | sudo tee -a /etc/pacman.conf
 ```
 
-সংগ্রহস্থল কনফিগারেশন SigLevel = Required TrustedOnly সহ `argvus ` এবং ` argvus-extras` সহ ARGVUS সংগ্রহস্থলগুলিকে সক্ষম করে৷ Pacman প্যাকেজ গ্রহণ করে তখনই যখন তাদের স্বাক্ষর বৈধ এবং স্থানীয় কীরিং দ্বারা বিশ্বস্ত হয়।
+সংগ্রহস্থল কনফিগারেশন `[orbitbits]` সংগ্রহস্থলটি যোগ করে, যেখানে ARGVUS প্যাকেজগুলি প্রকাশিত হয়, `SigLevel = Required` সহ৷ Pacman প্যাকেজ গ্রহণ করে তখনই যখন তাদের স্বাক্ষর বৈধ এবং স্থানীয় কীরিং দ্বারা বিশ্বস্ত হয়।
 
 ### 5. ARGVUS ইনস্টল করুন
 
@@ -118,7 +120,7 @@ sudo pacman -Syu
 sudo pacman -S argvus
 ```
 
-> **প্রস্তাবিত:** আর্চ লিনাক্স সাধারণত পৃথক প্যাকেজ আপডেট করার পরিবর্তে  `SigLevel = Required TrustedOnly ` ` sudo pacman -Syu` এর সাথে একটি সম্পূর্ণ সিস্টেম আপগ্রেড করার সুপারিশ করে।
+> **প্রস্তাবিত:** আর্চ লিনাক্স সাধারণত পৃথক প্যাকেজ আপডেট করার পরিবর্তে  `sudo pacman -Syu` এর সাথে একটি সম্পূর্ণ সিস্টেম আপগ্রেড করার সুপারিশ করে।
 
 ## ARGVUS সরান
 
@@ -134,18 +136,18 @@ ARGVUS এবং নির্ভরতাগুলি সরান যা আর
 sudo pacman -Rns argvus
 ```
 
-### ARGVUS সংগ্রহস্থল সরান
+### OrbitBits সংগ্রহস্থল সরান
 
-আপনি যদি প্যাকেজ সংগ্রহস্থলটিও সরাতে চান তবে এর কনফিগারেশনটি সরান:
+আপনি যদি OrbitBits প্যাকেজ সংগ্রহস্থলটিও সরাতে চান তবে এর কনফিগারেশনটি সরান। এই সংগ্রহস্থল থেকে ইনস্টল করা অন্যান্য প্যাকেজগুলিও, শুধু ARGVUS নয়, আর আপডেট পাবে না:
 
 ```sh
-sudo rm /etc/pacman.d/argvus.conf
+sudo rm /etc/pacman.d/orbitbits.conf
 ```
 
 তারপর `/etc/pacman.conf` থেকে সংশ্লিষ্ট লাইনটি সরান:
 
 ```text
-Include = /etc/pacman.d/argvus.conf
+Include = /etc/pacman.d/orbitbits.conf
 ```
 
 আপনি এর সাথে ফাইলটি সম্পাদনা করতে পারেন:
@@ -156,21 +158,13 @@ sudo nano /etc/pacman.conf
 
 ### সাইনিং কীটি সরান
 
-প্যাকম্যান কীরিং থেকে ARGVUS সংগ্রহস্থল সাইনিং কী অপসারণ করতে, প্রথমে কীগুলি তালিকাভুক্ত করুন:
+প্যাকম্যান কীরিং থেকে OrbitBits সংগ্রহস্থল সাইনিং কী অপসারণ করতে, নিচের কমান্ডটি চালান:
 
 ```sh
-sudo pacman-key --list
+sudo pacman-key --delete DE28149E82A46E5182C42E716FC4906130203368
 ```
 
-তারপরে ARGVUS কীটি এর কী আইডি দিয়ে সরান:
-
-```sh
-sudo pacman-key --delete KEY_ID
-```
-
-`KEY_ID` ARGVUS সাইনিং-কী আইডি দিয়ে প্রতিস্থাপন করুন।
-
-> **সতর্কতা:** আপনি যখন ARGVUS সংগ্রহস্থলটি মুছে ফেলছেন শুধুমাত্র তখনই এই কীটি সরান৷ অন্যান্য সংগ্রহস্থলের জন্য প্রয়োজনীয় কীগুলি সরিয়ে ফেলবেন না।
+> **সতর্কতা:** আপনি যখন OrbitBits সংগ্রহস্থলটি মুছে ফেলছেন শুধুমাত্র তখনই এই কীটি সরান৷ অন্যান্য OrbitBits প্যাকেজের জন্য এটি এখনও প্রয়োজন হতে পারে।
 
 ## ব্যবহারকারী কনফিগারেশন
 

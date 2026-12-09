@@ -2,7 +2,7 @@
 title: ARGVUSをインストールする
 description: ARGVUSをインストール、更新、削除、そして設定します。
 ---
-ARGVUSは、公式のARGVUSパッケージリポジトリを通じて、Arch Linuxのパッケージとして配布されています。
+ARGVUSは、署名済みのOrbitBitsパッケージリポジトリ（packages.orbitbits.com）を通じて、Arch Linuxのパッケージとして配布されています。
 
 ## インストール前に
 
@@ -17,7 +17,7 @@ Include = /etc/pacman.d/mirrorlist
 ```sh
 sudo pacman -Syu
 ```
-クイックインストーラーはARGVUSリポジトリを設定しますが、`multilib`を有効化することはしません。
+クイックインストーラーはOrbitBitsリポジトリを設定しますが、`multilib`を有効化することはしません。
 
 ## クイックインストール
 
@@ -26,12 +26,12 @@ sudo pacman -Syu
 実行:
 
 ```sh
-curl -fsSL https://argvus.github.io/install.sh | sh
+curl -fsSL https://argvus.orbitbits.com/install.sh | sh
 ```
 インストーラー:
 
-1. ARGVUSリポジトリの署名キーをインポートしてローカルで署名します。
-2. ARGVUSパッケージリポジトリを設定します。
+1. OrbitBitsの署名キーをダウンロードし、フィンガープリントを確認し、インポートしてローカルで署名します。
+2. OrbitBitsパッケージリポジトリを設定します。
 3. パッケージデータベースを更新します。
 4. `argvus`パッケージとその依存関係をインストールします。
 
@@ -41,10 +41,10 @@ curl -fsSL https://argvus.github.io/install.sh | sh
 
 ## リポジトリのみを設定する
 
-デスクトップをインストールせずにARGVUSパッケージリポジトリを設定するには、次のコマンドを実行してください:
+デスクトップをインストールせずにOrbitBitsパッケージリポジトリを設定するには、次のコマンドを実行してください:
 
 ```sh
-curl -fsSL https://argvus.github.io/repo-install.sh | sh
+curl -fsSL https://argvus.orbitbits.com/repo-install.sh | sh
 ```
 その後、ARGVUSを手動でインストールします:
 
@@ -58,32 +58,34 @@ sudo pacman -Syu argvus
 ### 1. リポジトリ署名キーのダウンロード
 
 ```sh
-curl -fsSLo /tmp/argvus.gpg https://argvus.github.io/packages/arch/argvus.gpg
+curl -fsSLo /tmp/orbitbits.gpg https://packages.orbitbits.com/keys/orbitbits.gpg
 ```
 ### 2. 署名キーをインポートする
 
 ```sh
-sudo pacman-key --add /tmp/argvus.gpg
+sudo pacman-key --add /tmp/orbitbits.gpg
 ```
 ### 3. ローカルで鍵に署名する
 
-```sh
-ARGVUS_KEY="$(gpg --show-keys --with-colons /tmp/argvus.gpg | grep '^pub:' | head -n1 | cut -d: -f5)"
-sudo pacman-key --lsign-key "$ARGVUS_KEY"
-```
-### 4. ARGVUSリポジトリを設定する
+最初のコマンドは鍵のフィンガープリントを表示します。鍵に署名する前に、フィンガープリントが `DE28 149E 82A4 6E51 82C4 2E71 6FC4 9061 3020 3368` であることを確認してください。
 
 ```sh
-curl -fsSL https://argvus.github.io/packages/arch/argvus.conf \
-  | sudo tee /etc/pacman.d/argvus.conf
+pacman-key --finger DE28149E82A46E5182C42E716FC4906130203368
+sudo pacman-key --lsign-key DE28149E82A46E5182C42E716FC4906130203368
+```
+### 4. OrbitBitsリポジトリを設定する
+
+```sh
+curl -fsSL https://packages.orbitbits.com/arch/orbitbits.conf \
+  | sudo tee /etc/pacman.d/orbitbits.conf
 ```
 リポジトリの設定を `/etc/pacman.conf` に追加してください：
 
 ```sh
-echo "Include = /etc/pacman.d/argvus.conf" \
+echo "Include = /etc/pacman.d/orbitbits.conf" \
   | sudo tee -a /etc/pacman.conf
 ```
-リポジトリの設定により、SigLevel = Required TrustedOnlyと共に`argvus`および`argvus-extras`を含むARGVUSリポジトリが有効になります。Pacmanは、署名が有効であり、ローカルの鍵リングにより信頼されている場合にのみパッケージを受け入れます。
+リポジトリの設定により、ARGVUSパッケージが公開される`[orbitbits]`リポジトリが`SigLevel = Required`と共に追加されます。Pacmanは、署名が有効であり、ローカルの鍵リングにより信頼されている場合にのみパッケージを受け入れます。
 
 ### 5. ARGVUSのインストール
 
@@ -105,7 +107,7 @@ ARGVUS パッケージのみを更新するには:
 sudo pacman -S argvus
 ```
 
-> **推奨:** Arch Linuxでは、個別のパッケージを更新する代わりに、 `SigLevel = Required TrustedOnly` `sudo pacman -Syu`でシステム全体のアップグレードを行うことが一般的に推奨されています。
+> **推奨:** Arch Linuxでは、個別のパッケージを更新する代わりに、 `sudo pacman -Syu`でシステム全体のアップグレードを行うことが一般的に推奨されています。
 
 ## ARGVUS を削除
 
@@ -119,17 +121,17 @@ sudo pacman -R argvus
 ```sh
 sudo pacman -Rns argvus
 ```
-### ARGVUSリポジトリを削除する
+### OrbitBitsリポジトリを削除する
 
-パッケージリポジトリも削除したい場合は、その設定を削除してください:
+OrbitBitsパッケージリポジトリも削除したい場合は、その設定を削除してください。このリポジトリからインストールした他のパッケージも、ARGVUSだけでなく、更新を受け取れなくなります:
 
 ```sh
-sudo rm /etc/pacman.d/argvus.conf
+sudo rm /etc/pacman.d/orbitbits.conf
 ```
 次に、`/etc/pacman.conf` から対応する行を削除してください:
 
 ```text
-Include = /etc/pacman.d/argvus.conf
+Include = /etc/pacman.d/orbitbits.conf
 ```
 次の方法でファイルを編集できます:
 
@@ -138,19 +140,13 @@ sudo nano /etc/pacman.conf
 ```
 ### 署名キーを削除する
 
-pacman キーリングから ARGVUS リポジトリの署名キーを削除するには、まずキーを一覧表示します:
+pacman キーリングから OrbitBits リポジトリの署名キーを削除するには、次のコマンドを実行します:
 
 ```sh
-sudo pacman-key --list
+sudo pacman-key --delete DE28149E82A46E5182C42E716FC4906130203368
 ```
-次に、ARGVUSキーとそのキーIDを削除します:
 
-```sh
-sudo pacman-key --delete KEY_ID
-```
-`KEY_ID` を ARGVUS の署名キー ID に置き換えてください。
-
-> **警告:** このキーは、ARGVUS リポジトリを削除する場合にのみ削除してください。他のリポジトリでまだ必要なキーを削除しないでください。
+> **警告:** このキーは、OrbitBits リポジトリを削除する場合にのみ削除してください。他の OrbitBits パッケージでこのキーがまだ必要な場合があります。
 
 ## ユーザー設定
 

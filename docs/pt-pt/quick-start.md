@@ -6,10 +6,10 @@ description: Deixe o ARGVUS a executar em um único comando.
 A forma mais rápida de experimentar o ARGVUS em uma instalação nova do Arch Linux, direto de um TTY:
 
 ```sh
-curl -fsSL https://argvus.github.io/install.sh | sh
+curl -fsSL https://argvus.orbitbits.com/install.sh | sh
 ```
 
-Esse comando único importa e assina a chave do repositório ARGVUS, configura o repositório de pacotes, atualiza o banco de dados de pacotes e instala o pacote `argvus` com suas dependências.
+Esse comando único descarrega e verifica a chave de assinatura OrbitBits, assina-a, configura o repositório de pacotes OrbitBits, atualiza o banco de dados de pacotes e instala o pacote `argvus` com suas dependências.
 
 Saia da sessão, selecione **ARGVUS** no seu gestor de login (ou inicie uma sessão TTY), e pronto.
 

@@ -3,7 +3,7 @@ title: قم بتثبيت ARGVUS
 description: تثبيت ARGVUS وتحديثه وإزالته وتكوينه.
 ---
 
-يتم توزيع ARGVUS كحزمة Arch Linux من خلال مستودع حزم ARGVUS الرسمي.
+يتم توزيع ARGVUS كحزمة Arch Linux من خلال مستودع حزم OrbitBits الموقّع (packages.orbitbits.com).
 
 ## قبل التثبيت
 
@@ -20,7 +20,7 @@ Include = /etc/pacman.d/mirrorlist
 sudo pacman -Syu
 ```
 
-يقوم برنامج التثبيت السريع بتكوين مستودع ARGVUS، لكنه لا يقوم بتمكين `multilib` لك.
+يقوم برنامج التثبيت السريع بتكوين مستودع OrbitBits، لكنه لا يقوم بتمكين `multilib` لك.
 
 ## التثبيت السريع
 
@@ -29,13 +29,13 @@ sudo pacman -Syu
 تشغيل:
 
 ```sh
-curl -fsSL https://argvus.github.io/install.sh | sh
+curl -fsSL https://argvus.orbitbits.com/install.sh | sh
 ```
 
 المثبت:
 
-1. يقوم باستيراد مفتاح توقيع مستودع ARGVUS والتوقيع عليه محليًا.
-2. تكوين مستودع حزمة ARGVUS.
+1. يقوم بتنزيل مفتاح توقيع OrbitBits والتحقق من بصمته واستيراده وتوقيعه محليًا.
+2. تكوين مستودع حزمة OrbitBits.
 3. يقوم بتحديث قاعدة بيانات الحزمة.
 4. تثبيت الحزمة `argvus` وتبعياتها.
 
@@ -45,10 +45,10 @@ curl -fsSL https://argvus.github.io/install.sh | sh
 
 ## تكوين المستودع فقط
 
-لتكوين مستودع حزمة ARGVUS دون تثبيت سطح المكتب، قم بتشغيل:
+لتكوين مستودع حزمة OrbitBits دون تثبيت سطح المكتب، قم بتشغيل:
 
 ```sh
-curl -fsSL https://argvus.github.io/repo-install.sh | sh
+curl -fsSL https://argvus.orbitbits.com/repo-install.sh | sh
 ```
 
 قم بتثبيت ARGVUS يدويًا بعد ذلك:
@@ -64,37 +64,39 @@ sudo pacman -Syu argvus
 ### 1. قم بتنزيل مفتاح توقيع المستودع
 
 ```sh
-curl -fsSLo /tmp/argvus.gpg https://argvus.github.io/packages/arch/argvus.gpg
+curl -fsSLo /tmp/orbitbits.gpg https://packages.orbitbits.com/keys/orbitbits.gpg
 ```
 
 ### 2. قم باستيراد مفتاح التوقيع
 
 ```sh
-sudo pacman-key --add /tmp/argvus.gpg
+sudo pacman-key --add /tmp/orbitbits.gpg
 ```
 
 ### 3. قم بالتوقيع على المفتاح محليًا
 
+يعرض الأمر الأول بصمة المفتاح. قبل التوقيع عليه، تحقق من أنها `DE28 149E 82A4 6E51 82C4 2E71 6FC4 9061 3020 3368`.
+
 ```sh
-ARGVUS_KEY="$(gpg --show-keys --with-colons /tmp/argvus.gpg | grep '^pub:' | head -n1 | cut -d: -f5)"
-sudo pacman-key --lsign-key "$ARGVUS_KEY"
+pacman-key --finger DE28149E82A46E5182C42E716FC4906130203368
+sudo pacman-key --lsign-key DE28149E82A46E5182C42E716FC4906130203368
 ```
 
-### 4. قم بتكوين مستودع ARGVUS
+### 4. قم بتكوين مستودع OrbitBits
 
 ```sh
-curl -fsSL https://argvus.github.io/packages/arch/argvus.conf \
-  | sudo tee /etc/pacman.d/argvus.conf
+curl -fsSL https://packages.orbitbits.com/arch/orbitbits.conf \
+  | sudo tee /etc/pacman.d/orbitbits.conf
 ```
 
 أضف تكوين المستودع إلى `/etc/pacman.conf`:
 
 ```sh
-echo "Include = /etc/pacman.d/argvus.conf" \
+echo "Include = /etc/pacman.d/orbitbits.conf" \
   | sudo tee -a /etc/pacman.conf
 ```
 
-يعمل تكوين المستودع على تمكين مستودعات ARGVUS، بما في ذلك `argvus` و`argvus-extras`، مع `SigLevel = Required TrustedOnly`. يقبل Pacman الحزم فقط عندما تكون توقيعاتها صالحة وموثوقة من خلال حلقة المفاتيح المحلية.
+يضيف تكوين المستودع المستودع `[orbitbits]` الذي تُنشر فيه حزم ARGVUS، مع `SigLevel = Required`. يقبل Pacman الحزم فقط عندما تكون توقيعاتها صالحة وموثوقة من خلال حلقة المفاتيح المحلية.
 
 ### 5. قم بتثبيت ARGVUS
 
@@ -134,18 +136,18 @@ sudo pacman -R argvus
 sudo pacman -Rns argvus
 ```
 
-### قم بإزالة مستودع ARGVUS
+### قم بإزالة مستودع OrbitBits
 
-إذا كنت تريد أيضًا إزالة مستودع الحزمة، فقم بإزالة التكوين الخاص به:
+إذا كنت تريد أيضًا إزالة مستودع حزم OrbitBits، فقم بإزالة التكوين الخاص به. ستتوقف أيضًا الحزم الأخرى المثبتة من هذا المستودع، وليس ARGVUS وحده، عن تلقي التحديثات:
 
 ```sh
-sudo rm /etc/pacman.d/argvus.conf
+sudo rm /etc/pacman.d/orbitbits.conf
 ```
 
 ثم قم بإزالة السطر المقابل من `/etc/pacman.conf`:
 
 ```text
-Include = /etc/pacman.d/argvus.conf
+Include = /etc/pacman.d/orbitbits.conf
 ```
 
 يمكنك تعديل الملف باستخدام:
@@ -156,21 +158,13 @@ sudo nano /etc/pacman.conf
 
 ### قم بإزالة مفتاح التوقيع
 
-لإزالة مفتاح توقيع مستودع ARGVUS من حلقة مفاتيح pacman، قم أولاً بإدراج المفاتيح:
+لإزالة مفتاح توقيع مستودع OrbitBits من حلقة مفاتيح pacman، قم بتنفيذ:
 
 ```sh
-sudo pacman-key --list
+sudo pacman-key --delete DE28149E82A46E5182C42E716FC4906130203368
 ```
 
-ثم قم بإزالة مفتاح ARGVUS بمعرف المفتاح الخاص به:
-
-```sh
-sudo pacman-key --delete KEY_ID
-```
-
-استبدل `KEY_ID` بمعرف مفتاح التوقيع ARGVUS.
-
-> **تحذير:** قم بإزالة هذا المفتاح فقط عندما تقوم أيضًا بإزالة مستودع ARGVUS. لا تقم بإزالة المفاتيح التي لا تزال مطلوبة من قبل المستودعات الأخرى.
+> **تحذير:** قم بإزالة هذا المفتاح فقط عندما تقوم أيضًا بإزالة مستودع OrbitBits. قد تحتاج إليه حزم OrbitBits الأخرى.
 
 ## تكوين المستخدم
 

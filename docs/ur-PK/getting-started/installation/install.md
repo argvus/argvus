@@ -3,7 +3,7 @@ title: ARGVUS انسٹال کریں۔
 description: ARGVUS کو انسٹال کریں، اپ ڈیٹ کریں، ہٹائیں اور کنفیگر کریں۔
 ---
 
-ARGVUS سرکاری ARGVUS پیکیج ریپوزٹری کے ذریعے آرک لینکس پیکیج کے طور پر تقسیم کیا جاتا ہے۔
+ARGVUS دستخط شدہ OrbitBits پیکیج ریپوزٹری (packages.orbitbits.com) کے ذریعے آرک لینکس پیکیج کے طور پر تقسیم کیا جاتا ہے۔
 
 ## انسٹال کرنے سے پہلے
 
@@ -20,7 +20,7 @@ Include = /etc/pacman.d/mirrorlist
 sudo pacman -Syu
 ```
 
-فوری انسٹالر ARGVUS ریپوزٹری کو تشکیل دیتا ہے، لیکن `multilib` کو آپ کے لیے فعال نہیں کرتا ہے۔
+فوری انسٹالر OrbitBits ریپوزٹری کو تشکیل دیتا ہے، لیکن `multilib` کو آپ کے لیے فعال نہیں کرتا ہے۔
 
 ## فوری انسٹال کریں۔
 
@@ -29,13 +29,13 @@ sudo pacman -Syu
 چلائیں:
 
 ```sh
-curl -fsSL https://argvus.github.io/install.sh | sh
+curl -fsSL https://argvus.orbitbits.com/install.sh | sh
 ```
 
 انسٹالر:
 
-1. ARGVUS ریپوزٹری سائننگ کلید کو درآمد اور مقامی طور پر دستخط کرتا ہے۔
-2. ARGVUS پیکیج ریپوزٹری کو کنفیگر کرتا ہے۔
+1. OrbitBits سائننگ کلید ڈاؤن لوڈ کرتا ہے، اس کے فنگر پرنٹ کی جانچ کرتا ہے، اسے درآمد کرتا ہے اور مقامی طور پر دستخط کرتا ہے۔
+2. OrbitBits پیکیج ریپوزٹری کو کنفیگر کرتا ہے۔
 3. پیکج ڈیٹا بیس کو اپ ڈیٹ کرتا ہے۔
 4. `argvus` پیکیج اور اس کے انحصار کو انسٹال کرتا ہے۔
 
@@ -45,10 +45,10 @@ curl -fsSL https://argvus.github.io/install.sh | sh
 
 ## صرف ذخیرہ کنفیگر کریں۔
 
-ڈیسک ٹاپ کو انسٹال کیے بغیر ARGVUS پیکیج ریپوزٹری کو ترتیب دینے کے لیے، چلائیں:
+ڈیسک ٹاپ کو انسٹال کیے بغیر OrbitBits پیکیج ریپوزٹری کو ترتیب دینے کے لیے، چلائیں:
 
 ```sh
-curl -fsSL https://argvus.github.io/repo-install.sh | sh
+curl -fsSL https://argvus.orbitbits.com/repo-install.sh | sh
 ```
 
 اس کے بعد دستی طور پر ARGVUS انسٹال کریں:
@@ -64,37 +64,39 @@ sudo pacman -Syu argvus
 ### 1. ریپوزٹری سائننگ کلید ڈاؤن لوڈ کریں۔
 
 ```sh
-curl -fsSLo /tmp/argvus.gpg https://argvus.github.io/packages/arch/argvus.gpg
+curl -fsSLo /tmp/orbitbits.gpg https://packages.orbitbits.com/keys/orbitbits.gpg
 ```
 
 ### 2. دستخطی کلید درآمد کریں۔
 
 ```sh
-sudo pacman-key --add /tmp/argvus.gpg
+sudo pacman-key --add /tmp/orbitbits.gpg
 ```
 
 ### 3. کلید پر مقامی طور پر دستخط کریں۔
 
+پہلی کمانڈ کلید کا فنگر پرنٹ دکھاتی ہے۔ دستخط کرنے سے پہلے تصدیق کریں کہ یہ `DE28 149E 82A4 6E51 82C4 2E71 6FC4 9061 3020 3368` ہے۔
+
 ```sh
-ARGVUS_KEY="$(gpg --show-keys --with-colons /tmp/argvus.gpg | grep '^pub:' | head -n1 | cut -d: -f5)"
-sudo pacman-key --lsign-key "$ARGVUS_KEY"
+pacman-key --finger DE28149E82A46E5182C42E716FC4906130203368
+sudo pacman-key --lsign-key DE28149E82A46E5182C42E716FC4906130203368
 ```
 
-### 4. ARGVUS ریپوزٹری کو کنفیگر کریں۔
+### 4. OrbitBits ریپوزٹری کو کنفیگر کریں۔
 
 ```sh
-curl -fsSL https://argvus.github.io/packages/arch/argvus.conf \
-  | sudo tee /etc/pacman.d/argvus.conf
+curl -fsSL https://packages.orbitbits.com/arch/orbitbits.conf \
+  | sudo tee /etc/pacman.d/orbitbits.conf
 ```
 
 ذخیرہ کنفیگریشن کو `/etc/pacman.conf` میں شامل کریں:
 
 ```sh
-echo "Include = /etc/pacman.d/argvus.conf" \
+echo "Include = /etc/pacman.d/orbitbits.conf" \
   | sudo tee -a /etc/pacman.conf
 ```
 
-ریپوزٹری کنفیگریشن ARGVUS ریپوزٹریز کو قابل بناتی ہے، بشمول `argvus ` اور ` argvus-extras `، ` SigLevel = Required TrustedOnly` کے ساتھ۔ Pacman پیکجوں کو صرف اس صورت میں قبول کرتا ہے جب ان کے دستخط درست ہوں اور مقامی کیرنگ کے ذریعے قابل اعتماد ہوں۔
+ریپوزٹری کنفیگریشن `[orbitbits]` ریپوزٹری شامل کرتی ہے، جہاں ARGVUS پیکیج شائع ہوتے ہیں، `SigLevel = Required` کے ساتھ۔ Pacman پیکجوں کو صرف اس صورت میں قبول کرتا ہے جب ان کے دستخط درست ہوں اور مقامی کیرنگ کے ذریعے قابل اعتماد ہوں۔
 
 ### 5. ARGVUS انسٹال کریں۔
 
@@ -134,18 +136,18 @@ ARGVUS اور انحصار کو ہٹا دیں جو اب کسی انسٹال شد
 sudo pacman -Rns argvus
 ```
 
-### ARGVUS ریپوزٹری کو ہٹا دیں۔
+### OrbitBits ریپوزٹری کو ہٹا دیں۔
 
-اگر آپ پیکیج ریپوزٹری کو بھی ہٹانا چاہتے ہیں تو اس کی کنفیگریشن کو ہٹا دیں:
+اگر آپ OrbitBits پیکیج ریپوزٹری کو بھی ہٹانا چاہتے ہیں تو اس کی کنفیگریشن کو ہٹا دیں۔ اس ریپوزٹری سے انسٹال کیے گئے دوسرے پیکیج، صرف ARGVUS نہیں، بھی اپ ڈیٹ حاصل کرنا بند کر دیں گے:
 
 ```sh
-sudo rm /etc/pacman.d/argvus.conf
+sudo rm /etc/pacman.d/orbitbits.conf
 ```
 
 پھر `/etc/pacman.conf` سے متعلقہ لائن کو ہٹا دیں:
 
 ```text
-Include = /etc/pacman.d/argvus.conf
+Include = /etc/pacman.d/orbitbits.conf
 ```
 
 آپ اس کے ساتھ فائل میں ترمیم کر سکتے ہیں:
@@ -156,21 +158,13 @@ sudo nano /etc/pacman.conf
 
 ### دستخط کرنے والی کلید کو ہٹا دیں۔
 
-پیک مین کیرنگ سے ARGVUS ریپوزٹری سائننگ کلید کو ہٹانے کے لیے، پہلے کیز کی فہرست بنائیں:
+پیک مین کیرنگ سے OrbitBits ریپوزٹری سائننگ کلید کو ہٹانے کے لیے، یہ کمانڈ چلائیں:
 
 ```sh
-sudo pacman-key --list
+sudo pacman-key --delete DE28149E82A46E5182C42E716FC4906130203368
 ```
 
-پھر ARGVUS کلید کو اس کی کلید ID کے ساتھ ہٹا دیں:
-
-```sh
-sudo pacman-key --delete KEY_ID
-```
-
-`KEY_ID` کو ARGVUS سائننگ کلید ID سے تبدیل کریں۔
-
-> **انتباہ:** اس کلید کو صرف اس وقت ہٹائیں جب آپ ARGVUS ریپوزٹری کو بھی ہٹا رہے ہوں۔ دیگر ذخیروں کے لیے درکار کلیدوں کو نہ ہٹائیں۔
+> **انتباہ:** اس کلید کو صرف اس وقت ہٹائیں جب آپ OrbitBits ریپوزٹری کو بھی ہٹا رہے ہوں۔ دیگر OrbitBits پیکیجز کو اس کی ابھی بھی ضرورت ہو سکتی ہے۔
 
 ## صارف کی ترتیب
 

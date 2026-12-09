@@ -3,7 +3,7 @@ title: ARGVUS स्थापित करें
 description: ARGVUS को इंस्टॉल करें, अपडेट करें, हटाएं और कॉन्फ़िगर करें।
 ---
 
-ARGVUS को आधिकारिक ARGVUS पैकेज रिपॉजिटरी के माध्यम से आर्क लिनक्स पैकेज के रूप में वितरित किया जाता है।
+ARGVUS को हस्ताक्षरित OrbitBits पैकेज रिपॉजिटरी (packages.orbitbits.com) के माध्यम से आर्क लिनक्स पैकेज के रूप में वितरित किया जाता है।
 
 ## स्थापित करने से पहले
 
@@ -20,7 +20,7 @@ Include = /etc/pacman.d/mirrorlist
 sudo pacman -Syu
 ```
 
-त्वरित इंस्टॉलर ARGVUS रिपॉजिटरी को कॉन्फ़िगर करता है, लेकिन आपके लिए `multilib` को सक्षम नहीं करता है।
+त्वरित इंस्टॉलर OrbitBits रिपॉजिटरी को कॉन्फ़िगर करता है, लेकिन आपके लिए `multilib` को सक्षम नहीं करता है।
 
 ## त्वरित स्थापना
 
@@ -29,13 +29,13 @@ sudo pacman -Syu
 चलाएँ:
 
 ```sh
-curl -fsSL https://argvus.github.io/install.sh | sh
+curl -fsSL https://argvus.orbitbits.com/install.sh | sh
 ```
 
 इंस्टॉलर:
 
-1. आयात और स्थानीय रूप से ARGVUS रिपॉजिटरी हस्ताक्षर कुंजी पर हस्ताक्षर करता है।
-2. ARGVUS पैकेज रिपॉजिटरी को कॉन्फ़िगर करता है।
+1. OrbitBits हस्ताक्षर कुंजी डाउनलोड करता है, उसके फ़िंगरप्रिंट की जाँच करता है, उसे आयात करता है और स्थानीय रूप से हस्ताक्षरित करता है।
+2. OrbitBits पैकेज रिपॉजिटरी को कॉन्फ़िगर करता है।
 3. पैकेज डेटाबेस को अद्यतन करता है।
 4. `argvus` पैकेज और उसकी निर्भरताएँ स्थापित करता है।
 
@@ -45,10 +45,10 @@ curl -fsSL https://argvus.github.io/install.sh | sh
 
 ## केवल रिपॉजिटरी को कॉन्फ़िगर करें
 
-डेस्कटॉप स्थापित किए बिना ARGVUS पैकेज रिपॉजिटरी को कॉन्फ़िगर करने के लिए, चलाएँ:
+डेस्कटॉप स्थापित किए बिना OrbitBits पैकेज रिपॉजिटरी को कॉन्फ़िगर करने के लिए, चलाएँ:
 
 ```sh
-curl -fsSL https://argvus.github.io/repo-install.sh | sh
+curl -fsSL https://argvus.orbitbits.com/repo-install.sh | sh
 ```
 
 बाद में मैन्युअल रूप से ARGVUS स्थापित करें:
@@ -64,37 +64,39 @@ sudo pacman -Syu argvus
 ### 1. रिपॉजिटरी साइनिंग कुंजी डाउनलोड करें
 
 ```sh
-curl -fsSLo /tmp/argvus.gpg https://argvus.github.io/packages/arch/argvus.gpg
+curl -fsSLo /tmp/orbitbits.gpg https://packages.orbitbits.com/keys/orbitbits.gpg
 ```
 
 ### 2. हस्ताक्षर कुंजी आयात करें
 
 ```sh
-sudo pacman-key --add /tmp/argvus.gpg
+sudo pacman-key --add /tmp/orbitbits.gpg
 ```
 
 ### 3. कुंजी पर स्थानीय रूप से हस्ताक्षर करें
 
+पहला कमांड कुंजी का फ़िंगरप्रिंट दिखाता है। कुंजी पर हस्ताक्षर करने से पहले सुनिश्चित करें कि यह `DE28 149E 82A4 6E51 82C4 2E71 6FC4 9061 3020 3368` है।
+
 ```sh
-ARGVUS_KEY="$(gpg --show-keys --with-colons /tmp/argvus.gpg | grep '^pub:' | head -n1 | cut -d: -f5)"
-sudo pacman-key --lsign-key "$ARGVUS_KEY"
+pacman-key --finger DE28149E82A46E5182C42E716FC4906130203368
+sudo pacman-key --lsign-key DE28149E82A46E5182C42E716FC4906130203368
 ```
 
-### 4. ARGVUS रिपॉजिटरी को कॉन्फ़िगर करें
+### 4. OrbitBits रिपॉजिटरी को कॉन्फ़िगर करें
 
 ```sh
-curl -fsSL https://argvus.github.io/packages/arch/argvus.conf \
-  | sudo tee /etc/pacman.d/argvus.conf
+curl -fsSL https://packages.orbitbits.com/arch/orbitbits.conf \
+  | sudo tee /etc/pacman.d/orbitbits.conf
 ```
 
 रिपॉजिटरी कॉन्फ़िगरेशन को `/etc/pacman.conf` में जोड़ें:
 
 ```sh
-echo "Include = /etc/pacman.d/argvus.conf" \
+echo "Include = /etc/pacman.d/orbitbits.conf" \
   | sudo tee -a /etc/pacman.conf
 ```
 
-रिपॉजिटरी कॉन्फ़िगरेशन SigLevel = Required TrustedOnly के साथ `argvus` और `argvus-extras` सहित ARGVUS रिपॉजिटरी को सक्षम बनाता है। पैकमैन केवल तभी पैकेज स्वीकार करता है जब उनके हस्ताक्षर वैध हों और स्थानीय कीरिंग द्वारा विश्वसनीय हों।
+रिपॉजिटरी कॉन्फ़िगरेशन `[orbitbits]` रिपॉजिटरी जोड़ता है, जहाँ ARGVUS पैकेज प्रकाशित होते हैं, `SigLevel = Required` के साथ। पैकमैन केवल तभी पैकेज स्वीकार करता है जब उनके हस्ताक्षर वैध हों और स्थानीय कीरिंग द्वारा विश्वसनीय हों।
 
 ### 5. ARGVUS स्थापित करें
 
@@ -118,7 +120,7 @@ sudo pacman -Syu
 sudo pacman -S argvus
 ```
 
-> **सिफारिश:** आर्क लिनक्स आम तौर पर अलग-अलग पैकेजों को अपडेट करने के बजाय  `SigLevel = Required TrustedOnly` `sudo pacman -Syu` के साथ पूर्ण सिस्टम अपग्रेड की सिफारिश करता है।
+> **सिफारिश:** आर्क लिनक्स आम तौर पर अलग-अलग पैकेजों को अपडेट करने के बजाय  `sudo pacman -Syu` के साथ पूर्ण सिस्टम अपग्रेड की सिफारिश करता है।
 
 ## ARGVUS को हटाएँ
 
@@ -134,18 +136,18 @@ ARGVUS और निर्भरताएँ हटाएँ जिनकी अ
 sudo pacman -Rns argvus
 ```
 
-### ARGVUS रिपोजिटरी हटाएँ
+### OrbitBits रिपोजिटरी हटाएँ
 
-यदि आप भी पैकेज रिपॉजिटरी को हटाना चाहते हैं, तो इसका कॉन्फ़िगरेशन हटा दें:
+यदि आप OrbitBits पैकेज रिपॉजिटरी को भी हटाना चाहते हैं, तो इसका कॉन्फ़िगरेशन हटा दें। इस रिपॉजिटरी से इंस्टॉल किए गए अन्य पैकेज, केवल ARGVUS नहीं, भी अपडेट प्राप्त करना बंद कर देंगे:
 
 ```sh
-sudo rm /etc/pacman.d/argvus.conf
+sudo rm /etc/pacman.d/orbitbits.conf
 ```
 
 फिर `/etc/pacman.conf` से संबंधित पंक्ति को हटा दें:
 
 ```text
-Include = /etc/pacman.d/argvus.conf
+Include = /etc/pacman.d/orbitbits.conf
 ```
 
 आप फ़ाइल को इसके साथ संपादित कर सकते हैं:
@@ -156,21 +158,13 @@ sudo nano /etc/pacman.conf
 
 ### हस्ताक्षर कुंजी हटाएँ
 
-पैक्मैन कीरिंग से ARGVUS रिपॉजिटरी साइनिंग कुंजी को हटाने के लिए, पहले कुंजियों को सूचीबद्ध करें:
+पैक्मैन कीरिंग से OrbitBits रिपॉजिटरी साइनिंग कुंजी को हटाने के लिए, यह कमांड चलाएँ:
 
 ```sh
-sudo pacman-key --list
+sudo pacman-key --delete DE28149E82A46E5182C42E716FC4906130203368
 ```
 
-फिर ARGVUS कुंजी को उसकी कुंजी आईडी से हटा दें:
-
-```sh
-sudo pacman-key --delete KEY_ID
-```
-
-`KEY_ID` को ARGVUS साइनिंग-कुंजी आईडी से बदलें।
-
-> **चेतावनी:** इस कुंजी को तभी हटाएं जब आप ARGVUS रिपॉजिटरी को भी हटा रहे हों। अन्य रिपॉजिटरी के लिए अभी भी आवश्यक कुंजियाँ न हटाएँ।
+> **चेतावनी:** इस कुंजी को तभी हटाएं जब आप OrbitBits रिपॉजिटरी को भी हटा रहे हों। अन्य OrbitBits पैकेजों को इसकी अभी भी आवश्यकता हो सकती है।
 
 ## उपयोगकर्ता कॉन्फ़िगरेशन
 

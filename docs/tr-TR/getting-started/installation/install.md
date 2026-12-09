@@ -3,7 +3,7 @@ title: ARGVUS'u yükleyin
 description: ARGVUS'u yükleyin, güncelleyin, kaldırın ve yapılandırın.
 ---
 
-ARGVUS, resmi ARGVUS paket deposu aracılığıyla Arch Linux paketi olarak dağıtılır.
+ARGVUS, imzalı OrbitBits paket deposu (packages.orbitbits.com) aracılığıyla Arch Linux paketi olarak dağıtılır.
 
 ## Kurulumdan önce
 
@@ -20,7 +20,7 @@ Ardından paket veritabanlarını senkronize edin ve tam sistem yükseltmesi ger
 sudo pacman -Syu
 ```
 
-Hızlı yükleyici ARGVUS deposunu yapılandırır ancak `multilib`'yu sizin için etkinleştirmez.
+Hızlı yükleyici OrbitBits deposunu yapılandırır ancak `multilib`'yu sizin için etkinleştirmez.
 
 ## Hızlı kurulum
 
@@ -29,13 +29,13 @@ Yeni bir Arch Linux kurulumunda, ARGVUS'u önce başka bir masaüstü ortamı ku
 Çalıştır:
 
 ```sh
-curl -fsSL https://argvus.github.io/install.sh | sh
+curl -fsSL https://argvus.orbitbits.com/install.sh | sh
 ```
 
 Yükleyici:
 
-1. ARGVUS veri havuzu imzalama anahtarını içe aktarın ve yerel olarak imzalayın.
-2. ARGVUS paket deposunu yapılandırır.
+1. OrbitBits imzalama anahtarını indirir, parmak izini denetler, içe aktarır ve yerel olarak imzalar.
+2. OrbitBits paket deposunu yapılandırır.
 3. Paket veritabanını günceller.
 4. `argvus` paketini ve bağımlılıklarını yükler.
 
@@ -45,10 +45,10 @@ Kurulumdan sonra oturumu kapatın ve ekran yöneticinizden **ARGVUS** seçeneği
 
 ## Yalnızca depoyu yapılandırın
 
-ARGVUS paket deposunu masaüstünü kurmadan yapılandırmak için şunu çalıştırın:
+OrbitBits paket deposunu masaüstünü kurmadan yapılandırmak için şunu çalıştırın:
 
 ```sh
-curl -fsSL https://argvus.github.io/repo-install.sh | sh
+curl -fsSL https://argvus.orbitbits.com/repo-install.sh | sh
 ```
 
 Daha sonra ARGVUS'u manuel olarak yükleyin:
@@ -64,37 +64,39 @@ Depoyu adım adım yapılandırmayı tercih ederseniz aşağıdaki komutları ku
 ### 1. Depo imzalama anahtarını indirin
 
 ```sh
-curl -fsSLo /tmp/argvus.gpg https://argvus.github.io/packages/arch/argvus.gpg
+curl -fsSLo /tmp/orbitbits.gpg https://packages.orbitbits.com/keys/orbitbits.gpg
 ```
 
 ### 2. İmza anahtarını içe aktarın
 
 ```sh
-sudo pacman-key --add /tmp/argvus.gpg
+sudo pacman-key --add /tmp/orbitbits.gpg
 ```
 
 ### 3. Anahtarı yerel olarak imzalayın
 
+İlk komut anahtarın parmak izini gösterir. İmzalamadan önce parmak izinin `DE28 149E 82A4 6E51 82C4 2E71 6FC4 9061 3020 3368` olduğunu doğrulayın.
+
 ```sh
-ARGVUS_KEY="$(gpg --show-keys --with-colons /tmp/argvus.gpg | grep '^pub:' | head -n1 | cut -d: -f5)"
-sudo pacman-key --lsign-key "$ARGVUS_KEY"
+pacman-key --finger DE28149E82A46E5182C42E716FC4906130203368
+sudo pacman-key --lsign-key DE28149E82A46E5182C42E716FC4906130203368
 ```
 
-### 4. ARGVUS deposunu yapılandırın
+### 4. OrbitBits deposunu yapılandırın
 
 ```sh
-curl -fsSL https://argvus.github.io/packages/arch/argvus.conf \
-  | sudo tee /etc/pacman.d/argvus.conf
+curl -fsSL https://packages.orbitbits.com/arch/orbitbits.conf \
+  | sudo tee /etc/pacman.d/orbitbits.conf
 ```
 
 Depo yapılandırmasını `/etc/pacman.conf`'ya ekleyin:
 
 ```sh
-echo "Include = /etc/pacman.d/argvus.conf" \
+echo "Include = /etc/pacman.d/orbitbits.conf" \
   | sudo tee -a /etc/pacman.conf
 ```
 
-Depo yapılandırması, `argvus` ve `argvus-extras` dahil ARGVUS depolarının `SigLevel = Required TrustedOnly` ile etkinleştirilmesini sağlar. Pacman, paketleri yalnızca imzaları geçerli olduğunda ve yerel anahtarlık tarafından güvenilir olduğunda kabul eder.
+Depo yapılandırması, ARGVUS paketlerinin yayımlandığı `[orbitbits]` deposunu `SigLevel = Required` ile ekler. Pacman, paketleri yalnızca imzaları geçerli olduğunda ve yerel anahtarlık tarafından güvenilir olduğunda kabul eder.
 
 ### 5. ARGVUS'u yükleyin
 
@@ -134,18 +136,18 @@ ARGVUS'u ve kurulu herhangi bir paket için artık gerekmeyen bağımlılıklar�
 sudo pacman -Rns argvus
 ```
 
-### ARGVUS deposunu kaldırın
+### OrbitBits deposunu kaldırın
 
-Paket deposunu da kaldırmak istiyorsanız yapılandırmasını kaldırın:
+OrbitBits paket deposunu da kaldırmak istiyorsanız yapılandırmasını kaldırın. Bu depodan kurulan diğer paketler de, yalnızca ARGVUS değil, güncelleme almayı bırakır:
 
 ```sh
-sudo rm /etc/pacman.d/argvus.conf
+sudo rm /etc/pacman.d/orbitbits.conf
 ```
 
 Ardından `/etc/pacman.conf`'dan ilgili satırı kaldırın:
 
 ```text
-Include = /etc/pacman.d/argvus.conf
+Include = /etc/pacman.d/orbitbits.conf
 ```
 
 Dosyayı şununla düzenleyebilirsiniz:
@@ -156,21 +158,13 @@ sudo nano /etc/pacman.conf
 
 ### İmza anahtarını çıkarın
 
-ARGVUS depo imzalama anahtarını pacman anahtarlığından kaldırmak için önce anahtarları listeleyin:
+OrbitBits deposu imzalama anahtarını pacman anahtarlığından kaldırmak için şunu çalıştırın:
 
 ```sh
-sudo pacman-key --list
+sudo pacman-key --delete DE28149E82A46E5182C42E716FC4906130203368
 ```
 
-Ardından ARGVUS anahtarını anahtar kimliğiyle birlikte kaldırın:
-
-```sh
-sudo pacman-key --delete KEY_ID
-```
-
-`KEY_ID`'yu ARGVUS imzalama anahtarı kimliğiyle değiştirin.
-
-> **Uyarı:** Bu anahtarı yalnızca ARGVUS deposunu da kaldırdığınızda kaldırın. Diğer depoların hâlâ ihtiyaç duyduğu anahtarları kaldırmayın.
+> **Uyarı:** Bu anahtarı yalnızca OrbitBits deposunu da kaldırdığınızda kaldırın. Diğer OrbitBits paketleri bu anahtara hâlâ ihtiyaç duyabilir.
 
 ## Kullanıcı yapılandırması
 

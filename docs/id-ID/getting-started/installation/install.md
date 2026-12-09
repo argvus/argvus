@@ -3,7 +3,7 @@ title: Instal ARGVUS
 description: Instal, perbarui, hapus, dan konfigurasikan ARGVUS.
 ---
 
-ARGVUS didistribusikan sebagai paket Arch Linux melalui repositori paket ARGVUS resmi.
+ARGVUS didistribusikan sebagai paket Arch Linux melalui repositori paket OrbitBits yang ditandatangani (packages.orbitbits.com).
 
 ## Sebelum menginstal
 
@@ -20,7 +20,7 @@ Kemudian sinkronkan database paket dan lakukan peningkatan sistem penuh:
 sudo pacman -Syu
 ```
 
-Penginstal cepat mengonfigurasi repositori ARGVUS, tetapi tidak mengaktifkan `multilib` untuk Anda.
+Penginstal cepat mengonfigurasi repositori OrbitBits, tetapi tidak mengaktifkan `multilib` untuk Anda.
 
 ## Instal cepat
 
@@ -29,13 +29,13 @@ Pada instalasi Arch Linux yang baru, Anda dapat menginstal ARGVUS langsung dari 
 Jalankan:
 
 ```sh
-curl -fsSL https://argvus.github.io/install.sh | sh
+curl -fsSL https://argvus.orbitbits.com/install.sh | sh
 ```
 
 Pemasang:
 
-1. Mengimpor dan menandatangani kunci penandatanganan repositori ARGVUS secara lokal.
-2. Mengonfigurasi repositori paket ARGVUS.
+1. Mengunduh kunci penandatanganan OrbitBits, memeriksa sidik jarinya, mengimpornya, dan menandatanganinya secara lokal.
+2. Mengonfigurasi repositori paket OrbitBits.
 3. Memperbarui database paket.
 4. Menginstal paket `argvus` dan dependensinya.
 
@@ -45,10 +45,10 @@ Setelah instalasi, keluar dan pilih **ARGVUS** dari pengelola tampilan Anda.
 
 ## Konfigurasikan repositori saja
 
-Untuk mengonfigurasi repositori paket ARGVUS tanpa menginstal desktop, jalankan:
+Untuk mengonfigurasi repositori paket OrbitBits tanpa menginstal desktop, jalankan:
 
 ```sh
-curl -fsSL https://argvus.github.io/repo-install.sh | sh
+curl -fsSL https://argvus.orbitbits.com/repo-install.sh | sh
 ```
 
 Instal ARGVUS secara manual sesudahnya:
@@ -64,37 +64,39 @@ Jika Anda lebih suka mengonfigurasi repositori langkah demi langkah, gunakan per
 ### 1. Unduh kunci penandatanganan repositori
 
 ```sh
-curl -fsSLo /tmp/argvus.gpg https://argvus.github.io/packages/arch/argvus.gpg
+curl -fsSLo /tmp/orbitbits.gpg https://packages.orbitbits.com/keys/orbitbits.gpg
 ```
 
 ### 2. Impor kunci penandatanganan
 
 ```sh
-sudo pacman-key --add /tmp/argvus.gpg
+sudo pacman-key --add /tmp/orbitbits.gpg
 ```
 
 ### 3. Tanda tangani kunci secara lokal
 
+Perintah pertama menampilkan sidik jari kunci. Sebelum menandatangani kunci, pastikan sidik jarinya `DE28 149E 82A4 6E51 82C4 2E71 6FC4 9061 3020 3368`.
+
 ```sh
-ARGVUS_KEY="$(gpg --show-keys --with-colons /tmp/argvus.gpg | grep '^pub:' | head -n1 | cut -d: -f5)"
-sudo pacman-key --lsign-key "$ARGVUS_KEY"
+pacman-key --finger DE28149E82A46E5182C42E716FC4906130203368
+sudo pacman-key --lsign-key DE28149E82A46E5182C42E716FC4906130203368
 ```
 
-### 4. Konfigurasikan repositori ARGVUS
+### 4. Konfigurasikan repositori OrbitBits
 
 ```sh
-curl -fsSL https://argvus.github.io/packages/arch/argvus.conf \
-  | sudo tee /etc/pacman.d/argvus.conf
+curl -fsSL https://packages.orbitbits.com/arch/orbitbits.conf \
+  | sudo tee /etc/pacman.d/orbitbits.conf
 ```
 
 Tambahkan konfigurasi repositori ke `/etc/pacman.conf`:
 
 ```sh
-echo "Include = /etc/pacman.d/argvus.conf" \
+echo "Include = /etc/pacman.d/orbitbits.conf" \
   | sudo tee -a /etc/pacman.conf
 ```
 
-Konfigurasi repositori mengaktifkan repositori ARGVUS, termasuk `argvus` dan `argvus-extras`, dengan `SigLevel = Required TrustedOnly`. Pacman menerima paket hanya jika tanda tangannya valid dan dipercaya oleh keyring lokal.
+Konfigurasi repositori menambahkan repositori `[orbitbits]`, tempat paket ARGVUS dipublikasikan, dengan `SigLevel = Required`. Pacman menerima paket hanya jika tanda tangannya valid dan dipercaya oleh keyring lokal.
 
 ### 5. Instal ARGVUS
 
@@ -134,18 +136,18 @@ Hapus ARGVUS dan dependensi yang tidak lagi diperlukan oleh paket apa pun yang t
 sudo pacman -Rns argvus
 ```
 
-### Hapus repositori ARGVUS
+### Hapus repositori OrbitBits
 
-Jika Anda juga ingin menghapus repositori paket, hapus konfigurasinya:
+Jika Anda juga ingin menghapus repositori paket OrbitBits, hapus konfigurasinya. Paket lain yang diinstal dari repositori ini, tidak hanya ARGVUS, juga tidak akan lagi menerima pembaruan:
 
 ```sh
-sudo rm /etc/pacman.d/argvus.conf
+sudo rm /etc/pacman.d/orbitbits.conf
 ```
 
 Kemudian hapus baris yang sesuai dari `/etc/pacman.conf`:
 
 ```text
-Include = /etc/pacman.d/argvus.conf
+Include = /etc/pacman.d/orbitbits.conf
 ```
 
 Anda dapat mengedit file dengan:
@@ -156,21 +158,13 @@ sudo nano /etc/pacman.conf
 
 ### Hapus kunci penandatanganan
 
-Untuk menghapus kunci penandatanganan repositori ARGVUS dari gantungan kunci pacman, pertama-tama daftarkan kuncinya:
+Untuk menghapus kunci penandatanganan repositori OrbitBits dari gantungan kunci pacman, jalankan:
 
 ```sh
-sudo pacman-key --list
+sudo pacman-key --delete DE28149E82A46E5182C42E716FC4906130203368
 ```
 
-Kemudian hapus kunci ARGVUS dengan ID kuncinya:
-
-```sh
-sudo pacman-key --delete KEY_ID
-```
-
-Ganti `KEY_ID` dengan ID kunci penandatanganan ARGVUS.
-
-> **Peringatan:** Hapus kunci ini hanya ketika Anda juga menghapus repositori ARGVUS. Jangan menghapus kunci yang masih dibutuhkan oleh repositori lain.
+> **Peringatan:** Hapus kunci ini hanya ketika Anda juga menghapus repositori OrbitBits. Paket OrbitBits lain mungkin masih membutuhkannya.
 
 ## Konfigurasi pengguna
 

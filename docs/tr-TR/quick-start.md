@@ -6,10 +6,10 @@ description: Tek komutla ARGVUS'un çalışmasını sağlayın.
 ARGVUS'u doğrudan bir TTY'den yeni bir Arch Linux kurulumunda denemenin en hızlı yolu:
 
 ```sh
-curl -fsSL https://argvus.github.io/install.sh | sh
+curl -fsSL https://argvus.orbitbits.com/install.sh | sh
 ```
 
-Bu tek komut, ARGVUS depo anahtarını içe aktarır ve imzalar, paket deposunu yapılandırır, paket veritabanını günceller ve `argvus` paketini bağımlılıklarıyla birlikte yükler.
+Bu tek komut, OrbitBits imzalama anahtarını indirir, denetler ve imzalar, OrbitBits paket deposunu yapılandırır, paket veritabanını günceller ve `argvus` paketini bağımlılıklarıyla birlikte yükler.
 
 Oturumu kapatın, ekran yöneticinizden **ARGVUS** seçeneğini seçin (veya bir TTY oturumu başlatın) ve giriş yapın.
 

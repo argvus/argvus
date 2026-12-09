@@ -2,7 +2,7 @@
 title: Installiere ARGVUS
 description: Installieren, aktualisieren, entfernen und konfigurieren Sie ARGVUS.
 ---
-ARGVUS wird als Arch-Linux-Paket über das offizielle ARGVUS-Paket-Repository vertrieben.
+ARGVUS wird als Arch-Linux-Paket über das signierte OrbitBits-Paket-Repository (packages.orbitbits.com) vertrieben.
 
 ## Vor der Installation
 
@@ -17,7 +17,7 @@ Synchronisieren Sie dann die Paketdatenbanken und führen Sie ein vollständiges
 ```sh
 sudo pacman -Syu
 ```
-Der Schnellinstallateur konfiguriert das ARGVUS-Repository, aktiviert jedoch `multilib` nicht für Sie.
+Der Schnellinstallateur konfiguriert das OrbitBits-Repository, aktiviert jedoch `multilib` nicht für Sie.
 
 ## Schnellinstallation
 
@@ -26,12 +26,12 @@ Auf einer frischen Arch-Linux-Installation können Sie ARGVUS direkt von einem T
 Führen Sie aus:
 
 ```sh
-curl -fsSL https://argvus.github.io/install.sh | sh
+curl -fsSL https://argvus.orbitbits.com/install.sh | sh
 ```
 Der Installer:
 
-1. Importiert und signiert lokal den ARGVUS-Repository-Signierschlüssel.
-2. Konfiguriert das ARGVUS-Paket-Repository.
+1. Lädt den OrbitBits-Signierschlüssel herunter, prüft seinen Fingerabdruck, importiert ihn und signiert ihn lokal.
+2. Konfiguriert das OrbitBits-Paket-Repository.
 3. Aktualisiert die Paketdatenbank.
 4. Installiert das Paket `argvus` und seine Abhängigkeiten.
 
@@ -41,10 +41,10 @@ Nach der Installation, melden Sie sich ab und wählen Sie **ARGVUS** in Ihrem Di
 
 ## Nur das Repository konfigurieren
 
-Um das ARGVUS-Paket-Repository zu konfigurieren, ohne den Desktop zu installieren, führen Sie aus:
+Um das OrbitBits-Paket-Repository zu konfigurieren, ohne den Desktop zu installieren, führen Sie aus:
 
 ```sh
-curl -fsSL https://argvus.github.io/repo-install.sh | sh
+curl -fsSL https://argvus.orbitbits.com/repo-install.sh | sh
 ```
 Installieren Sie ARGVUS anschließend manuell:
 
@@ -58,32 +58,34 @@ Wenn Sie das Repository Schritt für Schritt konfigurieren möchten, verwenden S
 ### 1. Laden Sie den Signaturschlüssel des Repositorys herunter
 
 ```sh
-curl -fsSLo /tmp/argvus.gpg https://argvus.github.io/packages/arch/argvus.gpg
+curl -fsSLo /tmp/orbitbits.gpg https://packages.orbitbits.com/keys/orbitbits.gpg
 ```
 ### 2. Den Signierschlüssel importieren
 
 ```sh
-sudo pacman-key --add /tmp/argvus.gpg
+sudo pacman-key --add /tmp/orbitbits.gpg
 ```
 ### 3. Signiere den Schlüssel lokal
 
-```sh
-ARGVUS_KEY="$(gpg --show-keys --with-colons /tmp/argvus.gpg | grep '^pub:' | head -n1 | cut -d: -f5)"
-sudo pacman-key --lsign-key "$ARGVUS_KEY"
-```
-### 4. Konfigurieren Sie das ARGVUS-Repository
+Der erste Befehl zeigt den Schlüssel-Fingerabdruck an. Vor dem Signieren muss er `DE28 149E 82A4 6E51 82C4 2E71 6FC4 9061 3020 3368` lauten.
 
 ```sh
-curl -fsSL https://argvus.github.io/packages/arch/argvus.conf \
-  | sudo tee /etc/pacman.d/argvus.conf
+pacman-key --finger DE28149E82A46E5182C42E716FC4906130203368
+sudo pacman-key --lsign-key DE28149E82A46E5182C42E716FC4906130203368
+```
+### 4. Konfigurieren Sie das OrbitBits-Repository
+
+```sh
+curl -fsSL https://packages.orbitbits.com/arch/orbitbits.conf \
+  | sudo tee /etc/pacman.d/orbitbits.conf
 ```
 Fügen Sie die Repository-Konfiguration zu `/etc/pacman.conf` hinzu:
 
 ```sh
-echo "Include = /etc/pacman.d/argvus.conf" \
+echo "Include = /etc/pacman.d/orbitbits.conf" \
   | sudo tee -a /etc/pacman.conf
 ```
-Die Repository-Konfiguration aktiviert die ARGVUS-Repositories, einschließlich `argvus` und `argvus-extras`, zusammen mit `SigLevel = Required TrustedOnly`. Pacman akzeptiert Pakete nur, wenn deren Signaturen gültig sind und vom lokalen Schlüsselbund vertraut werden.
+Die Repository-Konfiguration fügt das Repository `[orbitbits]` hinzu, in dem die ARGVUS-Pakete veröffentlicht werden, mit `SigLevel = Required`. Pacman akzeptiert Pakete nur, wenn deren Signaturen gültig sind und vom lokalen Schlüsselbund vertraut werden.
 
 ### 5. Installieren Sie ARGVUS
 
@@ -119,17 +121,17 @@ Entfernen Sie ARGVUS und Abhängigkeiten, die von keinem installierten Paket meh
 ```sh
 sudo pacman -Rns argvus
 ```
-### Entfernen Sie das ARGVUS-Repository
+### Entfernen Sie das OrbitBits-Repository
 
-Wenn Sie auch das Paket-Repository entfernen möchten, entfernen Sie dessen Konfiguration:
+Wenn Sie auch das OrbitBits-Paket-Repository entfernen möchten, entfernen Sie dessen Konfiguration. Andere Pakete, die aus diesem Repository installiert wurden, erhalten ebenfalls keine Updates mehr:
 
 ```sh
-sudo rm /etc/pacman.d/argvus.conf
+sudo rm /etc/pacman.d/orbitbits.conf
 ```
 Dann entfernen Sie die entsprechende Zeile aus `/etc/pacman.conf`:
 
 ```text
-Include = /etc/pacman.d/argvus.conf
+Include = /etc/pacman.d/orbitbits.conf
 ```
 Sie können die Datei bearbeiten mit:
 
@@ -138,19 +140,13 @@ sudo nano /etc/pacman.conf
 ```
 ### Entfernen des Signaturschlüssels
 
-Um den Signaturschlüssel des ARGVUS-Repositorys aus dem Pacman-Schlüsselbund zu entfernen, listen Sie zunächst die Schlüssel auf:
+Um den Signaturschlüssel des OrbitBits-Repositorys aus dem Pacman-Schlüsselbund zu entfernen, führen Sie aus:
 
 ```sh
-sudo pacman-key --list
+sudo pacman-key --delete DE28149E82A46E5182C42E716FC4906130203368
 ```
-Entfernen Sie dann den ARGVUS-Schlüssel mit seiner Schlüssel-ID:
 
-```sh
-sudo pacman-key --delete KEY_ID
-```
-Ersetzen Sie `KEY_ID` durch die ARGVUS-Signaturschlüssel-ID.
-
-> **Warnung:** Entfernen Sie diesen Schlüssel nur, wenn Sie auch das ARGVUS-Repository entfernen. Entfernen Sie keine Schlüssel, die von anderen Repositories noch benötigt werden.
+> **Warnung:** Entfernen Sie diesen Schlüssel nur, wenn Sie auch das OrbitBits-Repository entfernen. Andere OrbitBits-Pakete benötigen ihn möglicherweise noch.
 
 ## Benutzerkonfiguration
 
