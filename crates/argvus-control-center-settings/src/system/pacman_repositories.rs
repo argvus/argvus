@@ -271,7 +271,7 @@ fn ensure_single_include(path: &Path, name: &str) -> Result<(), String> {
 mod tests {
   use super::*;
 
-  const CONF: &str = "[argvus]\nServer = https://argvus.github.io/packages/arch/$arch\n";
+  const CONF: &str = "[orbitbits]\nServer = https://packages.orbitbits.com/arch/$arch\n";
 
   fn strings(values: &[&str]) -> Vec<String> {
     values.iter().map(|value| (*value).to_owned()).collect()
@@ -279,22 +279,22 @@ mod tests {
 
   #[test]
   fn adding_checks_the_name_the_configuration_and_the_key() {
-    assert!(validate("repo-add", &strings(&["argvus", CONF])).is_ok());
+    assert!(validate("repo-add", &strings(&["orbitbits", CONF])).is_ok());
     let fingerprint = "0123456789ABCDEF0123456789ABCDEF01234567";
     assert!(
       validate(
         "repo-add",
-        &strings(&["argvus", CONF, fingerprint, "99010d"])
+        &strings(&["orbitbits", CONF, fingerprint, "99010d"])
       )
       .is_ok()
     );
     for values in [
       vec!["core", "[core]\nServer = https://a\n"],
       vec!["other", CONF],
-      vec!["argvus", "[argvus]\nXferCommand = sh\n"],
-      vec!["argvus", CONF, fingerprint],
-      vec!["argvus", CONF, "short", "99"],
-      vec!["argvus", CONF, fingerprint, "not-hex"],
+      vec!["orbitbits", "[orbitbits]\nXferCommand = sh\n"],
+      vec!["orbitbits", CONF, fingerprint],
+      vec!["orbitbits", CONF, "short", "99"],
+      vec!["orbitbits", CONF, fingerprint, "not-hex"],
       vec!["-x", CONF],
     ] {
       assert!(
@@ -305,23 +305,23 @@ mod tests {
     assert!(
       validate(
         "repo-add",
-        &strings(&["argvus", "[argvus]\r\nServer = https://a\n"])
+        &strings(&["orbitbits", "[orbitbits]\r\nServer = https://a\n"])
       )
       .is_err()
     );
     let marked = pacman_conf::with_key_marker(CONF, fingerprint);
-    assert!(validate("repo-add", &strings(&["argvus", &marked])).is_err());
+    assert!(validate("repo-add", &strings(&["orbitbits", &marked])).is_err());
   }
 
   #[test]
   fn toggling_and_removing_take_one_repository_name() {
-    assert!(validate("repo-enable", &strings(&["argvus"])).is_ok());
+    assert!(validate("repo-enable", &strings(&["orbitbits"])).is_ok());
     assert!(validate("repo-disable", &strings(&["sublime-text"])).is_ok());
-    assert!(validate("repo-remove", &strings(&["argvus", "delete-key"])).is_ok());
-    assert!(validate("repo-remove", &strings(&["argvus", "--force"])).is_err());
+    assert!(validate("repo-remove", &strings(&["orbitbits", "delete-key"])).is_ok());
+    assert!(validate("repo-remove", &strings(&["orbitbits", "--force"])).is_err());
     assert!(validate("repo-disable", &strings(&["extra"])).is_err());
     assert!(validate("repo-enable", &strings(&[])).is_err());
-    assert!(validate("repo-wipe", &strings(&["argvus"])).is_err());
+    assert!(validate("repo-wipe", &strings(&["orbitbits"])).is_err());
   }
   #[test]
   fn shared_include_is_rejected_before_mutation() {

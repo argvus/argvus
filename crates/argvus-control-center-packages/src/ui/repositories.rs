@@ -656,11 +656,11 @@ mod tests {
     let mut draft = RepositoryDraft::default();
     assert!(!draft.is_touched());
     assert!(!draft.is_complete());
-    draft.conf_url = "https://argvus.github.io/packages/arch/argvus.conf".into();
+    draft.conf_url = "https://packages.orbitbits.com/arch/orbitbits.conf".into();
     assert!(draft.is_touched() && draft.is_complete());
     draft.key_source = KeySource::Url;
     assert!(!draft.is_complete(), "the key URL is missing");
-    draft.key_url = "https://argvus.github.io/packages/arch/argvus.gpg".into();
+    draft.key_url = "https://packages.orbitbits.com/keys/orbitbits.gpg".into();
     assert!(draft.is_complete());
     draft.source = ConfSource::Form;
     draft.name = "bad name".into();

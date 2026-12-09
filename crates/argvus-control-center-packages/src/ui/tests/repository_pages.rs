@@ -47,9 +47,13 @@ fn official_repositories_lead_to_add_and_list() {
       format!("System Administration > Packages > {path}")
     );
   }
-  app.repositories = vec![repository("argvus", true, None)];
+  app.repositories = vec![repository("orbitbits", true, None)];
   app.page = PackagesPage::RepositoryDetails(0);
-  assert!(app.breadcrumb().ends_with("Repositories > List > argvus"));
+  assert!(
+    app
+      .breadcrumb()
+      .ends_with("Repositories > List > orbitbits")
+  );
   app.handle(KeyCode::Esc);
   assert_eq!(app.page, PackagesPage::RepositoryList);
   assert_eq!(app.menu.selected_id(&app.rows()), Some(Item::Repository(0)));
@@ -178,7 +182,7 @@ fn a_reviewed_repository_is_confirmed_then_offers_the_upgrade() {
   let Some(Action::RepoAdd(pending)) = &app.pending else {
     panic!("the review opens the confirmation");
   };
-  assert_eq!(pending.name(), "argvus");
+  assert_eq!(pending.name(), "orbitbits");
   assert!(app.pending.as_ref().unwrap().is_destructive());
   let text = screen(&mut app, 100, 30);
   assert!(text.contains("0123 4567 89AB CDEF"), "{text}");
@@ -215,7 +219,7 @@ fn repository_operations_build_the_privileged_commands() {
       "system-settings",
       "package-interactive",
       "repo-add",
-      "argvus",
+      "orbitbits",
       review(true).conf.as_str()
     ]
   );
@@ -227,28 +231,28 @@ fn repository_operations_build_the_privileged_commands() {
   assert_eq!(unsigned.args.len(), 5, "no key arguments without a key");
   for (action, expected) in [
     (
-      Action::RepoEnable("argvus".into()),
-      vec!["repo-enable", "argvus"],
+      Action::RepoEnable("orbitbits".into()),
+      vec!["repo-enable", "orbitbits"],
     ),
     (
-      Action::RepoDisable("argvus".into()),
-      vec!["repo-disable", "argvus"],
+      Action::RepoDisable("orbitbits".into()),
+      vec!["repo-disable", "orbitbits"],
     ),
     (
       Action::RepoRemove {
-        name: "argvus".into(),
+        name: "orbitbits".into(),
         key: Some("0123456789ABCDEF0123456789ABCDEF01234567".into()),
         delete_key: true,
       },
-      vec!["repo-remove", "argvus", "delete-key"],
+      vec!["repo-remove", "orbitbits", "delete-key"],
     ),
     (
       Action::RepoRemove {
-        name: "argvus".into(),
+        name: "orbitbits".into(),
         key: Some("0123456789ABCDEF0123456789ABCDEF01234567".into()),
         delete_key: false,
       },
-      vec!["repo-remove", "argvus"],
+      vec!["repo-remove", "orbitbits"],
     ),
   ] {
     let (_, process) = privileged_process(action);
@@ -263,7 +267,7 @@ fn the_list_opens_a_repository_that_toggles_and_removes() {
   assert!(screen(&mut app, 80, 24).contains("No unofficial repositories"));
   app.repositories = vec![
     repository(
-      "argvus",
+      "orbitbits",
       false,
       Some("0123456789ABCDEF0123456789ABCDEF01234567"),
     ),
@@ -272,7 +276,7 @@ fn the_list_opens_a_repository_that_toggles_and_removes() {
   let rows = app.rows();
   assert_eq!(
     row(&rows, Item::Repository(0)).detail_text(),
-    Some("Disabled · argvus.conf")
+    Some("Disabled · orbitbits.conf")
   );
   press(&mut app, Item::Repository(1));
   assert_eq!(app.page, PackagesPage::RepositoryDetails(1));
@@ -296,7 +300,7 @@ fn the_list_opens_a_repository_that_toggles_and_removes() {
   // With a key, Remove offers removing the key too.
   app.go(PackagesPage::RepositoryDetails(0));
   press(&mut app, Item::RepoToggle);
-  assert_eq!(app.pending, Some(Action::RepoEnable("argvus".into())));
+  assert_eq!(app.pending, Some(Action::RepoEnable("orbitbits".into())));
   app.handle(KeyCode::Esc);
   press(&mut app, Item::RepoRemove);
   let text = screen(&mut app, 100, 30);

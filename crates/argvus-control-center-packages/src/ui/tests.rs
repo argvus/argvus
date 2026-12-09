@@ -178,10 +178,10 @@ fn ctrl(character: char) -> KeyEvent {
 fn review(with_key: bool) -> RepositoryReview {
   use argvus_control_center_core::pacman_conf::{KeyInfo, RepositorySection};
   RepositoryReview {
-    conf: "[argvus]\nServer = https://argvus.github.io/packages/arch/$arch\n".into(),
+    conf: "[orbitbits]\nServer = https://packages.orbitbits.com/arch/$arch\n".into(),
     sections: vec![RepositorySection {
-      name: "argvus".into(),
-      servers: vec!["https://argvus.github.io/packages/arch/$arch".into()],
+      name: "orbitbits".into(),
+      servers: vec!["https://packages.orbitbits.com/arch/$arch".into()],
       sig_level: None,
     }],
     key: with_key.then(|| repositories::ReviewedKey {
