@@ -1,7 +1,8 @@
 //! Temporary Wayland selections used by the native paste shortcut.
 use std::{
   env,
-  io::{self, BufRead, BufReader, BufWriter, Read, Write},
+  io::{self, BufRead, BufReader, BufWriter, IsTerminal, Read, Write},
+  os::unix::process::CommandExt,
   process::{Child, Command, Stdio},
   thread,
   time::{Duration, SystemTime, UNIX_EPOCH},
@@ -14,6 +15,9 @@ use wl_clipboard_rs::{
 type Offer = (String, Vec<u8>);
 const MAX_BACKUP_BYTES: u64 = 32 * 1024 * 1024;
 const OWNER_COMMAND: &str = "--serve-paste-selection";
+/// Clients read the selection asynchronously after handling the paste shortcut,
+/// so the temporary offer stays installed this long before the original returns.
+const PASTE_READ_WINDOW: Duration = Duration::from_millis(500);
 
 pub fn is_owner_command(argument: &str) -> bool {
   argument == OWNER_COMMAND
@@ -46,11 +50,27 @@ pub fn serve(primary: bool) -> Result<(), Box<dyn std::error::Error>> {
 }
 
 fn start_owner(primary: bool, offers: &[Offer]) -> io::Result<Child> {
-  let mut child = Command::new(env::current_exe()?)
+  let mut command = Command::new(env::current_exe()?);
+  command
     .args([OWNER_COMMAND, if primary { "primary" } else { "regular" }])
     .stdin(Stdio::piped())
-    .stdout(Stdio::piped())
-    .spawn()?;
+    .stdout(Stdio::piped());
+  // A terminal kept open by the owner would stop Kitty from closing the TUI
+  // window; outside a terminal stderr still reaches the session log.
+  if io::stderr().is_terminal() {
+    command.stderr(Stdio::null());
+  }
+  // SAFETY: setsid is async-signal-safe and runs in the child before exec.
+  // The restored selection must survive the hangup of the TUI's Kitty window.
+  unsafe {
+    command.pre_exec(|| {
+      if libc::setsid() < 0 {
+        return Err(io::Error::last_os_error());
+      }
+      Ok(())
+    });
+  }
+  let mut child = command.spawn()?;
   let ready = (|| -> io::Result<bool> {
     let stdin = child
       .stdin
@@ -165,7 +185,9 @@ impl Drop for Selection {
               thread::sleep(Duration::from_millis(10));
             }
           }
-          Err(error) => eprintln!("argvus emoji-picker: could not restore selection: {error}"),
+          Err(error) => {
+            crate::diagnostic(format_args!("could not restore selection: {error}"));
+          }
         }
       }
       let _ = owner.kill();
@@ -174,36 +196,27 @@ impl Drop for Selection {
   }
 }
 
-pub fn paste(sequence: &str, can_send: impl FnOnce() -> bool) -> Result<(), &'static str> {
-  let regular = snapshot(ClipboardType::Regular).map_err(report)?;
-  let primary = snapshot(ClipboardType::Primary);
-  let regular = Selection::temporary(ClipboardType::Regular, regular, sequence).map_err(report)?;
-  let primary = primary
-    .and_then(|offers| Selection::temporary(ClipboardType::Primary, offers, sequence))
-    .ok();
-  if !regular.is_current() {
+/// Offers `sequence` on the regular clipboard, runs `send_shortcut` so the
+/// focused client pastes it, then gives the previous clipboard back.
+///
+/// The paste shortcuts sent by the caller (`Ctrl+V`, or `Ctrl+Shift+V` in
+/// terminals) read the regular clipboard, so the primary selection is left alone.
+pub fn paste(
+  sequence: &str,
+  send_shortcut: impl FnOnce() -> Result<(), &'static str>,
+) -> Result<(), &'static str> {
+  let original = snapshot(ClipboardType::Regular).map_err(report)?;
+  let selection =
+    Selection::temporary(ClipboardType::Regular, original, sequence).map_err(report)?;
+  if !selection.is_current() {
     return Err("insert_error");
   }
-  let (modifier, key) = if primary.as_ref().is_some_and(Selection::is_current) {
-    ("shift", "Insert")
-  } else {
-    ("ctrl", "v")
-  };
-  if !can_send() {
-    return Err("focus_error");
-  }
-  Command::new("wtype")
-    .args(["-M", modifier, "-P", key, "-p", key, "-m", modifier])
-    .status()
-    .ok()
-    .filter(|status| status.success())
-    .ok_or("insert_error")?;
-  // GUI clients may request the selection asynchronously after processing the shortcut.
-  thread::sleep(Duration::from_millis(350));
+  send_shortcut()?;
+  thread::sleep(PASTE_READ_WINDOW);
   Ok(())
 }
 
 fn report(error: Box<dyn std::error::Error>) -> &'static str {
-  eprintln!("argvus emoji-picker: could not prepare selection: {error}");
+  crate::diagnostic(format_args!("could not prepare selection: {error}"));
   "insert_error"
 }

@@ -625,6 +625,7 @@ dependencies = [
  "crossterm",
  "gtk4",
  "gtk4-layer-shell",
+ "libc",
  "ratatui",
  "serde",
  "serde_json",

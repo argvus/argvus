@@ -15,6 +15,7 @@ argvus-config.workspace = true
 argvus-i18n.workspace = true
 gtk.workspace = true
 gtk4-layer-shell.workspace = true
+libc.workspace = true
 argvus-theme-selector = { path = "../argvus-theme-selector" }
 argvus-theme-core.workspace = true
 serde.workspace = true

@@ -31,6 +31,19 @@ const CATEGORIES: [&str; 10] = [
 
 const ALL_CATEGORY: usize = 2;
 
+/// Window class of the Kitty window that hosts the terminal picker.
+pub(crate) const TUI_CLASS: &str = "argvus-emoji-picker-tui";
+
+/// Reports a delivery problem. The terminal picker draws on the TTY that is
+/// its stderr, where a line of text would corrupt the screen; it shows a
+/// localized status instead.
+pub(crate) fn diagnostic(message: std::fmt::Arguments) {
+  use std::io::IsTerminal;
+  if !std::io::stderr().is_terminal() {
+    eprintln!("argvus emoji-picker: {message}");
+  }
+}
+
 fn main() -> glib::ExitCode {
   let mut terminal_target = None;
   let mut terminal_mode = false;
@@ -56,7 +69,6 @@ fn main() -> glib::ExitCode {
     }
     _ => return glib::ExitCode::FAILURE,
   }
-  const TUI_CLASS: &str = "argvus-emoji-picker-tui";
   if terminal_mode && !argvus_tui_terminal::in_application_window(TUI_CLASS) {
     let target = terminal_target.or_else(wayland::active_window);
     let code = argvus_tui_terminal::open_application_window_with_args(
