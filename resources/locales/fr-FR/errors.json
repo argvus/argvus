@@ -2,5 +2,6 @@
   "save_failed": "Impossible d'enregistrer les modifications",
   "not_found": "Article introuvable",
   "ferret_requires_ai": "ARGVUS Ferret nécessite le paquet facultatif argvus-ai. Installez-le avec: sudo pacman -S argvus-ai",
-  "connect_not_installed": "ARGVUS Connect n’est pas installé. Installez-le avec : sudo pacman -S argvus-connect"
+  "connect_not_installed": "ARGVUS Connect n’est pas installé. Installez-le avec : sudo pacman -S argvus-connect",
+  "todo_not_installed": "ARGVUS TODO n’est pas installé. Installez-le avec : sudo pacman -S argvus-todo"
 }

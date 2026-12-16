@@ -2,5 +2,6 @@
   "save_failed": "Tak bisa menyimpan perubahan",
   "not_found": "Butir tidak ditemukan",
   "ferret_requires_ai": "ARGVUS Ferret memerlukan paket opsional argvus-ai. Pasang dengan: sudo pacman -S argvus-ai",
-  "connect_not_installed": "ARGVUS Connect belum terpasang. Pasang dengan: sudo pacman -S argvus-connect"
+  "connect_not_installed": "ARGVUS Connect belum terpasang. Pasang dengan: sudo pacman -S argvus-connect",
+  "todo_not_installed": "ARGVUS TODO belum terpasang. Pasang dengan: sudo pacman -S argvus-todo"
 }

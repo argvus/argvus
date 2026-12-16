@@ -2,5 +2,6 @@
   "save_failed": "无法保存更改",
   "not_found": "未找到项目",
   "ferret_requires_ai": "ARGVUS Ferret 需要可选软件包 argvus-ai。请使用以下命令安装: sudo pacman -S argvus-ai",
-  "connect_not_installed": "未安装 ARGVUS Connect。请使用以下命令安装：sudo pacman -S argvus-connect"
+  "connect_not_installed": "未安装 ARGVUS Connect。请使用以下命令安装：sudo pacman -S argvus-connect",
+  "todo_not_installed": "未安装 ARGVUS TODO。请使用以下命令安装：sudo pacman -S argvus-todo"
 }

@@ -2,5 +2,6 @@
   "save_failed": "परिवर्तन को बचाने में असमर्थ",
   "not_found": "मद नहीं मिला",
   "ferret_requires_ai": "ARGVUS Ferret के लिए वैकल्पिक argvus-ai पैकेज आवश्यक है। इसे स्थापित करें: sudo pacman -S argvus-ai",
-  "connect_not_installed": "ARGVUS Connect इंस्टॉल नहीं है। इसे इस तरह इंस्टॉल करें: sudo pacman -S argvus-connect"
+  "connect_not_installed": "ARGVUS Connect इंस्टॉल नहीं है। इसे इस तरह इंस्टॉल करें: sudo pacman -S argvus-connect",
+  "todo_not_installed": "ARGVUS TODO इंस्टॉल नहीं है। इसे इस तरह इंस्टॉल करें: sudo pacman -S argvus-todo"
 }

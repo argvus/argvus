@@ -147,6 +147,7 @@ pub fn run(arguments: &[OsString]) -> Outcome {
       optional_command(PrivateCommand::Ferret, "ferret_requires_ai", rest)
     }
     "connect" => optional_command(PrivateCommand::Connect, "connect_not_installed", rest),
+    "todo" => optional_command(PrivateCommand::Todo, "todo_not_installed", rest),
     "launcher" => match rest {
       [arg] if arg == "--help" || arg == "-h" => {
         println!("usage: argvus launcher [--gui|--tui]");
@@ -297,6 +298,8 @@ fn run_config(arguments: &[OsString]) -> Outcome {
 ///   package installs; it opens its own terminal window when started without one.
 /// - ARGVUS Connect comes with the independent `argvus-connect` package, which
 ///   installs `/usr/bin/argvus-connect`.
+/// - ARGVUS TODO comes with the independent `argvus-todo` package, which
+///   installs `/usr/bin/argvus-todo`.
 fn optional_command(command: PrivateCommand, missing_key: &str, arguments: &[OsString]) -> Outcome {
   let Some(executable) = resolve_executable(command.executable_name()) else {
     let language = argvus_i18n::Lang::for_domain(&argvus_i18n::user_locale(), "errors");

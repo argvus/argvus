@@ -76,6 +76,7 @@ private_commands! {
   GameSnake => "game-snake" => "game-snake",
   Ferret => "ferret" => "ferret",
   Connect => "connect" => "connect",
+  Todo => "todo" => "todo",
   DiskUsageAnalyzer => "du" => "argvus-du",
   TaskbarActions => "taskbar-actions" => "taskbar-actions",
   Ssh => "ssh" => "ssh",
@@ -157,5 +158,13 @@ mod tests {
     assert_eq!(command, Some(PrivateCommand::Connect));
     // The PATH fallback adds the `argvus-` prefix: /usr/bin/argvus-connect.
     assert_eq!(PrivateCommand::Connect.executable_name(), "connect");
+  }
+
+  #[test]
+  fn todo_resolves_to_the_independent_argvus_todo_executable() {
+    let command = PrivateCommand::from_subcommand("todo");
+    assert_eq!(command, Some(PrivateCommand::Todo));
+    // The PATH fallback adds the `argvus-` prefix: /usr/bin/argvus-todo.
+    assert_eq!(PrivateCommand::Todo.executable_name(), "todo");
   }
 }
