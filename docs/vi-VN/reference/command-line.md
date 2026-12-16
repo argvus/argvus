@@ -33,6 +33,7 @@ Chạy `argvus --help` để biết danh sách được cài đặt cùng với 
 | `argvus bluetooth ...` | Đang xử lý | Trạng thái và điều khiển Bluetooth (`bluetoothctl` được giữ làm bí danh). |
 | `argvus widget-telemetry block ...` | Đang xử lý | Khối đo từ xa Taskbar. Đây là con đường hot của quán bar. || `argvus widget-telemetry toggle ...` | Đang xử lý | Bật và tắt các khối đo từ xa cũng như thứ tự của chúng. |
 | `argvus game-snake` | Thực thi riêng tư | Trò chơi Snake cuối cùng, từ dự án `argvus-game-snake` độc lập, một gói tùy chọn. Bên ngoài một thiết bị đầu cuối, nó sẽ mở một thiết bị đầu cuối. |
+| `argvus connect` | Thực thi riêng tư | ARGVUS Connect, Google Drive dưới dạng thư mục chỉ đọc, từ gói độc lập `argvus-connect`, một gói tùy chọn. Khi chưa cài đặt, lệnh dừng lại và hiển thị cách cài đặt (`sudo pacman -S argvus-connect`). Các dạng: `argvus connect [--gui\|--tui\|status\|login\|logout\|mount\|unmount\|sync]`. |
 | `argvus control-center [page]` | Người trợ giúp (ứng dụng đầu cuối) | Mở Trung tâm điều khiển hoặc tập trung vào cửa sổ đã mở. |
 | `argvus welcome [--if-needed]` | Người điều phối → Trung tâm điều khiển | Mở trang Chào mừng tích hợp trong Trung tâm điều khiển. `--if-needed` mở một lần trừ khi tiến trình của mỗi người dùng ghi lại rằng Chào mừng đã được hiển thị, hoàn thành hoặc loại bỏ. |
 | `argvus taskbar-calendar [args]` | Ứng dụng GTK 4 | Mặc định là `toggle`. |

@@ -33,6 +33,7 @@ Jalankan `argvus --help` untuk daftar yang diinstal dengan versi Anda. Sub-perin
 | `argvus bluetooth ...` | Dalam proses | Status dan kontrol Bluetooth (`bluetoothctl` disimpan sebagai alias). |
 | `argvus widget-telemetry block ...` | Dalam proses | Blok telemetri Taskbar. Ini adalah jalur panas bar. || `argvus widget-telemetry toggle ...` | Dalam proses | Mengaktifkan dan menonaktifkan blok telemetri, serta urutannya. |
 | `argvus game-snake` | Eksekusi pribadi | Game terminal Snake, dari proyek independen `argvus-game-snake`, merupakan paket opsional. Di luar terminal, ia membukanya. |
+| `argvus connect` | Eksekusi pribadi | ARGVUS Connect, Google Drive sebagai folder hanya-baca, dari paket independen `argvus-connect`, merupakan paket opsional. Jika belum terpasang, perintah berhenti dan menampilkan cara pemasangannya (`sudo pacman -S argvus-connect`). Bentuk: `argvus connect [--gui\|--tui\|status\|login\|logout\|mount\|unmount\|sync]`. |
 | `argvus control-center [page]` | Pembantu (aplikasi terminal) | Membuka Pusat Kontrol, atau memfokuskan jendela yang sudah terbuka. |
 | `argvus welcome [--if-needed]` | Operator → Pusat Kontrol | Membuka halaman Selamat Datang yang terintegrasi di Pusat Kontrol. `--if-needed` dibuka satu kali kecuali kemajuan per pengguna mencatat bahwa Selamat Datang telah ditampilkan, diselesaikan, atau ditutup. |
 | `argvus taskbar-calendar [args]` | Aplikasi GTK 4 | Defaultnya adalah `toggle`. |

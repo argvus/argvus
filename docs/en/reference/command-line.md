@@ -34,6 +34,7 @@ Run `argvus --help` for the list installed with your version. The subcommands ar
 | `argvus widget-telemetry block ...` | In-process | The Taskbar telemetry block. This is the hot path of the bar. |
 | `argvus widget-telemetry toggle ...` | In-process | Switches the telemetry blocks on and off, and their order. |
 | `argvus game-snake` | Private executable | The terminal Snake game, from the independent `argvus-game-snake` project, an optional package. Outside a terminal it opens one. |
+| `argvus connect` | Private executable | ARGVUS Connect, Google Drive as a read-only folder, from the independent `argvus-connect` package, an optional package. When it is not installed, the command stops and shows how to install it (`sudo pacman -S argvus-connect`). Forms: `argvus connect [--gui\|--tui\|status\|login\|logout\|mount\|unmount\|sync]`. |
 | `argvus control-center [page]` | Helper (terminal application) | Opens the Control Center, or focuses the window that is already open. |
 | `argvus welcome [--if-needed]` | Dispatcher → Control Center | Opens the integrated Welcome page in the Control Center. `--if-needed` opens once unless per-user progress records that Welcome was already displayed, completed or dismissed. |
 | `argvus taskbar-calendar [args]` | GTK 4 application | Defaults to `toggle`. |

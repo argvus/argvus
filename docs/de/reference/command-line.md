@@ -33,6 +33,7 @@ Führen Sie `argvus --help` aus, um die mit Ihrer Version installierten Unterbef
 | `argvus widget-telemetry block ...` | In Bearbeitung | Der Taskbar-Telemetrieblock. Dies ist der heiße Pfad der Leiste. |
 | `argvus widget-telemetry toggle ...` | In Bearbeitung | Schaltet die Telemetrieblöcke ein und aus sowie deren Reihenfolge. |
 | `argvus game-snake` | Private ausführbare Datei | Das Terminal-Snake-Spiel, vom unabhängigen `argvus-game-snake` Projekt, ein optionales Paket. Außerhalb eines Terminals öffnet es eines. |
+| `argvus connect` | Private ausführbare Datei | ARGVUS Connect, Google Drive als schreibgeschützter Ordner, aus dem unabhängigen Paket `argvus-connect`, ein optionales Paket. Ist es nicht installiert, stoppt der Befehl und zeigt, wie es installiert wird (`sudo pacman -S argvus-connect`). Formen: `argvus connect [--gui\|--tui\|status\|login\|logout\|mount\|unmount\|sync]`. |
 | `argvus control-center [page]` | Helfer (Terminalanwendung) | Öffnet das Kontrollzentrum oder fokussiert das Fenster, das bereits geöffnet ist. |
 | `argvus welcome [--if-needed]` | Dispatcher → Kontrollzentrum | Öffnet die integrierte Willkommensseite im Kontrollzentrum. `--if-needed` öffnet sich einmal, es sei denn, die pro-Benutzer-Fortschrittsaufzeichnungen zeigen, dass die Willkommensseite bereits angezeigt, abgeschlossen oder geschlossen wurde. |
 | `argvus taskbar-calendar [args]` | GTK 4-Anwendung | Standardmäßig `toggle`. |

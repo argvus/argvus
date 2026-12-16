@@ -33,6 +33,7 @@ description: argvusコマンド、そのサブコマンド、キー割り当て�
 | `argvus widget-telemetry block ...` | 進行中 | Taskbarのテレメトリーブロック。これはバーのホットパスです。 |
 | `argvus widget-telemetry toggle ...` | 進行中 | テレメトリーブロックのオン・オフ切り替え、およびその順序。 |
 | `argvus game-snake` | プライベート実行可能ファイル | ターミナル用のスネークゲームで、独立した`argvus-game-snake`プロジェクトのオプションパッケージです。ターミナル外で実行するとターミナルを開きます。 |
+| `argvus connect` | プライベート実行可能ファイル | ARGVUS Connect（読み取り専用フォルダーとしての Google ドライブ）。独立したオプションパッケージ`argvus-connect`に含まれます。インストールされていない場合、コマンドは停止し、インストール方法を表示します（`sudo pacman -S argvus-connect`）。形式: `argvus connect [--gui\|--tui\|status\|login\|logout\|mount\|unmount\|sync]`。 |
 | `argvus control-center [page]` | ヘルパー（ターミナルアプリケーション） | コントロールセンターを開くか、すでに開いているウィンドウにフォーカスします。 |
 | `argvus welcome [--if-needed]` | ディスパッチャ → コントロールセンター | コントロールセンター内の統合ウェルカムページを開きます。`--if-needed`は、ウェルカムがすでに表示、完了、または閉じられたユーザーの進行状況がない場合に一度だけ開きます。 |
 | `argvus taskbar-calendar [args]` | GTK 4アプリケーション | デフォルトは`toggle`です。 |

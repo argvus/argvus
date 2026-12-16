@@ -33,6 +33,7 @@ description: argvus 명령어, 그 하위 명령어들, 키 바인딩을 위해 
 | `argvus widget-telemetry block ...` | 진행 중 | Taskbar 텔레메트리 블록. 이는 바(bar)의 주요 경로입니다. |
 | `argvus widget-telemetry toggle ...` | 진행 중 | 텔레메트리 블록을 켜고 끄며, 순서를 변경합니다. |
 | `argvus game-snake` | 개인 실행 파일 | 독립 프로젝트 `argvus-game-snake`의 터미널 스네이크 게임으로, 선택적 패키지입니다. 터미널 외부에서 실행하면 하나가 열립니다. |
+| `argvus connect` | 개인 실행 파일 | ARGVUS Connect, 읽기 전용 폴더로 제공하는 Google 드라이브. 독립 패키지 `argvus-connect`에서 제공되며 선택적 패키지입니다. 설치되어 있지 않으면 명령이 중단되고 설치 방법을 보여 줍니다(`sudo pacman -S argvus-connect`). 형식: `argvus connect [--gui\|--tui\|status\|login\|logout\|mount\|unmount\|sync]`. |
 | `argvus control-center [page]` | 도우미 (터미널 응용 프로그램) | 제어 센터를 열거나 이미 열려 있는 창에 포커스를 맞춥니다. |
 | `argvus welcome [--if-needed]` | 디스패처 → 제어 센터 | 제어 센터 내 통합된 환영 페이지를 엽니다. `--if-needed`는 사용자별 진행 기록에서 환영 화면이 이미 표시되었거나 완료되었거나 닫힌 경우를 제외하고 한 번 열립니다. |
 | `argvus taskbar-calendar [args]` | GTK 4 응용 프로그램 | 기본값은 `toggle`입니다. |

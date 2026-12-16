@@ -33,6 +33,7 @@ description: أمر argvus وأوامره الفرعية والأعلام الم
 | `argvus bluetooth ...` | قيد المعالجة | حالة Bluetooth وعناصر التحكم (يتم الاحتفاظ بـ `bluetoothctl` كاسم مستعار). |
 | `argvus widget-telemetry block ...` | قيد المعالجة | كتلة القياس عن بعد Taskbar. هذا هو المسار الساخن للشريط. || `argvus widget-telemetry toggle ...` | قيد المعالجة | يقوم بتشغيل وإيقاف كتل القياس عن بعد، وترتيبها. |
 | `argvus game-snake` | خاص قابل للتنفيذ | لعبة Snake الطرفية، من مشروع `argvus-game-snake` المستقل، حزمة اختيارية. خارج المحطة يتم فتح واحدة. |
+| `argvus connect` | خاص قابل للتنفيذ | ARGVUS Connect، وهو Google Drive كمجلد للقراءة فقط، من الحزمة المستقلة `argvus-connect`، وهي حزمة اختيارية. إذا لم تكن مثبتة، يتوقف الأمر ويعرض طريقة تثبيتها (`sudo pacman -S argvus-connect`). الصيغ: `argvus connect [--gui\|--tui\|status\|login\|logout\|mount\|unmount\|sync]`. |
 | `argvus control-center [page]` | مساعد (تطبيق المحطة) | يفتح مركز التحكم، أو يركز على النافذة المفتوحة بالفعل. |
 | `argvus welcome [--if-needed]` | المرسل → مركز التحكم | يفتح صفحة الترحيب المدمجة في مركز التحكم. يتم فتح `--if-needed` مرة واحدة ما لم يتم تسجيل التقدم لكل مستخدم والذي تم بالفعل عرض الترحيب أو إكماله أو رفضه. |
 | `argvus taskbar-calendar [args]` | تطبيق GTK 4 | الإعدادات الافتراضية هي `toggle`. |

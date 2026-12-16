@@ -33,6 +33,7 @@ Exécutez `argvus --help` pour la liste installée avec votre version. Les sous-
 | `argvus widget-telemetry block ...` | En cours | Le bloc de télémétrie de Taskbar. C'est le chemin principal de la barre. |
 | `argvus widget-telemetry toggle ...` | En cours | Active ou désactive les blocs de télémétrie, et leur ordre. |
 | `argvus game-snake` | Exécutable privé | Le jeu Snake pour le terminal, du projet indépendant `argvus-game-snake`, un package optionnel. En dehors d'un terminal, il en ouvre un. |
+| `argvus connect` | Exécutable privé | ARGVUS Connect, Google Drive en dossier en lecture seule, du paquet indépendant `argvus-connect`, un paquet optionnel. Lorsqu’il n’est pas installé, la commande s’arrête et indique comment l’installer (`sudo pacman -S argvus-connect`). Formes : `argvus connect [--gui\|--tui\|status\|login\|logout\|mount\|unmount\|sync]`. |
 | `argvus control-center [page]` | Assistant (application terminal) | Ouvre le Centre de Contrôle, ou met le focus sur la fenêtre déjà ouverte. |
 | `argvus welcome [--if-needed]` | Dispatcheur → Centre de Contrôle | Ouvre la page d'accueil intégrée dans le Centre de Contrôle. `--if-needed` s'ouvre une fois, sauf si les enregistrements de progression par utilisateur indiquent que l'accueil a déjà été affiché, complété ou rejeté. |
 | `argvus taskbar-calendar [args]` | Application GTK 4 | Par défaut sur `toggle`. |
