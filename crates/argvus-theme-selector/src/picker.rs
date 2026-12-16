@@ -4,6 +4,13 @@ use argvus_config_core::ConfigDocument;
 use gtk::prelude::*;
 use gtk4_layer_shell::{KeyboardMode, Layer, LayerShell};
 
+/// Marks a window the compositor frames itself (see [`style_toplevel`]).
+const TOPLEVEL_CLASS: &str = "toplevel";
+
+/// Default size, in pixels, of a full application window such as ARGVUS TODO
+/// or ARGVUS Connect: the size Hyprland gives the ARGVUS Control Center.
+pub const APPLICATION_WINDOW_SIZE: (i32, i32) = (1380, 840);
+
 pub fn window(namespace: &str, title: &str, locale: &str) -> gtk::Window {
   let (width, height) = picker_size();
   let window = gtk::Window::builder()
@@ -18,6 +25,9 @@ pub fn window(namespace: &str, title: &str, locale: &str) -> gtk::Window {
     window.set_layer(Layer::Overlay);
     window.set_keyboard_mode(KeyboardMode::Exclusive);
     window.set_exclusive_zone(-1);
+  } else {
+    // Without layer-shell this is an ordinary window the compositor frames.
+    window.add_css_class(TOPLEVEL_CLASS);
   }
   window.add_css_class("argvus-picker");
   apply_theme(&window, locale);
@@ -25,10 +35,15 @@ pub fn window(namespace: &str, title: &str, locale: &str) -> gtk::Window {
 }
 
 /// Applies the picker theme to an ordinary, resizable application window.
+///
+/// The compositor draws the border and rounds the corners of an ordinary
+/// window, so its panel draws neither (the class `toplevel`): only layer
+/// surfaces, which the compositor does not frame, keep the panel border.
 pub fn style_toplevel(window: &gtk::Window, locale: &str) {
   let (width, height) = picker_size();
   window.set_default_size(width, height);
   window.add_css_class("argvus-picker");
+  window.add_css_class(TOPLEVEL_CLASS);
   apply_theme(window, locale);
 }
 
@@ -256,6 +271,7 @@ fn apply_theme(window: &gtk::Window, locale: &str) {
      .argvus-picker .weather-dashboard .weather-tab.active {{ background: alpha({accent}, .25); border-color: {accent}; color: {fg}; font-weight: bold; }}
      .argvus-picker .weather-dashboard .brand {{ background: {accent}; color: {on_accent}; padding: 4px 10px; border-radius: {radius}px; font-weight: bold; }}
      .argvus-picker .panel {{ background: alpha({bg}, {opacity}); {blur} border: {border}px solid alpha({fg}, .38); border-radius: {radius}px; padding: 20px; }}
+     window.argvus-picker.{TOPLEVEL_CLASS} .panel {{ border-width: 0; border-radius: 0; }}
      .argvus-picker list {{ background: transparent; color: {fg}; }}
      .argvus-picker list row {{ border: 1px solid transparent; border-bottom-color: alpha({fg}, .22); border-radius: {radius}px; padding: 8px 12px; }}
      .argvus-picker list row:selected {{ background: alpha({accent}, .23); border-color: {accent}; color: {fg}; }}
