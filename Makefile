@@ -8,7 +8,8 @@ WORKSPACE_VERSION := $(shell sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | he
 
 help:
 	@echo "Available targets:"
-	@echo "  make build           - build the package into build/"
+	@echo "  make build           - build the package into build/ (skipped when nothing changed)"
+	@echo "  make build FORCE=1   - build the package again even when nothing changed"
 	@echo "  make package         - alias for make build"
 	@echo "  make set-permissions"
 	@echo "  make install"
@@ -40,8 +41,10 @@ install:
 uninstall:
 	@tools/sh/uninstall.sh --user
 
+# The package is rebuilt only when its sources, the build flags or the Rust
+# toolchain changed since the last build; FORCE=1 always rebuilds it.
 build:
-	@tools/sh/pkgbuild_local.sh
+	@ARGVUS_FORCE_BUILD='$(FORCE)' tools/sh/pkgbuild_local.sh
 
 package: build
 
