@@ -662,6 +662,7 @@ Basculez entre GTK et TUI directement dans la liste.
 - Control Center → Apparence → Style d'application → Interfaces des applications → **Agents IA** · GTK / TUI · `argvus control-center appearance ai-agents`
 - Control Center → Apparence → Style d'application → Interfaces des applications → **Appareils amovibles** · GTK / TUI · `argvus control-center appearance removable-devices`
 - Control Center → Apparence → Style d'application → Interfaces des applications → **ARGVUS TODO** · GTK / TUI · `argvus control-center appearance todo` (affiché uniquement lorsque le paquet indépendant `argvus-todo` est installé)
+- Control Center → Apparence → Style d'application → Interfaces des applications → **ARGVUS Connect** · GTK / TUI · `argvus control-center appearance connect` (affiché uniquement lorsque le paquet indépendant `argvus-connect` est installé)
 
 ## Interfaces des applications
 

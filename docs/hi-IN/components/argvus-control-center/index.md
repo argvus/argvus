@@ -721,6 +721,7 @@ Quickshell: `launcher/Theme.qml`
 - Control Center → दिखावट → आवेदन शैली → ऐप्लिकेशन इंटरफ़ेस → **AI एजेंट** · GTK / TUI · `argvus control-center appearance ai-agents`
 - Control Center → दिखावट → आवेदन शैली → ऐप्लिकेशन इंटरफ़ेस → **हटाने योग्य उपकरण** · GTK / TUI · `argvus control-center appearance removable-devices`
 - Control Center → दिखावट → आवेदन शैली → ऐप्लिकेशन इंटरफ़ेस → **ARGVUS TODO** · GTK / TUI · `argvus control-center appearance todo` (केवल तभी सूचीबद्ध होता है जब स्वतंत्र `argvus-todo` पैकेज इंस्टॉल हो)
+- Control Center → दिखावट → आवेदन शैली → ऐप्लिकेशन इंटरफ़ेस → **ARGVUS Connect** · GTK / TUI · `argvus control-center appearance connect` (केवल तभी सूचीबद्ध होता है जब स्वतंत्र `argvus-connect` पैकेज इंस्टॉल हो)
 
 ## ऐप्लिकेशन इंटरफ़ेस
 

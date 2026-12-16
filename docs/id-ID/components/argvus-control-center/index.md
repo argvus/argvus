@@ -724,6 +724,7 @@ Beralih antara GTK dan TUI langsung dari daftar.
 - Control Center → Penampilan → Gaya Aplikasi → Antarmuka aplikasi → **Agen** · GTK / TUI · `argvus control-center appearance ai-agents`
 - Control Center → Penampilan → Gaya Aplikasi → Antarmuka aplikasi → **Perangkat yang dapat dilepas** · GTK / TUI · `argvus control-center appearance removable-devices`
 - Control Center → Penampilan → Gaya Aplikasi → Antarmuka aplikasi → **ARGVUS TODO** · GTK / TUI · `argvus control-center appearance todo` (hanya tercantum saat paket mandiri `argvus-todo` terpasang)
+- Control Center → Penampilan → Gaya Aplikasi → Antarmuka aplikasi → **ARGVUS Connect** · GTK / TUI · `argvus control-center appearance connect` (hanya tercantum saat paket mandiri `argvus-connect` terpasang)
 
 ## Antarmuka aplikasi
 
