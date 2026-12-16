@@ -1,5 +1,6 @@
 {
   "save_failed": "Не удалось сохранить изменения",
   "not_found": "Товар не найден",
-  "ferret_requires_ai": "Для ARGVUS Ferret требуется необязательный пакет argvus-ai. Установите его командой: sudo pacman -S argvus-ai"
+  "ferret_requires_ai": "Для ARGVUS Ferret требуется необязательный пакет argvus-ai. Установите его командой: sudo pacman -S argvus-ai",
+  "connect_not_installed": "ARGVUS Connect не установлен. Установите его командой: sudo pacman -S argvus-connect"
 }

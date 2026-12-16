@@ -75,6 +75,7 @@ private_commands! {
   Snippets => "snippets" => "snippets",
   GameSnake => "game-snake" => "game-snake",
   Ferret => "ferret" => "ferret",
+  Connect => "connect" => "connect",
   DiskUsageAnalyzer => "du" => "argvus-du",
   TaskbarActions => "taskbar-actions" => "taskbar-actions",
   Ssh => "ssh" => "ssh",
@@ -144,4 +145,17 @@ pub fn resolve_executable(name: &str) -> Option<PathBuf> {
 /// Like `resolve_executable`, but a missing program is a failure with a message.
 pub fn required_executable(name: &str) -> Result<PathBuf, Failure> {
   resolve_executable(name).ok_or_else(|| Failure::new(format!("{name} is not installed")))
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  #[test]
+  fn connect_resolves_to_the_independent_argvus_connect_executable() {
+    let command = PrivateCommand::from_subcommand("connect");
+    assert_eq!(command, Some(PrivateCommand::Connect));
+    // The PATH fallback adds the `argvus-` prefix: /usr/bin/argvus-connect.
+    assert_eq!(PrivateCommand::Connect.executable_name(), "connect");
+  }
 }

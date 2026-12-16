@@ -143,7 +143,10 @@ pub fn run(arguments: &[OsString]) -> Outcome {
       _ => exec_private(PrivateCommand::Calculator, rest),
     },
     "ai-agents" => ai_agents(rest),
-    "ferret" | "mind" | "prompt" => ferret(rest),
+    "ferret" | "mind" | "prompt" => {
+      optional_command(PrivateCommand::Ferret, "ferret_requires_ai", rest)
+    }
+    "connect" => optional_command(PrivateCommand::Connect, "connect_not_installed", rest),
     "launcher" => match rest {
       [arg] if arg == "--help" || arg == "-h" => {
         println!("usage: argvus launcher [--gui|--tui]");
@@ -287,18 +290,19 @@ fn run_config(arguments: &[OsString]) -> Outcome {
   )?))
 }
 
-/// Starts ARGVUS Ferret. Its executable comes with the `argvus-ferret` package,
-/// which the optional `argvus-ai` package installs; Ferret opens its own
-/// terminal window when started without one.
-fn ferret(arguments: &[OsString]) -> Outcome {
-  let Some(ferret) = resolve_executable(PrivateCommand::Ferret.executable_name()) else {
+/// Starts a command that an optional package installs, or tells which package
+/// provides it (`missing_key` in the `errors` catalog).
+///
+/// - ARGVUS Ferret comes with `argvus-ferret`, which the optional `argvus-ai`
+///   package installs; it opens its own terminal window when started without one.
+/// - ARGVUS Connect comes with the independent `argvus-connect` package, which
+///   installs `/usr/bin/argvus-connect`.
+fn optional_command(command: PrivateCommand, missing_key: &str, arguments: &[OsString]) -> Outcome {
+  let Some(executable) = resolve_executable(command.executable_name()) else {
     let language = argvus_i18n::Lang::for_domain(&argvus_i18n::user_locale(), "errors");
-    return Err(Failure::new(argvus_i18n::tr(
-      language,
-      "ferret_requires_ai",
-    )));
+    return Err(Failure::new(argvus_i18n::tr(language, missing_key)));
   };
-  Err(replace_process(Command::new(ferret).args(arguments)))
+  Err(replace_process(Command::new(executable).args(arguments)))
 }
 
 /// Starts the game directly in a terminal, or inside the terminal wrapper when

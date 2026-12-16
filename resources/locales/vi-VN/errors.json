@@ -1,5 +1,6 @@
 {
   "save_failed": "Không thể lưu các thay đổi",
   "not_found": "Không tìm thấy mục",
-  "ferret_requires_ai": "ARGVUS Ferret cần gói tùy chọn argvus-ai. Cài đặt bằng lệnh: sudo pacman -S argvus-ai"
+  "ferret_requires_ai": "ARGVUS Ferret cần gói tùy chọn argvus-ai. Cài đặt bằng lệnh: sudo pacman -S argvus-ai",
+  "connect_not_installed": "ARGVUS Connect chưa được cài. Hãy cài bằng: sudo pacman -S argvus-connect"
 }

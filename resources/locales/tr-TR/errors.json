@@ -1,5 +1,6 @@
 {
   "save_failed": "Değişiklikleri kurtarmak için kullanılamaz",
   "not_found": "Bulunamadı",
-  "ferret_requires_ai": "ARGVUS Ferret, isteğe bağlı argvus-ai paketini gerektirir. Kurulum komutu: sudo pacman -S argvus-ai"
+  "ferret_requires_ai": "ARGVUS Ferret, isteğe bağlı argvus-ai paketini gerektirir. Kurulum komutu: sudo pacman -S argvus-ai",
+  "connect_not_installed": "ARGVUS Connect kurulu değil. Şu komutla kurun: sudo pacman -S argvus-connect"
 }

@@ -38,6 +38,7 @@ Commands:
   argvus greeter | greeter-session | greeter-tui | greeter-setup
   argvus config | theme | i18n | accounts | firewall
   argvus ferret [--workspace DIRECTORY]
+  argvus connect [--gui|--tui|status|login|logout|mount|unmount|sync]
   argvus taskbar-calendar | removable-devices | notifications | focus | clock | calculator | du | window-mode-menu
   argvus networkctl | bluetoothctl | displayctl | widget-telemetry-toggle
   argvus launcher | projects | snippets | ssh | clipboard | keys | gpg | git
