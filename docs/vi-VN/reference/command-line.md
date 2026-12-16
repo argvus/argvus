@@ -138,7 +138,7 @@ Thiết lập xác nhận mọi tùy chọn trước khi nó thay đổi bất c
 
 Mở **Máy tính để bàn & Đầu vào > Hiển thị > Đèn ngủ** hoặc chạy `argvus control-center displays night-light`. Định cấu hình nhiệt độ, kích hoạt thủ công và lịch trình cục bộ cố định thông qua `argvus config display night-light`. Xem [Ánh sáng ban đêm](/docs/user-guide/night-light/) để biết các yêu cầu về lệnh, trạng thái và thời gian chạy.
 
-`argvus tui-terminal --frame TITLE FOOTER COMMAND [ARG...]` chạy lệnh tương tác bên trong khung thiết bị đầu cuối ARGVUS được chia sẻ. Ctrl+E đóng khung; người gọi nó cung cấp phần chân trang được bản địa hóa. Sử dụng lệnh này bên trong thiết bị đầu cuối hoặc khi lệnh được truyền tới `argvus tui-terminal --term kitty -- ...`.
+`argvus tui-terminal --frame TITLE FOOTER COMMAND [ARG...]` chạy lệnh tương tác bên trong khung thiết bị đầu cuối ARGVUS được chia sẻ. Ctrl+E đóng khung; người gọi nó cung cấp phần chân trang được bản địa hóa. Sử dụng lệnh này bên trong thiết bị đầu cuối hoặc khi lệnh được truyền tới `argvus tui-terminal --term kitty -- ...`. Khung chỉ chiếm chuột khi lệnh yêu cầu báo cáo chuột. Nếu không, chuột thuộc về thiết bị đầu cuối, nên có thể chọn và sao chép văn bản bằng chuột (Ctrl+Shift+C trong cửa sổ AI Agents), còn bánh xe chuột được gửi tới lệnh dưới dạng phím mũi tên. Khi lệnh yêu cầu báo cáo chuột, khung chuyển tiếp các cú nhấp, thao tác kéo và sự kiện bánh xe tới lệnh.
 
 `argvus tui-terminal --term kitty --profile ai-agents` sử dụng cấu hình Kitty chuyên dụng với các tab ẩn và chỉ các phím tắt trong khay nhớ tạm. Người gọi cung cấp lệnh và tiêu đề; vị trí cửa sổ được xử lý theo quy tắc Hyprland cho lớp `argvus-ai`.
 

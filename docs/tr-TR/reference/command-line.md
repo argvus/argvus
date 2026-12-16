@@ -138,7 +138,7 @@ Kurulum, herhangi bir şeyi değiştirmeden önce her seçeneği doğrular. Geç
 
 **Masaüstü ve Giriş > Ekranlar > Gece Işığı**'nı açın veya `argvus control-center displays night-light`'yu çalıştırın. `argvus config display night-light` aracılığıyla sıcaklığı, manuel aktivasyonu ve sabit yerel programları yapılandırın. Komutlar, durum ve çalışma zamanı gereksinimleri için [Gece Işığı](/docs/user-guide/night-light/) konusuna bakın.
 
-`argvus tui-terminal --frame TITLE FOOTER COMMAND [ARG...]`, paylaşılan ARGVUS terminal çerçevesi içinde etkileşimli bir komut çalıştırır. Ctrl+E çerçeveyi kapatır; arayan kişi yerelleştirilmiş altbilgiyi sağlar. Bunu bir terminalin içinde veya `argvus tui-terminal --term kitty -- ...`'ya iletilen komut olarak kullanın.
+`argvus tui-terminal --frame TITLE FOOTER COMMAND [ARG...]`, paylaşılan ARGVUS terminal çerçevesi içinde etkileşimli bir komut çalıştırır. Ctrl+E çerçeveyi kapatır; arayan kişi yerelleştirilmiş altbilgiyi sağlar. Bunu bir terminalin içinde veya `argvus tui-terminal --term kitty -- ...`'ya iletilen komut olarak kullanın. Çerçeve, fareyi yalnızca komut fare raporlaması istediği sürece yakalar. Aksi halde fare terminalde kalır; metin fareyle seçilip kopyalanabilir (AI Agents penceresinde Ctrl+Shift+C) ve fare tekerleği komuta ok tuşları olarak ulaşır. Komut fare raporlaması istediğinde çerçeve tıklamaları, sürüklemeleri ve tekerlek olaylarını ona iletir.
 
 `argvus tui-terminal --term kitty --profile ai-agents`, gizli sekmelere ve yalnızca pano kısayollarına sahip özel bir Kitty yapılandırması kullanır. Arayan kişi komutu ve unvanı sağlar; pencere yerleşimi `argvus-ai` sınıfı için Hyprland kuralıyla gerçekleştirilir.
 

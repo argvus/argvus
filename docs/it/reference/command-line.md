@@ -137,7 +137,7 @@ L'installazione valida ogni opzione prima di modificare qualsiasi cosa. I nomi d
 
 Apri **Desktop e Input > Schermi > Luce Notturna** oppure esegui `argvus control-center displays night-light`. Configura temperatura, attivazione manuale e orari locali fissi tramite `argvus config display night-light`. Vedi [Luce Notturna](/docs/user-guide/night-light/) per comandi, stato e requisiti di esecuzione.
 
-`argvus tui-terminal --frame TITLE FOOTER COMMAND [ARG...]` esegue un comando interattivo all'interno del frame terminale condiviso ARGVUS. Ctrl+E chiude il frame; il chiamante fornisce il footer localizzato. Usa questo all'interno di un terminale, oppure come comando passato a `argvus tui-terminal --term kitty -- ...`.
+`argvus tui-terminal --frame TITLE FOOTER COMMAND [ARG...]` esegue un comando interattivo all'interno del frame terminale condiviso ARGVUS. Ctrl+E chiude il frame; il chiamante fornisce il footer localizzato. Usa questo all'interno di un terminale, oppure come comando passato a `argvus tui-terminal --term kitty -- ...`. Il frame cattura il mouse solo mentre il comando richiede la segnalazione del mouse. Altrimenti il mouse resta al terminale, quindi il testo può essere selezionato e copiato con il mouse (Ctrl+Maiusc+C nella finestra AI Agents), e la rotella arriva al comando come tasti freccia. Quando il comando richiede la segnalazione del mouse, il frame inoltra clic, trascinamenti ed eventi della rotella.
 
 `argvus tui-terminal --term kitty --profile ai-agents` utilizza una configurazione Kitty dedicata con schede nascoste e solo scorciatoie per gli appunti. Il chiamante fornisce il comando e il titolo; la posizione della finestra è gestita dalla regola Hyprland per la classe `argvus-ai`.
 

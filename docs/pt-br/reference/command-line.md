@@ -140,7 +140,7 @@ O setup valida todas as opções antes de alterar qualquer coisa. Nomes de app i
 
 Abra **Área de trabalho e entrada > Monitores > Luz noturna** ou execute `argvus control-center displays night-light`. Configure temperatura, ativação manual e horários locais por `argvus config display night-light`. Veja [Luz noturna](/pt/docs/user-guide/night-light/) para comandos, estado e requisitos de runtime.
 
-`argvus tui-terminal --frame TITULO RODAPE COMANDO [ARG...]` executa um comando interativo na moldura ARGVUS. Ctrl+E fecha a moldura; o chamador fornece o rodapé traduzido. Use dentro de um terminal ou como comando de `argvus tui-terminal --term kitty -- ...`.
+`argvus tui-terminal --frame TITULO RODAPE COMANDO [ARG...]` executa um comando interativo na moldura ARGVUS. Ctrl+E fecha a moldura; o chamador fornece o rodapé traduzido. Use dentro de um terminal ou como comando de `argvus tui-terminal --term kitty -- ...`. A moldura captura o mouse apenas enquanto o comando solicita o relatório do mouse. Caso contrário, o mouse fica com o terminal: o texto pode ser selecionado e copiado com o mouse (Ctrl+Shift+C na janela do AI Agents), e a roda chega ao comando como teclas de seta. Quando o comando solicita o relatório do mouse, a moldura repassa cliques, arrastos e eventos da roda.
 
 `argvus tui-terminal --term kitty --profile ai-agents` usa uma configuração Kitty dedicada com abas ocultas e somente atalhos de clipboard. O chamador fornece o comando e o título; a regra Hyprland da classe `argvus-ai` controla o posicionamento.
 

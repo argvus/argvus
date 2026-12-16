@@ -137,7 +137,7 @@ argvus setup --copy <app> --dry-run
 
 「デスクトップと入力 > ディスプレイ > ナイトライト」を開くか、`argvus control-center displays night-light`を実行してください。温度、手動起動、および固定ローカルスケジュールは`argvus config display night-light`で設定できます。[Night Light](/docs/user-guide/night-light/)でコマンド、状態、および実行時要件を参照してください。
 
-`argvus tui-terminal --frame TITLE FOOTER COMMAND [ARG...]`は、共有されたARGVUSターミナルフレーム内でインタラクティブなコマンドを実行します。Ctrl+Eでフレームを閉じます。呼び出し元がローカライズされたフッターを提供します。これはターミナル内で使用するか、`argvus tui-terminal --term kitty -- ...`に渡されるコマンドとして使用します。
+`argvus tui-terminal --frame TITLE FOOTER COMMAND [ARG...]`は、共有されたARGVUSターミナルフレーム内でインタラクティブなコマンドを実行します。Ctrl+Eでフレームを閉じます。呼び出し元がローカライズされたフッターを提供します。これはターミナル内で使用するか、`argvus tui-terminal --term kitty -- ...`に渡されるコマンドとして使用します。 フレームは、コマンドがマウスレポートを要求している間だけマウスを取り込みます。それ以外では、マウスはターミナルに残るため、マウスでテキストを選択してコピーでき（AI Agentsウィンドウでは Ctrl+Shift+C）、ホイールは矢印キーとしてコマンドに届きます。コマンドがマウスレポートを要求している場合、フレームはクリック、ドラッグ、ホイールのイベントをコマンドに転送します。
 
 `argvus tui-terminal --term kitty --profile ai-agents`は、隠しタブとクリップボードショートカットのみを持つ専用のKitty構成を使用します。呼び出し元がコマンドとタイトルを提供し、ウィンドウの配置はクラス`argvus-ai`のHyprlandルールによって管理されます。
 

@@ -138,7 +138,7 @@ Penyiapan memvalidasi setiap opsi sebelum mengubah apa pun. Nama aplikasi yang t
 
 Buka **Desktop & Input > Tampilan > Lampu Malam** atau jalankan `argvus control-center displays night-light`. Konfigurasikan suhu, aktivasi manual, dan jadwal lokal tetap melalui `argvus config display night-light`. Lihat [Night Light](/docs/user-guide/night-light/) untuk perintah, status, dan persyaratan waktu proses.
 
-`argvus tui-terminal --frame TITLE FOOTER COMMAND [ARG...]` menjalankan perintah interaktif di dalam bingkai terminal ARGVUS bersama. Ctrl+E menutup bingkai; peneleponnya menyediakan footer yang dilokalkan. Gunakan ini di dalam terminal, atau sebagai perintah yang diteruskan ke `argvus tui-terminal --term kitty -- ...`.
+`argvus tui-terminal --frame TITLE FOOTER COMMAND [ARG...]` menjalankan perintah interaktif di dalam bingkai terminal ARGVUS bersama. Ctrl+E menutup bingkai; peneleponnya menyediakan footer yang dilokalkan. Gunakan ini di dalam terminal, atau sebagai perintah yang diteruskan ke `argvus tui-terminal --term kitty -- ...`. Bingkai hanya menangkap mouse selama perintah meminta pelaporan mouse. Jika tidak, terminal tetap memegang mouse, sehingga teks dapat dipilih dan disalin dengan mouse (Ctrl+Shift+C di jendela AI Agents), dan roda mouse diteruskan ke perintah sebagai tombol panah. Saat perintah meminta pelaporan mouse, bingkai meneruskan klik, seret, dan peristiwa roda ke perintah tersebut.
 
 `argvus tui-terminal --term kitty --profile ai-agents` menggunakan konfigurasi Kitty khusus dengan tab tersembunyi dan hanya pintasan clipboard. Penelepon memberikan perintah dan gelar; penempatan jendela ditangani oleh aturan Hyprland untuk kelas `argvus-ai`.
 
