@@ -78,7 +78,8 @@
             "weather": { "enum": ["gui", "tui"] },
             "speech_recognition": { "enum": ["gui", "tui"] },
             "prompt": { "enum": ["gui", "tui"] },
-            "todo": { "enum": ["gui", "tui"] }
+            "todo": { "enum": ["gui", "tui"] },
+            "connect": { "enum": ["gui", "tui"] }
           },
           "additionalProperties": false
         },

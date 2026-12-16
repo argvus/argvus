@@ -67,6 +67,7 @@ pub(super) fn validate_appearance(document: &ConfigDocument) -> ConfigResult<()>
             | "prompt"
             | "ocr"
             | "todo"
+            | "connect"
         ) && matches!(interface.as_str(), Some("gui" | "tui"))
       })
     });

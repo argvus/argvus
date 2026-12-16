@@ -261,6 +261,17 @@ fn parses_appearance_pages() {
     );
   }
 
+  // Offered only when the independent package is installed.
+  assert_eq!(
+    parse(&args(&["appearance", "connect"])).is_ok_and(|route| {
+      route
+        == Some(InitialRoute::Appearance(
+          AppearancePage::ApplicationInterface(Application::Connect),
+        ))
+    }),
+    Application::Connect.is_available()
+  );
+
   assert_eq!(
     parse(&args(&["appearance"])).unwrap(),
     Some(InitialRoute::Appearance(AppearancePage::Home))

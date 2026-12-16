@@ -39,6 +39,10 @@ pub const SEARCH_PAGES: &[(&str, AppearancePage)] = &[
     "appearance/todo",
     AppearancePage::ApplicationInterface(Application::Todo),
   ),
+  (
+    "appearance/connect",
+    AppearancePage::ApplicationInterface(Application::Connect),
+  ),
   ("appearance/summary", AppearancePage::Home),
   ("appearance/themes", AppearancePage::Themes),
   ("appearance/wallpapers", AppearancePage::Wallpapers),
