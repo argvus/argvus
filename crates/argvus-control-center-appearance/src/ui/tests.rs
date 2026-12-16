@@ -623,10 +623,7 @@ fn application_interfaces_hub_lists_all_independent_choices() {
   select(&mut app, Item::ApplicationInterfaces);
   app.handle(KeyCode::Enter);
   for application in crate::model::Application::ALL {
-    let expected = !matches!(
-      application,
-      crate::model::Application::SpeechRecognition | crate::model::Application::Ocr
-    ) || argvus_config_core::keybindings::assistive_tools_available();
+    let expected = application.is_available();
     assert_eq!(
       app
         .page_rows()

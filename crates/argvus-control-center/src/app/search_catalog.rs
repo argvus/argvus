@@ -53,7 +53,7 @@ pub fn build_search_registry(lang: Lang) -> SearchRegistry {
       "appearance.application-interfaces",
       "appearance",
       "control_center.application_interfaces",
-      "launcher clipboard emoji ai agents calculator removable devices snippets web apps gtk tui",
+      "launcher clipboard emoji ai agents calculator removable devices snippets web apps todo tasks gtk tui",
       "appearance/application-interfaces",
     ),
     #[cfg(feature = "appearance")]
@@ -1294,7 +1294,9 @@ pub fn build_search_registry(lang: Lang) -> SearchRegistry {
   {
     let mut model = argvus_control_center_appearance::AppearanceApp::new(lang, Theme::load());
     for &(route, page) in APPEARANCE_PAGES {
-      if route == "appearance/ocr" && !argvus_config_core::keybindings::assistive_tools_available()
+      if let argvus_control_center_appearance::AppearancePage::ApplicationInterface(application) =
+        page
+        && !application.is_available()
       {
         continue;
       }

@@ -139,10 +139,12 @@ pub enum Application {
   SpeechRecognition,
   Ocr,
   PasswordGenerator,
+  /// ARGVUS TODO, an independent package: listed only when it is installed.
+  Todo,
 }
 
 impl Application {
-  pub(crate) const ALL: [Self; 12] = [
+  pub(crate) const ALL: [Self; 13] = [
     Self::Launcher,
     Self::Clipboard,
     Self::Emoji,
@@ -155,7 +157,21 @@ impl Application {
     Self::SpeechRecognition,
     Self::Ocr,
     Self::PasswordGenerator,
+    Self::Todo,
   ];
+
+  /// Whether the application is installed, so that its choice is offered.
+  pub fn is_available(self) -> bool {
+    match self {
+      Self::SpeechRecognition | Self::Ocr => {
+        argvus_config_core::keybindings::assistive_tools_available()
+      }
+      Self::Todo => {
+        argvus_control_center_core::capabilities::resolve_executable("argvus-todo").is_some()
+      }
+      _ => true,
+    }
+  }
 
   pub(crate) fn default_interface(self) -> argvus_config_core::password_generator::Interface {
     use argvus_config_core::password_generator::Interface;
@@ -179,6 +195,7 @@ impl Application {
       Self::WebApps => "/appearance/application_interfaces/web_apps",
       Self::Snippets => "/appearance/application_interfaces/snippets",
       Self::RemovableDevices => "/appearance/application_interfaces/removable_devices",
+      Self::Todo => "/appearance/application_interfaces/todo",
     }
   }
 
@@ -202,6 +219,7 @@ impl Application {
       Self::WebApps => tr(Lang::for_domain(&lang.locale(), "web-apps"), "title"),
       Self::Snippets => tr(lang, "control_center.snippets"),
       Self::Ocr => "ARGVUS OCR",
+      Self::Todo => "ARGVUS TODO",
       Self::SpeechRecognition => tr(
         Lang::for_domain(&lang.locale(), "dictation"),
         "window_title",

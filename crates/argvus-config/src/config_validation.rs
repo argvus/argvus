@@ -66,6 +66,7 @@ pub(super) fn validate_appearance(document: &ConfigDocument) -> ConfigResult<()>
             | "speech_recognition"
             | "prompt"
             | "ocr"
+            | "todo"
         ) && matches!(interface.as_str(), Some("gui" | "tui"))
       })
     });

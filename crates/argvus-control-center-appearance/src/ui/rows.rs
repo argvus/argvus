@@ -393,10 +393,7 @@ impl AppearanceApp {
       AppearancePage::ApplicationStyle => self.application_style_rows(),
       AppearancePage::ApplicationInterfaces => Application::ALL
         .into_iter()
-        .filter(|app| {
-          !matches!(app, Application::SpeechRecognition | Application::Ocr)
-            || argvus_config_core::keybindings::assistive_tools_available()
-        })
+        .filter(|application| application.is_available())
         .map(|application| {
           with_icon(
             Row::value(
