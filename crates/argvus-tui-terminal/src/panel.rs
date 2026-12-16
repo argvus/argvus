@@ -7,7 +7,8 @@ use argvus_tui::{
   terminal_view::TerminalView,
 };
 use crossterm::event::{
-  self, Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseButton, MouseEvent,
+  self, DisableMouseCapture, EnableMouseCapture, Event, KeyCode, KeyEvent, KeyEventKind,
+  KeyModifiers, MouseButton, MouseEvent,
 };
 use portable_pty::{Child, CommandBuilder, MasterPty, PtySize, native_pty_system};
 use ratatui::{
@@ -15,7 +16,7 @@ use ratatui::{
   layout::{Constraint, Layout, Rect},
 };
 use std::{
-  io::{Read, Write},
+  io::{self, Read, Write},
   process::ExitCode,
   sync::mpsc::{self, Receiver},
   thread::{self, JoinHandle},
@@ -151,6 +152,8 @@ fn event_loop(
   options: PanelOptions<'_>,
 ) -> Result<(), String> {
   let mut theme = argvus_theme::LiveTheme::default();
+  // `TerminalGuard` starts with mouse capture on.
+  let mut mouse_captured = true;
   loop {
     theme.refresh();
     if let Some(running) = child.as_mut() {
@@ -164,6 +167,12 @@ fn event_loop(
         .is_some()
       {
         return Ok(());
+      }
+    }
+    if let Some(capture) = mouse_capture_change(mouse_captured, view.mouse_enabled()) {
+      match set_mouse_capture(capture) {
+        Ok(()) => mouse_captured = capture,
+        Err(error) => log::error!("cannot change mouse capture: {error}"),
       }
     }
     terminal
@@ -195,7 +204,7 @@ fn event_loop(
           if let Some(running) = child.as_mut() {
             let terminal_area = terminal.size().map_err(|error| error.to_string())?;
             let content = content_area(Rect::new(0, 0, terminal_area.width, terminal_area.height));
-            if let Some(input) = encode_mouse(mouse, content, view_mouse_enabled(view))
+            if let Some(input) = encode_mouse(mouse, content, view.mouse_enabled())
               && let Err(error) = running.write_input(&input)
             {
               log::error!("{error}");
@@ -313,8 +322,22 @@ fn encode_key(key: KeyEvent) -> Option<Vec<u8>> {
   Some(bytes)
 }
 
-fn view_mouse_enabled(view: &TerminalView) -> bool {
-  view.mouse_enabled()
+/// The mouse capture the frame needs, when it differs from the current one.
+///
+/// The frame captures the mouse only while its child requests mouse reporting.
+/// Otherwise the terminal keeps the mouse: it selects and copies text, and in
+/// the alternate screen it sends the wheel as arrow keys, as it does for the
+/// child run directly.
+fn mouse_capture_change(captured: bool, child_requests: bool) -> Option<bool> {
+  (captured != child_requests).then_some(child_requests)
+}
+
+fn set_mouse_capture(capture: bool) -> io::Result<()> {
+  if capture {
+    crossterm::execute!(io::stdout(), EnableMouseCapture)
+  } else {
+    crossterm::execute!(io::stdout(), DisableMouseCapture)
+  }
 }
 
 fn encode_mouse(event: MouseEvent, area: Rect, enabled: bool) -> Option<Vec<u8>> {
@@ -373,6 +396,33 @@ mod tests {
       KeyCode::Char('e'),
       KeyModifiers::CONTROL
     )));
+  }
+
+  #[test]
+  fn mouse_capture_changes_only_when_the_child_request_differs() {
+    assert_eq!(mouse_capture_change(true, false), Some(false));
+    assert_eq!(mouse_capture_change(false, true), Some(true));
+    assert_eq!(mouse_capture_change(true, true), None);
+    assert_eq!(mouse_capture_change(false, false), None);
+  }
+
+  #[test]
+  fn the_frame_follows_the_mouse_mode_of_its_child() {
+    let mut view = TerminalView::new(10, 40);
+    assert_eq!(
+      mouse_capture_change(true, view.mouse_enabled()),
+      Some(false)
+    );
+    view.process(b"\x1b[?1000h\x1b[?1006h");
+    assert_eq!(
+      mouse_capture_change(false, view.mouse_enabled()),
+      Some(true)
+    );
+    view.process(b"\x1b[?1000l");
+    assert_eq!(
+      mouse_capture_change(true, view.mouse_enabled()),
+      Some(false)
+    );
   }
 
   #[test]
