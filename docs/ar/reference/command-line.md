@@ -34,6 +34,7 @@ description: أمر argvus وأوامره الفرعية والأعلام الم
 | `argvus widget-telemetry block ...` | قيد المعالجة | كتلة القياس عن بعد Taskbar. هذا هو المسار الساخن للشريط. || `argvus widget-telemetry toggle ...` | قيد المعالجة | يقوم بتشغيل وإيقاف كتل القياس عن بعد، وترتيبها. |
 | `argvus game-snake` | خاص قابل للتنفيذ | لعبة Snake الطرفية، من مشروع `argvus-game-snake` المستقل، حزمة اختيارية. خارج المحطة يتم فتح واحدة. |
 | `argvus connect` | خاص قابل للتنفيذ | ARGVUS Connect، وهو Google Drive كمجلد للقراءة فقط، من الحزمة المستقلة `argvus-connect`، وهي حزمة اختيارية. إذا لم تكن مثبتة، يتوقف الأمر ويعرض طريقة تثبيتها (`sudo pacman -S argvus-connect`). الصيغ: `argvus connect [--gui\|--tui\|status\|login\|logout\|mount\|unmount\|sync]`. |
+| `argvus todo` | خاص قابل للتنفيذ | ARGVUS TODO، مدير مهام محلي (مشاريع وأقسام ومهام) مع نافذة GTK وواجهة TUI، من الحزمة المستقلة `argvus-todo`، وهي حزمة اختيارية. إذا لم تكن مثبتة، يتوقف الأمر ويعرض طريقة تثبيتها (`sudo pacman -S argvus-todo`). الصيغ: `argvus todo [--gui\|--tui\|quick-add\|backup\|backups\|verify\|restore\|export-json\|import-json]`. تُمرَّر جميع الوسائط دون تغيير. |
 | `argvus control-center [page]` | مساعد (تطبيق المحطة) | يفتح مركز التحكم، أو يركز على النافذة المفتوحة بالفعل. |
 | `argvus welcome [--if-needed]` | المرسل → مركز التحكم | يفتح صفحة الترحيب المدمجة في مركز التحكم. يتم فتح `--if-needed` مرة واحدة ما لم يتم تسجيل التقدم لكل مستخدم والذي تم بالفعل عرض الترحيب أو إكماله أو رفضه. |
 | `argvus taskbar-calendar [args]` | تطبيق GTK 4 | الإعدادات الافتراضية هي `toggle`. |

@@ -21,6 +21,7 @@ description: مسؤوليات حزمة ARGVUS.
 | `argvus-launcher` | تكوين قاذفة ونقاط الدخول. || `argvus-app-profiles` | ملفات تعريف البيانات فقط للتطبيقات الطرفية المجمعة. |
 | `argvus-portal` | بوابة XDG والإعدادات الافتراضية لـ Wayland/DBus. |
 | `argvus-theme-*` | حزمة اختيارية واحدة لكل مجموعة سمات رسمية. || `argvus-game-snake`, `argvus-games` | خياري. الأفعى هو مشروع مستقل. يقوم `argvus-games` بتجميع الألعاب الاختيارية. |
+| `argvus-todo` | خياري. ARGVUS TODO مشروع مستقل؛ يشغّله `argvus todo`. |
 
 ## الحزم المستبدلة`argvus` declares `replaces`, `conflicts` and `provides`     :ﺔﻤﻴﺘﻳ ﺕﺎﻔﻠﻤﻛ ﺎﻬﺗﺎﻔﻠﻣ ﻰﻘﺒﺗ ﻻ﻿ﻭ ﺎﻬﻠﻳﺰﺗ ﺔﻴﻗﺮﺘﻟﺍ ﻥﺈﻓ ﺍﺬﻟ ،ﺎﻬﺒﻋﻮﺘﺳﺍ ﻲﺘﻟﺍ ﻡﺰﺤﻠﻟ
 

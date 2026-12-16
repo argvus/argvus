@@ -34,6 +34,7 @@ description: argvus 命令、它的子命令、为键绑定保留的标志，以
 | `argvus widget-telemetry toggle ...` | 进行中 | 切换遥测模块的开关及其顺序。|
 | `argvus game-snake` | 私有可执行文件 | 终端贪吃蛇游戏，来自独立的 `argvus-game-snake` 项目，可选安装包。在终端外运行时会打开一个终端。 |
 | `argvus connect` | 私有可执行文件 | ARGVUS Connect，以只读文件夹形式提供的 Google 云端硬盘，来自独立的 `argvus-connect` 软件包，可选安装。未安装时，命令会停止并显示安装方法（`sudo pacman -S argvus-connect`）。形式：`argvus connect [--gui\|--tui\|status\|login\|logout\|mount\|unmount\|sync]`。 |
+| `argvus todo` | 私有可执行文件 | ARGVUS TODO，本地优先的任务管理器（项目、分区和任务），提供 GTK 窗口和 TUI，来自独立的 `argvus-todo` 软件包，可选安装。未安装时，命令会停止并显示安装方法（`sudo pacman -S argvus-todo`）。形式：`argvus todo [--gui\|--tui\|quick-add\|backup\|backups\|verify\|restore\|export-json\|import-json]`。所有参数都会原样转发。 |
 | `argvus control-center [page]` | 辅助程序（终端应用） | 打开控制中心，或聚焦已打开的窗口。 |
 | `argvus welcome [--if-needed]` | 调度器 → 控制中心 | 打开控制中心的集成欢迎页面。`--if-needed` 只会打开一次，除非每个用户的记录显示欢迎页面已显示、已完成或已关闭。 |
 | `argvus taskbar-calendar [args]` | GTK 4 应用 | 默认使用 `toggle`。 |

@@ -23,6 +23,7 @@ description: Trách nhiệm của gói ARGVUS.
 | `argvus-portal` | Cổng XDG và các giá trị mặc định của Wayland/DBus. |
 | `argvus-theme-*` | Một gói tùy chọn cho mỗi nhóm chủ đề chính thức. |
 | `argvus-game-snake`, `argvus-games` | Không bắt buộc. Snake là một dự án độc lập; `argvus-games` nhóm các trò chơi tùy chọn. |
+| `argvus-todo` | Không bắt buộc. ARGVUS TODO là một dự án độc lập; `argvus todo` khởi chạy dự án này. |
 
 ## Gói thay thế
 

@@ -23,6 +23,7 @@ description: Responsabilidades del paquete ARGVUS.
 | `argvus-portal` | Portal XDG y valores predeterminados de Wayland/DBus. |
 | `argvus-theme-*` | Un paquete opcional por familia de temas oficial. |
 | `argvus-game-snake`, `argvus-games` | Opcional. Snake es un proyecto independiente; `argvus-games` agrupa los juegos opcionales. |
+| `argvus-todo` | Opcional. ARGVUS TODO es un proyecto independiente; `argvus todo` lo inicia. |
 
 ## Paquetes reemplazados
 

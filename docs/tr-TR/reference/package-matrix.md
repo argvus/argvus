@@ -23,6 +23,7 @@ description: ARGVUS paketinin sorumlulukları.
 | `argvus-portal` | XDG portalı ve Wayland/DBus varsayılanları. |
 | `argvus-theme-*` | Resmi tema ailesi başına bir isteğe bağlı paket. |
 | `argvus-game-snake`, `argvus-games` | İsteğe bağlı. Snake bağımsız bir projedir; `argvus-games` isteğe bağlı oyunları gruplandırır. |
+| `argvus-todo` | İsteğe bağlı. ARGVUS TODO bağımsız bir projedir; `argvus todo` onu başlatır. |
 
 ## Değiştirilen paketler
 

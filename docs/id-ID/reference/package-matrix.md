@@ -23,6 +23,7 @@ description: tanggung jawab paket ARGVUS.
 | `argvus-portal` | Portal XDG dan default Wayland/DBus. |
 | `argvus-theme-*` | Satu paket opsional per kelompok tema resmi. |
 | `argvus-game-snake`, `argvus-games` | Opsional. Snake adalah proyek independen; `argvus-games` mengelompokkan game opsional. |
+| `argvus-todo` | Opsional. ARGVUS TODO adalah proyek independen; `argvus todo` menjalankannya. |
 
 ## Paket yang diganti
 

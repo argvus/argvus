@@ -23,6 +23,7 @@ description: ARGVUS package responsibilities.
 | `argvus-portal` | XDG portal and Wayland/DBus defaults. |
 | `argvus-theme-*` | One optional package per official theme family. |
 | `argvus-game-snake`, `argvus-games` | Optional. Snake is an independent project; `argvus-games` groups the optional games. |
+| `argvus-todo` | Optional. ARGVUS TODO is an independent project; `argvus todo` starts it. |
 
 ## Replaced packages
 

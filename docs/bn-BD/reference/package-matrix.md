@@ -23,6 +23,7 @@ description: ARGVUS প্যাকেজ দায়িত্ব।
 | `argvus-portal` | XDG পোর্টাল এবং Wayland/DBus ডিফল্ট। |
 | `argvus-theme-*` | অফিসিয়াল থিম পরিবার প্রতি একটি ঐচ্ছিক প্যাকেজ। |
 | `argvus-game-snake `, ` argvus-games ` | ঐচ্ছিক। স্নেক একটি স্বাধীন প্রকল্প; ` argvus-games` ঐচ্ছিক গেমগুলিকে গোষ্ঠীভুক্ত করে৷ |
+| `argvus-todo` | ঐচ্ছিক। ARGVUS TODO একটি স্বাধীন প্রকল্প; `argvus todo` এটি চালু করে। |
 
 ## প্রতিস্থাপিত প্যাকেজ
 

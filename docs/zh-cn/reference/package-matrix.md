@@ -23,6 +23,7 @@ description: ARGVUS 包的职责。
 | `argvus-portal` | XDG 入口和 Wayland/DBus 默认设置。 |
 | `argvus-theme-*` | 每个官方主题系列的一个可选软件包。 |
 | `argvus-game-snake`, `argvus-games` | 可选的。Snake 是一个独立项目；`argvus-games` 将可选游戏组合在一起。 |
+| `argvus-todo` | 可选的。ARGVUS TODO 是一个独立项目；`argvus todo` 用于启动它。 |
 
 ## 替换的软件包
 

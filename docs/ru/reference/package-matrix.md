@@ -23,6 +23,7 @@ description: Обязанности пакета ARGVUS.
 | `argvus-portal` | Портал XDG и настройки по умолчанию для Wayland/DBus. |
 | `argvus-theme-*` | Один дополнительный пакет на каждую официальную тему. |
 | `argvus-game-snake`, `argvus-games` | Дополнительно. Snake — независимый проект; `argvus-games` объединяет дополнительные игры. |
+| `argvus-todo` | Дополнительно. ARGVUS TODO — независимый проект; `argvus todo` его запускает. |
 
 ## Заменённые пакеты
 
