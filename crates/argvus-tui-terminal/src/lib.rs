@@ -5,6 +5,7 @@
 //! Usage: argvus-tui-terminal [--class C] [--term T] [--profile P] [--title TITLE] [--tab-title TITLE] [--materialize-kitty] [--] COMMAND...
 
 mod messages;
+mod mouse;
 mod panel;
 
 use argvus_tui_terminal_core::font::FontState;

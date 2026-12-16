@@ -1,5 +1,6 @@
 //! Shared framed terminal for interactive child commands.
 
+use crate::mouse::{self as frame_mouse, Selection, Wheel};
 use argvus_theme::Theme;
 use argvus_tui::{
   chrome::{draw_live_footer, draw_live_header},
@@ -7,16 +8,16 @@ use argvus_tui::{
   terminal_view::TerminalView,
 };
 use crossterm::event::{
-  self, DisableMouseCapture, EnableMouseCapture, Event, KeyCode, KeyEvent, KeyEventKind,
-  KeyModifiers, MouseButton, MouseEvent,
+  self, Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseButton, MouseEvent,
+  MouseEventKind,
 };
 use portable_pty::{Child, CommandBuilder, MasterPty, PtySize, native_pty_system};
 use ratatui::{
   Frame,
-  layout::{Constraint, Layout, Rect},
+  layout::{Constraint, Layout, Position, Rect},
 };
 use std::{
-  io::{self, Read, Write},
+  io::{Read, Write},
   process::ExitCode,
   sync::mpsc::{self, Receiver},
   thread::{self, JoinHandle},
@@ -131,7 +132,11 @@ fn run_panel(
     .size()
     .map_err(|error| format!("cannot read terminal size: {error}"))?;
   let initial_area = content_area(Rect::new(0, 0, initial_size.width, initial_size.height));
-  let mut view = TerminalView::new(initial_area.height, initial_area.width);
+  let mut view = TerminalView::with_scrollback(
+    initial_area.height,
+    initial_area.width,
+    frame_mouse::HISTORY_LINES,
+  );
   let mut child = Some(RunningChild::spawn(program, arguments, initial_area)?);
   let result = event_loop(
     terminal,
@@ -152,8 +157,9 @@ fn event_loop(
   options: PanelOptions<'_>,
 ) -> Result<(), String> {
   let mut theme = argvus_theme::LiveTheme::default();
-  // `TerminalGuard` starts with mouse capture on.
-  let mut mouse_captured = true;
+  // Text selected with the mouse and the text it covered in the last frame.
+  let mut selection = None::<Selection>;
+  let mut selected_text = String::new();
   loop {
     theme.refresh();
     if let Some(running) = child.as_mut() {
@@ -169,14 +175,17 @@ fn event_loop(
         return Ok(());
       }
     }
-    if let Some(capture) = mouse_capture_change(mouse_captured, view.mouse_enabled()) {
-      match set_mouse_capture(capture) {
-        Ok(()) => mouse_captured = capture,
-        Err(error) => log::error!("cannot change mouse capture: {error}"),
-      }
-    }
     terminal
-      .draw(|frame| draw(frame, view, options.title, options.footer, &theme))
+      .draw(|frame| {
+        selected_text = draw(
+          frame,
+          view,
+          options.title,
+          options.footer,
+          &theme,
+          selection.as_ref(),
+        );
+      })
       .map_err(|error| format!("cannot render child command panel: {error}"))?;
     if event::poll(EVENT_POLL).map_err(|error| format!("cannot read TUI events: {error}"))? {
       match event::read().map_err(|error| format!("cannot read TUI event: {error}"))? {
@@ -184,6 +193,7 @@ fn event_loop(
           if closes_panel(key) {
             return Ok(());
           }
+          back_to_live(view, &mut selection);
           if let (Some(running), Some(input)) = (child.as_mut(), encode_key(key))
             && let Err(error) = running.write_input(&input)
           {
@@ -192,6 +202,7 @@ fn event_loop(
           }
         }
         Event::Paste(text) => {
+          back_to_live(view, &mut selection);
           if let Some(running) = child.as_mut() {
             if view.bracketed_paste() {
               running.write_input(format!("\x1b[200~{text}\x1b[201~").as_bytes())?;
@@ -201,14 +212,19 @@ fn event_loop(
           }
         }
         Event::Mouse(mouse) => {
-          if let Some(running) = child.as_mut() {
-            let terminal_area = terminal.size().map_err(|error| error.to_string())?;
-            let content = content_area(Rect::new(0, 0, terminal_area.width, terminal_area.height));
-            if let Some(input) = encode_mouse(mouse, content, view.mouse_enabled())
+          let terminal_area = terminal.size().map_err(|error| error.to_string())?;
+          let content = content_area(Rect::new(0, 0, terminal_area.width, terminal_area.height));
+          if view.mouse_enabled() {
+            // The command handles the mouse itself.
+            back_to_live(view, &mut selection);
+            if let Some(running) = child.as_mut()
+              && let Some(input) = encode_mouse(mouse, content, true)
               && let Err(error) = running.write_input(&input)
             {
               log::error!("{error}");
             }
+          } else {
+            handle_mouse(mouse, content, view, child, &mut selection, &selected_text);
           }
         }
         Event::Resize(_, _) => {
@@ -229,18 +245,95 @@ fn event_loop(
   }
 }
 
-fn draw(frame: &mut Frame, view: &TerminalView, title: &str, footer: &str, theme: &Theme) {
+/// Returns to the live screen and drops the selection, as a terminal does
+/// when a key is typed.
+fn back_to_live(view: &mut TerminalView, selection: &mut Option<Selection>) {
+  view.set_scrollback(0);
+  *selection = None;
+}
+
+/// The mouse for a command without mouse reporting: the wheel scrolls (see
+/// [`frame_mouse::wheel`]) and a left-button drag selects text, copied when
+/// the button is released.
+fn handle_mouse(
+  mouse: MouseEvent,
+  content: Rect,
+  view: &mut TerminalView,
+  child: &mut Option<RunningChild>,
+  selection: &mut Option<Selection>,
+  selected_text: &str,
+) {
+  let at = Position::new(mouse.column, mouse.row);
+  match mouse.kind {
+    MouseEventKind::ScrollUp | MouseEventKind::ScrollDown => {
+      *selection = None;
+      let up = mouse.kind == MouseEventKind::ScrollUp;
+      match frame_mouse::wheel(
+        view.alternate_screen(),
+        view.application_cursor(),
+        view.scrollback(),
+        up,
+      ) {
+        Wheel::History(lines) => view.set_scrollback(lines),
+        Wheel::Input(input) => {
+          if let Some(running) = child.as_mut()
+            && let Err(error) = running.write_input(&input)
+          {
+            log::error!("{error}");
+          }
+        }
+      }
+    }
+    MouseEventKind::Down(MouseButton::Left) => {
+      *selection = content.contains(at).then(|| Selection::start(at));
+    }
+    MouseEventKind::Drag(MouseButton::Left) => {
+      if let Some(current) = selection.as_mut().filter(|current| current.dragging) {
+        current.extend(at, content);
+      }
+    }
+    MouseEventKind::Up(MouseButton::Left) => {
+      if let Some(current) = selection.as_mut()
+        && current.dragging
+      {
+        current.dragging = false;
+        if current.is_empty() {
+          *selection = None;
+        } else if let Err(error) = frame_mouse::copy(selected_text) {
+          log::error!("cannot copy the selection: {error}");
+        }
+      }
+    }
+    _ => {}
+  }
+}
+
+/// Draws the frame and returns the text under `selection`.
+fn draw(
+  frame: &mut Frame,
+  view: &TerminalView,
+  title: &str,
+  footer: &str,
+  theme: &Theme,
+  selection: Option<&Selection>,
+) -> String {
   let areas = Layout::vertical([
     Constraint::Length(3),
     Constraint::Min(1),
     Constraint::Length(1),
   ])
   .split(frame.area());
-  let live_status: Option<String> = None;
+  // While the history is scrolled, the header shows how far back it is.
+  let history = view.scrollback();
+  let live_status = (history > 0).then(|| format!("↑ {history}"));
   draw_live_header(frame, areas[0], theme, title, live_status.as_deref());
   view.render(frame, areas[1], theme);
   view.render_cursor(frame, areas[1]);
+  let selected = selection.map_or_else(String::new, |selection| {
+    frame_mouse::highlight(frame.buffer_mut(), areas[1], selection)
+  });
   draw_live_footer(frame, areas[2], theme, footer);
+  selected
 }
 
 fn content_area(area: Rect) -> Rect {
@@ -322,24 +415,6 @@ fn encode_key(key: KeyEvent) -> Option<Vec<u8>> {
   Some(bytes)
 }
 
-/// The mouse capture the frame needs, when it differs from the current one.
-///
-/// The frame captures the mouse only while its child requests mouse reporting.
-/// Otherwise the terminal keeps the mouse: it selects and copies text, and in
-/// the alternate screen it sends the wheel as arrow keys, as it does for the
-/// child run directly.
-fn mouse_capture_change(captured: bool, child_requests: bool) -> Option<bool> {
-  (captured != child_requests).then_some(child_requests)
-}
-
-fn set_mouse_capture(capture: bool) -> io::Result<()> {
-  if capture {
-    crossterm::execute!(io::stdout(), EnableMouseCapture)
-  } else {
-    crossterm::execute!(io::stdout(), DisableMouseCapture)
-  }
-}
-
 fn encode_mouse(event: MouseEvent, area: Rect, enabled: bool) -> Option<Vec<u8>> {
   if !enabled
     || event.column < area.x
@@ -396,33 +471,6 @@ mod tests {
       KeyCode::Char('e'),
       KeyModifiers::CONTROL
     )));
-  }
-
-  #[test]
-  fn mouse_capture_changes_only_when_the_child_request_differs() {
-    assert_eq!(mouse_capture_change(true, false), Some(false));
-    assert_eq!(mouse_capture_change(false, true), Some(true));
-    assert_eq!(mouse_capture_change(true, true), None);
-    assert_eq!(mouse_capture_change(false, false), None);
-  }
-
-  #[test]
-  fn the_frame_follows_the_mouse_mode_of_its_child() {
-    let mut view = TerminalView::new(10, 40);
-    assert_eq!(
-      mouse_capture_change(true, view.mouse_enabled()),
-      Some(false)
-    );
-    view.process(b"\x1b[?1000h\x1b[?1006h");
-    assert_eq!(
-      mouse_capture_change(false, view.mouse_enabled()),
-      Some(true)
-    );
-    view.process(b"\x1b[?1000l");
-    assert_eq!(
-      mouse_capture_change(true, view.mouse_enabled()),
-      Some(false)
-    );
   }
 
   #[test]

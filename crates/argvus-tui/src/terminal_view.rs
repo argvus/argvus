@@ -80,6 +80,12 @@ impl TerminalView {
     self.parser.screen().mouse_protocol_mode() != vt100::MouseProtocolMode::None
   }
 
+  /// Whether the child draws on the alternate screen, as full-screen
+  /// programs do.
+  pub fn alternate_screen(&self) -> bool {
+    self.parser.screen().alternate_screen()
+  }
+
   /// Whether pasted text must be delimited for the embedded application.
   pub fn bracketed_paste(&self) -> bool {
     self.parser.screen().bracketed_paste()
