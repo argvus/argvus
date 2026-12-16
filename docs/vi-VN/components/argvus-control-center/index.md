@@ -723,6 +723,7 @@ Chuyển giữa GTK và TUI ngay trong danh sách.
 
 - Control Center → Diện mạo → Kiểu ứng dụng → Giao diện ứng dụng → **Đặc vụ** · GTK / TUI · `argvus control-center appearance ai-agents`
 - Control Center → Diện mạo → Kiểu ứng dụng → Giao diện ứng dụng → **Thiết bị gỡ bỏ được** · GTK / TUI · `argvus control-center appearance removable-devices`
+- Control Center → Diện mạo → Kiểu ứng dụng → Giao diện ứng dụng → **ARGVUS TODO** · GTK / TUI · `argvus control-center appearance todo` (chỉ hiển thị khi gói độc lập `argvus-todo` đã được cài đặt)
 
 ## Giao diện ứng dụng
 

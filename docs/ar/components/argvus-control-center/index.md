@@ -732,6 +732,7 @@ Quickshell: `launcher/Theme.qml`
 
 - Control Center → الإفادات → نموذج التطبيق → واجهات التطبيقات → **AIالعميلات** · GTK / TUI · `argvus control-center appearance ai-agents`
 - Control Center → الإفادات → نموذج التطبيق → واجهات التطبيقات → **أجهزة نقل** · GTK / TUI · `argvus control-center appearance removable-devices`
+- Control Center → الإفادات → نموذج التطبيق → واجهات التطبيقات → **ARGVUS TODO** · GTK / TUI · `argvus control-center appearance todo` (تظهر فقط عند تثبيت الحزمة المستقلة `argvus-todo`)
 
 ## واجهات التطبيقات
 

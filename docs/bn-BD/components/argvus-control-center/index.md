@@ -666,6 +666,7 @@ Quickshell: `launcher/Theme.qml`
 
 - Control Center → চেহারা → অ্যাপ্লিকেশনের বিন্যাস → অ্যাপ্লিকেশনের ইন্টারফেস → **এজেন্টরা** · GTK / TUI · `argvus control-center appearance ai-agents`
 - Control Center → চেহারা → অ্যাপ্লিকেশনের বিন্যাস → অ্যাপ্লিকেশনের ইন্টারফেস → **অপসারণযোগ্য ডিভাইস** · GTK / TUI · `argvus control-center appearance removable-devices`
+- Control Center → চেহারা → অ্যাপ্লিকেশনের বিন্যাস → অ্যাপ্লিকেশনের ইন্টারফেস → **ARGVUS TODO** · GTK / TUI · `argvus control-center appearance todo` (স্বতন্ত্র `argvus-todo` প্যাকেজ ইনস্টল করা থাকলেই এটি তালিকায় দেখা যায়)
 
 ## অ্যাপ্লিকেশনের ইন্টারফেস
 

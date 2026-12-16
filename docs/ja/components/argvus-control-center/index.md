@@ -664,6 +664,7 @@ Dock 設定の外観で **ARGVUS Dark** または **ARGVUS Light** を選びま�
 
 - Control Center → 外観 → 申請スタイル → アプリケーションのインターフェース → **AIエージェント** · GTK / TUI · `argvus control-center appearance ai-agents`
 - Control Center → 外観 → 申請スタイル → アプリケーションのインターフェース → **リムーバブルデバイス** · GTK / TUI · `argvus control-center appearance removable-devices`
+- Control Center → 外観 → 申請スタイル → アプリケーションのインターフェース → **ARGVUS TODO** · GTK / TUI · `argvus control-center appearance todo` （独立パッケージ `argvus-todo` がインストールされている場合のみ表示されます）
 
 ## アプリケーションのインターフェース
 

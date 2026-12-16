@@ -716,6 +716,7 @@ GTK ile TUI arasında doğrudan listeden geçiş yapın.
 
 - Control Center → Görünüm görünümü → Uygulama Style → Uygulama arayüzleri → **AI Agents** · GTK / TUI · `argvus control-center appearance ai-agents`
 - Control Center → Görünüm görünümü → Uygulama Style → Uygulama arayüzleri → **Yeniden taşınma cihazları** · GTK / TUI · `argvus control-center appearance removable-devices`
+- Control Center → Görünüm görünümü → Uygulama Style → Uygulama arayüzleri → **ARGVUS TODO** · GTK / TUI · `argvus control-center appearance todo` (yalnızca bağımsız `argvus-todo` paketi kuruluysa listelenir)
 
 ## Uygulama arayüzleri
 

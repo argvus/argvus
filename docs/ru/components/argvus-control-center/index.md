@@ -656,6 +656,7 @@ Quickshell: `launcher/Theme.qml`
 
 - Control Center → Внешний вид → Стиль приложения → Интерфейсы приложений → **ИИ-агенты** · GTK / TUI · `argvus control-center appearance ai-agents`
 - Control Center → Внешний вид → Стиль приложения → Интерфейсы приложений → **Съемные устройства** · GTK / TUI · `argvus control-center appearance removable-devices`
+- Control Center → Внешний вид → Стиль приложения → Интерфейсы приложений → **ARGVUS TODO** · GTK / TUI · `argvus control-center appearance todo` (показывается только при установленном независимом пакете `argvus-todo`)
 
 ## Интерфейсы приложений
 
