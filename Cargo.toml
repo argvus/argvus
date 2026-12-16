@@ -80,20 +80,17 @@ members = [
 version = "0.1.0"
 edition = "2024"
 license = "GPL-3.0-only"
-rust-version = "1.100"
+rust-version = "1.100.1"
 authors = ["ARGVUS"]
 repository = "https://github.com/argvus/argvus"
-homepage = "https://github.com/argvus/argvus"
+homepage = "https://argvus.orbitbits.com"
 description = "ARGVUS desktop: command dispatcher and shared Rust crates"
 
 [workspace.dependencies]
 argvus-launcher-core = { path = "crates/argvus-launcher-core" }
 anyhow = "1.0"
-argvus-accounts = { version = "0.1.0", path = "crates/argvus-accounts" }
 argvus-accounts-core = { version = "0.1.0", path = "crates/argvus-accounts-core" }
-argvus-cli = { version = "0.1.0", path = "crates/argvus-cli" }
 argvus-config = { version = "0.1.0", path = "crates/argvus-config" }
-argvus-control-center = { version = "0.1.0", path = "crates/argvus-control-center" }
 argvus-control-center-about = { version = "0.1.0", path = "crates/argvus-control-center-about" }
 argvus-control-center-appearance = { version = "0.1.0", path = "crates/argvus-control-center-appearance" }
 argvus-control-center-apps = { version = "0.1.0", path = "crates/argvus-control-center-apps" }
@@ -113,24 +110,20 @@ argvus-control-center-session = { version = "0.1.0", path = "crates/argvus-contr
 argvus-control-center-settings = { version = "0.1.0", path = "crates/argvus-control-center-settings" }
 argvus-control-center-snapshot = { version = "0.1.0", path = "crates/argvus-control-center-snapshot" }
 argvus-control-center-storage = { version = "0.1.0", path = "crates/argvus-control-center-storage" }
-argvus-du = { version = "0.1.0", path = "crates/argvus-du" }
 argvus-i18n = { package = "argvus-i18n-core", version = "0.1.0", path = "crates/argvus-i18n-core" }
 argvus-i18n-cli = { version = "0.1.0", package = "argvus-i18n", path = "crates/argvus-i18n" }
 argvus-i18n-core = { version = "0.1.0", path = "crates/argvus-i18n-core" }
 argvus-keys = { version = "0.1.0", path = "crates/argvus-keys" }
 argvus-keys-core = { version = "0.1.0", path = "crates/argvus-keys-core" }
-argvus-loading-theme = { version = "0.1.0", path = "crates/argvus-loading-theme" }
 argvus-loading-theme-core = { version = "0.1.0", path = "crates/argvus-loading-theme-core" }
 argvus-network-commands = { version = "0.1.0", path = "crates/argvus-network-commands" }
 argvus-network-core = { version = "0.1.0", path = "crates/argvus-network-core" }
 argvus-projects = { version = "0.1.0", path = "crates/argvus-projects" }
 argvus-projects-core = { version = "0.1.0", path = "crates/argvus-projects-core" }
-argvus-removable-devices = { version = "0.1.0", path = "crates/argvus-removable-devices" }
 argvus-runtime = { version = "0.1.0", path = "crates/argvus-runtime" }
 argvus-system = { version = "0.1.0", path = "crates/argvus-system" }
 argvus-system-monitor = { version = "0.1.0", path = "crates/argvus-system-monitor" }
 argvus-system-monitor-core = { version = "0.1.0", path = "crates/argvus-system-monitor-core" }
-argvus-taskbar-calendar = { version = "0.1.0", path = "crates/argvus-taskbar-calendar" }
 argvus-taskbar-popup = { version = "0.1.0", path = "crates/argvus-taskbar-popup" }
 argvus-terminal = { version = "0.1.0", path = "crates/argvus-terminal" }
 argvus-terminal-core = { version = "0.1.0", path = "crates/argvus-terminal-core" }
