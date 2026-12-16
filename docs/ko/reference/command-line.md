@@ -137,7 +137,7 @@ argvus setup --copy <app> --dry-run
 
 데스크탑 및 입력 > 디스플레이 > 나이트 라이트를 열거나 `argvus control-center displays night-light`를 실행하십시오. `argvus config display night-light`를 통해 색온도, 수동 활성화 및 고정 로컬 일정을 구성할 수 있습니다. 명령, 상태 및 실행 요구 사항에 대해서는 [나이트 라이트](/docs/user-guide/night-light/)를 참조하십시오.
 
-`argvus tui-terminal --frame TITLE FOOTER COMMAND [ARG...]`는 공유된 ARGVUS 터미널 프레임 안에서 인터랙티브 명령을 실행합니다. Ctrl+E를 눌러 프레임을 닫을 수 있으며, 호출자가 현지화된 푸터를 제공합니다. 이를 터미널 안에서 사용하거나 `argvus tui-terminal --term kitty -- ...`에 전달되는 명령으로 사용하십시오. 프레임은 명령이 마우스 보고를 요청하는 동안에만 마우스를 캡처합니다. 그 외에는 마우스가 터미널에 남아 있어 마우스로 텍스트를 선택하고 복사할 수 있으며(AI Agents 창에서 Ctrl+Shift+C), 마우스 휠은 화살표 키로 명령에 전달됩니다. 명령이 마우스 보고를 요청하면 프레임은 클릭, 드래그, 휠 이벤트를 명령에 전달합니다.
+`argvus tui-terminal --frame TITLE FOOTER COMMAND [ARG...]`는 공유된 ARGVUS 터미널 프레임 안에서 인터랙티브 명령을 실행합니다. Ctrl+E를 눌러 프레임을 닫을 수 있으며, 호출자가 현지화된 푸터를 제공합니다. 이를 터미널 안에서 사용하거나 `argvus tui-terminal --term kitty -- ...`에 전달되는 명령으로 사용하십시오. 프레임은 항상 마우스를 캡처하며 10,000줄의 기록을 유지합니다. 명령이 마우스 보고를 요청하면 프레임은 클릭, 드래그, 휠 이벤트를 명령에 전달합니다. 그 외에는 메인 화면의 명령에 대해 휠이 프레임의 기록을 스크롤하고(헤더에 뒤로 스크롤한 줄 수 ↑ N이 표시됨), 전체 화면 명령에는 화살표 키를 보냅니다. 왼쪽 버튼 드래그는 내용 영역의 텍스트를 선택하고 버튼을 놓으면 클립보드에 복사합니다. 키를 입력하거나 붙여넣으면 실시간 화면으로 돌아갑니다.
 
 `argvus tui-terminal --term kitty --profile ai-agents`는 숨겨진 탭과 클립보드 단축키만 있는 전용 Kitty 구성을 사용합니다. 호출자가 명령과 제목을 제공하며, 창 배치는 `argvus-ai` 클래스에 대한 Hyprland 규칙에 의해 처리됩니다.
 

@@ -137,7 +137,7 @@ argvus setup --copy <app> --dry-run
 
 打开 **桌面与输入 > 显示 > 夜间模式** 或运行 `argvus control-center displays night-light`。通过 `argvus config display night-light` 配置色温、手动激活和固定本地计划。有关命令、状态和运行时要求，请参见 [夜间模式](/docs/user-guide/night-light/)。
 
-`argvus tui-terminal --frame TITLE FOOTER COMMAND [ARG...]` 在共享的 ARGVUS 终端框架中运行交互式命令。Ctrl+E 关闭该框架；调用者提供本地化页脚。在终端中使用此命令，或将其作为传递给 `argvus tui-terminal --term kitty -- ...` 的命令。 只有当命令请求鼠标报告时，框架才会捕获鼠标。否则鼠标由终端处理，因此可以用鼠标选择并复制文本（在 AI Agents 窗口中按 Ctrl+Shift+C），滚轮会以方向键的形式传给命令。命令请求鼠标报告时，框架会把点击、拖动和滚轮事件转发给它。
+`argvus tui-terminal --frame TITLE FOOTER COMMAND [ARG...]` 在共享的 ARGVUS 终端框架中运行交互式命令。Ctrl+E 关闭该框架；调用者提供本地化页脚。在终端中使用此命令，或将其作为传递给 `argvus tui-terminal --term kitty -- ...` 的命令。 框架始终捕获鼠标并保留 10,000 行历史。命令请求鼠标报告时，框架会把点击、拖动和滚轮事件转发给它。否则，滚轮会滚动主屏幕上命令的框架历史（标题栏显示 “↑ N”，即向上回滚的行数），并把方向键发送给全屏命令。左键拖动会选择内容区域中的文本，松开按键时复制到剪贴板。键入按键或粘贴会返回实时屏幕。
 
 `argvus tui-terminal --term kitty --profile ai-agents` 使用专用的 Kitty 配置，带隐藏标签页，仅有剪贴板快捷键。调用者提供命令和标题；窗口位置由 `argvus-ai` 类的 Hyprland 规则处理。
 
