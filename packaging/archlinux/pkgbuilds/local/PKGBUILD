@@ -38,6 +38,7 @@ depends=(
 	'argvus-portal'
 	'argvus-power'
     'argvus-todo'
+    'argvus-backup'
 	'argvus-session'
 	'argvus-hyprland'
 	'argvus-launcher'
