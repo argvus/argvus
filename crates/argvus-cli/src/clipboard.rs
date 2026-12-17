@@ -561,14 +561,40 @@ fn connect(window: &gtk::Window, state: &Rc<Clipboard>, wipe: &gtk::Button) {
   window.add_controller(keys);
 }
 
+/// Draws the "clear history" confirmation over `area`, with visible
+/// `Clear history` and `Cancel` choices.
+fn draw_clear_confirmation(
+  frame: &mut ratatui::Frame,
+  area: ratatui::layout::Rect,
+  theme: &argvus_theme::Theme,
+  lang: Lang,
+  state: &argvus_tui::confirm::ConfirmState,
+) {
+  argvus_tui::confirm::draw_confirm(
+    frame,
+    area,
+    theme,
+    argvus_tui::confirm::ConfirmDialog {
+      title: tr(lang, "clear"),
+      message: tr(lang, "confirm_clear"),
+      confirm: tr(lang, "clear"),
+      cancel: tr(lang, "cancel"),
+      danger: true,
+      deadline: None,
+    },
+    state,
+  );
+}
+
 fn run_terminal(lang: Lang) -> std::io::Result<()> {
+  use argvus_tui::confirm::{ConfirmOutcome, ConfirmState};
   use argvus_tui::picker as tui_picker;
   use argvus_tui::terminal::{TerminalGuard, install_panic_hook};
   use crossterm::event::{self, Event, KeyCode, KeyEventKind, KeyModifiers};
   use ratatui::{
     style::Style,
     text::{Line, Span},
-    widgets::{Clear, Paragraph, Wrap},
+    widgets::Paragraph,
   };
   use std::{io::IsTerminal, time::Duration};
 
@@ -581,7 +607,7 @@ fn run_terminal(lang: Lang) -> std::io::Result<()> {
   let mut status = "loading";
   let mut query = String::new();
   let mut selected: Option<u64> = None;
-  let mut confirmation = false;
+  let mut confirmation: Option<ConfirmState> = None;
   let mut worker = Some(std::thread::spawn(|| {
     read_history().map(Some).map_err(|_| "error.read")
   }));
@@ -661,35 +687,25 @@ fn run_terminal(lang: Lang) -> std::io::Result<()> {
         vec![Line::styled(tr(lang, key), Style::new().fg(theme.muted))]
       };
       tui_picker::preview(frame, view.preview, &theme, preview);
-      let confirm_actions = [("Enter", tr(lang, "clear")), ("Esc", tr(lang, "cancel"))];
+      let confirm_actions = [
+        ("↑↓", tr(lang, "navigate")),
+        ("Enter", tr(settings, "control_center.hint.select")),
+        ("Esc", tr(lang, "cancel")),
+      ];
       let picker_actions = [
         ("↑↓", tr(lang, "navigate")),
         ("Enter", tr(lang, "copy")),
         ("Ctrl+D", tr(lang, "clear")),
         ("Esc", tr(lang, "close")),
       ];
-      let actions: &[(&str, &str)] = if confirmation {
+      let actions: &[(&str, &str)] = if confirmation.is_some() {
         &confirm_actions
       } else {
         &picker_actions
       };
       tui_picker::footer(frame, view.footer, &theme, actions);
-      if confirmation {
-        let area = frame.area();
-        let dialog = argvus_tui::chrome::centered(area, area.width.saturating_sub(4).min(60), 5);
-        frame.render_widget(Clear, dialog);
-        frame.render_widget(
-          Paragraph::new(tr(lang, "confirm_clear"))
-            .centered()
-            .wrap(Wrap { trim: true })
-            .style(Style::new().fg(theme.foreground).bg(theme.surface))
-            .block(
-              ratatui::widgets::Block::bordered()
-                .border_style(Style::new().fg(theme.accent))
-                .title(Span::styled(tr(lang, "clear"), tui_picker::accent(&theme))),
-            ),
-          dialog,
-        );
+      if let Some(state) = &confirmation {
+        draw_clear_confirmation(frame, frame.area(), &theme, lang, state);
       }
     })?;
     if !event::poll(Duration::from_millis(100))? {
@@ -701,19 +717,19 @@ fn run_terminal(lang: Lang) -> std::io::Result<()> {
     if key.kind == KeyEventKind::Release {
       continue;
     }
-    if confirmation {
-      match key.code {
-        KeyCode::Enter => {
+    if let Some(state) = &mut confirmation {
+      match state.handle(key.code) {
+        ConfirmOutcome::Confirmed => {
           query.clear();
           worker = Some(std::thread::spawn(|| {
             subprocess("cliphist", &["wipe"], None, false).map_err(|_| "error.clear")?;
             read_history().map(Some).map_err(|_| "error.read")
           }));
           status = "loading";
-          confirmation = false;
+          confirmation = None;
         }
-        KeyCode::Esc => confirmation = false,
-        _ => {}
+        ConfirmOutcome::Cancelled => confirmation = None,
+        ConfirmOutcome::Pending => {}
       }
       continue;
     }
@@ -726,7 +742,7 @@ fn run_terminal(lang: Lang) -> std::io::Result<()> {
           .map(|entry| entry.id)
       }
       (KeyCode::Char('d'), KeyModifiers::CONTROL) if worker.is_none() && !records.is_empty() => {
-        confirmation = true
+        confirmation = Some(ConfirmState::new())
       }
       (KeyCode::Enter, _) if worker.is_none() => {
         if let Some(entry) = visible.get(index) {
@@ -756,6 +772,51 @@ mod tests {
     assert_eq!(one.description, two.description);
     assert_ne!(one.line, two.line);
     assert!(Record::parse(b"invalid\tpreview").is_none());
+  }
+
+  #[test]
+  fn clear_confirmation_shows_both_choices_with_focus_on_cancel() {
+    use ratatui::{Terminal, backend::TestBackend, layout::Rect};
+
+    let lang = Lang::for_domain("en-US", "clipboard");
+    let (width, height) = (70u16, 16u16);
+    let mut terminal = Terminal::new(TestBackend::new(width, height)).unwrap();
+    let theme = argvus_theme::Theme::load();
+    let state = argvus_tui::confirm::ConfirmState::new();
+    terminal
+      .draw(|frame| {
+        draw_clear_confirmation(frame, Rect::new(0, 0, width, height), &theme, lang, &state)
+      })
+      .unwrap();
+    let screen: Vec<String> = terminal
+      .backend()
+      .buffer()
+      .content
+      .chunks(usize::from(width))
+      .map(|line| line.iter().map(|cell| cell.symbol()).collect())
+      .collect();
+    let row_of = |needle: &str| {
+      screen
+        .iter()
+        .rposition(|line| line.contains(needle))
+        .unwrap_or_else(|| panic!("{needle} missing: {screen:#?}"))
+    };
+    let clear = row_of(tr(lang, "clear"));
+    let cancel = row_of(tr(lang, "cancel"));
+    assert_eq!(cancel, clear + 1, "{screen:#?}");
+    assert!(
+      screen[cancel].contains(&format!("> {}", tr(lang, "cancel"))),
+      "{screen:#?}"
+    );
+  }
+
+  #[test]
+  fn enter_on_a_fresh_clear_confirmation_does_not_wipe() {
+    use argvus_tui::confirm::{ConfirmOutcome, ConfirmState};
+    use crossterm::event::KeyCode;
+
+    let mut state = ConfirmState::new();
+    assert_eq!(state.handle(KeyCode::Enter), ConfirmOutcome::Cancelled);
   }
 
   #[test]
