@@ -3,5 +3,6 @@
   "not_found": "Товар не найден",
   "ferret_requires_ai": "Для ARGVUS Ferret требуется необязательный пакет argvus-ai. Установите его командой: sudo pacman -S argvus-ai",
   "connect_not_installed": "ARGVUS Connect не установлен. Установите его командой: sudo pacman -S argvus-connect",
-  "todo_not_installed": "ARGVUS TODO не установлен. Установите его командой: sudo pacman -S argvus-todo"
+  "todo_not_installed": "ARGVUS TODO не установлен. Установите его командой: sudo pacman -S argvus-todo",
+  "backup_not_installed": "ARGVUS Backup не установлен. Установите его командой: sudo pacman -S argvus-backup"
 }

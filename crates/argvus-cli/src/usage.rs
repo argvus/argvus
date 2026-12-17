@@ -40,6 +40,7 @@ Commands:
   argvus ferret [--workspace DIRECTORY]
   argvus connect [--gui|--tui|status|login|logout|mount|unmount|sync]
   argvus todo [--gui|--tui|quick-add|backup|backups|verify|restore|export-json|import-json]
+  argvus backup [--gui|--tui|quick|presets|run|snapshots|restore|status]
   argvus taskbar-calendar | removable-devices | notifications | focus | clock | calculator | du | window-mode-menu
   argvus networkctl | bluetoothctl | displayctl | widget-telemetry-toggle
   argvus launcher | projects | snippets | ssh | clipboard | keys | gpg | git

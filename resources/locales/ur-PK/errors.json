@@ -3,5 +3,6 @@
   "not_found": "کوئی شناخت نہیں پائی گئی",
   "ferret_requires_ai": "ARGVUS Ferret کے لیے اختیاری argvus-ai پیکیج درکار ہے۔ اسے اس کمانڈ سے انسٹال کریں: sudo pacman -S argvus-ai",
   "connect_not_installed": "ARGVUS Connect انسٹال نہیں ہے۔ اسے اس طرح انسٹال کریں: sudo pacman -S argvus-connect",
-  "todo_not_installed": "ARGVUS TODO انسٹال نہیں ہے۔ اسے اس طرح انسٹال کریں: sudo pacman -S argvus-todo"
+  "todo_not_installed": "ARGVUS TODO انسٹال نہیں ہے۔ اسے اس طرح انسٹال کریں: sudo pacman -S argvus-todo",
+  "backup_not_installed": "ARGVUS Backup انسٹال نہیں ہے۔ اسے اس طرح انسٹال کریں: sudo pacman -S argvus-backup"
 }

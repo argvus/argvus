@@ -77,6 +77,7 @@ private_commands! {
   Ferret => "ferret" => "ferret",
   Connect => "connect" => "connect",
   Todo => "todo" => "todo",
+  Backup => "backup" => "backup",
   DiskUsageAnalyzer => "du" => "argvus-du",
   TaskbarActions => "taskbar-actions" => "taskbar-actions",
   Ssh => "ssh" => "ssh",
@@ -166,5 +167,14 @@ mod tests {
     assert_eq!(command, Some(PrivateCommand::Todo));
     // The PATH fallback adds the `argvus-` prefix: /usr/bin/argvus-todo.
     assert_eq!(PrivateCommand::Todo.executable_name(), "todo");
+  }
+
+  #[test]
+  fn backup_resolves_to_the_independent_argvus_backup_executable() {
+    let command = PrivateCommand::from_subcommand("backup");
+    assert_eq!(command, Some(PrivateCommand::Backup));
+    // The package installs /usr/lib/argvus/commands/backup, found first; the
+    // PATH fallback adds the `argvus-` prefix: /usr/bin/argvus-backup.
+    assert_eq!(PrivateCommand::Backup.executable_name(), "backup");
   }
 }
