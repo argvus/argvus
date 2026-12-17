@@ -24,6 +24,7 @@ description: ARGVUSパッケージの責任。
 | `argvus-theme-*` | 公式テーマファミリーごとのオプションパッケージ。 |
 | `argvus-game-snake`, `argvus-games` | オプション。Snakeは独立したプロジェクトです; `argvus-games`はオプションのゲームをまとめています。 |
 | `argvus-todo` | オプション。ARGVUS TODOは独立したプロジェクトです。`argvus todo`で起動します。 |
+| `argvus-backup` | オプション。ARGVUS Backupは独立したプロジェクトです。`argvus backup`で起動します。 |
 
 ## 置き換えられたパッケージ
 

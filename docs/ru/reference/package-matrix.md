@@ -24,6 +24,7 @@ description: Обязанности пакета ARGVUS.
 | `argvus-theme-*` | Один дополнительный пакет на каждую официальную тему. |
 | `argvus-game-snake`, `argvus-games` | Дополнительно. Snake — независимый проект; `argvus-games` объединяет дополнительные игры. |
 | `argvus-todo` | Дополнительно. ARGVUS TODO — независимый проект; `argvus todo` его запускает. |
+| `argvus-backup` | Дополнительно. ARGVUS Backup — независимый проект; `argvus backup` его запускает. |
 
 ## Заменённые пакеты
 

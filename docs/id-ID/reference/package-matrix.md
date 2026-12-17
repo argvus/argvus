@@ -24,6 +24,7 @@ description: tanggung jawab paket ARGVUS.
 | `argvus-theme-*` | Satu paket opsional per kelompok tema resmi. |
 | `argvus-game-snake`, `argvus-games` | Opsional. Snake adalah proyek independen; `argvus-games` mengelompokkan game opsional. |
 | `argvus-todo` | Opsional. ARGVUS TODO adalah proyek independen; `argvus todo` menjalankannya. |
+| `argvus-backup` | Opsional. ARGVUS Backup adalah proyek independen; `argvus backup` menjalankannya. |
 
 ## Paket yang diganti
 

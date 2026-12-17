@@ -662,6 +662,7 @@ Quickshell: `launcher/Theme.qml`
 - Control Center → غیر متصل → جگہ → ایپلی کیشن انٹرفیس → **%000 جینز ایجنٹ** · GTK / TUI · `argvus control-center appearance ai-agents`
 - Control Center → غیر متصل → جگہ → ایپلی کیشن انٹرفیس → **محفوظ ڈیوائس** · GTK / TUI · `argvus control-center appearance removable-devices`
 - Control Center → غیر متصل → جگہ → ایپلی کیشن انٹرفیس → **ARGVUS TODO** · GTK / TUI · `argvus control-center appearance todo` (صرف اس وقت درج ہوتا ہے جب آزاد پیکج `argvus-todo` انسٹال ہو)
+- Control Center → غیر متصل → جگہ → ایپلی کیشن انٹرفیس → **ARGVUS Backup** · GTK / TUI · `argvus control-center appearance backup` (صرف اس وقت درج ہوتا ہے جب آزاد پیکج `argvus-backup` انسٹال ہو)
 - Control Center → غیر متصل → جگہ → ایپلی کیشن انٹرفیس → **ARGVUS Connect** · GTK / TUI · `argvus control-center appearance connect` (صرف اس وقت درج ہوتا ہے جب آزاد پیکج `argvus-connect` انسٹال ہو)
 
 ## ایپلی کیشن انٹرفیس

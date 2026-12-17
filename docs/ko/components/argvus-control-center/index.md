@@ -656,6 +656,7 @@ Quickshell: `launcher/Theme.qml`
 - Control Center → 모양 → 신청 스타일 → 애플리케이션 인터페이스 → **AI 에이전트** · GTK / TUI · `argvus control-center appearance ai-agents`
 - Control Center → 모양 → 신청 스타일 → 애플리케이션 인터페이스 → **이동식 장치** · GTK / TUI · `argvus control-center appearance removable-devices`
 - Control Center → 모양 → 신청 스타일 → 애플리케이션 인터페이스 → **ARGVUS TODO** · GTK / TUI · `argvus control-center appearance todo` (독립 패키지 `argvus-todo`가 설치된 경우에만 표시됩니다)
+- Control Center → 모양 → 신청 스타일 → 애플리케이션 인터페이스 → **ARGVUS Backup** · GTK / TUI · `argvus control-center appearance backup` (독립 패키지 `argvus-backup`가 설치된 경우에만 표시됩니다)
 - Control Center → 모양 → 신청 스타일 → 애플리케이션 인터페이스 → **ARGVUS Connect** · GTK / TUI · `argvus control-center appearance connect` (독립 패키지 `argvus-connect`가 설치된 경우에만 표시됩니다)
 
 ## 애플리케이션 인터페이스

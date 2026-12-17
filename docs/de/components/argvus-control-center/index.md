@@ -674,6 +674,7 @@ Wechseln Sie direkt in der Liste zwischen GTK und TUI.
 - Control Center → Erscheinungsbild → Anwendungsstil → Anwendungsoberflächen → **KI-Agenten** · GTK / TUI · `argvus control-center appearance ai-agents`
 - Control Center → Erscheinungsbild → Anwendungsstil → Anwendungsoberflächen → **Wechselbare Geräte** · GTK / TUI · `argvus control-center appearance removable-devices`
 - Control Center → Erscheinungsbild → Anwendungsstil → Anwendungsoberflächen → **ARGVUS TODO** · GTK / TUI · `argvus control-center appearance todo` (nur sichtbar, wenn das eigenständige Paket `argvus-todo` installiert ist)
+- Control Center → Erscheinungsbild → Anwendungsstil → Anwendungsoberflächen → **ARGVUS Backup** · GTK / TUI · `argvus control-center appearance backup` (nur sichtbar, wenn das eigenständige Paket `argvus-backup` installiert ist)
 - Control Center → Erscheinungsbild → Anwendungsstil → Anwendungsoberflächen → **ARGVUS Connect** · GTK / TUI · `argvus control-center appearance connect` (nur sichtbar, wenn das eigenständige Paket `argvus-connect` installiert ist)
 
 ## Anwendungsoberflächen

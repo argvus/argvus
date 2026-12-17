@@ -24,6 +24,7 @@ description: ARGVUS पैकेज जिम्मेदारियाँ।
 | `argvus-theme-*` | प्रति आधिकारिक थीम परिवार एक वैकल्पिक पैकेज। |
 | `argvus-game-snake`, `argvus-games` | वैकल्पिक। साँप एक स्वतंत्र परियोजना है; `argvus-games` वैकल्पिक खेलों को समूहित करता है। |
 | `argvus-todo` | वैकल्पिक। ARGVUS TODO एक स्वतंत्र परियोजना है; `argvus todo` इसे शुरू करता है। |
+| `argvus-backup` | वैकल्पिक। ARGVUS Backup एक स्वतंत्र परियोजना है; `argvus backup` इसे शुरू करता है। |
 
 ## बदले गए पैकेज
 

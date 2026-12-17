@@ -24,6 +24,7 @@ description: ARGVUS پیکیج کی ذمہ داریاں۔
 | `argvus-theme-*` | ایک اختیاری پیکج فی آفیشل تھیم فیملی۔ |
 | `argvus-game-snake `, ` argvus-games ` | اختیاری سانپ ایک آزاد منصوبہ ہے۔ ` argvus-games` اختیاری گیمز کو گروپ کرتا ہے۔ |
 | `argvus-todo` | اختیاری۔ ARGVUS TODO ایک آزاد منصوبہ ہے؛ `argvus todo` اسے شروع کرتا ہے۔ |
+| `argvus-backup` | اختیاری۔ ARGVUS Backup ایک آزاد منصوبہ ہے؛ `argvus backup` اسے شروع کرتا ہے۔ |
 
 ## بدلے گئے پیکیجز
 

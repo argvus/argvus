@@ -24,6 +24,7 @@ description: Responsabilità del pacchetto ARGVUS.
 | `argvus-theme-*` | Un pacchetto opzionale per ciascuna famiglia di temi ufficiale. |
 | `argvus-game-snake`, `argvus-games` | Opzionale. Snake è un progetto indipendente; `argvus-games` raggruppa i giochi opzionali. |
 | `argvus-todo` | Opzionale. ARGVUS TODO è un progetto indipendente; `argvus todo` lo avvia. |
+| `argvus-backup` | Opzionale. ARGVUS Backup è un progetto indipendente; `argvus backup` lo avvia. |
 
 ## Pacchetti sostituiti
 

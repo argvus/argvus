@@ -35,6 +35,7 @@ description: argvusコマンド、そのサブコマンド、キー割り当て�
 | `argvus game-snake` | プライベート実行可能ファイル | ターミナル用のスネークゲームで、独立した`argvus-game-snake`プロジェクトのオプションパッケージです。ターミナル外で実行するとターミナルを開きます。 |
 | `argvus connect` | プライベート実行可能ファイル | ARGVUS Connect（読み取りと書き込みができるフォルダーとしての Google ドライブ）。独立したオプションパッケージ`argvus-connect`に含まれます。インストールされていない場合、コマンドは停止し、インストール方法を表示します（`sudo pacman -S argvus-connect`）。形式: `argvus connect [--gui\|--tui\|status\|login\|logout\|mount\|unmount\|sync]`。 |
 | `argvus todo` | プライベート実行可能ファイル | ARGVUS TODO（ローカル優先のタスク管理。プロジェクト、セクション、タスク）。GTK ウィンドウと TUI を備え、独立したオプションパッケージ`argvus-todo`に含まれます。インストールされていない場合、コマンドは停止し、インストール方法を表示します（`sudo pacman -S argvus-todo`）。形式: `argvus todo [--gui\|--tui\|quick-add\|backup\|backups\|verify\|restore\|export-json\|import-json]`。すべての引数は変更されずに渡されます。 |
+| `argvus backup` | プライベート実行可能ファイル | ARGVUS Backup（restic を利用したバックアップツール。GTK ウィンドウと TUI を備え、独立したオプションパッケージ`argvus-backup`に含まれます）。インストールされていない場合、コマンドは停止し、インストール方法を表示します（`sudo pacman -S argvus-backup`）。形式: `argvus backup [--gui\|--tui\|quick\|presets\|run\|snapshots\|restore\|status]`。すべての引数は変更されずに渡されます。 |
 | `argvus control-center [page]` | ヘルパー（ターミナルアプリケーション） | コントロールセンターを開くか、すでに開いているウィンドウにフォーカスします。 |
 | `argvus welcome [--if-needed]` | ディスパッチャ → コントロールセンター | コントロールセンター内の統合ウェルカムページを開きます。`--if-needed`は、ウェルカムがすでに表示、完了、または閉じられたユーザーの進行状況がない場合に一度だけ開きます。 |
 | `argvus taskbar-calendar [args]` | GTK 4アプリケーション | デフォルトは`toggle`です。 |
