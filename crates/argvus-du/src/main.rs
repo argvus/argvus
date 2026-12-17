@@ -38,6 +38,12 @@ fn launch() -> Result<(), String> {
   // This dedicated themed interface needs colors even if the session exports
   // NO_COLOR for ordinary command-line output. The parent environment is untouched.
   command.env_remove("NO_COLOR");
+  // The session's empty LC_ALL and LC_CTYPE would leave Kitty without dead
+  // keys in the path and search fields.
+  argvus_tui_terminal_core::locale::prepare_compose_environment(
+    &mut command,
+    argvus_i18n::user_regional_locale,
+  );
   let user_config = env::var_os("XDG_CONFIG_HOME")
     .map(std::path::PathBuf::from)
     .or_else(|| env::var_os("HOME").map(|h| std::path::PathBuf::from(h).join(".config")))

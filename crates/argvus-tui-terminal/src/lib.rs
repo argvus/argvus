@@ -10,6 +10,7 @@ mod panel;
 
 use argvus_tui_terminal_core::font::FontState;
 use argvus_tui_terminal_core::kitty;
+use argvus_tui_terminal_core::locale;
 use argvus_tui_terminal_core::opacity::{background_opacity, managed_app_background_opacity};
 use argvus_tui_terminal_core::profile::{self, Selection};
 use std::env;
@@ -204,6 +205,9 @@ fn run(options: Options) -> ExitCode {
   if matches!(options.profile.as_str(), "tui-app" | "tui-launcher") {
     command.env("ARGVUS_APP_WINDOW", &options.class);
   }
+  // Started from the desktop, the window inherits the session's empty LC_ALL
+  // and LC_CTYPE, which leave Kitty without dead keys (see `locale`).
+  locale::prepare_compose_environment(&mut command, argvus_i18n::user_regional_locale);
   command.args(&options.command);
   let error = command.exec();
   eprintln!("argvus-tui-terminal: cannot run {backend}: {error}");

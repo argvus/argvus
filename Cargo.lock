@@ -600,6 +600,7 @@ dependencies = [
  "argvus-i18n-core",
  "argvus-theme",
  "argvus-tui",
+ "argvus-tui-terminal-core",
  "crossterm",
  "libc",
  "portable-pty",
@@ -941,6 +942,7 @@ dependencies = [
  "argvus-i18n-core",
  "argvus-terminal-core",
  "argvus-theme-core",
+ "argvus-tui-terminal-core",
  "libc",
 ]
 

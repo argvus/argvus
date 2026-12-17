@@ -17,6 +17,7 @@ path = "src/main.rs"
 argvus-i18n.workspace = true
 argvus-theme.workspace = true
 argvus-tui.workspace = true
+argvus-tui-terminal-core.workspace = true
 crossterm.workspace = true
 libc.workspace = true
 portable-pty.workspace = true
