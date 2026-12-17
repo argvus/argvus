@@ -58,7 +58,7 @@ ayarlar.
 
 Başlatıcı ortamında LANG olmadığında, Kitty klavye kompozisyonunu başlatmadan önce `argvus terminal`, `$XDG_CONFIG_HOME/locale.conf`'dan (varsayılan olarak İngilizce) kişisel yerel ayarı sağlar. Mevcut yerel ortam geçersiz kılmaları korunur. Güncellemeden sonra Kitty'yi yeniden başlatın: LANG'ı mevcut bir kabuğun içine aktarmak Kitty'nin oluşturma tablosunu yeniden başlatmaz.
 
-Oturumun başlatılmasından devralınan boş LC_ALL ve LC_CTYPE, Kitty alt ortamından kaldırılır. Aksi takdirde Kitty boş bir yerel ayarı açık olarak değerlendirir ve geçerli bir LANG ile bile oluşturma tablosunu yükleyemez. Boş olmayan geçersiz kılmalar korunur. Bu aynı zamanda yeni profiller için de geçerlidir ve başlatıcıyı güncelledikten sonra Kitty'nin yeniden açılmasını gerektirir.
+Oturumun başlatılmasından devralınan boş LC_ALL ve LC_CTYPE, Kitty alt ortamından kaldırılır. Aksi takdirde Kitty boş bir yerel ayarı açık olarak değerlendirir ve geçerli bir LANG ile bile oluşturma tablosunu yükleyemez. Boş olmayan geçersiz kılmalar korunur. Bu aynı zamanda yeni profiller için de geçerlidir ve başlatıcıyı güncelledikten sonra Kitty'nin yeniden açılmasını gerektirir. Aynı kural, `argvus tui-terminal` ile açılan pencereler (TUI uygulamaları ve YZ ajanları çerçevesi) ve Disk Kullanım Analizörü için de geçerlidir.
 
 Özel Kontrol Merkezi penceresi (`argvus-control-center`), başlatma başına Kitty geçersiz kılma `confirm_os_window_close=0`'yu alır, böylece besteci kapatma eylemi onay istemez. Geçersiz kılma, paylaşılan terminal profiline yazılmaz; diğer TUI'ler ve normal terminaller mevcut politikalarını korur.
 

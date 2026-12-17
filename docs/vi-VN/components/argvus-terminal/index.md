@@ -58,7 +58,7 @@ cài đặt.
 
 Khi LANG không có trong môi trường trình khởi chạy, `argvus terminal` sẽ cung cấp ngôn ngữ cá nhân từ `$XDG_CONFIG_HOME/locale.conf` (tiếng Anh theo mặc định) trước khi Kitty khởi tạo bố cục bàn phím. Ghi đè môi trường miền địa phương hiện tại được giữ nguyên. Khởi động lại Kitty sau khi cập nhật: xuất LANG bên trong shell hiện có không khởi tạo lại bảng soạn thư của Kitty.
 
-LC_ALL và LC_CTYPE trống được kế thừa từ quá trình khởi tạo phiên sẽ bị xóa khỏi môi trường con Kitty. Nếu không, Kitty coi ngôn ngữ trống là rõ ràng và không thể tải bảng soạn thảo của nó, ngay cả với LANG hợp lệ. Ghi đè không trống được giữ nguyên. Điều này cũng áp dụng cho các cấu hình mới và yêu cầu mở lại Kitty sau khi cập nhật trình khởi chạy.
+LC_ALL và LC_CTYPE trống được kế thừa từ quá trình khởi tạo phiên sẽ bị xóa khỏi môi trường con Kitty. Nếu không, Kitty coi ngôn ngữ trống là rõ ràng và không thể tải bảng soạn thảo của nó, ngay cả với LANG hợp lệ. Ghi đè không trống được giữ nguyên. Điều này cũng áp dụng cho các cấu hình mới và yêu cầu mở lại Kitty sau khi cập nhật trình khởi chạy. Quy tắc tương tự áp dụng cho các cửa sổ mở bằng `argvus tui-terminal` (ứng dụng TUI và khung tác nhân AI) và Trình phân tích sử dụng đĩa.
 
 Cửa sổ Trung tâm điều khiển chuyên dụng (`argvus-control-center`) nhận được ghi đè Kitty `confirm_os_window_close=0` mỗi lần khởi chạy, do đó, hành động đóng bộ tổng hợp không yêu cầu xác nhận. Việc ghi đè không được ghi vào hồ sơ thiết bị đầu cuối dùng chung; các TUI khác và thiết bị đầu cuối thông thường vẫn giữ chính sách hiện có của họ.
 

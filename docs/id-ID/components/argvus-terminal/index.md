@@ -58,7 +58,7 @@ pengaturan.
 
 Ketika LANG tidak ada di lingkungan peluncur, `argvus terminal` menyediakan lokal pribadi dari `$XDG_CONFIG_HOME/locale.conf` (Bahasa Inggris secara default) sebelum Kitty menginisialisasi komposisi keyboard. Penggantian lingkungan lokal yang ada dipertahankan. Mulai ulang Kitty setelah memperbarui: mengekspor LANG ke dalam shell yang sudah ada tidak menginisialisasi ulang tabel penulisan Kitty.
 
-LC_ALL dan LC_CTYPE kosong yang diwarisi dari inisialisasi sesi akan dihapus dari lingkungan anak Kitty. Jika tidak, Kitty akan memperlakukan lokal kosong sebagai eksplisit dan tidak dapat memuat tabel penulisannya, bahkan dengan LANG yang valid. Penggantian yang tidak kosong dipertahankan. Ini juga berlaku untuk profil baru dan memerlukan pembukaan kembali Kitty setelah memperbarui peluncur.
+LC_ALL dan LC_CTYPE kosong yang diwarisi dari inisialisasi sesi akan dihapus dari lingkungan anak Kitty. Jika tidak, Kitty akan memperlakukan lokal kosong sebagai eksplisit dan tidak dapat memuat tabel penulisannya, bahkan dengan LANG yang valid. Penggantian yang tidak kosong dipertahankan. Ini juga berlaku untuk profil baru dan memerlukan pembukaan kembali Kitty setelah memperbarui peluncur. Aturan yang sama berlaku untuk jendela yang dibuka dengan `argvus tui-terminal` (aplikasi TUI dan bingkai agen AI) dan Penganalisis Penggunaan Disk.
 
 Jendela Pusat Kontrol khusus (`argvus-control-center`) menerima penggantian Kitty per peluncuran `confirm_os_window_close=0`, sehingga tindakan penutupan kompositor tidak meminta konfirmasi. Penggantian tidak ditulis ke dalam profil terminal bersama; TUI lain dan terminal reguler tetap mempertahankan kebijakan yang ada.
 

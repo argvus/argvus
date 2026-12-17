@@ -58,7 +58,7 @@ settings.
 
 When `LANG` is absent from the launcher environment, `argvus terminal` supplies the regional locale from `$XDG_CONFIG_HOME/locale.conf` (English by default) before Kitty initializes keyboard composition. The ARGVUS interface language remains separate, so third-party programs launched in Kitty use the regional locale. Existing locale environment overrides are preserved. Restart Kitty after updating: exporting `LANG` inside an existing shell does not reinitialize Kitty’s compose table.
 
-Empty LC_ALL and LC_CTYPE inherited from session initialization are removed from the Kitty child environment. Otherwise Kitty treats an empty locale as explicit and cannot load its compose table, even with a valid LANG. Nonempty overrides are preserved. This also applies to new profiles and requires reopening Kitty after updating the launcher.
+Empty LC_ALL and LC_CTYPE inherited from session initialization are removed from the Kitty child environment. Otherwise Kitty treats an empty locale as explicit and cannot load its compose table, even with a valid LANG. Nonempty overrides are preserved. This also applies to new profiles and requires reopening Kitty after updating the launcher. The same rule applies to windows opened by `argvus tui-terminal` (TUI applications and the AI Agents frame) and to the Disk Usage Analyzer.
 
 The dedicated Control Center window (`argvus-control-center`) receives the per-launch Kitty override `confirm_os_window_close=0`, so the compositor close action does not ask for confirmation. The override is not written into the shared terminal profile; other TUIs and regular terminals keep their existing policy.
 

@@ -36,7 +36,7 @@ ARGVUS 控制中心和任务栏 TUI 弹出窗口使用 `argvus tui-terminal`，�
 
 当启动器环境中缺少 LANG 时，`argvus terminal` 会在 Kitty 初始化键盘组合之前，从 `$XDG_CONFIG_HOME/locale.conf` 提供个人区域设置（默认英文）。现有的区域设置环境覆盖将被保留。更新后请重启 Kitty：在现有 shell 中导出 LANG 不会重新初始化 Kitty 的组合表。
 
-会话初始化继承的空 LC_ALL 和 LC_CTYPE 会从 Kitty 子环境中移除。否则，即使有有效的 LANG，Kitty 也会将空的区域设置视为明确指定，从而无法加载其组合表。非空的覆盖会被保留。这同样适用于新配置文件，并需要在更新启动器后重新打开 Kitty。
+会话初始化继承的空 LC_ALL 和 LC_CTYPE 会从 Kitty 子环境中移除。否则，即使有有效的 LANG，Kitty 也会将空的区域设置视为明确指定，从而无法加载其组合表。非空的覆盖会被保留。这同样适用于新配置文件，并需要在更新启动器后重新打开 Kitty。同样的规则也适用于通过 `argvus tui-terminal` 打开的窗口（TUI 应用和 AI 代理框架）以及磁盘用量分析器。
 
 专用的控制中心窗口（`argvus-control-center`）接收每次启动的 Kitty 覆盖 `confirm_os_window_close=0`，因此合成器关闭操作不会要求确认。该覆盖不会写入共享终端配置文件；其他 TUI 和常规终端保持其现有策略。
 
