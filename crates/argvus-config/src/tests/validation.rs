@@ -470,3 +470,43 @@ fn password_generator_interface_defaults_and_validates_choices() {
     .unwrap_err();
   assert!(error.to_string().contains("password_generator_interface"));
 }
+
+#[test]
+fn application_interfaces_accept_unknown_applications_but_only_gui_or_tui() {
+  let mut document = ConfigDocument::default();
+  document
+    .set("/appearance/application_interfaces/connect", "gui".into())
+    .unwrap();
+  // A name added by a newer ARGVUS must not make an older command refuse
+  // the whole configuration.
+  document
+    .set(
+      "/appearance/application_interfaces/future_app_2",
+      "tui".into(),
+    )
+    .unwrap();
+  document.validate().unwrap();
+
+  for (pointer, value) in [
+    (
+      "/appearance/application_interfaces/launcher",
+      Value::from("x"),
+    ),
+    (
+      "/appearance/application_interfaces/launcher",
+      Value::from(1),
+    ),
+    (
+      "/appearance/application_interfaces/Bad-Name",
+      Value::from("gui"),
+    ),
+    ("/appearance/application_interfaces", Value::from("gui")),
+  ] {
+    let mut candidate = document.clone();
+    let error = candidate.set(pointer, value).unwrap_err();
+    assert!(
+      error.to_string().contains("application_interfaces"),
+      "{pointer}: {error}"
+    );
+  }
+}

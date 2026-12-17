@@ -49,26 +49,13 @@ pub(super) fn validate_appearance(document: &ConfigDocument) -> ConfigResult<()>
       "appearance.gtk_mode is invalid".into(),
     ));
   }
+  // Application names stay open: commands built from an older `argvus-config`,
+  // such as ARGVUS Ferret, must still load a configuration that names an
+  // application added later. Each reader only looks up the names it knows.
   if let Some(interfaces) = object.get("application_interfaces") {
     let valid = interfaces.as_object().is_some_and(|interfaces| {
       interfaces.iter().all(|(app, interface)| {
-        matches!(
-          app.as_str(),
-          "emoji_picker"
-            | "clipboard"
-            | "launcher"
-            | "ai_agents"
-            | "removable_devices"
-            | "calculator"
-            | "snippets"
-            | "web_apps"
-            | "weather"
-            | "speech_recognition"
-            | "prompt"
-            | "ocr"
-            | "todo"
-            | "connect"
-        ) && matches!(interface.as_str(), Some("gui" | "tui"))
+        is_application_name(app) && matches!(interface.as_str(), Some("gui" | "tui"))
       })
     });
     if !valid {
@@ -98,6 +85,15 @@ pub(super) fn validate_appearance(document: &ConfigDocument) -> ConfigResult<()>
     }
   }
   Ok(())
+}
+
+/// Whether `name` can key `appearance.application_interfaces`: a short
+/// identifier of lowercase ASCII letters, digits and underscores.
+fn is_application_name(name: &str) -> bool {
+  (1..=64).contains(&name.len())
+    && name
+      .bytes()
+      .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'_')
 }
 
 pub(super) fn validate_layout(document: &ConfigDocument) -> ConfigResult<()> {

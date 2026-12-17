@@ -78,7 +78,7 @@
             "todo": { "enum": ["gui", "tui"] },
             "connect": { "enum": ["gui", "tui"] }
           },
-          "additionalProperties": false
+          "additionalProperties": { "enum": ["gui", "tui"] }
         },
         "password_generator_interface": { "enum": ["tui", "gtk"] },
         "icon_theme": { "type": "string", "maxLength": 128, "pattern": "^(?!\\.\\.?$)[^/\\x00]*$" },
