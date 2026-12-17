@@ -467,6 +467,33 @@ mod tests {
   }
 
   #[test]
+  fn backup_interface_is_validated_and_stored_under_its_own_key() {
+    let directory = tempfile::tempdir().unwrap();
+    let store = ConfigStore::at(directory.path());
+    let backup = Application::Backup;
+    assert_eq!(
+      read_application_interfaces(&store)[backup as usize],
+      Interface::Gtk
+    );
+    set_application_interface(&store, backup, Interface::Tui).unwrap();
+    let document = store.load_effective().unwrap();
+    assert_eq!(
+      document
+        .get("/appearance/application_interfaces/backup")
+        .and_then(serde_json::Value::as_str),
+      Some("tui")
+    );
+    assert_eq!(
+      read_application_interfaces(&store)[backup as usize],
+      Interface::Tui
+    );
+    assert_eq!(
+      read_application_interfaces(&store)[Application::Connect as usize],
+      Interface::Gtk
+    );
+  }
+
+  #[test]
   fn effect_settings_carry_only_what_changed_in_one_call() {
     let values = Some(vec!["size=6".to_string()]);
     assert_eq!(

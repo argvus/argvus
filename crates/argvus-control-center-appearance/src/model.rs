@@ -143,10 +143,12 @@ pub enum Application {
   Todo,
   /// ARGVUS Connect, an independent package: listed only when it is installed.
   Connect,
+  /// ARGVUS Backup, an independent package: listed only when it is installed.
+  Backup,
 }
 
 impl Application {
-  pub(crate) const ALL: [Self; 14] = [
+  pub(crate) const ALL: [Self; 15] = [
     Self::Launcher,
     Self::Clipboard,
     Self::Emoji,
@@ -161,6 +163,7 @@ impl Application {
     Self::PasswordGenerator,
     Self::Todo,
     Self::Connect,
+    Self::Backup,
   ];
 
   /// Whether the application is installed, so that its choice is offered.
@@ -174,6 +177,9 @@ impl Application {
       }
       Self::Connect => {
         argvus_control_center_core::capabilities::resolve_executable("argvus-connect").is_some()
+      }
+      Self::Backup => {
+        argvus_control_center_core::capabilities::resolve_executable("argvus-backup").is_some()
       }
       _ => true,
     }
@@ -203,6 +209,7 @@ impl Application {
       Self::RemovableDevices => "/appearance/application_interfaces/removable_devices",
       Self::Todo => "/appearance/application_interfaces/todo",
       Self::Connect => "/appearance/application_interfaces/connect",
+      Self::Backup => "/appearance/application_interfaces/backup",
     }
   }
 
@@ -228,6 +235,7 @@ impl Application {
       Self::Ocr => "ARGVUS OCR",
       Self::Todo => "ARGVUS TODO",
       Self::Connect => "ARGVUS Connect",
+      Self::Backup => "ARGVUS Backup",
       Self::SpeechRecognition => tr(
         Lang::for_domain(&lang.locale(), "dictation"),
         "window_title",

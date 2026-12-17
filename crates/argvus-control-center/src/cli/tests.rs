@@ -271,6 +271,15 @@ fn parses_appearance_pages() {
     }),
     Application::Connect.is_available()
   );
+  assert_eq!(
+    parse(&args(&["appearance", "backup"])).is_ok_and(|route| {
+      route
+        == Some(InitialRoute::Appearance(
+          AppearancePage::ApplicationInterface(Application::Backup),
+        ))
+    }),
+    Application::Backup.is_available()
+  );
 
   assert_eq!(
     parse(&args(&["appearance"])).unwrap(),

@@ -960,6 +960,24 @@ mod tests {
     );
   }
 
+  /// ARGVUS Backup is an independent package too: its interface page is
+  /// searchable only when `argvus-backup` is installed.
+  #[cfg(feature = "appearance")]
+  #[test]
+  fn backup_interface_page_is_searchable_only_when_installed() {
+    use argvus_control_center_appearance::Application;
+
+    let app = App::new(InitialRoute::Home);
+    assert_eq!(
+      app
+        .search_registry
+        .entries()
+        .iter()
+        .any(|entry| entry.route == "appearance/backup"),
+      Application::Backup.is_available()
+    );
+  }
+
   #[test]
   /// Every search result shows its translated title. A raw catalog key here
   /// means an entry points at a key that the catalogs do not define.

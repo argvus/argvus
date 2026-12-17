@@ -76,7 +76,8 @@
             "snippets": { "enum": ["gui", "tui"] },
             "speech_recognition": { "enum": ["gui", "tui"] },
             "todo": { "enum": ["gui", "tui"] },
-            "connect": { "enum": ["gui", "tui"] }
+            "connect": { "enum": ["gui", "tui"] },
+            "backup": { "enum": ["gui", "tui"] }
           },
           "additionalProperties": { "enum": ["gui", "tui"] }
         },
