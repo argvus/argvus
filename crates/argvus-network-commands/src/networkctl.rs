@@ -42,7 +42,11 @@ fn message(key: &str, arguments: &[String]) -> String {
 }
 
 fn notify_network(key: &str) {
-  notify(&message("notification.title", &[]), &message(key, &[]));
+  notify(
+    "network-wireless",
+    &message("notification.title", &[]),
+    &message(key, &[]),
+  );
 }
 
 fn usage(program: &str) -> ExitCode {

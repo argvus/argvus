@@ -515,6 +515,7 @@ fn notify(key: &str) {
   let title = i18n::text_in(DOMAIN, "notification.title", &[]);
   let message = i18n::text_in(DOMAIN, key, &[]);
   let _ = Command::new("notify-send")
+    .args(["-a", "ARGVUS", "-i", "preferences-desktop-display"])
     .arg(title)
     .arg(message)
     .stdout(Stdio::null())

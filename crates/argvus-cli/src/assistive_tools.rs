@@ -11,6 +11,8 @@ use argvus_i18n::Lang;
 
 use crate::exec::{Failure, Outcome};
 
+/// Themed icon of the notifications about the assistive tools.
+const ICON: &str = "preferences-desktop-accessibility";
 const READER_UNIT: &str = "argvus-screen-reader.service";
 
 pub(crate) fn require_package() -> Result<(), Failure> {
@@ -20,7 +22,7 @@ pub(crate) fn require_package() -> Result<(), Failure> {
   let lang = lang();
   let message = lang.tr("package_required");
   let _ = Command::new("notify-send")
-    .args(["ARGVUS", &message])
+    .args(["-a", "ARGVUS", "-i", ICON, &message])
     .status();
   Err(Failure::new(message))
 }
@@ -34,6 +36,7 @@ pub(crate) fn notify_voice_unavailable() {
   let message = lang.tr("reader_voice_unavailable");
   eprintln!("Orca: {message}");
   let _ = Command::new("notify-send")
+    .args(["-a", "ARGVUS", "-i", ICON])
     .args([lang.tr("screen_reader"), message])
     .status();
 }

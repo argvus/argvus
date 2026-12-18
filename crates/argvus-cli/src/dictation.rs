@@ -246,6 +246,7 @@ fn notify_failure(key: &str) -> Failure {
   let lang = lang();
   let message = lang.tr(key);
   let _ = Command::new("notify-send")
+    .args(["-a", "ARGVUS", "-i", "audio-input-microphone"])
     .args([lang.tr("title"), message.clone()])
     .status();
   Failure::new(message)

@@ -23,7 +23,8 @@ fn main() -> ExitCode {
       eprintln!("argvus-du: {error}");
       if env::var_os("WAYLAND_DISPLAY").is_some() || env::var_os("DISPLAY").is_some() {
         let _ = Command::new("notify-send")
-          .args(["ARGVUS Disk Usage Analyzer", &error])
+          .args(["-a", "ARGVUS", "-i", "argvus-du"])
+          .args([i18n::Messages::load().get("title"), &error])
           .status();
       }
       ExitCode::FAILURE

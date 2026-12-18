@@ -59,7 +59,11 @@ fn show(outcome: Result<Output, Failure>) -> ExitCode {
     }
     Ok(Output::Nothing) => ExitCode::SUCCESS,
     Err(failure) => {
-      report_error_as("argvus-gpg", &text_launcher(failure.key, &failure.args));
+      report_error_as(
+        "argvus-gpg",
+        "ARGVUS GPG",
+        &text_launcher(failure.key, &failure.args),
+      );
       ExitCode::from(1)
     }
   }

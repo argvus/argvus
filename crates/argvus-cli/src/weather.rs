@@ -252,7 +252,15 @@ fn report(lang: Lang, location: &str, detected: Option<&str>) {
     location
   });
   let _ = Command::new("notify-send")
-    .args(["--", &summary, message])
+    .args([
+      "-a",
+      "ARGVUS",
+      "-i",
+      "weather-few-clouds",
+      "--",
+      &summary,
+      message,
+    ])
     .stdout(std::process::Stdio::null())
     .stderr(std::process::Stdio::null())
     .spawn();

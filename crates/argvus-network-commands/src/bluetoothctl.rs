@@ -38,7 +38,11 @@ fn message(key: &str, arguments: &[String]) -> String {
 }
 
 fn notify_bluetooth(key: &str, arguments: &[String]) {
-  notify(&message("bluetooth.title", &[]), &message(key, arguments));
+  notify(
+    "bluetooth",
+    &message("bluetooth.title", &[]),
+    &message(key, arguments),
+  );
 }
 
 fn usage(program: &str) -> ExitCode {

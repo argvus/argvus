@@ -105,12 +105,12 @@ pub fn read_text(path: &Path) -> Option<String> {
   std::fs::read_to_string(path).ok()
 }
 
-/// Shows a desktop notification, when `notify-send` is installed. A failure to
-/// show it is not an error for the command.
-pub fn notify(title: &str, body: &str) {
+/// Shows a desktop notification with a themed icon, when `notify-send` is
+/// installed. A failure to show it is not an error for the command.
+pub fn notify(icon: &str, title: &str, body: &str) {
   if program_exists("notify-send") {
     let _ = Command::new("notify-send")
-      .args([title, body])
+      .args(["-a", "ARGVUS", "-i", icon, title, body])
       .stdout(Stdio::null())
       .stderr(Stdio::null())
       .status();

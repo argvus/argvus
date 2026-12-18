@@ -204,6 +204,12 @@ fn notify_user(body: &str) -> bool {
     return false;
   }
   argvus_control_center_core::process::command("notify-send")
+    .args([
+      "-a",
+      "ARGVUS",
+      "-i",
+      "preferences-desktop-default-applications",
+    ])
     .args(["Default Programs", body])
     .stdin(Stdio::null())
     .stdout(Stdio::null())

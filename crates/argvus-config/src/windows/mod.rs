@@ -171,6 +171,7 @@ pub fn run(args: &[String]) -> ExitCode {
         let _ = std::process::Command::new("notify-send")
           .args([
             "--app-name=ARGVUS",
+            "--icon=preferences-system-windows",
             &i18n.tr("window_mode.title"),
             &i18n.tr("windows.failed"),
           ])

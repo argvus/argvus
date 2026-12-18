@@ -147,6 +147,7 @@ fn notify(color: &str) {
   let title = i18n::text("accent.notification.title", &[]);
   let message = i18n::text("accent.notification.message", &[format!("color={color}")]);
   let _ = Command::new("notify-send")
+    .args(["-a", "ARGVUS", "-i", "preferences-desktop-color"])
     .arg(title)
     .arg(message)
     .stdout(Stdio::null())

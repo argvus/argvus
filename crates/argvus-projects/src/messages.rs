@@ -42,7 +42,7 @@ pub fn text(key: &str, arguments: &[String]) -> String {
 pub fn report_error(message: &str) {
   eprintln!("argvus-projects: {message}");
   let _ = Command::new("notify-send")
-    .args(["-a", "argvus-projects", message])
+    .args(["-a", "ARGVUS Projects", "-i", "folder-development", message])
     .stdout(Stdio::null())
     .stderr(Stdio::null())
     .status();

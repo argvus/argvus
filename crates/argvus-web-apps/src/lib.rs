@@ -145,7 +145,7 @@ pub fn run_command(arguments: Vec<String>) -> ExitCode {
     let message = tr(lang, error.key());
     eprintln!("{message}");
     if desktop {
-      argvus_runtime::process::notify(tr(lang, "title"), message);
+      argvus_runtime::process::notify("argvus-webapps", tr(lang, "title"), message);
     }
     ExitCode::FAILURE
   })

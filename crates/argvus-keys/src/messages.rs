@@ -63,14 +63,15 @@ pub fn key_error(error: &KeyError) -> String {
 /// Shows an error for a shortcut run, where stderr is not visible, then the
 /// caller exits. The notification is best effort.
 pub fn report_error(message: &str) {
-  report_error_as("argvus-keys", message);
+  report_error_as("argvus-keys", "ARGVUS Keys", message);
 }
 
-/// The same report, under the name of the command that failed.
-pub fn report_error_as(program: &str, message: &str) {
+/// The same report for the command that failed: `program` on stderr and
+/// `app_name` in the notification.
+pub fn report_error_as(program: &str, app_name: &str, message: &str) {
   eprintln!("{program}: {message}");
   if Command::new("notify-send")
-    .args(["-a", program, message])
+    .args(["-a", app_name, "-i", "dialog-password", message])
     .stdout(Stdio::null())
     .stderr(Stdio::null())
     .status()

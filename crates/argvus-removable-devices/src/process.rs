@@ -60,7 +60,7 @@ pub fn run_with_input(command: &str, input: &str) -> Result<(), String> {
 
 // Desktop notification via notify-send (best effort).
 pub fn notify(summary: &str, body: &str, critical: bool) {
-  let mut command = String::from("notify-send --app-name=argvus-removable-devices ");
+  let mut command = String::from("notify-send --app-name=ARGVUS --icon=argvus-removable-devices ");
   command += if critical {
     "-u critical "
   } else {
