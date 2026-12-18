@@ -16,6 +16,19 @@ description: أمر argvus وأوامره الفرعية والأعلام الم
 
 يقوم `ARGVUS_COMMANDS_DIR` بتغيير دليل الأوامر للاختبارات وعمليات التحقق من `DESTDIR`. يتم البحث عن الملف القابل للتنفيذ الخاص الذي لم يتم العثور عليه هناك على `PATH`.
 
+## نافذة واحدة لكل تطبيق
+
+تحتفظ معظم تطبيقات ARGVUS بنافذة واحدة. عند تشغيل تطبيق مفتوح بالفعل، لا تُفتح نافذة ثانية: يركز Hyprland النافذة الموجودة (ويبدّل إلى مساحة عملها إذا كانت في مساحة أخرى) وينتهي الأمر الجديد دون فتح أي شيء. ينطبق ذلك على:
+
+- أدوات الاختيار النصية التي تبدأ بـ `argvus launcher` و`clipboard` و`snippets` و`calculator` و`ai-agents` و`weather --tui`؛
+- طبقات GTK `argvus clipboard --gui` و`argvus weather --gui`. هذه طبقات layer-shell بلا مساحة عمل خاصة، لذا لا يفعل الاستدعاء الثاني شيئاً: لا يفتح نسخة ولا يغلق الأولى. يملك `argvus weather-location` قفله الخاص؛
+- `argvus control-center` و`argvus game-snake`؛
+- الحزم المستقلة `argvus-connect` و`argvus-todo` و`argvus-backup`، التي تطبق القاعدة نفسها في مستودعاتها.
+
+خارج Hyprland لا يمكن العثور على نافذة، لذلك يحسم ملف القفل `argvus-<name>.lock` في `$XDG_RUNTIME_DIR` (أو `/tmp` إذا لم يكن مضبوطاً) الأمر.
+
+الاستثناءات: قد يفتح `argvus ferret` عدة نوافذ. ولا يقتصر `argvus terminal` و`argvus spf` و`argvus yazi` على نافذة واحدة.
+
 ## الأوامر الفرعية
 
 | الأمر | يدير | ملاحظات |

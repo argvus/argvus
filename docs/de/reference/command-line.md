@@ -15,6 +15,19 @@ Führen Sie `argvus --help` aus, um die mit Ihrer Version installierten Unterbef
 
 `ARGVUS_COMMANDS_DIR` ändert das Befehlsverzeichnis für Tests und `DESTDIR`-Prüfungen. Eine private ausführbare Datei, die dort nicht gefunden wird, wird unter `PATH` gesucht.
 
+## Ein Fenster pro Anwendung
+
+Die meisten ARGVUS-Anwendungen behalten ein Fenster. Ein erneuter Start öffnet kein zweites Fenster. Ist das Fenster bereits offen, fokussiert Hyprland es (und wechselt auf seinen Arbeitsbereich, wenn es auf einem anderen liegt), und der neue Befehl endet, ohne etwas zu öffnen. Das gilt für:
+
+- die Terminal-Auswahlen, die mit `argvus launcher`, `clipboard`, `snippets`, `calculator`, `ai-agents` und `weather --tui` gestartet werden;
+- die GTK-Overlays `argvus clipboard --gui` und `argvus weather --gui`. Sie sind Layer-Shell-Overlays ohne eigenen Arbeitsbereich, daher bewirkt ein zweiter Aufruf nichts: Er öffnet keine Kopie und schließt auch nicht das erste Fenster. `argvus weather-location` hat eine eigene Sperre;
+- `argvus control-center` und `argvus game-snake`;
+- die unabhängigen Pakete `argvus-connect`, `argvus-todo` und `argvus-backup`, die dieselbe Regel in ihren eigenen Repositories verwenden.
+
+Außerhalb von Hyprland lässt sich kein Fenster finden. Stattdessen entscheidet die Sperrdatei `argvus-<name>.lock` in `$XDG_RUNTIME_DIR` (oder `/tmp`, wenn diese Variable nicht gesetzt ist).
+
+Ausnahmen: `argvus ferret` darf mehrere Fenster öffnen. `argvus terminal`, `argvus spf` und `argvus yazi` sind nicht auf ein Fenster begrenzt.
+
 ## Unterbefehle
 
 | Befehl | Läuft | Notizen |

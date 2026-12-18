@@ -15,6 +15,19 @@ description: argvusコマンド、そのサブコマンド、キー割り当て�
 
 `ARGVUS_COMMANDS_DIR` は、テストおよび `DESTDIR` チェックのためにコマンド ディレクトリを変更します。そこに見つからないプライベート実行可能ファイルは `PATH` で検索されます。
 
+## アプリケーションごとに 1 ウィンドウ
+
+ほとんどの ARGVUS アプリケーションは 1 つのウィンドウのみを保持します。再度起動しても 2 つ目のウィンドウは開きません。ウィンドウが既に開いている場合、Hyprland がそれにフォーカスし(別のワークスペースにあればそのワークスペースに切り替えます)、新しいコマンドは何も開かずに終了します。これは次に適用されます:
+
+- `argvus launcher`、`clipboard`、`snippets`、`calculator`、`ai-agents`、`weather --tui` で起動するターミナルピッカー;
+- GTK オーバーレイ `argvus clipboard --gui` と `argvus weather --gui`。これらは独自のワークスペースを持たないレイヤーシェルのオーバーレイなので、2 回目の呼び出しは何もしません。コピーを開くことも、最初のウィンドウを閉じることもありません。`argvus weather-location` には独自のロックがあります;
+- `argvus control-center` と `argvus game-snake`;
+- 独立パッケージ `argvus-connect`、`argvus-todo`、`argvus-backup`。それぞれのリポジトリで同じ規則を使います。
+
+Hyprland の外ではウィンドウを見つけられないため、`$XDG_RUNTIME_DIR` にあるロックファイル `argvus-<name>.lock`(未設定の場合は `/tmp`)が判断します。
+
+例外: `argvus ferret` は複数のウィンドウを開けます。`argvus terminal`、`argvus spf`、`argvus yazi` は 1 ウィンドウに制限されません。
+
 ## サブコマンド
 
 |コマンド |走る |メモ |

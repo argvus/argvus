@@ -16,6 +16,19 @@ Sürümünüzle birlikte yüklenen liste için `argvus --help` komutunu çalış
 
 `ARGVUS_COMMANDS_DIR`, testler ve `DESTDIR` kontrolleri için komutlar dizinini değiştirir. Orada bulunmayan özel bir yürütülebilir dosya `PATH`'da aranır.
 
+## Uygulama başına tek pencere
+
+ARGVUS uygulamalarının çoğu tek pencere tutar. Yeniden başlatmak ikinci bir pencere açmaz. Pencere zaten açıksa Hyprland onu odaklar (başka bir çalışma alanındaysa oraya geçer) ve yeni komut hiçbir şey açmadan sona erer. Bu şunlar için geçerlidir:
+
+- `argvus launcher`, `clipboard`, `snippets`, `calculator`, `ai-agents` ve `weather --tui` ile başlatılan terminal seçicileri;
+- GTK katmanları `argvus clipboard --gui` ve `argvus weather --gui`. Bunların kendi çalışma alanı yoktur (layer-shell katmanlarıdır), bu yüzden ikinci çağrı bir şey yapmaz: bir kopya açmaz ve ilk pencereyi kapatmaz. `argvus weather-location` kendi kilidine sahiptir;
+- `argvus control-center` ve `argvus game-snake`;
+- bağımsız `argvus-connect`, `argvus-todo` ve `argvus-backup` paketleri; bunlar kendi depolarında aynı kuralı uygular.
+
+Hyprland dışında pencere bulunamaz; bu nedenle `$XDG_RUNTIME_DIR` içindeki `argvus-<name>.lock` kilit dosyası karar verir (ayarlı değilse `/tmp`).
+
+İstisnalar: `argvus ferret` birden fazla pencere açabilir. `argvus terminal`, `argvus spf` ve `argvus yazi` tek pencereyle sınırlı değildir.
+
 ## Alt komutlar
 
 | Komut | Koşular | Notlar |

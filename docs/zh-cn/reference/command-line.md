@@ -15,6 +15,19 @@ description: argvus 命令、它的子命令、为键绑定保留的标志，以
 
 `ARGVUS_COMMANDS_DIR` 更改命令目录，用于测试和 `DESTDIR` 检查。在 `PATH` 上查找未找到的私有可执行文件。
 
+## 每个应用一个窗口
+
+大多数 ARGVUS 应用只保留一个窗口。再次启动不会打开第二个窗口。如果窗口已经打开，Hyprland 会将焦点切换到它（如果它位于其他工作区，则切换到该工作区），新命令不打开任何内容即结束。适用于：
+
+- 通过 `argvus launcher`、`clipboard`、`snippets`、`calculator`、`ai-agents` 和 `weather --tui` 启动的终端选择器；
+- GTK 覆盖层 `argvus clipboard --gui` 和 `argvus weather --gui`。它们是没有自有工作区的 layer-shell 覆盖层，因此第二次调用不会做任何事：既不打开副本，也不关闭第一个窗口。`argvus weather-location` 有自己的锁；
+- `argvus control-center` 和 `argvus game-snake`；
+- 独立软件包 `argvus-connect`、`argvus-todo` 和 `argvus-backup`，它们在各自的仓库中采用相同规则。
+
+在 Hyprland 之外无法找到窗口，因此由 `$XDG_RUNTIME_DIR` 中的锁文件 `argvus-<name>.lock`（未设置时为 `/tmp`）决定。
+
+例外：`argvus ferret` 可以打开多个窗口。`argvus terminal`、`argvus spf` 和 `argvus yazi` 不受一个窗口的限制。
+
 ## 子命令
 
 |命令|运行|笔记|

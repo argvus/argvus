@@ -15,6 +15,19 @@ description: argvus 명령어, 그 하위 명령어들, 키 바인딩을 위해 
 
 `ARGVUS_COMMANDS_DIR`는 테스트 및 `DESTDIR` 검사를 위해 명령 디렉터리를 변경합니다. 찾을 수 없는 개인 실행 파일은 `PATH`에서 조회됩니다.
 
+## 애플리케이션당 창 하나
+
+대부분의 ARGVUS 애플리케이션은 창 하나만 유지합니다. 다시 실행해도 두 번째 창은 열리지 않습니다. 창이 이미 열려 있으면 Hyprland가 그 창에 포커스를 주고(다른 워크스페이스에 있으면 그곳으로 전환합니다), 새 명령은 아무것도 열지 않고 끝납니다. 다음에 적용됩니다:
+
+- `argvus launcher`, `clipboard`, `snippets`, `calculator`, `ai-agents`, `weather --tui`로 시작하는 터미널 선택기;
+- GTK 오버레이 `argvus clipboard --gui`와 `argvus weather --gui`. 이들은 자체 워크스페이스가 없는 layer-shell 오버레이이므로 두 번째 호출은 아무 작업도 하지 않습니다. 복사본을 열지도, 첫 번째 창을 닫지도 않습니다. `argvus weather-location`에는 자체 잠금이 있습니다;
+- `argvus control-center`와 `argvus game-snake`;
+- 독립 패키지 `argvus-connect`, `argvus-todo`, `argvus-backup`. 각자의 저장소에서 같은 규칙을 적용합니다.
+
+Hyprland 밖에서는 창을 찾을 수 없으므로 `$XDG_RUNTIME_DIR`의 잠금 파일 `argvus-<name>.lock`(설정되지 않은 경우 `/tmp`)이 결정합니다.
+
+예외: `argvus ferret`은 여러 창을 열 수 있습니다. `argvus terminal`, `argvus spf`, `argvus yazi`는 창 하나로 제한되지 않습니다.
+
 ## 하위 명령
 
 | 명령 | 실행 | 메모 |

@@ -15,6 +15,19 @@ Exécutez `argvus --help` pour la liste installée avec votre version. Les sous-
 
 `ARGVUS_COMMANDS_DIR` modifie le répertoire des commandes, pour les tests et les vérifications `DESTDIR`. Un exécutable privé qui n'y est pas trouvé est recherché sur `PATH`.
 
+## Une fenêtre par application
+
+La plupart des applications ARGVUS gardent une seule fenêtre. Relancer une application n'en ouvre pas une deuxième. Si la fenêtre est déjà ouverte, Hyprland lui donne le focus (et bascule sur son espace de travail si elle se trouve sur un autre) et la nouvelle commande se termine sans rien ouvrir. Cela s'applique à :
+
+- les sélecteurs en terminal lancés avec `argvus launcher`, `clipboard`, `snippets`, `calculator`, `ai-agents` et `weather --tui` ;
+- les overlays GTK `argvus clipboard --gui` et `argvus weather --gui`. Ce sont des overlays layer-shell sans espace de travail propre : un second appel ne fait rien, il n'ouvre pas de copie et ne ferme pas la première. `argvus weather-location` a son propre verrou ;
+- `argvus control-center` et `argvus game-snake` ;
+- les paquets indépendants `argvus-connect`, `argvus-todo` et `argvus-backup`, qui appliquent la même règle dans leurs propres dépôts.
+
+Hors de Hyprland, aucune fenêtre ne peut être retrouvée : c'est le fichier de verrou `argvus-<name>.lock` dans `$XDG_RUNTIME_DIR` (ou `/tmp` si la variable n'est pas définie) qui décide.
+
+Exceptions : `argvus ferret` peut ouvrir plusieurs fenêtres. `argvus terminal`, `argvus spf` et `argvus yazi` ne sont pas limités à une seule fenêtre.
+
 ## Sous-commandes
 
 | Commande | Fonctionne | Remarques |

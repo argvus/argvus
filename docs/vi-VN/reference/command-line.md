@@ -16,6 +16,19 @@ Chạy `argvus --help` để biết danh sách được cài đặt cùng với 
 
 `ARGVUS_COMMANDS_DIR` thay đổi thư mục lệnh để kiểm tra và kiểm tra `DESTDIR`. Một tệp thực thi riêng tư không được tìm thấy ở đó sẽ được tra cứu trên `PATH`.
 
+## Một cửa sổ cho mỗi ứng dụng
+
+Hầu hết ứng dụng ARGVUS chỉ giữ một cửa sổ. Chạy lại sẽ không mở cửa sổ thứ hai. Nếu cửa sổ đã mở, Hyprland sẽ lấy tiêu điểm cho nó (và chuyển sang workspace của nó nếu nó ở workspace khác), còn lệnh mới kết thúc mà không mở gì. Điều này áp dụng cho:
+
+- các bộ chọn trong terminal khởi chạy bằng `argvus launcher`, `clipboard`, `snippets`, `calculator`, `ai-agents` và `weather --tui`;
+- lớp phủ GTK `argvus clipboard --gui` và `argvus weather --gui`. Đây là lớp phủ layer-shell không có workspace riêng, nên lệnh gọi thứ hai không làm gì: không mở bản sao và cũng không đóng cửa sổ đầu tiên. `argvus weather-location` có khóa riêng;
+- `argvus control-center` và `argvus game-snake`;
+- các gói độc lập `argvus-connect`, `argvus-todo` và `argvus-backup`, áp dụng cùng quy tắc trong kho mã của chúng.
+
+Ngoài Hyprland không tìm thấy cửa sổ nào, nên tệp khóa `argvus-<name>.lock` trong `$XDG_RUNTIME_DIR` (hoặc `/tmp` nếu chưa đặt) sẽ quyết định.
+
+Ngoại lệ: `argvus ferret` có thể mở nhiều cửa sổ. `argvus terminal`, `argvus spf` và `argvus yazi` không bị giới hạn một cửa sổ.
+
 ## Lệnh phụ
 
 | Lệnh | Chạy | Ghi chú |

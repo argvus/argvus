@@ -16,6 +16,19 @@ Jalankan `argvus --help` untuk daftar yang diinstal dengan versi Anda. Sub-perin
 
 `ARGVUS_COMMANDS_DIR` mengubah direktori perintah, untuk pengujian dan pemeriksaan `DESTDIR`. Eksekusi pribadi yang tidak ditemukan di sana dicari di `PATH`.
 
+## Satu jendela per aplikasi
+
+Sebagian besar aplikasi ARGVUS hanya memiliki satu jendela. Menjalankannya lagi tidak membuka jendela kedua. Jika jendela sudah terbuka, Hyprland memfokuskannya (berpindah ke workspace-nya jika berada di workspace lain) dan perintah baru berakhir tanpa membuka apa pun. Ini berlaku untuk:
+
+- pemilih terminal yang dimulai dengan `argvus launcher`, `clipboard`, `snippets`, `calculator`, `ai-agents`, dan `weather --tui`;
+- overlay GTK `argvus clipboard --gui` dan `argvus weather --gui`. Keduanya adalah overlay layer-shell tanpa workspace sendiri, jadi panggilan kedua tidak melakukan apa-apa: tidak membuka salinan dan tidak menutup yang pertama. `argvus weather-location` memiliki kunci sendiri;
+- `argvus control-center` dan `argvus game-snake`;
+- paket mandiri `argvus-connect`, `argvus-todo`, dan `argvus-backup`, yang menerapkan aturan yang sama di repositori masing-masing.
+
+Di luar Hyprland tidak ada jendela yang bisa ditemukan, sehingga berkas kunci `argvus-<name>.lock` di `$XDG_RUNTIME_DIR` (atau `/tmp` jika tidak diatur) yang menentukan.
+
+Pengecualian: `argvus ferret` boleh membuka beberapa jendela. `argvus terminal`, `argvus spf`, dan `argvus yazi` tidak dibatasi pada satu jendela.
+
 ## Subperintah
 
 | Perintah | Berjalan | Catatan |
