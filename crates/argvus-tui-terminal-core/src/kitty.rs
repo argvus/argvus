@@ -49,14 +49,22 @@ pub fn close_override(class: &str) -> Option<&'static str> {
 
 /// Initial Kitty grid for app windows whose size is specified in cells.
 pub fn initial_grid_overrides(class: &str) -> &'static [&'static str] {
-  if class == "argvus-emoji-picker-tui" {
-    &[
+  match class {
+    "argvus-emoji-picker-tui" => &[
       "remember_window_size=no",
       "initial_window_width=100c",
       "initial_window_height=25c",
-    ]
-  } else {
-    &[]
+    ],
+    // 6pt is a whole number of pixels (8 at 96 DPI). With the fractional spacing
+    // of the shared profile, Kitty rounds each edge up and loses a row and a column.
+    "argvus-launcher-tui" => &[
+      "remember_window_size=no",
+      "initial_window_width=115c",
+      "initial_window_height=25c",
+      "window_margin_width=0",
+      "window_padding_width=6",
+    ],
+    _ => &[],
   }
 }
 
@@ -122,6 +130,20 @@ mod tests {
       ]
     );
     assert!(super::initial_grid_overrides("argvus-clipboard-tui").is_empty());
+  }
+
+  #[test]
+  fn launcher_starts_at_one_hundred_fifteen_columns_and_twenty_five_rows() {
+    assert_eq!(
+      super::initial_grid_overrides("argvus-launcher-tui"),
+      [
+        "remember_window_size=no",
+        "initial_window_width=115c",
+        "initial_window_height=25c",
+        "window_margin_width=0",
+        "window_padding_width=6",
+      ]
+    );
   }
 
   #[test]
