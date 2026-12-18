@@ -5,6 +5,7 @@ use super::css_text::{
   replace_in_lines, set_define,
 };
 use super::*;
+use crate::notification_card::set_background_transparency;
 
 impl Effects {
   pub(super) fn apply_taskbar_surface(&self, animations: &str) -> io::Result<()> {
@@ -173,7 +174,8 @@ impl Effects {
         r"^[[:space:]]*transparency[[:space:]]*=.*",
         "    transparency = 0".to_string(),
       )];
-      return fs::write(&dunstrc, apply_rules(&text, &rules));
+      let opaque = set_background_transparency(&apply_rules(&text, &rules), 0);
+      return fs::write(&dunstrc, opaque);
     }
     let current = fs::read_to_string(&backup)
       .ok()
@@ -184,7 +186,9 @@ impl Effects {
       r"^[[:space:]]*transparency[[:space:]]*=.*",
       format!("    transparency = {current}"),
     )];
-    fs::write(&dunstrc, apply_rules(&text, &rules))?;
+    let percentage = current.parse().unwrap_or(0);
+    let translucent = set_background_transparency(&apply_rules(&text, &rules), percentage);
+    fs::write(&dunstrc, translucent)?;
     let _ = fs::remove_file(&backup);
     Ok(())
   }

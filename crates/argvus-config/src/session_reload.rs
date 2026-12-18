@@ -8,6 +8,7 @@
 
 use crate::accent::DEFAULT_THEME;
 use crate::json_pointers;
+use crate::notification_card::migrate_card_layout;
 use crate::session_paths::SessionPaths;
 use crate::session_timing::timed;
 use std::fs;
@@ -156,8 +157,8 @@ pub fn sync_user_files(context: &ReloadContext<'_>) -> Option<PathBuf> {
 /// waits for it.
 pub fn sync_user_files_except_system_monitor(context: &ReloadContext<'_>) -> Option<PathBuf> {
   let paths = context.paths;
-  if let Err(error) = migrate_notification_menu(paths) {
-    eprintln!("argvus-config: cannot migrate Dunst menu: {error}");
+  if let Err(error) = migrate_notification_config(paths) {
+    eprintln!("argvus-config: cannot migrate Dunst configuration: {error}");
   }
   sync_yazi(paths, &active_theme(paths))
 }
@@ -167,8 +168,9 @@ pub fn sync_system_monitor_theme(paths: &SessionPaths) {
   sync_btop(&active_theme(paths));
 }
 
-/// Updates the old packaged menu command in the managed Dunst configuration.
-fn migrate_notification_menu(paths: &SessionPaths) -> io::Result<()> {
+/// Updates the old packaged menu command and card layout in the managed Dunst
+/// configuration.
+fn migrate_notification_config(paths: &SessionPaths) -> io::Result<()> {
   let path = paths.read_config("notifications/config/dunstrc");
   if !(path.starts_with(&paths.data_home) || path.starts_with(paths.config_home.join("argvus")))
     || path.is_symlink()
@@ -177,7 +179,8 @@ fn migrate_notification_menu(paths: &SessionPaths) -> io::Result<()> {
     return Ok(());
   }
   let original = fs::read_to_string(&path)?;
-  let updated = notification_menu_config(&original);
+  let packaged = fs::read_to_string(paths.system_config("notifications/config/dunstrc"))?;
+  let updated = migrate_card_layout(&notification_menu_config(&original), &packaged);
   if updated != original {
     crate::text_edit::replace_file(&path, &updated)?;
     // At login Dunst will read the updated file when it starts.

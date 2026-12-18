@@ -31,6 +31,7 @@ mod json_pointers;
 pub mod layout_preset;
 pub mod monitor_state;
 pub mod night_light;
+mod notification_card;
 pub mod password_generator;
 pub mod project;
 pub mod session_loading;
