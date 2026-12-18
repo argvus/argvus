@@ -321,21 +321,33 @@ fn game_snake(arguments: &[OsString]) -> Outcome {
   }
   let argvus = std::env::current_exe()
     .map_err(|error| Failure::new(format!("cannot locate argvus: {error}")))?;
-  Err(replace_process(
-    Command::new(argvus)
-      .arg("tui-terminal")
-      .args([
-        "--class",
-        "argvus-game-snake",
-        "--term",
-        "kitty",
-        "--profile",
-        "control-center",
-        "--",
-      ])
-      .arg(game)
-      .args(arguments),
-  ))
+  // One game window: an open one is focused instead of starting another.
+  let mut command = Command::new(argvus);
+  command
+    .arg("tui-terminal")
+    .args([
+      "--class",
+      "argvus-game-snake",
+      "--term",
+      "kitty",
+      "--profile",
+      "control-center",
+      "--",
+    ])
+    .arg(game)
+    .args(arguments);
+  match argvus_single_instance::spawn_once(
+    "game-snake",
+    argvus_single_instance::Target::Class("argvus-game-snake"),
+    &mut command,
+  )
+  .map_err(|error| Failure::new(format!("cannot open the game window: {error}")))?
+  {
+    argvus_single_instance::Spawned::Started(Some(status)) if !status.success() => Err(
+      Failure::exit_status(crate::control_center::status_code(status)),
+    ),
+    _ => Ok(ExitCode::SUCCESS),
+  }
 }
 
 /// Replaces the arguments with `default` when none were given.
@@ -510,6 +522,18 @@ pub(crate) fn picker_terminal(name: &str, args: &[OsString]) -> Outcome {
     };
   }
 
+  // One window per application: an open one is focused (Hyprland switches to its
+  // workspace) and this launch ends.
+  let guard = match argvus_single_instance::claim(
+    &format!("{name}-tui"),
+    argvus_single_instance::Target::Class(&class),
+  )
+  .map_err(|error| Failure::new(format!("cannot claim the {name} window: {error}")))?
+  {
+    argvus_single_instance::Claim::Existing => return Ok(ExitCode::SUCCESS),
+    argvus_single_instance::Claim::Start(guard) => guard,
+  };
+
   let argvus = std::env::current_exe().map_err(|error| Failure::new(error.to_string()))?;
   let locale = argvus_i18n::user_locale();
   let title = match name {
@@ -572,7 +596,20 @@ pub(crate) fn picker_terminal(name: &str, args: &[OsString]) -> Outcome {
   {
     command.env("ARGVUS_SNIPPETS_TARGET", address);
   }
-  Err(replace_process(&mut command))
+  // Spawn instead of `exec`: the lock must outlive this process until the window
+  // registers with Hyprland, or a second key press could open another one.
+  let mut child = command.spawn().map_err(|error| {
+    Failure::with_code(format!("cannot run {}: {error}", argvus.display()), 127)
+  })?;
+  match guard
+    .wait_for_registration(&mut child)
+    .map_err(|error| Failure::new(format!("cannot wait for the terminal: {error}")))?
+  {
+    Some(status) if !status.success() => Err(Failure::exit_status(
+      crate::control_center::status_code(status),
+    )),
+    _ => Ok(ExitCode::SUCCESS),
+  }
 }
 
 fn application_config() -> Result<argvus_config_core::ConfigDocument, Failure> {

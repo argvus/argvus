@@ -418,6 +418,10 @@ fn replace_children(parent: &gtk::Box, child: Option<&impl IsA<gtk::Widget>>) {
 }
 
 pub(in crate::weather) fn open(files: Files, locale: &str, lang: Lang) -> Result<(), Failure> {
+  // The lock lives as long as the window: a second launch does not open another.
+  let Some(_single) = crate::single::overlay("weather", "argvus-weather")? else {
+    return Ok(());
+  };
   gtk::init().map_err(|error| Failure::new(error.to_string()))?;
   gtk::Widget::set_default_direction(if lang.direction() == TextDirection::RightToLeft {
     gtk::TextDirection::Rtl

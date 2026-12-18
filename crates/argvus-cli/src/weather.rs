@@ -637,6 +637,11 @@ impl Picker {
 }
 
 fn show(files: Files, locale: &str, lang: Lang) -> Result<(), Failure> {
+  // Only the lock decides here: this picker shares its namespace with the
+  // forecast window, which must not stop it from opening.
+  let Some(_single) = crate::single::overlay("weather-location", "argvus-weather-location")? else {
+    return Ok(());
+  };
   gtk::init().map_err(|error| Failure::new(error.to_string()))?;
   gtk::Widget::set_default_direction(match lang.direction() {
     TextDirection::LeftToRight => gtk::TextDirection::Ltr,

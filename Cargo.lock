@@ -220,6 +220,7 @@ dependencies = [
  "argvus-projects",
  "argvus-sensors",
  "argvus-session-actions",
+ "argvus-single-instance",
  "argvus-system-monitor",
  "argvus-terminal",
  "argvus-theme",
@@ -865,6 +866,15 @@ name = "argvus-session-actions"
 version = "0.1.0"
 dependencies = [
  "serde_json",
+]
+
+[[package]]
+name = "argvus-single-instance"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "serde_json",
+ "tempfile",
 ]
 
 [[package]]

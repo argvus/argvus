@@ -39,6 +39,7 @@ argvus-time-core.workspace = true
 argvus-tui-terminal.workspace = true
 argvus-welcome.workspace = true
 argvus-sensors.workspace = true
+argvus-single-instance.workspace = true
 chrono.workspace = true
 libc.workspace = true
 serde.workspace = true

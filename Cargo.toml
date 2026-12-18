@@ -46,6 +46,7 @@ members = [
   "crates/argvus-projects-core",
   "crates/argvus-removable-devices",
   "crates/argvus-runtime",
+  "crates/argvus-single-instance",
   "crates/argvus-tui-terminal-core",
   "crates/argvus-tui-terminal",
   "crates/argvus-system",
@@ -121,6 +122,7 @@ argvus-network-core = { version = "0.1.0", path = "crates/argvus-network-core" }
 argvus-projects = { version = "0.1.0", path = "crates/argvus-projects" }
 argvus-projects-core = { version = "0.1.0", path = "crates/argvus-projects-core" }
 argvus-runtime = { version = "0.1.0", path = "crates/argvus-runtime" }
+argvus-single-instance = { version = "0.1.0", path = "crates/argvus-single-instance" }
 argvus-system = { version = "0.1.0", path = "crates/argvus-system" }
 argvus-system-monitor = { version = "0.1.0", path = "crates/argvus-system-monitor" }
 argvus-system-monitor-core = { version = "0.1.0", path = "crates/argvus-system-monitor-core" }

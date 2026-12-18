@@ -11,15 +11,13 @@ use std::fs::{File, OpenOptions};
 use std::os::fd::AsRawFd;
 use std::os::unix::process::ExitStatusExt;
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command, ExitCode, ExitStatus, Stdio};
+use std::process::{Child, Command, ExitCode, ExitStatus};
 use std::thread;
 use std::time::Duration;
 
 /// The window class the terminal gives the Control Center. It is how Hyprland
 /// finds the window again.
 const WINDOW_CLASS: &str = "argvus-control-center";
-/// Some terminal backends expose their own class, so the title is the fallback.
-const KITTY_CLASS: &str = "kitty";
 const LOCK_FILE_NAME: &str = "argvus-control-center.lock";
 const DEFAULT_RUNTIME_DIR: &str = "/tmp";
 /// How long to wait for a new window to register with Hyprland (20 × 100 ms).
@@ -117,12 +115,7 @@ fn page_for_alias(alias: &str) -> Option<&'static str> {
 
 /// Whether a Hyprland client is the Control Center window.
 fn is_control_center_window(client: &Value) -> bool {
-  let class = client["class"].as_str().unwrap_or_default();
-  let initial_class = client["initialClass"].as_str();
-  let title = client["title"].as_str().unwrap_or_default();
-  class == WINDOW_CLASS
-    || initial_class == Some(WINDOW_CLASS)
-    || (class == KITTY_CLASS && title.ends_with(WINDOW_CLASS))
+  argvus_single_instance::is_class_window(client, WINDOW_CLASS)
 }
 
 /// The Hyprland address of the first Control Center window, if one is open.
@@ -132,30 +125,12 @@ fn find_window_address() -> Option<String> {
 }
 
 pub(crate) fn find_client_address(matches_window: impl Fn(&Value) -> bool) -> Option<String> {
-  find_on_path("hyprctl")?;
-  let output = Command::new("hyprctl")
-    .args(["clients", "-j"])
-    .stderr(Stdio::null())
-    .output()
-    .ok()?;
-  let clients: Value = serde_json::from_slice(&output.stdout).ok()?;
-  let window = clients
-    .as_array()?
-    .iter()
-    .find(|client| matches_window(client))?;
-  window["address"].as_str().map(str::to_owned)
+  argvus_single_instance::find_client_address(matches_window)
 }
 
 /// Focuses the window at `address`. Hyprland also switches to its workspace.
 pub(crate) fn focus_window(address: &str) {
-  let focus = format!("hl.dispatch(hl.dsp.focus({{ window = \"address:{address}\" }}))");
-  // Focusing is best effort: a failed focus must not block opening the window.
-  let _ = Command::new("hyprctl")
-    .arg("eval")
-    .arg(focus)
-    .stdout(Stdio::null())
-    .stderr(Stdio::null())
-    .status();
+  argvus_single_instance::focus_window(address);
 }
 
 /// Takes the non-blocking lock. `Ok(None)` means another invocation holds it.

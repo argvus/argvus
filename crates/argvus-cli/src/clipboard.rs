@@ -372,6 +372,10 @@ pub fn run(args: &[OsString]) -> Outcome {
       .map(|()| ExitCode::SUCCESS)
       .map_err(|error| Failure::new(error.to_string()));
   }
+  // The lock lives as long as the window: a second launch does not open another.
+  let Some(_single) = crate::single::overlay("clipboard", "argvus-clipboard")? else {
+    return Ok(ExitCode::SUCCESS);
+  };
   gtk::init().map_err(|error| Failure::new(format!("GTK: {error}")))?;
   gtk::Widget::set_default_direction(match lang.direction() {
     TextDirection::LeftToRight => gtk::TextDirection::Ltr,

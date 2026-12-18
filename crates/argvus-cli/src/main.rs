@@ -30,6 +30,7 @@ mod reader_voice;
 mod recording_taskbar;
 mod script;
 mod setup;
+mod single;
 mod snippets_tui;
 mod update;
 mod usage;
