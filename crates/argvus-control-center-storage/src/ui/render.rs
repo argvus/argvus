@@ -30,24 +30,17 @@ impl StorageApp {
   }
 
   pub fn draw_in(&mut self, frame: &mut Frame, area: ratatui::layout::Rect) {
-    let body = argvus_tui::page::shell_with_status(
-      frame,
-      area,
-      &self.theme,
-      self.lang,
-      &self.breadcrumb(),
-      if self.len() > 0 {
-        tr(self.lang, "control_center.scroll_r_refresh_esc_back_help")
-      } else {
-        tr(self.lang, "control_center.r_refresh_esc_back_help")
-      },
-      argvus_tui::page::PageStatus {
-        message: self.status.as_ref(),
-        admin_required: false,
-      },
-    );
-    let rows = self.rows();
-    if matches!(
+    let hints = if self.len() > 0 {
+      tr(self.lang, "control_center.scroll_r_refresh_esc_back_help")
+    } else {
+      tr(self.lang, "control_center.r_refresh_esc_back_help")
+    };
+    let breadcrumb = self.breadcrumb();
+    let body = Screen::new(&self.theme, self.lang, &breadcrumb, hints)
+      .status(self.status.as_ref())
+      .draw(frame, area)
+      .body;
+    let informative = matches!(
       self.page,
       StoragePage::Summary
         | StoragePage::DiskDetails(_)
@@ -55,21 +48,8 @@ impl StorageApp {
         | StoragePage::FilesystemDetails(_)
         | StoragePage::MountDetails(_)
         | StoragePage::SmartDetails(_)
-    ) {
-      readonly(
-        frame,
-        body,
-        &self.theme,
-        &rows.into_iter().map(Line::from).collect::<Vec<_>>(),
-      );
-    } else {
-      list(
-        frame,
-        body,
-        &self.theme,
-        &rows,
-        self.selection.index.min(rows.len().saturating_sub(1)),
-      );
-    }
+    );
+    let selected = (!informative).then_some(self.selection.index);
+    described_rows(frame, body, &self.theme, &self.rows(), selected);
   }
 }

@@ -18,63 +18,33 @@ impl PowerApp {
     {
       lines.push(self.capabilities_line());
     }
-    let shell_body = argvus_tui::page::shell_with_status(
-      frame,
-      area,
-      &self.theme,
-      self.lang,
-      &format!(
-        "{} > {}",
-        HomeCardId::Preferences.label(self.lang),
-        tr(self.lang, "control_center.power")
-      ),
+    let breadcrumb = format!(
+      "{} > {}",
+      HomeCardId::Preferences.label(self.lang),
+      tr(self.lang, "control_center.power")
+    );
+    let hints = if self.actions.cursor().is_some() {
+      action_bar_hints(self.lang)
+    } else {
       tr(
         self.lang,
         "control_center.navigate_tab_actions_enter_list_r_refresh_esc_back_help",
-      ),
-      argvus_tui::page::PageStatus {
-        message: self.status.as_ref(),
-        admin_required: false,
-      },
-    );
-    let shell_body =
-      argvus_tui::page::admin_warning_top(frame, shell_body, &self.theme, self.lang, true);
+      )
+      .to_owned()
+    };
     let buttons: Vec<ActionButton> = self
       .buttons()
       .into_iter()
       .map(|(_, button)| button)
       .collect();
-    // The action bar stays fixed under the list, as in Time Zone: a bordered
-    // block titled `Actions · hint`, with the list above it.
-    let (body, action_area) = if buttons.is_empty() {
-      (shell_body, None)
-    } else {
-      let split = Layout::vertical([Constraint::Min(1), Constraint::Length(3)]).split(shell_body);
-      (split[0], Some(split[1]))
-    };
-    let list_selection = if self.job.is_some() {
-      usize::MAX
-    } else {
-      self.selected.min(lines.len().saturating_sub(1))
-    };
-    list(frame, body, &self.theme, &lines, list_selection);
-    if let Some(action_area) = action_area {
-      let block = Block::default()
-        .borders(Borders::ALL)
-        .border_style(Style::new().fg(self.theme.border_active))
-        .title(
-          ratatui::text::Line::from(format!(
-            "{} · {}",
-            tr(self.lang, "control_center.actions"),
-            tr(self.lang, "control_center.actions_hint")
-          ))
-          .style(Style::new().fg(self.theme.foreground)),
-        );
-      let inner = block.inner(action_area);
-      frame.render_widget(block, action_area);
-      let focus = self.actions.cursor().unwrap_or(usize::MAX);
-      draw_aligned_transparent(frame, inner, &buttons, focus, &self.theme, Alignment::Left);
-    }
+    let body = Screen::new(&self.theme, self.lang, &breadcrumb, &hints)
+      .admin(true)
+      .actions(&buttons, self.actions.cursor())
+      .status(self.status.as_ref())
+      .draw(frame, area)
+      .body;
+    let selected = self.job.is_none().then_some(self.selected);
+    described_rows(frame, body, &self.theme, &lines, selected);
     if let Some(pending) = &self.pending {
       let action = match pending {
         Pending::Suspend => tr(self.lang, "control_center.suspend"),

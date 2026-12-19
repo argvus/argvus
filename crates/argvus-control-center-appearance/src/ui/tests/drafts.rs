@@ -53,7 +53,7 @@ fn blur_switch_and_values_stay_in_the_draft_until_apply() {
 }
 
 #[test]
-fn draft_pages_end_with_an_apply_row_enabled_only_with_changes() {
+fn draft_pages_offer_apply_enabled_only_with_changes() {
   let pages = [
     AppearancePage::Taskbar,
     AppearancePage::TaskbarIcons,
@@ -78,13 +78,9 @@ fn draft_pages_end_with_an_apply_row_enabled_only_with_changes() {
   ];
   for page in pages {
     let mut application = draft_app(page);
-    let rows = application.rows();
-    let (apply, separator) = (&rows[rows.len() - 1], &rows[rows.len() - 2]);
-    assert_eq!(apply.id(), Some(&Item::Apply), "{page:?}");
-    assert_eq!(separator.kind(), RowKind::Separator, "{page:?}");
-    assert_eq!(apply.icon_glyph(), Some(icons::APPLY));
-    assert!(
-      !apply.is_selectable(),
+    assert_eq!(
+      apply_enabled(&application),
+      Some(false),
       "clean draft: Apply is skipped ({page:?})"
     );
 
@@ -93,16 +89,13 @@ fn draft_pages_end_with_an_apply_row_enabled_only_with_changes() {
       .as_mut()
       .unwrap()
       .transparency_enabled ^= true;
-    let rows = application.rows();
-    let apply = rows.last().unwrap();
-    assert!(
-      apply.is_selectable(),
+    assert_eq!(
+      apply_enabled(&application),
+      Some(true),
       "dirty draft: Apply is enabled ({page:?})"
     );
-    assert!(
-      apply.detail_text().is_some(),
-      "pending indicator ({page:?})"
-    );
+    let pending = tr(application.lang, "control_center.draft_changed");
+    line_with(&render(&mut application, 90, 24), pending);
   }
 
   for page in [
@@ -116,12 +109,9 @@ fn draft_pages_end_with_an_apply_row_enabled_only_with_changes() {
     if page == AppearancePage::Blur {
       select(&mut application, Item::BlurField(BlurField::Size));
     }
-    assert!(!application.rows().last().unwrap().is_selectable());
+    assert_eq!(apply_enabled(&application), Some(false));
     application.handle(KeyCode::Right);
-    assert!(
-      application.rows().last().unwrap().is_selectable(),
-      "{page:?}"
-    );
+    assert_eq!(apply_enabled(&application), Some(true), "{page:?}");
   }
 }
 
@@ -160,7 +150,7 @@ fn application_transparency_submenus_keep_the_shared_draft() {
     select(&mut application, Item::SectionEnabled);
     application.handle(KeyCode::Enter);
     assert!(!application.surface_draft().unwrap().transparency_enabled);
-    assert_eq!(application.page_rows().len(), 2);
+    assert_eq!(application.rows().len(), 2);
     assert!(application.has_pending_changes());
     assert!(application.action.is_none());
 
@@ -186,8 +176,8 @@ fn application_transparency_submenus_keep_the_shared_draft() {
     assert_eq!(application.page, page);
     assert_eq!(application.surface_draft().unwrap().transparency, exact);
     assert_eq!(selected(&application), Some(Item::SectionValue));
-    application.handle(KeyCode::End);
-    assert_eq!(selected(&application), Some(Item::Apply));
+    application.handle(KeyCode::Tab);
+    assert_eq!(application.actions.cursor(), Some(0));
 
     application.handle(KeyCode::Esc);
     assert_eq!(application.page, parent);
@@ -203,13 +193,11 @@ fn application_transparency_submenus_keep_the_shared_draft() {
 }
 
 #[test]
-fn apply_row_runs_the_same_apply_and_keeps_the_page() {
+fn apply_button_runs_the_same_apply_and_keeps_the_page() {
   let mut application = draft_app(AppearancePage::TaskbarTime);
   select(&mut application, Item::Seconds);
   application.handle(KeyCode::Enter);
-  application.handle(KeyCode::End);
-  assert_eq!(selected(&application), Some(Item::Apply));
-  application.handle(KeyCode::Enter);
+  press_apply(&mut application);
   assert!(
     application.action.is_some(),
     "apply_surface_changes started"
@@ -219,15 +207,14 @@ fn apply_row_runs_the_same_apply_and_keeps_the_page() {
   // Effect editors apply and return where they did before.
   let mut terminal = app(AppearancePage::TerminalTransparency);
   terminal.handle(KeyCode::Left);
-  select(&mut terminal, Item::Apply);
-  terminal.handle(KeyCode::Enter);
+  press_apply(&mut terminal);
   assert!(terminal.action.is_some(), "apply_effect_changes started");
   assert_eq!(terminal.page, AppearancePage::Terminal);
   assert_eq!(terminal.effect_draft, None);
 }
 
 #[test]
-fn draft_pages_render_apply_as_a_row_without_button_labels() {
+fn draft_pages_render_apply_once_in_the_action_bar() {
   let mut application = draft_app(AppearancePage::TaskbarTime);
   application
     .surface_draft
@@ -235,12 +222,16 @@ fn draft_pages_render_apply_as_a_row_without_button_labels() {
     .unwrap()
     .time_seconds_enabled ^= true;
   let screen = render(&mut application, 80, 24);
-  let apply = line_with(&screen, "Apply");
-  assert!(apply.contains(icons::APPLY), "{apply:?}");
-  assert!(
-    !screen.iter().any(|line| line.contains("[ Apply ]")),
-    "{screen:#?}"
-  );
+  let with_apply: Vec<_> = screen
+    .iter()
+    .enumerate()
+    .filter(|(_, line)| line.contains("Apply"))
+    .collect();
+  let [(line, apply)] = with_apply[..] else {
+    panic!("{screen:#?}");
+  };
+  assert!(apply.contains("[ Apply ]"), "{apply:?}");
+  assert_eq!(line, screen.len() - 4, "above the footer");
 }
 
 #[test]
@@ -372,7 +363,7 @@ fn reload_keeps_a_changed_draft_and_rebuilds_a_clean_one() {
 }
 
 #[test]
-fn surface_value_navigation_keeps_vertical_focus_and_ends_with_apply() {
+fn surface_value_navigation_keeps_vertical_focus_until_tab_reaches_apply() {
   for surface in EffectSurface::ALL {
     let mut application = draft_app(AppearancePage::SurfaceSection {
       surface,
@@ -391,9 +382,7 @@ fn surface_value_navigation_keeps_vertical_focus_and_ends_with_apply() {
     assert_eq!(selected(&application), Some(Item::SectionValue));
     assert_eq!(value(&application), (initial + 5).min(100));
 
-    application.handle(KeyCode::End);
-    assert_eq!(selected(&application), Some(Item::Apply));
-    application.handle(KeyCode::Enter);
+    press_apply(&mut application);
     assert!(application.action.is_some());
   }
 }

@@ -26,13 +26,43 @@ pub fn draw_in(app: &mut App, frame: &mut Frame, area: ratatui::layout::Rect) {
     return;
   }
 
-  let areas = layout::areas(area);
+  use argvus_tui::components::{StatusKind, StatusMessage};
+  use argvus_tui::screen::{Screen, draw_rule};
+
+  let breadcrumb = header::breadcrumb(app);
+  let version = if app.is_loaded() {
+    format!(
+      "{} {}",
+      crate::i18n::tr(app.lang, "control_center.version"),
+      app.argvus_version()
+    )
+  } else {
+    String::new()
+  };
+  let status = app.status.as_ref().map(|status| StatusMessage {
+    kind: match status.kind {
+      crate::app::StatusKind::Info => StatusKind::Info,
+      crate::app::StatusKind::Success => StatusKind::Success,
+      crate::app::StatusKind::Error => StatusKind::Error,
+    },
+    text: status.text.clone(),
+  });
+  let screen = Screen::new(
+    &app.theme,
+    app.lang,
+    &breadcrumb,
+    footer::hints(app, area.width),
+  )
+  .context(&version)
+  .status(status.as_ref())
+  .draw(frame, area);
+  let areas = layout::areas(screen.body);
+  draw_rule(frame, areas.rule, &app.theme);
   // The document is wrapped and scrolled against the area that actually shows it, so its
   // height, the scroll range and the scrollbar all agree.
   let text_area = text_area(app, areas.body);
   app.set_text_area(text_area.width, text_area.height);
 
-  header::draw(frame, areas.header, app);
   tabs::draw(frame, areas.tabs, app);
 
   let doc = app.current_doc();
@@ -43,8 +73,6 @@ pub fn draw_in(app: &mut App, frame: &mut Frame, area: ratatui::layout::Rect) {
       scroll::draw(frame, text_area, app, &doc);
     }
   }
-
-  footer::draw(frame, areas.footer, app);
 }
 
 /// Returns the part of the body that holds the text: beside or below the logo on the

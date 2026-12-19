@@ -20,7 +20,7 @@ fn font_size_is_a_value_row_with_arrows_and_shortcuts() {
   press(&mut app, KeyCode::Right);
   assert_eq!(app.pending_size, 14);
   if app.fonts.get(FontTarget::Apps).size != 14 {
-    assert_eq!(app.rows()[1].id(), Some(&Item::ApplyFontSize));
+    assert_eq!(app.action_rows()[0].id(), Some(&Item::ApplyFontSize));
   }
   press(&mut app, KeyCode::Left);
   press(&mut app, KeyCode::Char('-'));
@@ -60,7 +60,6 @@ fn r_on_shortcuts_restores_the_selected_shortcut_after_confirmation() {
 fn keybindings_search_sits_on_top_without_an_action_bar() {
   let mut app = app(Page::AllShortcuts);
   assert!(app.search_on_top());
-  assert!(!app.has_action_bar());
   assert!(app.action_rows().is_empty());
   press(&mut app, KeyCode::Char('/'));
   assert!(app.searching, "/ focuses the search box");
@@ -156,7 +155,7 @@ fn shortcuts_hub_opens_create_and_all_and_cancel_discards_the_draft() {
 #[test]
 fn custom_form_actions_and_capture_only_change_a_draft() {
   let mut app = app(Page::CustomShortcut);
-  assert!(app.has_action_bar());
+  assert!(!app.action_rows().is_empty());
   assert!(!app.search_on_top());
   assert!(app.custom_shortcut.id.starts_with("custom_"));
   press(&mut app, KeyCode::Tab);

@@ -11,7 +11,8 @@ use argvus_theme::Theme;
 use argvus_tui::components::{StatusKind, StatusMessage};
 use argvus_tui::hints::{HintContext, hints};
 use argvus_tui::icons;
-use argvus_tui::page::{list, shell, status};
+use argvus_tui::page::described_rows;
+use argvus_tui::screen::Screen;
 use crossterm::event::KeyCode;
 use ratatui::Frame;
 
@@ -230,24 +231,13 @@ impl DevServicesApp {
   }
 
   pub fn draw_in(&mut self, frame: &mut Frame, area: ratatui::layout::Rect) {
-    let body = shell(
-      frame,
-      area,
-      &self.theme,
-      self.lang,
-      &self.breadcrumb(),
-      &self.footer_hints(),
-    );
-    let rows = self.rows();
-    let selection = if self.job.is_some() {
-      usize::MAX
-    } else {
-      self.selected.min(rows.len().saturating_sub(1))
-    };
-    list(frame, body, &self.theme, &rows, selection);
-    if let Some(s) = &self.status {
-      status(frame, area, &self.theme, s)
-    }
+    let (breadcrumb, hints) = (self.breadcrumb(), self.footer_hints());
+    let body = Screen::new(&self.theme, self.lang, &breadcrumb, &hints)
+      .status(self.status.as_ref())
+      .draw(frame, area)
+      .body;
+    let selected = self.job.is_none().then_some(self.selected);
+    described_rows(frame, body, &self.theme, &self.rows(), selected);
   }
 }
 

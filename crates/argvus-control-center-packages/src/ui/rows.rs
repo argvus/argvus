@@ -388,6 +388,11 @@ impl PackagesApp {
       .map(|(index, update)| {
         Row::action(Item::Update(index), update.name.clone())
           .detail(format!("{} → {}", update.current, update.available))
+          .cells(vec![
+            update.current.clone(),
+            "→".to_owned(),
+            update.available.clone(),
+          ])
       })
       .collect();
     if rows.is_empty() {
@@ -396,7 +401,26 @@ impl PackagesApp {
     rows
   }
 
-  /// The action bar of the Update lists: Upgrade (enabled with pending
+  /// The action bar of the current page; empty for the pages without one.
+  pub(super) fn action_rows(&self) -> Vec<Row<Item>> {
+    match self.page {
+      PackagesPage::Task(_, PackageTask::Update) => self.update_action_rows(),
+      PackagesPage::MirrorEditor if self.mirror_options.is_some() => vec![Row::action(
+        Item::MirrorPreview,
+        tr(self.lang, "control_center.generate_preview"),
+      )],
+      PackagesPage::RepositoryAdd => vec![
+        Row::action(
+          Item::RepoReview,
+          tr(self.lang, "control_center.repo_review"),
+        )
+        .enabled(self.repo_draft.is_complete()),
+      ],
+      _ => Vec::new(),
+    }
+  }
+
+  /// The action bar of the Update lists: Upgrade all (enabled with pending
   /// updates), and Refresh on the Official list only, since the
   /// AUR helper refreshes its own metadata.
   pub(super) fn update_action_rows(&self) -> Vec<Row<Item>> {
@@ -642,8 +666,8 @@ impl PackagesApp {
     rows
   }
 
-  /// Reflector options and `Generate preview`, which confirms before the
-  /// mirror list is replaced. Not a draft: nothing is saved until then.
+  /// Reflector options. `Generate preview`, in the action bar, confirms before
+  /// the mirror list is replaced. Not a draft: nothing is saved until then.
   pub(super) fn mirror_editor_rows(&self) -> Vec<Row<Item>> {
     let lang = self.lang;
     let Some(options) = &self.mirror_options else {
@@ -690,13 +714,6 @@ impl PackagesApp {
         Some(1),
       )
       .icon(icons::SORT),
-      Row::separator(),
-      Row::action(
-        Item::MirrorPreview,
-        tr(lang, "control_center.generate_preview"),
-      )
-      .icon(icons::VISIBLE)
-      .emphasis(argvus_tui::menu::Emphasis::Primary),
     ]
   }
 }

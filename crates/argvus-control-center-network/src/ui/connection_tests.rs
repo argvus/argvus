@@ -71,6 +71,7 @@ fn row(app: &NetworkApp, item: Item) -> Row<Item> {
   app
     .rows()
     .into_iter()
+    .chain(app.action_rows())
     .find(|row| row.id() == Some(&item))
     .unwrap_or_else(|| panic!("no row {item:?}"))
 }
@@ -104,17 +105,20 @@ fn screen(app: &mut NetworkApp, width: u16, height: u16) -> String {
 }
 
 #[test]
-fn connections_lists_add_first_then_profiles_by_kind() {
+fn connections_lists_profiles_by_kind_and_adds_from_the_bar() {
   let mut app = app();
   app.page = NetworkPage::Connections;
   let rows = app.rows();
-  assert_eq!(rows[1].id(), Some(&Item::Open(NetworkPage::AddConnection)));
+  let add = Item::Open(NetworkPage::AddConnection);
+  let actions = app.action_rows();
+  let ids: Vec<_> = actions.iter().filter_map(Row::id).collect();
+  assert_eq!(ids, [&add, &Item::Refresh]);
   let sections = rows
     .iter()
     .filter(|row| row.is_section())
     .map(|row| row.label().to_owned())
     .collect::<Vec<_>>();
-  assert_eq!(sections, ["Actions", "Ethernet", "Bridge", "WireGuard"]);
+  assert_eq!(sections, ["Ethernet", "Bridge", "WireGuard"]);
   let wired = row(&app, Item::Profile(0));
   assert_eq!(wired.kind(), RowKind::Submenu);
   assert!(wired.detail_text().unwrap().contains("eno1"));
@@ -182,10 +186,11 @@ fn arrows_change_choices_and_the_gateway_follows_the_method() {
   app.handle(KeyCode::Right);
   assert_eq!(draft(&app).value("ipv4.method"), "manual");
   assert!(row(&app, Item::Field("ipv4.gateway")).is_enabled());
-  // Manual without an address cannot be saved; the Save row says why.
-  let save = row(&app, Item::Save);
-  assert!(!save.is_enabled());
-  assert!(save.detail_text().unwrap().contains("Addresses"));
+  // Manual without an address cannot be saved; the page says why.
+  assert!(!row(&app, Item::Save).is_enabled());
+  let required = row(&app, Item::Save).detail_text().unwrap().to_owned();
+  assert!(required.contains("Addresses"));
+  assert!(screen(&mut app, 110, 30).contains(&required));
   app.handle(KeyCode::Left);
   assert_eq!(draft(&app).value("ipv4.method"), "auto");
 }
@@ -353,7 +358,7 @@ fn sections_fold_and_unfold() {
 }
 
 #[test]
-fn every_kind_draws_at_80_by_24_without_buttons() {
+fn every_kind_draws_at_80_by_24_with_its_page_actions() {
   for kind in ConnectionKind::ADDABLE {
     let mut app = app();
     app.capabilities.has_teamd = true;
@@ -362,9 +367,8 @@ fn every_kind_draws_at_80_by_24_without_buttons() {
     app.open_new_profile(kind, None);
     let text = screen(&mut app, 80, 24);
     assert!(text.contains("General"), "{kind:?}");
-    // Toggles draw `[ ]`; buttons would read `[ Save ]`.
-    for button in ["[ Save", "[ Cancel", "[ OK"] {
-      assert!(!text.contains(button), "{kind:?}: {button}");
+    for button in ["[ Save ]", "[ Cancel ]"] {
+      assert_eq!(text.matches(button).count(), 1, "{kind:?}: {button}");
     }
   }
   let mut app = app();

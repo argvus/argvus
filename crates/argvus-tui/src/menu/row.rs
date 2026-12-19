@@ -60,6 +60,7 @@ pub struct Row<Id> {
   icon: Option<&'static str>,
   label: String,
   detail: Option<String>,
+  cells: Vec<String>,
   enabled: bool,
   emphasis: Emphasis,
   marked: bool,
@@ -73,6 +74,7 @@ impl<Id> Row<Id> {
       icon: None,
       label: label.into(),
       detail: None,
+      cells: Vec::new(),
       enabled: true,
       emphasis: Emphasis::Normal,
       marked: false,
@@ -162,6 +164,13 @@ impl<Id> Row<Id> {
     self
   }
 
+  /// Sets the columns after the label, for lists drawn with
+  /// [`super::draw_table`]. Other lists ignore them.
+  pub fn cells(mut self, cells: Vec<String>) -> Self {
+    self.cells = cells;
+    self
+  }
+
   /// Enables or disables the row. Disabled rows are dimmed and skipped by
   /// the cursor, for options that are temporarily invalid.
   pub fn enabled(mut self, enabled: bool) -> Self {
@@ -206,6 +215,11 @@ impl<Id> Row<Id> {
 
   pub fn detail_text(&self) -> Option<&str> {
     self.detail.as_deref()
+  }
+
+  /// Text of the column `index`, counted after the label.
+  pub fn cell(&self, index: usize) -> Option<&str> {
+    self.cells.get(index).map(String::as_str)
   }
 
   pub fn is_enabled(&self) -> bool {

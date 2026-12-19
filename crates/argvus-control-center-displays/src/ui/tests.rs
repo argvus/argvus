@@ -110,7 +110,7 @@ fn detail_settings_include_supported_and_gated() {
 }
 
 #[test]
-fn detail_has_settings_section_and_actions_without_buttons() {
+fn detail_has_settings_rows_and_an_action_bar() {
   let mut app = app_with(false);
   app.page = DisplayPage::Detail(0);
   let rows = app.rows();
@@ -127,13 +127,12 @@ fn detail_has_settings_section_and_actions_without_buttons() {
       .all(|row| icons_seen.insert(row.icon_glyph())),
     "sibling settings have distinct icons"
   );
-  let actions: Vec<Option<Item>> = rows
+  let actions: Vec<Option<Item>> = app
+    .action_rows()
     .iter()
-    .rev()
-    .take(2)
     .map(|row| row.id().copied())
     .collect();
-  assert_eq!(actions, vec![Some(Item::Reset), Some(Item::Apply)]);
+  assert_eq!(actions, vec![Some(Item::Apply), Some(Item::Reset)]);
   assert_eq!(
     selected(&app),
     Some(Item::Setting(MonitorSetting::Resolution))
@@ -141,16 +140,20 @@ fn detail_has_settings_section_and_actions_without_buttons() {
 }
 
 #[test]
-fn tab_does_nothing_and_end_reaches_refresh() {
+fn tab_reaches_refresh_and_keeps_the_selected_row() {
   let mut app = app_with(false);
   app.handle(KeyCode::Tab);
   assert_eq!(selected(&app), Some(Item::Monitor(0)));
+  assert_eq!(app.actions.cursor(), Some(0));
+  assert_eq!(app.action_rows()[0].id(), Some(&Item::Refresh));
+  app.handle(KeyCode::Down);
+  assert_eq!(app.actions.cursor(), None, "a list key leaves the bar");
   app.handle(KeyCode::End);
-  assert_eq!(selected(&app), Some(Item::Refresh));
+  assert_eq!(selected(&app), Some(Item::Profiles));
 }
 
 #[test]
-fn rendered_pages_have_no_button_labels() {
+fn buttons_appear_only_for_page_actions() {
   use ratatui::{Terminal, backend::TestBackend};
   let mut app = app_with(false);
   app.state.profiles.push(profile("Casa"));
@@ -174,8 +177,14 @@ fn rendered_pages_have_no_button_labels() {
       .iter()
       .map(|cell| cell.symbol())
       .collect();
-    assert!(
-      !rendered.replace("[ ]", "").contains("[ "),
+    let actions = app.action_rows();
+    for action in &actions {
+      let button = format!("[ {} ]", action.label());
+      assert!(rendered.contains(&button), "{page:?}: {rendered}");
+    }
+    assert_eq!(
+      rendered.replace("[ ]", "").matches("[ ").count(),
+      actions.len(),
       "{page:?}: {rendered}"
     );
   }

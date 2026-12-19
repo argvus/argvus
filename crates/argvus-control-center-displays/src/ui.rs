@@ -13,12 +13,13 @@ use argvus_control_center_core::{
 };
 use argvus_i18n::{Lang, tr};
 use argvus_theme::Theme;
+use argvus_tui::action_buttons::{ActionButton, ActionEvent, ActionFocus, enabled_indexes};
 use argvus_tui::components::{StatusKind, StatusMessage};
 use argvus_tui::confirm::{ConfirmDialog, ConfirmOutcome, ConfirmState, draw_confirm};
-use argvus_tui::hints::{HintContext, confirm_hints, hints};
+use argvus_tui::hints::{HintContext, action_bar_hints, confirm_hints, hints};
 use argvus_tui::icons;
 use argvus_tui::menu::{MenuEvent, MenuState, MenuStyle, Row, draw_menu};
-use argvus_tui::page::{shell, status};
+use argvus_tui::screen::Screen;
 use crossterm::event::KeyCode;
 use ratatui::Frame;
 use ratatui::layout::Rect;
@@ -149,6 +150,7 @@ pub struct DisplaysApp {
   state: crate::model::DisplayState,
   version: (u32, u32),
   menu: MenuState,
+  actions: ActionFocus,
   list_height: u16,
   job: Option<JobHandle<JobData>>,
   action: Option<JobHandle<JobData>>,
@@ -188,6 +190,7 @@ impl DisplaysApp {
       state: crate::model::DisplayState::default(),
       version: (0, 0),
       menu: MenuState::default(),
+      actions: ActionFocus::default(),
       list_height: 1,
       job: None,
       action: None,

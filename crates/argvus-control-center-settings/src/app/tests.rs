@@ -230,22 +230,19 @@ fn timezone_app() -> App {
 }
 
 #[test]
-fn list_footer_names_the_arrows_only_when_apply_is_enabled() {
+fn list_footer_names_the_action_bar_only_when_apply_is_enabled() {
   let mut app = timezone_app();
-  assert!(!app.footer().contains("←/→"), "Apply is dimmed");
+  assert!(!app.footer().contains("Tab Actions"), "Apply is dimmed");
   press(&mut app, KeyCode::Up);
   press(&mut app, KeyCode::Enter);
-  assert!(
-    app.footer().contains("←/→") && app.footer().contains("Actions"),
-    "Time Zone shows ←/→ Actions"
-  );
+  assert!(app.footer().contains("Tab Actions"), "Time Zone");
 
   let mut keyboard = keyboard_layout_app();
   press(&mut keyboard, KeyCode::Down);
   press(&mut keyboard, KeyCode::Char(' '));
   assert!(
-    keyboard.footer().contains("←/→") && keyboard.footer().contains("Actions"),
-    "Keyboard > Layout shows ←/→ Actions too"
+    keyboard.footer().contains("Tab Actions"),
+    "Keyboard > Layout"
   );
 }
 

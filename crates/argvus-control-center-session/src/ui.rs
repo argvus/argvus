@@ -11,15 +11,18 @@ use argvus_control_center_core::{
 };
 use argvus_i18n::{Lang, tr};
 use argvus_theme::Theme;
+use argvus_tui::action_buttons::ActionButton;
 use argvus_tui::buttons::{Button, ButtonKind};
 use argvus_tui::components::{
   ConfirmationDialog, ConfirmationOutcome, ConfirmationState, StatusKind, StatusMessage,
   draw_confirmation,
 };
-use argvus_tui::page::{list, readonly};
+use argvus_tui::hints::action_bar_hints;
+use argvus_tui::page::{described_rows, list, readonly};
+use argvus_tui::screen::Screen;
 use crossterm::event::KeyCode;
 use ratatui::Frame;
-use ratatui::layout::{Constraint, Layout, Rect};
+use ratatui::layout::Rect;
 use ratatui::text::Line;
 
 mod input;
@@ -421,15 +424,15 @@ mod tests {
           .collect();
         let actions = lines
           .iter()
-          .position(|line| line.contains("Actions"))
+          .position(|line| line.contains("[ Refresh ]"))
           .unwrap();
         let status = lines
           .iter()
           .position(|line| line.contains("status marker"))
           .unwrap();
-        assert!(actions < status);
+        assert_eq!(actions, status, "the status shares the action line");
         assert_eq!(buffer[(1, status as u16)].bg, app.theme.background);
-        assert_eq!(status, height as usize - 2);
+        assert_eq!(status, height as usize - 4);
         app.handle(KeyCode::Tab);
         assert!(app.on_buttons);
         app.handle(KeyCode::Down);

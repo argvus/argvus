@@ -482,9 +482,9 @@ impl App {
     }
   }
 
-  /// Whether the current page has an action bar under its list, with `Apply`.
-  /// Such pages also keep their search box above the list.
-  pub(crate) fn has_action_bar(&self) -> bool {
+  /// Whether `←/→` on the list also reach the action bar. On the other pages
+  /// they keep adjusting the row or going back, and `Tab` reaches the bar.
+  pub(crate) fn arrows_reach_actions(&self) -> bool {
     matches!(
       self.page(),
       Page::DefaultApps
@@ -493,8 +493,15 @@ impl App {
         | Page::SystemLocales
         | Page::SshKeys
         | Page::CustomShortcut
-        | Page::Firewall
     )
+  }
+
+  /// Puts the focus on the action bar of a page whose list has nothing to
+  /// select, so that Enter works there as on any other page.
+  pub(crate) fn focus_only_actions(&mut self) {
+    if self.action_cursor().is_none() && !self.rows().iter().any(Row::is_selectable) {
+      self.toggle_action_focus();
+    }
   }
 
   /// Whether the page's search is a box above the list, as on the home
@@ -506,8 +513,8 @@ impl App {
   /// The action bar of the current page; empty for pages without one.
   pub(crate) fn action_rows(&self) -> Vec<Row<Item>> {
     match self.page() {
-      Page::Firewall => {
-        let ready = self.admin.has_loaded_data(Page::Firewall) && !self.admin.busy();
+      Page::Firewall if self.admin.has_loaded_data(Page::Firewall) => {
+        let ready = !self.admin.busy();
         vec![
           Row::action(Item::SaveFirewall, tr(self.lang, "control_center.save"))
             .enabled(ready && self.admin.firewall_draft_changed()),
@@ -525,7 +532,7 @@ impl App {
       Page::TimeZone => self.timezone_action_rows(),
       Page::SystemLocales => self.locales_action_rows(),
       Page::SshKeys => self.ssh_keys_action_rows(),
-      _ => Vec::new(),
+      _ => self.moved_action_rows(),
     }
   }
 
@@ -709,16 +716,7 @@ impl App {
       );
     }
     if self.action_cursor().is_some() {
-      // The bar's title already names `←/→`, `Enter` and `Tab`; the footer
-      // shows what the focused button does and how to go back.
-      return hints(
-        self.lang,
-        &HintContext {
-          row: Some(RowKind::Action),
-          can_go_back: true,
-          ..HintContext::default()
-        },
-      );
+      return argvus_tui::hints::action_bar_hints(self.lang);
     }
     if self.searching {
       return tr(
@@ -760,9 +758,9 @@ impl App {
       }
       _ => {}
     }
-    // `←/→` reach the action bar only while one of its buttons is enabled.
-    if self.has_action_bar() && !self.enabled_action_indexes().is_empty() {
-      extra.push(("←/→", label("control_center.actions")));
+    // The action bar is reachable only while one of its buttons is enabled.
+    if !self.enabled_action_indexes().is_empty() {
+      extra.push(("Tab", label("control_center.actions")));
     }
     hints(
       self.lang,

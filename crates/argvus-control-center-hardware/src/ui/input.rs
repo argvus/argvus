@@ -80,9 +80,15 @@ impl HardwareApp {
             self.selected.index = old;
           }
         }
+        // A list key gives the focus back to the list, which handles it below.
+        KeyCode::Up | KeyCode::Char('k') | KeyCode::Down | KeyCode::Char('j') => {
+          self.on_buttons = false;
+        }
         _ => {}
       }
-      return false;
+      if self.on_buttons || !matches!(key, KeyCode::Up | KeyCode::Down | KeyCode::Char('j' | 'k')) {
+        return false;
+      }
     }
 
     if self.selected.handle(key, self.selection_len(), 8) {

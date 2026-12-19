@@ -10,20 +10,22 @@ use argvus_control_center_core::{
 };
 use argvus_i18n::{Lang, tr};
 use argvus_theme::Theme;
-use argvus_tui::action_buttons::{ActionButton, ActionFocus, draw_aligned_transparent};
+use argvus_tui::action_buttons::{ActionButton, ActionFocus};
 use argvus_tui::chrome::centered;
 use argvus_tui::components::{
   ConfirmationDialog, ConfirmationOutcome, ConfirmationState, StatusKind, StatusMessage,
   draw_confirmation,
 };
+use argvus_tui::hints::action_bar_hints;
 use argvus_tui::icons;
-use argvus_tui::page::list;
+use argvus_tui::page::described_rows;
+use argvus_tui::screen::Screen;
 use crossterm::event::KeyCode;
 use ratatui::Frame;
-use ratatui::layout::{Alignment, Constraint, Layout, Rect};
+use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
-use ratatui::widgets::{Block, Borders, Clear, Paragraph};
+use ratatui::widgets::{Block, Clear, Paragraph};
 
 mod input;
 mod jobs;

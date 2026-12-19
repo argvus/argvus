@@ -3,6 +3,15 @@ title: Centro de Controlo
 description: Configure as partes persistentes do seu desktop ARGVUS.
 ---
 
+## Navegação e ações atuais
+
+A Home apresenta os destinos agrupados, sem cartões com contornos nem título separado. Prima `/` para iniciar a pesquisa global; o campo aparece na barra do ecrã e os resultados substituem a página atual. Na Home, os resultados surgem após a primeira letra. Use `↑`/`↓` para percorrer os resultados e `Enter` para abrir um destino. About não está incluído na pesquisa global.
+
+Todas as páginas usam a mesma disposição: caminho de navegação no topo, conteúdo no corpo, ações da página e estado na faixa acima do rodapé e atalhos contextuais no rodapé. Ações da página, como **Aplicar**, **Guardar**, **Atualizar** e **Atualizar tudo**, aparecem na faixa quando disponíveis. Use `Tab` para alternar entre o conteúdo e as ações, `←`/`→` para escolher uma ação e `Enter` para a executar; `↑`/`↓` regressa à lista. As ações de um item permanecem na respetiva linha ou abrem após a sua seleção. Em **Packages → Updates**, `Enter` num pacote atualiza esse pacote; **Atualizar tudo** é uma ação da página.
+
+About usa o mesmo enquadramento, com caminho e atalhos, separadores acima de uma linha divisória e o documento abaixo.
+
+
 A mudança de tema usa a imagem indicada no manifesto.
 
 O Control Center é a aplicação de definições do ARGVUS, com navegação orientada ao teclado. Use-o quando quiser configurar o desktop, e não apenas executar uma ação pontual.
@@ -268,7 +277,7 @@ Energia oferece os controles de energia do sistema e as páginas de política di
 
 A seção de sistema pode expor informações de boot, pacotes, serviços, armazenamento, diagnósticos, administração de utilizadores/grupos e informações do sistema. São ferramentas administrativas ou de diagnóstico; uma página pode ser somente leitura ou exigir autorização dependendo da operação.
 
-**Serviços** tem quatro páginas: unidades do sistema, unidades do utilizador, unidades com falha e o journal (Logs). Cada lista de unidades mostra uma linha `Filter:`, que `f` cicla, e uma caixa `Search:` com borda, aberta com `Ctrl+F`. Cada unidade mostra os estados Active e Enabled como bolinhas cheias ou vazias. Em Logs, `b` alterna entre o boot atual e o anterior, `u` cicla a unidade e `p` cicla a prioridade; a linha `Filter:` mostra os valores em uso. `Enter` abre uma unidade ou uma entrada de log.
+**Serviços** tem quatro páginas: unidades do sistema, unidades do utilizador, unidades com falha e o journal (Logs). Cada lista de unidades mostra uma linha `Filter:`, que `f` cicla, e uma caixa `Search:` , aberta com `Ctrl+F`. Cada unidade mostra os estados Active e Enabled como bolinhas cheias ou vazias. Em Logs, `b` alterna entre o boot atual e o anterior, `u` cicla a unidade e `p` cicla a prioridade; a linha `Filter:` mostra os valores em uso. `Enter` abre uma unidade ou uma entrada de log.
 
 **Serviços de Dev** reúne três fontes voltadas a desenvolvimento em uma única página de leitura: os serviços systemd do utilizador atual, as portas TCP em escuta (via `ss`) e os containers em execução de qualquer runtime instalado (Podman, Docker). A página só aparece na grade inicial quando pelo menos uma dessas fontes está disponível no sistema — uma máquina sem sessão systemd de utilizador, sem Podman e sem Docker não mostra a entrada. `r` atualiza as três fontes de forma independente, então uma fonte lenta ou com falha (por exemplo, um runtime de containers que parou de responder) não impede as outras de mostrar seus dados.
 

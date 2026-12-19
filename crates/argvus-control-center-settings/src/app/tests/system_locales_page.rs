@@ -15,7 +15,7 @@ fn system_locales_enter_toggles_the_mark_until_apply() {
 #[test]
 fn system_locales_apply_lives_in_the_action_bar_not_in_the_list() {
   let app = system_locales_app();
-  assert!(app.has_action_bar());
+  assert!(app.arrows_reach_actions());
   assert!(app.search_on_top());
   assert!(
     app

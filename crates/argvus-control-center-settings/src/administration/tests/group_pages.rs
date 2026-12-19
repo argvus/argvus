@@ -3,26 +3,27 @@
 use super::*;
 
 #[test]
-fn group_page_has_save_after_fields_and_delete_in_the_danger_zone() {
-  let app = app(Page::Group);
-  let rows = app.admin.rows(Page::Group, Lang::for_locale("pt-BR"), "");
-  let ids: Vec<Option<Item>> = rows.iter().map(|row| row.id().copied()).collect();
+fn group_page_has_save_in_the_bar_and_delete_in_the_danger_zone() {
+  let mut app = app(Page::Group);
+  app.lang = Lang::for_locale("pt-BR");
+  let rows = app.rows();
   assert_eq!(
-    ids,
+    items(&app),
     vec![
       None,
       Some(Item::GroupName),
       None,
       Some(Item::Members),
       None,
-      Some(Item::SaveGroup),
-      None,
       Some(Item::DeleteGroup),
     ]
   );
-  assert_eq!(rows[5].label(), "Salvar alterações");
-  assert_eq!(rows[7].kind(), RowKind::Destructive);
-  assert!(rows[6].is_section());
+  assert!(rows[4].is_section());
+  assert_eq!(rows[5].kind(), RowKind::Destructive);
+  let actions = app.action_rows();
+  assert_eq!(actions.len(), 1);
+  assert_eq!(actions[0].id(), Some(&Item::SaveGroup));
+  assert_eq!(actions[0].label(), "Salvar alterações");
 }
 
 #[test]

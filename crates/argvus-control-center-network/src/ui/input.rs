@@ -156,6 +156,18 @@ impl NetworkApp {
       self.menu = MenuState::default();
       return false;
     }
+    match self.actions.handle(key, &self.action_rows()) {
+      ActionEvent::None => {}
+      ActionEvent::Moved => return false,
+      ActionEvent::Run(item) => {
+        let page = self.page;
+        self.activate(item);
+        if self.page != page {
+          self.actions.focus_list();
+        }
+        return false;
+      }
+    }
     let rows = self.rows();
     let page_size = usize::from(self.list_height.max(1));
     match key {

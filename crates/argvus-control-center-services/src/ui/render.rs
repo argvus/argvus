@@ -97,174 +97,71 @@ impl ServicesApp {
       kind: StatusKind::Info,
       text: tr(self.lang, "control_center.loading_services").into(),
     });
-    let body = argvus_tui::page::shell_with_status(
-      frame,
-      area,
-      &self.theme,
-      self.lang,
-      &self.breadcrumb(),
-      &self.footer_hints(),
-      argvus_tui::page::PageStatus {
-        message: loading.as_ref().or(self.status.as_ref()),
-        admin_required: false,
-      },
-    );
-    let body = argvus_tui::page::admin_warning_top(
-      frame,
-      body,
-      &self.theme,
-      self.lang,
-      matches!(self.page, ServicePage::System | ServicePage::Failed)
-        || (self.page == ServicePage::Detail && self.detail_parent != ServicePage::User),
-    );
-    if self.is_list_page() {
-      self.draw_list(frame, area, body);
-      return;
-    }
-    if self.page == ServicePage::Logs {
-      self.draw_logs(frame, area, body);
-      return;
-    }
-    if self.page == ServicePage::Detail {
-      self.draw_detail(frame, area, body);
-      return;
-    }
-    let lines: Vec<String> = if self.page == ServicePage::Home {
-      self.home_rows()
-    } else if let ServicePage::LogDetail(index) = self.page {
-      self
-        .log_detail_lines(index)
-        .into_iter()
-        .map(|l| l.to_string())
-        .collect()
-    } else {
-      Vec::new()
+    // The filters changed with a key are named next to the title.
+    let filters = match self.page {
+      ServicePage::Logs => self.logs_filter_summary(),
+      _ if self.is_list_page() => format!(
+        "{}: {}",
+        tr(self.lang, "control_center.filter"),
+        self.filter.label(self.lang)
+      ),
+      _ => String::new(),
     };
-    let list_selection = if self.job.is_some() {
-      usize::MAX
-    } else {
-      self.selected.min(lines.len().saturating_sub(1))
+    let query = match self.page {
+      ServicePage::Logs => Some(self.log_search.as_str()),
+      _ if self.is_list_page() => Some(self.search.as_str()),
+      _ => None,
     };
-    list(frame, body, &self.theme, &lines, list_selection);
-    self.draw_overlays(frame, area, body);
+    let filter = query.map(|query| Filter {
+      label: tr(self.lang, "control_center.filter"),
+      query,
+      focused: self.searching,
+      cursor: None,
+    });
+    let needs_admin = matches!(self.page, ServicePage::System | ServicePage::Failed)
+      || (self.page == ServicePage::Detail && self.detail_parent != ServicePage::User);
+    let (breadcrumb, hints) = (self.breadcrumb(), self.footer_hints());
+    let areas = Screen::new(&self.theme, self.lang, &breadcrumb, &hints)
+      .admin(needs_admin)
+      .context(&filters)
+      .filter(filter)
+      .status(loading.as_ref().or(self.status.as_ref()))
+      .draw(frame, area);
+    self.filter_area = areas.filter;
+    self.draw_body(frame, areas.body);
+    if let Some(Pending::Action(action, unit, _)) = &self.pending {
+      self.draw_pending(frame, area, action, unit);
+    }
   }
 
-  /// Renders a unit list in the shared layout: the filter line, the search
-  /// box and the units in a `Services:` block.
-  pub(super) fn draw_list(&mut self, frame: &mut Frame, area: Rect, body: Rect) {
-    let rows = self.list_rows();
-    self.menu.normalize(&rows);
-    let [filter_area, search_area, _, units_area] = Layout::vertical([
-      Constraint::Length(1),
-      Constraint::Length(1),
-      Constraint::Length(1),
-      Constraint::Min(3),
-    ])
-    .areas(body);
-    filter_line(
-      frame,
-      filter_area,
-      &self.theme,
-      tr(self.lang, "control_center.filter"),
-      self.filter.label(self.lang),
-    );
-    self.filter_area = search_area;
-    search_box(
-      frame,
-      search_area,
-      &self.theme,
-      tr(self.lang, "control_center.filter"),
-      &self.search,
-      self.searching,
-    );
-    let menu_area = titled_block(
-      frame,
-      units_area,
-      &self.theme,
-      tr(self.lang, "control_center.services_list"),
-    );
-    draw_menu(
-      frame,
-      menu_area,
-      &self.theme,
-      &rows,
-      &mut self.menu,
-      MenuStyle {
-        icons: AppConfig::icons_enabled(),
-      },
-    );
-    self.draw_overlays(frame, area, body);
-  }
-
-  /// Renders the journal in the same layout as the unit lists: the boot,
-  /// unit and priority filters on the filter line, the search over the
-  /// messages, then the entries in a `Logs:` block.
-  pub(super) fn draw_logs(&mut self, frame: &mut Frame, area: Rect, body: Rect) {
-    let [filter_area, search_area, _, entries_area] = Layout::vertical([
-      Constraint::Length(1),
-      Constraint::Length(1),
-      Constraint::Length(1),
-      Constraint::Min(3),
-    ])
-    .areas(body);
-    filter_line(
-      frame,
-      filter_area,
-      &self.theme,
-      tr(self.lang, "control_center.filter"),
-      &self.logs_filter_summary(),
-    );
-    self.filter_area = search_area;
-    search_box(
-      frame,
-      search_area,
-      &self.theme,
-      tr(self.lang, "control_center.filter"),
-      &self.log_search,
-      self.searching,
-    );
-    let lines: Vec<String> = self
-      .filtered_logs()
-      .into_iter()
-      .map(|entry| log_line(entry).to_string())
-      .collect();
-    let list_area = titled_block(
-      frame,
-      entries_area,
-      &self.theme,
-      tr(self.lang, "control_center.logs_list"),
-    );
-    let list_selection = if self.job.is_some() {
-      usize::MAX
-    } else {
-      self.selected.min(lines.len().saturating_sub(1))
-    };
-    list(frame, list_area, &self.theme, &lines, list_selection);
-    self.draw_overlays(frame, area, body);
-  }
-
-  /// Renders the details page: the service information and its actions.
-  pub(super) fn draw_detail(&mut self, frame: &mut Frame, area: Rect, body: Rect) {
-    let rows = self.detail_rows();
-    self.menu.normalize(&rows);
-    draw_menu(
-      frame,
-      body,
-      &self.theme,
-      &rows,
-      &mut self.menu,
-      MenuStyle {
-        icons: AppConfig::icons_enabled(),
-      },
-    );
-    self.draw_overlays(frame, area, body);
-  }
-
-  /// Status line, loading indicator and the confirmation, shared by the
-  /// menu pages.
-  pub(super) fn draw_overlays(&self, frame: &mut Frame, area: Rect, _body: Rect) {
-    if let Some(Pending::Action(a, u, _)) = &self.pending {
-      self.draw_pending(frame, area, a, u)
+  fn draw_body(&mut self, frame: &mut Frame, body: Rect) {
+    let selected = self.job.is_none().then_some(self.selected);
+    match self.page {
+      ServicePage::Home => {
+        described_rows(frame, body, &self.theme, &self.home_rows(), selected);
+      }
+      ServicePage::Logs => {
+        let lines: Vec<String> = self
+          .filtered_logs()
+          .into_iter()
+          .map(|entry| log_line(entry).to_string())
+          .collect();
+        // Journal lines are already aligned in columns of their own.
+        let last = lines.len().saturating_sub(1);
+        let selected = selected.map_or(usize::MAX, |index| index.min(last));
+        list(frame, body, &self.theme, &lines, selected);
+      }
+      ServicePage::LogDetail(index) => {
+        readonly(frame, body, &self.theme, &self.log_detail_lines(index));
+      }
+      ServicePage::System | ServicePage::User | ServicePage::Failed | ServicePage::Detail => {
+        let rows = self.menu_rows();
+        self.menu.normalize(&rows);
+        let style = MenuStyle {
+          icons: AppConfig::icons_enabled(),
+        };
+        draw_menu(frame, body, &self.theme, &rows, &mut self.menu, style);
+      }
     }
   }
 

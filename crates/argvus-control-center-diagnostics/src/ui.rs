@@ -10,7 +10,8 @@ use argvus_i18n::{Lang, tr};
 use argvus_theme::Theme;
 use argvus_tui::{
   components::{StatusKind, StatusMessage},
-  page::{Selection, list, readonly, shell, status},
+  page::{Selection, described_rows, readonly},
+  screen::Screen,
 };
 use crossterm::event::KeyCode;
 use ratatui::{Frame, text::Line};

@@ -106,7 +106,7 @@ fn interface_detail_has_connect_disconnect_and_unselectable_info() {
   assert_eq!(rows[2].id(), Some(&Item::Disconnect));
   assert_eq!(rows[3].id(), Some(&Item::EditConnection));
   assert!(rows[3].is_enabled());
-  assert_eq!(rows[4].id(), Some(&Item::Refresh));
+  assert_eq!(app.action_rows()[0].id(), Some(&Item::Refresh));
   assert!(
     rows
       .iter()
@@ -159,7 +159,7 @@ fn wifi_detail_has_actions_and_forget_last() {
   assert_eq!(rows[1].id(), Some(&Item::Connect));
   assert_eq!(rows[2].id(), Some(&Item::Disconnect));
   assert_eq!(rows[3].id(), Some(&Item::EditConnection));
-  assert_eq!(rows[4].id(), Some(&Item::Refresh));
+  assert_eq!(app.action_rows()[0].id(), Some(&Item::Refresh));
   assert_eq!(rows.last().unwrap().id(), Some(&Item::Forget));
   assert_eq!(rows.last().unwrap().kind(), RowKind::Destructive);
 }
@@ -328,8 +328,8 @@ fn tab_does_not_change_the_page() {
 }
 
 #[test]
-/// The interfaces page draws a single menu list, without button brackets.
-fn interfaces_page_draws_one_menu_list() {
+/// The interfaces page draws a single menu list; Refresh is its only button.
+fn interfaces_page_draws_one_menu_list_and_refresh() {
   let mut app = app();
   with_network(&mut app);
   app.page = NetworkPage::Interfaces;
@@ -343,7 +343,8 @@ fn interfaces_page_draws_one_menu_list() {
     .map(|cell| cell.symbol())
     .collect::<String>();
   assert!(text.contains("eno1"));
-  assert!(!text.contains("[ "));
+  assert!(text.contains("[ Refresh ]"));
+  assert_eq!(text.matches("[ ").count(), 1);
 }
 
 #[test]

@@ -3,7 +3,7 @@
 use super::*;
 
 #[test]
-fn home_lists_monitors_profiles_and_refresh_as_rows() {
+fn home_lists_monitors_and_profiles_as_rows() {
   let mut app = app_with(false);
   app.state.profiles.push(profile("Trabalho"));
   let rows = app.rows();
@@ -12,9 +12,7 @@ fn home_lists_monitors_profiles_and_refresh_as_rows() {
     vec![
       Some(Item::Monitor(0)),
       Some(Item::NightLight),
-      Some(Item::Profiles),
-      None,
-      Some(Item::Refresh)
+      Some(Item::Profiles)
     ]
   );
   assert_eq!(rows[0].label(), "eDP-1");
@@ -91,12 +89,7 @@ fn profiles_open_a_profile_page_with_its_actions() {
   app.page = DisplayPage::Profiles;
   assert_eq!(
     ids(&app),
-    vec![
-      Some(Item::Profile(0)),
-      Some(Item::Profile(1)),
-      None,
-      Some(Item::NewProfile)
-    ]
+    vec![Some(Item::Profile(0)), Some(Item::Profile(1))]
   );
   assert_eq!(app.rows()[1].detail_text(), Some("Active"));
   select(&mut app, Item::Profile(1));
@@ -127,10 +120,11 @@ fn profiles_open_a_profile_page_with_its_actions() {
 }
 
 #[test]
-fn new_profile_row_opens_the_name_prompt() {
+fn new_profile_button_opens_the_name_prompt() {
   let mut app = app_with(false);
   app.page = DisplayPage::Profiles;
-  assert_eq!(selected(&app), Some(Item::NewProfile));
+  assert_eq!(app.action_rows()[0].id(), Some(&Item::NewProfile));
+  app.handle(KeyCode::Tab);
   app.handle(KeyCode::Enter);
   assert_eq!(
     app.page,

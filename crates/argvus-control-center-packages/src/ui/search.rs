@@ -1,5 +1,4 @@
 //! The top Search bar owns the query, editing cursor and explicit submission.
-use super::render::has_action_bar;
 use super::*;
 
 impl PackagesApp {
@@ -62,7 +61,7 @@ impl PackagesApp {
             return true;
           }
         }
-        KeyCode::Tab | KeyCode::BackTab if !has_action_bar(self.page) => {
+        KeyCode::Tab | KeyCode::BackTab if self.action_rows().is_empty() => {
           self.focus_search();
           return true;
         }

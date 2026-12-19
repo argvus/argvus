@@ -11,7 +11,7 @@ fn icons_page_lists_installed_themes_and_marks_the_configured_one() {
     icon_theme("Papirus", IconThemeSource::User, false),
   ];
 
-  let rows = application.page_rows();
+  let rows = application.rows();
 
   assert_eq!(rows.len(), 2);
   assert_eq!(rows[0].label(), "Argvus Icons");
@@ -50,7 +50,7 @@ fn icons_page_reports_a_missing_configured_theme_with_a_non_focusable_row() {
 fn icons_page_without_installed_themes_shows_only_an_info_row() {
   let application = app(AppearancePage::Icons);
 
-  let rows = application.page_rows();
+  let rows = application.rows();
 
   assert_eq!(rows.len(), 1);
   assert_eq!(rows[0].kind(), RowKind::Info);
@@ -127,7 +127,7 @@ fn icons_space_chooses_a_draft_and_does_not_apply_it() {
   assert!(application.icon_changed());
   assert!(application.action.is_none(), "Space must not apply");
   // The mark follows the draft until the theme is applied.
-  let rows = application.page_rows();
+  let rows = application.rows();
   assert_eq!(rows[0].kind(), RowKind::Choice { current: true });
   assert_eq!(rows[1].kind(), RowKind::Choice { current: false });
 }
@@ -142,11 +142,11 @@ fn icons_apply_button_is_reached_with_tab_only_when_the_draft_changed() {
   ];
 
   application.handle(KeyCode::Tab);
-  assert_eq!(application.icon_actions.cursor(), None);
+  assert_eq!(application.actions.cursor(), None);
 
   application.handle(KeyCode::Char(' '));
   application.handle(KeyCode::Tab);
-  assert_eq!(application.icon_actions.cursor(), Some(0));
+  assert_eq!(application.actions.cursor(), Some(0));
 }
 
 #[test]
@@ -173,7 +173,7 @@ fn icons_search_filters_the_list_by_name() {
 }
 
 #[test]
-fn icons_page_draws_search_actions_and_a_footer_with_status_left_and_shortcuts_right() {
+fn icons_page_draws_the_filter_apply_with_the_status_and_the_shortcuts() {
   let mut application = app(AppearancePage::Icons);
   application.state.icon_theme = "Papirus".into();
   application.state.icon_themes = vec![
@@ -187,12 +187,7 @@ fn icons_page_draws_search_actions_and_a_footer_with_status_left_and_shortcuts_r
 
   let screen = render(&mut application, 100, 30);
 
-  assert!(line_with(&screen, "Filter [Ctrl+F]:").contains("Filter [Ctrl+F]:"));
-  assert!(line_with(&screen, "Actions").contains("Actions"));
-  assert!(line_with(&screen, "Apply").contains("Apply"));
-  assert!(line_with(&screen, "[OK] Icon theme applied").contains("[OK]"));
-  // The frame's border is part of the line; the text sits flush right.
-  let shortcuts = line_with(&screen, "Esc Back").trim_matches('│');
-  assert!(shortcuts.trim_end().ends_with("? Help"), "{shortcuts:?}");
-  assert!(shortcuts.starts_with(' '), "shortcuts are right-aligned");
+  assert!(line_with(&screen, "/ Filter").contains("Icons"));
+  assert!(line_with(&screen, "[ Apply ]").contains("[OK] Icon theme applied"));
+  assert!(line_with(&screen, "Esc Back").contains("? Help"));
 }

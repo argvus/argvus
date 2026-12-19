@@ -3,22 +3,42 @@
 use super::actions::action_message;
 use super::input::input_tail;
 use super::*;
-use ratatui::layout::{Alignment, Constraint, Layout};
 
 impl BootApp {
+  /// The action bar of the page: only Initramfs has one.
+  pub(super) fn action_rows(&self) -> Vec<Row<Item>> {
+    if self.page != BootPage::Initramfs {
+      return Vec::new();
+    }
+    let label = tr(self.lang, "control_center.regenerate");
+    vec![
+      Row::destructive(Item::RegenerateInitramfs, label)
+        .icon(icons::SYNC)
+        .enabled(!self.busy()),
+    ]
+  }
+
   /// The footer derived from the selected row.
   pub(super) fn footer_hints(&self, rows: &[Row<Item>]) -> String {
     if self.pending.is_some() {
       return confirm_hints(self.lang);
     }
+    if self.actions.cursor().is_some() {
+      return action_bar_hints(self.lang);
+    }
     let mut menu = self.menu;
     menu.normalize(rows);
+    let mut extra = Vec::new();
+    if !enabled_indexes(&self.action_rows()).is_empty() {
+      extra.push(("Tab", tr(self.lang, "control_center.actions")));
+    }
     hints(
       self.lang,
       &HintContext {
         row: menu.selected_kind(rows),
         can_go_back: true,
         refresh: true,
+        extra: &extra,
         ..HintContext::default()
       },
     )
@@ -31,6 +51,7 @@ impl BootApp {
     let words = self
       .rows()
       .into_iter()
+      .chain(self.action_rows())
       .map(|row| row.label().to_string())
       .collect();
     self.page = previous;
@@ -44,71 +65,22 @@ impl BootApp {
   pub fn draw_in(&mut self, frame: &mut Frame, area: ratatui::layout::Rect) {
     let rows = self.rows();
     self.menu.normalize(&rows);
-    let body = argvus_tui::page::shell_with_status(
-      frame,
-      area,
-      &self.theme,
-      self.lang,
-      &self.breadcrumb(),
-      &self.footer_hints(&rows),
-      argvus_tui::page::PageStatus {
-        message: self.status.as_ref(),
-        admin_required: false,
-      },
+    let needs_admin = !matches!(
+      self.page,
+      BootPage::Home | BootPage::Summary | BootPage::Kernel
     );
-    let body = argvus_tui::page::admin_warning_top(
-      frame,
-      body,
-      &self.theme,
-      self.lang,
-      !matches!(
-        self.page,
-        BootPage::Home | BootPage::Summary | BootPage::Kernel
-      ),
-    );
-    let body = if self.page == BootPage::Initramfs {
-      let [list, actions] =
-        Layout::vertical([Constraint::Min(0), Constraint::Length(3)]).areas(body);
-      let block = Block::bordered()
-        .border_style(Style::new().fg(self.theme.border_active))
-        .title(
-          Line::from(format!(
-            "{} · {}",
-            tr(self.lang, "control_center.actions"),
-            tr(self.lang, "control_center.actions_hint")
-          ))
-          .style(Style::new().fg(self.theme.foreground)),
-        );
-      let inner = block.inner(actions);
-      frame.render_widget(block, actions);
-      let label = tr(self.lang, "control_center.regenerate");
-      let icon = if AppConfig::icons_enabled() {
-        icons::SYNC
-      } else {
-        ""
-      };
-      let button = if self.busy() {
-        ActionButton::secondary(icon, label, "")
-      } else {
-        ActionButton::danger(icon, label, "")
-      };
-      let selected = if self.busy() {
-        usize::MAX
-      } else {
-        self.actions.cursor().unwrap_or(usize::MAX)
-      };
-      draw_aligned_transparent(
-        frame,
-        inner,
-        &[button],
-        selected,
-        &self.theme,
-        Alignment::Left,
-      );
-      list
-    } else {
-      body
-    };
+    let buttons: Vec<ActionButton> = self
+      .action_rows()
+      .iter()
+      .map(ActionButton::from_row)
+      .collect();
+    let (breadcrumb, hints) = (self.breadcrumb(), self.footer_hints(&rows));
+    let body = Screen::new(&self.theme, self.lang, &breadcrumb, &hints)
+      .admin(needs_admin)
+      .actions(&buttons, self.actions.cursor())
+      .status(self.status.as_ref())
+      .draw(frame, area)
+      .body;
     self.list_height = body.height;
     draw_menu(
       frame,

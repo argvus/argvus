@@ -273,7 +273,7 @@ fn gpg_keys_without_the_launcher_only_informs() {
 }
 
 #[test]
-fn gpg_key_list_keeps_the_search_on_top_without_an_action_bar() {
+fn gpg_key_list_keeps_the_search_on_top_and_only_refresh_in_the_action_bar() {
   let mut app = app(Page::GpgKeyList);
   app.gpg_keys = crate::system::gpg_keys::GpgKeys {
     available: true,
@@ -290,7 +290,11 @@ fn gpg_key_list_keeps_the_search_on_top_without_an_action_bar() {
     ..Default::default()
   };
   assert!(app.search_on_top());
-  assert!(!app.has_action_bar());
+  let actions = app.action_rows();
+  assert_eq!(
+    actions.iter().filter_map(Row::id).collect::<Vec<_>>(),
+    [&Item::RefreshGpgKeys]
+  );
   app.begin_search();
   for character in "bob".chars() {
     app.push_search(character);
@@ -449,8 +453,10 @@ fn an_expiry_in_the_past_is_refused_before_gpg_runs() {
   app.gpg_edit_fingerprint = Some(FP_FIRST.into());
   app.gpg_edit_never = false;
   app.gpg_edit_expiry = "2001/01/01".into();
-  select_gpg(&mut app, Item::ApplyGpgExpiry);
+  press(&mut app, KeyCode::Tab);
+  assert_eq!(app.action_cursor(), Some(0), "the Apply button");
   press(&mut app, KeyCode::Enter);
+  assert!(app.status.is_some(), "the refusal is reported");
   assert!(app.gpg_action.is_none(), "a past date never starts gpg");
 }
 

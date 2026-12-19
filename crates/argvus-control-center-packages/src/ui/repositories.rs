@@ -14,11 +14,7 @@ use argvus_control_center_core::{
   process::SystemProcessRunner,
 };
 use argvus_i18n::{Lang, tr};
-use argvus_tui::{
-  icons,
-  menu::{Emphasis, Row},
-  text_editor::TextEditor,
-};
+use argvus_tui::{icons, menu::Row, text_editor::TextEditor};
 
 /// Values of `SigLevel` offered by the form, after the global default
 /// (`None`, no `SigLevel` line), as in the Arch Wiki examples.
@@ -319,7 +315,8 @@ impl PackagesApp {
     tr(self.lang, "control_center.repo_count").replace("{count}", &count.to_string())
   }
 
-  /// The Add page: the configuration, the key, then `Review and add`.
+  /// The Add page: the configuration and the key. `Review and add` is in the
+  /// action bar.
   pub(super) fn repository_add_rows(&self) -> Vec<Row<Item>> {
     let lang = self.lang;
     let draft = &self.repo_draft;
@@ -394,13 +391,6 @@ impl PackagesApp {
         icons::TEXT_EDITOR,
       )),
     }
-    rows.push(Row::separator());
-    rows.push(
-      Row::action(Item::RepoReview, label("control_center.repo_review"))
-        .icon(icons::APPLY)
-        .emphasis(Emphasis::Primary)
-        .enabled(draft.is_complete()),
-    );
     rows
   }
 

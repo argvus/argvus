@@ -11,10 +11,11 @@ use argvus_i18n::{Lang, tr};
 use argvus_theme::Theme;
 use argvus_tui::{
   components::{StatusKind, StatusMessage},
-  page::{Selection, list, readonly},
+  page::{Selection, described_rows},
+  screen::Screen,
 };
 use crossterm::event::KeyCode;
-use ratatui::{Frame, text::Line};
+use ratatui::Frame;
 
 mod jobs;
 mod render;
@@ -514,7 +515,7 @@ mod tests {
   }
 
   #[test]
-  fn status_appears_below_footer_without_surface_background() {
+  fn status_appears_above_footer_without_surface_background() {
     let mut app = test_app(StorageSnapshot::default());
     app.status = Some(StatusMessage {
       kind: StatusKind::Success,
@@ -534,9 +535,9 @@ mod tests {
         .iter()
         .position(|line| line.contains("status marker"))
         .unwrap();
-      assert_eq!(status, height as usize - 2);
+      assert_eq!(status, height as usize - 4);
       assert_eq!(buffer[(1, status as u16)].bg, app.theme.background);
-      assert!(lines[status - 1].contains("Esc"));
+      assert!(lines[status + 2].contains("Esc"));
     }
   }
 

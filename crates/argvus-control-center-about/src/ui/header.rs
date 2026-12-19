@@ -1,23 +1,5 @@
-//! Header rendering of the About page.
-use argvus_tui::chrome::draw_control_center_header;
-use ratatui::Frame;
-use ratatui::layout::Rect;
-
 use crate::app::App;
 use crate::i18n::tr;
-
-pub fn draw(frame: &mut Frame, area: Rect, app: &App) {
-  let title = breadcrumb(app);
-  draw_control_center_header(
-    frame,
-    area,
-    &app.theme,
-    &title,
-    app
-      .is_loaded()
-      .then(|| (tr(app.lang, "control_center.version"), app.argvus_version())),
-  );
-}
 
 /// Builds `Tools & Diagnostics > About ARGVUS > <tab>`.
 ///

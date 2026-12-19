@@ -109,6 +109,7 @@ impl AppearanceApp {
       }),
       Item::EffectValue | Item::SectionValue => self.open_prompt(PromptGoal::DraftValue),
       Item::BlurField(field) => self.open_prompt(PromptGoal::BlurValue(field)),
+      Item::Apply if self.page == AppearancePage::Icons => self.apply_icon_draft(),
       Item::Apply if self.page == AppearancePage::Blur => self.apply_blur_changes(),
       Item::Apply if self.page == AppearancePage::BordersShadow => self.apply_shadow_changes(),
       Item::Apply if self.page.is_animations() => self.apply_animations_changes(),

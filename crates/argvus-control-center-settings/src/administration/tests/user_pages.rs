@@ -422,7 +422,8 @@ fn user_subpages_open_their_pages_and_ok_keeps_the_password_draft() {
   press(&mut app, KeyCode::Enter);
   assert_eq!(app.page(), Page::UserPassword);
   app.admin.passwords = ["old".into(), "new".into(), "new".into()];
-  select(&mut app, Item::OkPassword);
+  press(&mut app, KeyCode::Tab);
+  assert_eq!(app.action_rows()[0].id(), Some(&Item::OkPassword));
   press(&mut app, KeyCode::Enter);
   assert_eq!(app.page(), Page::User, "Ok returns to the user page");
   assert!(app.admin.passwords_changed(), "the password waits for Save");
@@ -562,9 +563,10 @@ fn pages_and_password_editor_render_at_minimum_and_large_sizes() {
         .map(|cell| cell.symbol())
         .collect();
       assert!(rendered.chars().any(|cell| cell != ' '));
-      // The user page draws its action buttons, so only the other pages
-      // must not show bracketed button labels.
-      if !matches!(page, Page::User | Page::CreateUser) {
+      // Only the pages with actions of their own draw the bottom bar.
+      let has_actions =
+        matches!(page, Page::User | Page::CreateUser) || !app.action_rows().is_empty();
+      if !has_actions {
         assert!(
           !rendered.replace("[ ]", "").contains("[ "),
           "{page:?} has no button labels"

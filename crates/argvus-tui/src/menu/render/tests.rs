@@ -112,6 +112,7 @@ fn rtl_menu_rows_place_the_cursor_and_submenu_marker_on_the_right() {
     &row,
     true,
     Columns::for_rows(std::slice::from_ref(&row), MenuStyle { icons: false }),
+    &TableLayout::default(),
     50,
     &theme,
     true,

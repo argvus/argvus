@@ -100,7 +100,7 @@ fn page_hints(context: &HintContext<'_>) -> Vec<Hint> {
     }
   }
   if context.search {
-    let key = if crate::chrome::compact_control_center_header() {
+    let key = if crate::screen::has_global_search() {
       "Ctrl+F"
     } else {
       "/"
@@ -199,6 +199,27 @@ pub fn choice_hint_keys() -> Vec<Hint> {
 /// The translated footer while the choice dialog is open.
 pub fn choice_hints(lang: Lang) -> String {
   choice_hint_keys()
+    .into_iter()
+    .map(|hint| translate(lang, hint))
+    .collect::<Vec<_>>()
+    .join(SEGMENT_GAP)
+}
+
+/// Segments shown while the page's action bar has the focus.
+pub fn action_bar_hint_keys() -> Vec<Hint> {
+  vec![
+    hint("←/→", HintAction::Select),
+    hint("Enter", HintAction::Run),
+    // The list keys give the focus back to the list.
+    hint("↑/↓", HintAction::Navigate),
+    hint("Esc", HintAction::Back),
+    hint("?", HintAction::Help),
+  ]
+}
+
+/// The translated footer while the page's action bar has the focus.
+pub fn action_bar_hints(lang: Lang) -> String {
+  action_bar_hint_keys()
     .into_iter()
     .map(|hint| translate(lang, hint))
     .collect::<Vec<_>>()

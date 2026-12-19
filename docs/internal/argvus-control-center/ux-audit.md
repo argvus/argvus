@@ -1,5 +1,41 @@
 # Auditoria UX/UI do ARGVUS Control Center
 
+## Estado após o redesenho `7109cc6`
+
+Esta auditoria foi originalmente levantada sobre versões anteriores. O commit
+`7109cc6` migra o Control Center para o componente compartilhado `argvus_tui::screen::Screen`.
+A Home remove o cabeçalho e o campo de busca dedicados: mantém o subtítulo,
+apresenta os destinos agrupados sem cartões com bordas e oferece a busca global
+na barra da tela. `/` inicia a busca; resultados substituem a página atual,
+exceto na Home até a primeira letra. `↑/↓` navega e `Enter` abre o destino.
+
+As páginas passam a usar o mesmo enquadramento: caminho/breadcrumb no topo,
+conteúdo no corpo, ações da página e estado na faixa imediatamente acima do
+rodapé, e atalhos contextuais no rodapé. Ações pertencentes à página, como
+Aplicar, Salvar, Atualizar e Atualizar tudo, ficam nessa faixa; `Tab` alterna
+entre conteúdo e ações quando existem botões habilitados, `←/→` escolhe a ação,
+`Enter` a executa e `↑/↓` retorna à lista. Ações de um item continuam na própria
+linha ou são abertas ao selecionar o item; não devem ser descritas como botões
+globais da página. Em Packages > Updates, por exemplo, atualizar um pacote é a
+ação `Enter` na linha selecionada; atualizar tudo é uma ação da página.
+
+About também usa `Screen`: breadcrumb e atalhos compartilhados, abas no topo do
+corpo, divisor e documento abaixo. Busca global continua indisponível em About.
+Estas mudanças tornam obsoletas as descrições de Home com cartões contornados,
+busca em campo separado e ações apresentadas como caixa ao fim da lista.
+
+### D74 — enquadramento compartilhado e localização das ações
+
+**Decisão:** páginas seguem `Screen`; ações de página e status ocupam a faixa
+antes do rodapé, enquanto ações de item pertencem à linha/seleção. Atalhos são
+contextuais e exibidos no rodapé. A busca global usa `/`, com campo na barra e
+resultados no corpo; filtros locais mantêm seus atalhos próprios, geralmente
+`Ctrl+F`. A Home não tem cabeçalho próprio nem cartões com borda.
+
+**Motivo:** manter breadcrumb, corpo, ações, status e ajuda consistentes sem
+confundir uma operação sobre a página inteira com uma operação sobre o item
+selecionado. O mapeamento acima substitui as descrições antigas equivalentes.
+
 Documento de trabalho do refactor de padronização de menus, ícones e ações
 (skill `argvus-control-center-ux`). **Fase 0: auditoria, sem mudança de
 comportamento.**

@@ -49,10 +49,14 @@ mod tests {
     terminal.draw(|frame| ui::draw(app, frame)).expect("draw");
     let buffer = terminal.backend().buffer();
     let area = buffer.area;
-    let body = ui::layout::areas(area).body;
-    (body.top()..body.bottom())
-      .map(|y| buffer[(area.right() - 1, y)].symbol().to_string())
-      .collect()
+    let column = area.right() - 2;
+    let track: Vec<_> = (area.top()..area.bottom())
+      .map(|y| buffer[(column, y)].symbol())
+      .filter(|symbol| matches!(*symbol, THUMB | "│"))
+      .map(str::to_owned)
+      .collect();
+    assert_eq!(track.len(), app.viewport);
+    track
   }
 
   #[test]

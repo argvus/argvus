@@ -3,6 +3,7 @@
 //! Each page builds typed rows (`argvus_tui::menu::Row<Item>`): the row kind
 //! decides focus and the activation event, and the icon belongs to the item.
 use argvus_control_center_apps::catalog::Category;
+use argvus_tui::action_buttons::split_page_actions;
 use argvus_tui::icons;
 use argvus_tui::menu::{Emphasis, Row, draft_actions};
 
@@ -47,11 +48,18 @@ impl App {
     Row::info(self.label(message), "")
   }
 
-  /// Rows of the current page, in display order.
+  /// Rows of the list of the current page, in display order.
   pub fn rows(&self) -> Vec<Row<Item>> {
-    self.rows_for(self.page())
+    split_page_actions(self.rows_for(self.page()), is_page_action).0
   }
 
+  /// The actions that the rows of the current page leave to its action bar.
+  pub(super) fn moved_action_rows(&self) -> Vec<Row<Item>> {
+    split_page_actions(self.rows_for(self.page()), is_page_action).1
+  }
+
+  /// Everything the page offers, list and action bar together. The pages with
+  /// a bar of their own (`App::action_rows`) build it apart.
   pub fn rows_for(&self, page: Page) -> Vec<Row<Item>> {
     if crate::administration::is_page(page) {
       let rows = self.admin.rows(page, self.lang, &self.search);
@@ -1867,6 +1875,25 @@ impl App {
       Row::action(Item::CancelCapture, self.label("control_center.cancel")).icon(icons::CANCEL),
     ]
   }
+}
+
+/// Actions on the page itself, shown in the action bar. Actions on one entry,
+/// the button of a form inside a section and the Danger zone stay in the list.
+fn is_page_action(item: &Item) -> bool {
+  matches!(
+    item,
+    Item::OkPassword
+      | Item::SubmitGroup
+      | Item::SaveGroup
+      | Item::LoadFirewall
+      | Item::ApplyFontSize
+      | Item::AddProjectPath
+      | Item::AddProjectRoot
+      | Item::RefreshGpgKeys
+      | Item::ApplyGpgExpiry
+      | Item::ApplyCapture
+      | Item::CancelCapture
+  )
 }
 
 /// Shortcut text of a binding, or "Disabled" when it is turned off.

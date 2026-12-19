@@ -79,13 +79,14 @@ fn the_add_page_shows_the_fields_of_each_source() {
       Item::RepoField(DraftField::Source),
       Item::RepoField(DraftField::ConfUrl),
       Item::RepoField(DraftField::KeySource),
-      Item::RepoReview,
     ]
   );
   assert!(
-    !row(&app.rows(), Item::RepoReview).is_selectable(),
+    !row(&app.action_rows(), Item::RepoReview).is_selectable(),
     "nothing to review yet"
   );
+  app.handle(KeyCode::Tab);
+  assert_eq!(app.actions.cursor(), None, "a disabled button has no focus");
   // Enter moves a choice forward, ←/→ both ways.
   press(&mut app, Item::RepoField(DraftField::Source));
   assert!(ids(&app).contains(&Item::RepoField(DraftField::ConfText)));
@@ -121,7 +122,10 @@ fn text_fields_open_an_editor_that_saves_and_pastes() {
   app.handle(KeyCode::Enter);
   assert!(app.editor.is_none());
   assert_eq!(app.repo_draft.conf_url, "https://argvus.github.io/x.conf");
-  assert!(row(&app.rows(), Item::RepoReview).is_selectable());
+  assert!(row(&app.action_rows(), Item::RepoReview).is_selectable());
+  app.handle(KeyCode::Tab);
+  assert_eq!(app.actions.cursor(), Some(0), "Tab reaches Review and add");
+  app.handle(KeyCode::Tab);
 
   // Text: a multi-line editor; Enter breaks lines and Ctrl+S saves.
   app.repo_draft.source = repositories::ConfSource::Text;

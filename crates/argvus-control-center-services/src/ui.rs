@@ -18,16 +18,12 @@ use argvus_tui::components::{
   ConfirmationDialog, ConfirmationOutcome, ConfirmationState, StatusKind, StatusMessage,
   draw_confirmation,
 };
-use argvus_tui::filter_search::{filter_line, search_box, titled_block};
 use argvus_tui::hints::{HintContext, hints};
 use argvus_tui::menu::{MenuEvent, MenuState, MenuStyle, Row, draw_menu};
-use argvus_tui::page::list;
+use argvus_tui::page::{described_rows, list, readonly};
+use argvus_tui::screen::{Filter, Screen};
 use crossterm::event::KeyCode;
-use ratatui::{
-  Frame,
-  layout::{Constraint, Layout, Rect},
-  text::Line,
-};
+use ratatui::{Frame, layout::Rect, text::Line};
 
 mod input;
 mod jobs;

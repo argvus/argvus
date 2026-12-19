@@ -2,13 +2,19 @@
 use crate::app::{App, Route};
 use crate::home::HomeDestination;
 use argvus_i18n::tr;
+use argvus_tui::{
+  components::{StatusKind, StatusMessage},
+  menu::{MenuState, MenuStyle, Row, draw_menu},
+  screen::Screen,
+  text::{display_width, wrap_words},
+};
 use argvus_welcome::state::{Progress, StateStore, StepStatus};
 use crossterm::event::KeyCode;
 use ratatui::{
   Frame,
-  layout::{Constraint, Layout},
+  layout::{Constraint, Layout, Margin, Rect},
   style::Style,
-  widgets::{Block, Borders, List, ListItem, ListState, Paragraph, Wrap},
+  widgets::Paragraph,
 };
 
 pub struct Step {
@@ -274,18 +280,12 @@ pub fn draw_in(app: &mut App, frame: &mut Frame, area: ratatui::layout::Rect) {
     tr(app.lang, "control_center.card_tools"),
     tr(app.lang, "control_center.welcome_title")
   );
-  let block = Block::default().borders(Borders::ALL).style(
-    Style::default()
-      .fg(app.theme.foreground)
-      .bg(app.theme.background),
-  );
-  let inner = block.inner(area);
-  let header_height = inner.height.min(2);
-  let rows = Layout::vertical([Constraint::Length(header_height), Constraint::Min(0)]).split(inner);
-  let inner = rows[1];
-  frame.render_widget(block, area);
-  argvus_tui::chrome::draw_control_center_header(frame, rows[0], &app.theme, &title, None);
   if app.welcome.intro {
+    let next = tr(app.lang, "control_center.welcome_next");
+    let inner = Screen::new(&app.theme, app.lang, &title, next)
+      .without_heading()
+      .draw(frame, area)
+      .body;
     let height = inner.height.saturating_sub(5).min(10);
     let width = inner.width.min(height.saturating_mul(2));
     let logo_area = ratatui::layout::Rect::new(
@@ -329,79 +329,101 @@ pub fn draw_in(app: &mut App, frame: &mut Frame, area: ratatui::layout::Rect) {
         1,
       ),
     );
-    frame.render_widget(
-      Paragraph::new(tr(app.lang, "control_center.welcome_next")),
-      ratatui::layout::Rect::new(inner.x, inner.bottom().saturating_sub(1), inner.width, 1),
-    );
-    if !app.welcome.progress.opened {
-      app.welcome.progress.opened = true;
-      if !app.welcome.save() {
-        app.welcome.progress.opened = false;
-      }
-    }
-    return;
-  }
-  let rows = Layout::vertical([
-    Constraint::Length(3),
-    Constraint::Min(1),
-    Constraint::Length(3),
-    Constraint::Length(3),
-  ])
-  .split(inner);
-  frame.render_widget(
-    Paragraph::new(tr(app.lang, "control_center.welcome_intro")).wrap(Wrap { trim: true }),
-    rows[0],
-  );
-  let items: Vec<ListItem<'static>> = app
-    .welcome
-    .steps
-    .iter()
-    .map(|step| {
-      let (mark, status) = match app.welcome.progress.status(step.id) {
-        StepStatus::Reviewed => ("[x]", "reviewed"),
-        StepStatus::Skipped => ("[-]", "skipped"),
-        StepStatus::NotApplicable => ("[-]", "not_applicable"),
-        StepStatus::Pending => ("[ ]", "pending"),
-      };
-      ListItem::new(format!(
-        "{} {} — {}",
-        mark,
-        tr(
-          app.lang,
-          &format!("control_center.welcome_step_{}", step.id)
-        ),
-        tr(app.lang, &format!("control_center.welcome_status_{status}"))
-      ))
-    })
-    .collect();
-  frame.render_stateful_widget(
-    List::new(items)
-      .highlight_style(Style::default().fg(app.theme.accent))
-      .highlight_symbol("> "),
-    rows[1],
-    &mut ListState::default().with_selected(Some(app.welcome.selected)),
-  );
-  let message = if app.welcome.error {
-    "control_center.welcome_save_error"
-  } else if app.welcome.progress.completed {
-    "control_center.welcome_finished"
   } else {
-    "control_center.welcome_return"
-  };
-  frame.render_widget(
-    Paragraph::new(tr(app.lang, message)).wrap(Wrap { trim: true }),
-    rows[2],
-  );
-  frame.render_widget(
-    Paragraph::new(tr(app.lang, "control_center.welcome_keys")).wrap(Wrap { trim: true }),
-    rows[3],
-  );
+    draw_steps(app, frame, area, &title);
+  }
   if !app.welcome.progress.opened {
     app.welcome.progress.opened = true;
     if !app.welcome.save() {
       app.welcome.progress.opened = false;
     }
   }
+}
+
+/// Fewest lines left to the checklist when the texts around it are long.
+const MINIMUM_STEP_LINES: usize = 4;
+
+/// Draws the checklist between its introduction and the notes on how it works.
+fn draw_steps(app: &App, frame: &mut Frame, area: Rect, title: &str) {
+  let text = |key: &str| tr(app.lang, key);
+  let status = if app.welcome.error {
+    Some((StatusKind::Error, "control_center.welcome_save_error"))
+  } else if app.welcome.progress.completed {
+    Some((StatusKind::Success, "control_center.welcome_finished"))
+  } else {
+    None
+  };
+  let status = status.map(|(kind, key)| StatusMessage {
+    kind,
+    text: text(key).to_owned(),
+  });
+  let keys = text("control_center.welcome_keys");
+  let body = Screen::new(&app.theme, app.lang, title, keys)
+    .status(status.as_ref())
+    .draw(frame, area)
+    .body;
+
+  let width = usize::from(body.width.saturating_sub(2));
+  let mut room = usize::from(body.height).saturating_sub(MINIMUM_STEP_LINES);
+  // A text that does not fit whole is left out rather than cut.
+  let mut take = |lines: Vec<String>| {
+    if lines.len() > room {
+      return Vec::new();
+    }
+    room -= lines.len();
+    lines
+  };
+  // A narrow footer drops shortcuts, so here they are listed in full.
+  let keys = if display_width(keys) > width {
+    take(wrap_words(keys, width))
+  } else {
+    Vec::new()
+  };
+  let note = if status.is_none() {
+    take(wrap_words(text("control_center.welcome_return"), width))
+  } else {
+    Vec::new()
+  };
+  let intro = take(wrap_words(text("control_center.welcome_intro"), width));
+  let notes: Vec<String> = note.into_iter().chain(keys).collect();
+
+  let length = |lines: &[String]| Constraint::Length(u16::try_from(lines.len()).unwrap_or(0));
+  let areas = Layout::vertical([length(&intro), Constraint::Min(0), length(&notes)]).split(body);
+  for (lines, area) in [(intro, areas[0]), (notes, areas[2])] {
+    frame.render_widget(
+      Paragraph::new(lines.join("\n")).style(Style::default().fg(app.theme.muted)),
+      area.inner(Margin::new(1, 0)),
+    );
+  }
+  let rows = step_rows(app);
+  let mut menu = MenuState::default();
+  menu.select(&rows, &app.welcome.selected);
+  let style = MenuStyle { icons: false };
+  draw_menu(frame, areas[1], &app.theme, &rows, &mut menu, style);
+}
+
+/// One row per step, with its mark in front and its state as the detail.
+fn step_rows(app: &App) -> Vec<Row<usize>> {
+  app
+    .welcome
+    .steps
+    .iter()
+    .enumerate()
+    .map(|(index, step)| {
+      let (mark, status) = match app.welcome.progress.status(step.id) {
+        StepStatus::Reviewed => ("[x]", "reviewed"),
+        StepStatus::Skipped => ("[-]", "skipped"),
+        StepStatus::NotApplicable => ("[-]", "not_applicable"),
+        StepStatus::Pending => ("[ ]", "pending"),
+      };
+      let label = tr(
+        app.lang,
+        &format!("control_center.welcome_step_{}", step.id),
+      );
+      let status = tr(app.lang, &format!("control_center.welcome_status_{status}"));
+      Row::submenu(index, format!("{mark} {label}")).detail(status)
+    })
+    .collect()
 }
 
 #[cfg(test)]

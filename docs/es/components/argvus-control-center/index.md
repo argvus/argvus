@@ -3,6 +3,15 @@ title: Centro de control
 description: Configure las partes persistentes de su escritorio ARGVUS.
 ---
 
+## Navegación y acciones actuales
+
+La pantalla Home muestra los destinos agrupados, sin tarjetas con bordes ni un encabezado independiente. Pulsa `/` para abrir la búsqueda global; el campo aparece en la barra de la pantalla y los resultados sustituyen a la página actual. En Home, los resultados aparecen después del primer carácter. Usa `↑`/`↓` para recorrerlos y `Enter` para abrir un destino. About no participa en la búsqueda global.
+
+Todas las páginas usan el mismo diseño: ruta de navegación arriba, contenido en el cuerpo, acciones de página y estado en la franja sobre el pie, y atajos contextuales en el pie. Las acciones de página, como **Aplicar**, **Guardar**, **Actualizar** y **Actualizar todo**, aparecen en la franja cuando están disponibles. Usa `Tab` para alternar entre el contenido y las acciones, `←`/`→` para elegir una acción y `Enter` para ejecutarla; `↑`/`↓` vuelve a la lista. Las acciones sobre un elemento permanecen en su fila o se abren al seleccionarlo. En **Packages → Updates**, `Enter` sobre un paquete actualiza ese paquete; **Actualizar todo** es una acción de página.
+
+About usa el mismo marco, con ruta y atajos, pestañas sobre un separador y el documento debajo.
+
+
 Al cambiar de tema se usa la imagen de su manifiesto.
 El Centro de Control es la aplicación de configuración de ARGVUS diseñada para usar principalmente con el teclado. Úsalo cuando quieras configurar el escritorio en lugar de realizar una acción única.
 
@@ -265,7 +274,7 @@ Power proporciona las páginas de controles de energía y políticas del sistema
 
 La sección del sistema puede exponer información de arranque, paquetes, servicios, almacenamiento, diagnósticos, administración de usuarios/grupos e información del sistema. Estas son herramientas administrativas o de diagnóstico; una página puede ser de solo lectura o requerir autorización según la operación.
 
-**Servicios** tiene cuatro páginas: unidades del sistema, unidades de usuario, unidades fallidas y el diario (Registros). Cada lista de unidades muestra una línea `Filter:`, que `f` cicla, y un cuadro con borde `Search:`, abierto con `Ctrl+F`. Cada unidad muestra su estado Activo y Habilitado como puntos llenos o vacíos. En Registros, `b` cambia entre el arranque actual y el anterior, `u` cicla la unidad y `p` cicla la prioridad; la línea `Filter:` muestra los valores en uso. `Enter` abre una unidad o una entrada de registro.
+**Servicios** tiene cuatro páginas: unidades del sistema, unidades de usuario, unidades fallidas y el diario (Registros). Cada lista de unidades muestra una línea `Filter:`, que `f` cicla, y un cuadro  `Search:`, abierto con `Ctrl+F`. Cada unidad muestra su estado Activo y Habilitado como puntos llenos o vacíos. En Registros, `b` cambia entre el arranque actual y el anterior, `u` cicla la unidad y `p` cicla la prioridad; la línea `Filter:` muestra los valores en uso. `Enter` abre una unidad o una entrada de registro.
 
 **Servicios de desarrollo** informa tres fuentes dirigidas al desarrollo en una sola página de solo lectura: los servicios systemd del usuario actual, los puertos TCP que están escuchando actualmente (`ss`) y los contenedores en ejecución de cualquier runtime de contenedores instalado (Podman, Docker). Solo aparece en la cuadrícula de Inicio cuando al menos una de estas está disponible en el sistema: una máquina sin sesión de usuario systemd, sin Podman y sin Docker no muestra la entrada. `r` actualiza las tres fuentes de manera independiente, por lo que una que sea lenta o falle (por ejemplo, un runtime de contenedores que dejó de responder) no bloquea que las demás muestren sus datos.
 

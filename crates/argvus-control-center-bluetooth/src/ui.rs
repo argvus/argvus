@@ -15,18 +15,21 @@ use argvus_control_center_core::{
 use argvus_i18n::{Lang, tr};
 use argvus_theme::Theme;
 use argvus_tui::{
+  action_buttons::ActionButton as BarButton,
   buttons::{Button, ButtonKind},
   chrome::centered,
   components::{
     ConfirmationDialog, ConfirmationOutcome, ConfirmationState, StatusKind, StatusMessage,
-    draw_confirmation, draw_status,
+    draw_confirmation,
   },
-  page::{Selection, list, shell},
+  hints::action_bar_hints,
+  page::{Selection, described_rows},
+  screen::Screen,
 };
 use crossterm::event::KeyCode;
 use ratatui::{
   Frame,
-  layout::{Alignment, Constraint, Layout, Rect},
+  layout::Alignment,
   style::{Modifier, Style},
   text::{Line, Span},
   widgets::{Block, Clear, Paragraph, Wrap},

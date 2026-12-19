@@ -85,7 +85,7 @@ impl DisplaysApp {
   }
 
   /// Home: connected monitors, saved configurations of absent monitors,
-  /// Profiles and Refresh.
+  /// Night light and Profiles.
   pub(super) fn home_rows(&self) -> Vec<Row<Item>> {
     let lang = self.lang;
     let mut rows: Vec<Row<Item>> = Vec::new();
@@ -154,14 +154,36 @@ impl DisplaysApp {
         .icon(icons::PROFILE)
         .detail(self.state.profiles.len().to_string()),
     );
-    rows.push(Row::separator());
-    rows.push(Row::action(Item::Refresh, tr(lang, "control_center.refresh")).icon(icons::REFRESH));
     rows
   }
 
-  /// Detail of a monitor: its information, one row per setting and the
-  /// actions; a disconnected monitor only offers to remove its saved
-  /// configuration.
+  /// The action bar of the page; empty for the pages without one.
+  pub(super) fn action_rows(&self) -> Vec<Row<Item>> {
+    let action = |item, key| Row::action(item, tr(self.lang, key));
+    match self.page {
+      DisplayPage::Home | DisplayPage::NightLight => {
+        vec![action(Item::Refresh, "control_center.refresh").icon(icons::REFRESH)]
+      }
+      DisplayPage::Detail(index)
+        if self
+          .monitors
+          .get(index)
+          .is_some_and(|monitor| monitor.connected) =>
+      {
+        vec![
+          action(Item::Apply, "control_center.apply").icon(icons::APPLY),
+          action(Item::Reset, "control_center.restore_default").icon(icons::RESTORE),
+        ]
+      }
+      DisplayPage::Profiles => {
+        vec![action(Item::NewProfile, "control_center.new_profile").icon(icons::ADD)]
+      }
+      _ => Vec::new(),
+    }
+  }
+
+  /// Detail of a monitor: its information and one row per setting; a
+  /// disconnected monitor only offers to remove its saved configuration.
   pub(super) fn detail_rows(&self, index: usize) -> Vec<Row<Item>> {
     let lang = self.lang;
     let connected = self.monitors.get(index).filter(|monitor| monitor.connected);
@@ -189,11 +211,6 @@ impl DisplaysApp {
         .icon(setting_icon(setting))
         .detail(self.setting_value(monitor, setting))
     }));
-    rows.push(Row::section(tr(lang, "control_center.section_actions")));
-    rows.push(Row::action(Item::Apply, tr(lang, "control_center.apply")).icon(icons::APPLY));
-    rows.push(
-      Row::action(Item::Reset, tr(lang, "control_center.restore_default")).icon(icons::RESTORE),
-    );
     rows
   }
 

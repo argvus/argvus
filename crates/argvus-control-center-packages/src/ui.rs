@@ -20,25 +20,26 @@ use argvus_control_center_core::{
 use argvus_i18n::{Lang, tr};
 use argvus_theme::Theme;
 use argvus_tui::{
-  action_buttons::{ActionButton, ActionFocus, draw_aligned_transparent},
+  action_buttons::{ActionButton, ActionEvent, ActionFocus, enabled_indexes},
   chrome,
   components::{StatusKind, StatusMessage},
   confirm::{
     ChoiceDialog, ChoiceOutcome, ChoiceState, ConfirmDialog, ConfirmOutcome, ConfirmState,
     draw_choice, draw_confirm,
   },
-  hints::{HintContext, choice_hints, confirm_hints, hints},
+  hints::{HintContext, action_bar_hints, choice_hints, confirm_hints, hints},
   icons,
-  menu::{MenuEvent, MenuState, MenuStyle, Row, RowKind, draw_menu},
-  page::shell_with_status,
+  menu::{
+    Column, MenuEvent, MenuState, MenuStyle, Row, RowKind, TableHeader, draw_menu, draw_table,
+  },
+  screen::{Filter, Screen},
   text_editor::{EditorOutcome, TextEditor},
 };
 use crossterm::event::{KeyCode, KeyEvent};
 use ratatui::{
   Frame,
-  layout::{Alignment, Constraint, Layout, Rect},
-  style::{Modifier, Style},
-  text::{Line, Span},
+  style::Style,
+  text::Line,
   widgets::{Block, Borders, Clear, Paragraph},
 };
 

@@ -81,7 +81,7 @@ fn border_thickness_option_is_chosen_when_the_border_is_on() {
 
 #[test]
 fn taskbar_icons_lists_optional_module_and_workspace_submenus() {
-  let rows = app(AppearancePage::TaskbarIcons).page_rows();
+  let rows = app(AppearancePage::TaskbarIcons).rows();
   assert_eq!(rows.len(), 4);
   assert!(rows.iter().all(|row| row.kind() == RowKind::Submenu));
   assert!(rows.iter().all(|row| row.icon_glyph().is_some()));
@@ -213,12 +213,10 @@ fn taskbar_module_and_workspace_pages_edit_the_shared_draft() {
     TaskbarTimeFormat::TwelveHour
   );
 
-  // Apply is the last row and runs the Taskbar apply.
+  // Apply is in the action bar and runs the Taskbar apply.
   icons_page.go(AppearancePage::TaskbarIcons);
   icons_page.job = None;
-  icons_page.handle(KeyCode::End);
-  assert_eq!(selected(&icons_page), Some(Item::Apply));
-  icons_page.handle(KeyCode::Enter);
+  press_apply(&mut icons_page);
   assert!(icons_page.action.is_some());
 }
 

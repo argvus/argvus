@@ -153,7 +153,8 @@ fn checkbox_label_tracks_icon_state() {
   unsafe { std::env::set_var("ARGVUS_CONFIG_PATH", &path) };
   let app = with_operation(Arc::new(RecordingOperation::default()));
   let row = app.rows().into_iter().next().unwrap();
-  assert!(row.starts_with("[x] Ícones"), "{row}");
+  assert_eq!(row.label(), "Ícones");
+  assert_eq!(row.kind(), argvus_tui::menu::RowKind::Toggle { on: true });
   unsafe { std::env::remove_var("ARGVUS_CONFIG_PATH") };
   let _ = std::fs::remove_dir_all(&dir);
 }

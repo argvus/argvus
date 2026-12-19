@@ -3,18 +3,23 @@
 use super::*;
 
 #[test]
-fn updates_show_the_filter_on_top_and_the_action_bar_below() {
+fn updates_show_title_filter_columns_and_the_action_bar_in_order() {
   let mut app = app();
   app.page = OFFICIAL_UPDATE;
   app.updates.push(update("linux"));
   let text = screen(&mut app, 90, 25);
-  assert!(text.contains("Filter [Ctrl+F]:"), "{text}");
-  assert!(text.contains("Actions"), "{text}");
-  assert!(text.contains("Upgrade"), "{text}");
-  assert!(!text.contains("Upgrade all"), "{text}");
-  assert!(text.contains("Refresh"), "{text}");
-  assert!(!text.contains("Refresh database"), "{text}");
-  assert!(text.contains("linux"), "{text}");
+  let line = |wanted: &str| {
+    text
+      .lines()
+      .position(|line| line.contains(wanted))
+      .unwrap_or_else(|| panic!("missing {wanted}\n{text}"))
+  };
+  assert_eq!(line("Package updates"), line("/ Filter"), "{text}");
+  assert!(line("Package updates") < line("Available"), "{text}");
+  assert_eq!(line("Installed"), line("Available"), "{text}");
+  assert!(line("Available") < line("> linux"), "{text}");
+  assert!(line("> linux") < line("[ Upgrade all ]"), "{text}");
+  assert_eq!(line("[ Upgrade all ]"), line("[ Refresh ]"), "{text}");
   assert!(
     !app
       .rows()
@@ -24,7 +29,7 @@ fn updates_show_the_filter_on_top_and_the_action_bar_below() {
 }
 
 #[test]
-fn update_status_has_its_own_line_below_navigation() {
+fn update_status_shares_the_line_of_the_actions() {
   let mut app = app();
   app.page = OFFICIAL_UPDATE;
   app.status = Some(StatusMessage {
@@ -45,13 +50,15 @@ fn update_status_has_its_own_line_below_navigation() {
     .iter()
     .position(|line| line.contains("Esc Back"))
     .unwrap();
-  assert!(status > navigation);
-  assert_eq!(buffer[(1, status as u16)].bg, app.theme.background);
-  assert_eq!(buffer[(1, navigation as u16)].bg, app.theme.surface);
+  assert!(status < navigation);
+  assert!(lines[status].contains("[ Refresh ]"), "{}", lines[status]);
+  for line in [status, navigation] {
+    assert_eq!(buffer[(1, line as u16)].bg, app.theme.background);
+  }
 }
 
 #[test]
-fn filtered_lists_show_the_search_box_on_top_and_the_results_block() {
+fn filtered_lists_show_the_filter_above_the_results_in_one_frame() {
   for page in [
     OFFICIAL_INSTALL,
     AUR_INSTALL,
@@ -75,11 +82,8 @@ fn filtered_lists_show_the_search_box_on_top_and_the_results_block() {
     } else {
       "Filter"
     };
-    assert!(
-      text.contains(&format!("{label} [Ctrl+F]: l▌")),
-      "{page:?}\n{text}"
-    );
-    assert!(text.contains("┌Results"), "{page:?}\n{text}");
+    assert!(text.contains(&format!("{label}: l▌")), "{page:?}\n{text}");
+    assert_eq!(text.matches('┌').count(), 1, "{page:?}\n{text}");
     assert!(text.contains("linux"), "{page:?}\n{text}");
     assert!(!text.contains("Actions"), "{page:?}\n{text}");
     // The filter lives in the box; the list has no read-only search row.

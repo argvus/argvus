@@ -57,6 +57,23 @@ fn select(application: &mut AppearanceApp, item: Item) {
   );
 }
 
+/// Whether the action bar of the page offers `Apply`; `None` without a bar.
+fn apply_enabled(application: &AppearanceApp) -> Option<bool> {
+  let actions = application.action_rows();
+  actions.first().map(|apply| {
+    assert_eq!(actions.len(), 1);
+    assert_eq!(apply.id(), Some(&Item::Apply));
+    apply.is_enabled()
+  })
+}
+
+/// Runs `Apply` from the keyboard: Tab reaches the bar, Enter presses it.
+fn press_apply(application: &mut AppearanceApp) {
+  application.handle(KeyCode::Tab);
+  assert_eq!(application.actions.cursor(), Some(0));
+  application.handle(KeyCode::Enter);
+}
+
 fn selected(application: &AppearanceApp) -> Option<Item> {
   let rows = application.rows();
   let mut menu = application.menu;
@@ -88,19 +105,19 @@ fn home_has_categories_and_spacing_is_nested() {
   // The Appearance root only groups Desktop and Application Style; the
   // principal Home lists both groups directly. Taskbar/Control Panel/Widget
   // Telemetry are entered from the Desktop Shell card, not from here.
-  assert_eq!(app(AppearancePage::Home).page_rows().len(), 2);
-  assert_eq!(app(AppearancePage::Desktop).page_rows().len(), 7);
-  assert_eq!(app(AppearancePage::ApplicationStyle).page_rows().len(), 3);
+  assert_eq!(app(AppearancePage::Home).rows().len(), 2);
+  assert_eq!(app(AppearancePage::Desktop).rows().len(), 7);
+  assert_eq!(app(AppearancePage::ApplicationStyle).rows().len(), 3);
   // Position/Spaces (moved from the removed "Spaces, Borders & Position"
   // hub) now live inside Taskbar, between Transparency and Icons. Height and
   // Border sit after Spaces.
-  assert_eq!(app(AppearancePage::Taskbar).page_rows().len(), 8);
+  assert_eq!(app(AppearancePage::Taskbar).rows().len(), 8);
   // "Borders" is entered directly from the Hyprland category (crate
   // principal) and just groups the two pre-existing border screens.
-  assert_eq!(app(AppearancePage::Borders).page_rows().len(), 3);
-  assert_eq!(app(AppearancePage::TaskbarIcons).page_rows().len(), 4);
+  assert_eq!(app(AppearancePage::Borders).rows().len(), 3);
+  assert_eq!(app(AppearancePage::TaskbarIcons).rows().len(), 4);
   assert_eq!(
-    app(AppearancePage::TaskbarModules).page_rows().len(),
+    app(AppearancePage::TaskbarModules).rows().len(),
     TaskbarModule::ALL.len()
       - 2
       - if argvus_config_core::keybindings::assistive_tools_available() {
@@ -109,16 +126,16 @@ fn home_has_categories_and_spacing_is_nested() {
         2
       }
   );
-  assert_eq!(app(AppearancePage::TaskbarWorkspaces).page_rows().len(), 2);
-  assert_eq!(app(AppearancePage::TaskbarDate).page_rows().len(), 1);
-  assert_eq!(app(AppearancePage::TaskbarDateFormat).page_rows().len(), 4);
-  assert_eq!(app(AppearancePage::TaskbarTime).page_rows().len(), 2);
-  assert_eq!(app(AppearancePage::TaskbarTimeFormat).page_rows().len(), 2);
-  assert_eq!(app(AppearancePage::WidgetTelemetry).page_rows().len(), 3);
-  assert_eq!(app(AppearancePage::ControlPanel).page_rows().len(), 3);
+  assert_eq!(app(AppearancePage::TaskbarWorkspaces).rows().len(), 2);
+  assert_eq!(app(AppearancePage::TaskbarDate).rows().len(), 1);
+  assert_eq!(app(AppearancePage::TaskbarDateFormat).rows().len(), 4);
+  assert_eq!(app(AppearancePage::TaskbarTime).rows().len(), 2);
+  assert_eq!(app(AppearancePage::TaskbarTimeFormat).rows().len(), 2);
+  assert_eq!(app(AppearancePage::WidgetTelemetry).rows().len(), 3);
+  assert_eq!(app(AppearancePage::ControlPanel).rows().len(), 3);
   // Blur: the "Enable" switch, the "Values" heading and the seven parameters.
-  assert_eq!(app(AppearancePage::Blur).page_rows().len(), 9);
-  assert_eq!(draft_app(AppearancePage::Terminal).page_rows().len(), 1);
+  assert_eq!(app(AppearancePage::Blur).rows().len(), 9);
+  assert_eq!(draft_app(AppearancePage::Terminal).rows().len(), 1);
 }
 
 #[test]
@@ -126,10 +143,10 @@ fn home_has_categories_and_spacing_is_nested() {
 /// Animations is its own page with a single "Enable" toggle, and Window
 /// Spaces is a hub with "Inner"/"Outer" submenus instead of a flat list.
 fn hyprland_entry_points_match_the_approved_design() {
-  assert_eq!(app(AppearancePage::Animations).page_rows().len(), 8);
-  assert_eq!(app(AppearancePage::WindowSpaces).page_rows().len(), 2);
-  assert_eq!(app(AppearancePage::WindowSpacesInner).page_rows().len(), 1);
-  assert_eq!(app(AppearancePage::WindowSpacesOuter).page_rows().len(), 4);
+  assert_eq!(app(AppearancePage::Animations).rows().len(), 8);
+  assert_eq!(app(AppearancePage::WindowSpaces).rows().len(), 2);
+  assert_eq!(app(AppearancePage::WindowSpacesInner).rows().len(), 1);
+  assert_eq!(app(AppearancePage::WindowSpacesOuter).rows().len(), 4);
 
   let animations = app(AppearancePage::Animations).rows();
   assert_eq!(animations[0].kind(), RowKind::Toggle { on: true });
@@ -223,17 +240,14 @@ fn surface_pages_keep_settings_nested_and_values_bounded() {
     section: SurfaceSection::Sessions,
   });
   assert_eq!(
-    widget_sessions.page_rows().len(),
+    widget_sessions.rows().len(),
     WidgetTelemetryBlock::ALL.len()
   );
   let control_sessions = draft_app(AppearancePage::SurfaceSection {
     surface: EffectSurface::ControlPanel,
     section: SurfaceSection::Sessions,
   });
-  assert_eq!(
-    control_sessions.page_rows().len(),
-    ControlPanelCard::ALL.len()
-  );
+  assert_eq!(control_sessions.rows().len(), ControlPanelCard::ALL.len());
 
   let mut application = draft_app(AppearancePage::SurfaceSection {
     surface: EffectSurface::Taskbar,
@@ -269,7 +283,7 @@ fn control_panel_sessions_toggle_the_card_on_the_row() {
     .control_panel_cards
     .enabled(ControlPanelCard::Calendar);
 
-  let rows = application.page_rows();
+  let rows = application.rows();
   assert_eq!(rows.len(), ControlPanelCard::ALL.len() - 1);
   assert_eq!(rows[0].id(), Some(&Item::PanelCard(target)));
   application.handle(KeyCode::Enter);
@@ -508,7 +522,7 @@ fn taskbar_hardware_options_follow_detected_devices() {
       app.state.taskbar_modules.battery_available = battery;
       app.state.taskbar_modules.bluetooth_available = bluetooth;
       assert_eq!(
-        app.page_rows().len(),
+        app.rows().len(),
         TaskbarModule::ALL.len()
           - 2
           - if argvus_config_core::keybindings::assistive_tools_available() {
@@ -556,7 +570,7 @@ fn window_mode_taskbar_module_has_an_icon() {
 #[test]
 fn dock_has_its_preferences_and_returns_to_desktop_style() {
   let mut application = app(AppearancePage::Dock);
-  let rows = application.page_rows();
+  let rows = application.rows();
   assert_eq!(rows.len(), 19);
   assert_eq!(rows[0].id(), Some(&Item::DockSettings));
   assert_eq!(rows.last().unwrap().id(), Some(&Item::DockReset));
@@ -572,7 +586,7 @@ fn password_generator_is_an_inline_interface_value() {
   let mut app = app(AppearancePage::ApplicationInterfaces);
   let item = Item::ToggleApplicationInterface(Application::PasswordGenerator);
   select(&mut app, item);
-  let rows = app.page_rows();
+  let rows = app.rows();
   let row = rows.iter().find(|row| row.id() == Some(&item)).unwrap();
   assert_eq!(row.kind(), RowKind::Value { step: Some(1) });
   assert_eq!(row.detail_text(), Some("TUI"));
@@ -581,7 +595,7 @@ fn password_generator_is_an_inline_interface_value() {
     MenuEvent::Activate(item)
   );
   app.state.application_interfaces[Application::PasswordGenerator as usize] = Interface::Gtk;
-  let rows = app.page_rows();
+  let rows = app.rows();
   let row = rows.iter().find(|row| row.id() == Some(&item)).unwrap();
   assert_eq!(row.detail_text(), Some("GTK"));
 }
@@ -616,7 +630,7 @@ fn application_interfaces_hub_lists_all_independent_choices() {
   let mut app = app(AppearancePage::ApplicationStyle);
   assert_eq!(
     app
-      .page_rows()
+      .rows()
       .iter()
       .filter_map(|row| row.id().copied())
       .collect::<Vec<_>>(),
@@ -628,7 +642,7 @@ fn application_interfaces_hub_lists_all_independent_choices() {
     let expected = application.is_available();
     assert_eq!(
       app
-        .page_rows()
+        .rows()
         .iter()
         .any(|row| row.id() == Some(&Item::ToggleApplicationInterface(application))),
       expected

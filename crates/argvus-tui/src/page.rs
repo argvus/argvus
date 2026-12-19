@@ -4,14 +4,15 @@ use argvus_theme::Theme;
 use crossterm::event::KeyCode;
 use ratatui::{
   Frame,
-  layout::{Constraint, Layout, Margin, Rect},
+  layout::{Margin, Rect},
   style::{Modifier, Style},
   text::{Line, Span},
-  widgets::{Block, Borders, Paragraph, Widget},
+  widgets::{Block, Paragraph},
 };
 
-use crate::chrome::{draw_control_center_header, draw_footer};
 use crate::components::StatusMessage;
+use crate::menu::{MenuState, MenuStyle, Row, draw_menu};
+use crate::screen::Screen;
 
 /// The common shell used by every Control Center domain page.
 ///
@@ -52,41 +53,11 @@ pub fn shell_with_status(
   hints: &str,
   status: PageStatus<'_>,
 ) -> Rect {
-  let PageStatus {
-    message,
-    admin_required,
-  } = status;
-  Block::new()
-    .borders(Borders::ALL)
-    .border_style(Style::new().fg(theme.border_active))
-    .style(Style::new().bg(theme.background).fg(theme.foreground))
-    .render(area, frame.buffer_mut());
-  let inner = area.inner(Margin::new(1, 1));
-  let status_height = message.map_or(0, |message| {
-    crate::components::status_line_count(message, inner.width).min(usize::from(inner.height)) as u16
-  });
-  let rows = Layout::vertical([
-    Constraint::Length(if crate::chrome::compact_control_center_header() {
-      1
-    } else {
-      2
-    }),
-    Constraint::Min(1),
-    Constraint::Length(1),
-    Constraint::Length(status_height),
-  ])
-  .split(inner);
-  draw_control_center_header(frame, rows[0], theme, breadcrumb, None);
-  draw_footer(frame, rows[2], theme, None, hints);
-  if let Some(message) = message {
-    crate::components::draw_status(frame, rows[3], theme, message);
-    for y in rows[3].y..rows[3].bottom() {
-      for x in rows[3].x..rows[3].right() {
-        frame.buffer_mut()[(x, y)].set_bg(theme.background);
-      }
-    }
-  }
-  admin_warning_top(frame, rows[1], theme, lang, admin_required)
+  Screen::new(theme, lang, breadcrumb, hints)
+    .admin(status.admin_required)
+    .status(status.message)
+    .draw(frame, area)
+    .body
 }
 
 /// Reserves the bottom of a page's body for a persistent administration notice.
@@ -148,6 +119,74 @@ fn admin_warning_at(
   frame.render_widget(block, warning_area);
   crate::components::draw_status(frame, inner, theme, &message);
   content
+}
+
+/// Draws the rows of a page that describes them as text and keeps its cursor
+/// as an index. The text becomes a typed row (see [`described_row`]), so the
+/// list looks like every other menu list. `selected` is `None` on the pages
+/// that only show information, or while nothing can be chosen.
+pub fn described_rows(
+  frame: &mut Frame,
+  area: Rect,
+  theme: &Theme,
+  rows: &[String],
+  selected: Option<usize>,
+) {
+  let rows: Vec<Row<usize>> = rows
+    .iter()
+    .enumerate()
+    .map(|(index, text)| described_row(index, text, selected.is_some()))
+    .collect();
+  let mut state = MenuState::default();
+  if let Some(index) = selected {
+    state.select(&rows, &index.min(rows.len().saturating_sub(1)));
+  }
+  // The texts already carry their icons.
+  let style = MenuStyle { icons: false };
+  draw_menu(frame, area, theme, &rows, &mut state, style);
+}
+
+/// Reads a row written as `label  fact  ·  fact`: two or more spaces separate
+/// the label from its facts, `[x]`/`[ ]` in front make a toggle and `›` at the
+/// end a submenu. The facts become the right-aligned detail.
+fn described_row(index: usize, text: &str, selectable: bool) -> Row<usize> {
+  // Two or more spaces in front show what the row belongs to.
+  let indent = &text[..text.len() - text.trim_start().len()];
+  let indent = if indent.len() > 1 { indent } else { "" };
+  if !selectable {
+    let (label, detail) = label_and_facts(text);
+    return Row::info(format!("{indent}{label}"), detail);
+  }
+  let text = text.trim();
+  let toggle = [("[x] ", true), ("[ ] ", false)]
+    .into_iter()
+    .find_map(|(mark, on)| text.strip_prefix(mark).map(|rest| (rest, on)));
+  if let Some((rest, on)) = toggle {
+    let (label, detail) = label_and_facts(rest);
+    return Row::toggle(index, label, on).detail(detail);
+  }
+  if let Some(rest) = text.strip_suffix('›') {
+    let (label, detail) = label_and_facts(rest);
+    return Row::submenu(index, label).detail(detail);
+  }
+  let (label, detail) = label_and_facts(text);
+  Row::action(index, format!("{indent}{label}")).detail(detail)
+}
+
+fn label_and_facts(text: &str) -> (String, String) {
+  let mut parts = text
+    .split("  ")
+    .map(|part| part.trim().trim_start_matches("· ").trim_end_matches(" ·"))
+    .filter(|part| !part.is_empty() && *part != "·");
+  let mut label = parts.next().unwrap_or_default().to_owned();
+  // A lone symbol is the icon of the label that follows it.
+  if label.chars().count() == 1
+    && !label.chars().all(char::is_alphanumeric)
+    && let Some(name) = parts.next()
+  {
+    label = format!("{label} {name}");
+  }
+  (label, parts.collect::<Vec<_>>().join(" · "))
 }
 
 pub fn list(frame: &mut Frame, area: Rect, theme: &Theme, rows: &[String], selected: usize) {
@@ -292,6 +331,36 @@ mod tests {
     assert_eq!(s.index, 2);
     s.handle(KeyCode::Down, 0, 2);
     assert_eq!(s.index, 0);
+  }
+
+  #[test]
+  fn described_rows_split_labels_from_their_facts() {
+    let read = |text: &str| {
+      let row = described_row(0, text, true);
+      (
+        row.label().to_owned(),
+        row.detail_text().unwrap_or_default().to_owned(),
+      )
+    };
+    let pair = |label: &str, detail: &str| (label.to_owned(), detail.to_owned());
+    assert_eq!(read("Summary"), pair("Summary", ""));
+    assert_eq!(read("★ CPU  ·  Ryzen · eco"), pair("★ CPU", "Ryzen · eco"));
+    assert_eq!(read(" ★  Lid  ·  ▸ Lock"), pair("★ Lid", "▸ Lock"));
+    assert_eq!(
+      read("Mouse  00:11  Connected"),
+      pair("Mouse", "00:11 · Connected")
+    );
+  }
+
+  #[test]
+  fn described_rows_recognize_toggles_submenus_and_information() {
+    use crate::menu::RowKind;
+    let kind = |text, selectable| described_row(0, text, selectable).kind();
+    assert_eq!(kind("[x] Icons", true), RowKind::Toggle { on: true });
+    assert_eq!(kind("[ ] Icons", true), RowKind::Toggle { on: false });
+    assert_eq!(kind("  Style ›", true), RowKind::Submenu);
+    assert_eq!(kind("Kernel  6.18", false), RowKind::Info);
+    assert_eq!(described_row(0, "   sda1", false).label(), "   sda1");
   }
 
   fn rendered_rows(selected: usize, height: u16, count: usize) -> String {

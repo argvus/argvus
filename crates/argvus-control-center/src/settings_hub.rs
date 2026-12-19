@@ -6,7 +6,11 @@
 
 use argvus_i18n::{Lang, tr};
 use argvus_theme::Theme;
-use argvus_tui::page::{list, shell};
+use argvus_tui::{
+  icons,
+  menu::{MenuState, MenuStyle, Row, draw_menu},
+  screen::Screen,
+};
 use crossterm::event::KeyCode;
 use ratatui::Frame;
 
@@ -55,19 +59,24 @@ impl SettingsHub {
   }
 
   pub fn draw_in(&self, frame: &mut Frame, lang: Lang, theme: &Theme, area: ratatui::layout::Rect) {
-    let body = shell(
-      frame,
-      area,
+    let body = Screen::new(
       theme,
       lang,
       tr(lang, "control_center.settings"),
       tr(lang, "control_center.navigate_enter_open_esc_back_help"),
-    );
+    )
+    .draw(frame, area)
+    .body;
     let rows = [
-      format!("  {}", tr(lang, "control_center.language")),
-      format!("  {} ›", tr(lang, "control_center.style")),
+      Row::submenu(0, tr(lang, "control_center.language")).icon(icons::TRANSLATE),
+      Row::submenu(1, tr(lang, "control_center.style")).icon(icons::PALETTE),
     ];
-    list(frame, body, theme, &rows, self.selected);
+    let mut menu = MenuState::default();
+    menu.select(&rows, &self.selected);
+    let style = MenuStyle {
+      icons: argvus_control_center_core::config::AppConfig::icons_enabled(),
+    };
+    draw_menu(frame, body, theme, &rows, &mut menu, style);
   }
 }
 

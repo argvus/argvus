@@ -60,33 +60,20 @@ impl DiagnosticsApp {
   }
 
   pub fn draw_in(&mut self, frame: &mut Frame, area: ratatui::layout::Rect) {
-    let body = shell(
-      frame,
-      area,
-      &self.theme,
-      self.lang,
-      &self.breadcrumb(),
-      self.footer_hints(),
-    );
+    let breadcrumb = self.breadcrumb();
+    let body = Screen::new(&self.theme, self.lang, &breadcrumb, self.footer_hints())
+      .status(self.status.as_ref())
+      .draw(frame, area)
+      .body;
+    let selected = Some(self.selected.index);
     match self.page {
       DiagnosticPage::Home => {
-        let rows = self.dashboard_rows();
-        list(
-          frame,
-          body,
-          &self.theme,
-          &rows,
-          self.selected.index.min(rows.len().saturating_sub(1)),
-        );
+        described_rows(frame, body, &self.theme, &self.dashboard_rows(), selected);
       }
       DiagnosticPage::Summary => {
-        let rows = self
-          .summary_rows()
-          .into_iter()
-          .map(Line::from)
-          .collect::<Vec<_>>();
-        readonly(frame, body, &self.theme, &rows);
+        described_rows(frame, body, &self.theme, &self.summary_rows(), None);
       }
+      // The report is prose: it wraps instead of being split into columns.
       DiagnosticPage::Detail(_) => {
         let rows = self
           .detail_rows(self.detail_index())
@@ -96,18 +83,8 @@ impl DiagnosticsApp {
         readonly(frame, body, &self.theme, &rows);
       }
       _ => {
-        let rows = self.category_rows();
-        list(
-          frame,
-          body,
-          &self.theme,
-          &rows,
-          self.selected.index.min(rows.len().saturating_sub(1)),
-        );
+        described_rows(frame, body, &self.theme, &self.category_rows(), selected);
       }
-    }
-    if let Some(message) = &self.status {
-      status(frame, body, &self.theme, message);
     }
   }
 }

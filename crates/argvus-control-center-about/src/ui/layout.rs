@@ -1,26 +1,25 @@
 //! Responsive layout calculation of the About page.
 use ratatui::layout::{Constraint, Layout, Rect};
 
+/// Split of the area inside the shared Control Center frame.
 pub struct Areas {
-  pub header: Rect,
   pub tabs: Rect,
+  /// Thin rule between the tabs and the document.
+  pub rule: Rect,
   pub body: Rect,
-  pub footer: Rect,
 }
 
 pub fn areas(area: Rect) -> Areas {
   let rows = Layout::vertical([
-    Constraint::Length(2),
+    Constraint::Length(1),
     Constraint::Length(1),
     Constraint::Min(0),
-    Constraint::Length(2),
   ])
   .split(area);
   Areas {
-    header: rows[0],
-    tabs: rows[1],
+    tabs: rows[0],
+    rule: rows[1],
     body: rows[2],
-    footer: rows[3],
   }
 }
 
@@ -42,12 +41,10 @@ mod tests {
 
   #[test]
   fn areas_cover_full_height() {
-    let areas = areas(Rect::new(0, 0, 120, 30));
-    assert_eq!(areas.header.height, 2);
-    assert_eq!(areas.tabs.height, 1);
-    assert_eq!(areas.footer.height, 2);
-    assert_eq!(areas.body.y, 3);
-    assert_eq!(areas.footer.y, 28);
+    let areas = areas(Rect::new(1, 4, 118, 23));
+    assert_eq!(areas.tabs.y, 4);
+    assert_eq!(areas.rule.y, 5);
+    assert_eq!(areas.body, Rect::new(1, 6, 118, 21));
   }
 
   #[test]

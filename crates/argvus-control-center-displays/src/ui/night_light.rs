@@ -8,13 +8,10 @@ impl DisplaysApp {
     let settings = &snapshot.settings;
     if !snapshot.loaded && !snapshot.available {
       return if let Some(reason) = &snapshot.unavailable_reason {
-        vec![
-          Row::info(
-            label("control_center.night_light.unavailable"),
-            reason.clone(),
-          ),
-          Row::action(Item::Refresh, label("control_center.refresh")),
-        ]
+        vec![Row::info(
+          label("control_center.night_light.unavailable"),
+          reason.clone(),
+        )]
       } else {
         vec![Row::info(label("control_center.night_light.loading"), "")]
       };
@@ -86,7 +83,6 @@ impl DisplaysApp {
         error.clone(),
       ));
     }
-    rows.push(Row::action(Item::Refresh, label("control_center.refresh")));
     rows
   }
 

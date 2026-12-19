@@ -2,21 +2,22 @@
 use argvus_i18n::{Lang, tr};
 use argvus_launcher_core::settings::{ApplicationSort, DisplayMode, SOURCES, Settings};
 use argvus_theme::Theme;
-use argvus_tui::page::{list, shell};
-use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
-use ratatui::{
-  Frame,
-  layout::{Constraint, Layout},
-  widgets::Paragraph,
+use argvus_tui::{
+  action_buttons::{ActionButton, ActionEvent, ActionFocus, enabled_indexes},
+  components::{StatusKind, StatusMessage},
+  hints::action_bar_hints,
+  icons,
+  menu::{MenuState, MenuStyle, Row as MenuRow, draw_menu},
+  screen::Screen,
 };
+use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+use ratatui::Frame;
 use std::sync::mpsc::{self, Receiver};
 
-#[derive(Clone)]
+/// What a row of the list changes.
+#[derive(Clone, PartialEq)]
 enum Row {
-  DisplayHeading,
   DisplayMode(DisplayMode),
-  SourcesHeading,
-  AppearanceHeading,
   Source(String),
   ApplicationOrder,
   OpenNow,
@@ -29,12 +30,18 @@ enum Row {
   Root(usize),
   Exclude(usize),
   Favorite(usize),
-  AddRoot,
-  AddExclude,
-  Rebuild,
   Clear,
   ClearUsage,
 }
+
+/// Actions of the whole page, in the bottom bar.
+#[derive(Clone, Copy)]
+enum PageAction {
+  AddRoot,
+  AddExclude,
+  Rebuild,
+}
+
 #[derive(Clone, Copy)]
 enum Operation {
   Save,
@@ -50,7 +57,9 @@ enum Work {
 #[derive(Default)]
 pub struct LauncherPage {
   settings: Option<Settings>,
+  /// Position among the selectable rows; section titles do not count.
   selected: usize,
+  actions: ActionFocus,
   editing: Option<(bool, String)>,
   receiver: Option<Receiver<Work>>,
   error: bool,
@@ -58,30 +67,18 @@ pub struct LauncherPage {
 }
 
 impl LauncherPage {
-  /// Label for one display mode, marking the persisted choice with `(*)`.
-  fn display_mode_label(lang: Lang, current: DisplayMode, mode: DisplayMode) -> String {
+  fn display_mode_label(lang: Lang, mode: DisplayMode) -> &'static str {
     let key = match mode {
       DisplayMode::Classic => "control_center.launcher_display_mode_classic",
       DisplayMode::WindowedGrid => "control_center.launcher_display_mode_windowed_grid",
       DisplayMode::FullscreenGrid => "control_center.launcher_display_mode_fullscreen_grid",
     };
-    format!(
-      "({}) {}",
-      if current == mode { "*" } else { " " },
-      tr(lang, key)
-    )
-  }
-
-  /// Section headings are rendered but never selectable.
-  fn is_heading(row: &Row) -> bool {
-    matches!(
-      row,
-      Row::DisplayHeading | Row::SourcesHeading | Row::AppearanceHeading
-    )
+    tr(lang, key)
   }
 
   pub fn open(&mut self) {
     self.selected = 0;
+    self.actions.focus_list();
     self.editing = None;
     self.start(None, Operation::Save);
   }
@@ -157,25 +154,57 @@ impl LauncherPage {
   pub fn captures_text(&self) -> bool {
     self.editing.is_some()
   }
-  fn rows(&self, lang: Lang) -> Vec<(Row, String)> {
+
+  fn rows(&self, lang: Lang) -> Vec<MenuRow<Row>> {
     let Some(settings) = &self.settings else {
       return Vec::new();
     };
-    let text = |key: &str| tr(lang, key).to_string();
-    let mut rows = vec![(
-      Row::DisplayHeading,
-      tr(lang, "control_center.launcher_display_mode").into(),
-    )];
-    for mode in DisplayMode::ALL {
-      rows.push((
+    let mut rows = vec![MenuRow::section(tr(
+      lang,
+      "control_center.launcher_display_mode",
+    ))];
+    rows.extend(DisplayMode::ALL.into_iter().map(|mode| {
+      MenuRow::choice(
         Row::DisplayMode(mode),
-        Self::display_mode_label(lang, settings.display_mode, mode),
-      ));
+        Self::display_mode_label(lang, mode),
+        settings.display_mode == mode,
+      )
+    }));
+    rows.extend(Self::source_rows(settings, lang));
+    rows.extend(Self::index_rows(settings, lang));
+    rows.push(MenuRow::section(tr(lang, "control_center.appearance")));
+    rows.extend([
+      Self::toggle(lang, Row::Motion, "motion", settings.reduced_motion).icon(icons::ANIMATION),
+      Self::toggle(lang, Row::Icons, "icons", settings.show_icons).icon(icons::GRID),
+    ]);
+    if !settings.favorites.is_empty() {
+      rows.push(MenuRow::section(tr(
+        lang,
+        "control_center.launcher_favorite",
+      )));
+      rows.extend(
+        settings
+          .favorites
+          .iter()
+          .enumerate()
+          .map(|(index, id)| MenuRow::action(Row::Favorite(index), id.to_string())),
+      );
     }
-    rows.push((
-      Row::SourcesHeading,
-      tr(lang, "control_center.launcher_sources").into(),
-    ));
+    rows
+  }
+
+  fn toggle(lang: Lang, row: Row, key: &str, enabled: bool) -> MenuRow<Row> {
+    let label = tr(lang, &format!("control_center.launcher_{key}"));
+    MenuRow::toggle(row, label, enabled)
+  }
+
+  /// Where the launcher searches and in which order it shows the results. The
+  /// sources come first: reordering them counts from the start of the section.
+  fn source_rows(settings: &Settings, lang: Lang) -> Vec<MenuRow<Row>> {
+    let mut rows = vec![MenuRow::section(tr(
+      lang,
+      "control_center.launcher_sources",
+    ))];
     let mut ordered = settings.sources.clone();
     for source in SOURCES {
       if !ordered.iter().any(|s| s == source) {
@@ -183,89 +212,91 @@ impl LauncherPage {
       }
     }
     rows.extend(ordered.into_iter().map(|source| {
-      let title = format!(
-        "[{}] {}",
-        if settings.enabled(&source) { "x" } else { " " },
-        tr(lang, &format!("control_center.launcher_source_{source}"))
-      );
-      (Row::Source(source), title)
+      let label = tr(lang, &format!("control_center.launcher_source_{source}"));
+      let enabled = settings.enabled(&source);
+      MenuRow::toggle(Row::Source(source), label, enabled)
     }));
     let application_sort = match settings.application_sort {
       ApplicationSort::Alphabetical => "control_center.launcher_sort_alphabetical",
       ApplicationSort::Recent => "control_center.launcher_sort_recent",
     };
-    rows.push((
-      Row::ApplicationOrder,
-      format!(
-        "{}: {}",
+    rows.extend([
+      MenuRow::action(
+        Row::ApplicationOrder,
         tr(lang, "control_center.launcher_application_order"),
-        tr(lang, application_sort)
-      ),
-    ));
-    rows.push((
-      Row::OpenNow,
-      format!(
-        "[{}] {}",
-        if settings.show_open_now { "x" } else { " " },
-        tr(lang, "control_center.launcher_open_now")
-      ),
-    ));
-    for (row, key, enabled) in [
-      (Row::Recent, "recent", settings.recent_files),
-      (Row::Index, "index", settings.index_enabled),
-      (Row::Pause, "pause", settings.index_paused),
-      (Row::Hidden, "hidden", settings.include_hidden),
-      (Row::Motion, "motion", settings.reduced_motion),
-      (Row::Icons, "icons", settings.show_icons),
-    ] {
-      if matches!(&row, Row::Motion) {
-        rows.push((
-          Row::AppearanceHeading,
-          tr(lang, "control_center.appearance").into(),
-        ));
-      }
-      rows.push((
-        row,
-        format!(
-          "[{}] {}",
-          if enabled { "x" } else { " " },
-          tr(lang, &format!("control_center.launcher_{key}"))
-        ),
-      ));
-    }
-    for (index, path) in settings.roots.iter().enumerate() {
-      rows.push((
-        Row::Root(index),
-        format!(
-          "{}: {}",
-          text("control_center.launcher_root"),
-          path.display()
-        ),
-      ));
-    }
-    rows.push((Row::AddRoot, text("control_center.launcher_add_root")));
-    for (index, path) in settings.exclusions.iter().enumerate() {
-      rows.push((
-        Row::Exclude(index),
-        format!(
-          "{}: {}",
-          text("control_center.launcher_exclude"),
-          path.display()
-        ),
-      ));
-    }
-    rows.push((Row::AddExclude, text("control_center.launcher_add_exclude")));
-    for (index, id) in settings.favorites.iter().enumerate() {
-      rows.push((
-        Row::Favorite(index),
-        format!("{}: {}", text("control_center.launcher_favorite"), id),
-      ));
-    }
-    rows.push((Row::Rebuild, text("control_center.launcher_rebuild")));
-    rows.push((Row::Clear, text("control_center.launcher_clear")));
-    rows.push((Row::ClearUsage, text("control_center.launcher_clear_usage")));
+      )
+      .icon(icons::SORT)
+      .detail(tr(lang, application_sort)),
+      Self::toggle(lang, Row::OpenNow, "open_now", settings.show_open_now).icon(icons::PLAY),
+      Self::toggle(lang, Row::Recent, "recent", settings.recent_files).icon(icons::HISTORY),
+      MenuRow::action(
+        Row::ClearUsage,
+        tr(lang, "control_center.launcher_clear_usage"),
+      )
+      .icon(icons::CLEAN),
+    ]);
     rows
   }
+
+  /// The file index and the folders it covers.
+  fn index_rows(settings: &Settings, lang: Lang) -> Vec<MenuRow<Row>> {
+    let mut rows = vec![
+      MenuRow::section(tr(lang, "control_center.launcher_index_count")),
+      Self::toggle(lang, Row::Index, "index", settings.index_enabled).icon(icons::DATABASE),
+      Self::toggle(lang, Row::Pause, "pause", settings.index_paused).icon(icons::STOP),
+      Self::toggle(lang, Row::Hidden, "hidden", settings.include_hidden).icon(icons::VISIBLE),
+    ];
+    rows.extend(settings.roots.iter().enumerate().map(|(index, path)| {
+      MenuRow::action(Row::Root(index), tr(lang, "control_center.launcher_root"))
+        .icon(icons::FOLDER)
+        .detail(path.display().to_string())
+    }));
+    rows.extend(settings.exclusions.iter().enumerate().map(|(index, path)| {
+      MenuRow::action(
+        Row::Exclude(index),
+        tr(lang, "control_center.launcher_exclude"),
+      )
+      .icon(icons::FILTER)
+      .detail(path.display().to_string())
+    }));
+    rows.push(
+      MenuRow::action(Row::Clear, tr(lang, "control_center.launcher_clear")).icon(icons::DELETE),
+    );
+    rows
+  }
+
+  fn action_rows(&self, lang: Lang) -> Vec<MenuRow<PageAction>> {
+    if self.settings.is_none() {
+      return Vec::new();
+    }
+    let ready = !self.busy() && self.editing.is_none();
+    [
+      (PageAction::AddRoot, "add_root"),
+      (PageAction::AddExclude, "add_exclude"),
+      (PageAction::Rebuild, "rebuild"),
+    ]
+    .map(|(action, key)| {
+      let label = tr(lang, &format!("control_center.launcher_{key}"));
+      MenuRow::action(action, label).enabled(ready)
+    })
+    .into()
+  }
+
+  fn run_action(&mut self, action: PageAction) {
+    match action {
+      PageAction::AddRoot => self.editing = Some((false, String::new())),
+      PageAction::AddExclude => self.editing = Some((true, String::new())),
+      PageAction::Rebuild => {
+        let Some(mut settings) = self.settings.clone() else {
+          return;
+        };
+        Self::set_file_indexing(&mut settings, true);
+        settings.index_paused = false;
+        self.start(Some(settings), Operation::RebuildIndex);
+      }
+    }
+  }
+
   /// The files source and the index flag are two views of the same capability:
   /// enabling either one searches HOME, disabling either one stops file search.
   fn set_file_indexing(settings: &mut Settings, enabled: bool) {
@@ -332,12 +363,20 @@ impl LauncherPage {
     if self.receiver.is_some() {
       return false;
     }
-    let rows: Vec<_> = self
+    match self.actions.handle(key.code, &self.action_rows(lang)) {
+      ActionEvent::None => {}
+      ActionEvent::Moved => return false,
+      ActionEvent::Run(action) => {
+        self.run_action(action);
+        return false;
+      }
+    }
+    let rows: Vec<Row> = self
       .rows(lang)
-      .into_iter()
-      .filter(|(row, _)| !Self::is_heading(row))
+      .iter()
+      .filter_map(|row| row.id().cloned())
       .collect();
-    let Some((row, _)) = rows.get(self.selected).cloned() else {
+    let Some(row) = rows.get(self.selected).cloned() else {
       if key.code == KeyCode::Enter {
         self.open();
       }
@@ -386,20 +425,6 @@ impl LauncherPage {
               ApplicationSort::Recent => ApplicationSort::Alphabetical,
             };
           }
-          Row::AddRoot => {
-            self.editing = Some((false, String::new()));
-            return false;
-          }
-          Row::AddExclude => {
-            self.editing = Some((true, String::new()));
-            return false;
-          }
-          Row::Rebuild => {
-            Self::set_file_indexing(&mut settings, true);
-            settings.index_paused = false;
-            self.start(Some(settings), Operation::RebuildIndex);
-            return false;
-          }
           Row::Clear => {
             self.start(None, Operation::ClearIndex);
             return false;
@@ -445,39 +470,71 @@ impl LauncherPage {
   }
 
   pub fn draw_in(&self, frame: &mut Frame, lang: Lang, theme: &Theme, area: ratatui::layout::Rect) {
-    let breadcrumb = Self::breadcrumb(lang);
-    let body = shell(
-      frame,
-      area,
-      theme,
-      lang,
-      &breadcrumb,
-      tr(lang, "control_center.launcher_hints"),
+    let path = Self::breadcrumb(lang);
+    let indexed = format!(
+      "{}: {}",
+      tr(lang, "control_center.launcher_index_count"),
+      self.index.0
     );
-    let areas = Layout::vertical([Constraint::Min(1), Constraint::Length(2)]).split(body);
-    let model = self.rows(lang);
-    let visual_selected = model
-      .iter()
-      .enumerate()
-      .filter(|(_, (row, _))| !Self::is_heading(row))
-      .nth(self.selected)
-      .map_or(0, |(index, _)| index);
-    let rows: Vec<_> = model.into_iter().map(|(_, title)| title).collect();
-    list(frame, areas[0], theme, &rows, visual_selected);
-    let status = if let Some((_, input)) = &self.editing {
-      format!("{}: {}", tr(lang, "control_center.launcher_path"), input)
-    } else if self.error {
-      tr(lang, "control_center.launcher_error").into()
-    } else if self.receiver.is_some() {
-      tr(lang, "control_center.loading").into()
-    } else {
-      format!(
-        "{}: {}",
-        tr(lang, "control_center.launcher_index_count"),
-        self.index.0
-      )
+    let action_rows = self.action_rows(lang);
+    let buttons: Vec<ActionButton> = action_rows.iter().map(ActionButton::from_row).collect();
+    let status = self.status_message(lang);
+    let hints = self.footer(lang, !enabled_indexes(&action_rows).is_empty());
+    let body = Screen::new(theme, lang, &path, &hints)
+      .context(&indexed)
+      .actions(&buttons, self.actions.cursor())
+      .status(status.as_ref())
+      .draw(frame, area)
+      .body;
+    let rows = self.rows(lang);
+    let mut menu = MenuState::default();
+    if let Some(selected) = rows.iter().filter_map(MenuRow::id).nth(self.selected) {
+      menu.select(&rows, selected);
+    }
+    let style = MenuStyle {
+      icons: argvus_control_center_core::config::AppConfig::icons_enabled(),
     };
-    frame.render_widget(Paragraph::new(status), areas[1]);
+    draw_menu(frame, body, theme, &rows, &mut menu, style);
+  }
+
+  /// The path being typed, the last error or the running operation.
+  fn status_message(&self, lang: Lang) -> Option<StatusMessage> {
+    let info = |text: String| StatusMessage {
+      kind: StatusKind::Info,
+      text,
+    };
+    if self.error {
+      return Some(StatusMessage {
+        kind: StatusKind::Error,
+        text: match &self.editing {
+          // The path stays visible while it is corrected.
+          Some((_, input)) => format!("{}: {input}", tr(lang, "control_center.launcher_error")),
+          None => tr(lang, "control_center.launcher_error").into(),
+        },
+      });
+    }
+    if let Some((_, input)) = &self.editing {
+      let label = tr(lang, "control_center.launcher_path");
+      return Some(info(format!("{label}: {input}▌")));
+    }
+    self
+      .busy()
+      .then(|| info(tr(lang, "control_center.loading").into()))
+  }
+
+  fn footer(&self, lang: Lang, has_actions: bool) -> String {
+    if self.actions.cursor().is_some() {
+      return action_bar_hints(lang);
+    }
+    let keys = tr(lang, "control_center.launcher_hints");
+    let help = format!("? {}", tr(lang, "control_center.hint.help"));
+    match keys.rsplit_once(" · ") {
+      Some((keys, back)) if has_actions => format!(
+        "{keys} · Tab {} · {back} · {help}",
+        tr(lang, "control_center.actions")
+      ),
+      _ => format!("{keys} · {help}"),
+    }
   }
 }
 
@@ -520,6 +577,8 @@ impl crate::app::App {
 #[cfg(test)]
 mod tests {
   use super::*;
+  use argvus_tui::menu::RowKind;
+
   #[test]
   fn breadcrumb_and_cli_match_preferences_destination() {
     let lang = Lang::for_locale("en-US");
@@ -550,14 +609,34 @@ mod tests {
 
     let rows = page.rows(Lang::for_locale("en-US"));
 
-    assert!(
-      rows
-        .iter()
-        .any(|(row, label)| { matches!(row, Row::OpenNow) && label.contains("Open now") })
+    let row = |id: Row| rows.iter().find(|row| row.id() == Some(&id)).unwrap();
+    assert_eq!(row(Row::OpenNow).label(), "Open now");
+    assert_eq!(
+      row(Row::ApplicationOrder).detail_text(),
+      Some("Recently opened")
     );
-    assert!(rows.iter().any(|(row, label)| {
-      matches!(row, Row::ApplicationOrder) && label.contains("Recently opened")
-    }));
+  }
+
+  #[test]
+  fn adding_a_folder_and_rebuilding_are_reached_from_the_action_bar() {
+    let lang = Lang::for_locale("en-US");
+    let mut page = LauncherPage {
+      settings: Some(Settings::default()),
+      ..LauncherPage::default()
+    };
+    let labels: Vec<String> = page
+      .action_rows(lang)
+      .iter()
+      .map(|row| row.label().to_owned())
+      .collect();
+    assert_eq!(
+      labels,
+      ["Add indexed folder", "Add exclusion", "Rebuild index"]
+    );
+    page.handle(KeyCode::Tab.into(), lang);
+    page.handle(KeyCode::Right.into(), lang);
+    page.handle(KeyCode::Enter.into(), lang);
+    assert_eq!(page.editing, Some((true, String::new())));
   }
 
   #[test]
@@ -573,37 +652,30 @@ mod tests {
     let rows = page.rows(Lang::for_locale("en-US"));
     let modes: Vec<_> = rows
       .iter()
-      .filter_map(|(row, label)| match row {
-        Row::DisplayMode(mode) => Some((*mode, label.clone())),
+      .filter_map(|row| match row.id() {
+        Some(Row::DisplayMode(mode)) => Some((*mode, row.kind())),
         _ => None,
       })
       .collect();
-    assert_eq!(modes.len(), 3);
     assert_eq!(
       modes.iter().map(|(mode, _)| *mode).collect::<Vec<_>>(),
       DisplayMode::ALL.to_vec()
     );
-    assert!(modes[0].1.starts_with("( )"));
-    assert!(modes[2].1.starts_with("(*)"));
-    assert!(
-      rows
-        .iter()
-        .any(|(row, label)| matches!(row, Row::DisplayHeading) && label == "Launcher Display Mode")
-    );
+    assert_eq!(modes[0].1, RowKind::Choice { current: false });
+    assert_eq!(modes[2].1, RowKind::Choice { current: true });
+    assert_eq!(rows[0].label(), "Launcher Display Mode");
   }
 
   #[test]
   fn section_headings_are_not_selectable() {
-    for row in [
-      Row::DisplayHeading,
-      Row::SourcesHeading,
-      Row::AppearanceHeading,
-    ] {
-      assert!(LauncherPage::is_heading(&row));
-    }
-    assert!(!LauncherPage::is_heading(&Row::DisplayMode(
-      DisplayMode::Classic
-    )));
+    let page = LauncherPage {
+      settings: Some(Settings::default()),
+      ..LauncherPage::default()
+    };
+    let rows = page.rows(Lang::for_locale("en-US"));
+    let headings: Vec<_> = rows.iter().filter(|row| row.is_section()).collect();
+    assert!(headings.len() >= 4);
+    assert!(headings.iter().all(|row| row.id().is_none()));
   }
 
   #[test]

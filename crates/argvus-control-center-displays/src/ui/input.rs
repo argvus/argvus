@@ -7,6 +7,7 @@ impl DisplaysApp {
   pub(super) fn go(&mut self, page: DisplayPage) {
     self.page = page;
     self.menu = MenuState::default();
+    self.actions.focus_list();
   }
 
   /// Whether typed characters currently go to a prompt field (profile name,
@@ -59,8 +60,17 @@ impl DisplaysApp {
     }
     let rows = self.rows();
     let busy = self.job.is_some() || self.action.is_some();
+    match self.actions.handle(key, &self.action_rows()) {
+      ActionEvent::None => {}
+      ActionEvent::Moved => return false,
+      ActionEvent::Run(item) => {
+        if !busy {
+          self.activate(item);
+        }
+        return false;
+      }
+    }
     match key {
-      // Tab only switches tabs or panes; Displays has none.
       KeyCode::Tab | KeyCode::BackTab => return false,
       KeyCode::Char('r') if !busy => {
         match self.page {

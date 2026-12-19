@@ -24,6 +24,7 @@ use std::cell::Cell;
 
 use super::row::{Emphasis, Row, RowKind};
 use super::state::MenuState;
+use super::table::{self, TableHeader, TableLayout};
 use crate::icons::ICON_TEXT_GAP;
 use crate::text::{display_width, ellipsize};
 
@@ -80,6 +81,18 @@ impl Columns {
     let mark = rows.iter().any(Row::is_marked);
     Self { marker, icon, mark }
   }
+
+  /// Cells before the label: the cursor and the columns in use.
+  fn prefix_width(self) -> usize {
+    let marker = if self.marker == 0 { 0 } else { self.marker + 1 };
+    let mark = if self.mark { 2 } else { 0 };
+    let icon = if self.icon {
+      1 + display_width(ICON_TEXT_GAP)
+    } else {
+      0
+    };
+    3 + mark + marker + icon
+  }
 }
 
 /// Draws the list and updates the scroll position so the cursor stays
@@ -91,6 +104,53 @@ pub fn draw_menu<Id>(
   rows: &[Row<Id>],
   state: &mut MenuState,
   style: MenuStyle,
+) {
+  draw_rows(
+    frame,
+    area,
+    theme,
+    rows,
+    state,
+    style,
+    &TableLayout::default(),
+  );
+}
+
+/// Draws the list with one column per [`Row::cells`] entry and the titles of
+/// `header` in `header_area`. Rows without cells keep their label and detail.
+#[allow(clippy::too_many_arguments)]
+pub fn draw_table<Id>(
+  frame: &mut Frame,
+  header_area: Rect,
+  area: Rect,
+  theme: &Theme,
+  header: &TableHeader,
+  rows: &[Row<Id>],
+  state: &mut MenuState,
+  style: MenuStyle,
+) {
+  let columns = Columns::for_rows(rows, style);
+  let width = usize::from(area.width.saturating_sub(2)).saturating_sub(columns.prefix_width());
+  let layout = TableLayout::new(header, rows, width);
+  table::draw_header(
+    frame,
+    header_area,
+    theme,
+    header,
+    &layout,
+    is_right_to_left(),
+  );
+  draw_rows(frame, area, theme, rows, state, style, &layout);
+}
+
+fn draw_rows<Id>(
+  frame: &mut Frame,
+  area: Rect,
+  theme: &Theme,
+  rows: &[Row<Id>],
+  state: &mut MenuState,
+  style: MenuStyle,
+  table: &TableLayout,
 ) {
   let area = area.inner(Margin::new(1, 0));
   let right_to_left = is_right_to_left();
@@ -126,7 +186,15 @@ pub fn draw_menu<Id>(
     .take(viewport)
     .map(|(index, row)| {
       let is_selected = state.selected_index() == Some(index);
-      row_line(row, is_selected, columns, width, theme, right_to_left)
+      row_line(
+        row,
+        is_selected,
+        columns,
+        table,
+        width,
+        theme,
+        right_to_left,
+      )
     })
     .collect::<Vec<_>>();
   frame.render_widget(
@@ -139,6 +207,7 @@ fn row_line<Id>(
   row: &Row<Id>,
   is_selected: bool,
   columns: Columns,
+  table: &TableLayout,
   width: usize,
   theme: &Theme,
   right_to_left: bool,
@@ -182,9 +251,19 @@ fn row_line<Id>(
   } else {
     String::new()
   };
-  let detail = row.detail_text().unwrap_or_default();
   let available = width.saturating_sub(display_width(&prefix) + display_width(&suffix));
-  let (label, detail) = fit_label_and_detail(row.label(), detail, available);
+  let (label, detail) = if !table.is_empty() && row.cell(0).is_some() {
+    // Cells already have a constant width, so only the label is shortened.
+    let cells = table.format(|index| row.cell(index));
+    let room = available.saturating_sub(display_width(&cells));
+    (ellipsize(row.label(), room), cells)
+  } else {
+    fit_label_and_detail(
+      row.label(),
+      row.detail_text().unwrap_or_default(),
+      available,
+    )
+  };
   let padding = available.saturating_sub(display_width(&label) + display_width(&detail));
 
   // Info labels are dimmed while their values keep the regular foreground,

@@ -12,13 +12,14 @@ use argvus_control_center_core::{
 use argvus_i18n::{Lang, tr};
 use argvus_theme::Theme;
 use argvus_tui::{
-  components::{StatusKind, StatusMessage, draw_status},
+  components::{StatusKind, StatusMessage},
   confirm::{ConfirmDialog, ConfirmOutcome, ConfirmState, draw_confirm},
   page::{Selection, list, readonly},
+  screen::Screen,
   text_editor::{EditorOutcome, TextEditor},
 };
 use crossterm::event::{KeyCode, KeyEvent};
-use ratatui::{Frame, layout::Rect, text::Line};
+use ratatui::{Frame, text::Line};
 use std::{cell::RefCell, rc::Rc, time::Duration};
 
 #[derive(Debug, Clone)]

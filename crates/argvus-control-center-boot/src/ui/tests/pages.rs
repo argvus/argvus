@@ -274,9 +274,9 @@ fn initramfs_regenerates_from_the_actions_bar() {
   let rows = app.rows();
   assert_eq!(ids(&rows), [Item::Preset(0)]);
   let rendered = screen(&mut app, 100, 24);
-  assert!(rendered.find("[WARN]").unwrap() < rendered.find("linux.preset").unwrap());
-  assert!(rendered.find("linux.preset").unwrap() < rendered.find("Actions").unwrap());
-  assert!(rendered.contains("Regenerate"));
+  let admin = tr(app.lang, "control_center.admin_required");
+  assert!(rendered.find(admin).unwrap() < rendered.find("linux.preset").unwrap());
+  assert!(rendered.find("linux.preset").unwrap() < rendered.find("[ Regenerate ]").unwrap());
   app.handle(KeyCode::Tab);
   app.handle(KeyCode::Enter);
   assert!(matches!(

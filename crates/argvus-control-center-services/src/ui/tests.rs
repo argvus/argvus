@@ -108,9 +108,9 @@ fn logs_filter_summary_names_boot_service_and_priority() {
 }
 
 #[test]
-/// The unit list shows the filter line, the search box and the `Services:`
-/// block, without the old `Name:` header.
-fn services_list_uses_filter_search_and_block_layout() {
+/// The unit list names the active filter and the text filter next to the
+/// title, and needs no block of its own around the units.
+fn services_list_names_its_filters_next_to_the_title() {
   let mut app = ServicesApp::new(Lang::for_locale("en-US"), Theme::load());
   app.page = ServicePage::System;
   app.units = vec![Unit {
@@ -120,9 +120,9 @@ fn services_list_uses_filter_search_and_block_layout() {
     ..Default::default()
   }];
   let text = render_text(&mut app, 90, 25);
-  assert!(text.contains("Filter:") && text.contains("All"));
-  assert!(text.contains("Filter [Ctrl+F]:"));
-  assert!(text.contains("Services:"));
+  assert!(text.contains("Filter: All"));
+  assert!(text.contains("/ Filter") && !app.filter_area.is_empty());
+  assert!(!text.contains("Services:"));
   assert!(text.contains("alsa-restore.service"));
   assert!(text.contains("Active") && text.contains("Enabled"));
   assert!(!text.contains("Name:"));
@@ -130,14 +130,14 @@ fn services_list_uses_filter_search_and_block_layout() {
 }
 
 #[test]
-/// The Logs page uses the same layout, with the `Logs:` block as its list.
-fn logs_page_uses_filter_search_and_block_layout() {
+/// The Logs page uses the same layout as the unit lists.
+fn logs_page_names_its_filters_next_to_the_title() {
   let mut app = ServicesApp::new(Lang::for_locale("en-US"), Theme::load());
   app.page = ServicePage::Logs;
   let text = render_text(&mut app, 90, 25);
-  assert!(text.contains("Filter:") && text.contains("Priority: 0-7"));
-  assert!(text.contains("Filter [Ctrl+F]:"));
-  assert!(text.contains("Logs:"));
+  assert!(text.contains("Priority: 0-7"));
+  assert!(text.contains("/ Filter") && !app.filter_area.is_empty());
+  assert!(!text.contains("Logs:"));
 }
 
 /// Draws `app` into a test terminal of `width` x `height` and returns the

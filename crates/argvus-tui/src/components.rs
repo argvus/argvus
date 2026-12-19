@@ -123,7 +123,7 @@ pub fn status_line_count(message: &StatusMessage, area_width: u16) -> usize {
   wrap_text(&message.text, available).len()
 }
 
-fn status_symbol(kind: StatusKind) -> &'static str {
+pub(crate) fn status_symbol(kind: StatusKind) -> &'static str {
   match kind {
     StatusKind::Info => "[i]",
     StatusKind::Success => "[OK]",
@@ -132,7 +132,7 @@ fn status_symbol(kind: StatusKind) -> &'static str {
   }
 }
 
-fn status_color(kind: StatusKind, theme: &Theme) -> ratatui::style::Color {
+pub(crate) fn status_color(kind: StatusKind, theme: &Theme) -> ratatui::style::Color {
   match kind {
     StatusKind::Info => theme.muted,
     StatusKind::Success => theme.success,

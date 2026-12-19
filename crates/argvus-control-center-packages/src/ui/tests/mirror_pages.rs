@@ -56,6 +56,10 @@ fn mirror_editor_is_a_page_with_adjustable_options() {
   app.handle(KeyCode::Enter);
   assert_eq!(app.mirror_options.as_ref().unwrap().sort, "age");
 
+  app.handle(KeyCode::Tab);
+  assert_eq!(app.actions.cursor(), Some(0), "Tab reaches the preview");
+  assert_eq!(app.action_rows()[0].id(), Some(&Item::MirrorPreview));
+
   app.handle(KeyCode::Esc);
   assert_eq!(app.page, PackagesPage::Mirrors);
   assert!(app.mirror_options.is_none());

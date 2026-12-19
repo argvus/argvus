@@ -51,11 +51,11 @@ impl AppearanceApp {
     }
     self.page = page;
     self.menu = MenuState::default();
-    // The Icons draft, search and Actions focus belong to that page only.
+    self.actions.focus_list();
+    // The Icons draft and search belong to that page only.
     self.icon_search.clear();
     self.icon_searching = false;
     self.icon_draft = None;
-    self.icon_actions = ActionFocus::default();
     if page == AppearancePage::ControlPanel {
       self.control_panel_draft = Some(self.state.control_panel_cards.clone());
     }

@@ -20,7 +20,7 @@ use argvus_tui::{
   hints::{HintContext, hints},
   icons,
   menu::{MenuEvent, MenuState, MenuStyle, Row, draw_menu},
-  page::shell,
+  screen::Screen,
 };
 use crossterm::event::KeyCode;
 use ratatui::Frame;
@@ -304,14 +304,10 @@ pub fn draw_in(app: &mut App, frame: &mut Frame, area: ratatui::layout::Rect) {
     View::Info => info_rows(app),
   };
   let footer_text = footer(app, &rows);
-  let area = shell(
-    frame,
-    area,
-    &app.theme,
-    app.lang,
-    &breadcrumb(app),
-    &footer_text,
-  );
+  let path = breadcrumb(app);
+  let area = Screen::new(&app.theme, app.lang, &path, &footer_text)
+    .draw(frame, area)
+    .body;
   app.hyprland.list_height = area.height;
   let mut menu = if app.hyprland.view == View::Windows {
     app.hyprland.windows_menu

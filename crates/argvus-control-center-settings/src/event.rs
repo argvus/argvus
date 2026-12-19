@@ -155,18 +155,17 @@ fn handle_key(app: &mut App, key: KeyEvent) {
 /// Page shortcuts first, then the single menu list.
 fn handle_regular_key(app: &mut App, key: KeyEvent) {
   let page = app.page();
-  // The action bar of Keyboard > Layout and Time Zone: `←/→` step through its
-  // buttons while it has the focus, and from the list they move the focus to
-  // it, as `Tab` does. Enter/Space run the focused button. A list key gives the
-  // list the focus back and is then handled as usual below.
-  if app.has_action_bar() {
-    let focused = app.action_cursor().is_some();
+  app.focus_only_actions();
+  // The action bar: `←/→` step through its buttons while it has the focus, and
+  // on some pages they also move the focus to it, as `Tab` does everywhere.
+  // Enter/Space run the focused button. A list key gives the list the focus
+  // back and is then handled as usual below.
+  let focused = app.action_cursor().is_some();
+  if focused || app.arrows_reach_actions() {
     match key.code {
       // On the list, `←/→` reach the bar instead of toggling the row under the
       // cursor; with Apply dimmed there is nothing to focus and they do nothing.
-      KeyCode::Left | KeyCode::Char('h') | KeyCode::Right | KeyCode::Char('l')
-        if focused || page != Page::Firewall =>
-      {
+      KeyCode::Left | KeyCode::Char('h') | KeyCode::Right | KeyCode::Char('l') => {
         let backwards = matches!(key.code, KeyCode::Left | KeyCode::Char('h'));
         if focused {
           app.move_action(backwards);
@@ -208,11 +207,8 @@ fn handle_regular_key(app: &mut App, key: KeyEvent) {
     KeyCode::Char('-') => return app.adjust_size(-1),
     // Tab moves focus between the info list and the action buttons.
     KeyCode::Tab | KeyCode::BackTab if is_user_form(page) => return app.toggle_user_focus(),
-    KeyCode::Tab | KeyCode::BackTab if app.has_action_bar() => {
-      return app.toggle_action_focus();
-    }
-    // Tab only switches tabs or panes; Settings has none.
-    KeyCode::Tab | KeyCode::BackTab => return,
+    // Without an enabled button there is nothing to focus and Tab does nothing.
+    KeyCode::Tab | KeyCode::BackTab => return app.toggle_action_focus(),
     // Enter sets the default layout; Space (a Toggle) enables or disables it.
     KeyCode::Enter if page == Page::KeyboardLayout => {
       if let Some(item) = app.selected_item() {

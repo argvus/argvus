@@ -32,6 +32,9 @@ impl NetworkApp {
     if self.confirm_forget || self.editor_confirm.is_some() {
       return confirm_hints(self.lang);
     }
+    if self.actions.cursor().is_some() {
+      return action_bar_hints(self.lang);
+    }
     let mut menu = self.menu;
     menu.normalize(rows);
     let details = [("i", tr(self.lang, "control_center.details"))];
@@ -55,14 +58,15 @@ impl NetworkApp {
       }
       _ => None,
     };
-    let activation = [("a", toggle_label.unwrap_or_default())];
-    let extra: &[(&str, &str)] = if on_network {
-      &details
-    } else if toggle_label.is_some() {
-      &activation
-    } else {
-      &[]
-    };
+    let mut extra = Vec::new();
+    if on_network {
+      extra.extend(details);
+    } else if let Some(label) = toggle_label {
+      extra.push(("a", label));
+    }
+    if !enabled_indexes(&self.action_rows()).is_empty() {
+      extra.push(("Tab", tr(self.lang, "control_center.actions")));
+    }
     hints(
       self.lang,
       &HintContext {
@@ -70,7 +74,7 @@ impl NetworkApp {
         can_go_back: true,
         search: self.is_list_page(),
         refresh: !self.page.is_editor(),
-        extra,
+        extra: &extra,
         ..HintContext::default()
       },
     )
@@ -85,6 +89,7 @@ impl NetworkApp {
     let words = self
       .rows()
       .into_iter()
+      .chain(self.action_rows())
       .map(|row| row.label().to_string())
       .collect();
     self.page = previous;
@@ -114,53 +119,35 @@ impl NetworkApp {
       )
       .into(),
     });
-    let body = argvus_tui::page::shell_with_status(
-      f,
-      area,
-      &self.theme,
-      self.lang,
-      &self.breadcrumb(),
-      &self.footer_hints(&rows),
-      argvus_tui::page::PageStatus {
-        message: loading.as_ref().or(self.status.as_ref()),
-        admin_required: false,
-      },
+    let needs_admin = !matches!(
+      self.page,
+      NetworkPage::Home
+        | NetworkPage::Interfaces
+        | NetworkPage::Ethernet
+        | NetworkPage::Proxy
+        | NetworkPage::AddConnection
     );
-    let body = argvus_tui::page::admin_warning_top(
-      f,
-      body,
-      &self.theme,
-      self.lang,
-      !matches!(
-        self.page,
-        NetworkPage::Home
-          | NetworkPage::Interfaces
-          | NetworkPage::Ethernet
-          | NetworkPage::Proxy
-          | NetworkPage::AddConnection
-      ),
-    );
-    let body = if self.is_list_page() {
-      use ratatui::layout::{Constraint, Layout};
-      let [filter, _, list] = Layout::vertical([
-        Constraint::Length(1),
-        Constraint::Length(1),
-        Constraint::Min(0),
-      ])
-      .areas(body);
-      self.filter_area = filter;
-      argvus_tui::filter_search::search_box(
-        f,
-        filter,
-        &self.theme,
-        tr(self.lang, "control_center.filter"),
-        self.search.as_deref().unwrap_or_default(),
-        self.search.is_some(),
-      );
-      list
-    } else {
-      body
-    };
+    let filter = self.is_list_page().then(|| Filter {
+      label: tr(self.lang, "control_center.filter"),
+      query: self.search.as_deref().unwrap_or_default(),
+      focused: self.search.is_some(),
+      cursor: None,
+    });
+    let actions = self.action_rows();
+    let buttons: Vec<ActionButton> = actions.iter().map(ActionButton::from_row).collect();
+    // A disabled Save says why; an enabled one says that there are changes.
+    let save = actions.iter().find(|row| row.id() == Some(&Item::Save));
+    let save_note = save.and_then(Row::detail_text).unwrap_or_default();
+    let (breadcrumb, hints) = (self.breadcrumb(), self.footer_hints(&rows));
+    let areas = Screen::new(&self.theme, self.lang, &breadcrumb, &hints)
+      .admin(needs_admin)
+      .context(save_note)
+      .filter(filter)
+      .actions(&buttons, self.actions.cursor())
+      .status(loading.as_ref().or(self.status.as_ref()))
+      .draw(f, area);
+    self.filter_area = areas.filter;
+    let body = areas.body;
     self.list_height = body.height;
     draw_menu(
       f,

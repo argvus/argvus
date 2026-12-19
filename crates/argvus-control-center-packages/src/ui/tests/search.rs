@@ -26,10 +26,7 @@ fn slash_focuses_search_on_every_filtered_page_without_opening_an_overlay() {
     } else {
       "Filter"
     };
-    assert!(
-      text.contains(&format!("{label} [Ctrl+F]: linux▌")),
-      "{text}"
-    );
+    assert!(text.contains(&format!("{label}: linux▌")), "{text}");
     assert!(
       !text.contains("Enter Apply"),
       "the old search overlay is gone: {text}"
@@ -181,10 +178,7 @@ fn search_edits_and_pastes_utf8_at_the_cursor_without_exceeding_the_byte_limit()
   app.paste("z");
   assert_eq!(app.query.len(), QUERY_MAX);
   let text = screen(&mut app, 60, 18);
-  assert!(
-    text.contains("Filter [Ctrl+F]:") && text.contains('▌'),
-    "{text}"
-  );
+  assert!(text.contains("Filter: ") && text.contains('▌'), "{text}");
 }
 
 #[test]
@@ -198,7 +192,7 @@ fn search_focus_and_help_render_without_raw_keys_in_both_languages() {
     let text = screen(&mut app, 100, 30);
     assert!(
       text.contains(&format!(
-        "{} [Ctrl+F]: firefox▌",
+        "{}: firefox▌",
         tr(app.lang, "control_center.find_package")
       )),
       "{text}"

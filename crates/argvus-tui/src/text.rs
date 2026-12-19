@@ -52,6 +52,32 @@ pub fn wrap_to_width(text: &str, width: usize) -> Vec<String> {
   lines
 }
 
+/// Wraps at spaces, preserving explicit newlines. A word wider than `width` is
+/// hard wrapped, so no text is lost.
+pub fn wrap_words(text: &str, width: usize) -> Vec<String> {
+  let width = width.max(1);
+  let mut lines = Vec::new();
+  for paragraph in text.lines() {
+    let mut current = String::new();
+    for word in paragraph.split_whitespace() {
+      let joined = display_width(&current) + 1 + display_width(word);
+      if !current.is_empty() && joined <= width {
+        current.push(' ');
+        current.push_str(word);
+        continue;
+      }
+      if !current.is_empty() {
+        lines.push(std::mem::take(&mut current));
+      }
+      let mut pieces = wrap_to_width(word, width);
+      current = pieces.pop().unwrap_or_default();
+      lines.append(&mut pieces);
+    }
+    lines.push(current);
+  }
+  lines
+}
+
 /// Previous extended grapheme boundary, expressed as an index into `Vec<char>`.
 pub fn previous_grapheme_boundary(characters: &[char], cursor: usize) -> usize {
   let text: String = characters.iter().collect();
@@ -148,6 +174,16 @@ mod tests {
     assert_eq!(wrap_to_width("a\nb", 2), ["a", "b"]);
     assert_eq!(wrap_to_width("日", 1), ["�"]);
     assert_eq!(pad_to_width("日本", 6), "日本  ");
+  }
+
+  #[test]
+  fn word_wrapping_keeps_words_whole_and_loses_no_text() {
+    assert_eq!(
+      wrap_words("needs root access", 10),
+      ["needs root", "access"]
+    );
+    assert_eq!(wrap_words("one\ntwo", 10), ["one", "two"]);
+    assert_eq!(wrap_words("a abcdefgh", 4), ["a", "abcd", "efgh"]);
   }
 
   #[test]

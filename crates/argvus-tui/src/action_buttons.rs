@@ -3,11 +3,18 @@
 //! Action buttons are a horizontal bar of buttons with icon, label, and keyboard shortcut.
 //! They are ideal for action menus like user management or confirmation dialogs.
 use argvus_theme::Theme;
+use crossterm::event::KeyCode;
 use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::Paragraph;
+
+use crate::buttons::{Button, ButtonKind};
+use crate::menu::{Row, RowKind};
+
+/// Cells between two buttons of a bar.
+const BUTTON_GAP: usize = 2;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ActionButtonKind {
@@ -65,6 +72,103 @@ impl ActionButton {
   ) -> Self {
     Self::new(icon, label, shortcut, ActionButtonKind::Danger)
   }
+
+  /// The button of a page action described as a menu row. A disabled row gives
+  /// a dimmed button, which the bar never focuses.
+  pub fn from_row<Id>(row: &Row<Id>) -> Self {
+    let kind = if !row.is_selectable() {
+      ActionButtonKind::Secondary
+    } else if row.kind() == RowKind::Destructive {
+      ActionButtonKind::Danger
+    } else {
+      ActionButtonKind::Primary
+    };
+    Self::new("", row.label(), "", kind)
+  }
+
+  /// Text inside the brackets: the label, after its icon when there is one.
+  fn caption(&self) -> String {
+    if self.icon.is_empty() {
+      format!("[ {} ]", self.label)
+    } else {
+      format!("[ {} {} ]", self.icon, self.label)
+    }
+  }
+}
+
+impl From<Button> for ActionButton {
+  fn from(button: Button) -> Self {
+    let kind = match button.kind {
+      ButtonKind::Primary | ButtonKind::Secondary => ActionButtonKind::Primary,
+      ButtonKind::Danger => ActionButtonKind::Danger,
+    };
+    Self::new("", button.label, "", kind)
+  }
+}
+
+/// Indexes of the rows whose button can take the focus.
+pub fn enabled_indexes<Id>(rows: &[Row<Id>]) -> Vec<usize> {
+  rows
+    .iter()
+    .enumerate()
+    .filter(|(_, row)| row.is_selectable())
+    .map(|(index, _)| index)
+    .collect()
+}
+
+/// Takes the page actions out of `rows`: the first list stays in the menu, the
+/// second one goes to the action bar, both in their original order. A title or
+/// separator left with nothing under it goes away with its actions.
+pub fn split_page_actions<Id>(
+  rows: Vec<Row<Id>>,
+  is_page_action: impl Fn(&Id) -> bool,
+) -> (Vec<Row<Id>>, Vec<Row<Id>>) {
+  let mut list = Vec::with_capacity(rows.len());
+  let mut actions = Vec::new();
+  let mut took_action = false;
+  for row in rows {
+    if row.id().is_some_and(&is_page_action) {
+      actions.push(row);
+      took_action = true;
+      continue;
+    }
+    if took_action && is_heading(&row) {
+      drop_empty_headings(&mut list);
+    }
+    took_action = false;
+    list.push(row);
+  }
+  if took_action {
+    drop_empty_headings(&mut list);
+  }
+  (list, actions)
+}
+
+/// A plain title or separator. A collapsible title has an id and stays.
+fn is_heading<Id>(row: &Row<Id>) -> bool {
+  row.kind() == RowKind::Separator && row.id().is_none()
+}
+
+fn drop_empty_headings<Id>(list: &mut Vec<Row<Id>>) {
+  while list.last().is_some_and(is_heading) {
+    list.pop();
+  }
+}
+
+/// Cells the buttons take on one line.
+pub fn single_line_width(buttons: &[ActionButton]) -> usize {
+  buttons.iter().map(item_width).sum::<usize>() + BUTTON_GAP * buttons.len().saturating_sub(1)
+}
+
+/// What a key press did to the action bar.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ActionEvent<Id> {
+  /// The key belongs to the page.
+  None,
+  /// The bar used the key to move the focus.
+  Moved,
+  /// The focused button was pressed; the page runs it as the row with this id.
+  Run(Id),
 }
 
 /// Keyboard focus of an action bar placed under a list. The list has the
@@ -114,6 +218,54 @@ impl ActionFocus {
     }
   }
 
+  /// Interprets a key for the bar made of `rows`. `Tab` switches between the
+  /// list and the bar, `←/→` step through its buttons, `Enter` and `Space` run
+  /// the focused one. A list key gives the focus back to the list, which must
+  /// then handle that same key.
+  pub fn handle<Id: Copy>(&mut self, key: KeyCode, rows: &[Row<Id>]) -> ActionEvent<Id> {
+    let enabled = enabled_indexes(rows);
+    // A refresh may have disabled or removed the focused button. A key meant
+    // for it must not reach the list, where Enter would run the selected row.
+    if self.cursor.is_some_and(|index| !enabled.contains(&index)) {
+      self.focus_list();
+      if matches!(
+        key,
+        KeyCode::Enter | KeyCode::Char(' ') | KeyCode::Left | KeyCode::Right
+      ) {
+        return ActionEvent::Moved;
+      }
+    }
+    match key {
+      KeyCode::Tab | KeyCode::BackTab if !rows.is_empty() => {
+        self.toggle(&enabled);
+        ActionEvent::Moved
+      }
+      KeyCode::Left | KeyCode::Right if self.cursor.is_some() => {
+        self.move_by(key == KeyCode::Left, &enabled);
+        ActionEvent::Moved
+      }
+      KeyCode::Enter | KeyCode::Char(' ') => self
+        .cursor
+        .and_then(|index| rows.get(index))
+        .and_then(Row::id)
+        .map_or(ActionEvent::None, |&id| ActionEvent::Run(id)),
+      // `Esc` leaves the page, so the next one starts on its list.
+      KeyCode::Esc
+      | KeyCode::Up
+      | KeyCode::Down
+      | KeyCode::PageUp
+      | KeyCode::PageDown
+      | KeyCode::Home
+      | KeyCode::End
+      | KeyCode::Backspace
+      | KeyCode::Char(_) => {
+        self.focus_list();
+        ActionEvent::None
+      }
+      _ => ActionEvent::None,
+    }
+  }
+
   /// `Tab`: moves the focus between the list and the bar.
   pub fn toggle(&mut self, enabled: &[usize]) {
     if self.cursor.is_some() {
@@ -134,11 +286,11 @@ pub fn height(buttons: &[ActionButton], width: u16) -> u16 {
     let item = item_width(button);
     if line_width == 0 {
       line_width = item;
-    } else if line_width + 1 + item > width as usize {
+    } else if line_width + BUTTON_GAP + item > width as usize {
       lines += 1;
       line_width = item;
     } else {
-      line_width += 1 + item;
+      line_width += BUTTON_GAP + item;
     }
   }
   lines as u16
@@ -204,17 +356,17 @@ fn draw_bar(
   let mut line_width = 0usize;
 
   for (index, button) in buttons.iter().enumerate() {
-    let button_display = format!("[ {} {} ]", button.icon, button.label);
+    let button_display = button.caption();
     let item_total = item_width(button);
 
-    if line_width > 0 && line_width + 1 + item_total > area.width as usize {
+    if line_width > 0 && line_width + BUTTON_GAP + item_total > area.width as usize {
       lines.push(Line::from(std::mem::take(&mut current)));
       line_width = 0;
     }
 
     if line_width > 0 {
-      current.push(Span::raw(" "));
-      line_width += 1;
+      current.push(Span::raw(" ".repeat(BUTTON_GAP)));
+      line_width += BUTTON_GAP;
     }
 
     let button_style = style_for(button, index == selected, theme);
@@ -247,7 +399,7 @@ fn draw_bar(
 
 /// Width of one button with its shortcut; a button without a shortcut is only its label.
 fn item_width(button: &ActionButton) -> usize {
-  let button_part = crate::text::display_width(&format!("[ {} {} ]", button.icon, button.label));
+  let button_part = crate::text::display_width(&button.caption());
   if button.shortcut.is_empty() {
     return button_part;
   }
@@ -275,6 +427,71 @@ mod tests {
 
   fn theme() -> Theme {
     Theme::load()
+  }
+
+  #[test]
+  fn the_bar_takes_keys_only_while_it_has_the_focus() {
+    let rows = [
+      Row::action(1u8, "Upgrade all").enabled(false),
+      Row::action(2, "Refresh"),
+    ];
+    let mut focus = ActionFocus::default();
+    assert_eq!(focus.handle(KeyCode::Enter, &rows), ActionEvent::None);
+    assert_eq!(focus.handle(KeyCode::Left, &rows), ActionEvent::None);
+
+    assert_eq!(focus.handle(KeyCode::Tab, &rows), ActionEvent::Moved);
+    assert_eq!(focus.cursor(), Some(1), "the disabled button is skipped");
+    assert_eq!(focus.handle(KeyCode::Enter, &rows), ActionEvent::Run(2));
+
+    assert_eq!(focus.handle(KeyCode::Down, &rows), ActionEvent::None);
+    assert_eq!(focus.cursor(), None, "a list key gives the focus back");
+  }
+
+  #[test]
+  fn page_actions_leave_the_list_with_the_titles_they_emptied() {
+    let rows = vec![
+      Row::section("Actions"),
+      Row::action(1u8, "Add"),
+      Row::action(2, "Refresh"),
+      Row::section("Summary"),
+      Row::info("Name", "eth0"),
+      Row::separator(),
+      Row::action(3, "Save"),
+      Row::section("Danger zone"),
+      Row::destructive(4, "Delete"),
+    ];
+    let (list, actions) = split_page_actions(rows, |id| *id <= 3);
+    let labels = |rows: &[Row<u8>]| {
+      rows
+        .iter()
+        .map(|row| row.label().to_owned())
+        .collect::<Vec<_>>()
+    };
+    assert_eq!(labels(&list), ["Summary", "Name", "Danger zone", "Delete"]);
+    assert_eq!(labels(&actions), ["Add", "Refresh", "Save"]);
+  }
+
+  #[test]
+  fn splitting_keeps_titles_that_still_have_rows() {
+    let rows = vec![
+      Row::collapsible_section(9u8, "IPv6", true),
+      Row::action(1, "Save"),
+      Row::section("Actions"),
+      Row::action(5, "Connect"),
+      Row::action(2, "Refresh"),
+    ];
+    let (list, _) = split_page_actions(rows, |id| *id <= 3);
+    let labels: Vec<&str> = list.iter().map(Row::label).collect();
+    assert_eq!(labels, ["IPv6", "Actions", "Connect"]);
+  }
+
+  #[test]
+  fn a_button_disabled_while_focused_never_runs_the_list() {
+    let mut focus = ActionFocus::default();
+    focus.handle(KeyCode::Tab, &[Row::action(1u8, "Save")]);
+    let disabled = [Row::action(1u8, "Save").enabled(false)];
+    assert_eq!(focus.handle(KeyCode::Enter, &disabled), ActionEvent::Moved);
+    assert_eq!(focus.cursor(), None);
   }
 
   #[test]

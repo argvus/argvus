@@ -95,8 +95,28 @@ impl NetworkApp {
       .collect()
   }
 
-  /// Rows of the current page.
+  /// Rows of the list of the current page.
   pub(super) fn rows(&self) -> Vec<Row<Item>> {
+    split_page_actions(self.page_rows(), |item| self.is_page_action(*item)).0
+  }
+
+  /// The action bar of the current page; empty for the pages without one.
+  pub(super) fn action_rows(&self) -> Vec<Row<Item>> {
+    split_page_actions(self.page_rows(), |item| self.is_page_action(*item)).1
+  }
+
+  /// Actions on the page itself go to the bar; actions on one connection stay
+  /// in the list, next to what they act on.
+  fn is_page_action(&self, item: Item) -> bool {
+    match item {
+      Item::Refresh | Item::Save | Item::Cancel | Item::AddListEntry | Item::AddPeer => true,
+      Item::Open(NetworkPage::AddConnection) => self.page == NetworkPage::Connections,
+      _ => false,
+    }
+  }
+
+  /// Everything the current page offers, list and action bar together.
+  fn page_rows(&self) -> Vec<Row<Item>> {
     match self.page {
       NetworkPage::Home => self.home_rows(),
       NetworkPage::Status => self.status_rows(),

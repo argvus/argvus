@@ -19,10 +19,7 @@ use crate::wobble::WobbleField;
 use argvus_config_core::password_generator::Interface;
 use argvus_i18n::tr;
 use argvus_theme::discovery::ThemeCategory;
-use argvus_tui::{
-  icons,
-  menu::{Row, draft_actions},
-};
+use argvus_tui::{icons, menu::Row};
 
 /// Stable identity of an Appearance menu entry.
 ///
@@ -255,7 +252,6 @@ impl Item {
       | Self::UtilityGroup(_)
       | Self::TelemetryBlock(_)
       | Self::PanelCard(_) => return None,
-      // `draft_actions` sets the shared confirmation glyph.
       Self::Apply => icons::APPLY,
       // These depend on the page; see `AppearanceApp::page_icon`.
       Self::EffectValue | Self::SurfaceEnabled | Self::SectionEnabled | Self::SectionValue => {
@@ -358,19 +354,18 @@ impl AppearanceApp {
     }
   }
 
-  /// Rows of the current page, in display order. Draft pages end with the
-  /// `Apply` group, enabled only while the draft has unapplied changes.
-  pub(super) fn rows(&self) -> Vec<Row<Item>> {
-    let mut rows = self.page_rows();
-    if Self::is_draft_page(self.page) {
-      let pending = self.has_pending_changes();
-      let mut actions = draft_actions(Item::Apply, self.label("control_center.apply"), pending);
-      if pending && let Some(apply) = actions.pop() {
-        actions.push(apply.detail(self.label("control_center.draft_changed")));
-      }
-      rows.extend(actions);
-    }
-    rows
+  /// The action bar of the page: `Apply` on the pages that edit a draft,
+  /// enabled only while the draft has unapplied changes.
+  pub(super) fn action_rows(&self) -> Vec<Row<Item>> {
+    let pending = if self.page == AppearancePage::Icons {
+      self.icon_changed()
+    } else if Self::is_draft_page(self.page) {
+      self.has_pending_changes()
+    } else {
+      return Vec::new();
+    };
+    let apply = Row::action(Item::Apply, self.label("control_center.apply"));
+    vec![apply.icon(icons::APPLY).enabled(pending)]
   }
 
   /// Search labels use the same rows and translated path as the visible page.
@@ -378,15 +373,15 @@ impl AppearanceApp {
     (
       self.breadcrumb(),
       self
-        .page_rows()
+        .rows()
         .into_iter()
         .map(|row| row.label().to_owned())
         .collect(),
     )
   }
 
-  /// Rows of the page without the trailing `Apply` group.
-  pub(super) fn page_rows(&self) -> Vec<Row<Item>> {
+  /// Rows of the list of the current page, in display order.
+  pub(super) fn rows(&self) -> Vec<Row<Item>> {
     match self.page {
       AppearancePage::Home => self.home_rows(),
       AppearancePage::Desktop => self.desktop_rows(),

@@ -2,21 +2,24 @@
 use argvus_control_center_core::config::AppConfig;
 use argvus_control_center_core::navigation::HomeCardId;
 use argvus_i18n::tr;
-use argvus_tui::chrome::{draw_control_center_header, draw_footer, draw_help, draw_too_small};
+use argvus_tui::chrome::{draw_help, draw_too_small};
+use argvus_tui::screen::{self, Screen};
 use argvus_tui::scroll::thumb_position;
 use argvus_tui::text::ellipsize;
 use argvus_tui::{MIN_HEIGHT, MIN_WIDTH};
 use ratatui::Frame;
 use ratatui::layout::{Constraint, Layout, Margin, Rect};
-use ratatui::style::{Modifier, Style, Stylize};
+use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{
-  Block, Borders, Paragraph, Scrollbar, ScrollbarOrientation, ScrollbarState, StatefulWidget,
-  Widget,
+  Paragraph, Scrollbar, ScrollbarOrientation, ScrollbarState, StatefulWidget,
 };
 
 use crate::app::{App, Route};
 use crate::home::{HomeCategory, HomeDestination, HomeRow};
+
+/// Cells between two Home columns.
+const HOME_COLUMN_GAP: u16 = 3;
 
 pub fn draw(app: &mut App, frame: &mut Frame) {
   argvus_tui::menu::set_right_to_left(
@@ -38,39 +41,48 @@ pub fn draw(app: &mut App, frame: &mut Frame) {
     return;
   }
 
-  let search_available = app.has_global_search();
-  let compact = search_available && app.route != Route::Home;
-  let content = if compact {
-    let [header, content] =
-      Layout::vertical([Constraint::Length(7), Constraint::Min(0)]).areas(area);
-    frame.render_widget(
-      Block::bordered()
-        .border_style(Style::new().fg(app.theme.border_active))
-        .bg(app.theme.background),
-      header,
-    );
-    let inner = header.inner(Margin::new(1, 1));
-    let [title, subtitle, field] = Layout::vertical([
-      Constraint::Length(1),
-      Constraint::Length(1),
-      Constraint::Length(3),
-    ])
-    .areas(inner);
-    draw_control_center_header(frame, title, &app.theme, "", None);
-    frame.render_widget(
-      Paragraph::new(tr(app.lang, "control_center.home_subtitle"))
-        .style(Style::new().fg(app.theme.muted)),
-      subtitle.inner(Margin::new(1, 0)),
-    );
-    draw_search(app, frame, field.inner(Margin::new(1, 0)));
-    content
+  let has_search = app.has_global_search();
+  if has_search {
+    screen::begin_global_search(search_hint(app));
+  }
+  // The results replace the page, except on the Home before the first letter.
+  let shows_results =
+    has_search && app.search_active && (app.route != Route::Home || !app.search_query.is_empty());
+  if shows_results {
+    draw_search(app, frame, area);
   } else {
-    area
-  };
-  argvus_tui::chrome::set_compact_control_center_header(compact);
-  argvus_tui::chrome::set_control_center_search_hint(
-    search_available.then(|| format!("/ {}", tr(app.lang, "control_center.search_2c43ee"))),
-  );
+    draw_route(app, frame, area);
+  }
+  app.search_area = screen::end_global_search();
+  draw_welcome_hints(app, frame, area);
+  if app.help {
+    draw_help(
+      frame,
+      area,
+      &app.theme,
+      tr(app.lang, "control_center.help"),
+      &app.help_lines(),
+    );
+  }
+  if app.quit_blocked && app.has_pending_action() {
+    frame.render_widget(
+      Paragraph::new(tr(app.lang, "control_center.quit_operation_pending")).style(
+        Style::default()
+          .fg(app.theme.accent)
+          .bg(app.theme.background),
+      ),
+      Rect::new(area.x, area.bottom().saturating_sub(1), area.width, 1),
+    );
+  }
+}
+
+/// Footer text of the global search shortcut.
+fn search_hint(app: &App) -> String {
+  format!("/ {}", tr(app.lang, "control_center.search_2c43ee"))
+}
+
+/// Draws the page of the current route.
+fn draw_route(app: &mut App, frame: &mut Frame, content: Rect) {
   match app.route {
     Route::Welcome => crate::welcome::draw_in(app, frame, content),
     Route::Home => draw_home(app, frame),
@@ -126,8 +138,11 @@ pub fn draw(app: &mut App, frame: &mut Frame) {
     Route::Appearance => app.appearance.draw_in(frame, content),
     Route::Hyprland => crate::hyprland::draw_in(app, frame, content),
   }
-  argvus_tui::chrome::set_control_center_search_hint(None);
-  argvus_tui::chrome::set_compact_control_center_header(false);
+}
+
+/// While the guide is open, names the current step and how to finish it over
+/// the frame of the page.
+fn draw_welcome_hints(app: &App, frame: &mut Frame, area: Rect) {
   if app.welcome.active && app.route != Route::Welcome {
     let hint = tr(app.lang, "control_center.welcome_active_hint")
       .replace("{step}", &(app.welcome.selected + 1).to_string())
@@ -159,78 +174,52 @@ pub fn draw(app: &mut App, frame: &mut Frame) {
       Rect::new(area.x, area.bottom().saturating_sub(1), area.width, 1),
     );
   }
-  if search_available && app.route != Route::Home && app.search_active {
-    frame.render_widget(ratatui::widgets::Clear, content);
-    draw_results(app, frame, content);
-  }
-  if app.help {
-    draw_help(
-      frame,
-      area,
-      &app.theme,
-      tr(app.lang, "control_center.help"),
-      &app.help_lines(),
-    );
-  }
-  if app.quit_blocked && app.has_pending_action() {
-    frame.render_widget(
-      Paragraph::new(tr(app.lang, "control_center.quit_operation_pending")).style(
-        Style::default()
-          .fg(app.theme.accent)
-          .bg(app.theme.background),
-      ),
-      Rect::new(area.x, area.bottom().saturating_sub(1), area.width, 1),
-    );
-  }
 }
 
+/// Draws the Home: the groups of destinations in columns, without a title line
+/// because each group has its own.
 fn draw_home(app: &mut App, frame: &mut Frame) {
-  let area = frame.area();
-  Block::new()
-    .borders(Borders::ALL)
-    .border_style(Style::new().fg(app.theme.border_active))
-    .bg(app.theme.background)
-    .render(area, frame.buffer_mut());
-  let inner = area.inner(Margin::new(1, 1));
-  let rows = Layout::vertical([
-    Constraint::Length(1),
-    Constraint::Length(1),
-    Constraint::Length(3),
-    Constraint::Min(1),
-    Constraint::Length(1),
-    Constraint::Length(1),
-  ])
-  .split(inner);
-  draw_control_center_header(frame, rows[0], &app.theme, "", None);
-  frame.render_widget(
-    Paragraph::new(Line::from(Span::styled(
-      tr(app.lang, "control_center.home_subtitle"),
-      Style::new().fg(app.theme.muted),
-    ))),
-    rows[1].inner(Margin::new(1, 0)),
-  );
-  draw_search(app, frame, rows[2]);
-  if app.search_active && !app.search_query.is_empty() {
-    draw_results(app, frame, rows[3]);
-  } else {
-    draw_home_grid(app, frame, rows[3]);
-  }
-  draw_standalone_home_entries(app, frame, rows[4]);
-  draw_footer(
-    frame,
-    rows[5],
-    &app.theme,
-    None,
+  let hints = tr(
+    app.lang,
     if app.search_active {
-      tr(app.lang, "control_center.search_navigation_help")
+      "control_center.search_navigation_help"
     } else {
-      tr(app.lang, "control_center.home_navigation_search_help")
+      "control_center.home_navigation_search_help"
     },
   );
+  let mut home = Screen::new(
+    &app.theme,
+    app.lang,
+    tr(app.lang, "control_center.home_subtitle"),
+    hints,
+  )
+  .without_heading();
+  if app.search_active {
+    home = home.searching(tr(app.lang, "control_center.search_2c43ee"), "");
+  }
+  let body = home.draw(frame, frame.area()).body;
+  let [cards, standalone] =
+    Layout::vertical([Constraint::Min(1), Constraint::Length(1)]).areas(body);
+  draw_home_cards(app, frame, cards);
+  draw_standalone_home_entries(app, frame, standalone.inner(Margin::new(1, 0)));
 }
 
-fn draw_home_grid(app: &mut App, frame: &mut Frame, area: Rect) {
-  draw_home_cards(app, frame, area);
+/// Draws the global search: the field on the path line and the results below.
+fn draw_search(app: &App, frame: &mut Frame, area: Rect) {
+  let body = Screen::new(
+    &app.theme,
+    app.lang,
+    "",
+    tr(app.lang, "control_center.search_navigation_help"),
+  )
+  .title(tr(app.lang, "control_center.search_results"))
+  .searching(
+    tr(app.lang, "control_center.search_2c43ee"),
+    &app.search_query,
+  )
+  .draw(frame, area)
+  .body;
+  draw_results(app, frame, body);
 }
 
 fn draw_home_cards(app: &mut App, frame: &mut Frame, area: Rect) {
@@ -265,7 +254,8 @@ fn draw_home_cards(app: &mut App, frame: &mut Frame, area: Rect) {
       })
     })
     .unwrap_or(0);
-  let visible_height = content.height.max(1);
+  // The blank line that closes a group may fall outside the view.
+  let visible_height = content.height.max(1) + 1;
   let mut scroll = app.home_scroll.min(rows.len().saturating_sub(1));
   while selected_row < scroll {
     scroll = scroll.saturating_sub(1);
@@ -284,12 +274,14 @@ fn draw_home_cards(app: &mut App, frame: &mut Frame, area: Rect) {
   let mut y = content.y;
   for (row_index, row) in rows.iter().enumerate().skip(app.home_scroll) {
     let height = row_heights[row_index];
-    if y >= content.bottom() || y + height > content.bottom() {
+    if y + height > content.y + visible_height {
       break;
     }
-    let row_area = Rect::new(content.x, y, content.width, height);
-    let constraints = vec![Constraint::Ratio(1, row.len() as u32); row.len()];
+    let row_area = Rect::new(content.x, y, content.width, height).intersection(content);
+    // Every row keeps the full grid, so a short last row stays aligned.
+    let constraints = vec![Constraint::Ratio(1, columns as u32); columns];
     for (card_area, card) in Layout::horizontal(constraints)
+      .spacing(HOME_COLUMN_GAP)
       .split(row_area)
       .iter()
       .zip(row)
@@ -420,29 +412,31 @@ fn draw_standalone_home_entries(app: &App, frame: &mut Frame, area: Rect) {
   );
 }
 
-/// Rows a card needs: its border, heading, description, divider and one row per item.
+/// Rows a group needs: heading, description, rule, one row per item and the
+/// blank line that separates it from the next one.
 fn card_height(card: &HomeCard) -> u16 {
-  5 + card.items.len().max(1) as u16
+  4 + card.items.len().max(1) as u16
 }
 
-/// Draws one Home card: border, icon and title, description, divider, items.
+/// Draws one Home group: icon and title, description, rule and items. The rule
+/// of the group that holds the selection is brighter.
 fn draw_home_card(app: &App, frame: &mut Frame, area: Rect, card: &HomeCard) {
-  let selected = card
+  let has_selection = card
     .items
     .iter()
     .any(|(index, _, _)| *index == app.home_selected);
-  let border = if selected {
+  let rule = if has_selection {
     app.theme.border_active
   } else {
     app.theme.border
   };
-  let width = area.width.saturating_sub(2) as usize;
+  let width = area.width as usize;
   let title = format!(
     "{}{}",
     argvus_tui::icons::icon_label(AppConfig::icon(card.category.glyph), ""),
     card.category.title
   );
-  let header_lines = vec![
+  let heading = vec![
     Line::from(Span::styled(
       ellipsize(&title, width),
       Style::new()
@@ -453,30 +447,11 @@ fn draw_home_card(app: &App, frame: &mut Frame, area: Rect, card: &HomeCard) {
       ellipsize(card.category.description, width),
       Style::new().fg(app.theme.muted),
     )),
-    Line::from(Span::styled(
-      "─".repeat(width),
-      Style::new().fg(app.theme.border),
-    )),
+    Line::from(Span::styled("─".repeat(width), Style::new().fg(rule))),
   ];
-  frame.render_widget(
-    Block::bordered()
-      .border_style(Style::new().fg(border))
-      .bg(app.theme.background),
-    area,
-  );
-  let header_area = Rect::new(
-    area.x + 1,
-    area.y + 1,
-    area.width.saturating_sub(2),
-    3.min(area.height.saturating_sub(2)),
-  );
-  frame.render_widget(Paragraph::new(header_lines), header_area);
-  let item_area = Rect::new(
-    area.x + 1,
-    area.y + 4,
-    area.width.saturating_sub(2),
-    area.height.saturating_sub(5),
-  );
+  let [heading_area, item_area] =
+    Layout::vertical([Constraint::Length(3), Constraint::Min(0)]).areas(area);
+  frame.render_widget(Paragraph::new(heading), heading_area);
   for (index, item) in card.items.iter().enumerate() {
     let Ok(row) = u16::try_from(index) else {
       break;
@@ -504,22 +479,14 @@ fn draw_home_card(app: &App, frame: &mut Frame, area: Rect, card: &HomeCard) {
       item.1
     );
     frame.render_widget(
-      Paragraph::new(Line::from(Span::styled(
-        ellipsize(&text, item_rect.width.saturating_sub(1) as usize),
-        style,
-      ))),
+      Paragraph::new(ellipsize(&text, item_rect.width as usize)).style(style),
       item_rect,
     );
   }
 }
 
 fn draw_results(app: &App, frame: &mut Frame, area: Rect) {
-  let mut lines: Vec<Line<'static>> = vec![Line::from(Span::styled(
-    format!("  {}", tr(app.lang, "control_center.search_results")),
-    Style::new()
-      .fg(app.theme.accent)
-      .add_modifier(Modifier::BOLD),
-  ))];
+  let mut lines: Vec<Line<'static>> = Vec::new();
   if let Some(message) = &app.search_notice {
     lines.push(Line::from(message.clone()));
   }
@@ -532,7 +499,7 @@ fn draw_results(app: &App, frame: &mut Frame, area: Rect) {
     for (index, id) in app.search_result_ids.iter().enumerate().skip(
       app
         .search_selected
-        .saturating_sub(usize::from(area.height.saturating_sub(4))),
+        .saturating_sub(usize::from(area.height.saturating_sub(2))),
     ) {
       if let Some(entry) = app
         .search_registry
@@ -563,7 +530,7 @@ fn draw_results(app: &App, frame: &mut Frame, area: Rect) {
             format!(
               " {} {}",
               if is_selected { ">" } else { " " },
-              ellipsize(&label, area.width.saturating_sub(6) as usize)
+              ellipsize(&label, area.width.saturating_sub(5) as usize)
             ),
             style,
           ))
@@ -572,59 +539,7 @@ fn draw_results(app: &App, frame: &mut Frame, area: Rect) {
       }
     }
   }
-  frame.render_widget(Paragraph::new(lines), area.inner(Margin::new(2, 1)));
-}
-
-fn draw_search(app: &mut App, frame: &mut Frame, area: ratatui::layout::Rect) {
-  app.search_area = if app.route == Route::Home {
-    area.inner(Margin::new(1, 0))
-  } else {
-    area
-  };
-  let value = &app.search_query;
-  let style = if app.search_active {
-    Style::new()
-      .fg(app.theme.foreground)
-      .bg(app.theme.background)
-  } else {
-    Style::new().fg(app.theme.muted).bg(app.theme.background)
-  };
-  let width = app.search_area.width.saturating_sub(2) as usize;
-  let prefix = format!("[/] {}: ", tr(app.lang, "control_center.search_2c43ee"));
-  let prefix_width = argvus_tui::text::display_width(&prefix);
-  let cursor_width = usize::from(app.search_active && app.search_cursor_visible);
-  let value_width = width.saturating_sub(prefix_width + cursor_width);
-  let value = ellipsize(value, value_width);
-  let cursor = if app.search_active && app.search_cursor_visible {
-    Span::styled(
-      "▌",
-      Style::new().fg(app.theme.accent).bg(app.theme.background),
-    )
-  } else {
-    Span::raw("")
-  };
-  let value_span = Span::styled(value, style);
-  frame.render_widget(
-    Paragraph::new(Line::from(vec![
-      Span::styled(
-        prefix,
-        Style::new()
-          .fg(app.theme.accent)
-          .add_modifier(Modifier::BOLD),
-      ),
-      value_span,
-      cursor,
-    ]))
-    .style(style)
-    .block(
-      Block::bordered().border_style(Style::new().fg(if app.search_active {
-        app.theme.border_active
-      } else {
-        app.theme.border
-      })),
-    ),
-    app.search_area,
-  );
+  frame.render_widget(Paragraph::new(lines), area.inner(Margin::new(1, 0)));
 }
 
 fn home_icon_for_item(destination: HomeDestination) -> String {
@@ -682,7 +597,7 @@ mod tests {
 
   #[cfg(feature = "appearance")]
   #[test]
-  fn taskbar_header_precedes_search_and_content() {
+  fn brand_path_content_and_search_shortcut_keep_their_order() {
     use ratatui::{Terminal, backend::TestBackend};
     let mut app = App::with_lang(InitialRoute::Home, argvus_i18n::Lang::for_locale("en-US"));
     app.open_search_route("appearance/taskbar");
@@ -693,10 +608,9 @@ mod tests {
       .map(|y| (0..100).map(|x| buffer[(x, y)].symbol()).collect())
       .collect();
     let row = |text: &str| lines.iter().position(|line| line.contains(text)).unwrap();
-    assert!(row("Control Center") < row("System settings and desktop management"));
-    assert!(row("System settings and desktop management") < row("Search:"));
-    assert!(row("Search:") < row("Appearance > Taskbar"));
+    assert!(row("Control Center") < row("Appearance > Taskbar"));
     assert!(row("Appearance > Taskbar") < row("Transparency"));
+    assert!(row("Transparency") < row("/ Search"));
   }
 
   #[test]
@@ -767,6 +681,40 @@ mod tests {
     assert!(text.contains("ARGVUS"));
     assert!(text.contains("Control Center"));
     assert!(text.contains("Search"));
+  }
+
+  #[test]
+  fn search_destinations_render_at_supported_sizes() {
+    for locale in ["en-US", "pt-BR", "ar"] {
+      let lang = argvus_i18n::Lang::for_locale(locale);
+      let mut app = App::with_lang(InitialRoute::Home, lang);
+      let routes: Vec<_> = app
+        .search_registry
+        .entries()
+        .iter()
+        .map(|entry| entry.route.clone())
+        .collect();
+      for route in routes {
+        app.route = Route::Home;
+        app.open_search_route(&route);
+        for (width, height) in [(60, 18), (80, 24), (120, 32)] {
+          let mut terminal = Terminal::new(TestBackend::new(width, height)).unwrap();
+          terminal.draw(|frame| draw(&mut app, frame)).unwrap();
+          let text: String = terminal
+            .backend()
+            .buffer()
+            .content
+            .iter()
+            .map(|cell| cell.symbol())
+            .collect();
+          assert!(text.contains("ARGVUS"), "{route} {locale} {width}x{height}");
+          assert!(
+            !text.contains("control_center."),
+            "{route} {locale} {width}x{height}"
+          );
+        }
+      }
+    }
   }
 
   #[test]
@@ -922,7 +870,8 @@ mod tests {
           .chunks(width as usize)
           .map(|row| row.iter().map(|cell| cell.symbol()).collect())
           .collect();
-        let warning = lines.iter().position(|row| row.contains("[WARN]"));
+        let notice = tr(app.lang, "control_center.admin_required");
+        let warning = lines.iter().position(|row| row.contains(notice));
         assert_eq!(
           warning.is_some(),
           required,

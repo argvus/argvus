@@ -14,7 +14,7 @@ impl DisplaysApp {
     }));
   }
 
-  /// Saved profiles (Enter opens one) and New profile.
+  /// Saved profiles; Enter opens one. New profile lives in the action bar.
   pub(super) fn profile_rows(&self) -> Vec<Row<Item>> {
     let lang = self.lang;
     let mut rows: Vec<Row<Item>> = self
@@ -31,11 +31,9 @@ impl DisplaysApp {
         }
       })
       .collect();
-    if !rows.is_empty() {
-      rows.push(Row::separator());
+    if rows.is_empty() {
+      rows.push(Row::info(tr(lang, "control_center.none"), ""));
     }
-    rows
-      .push(Row::action(Item::NewProfile, tr(lang, "control_center.new_profile")).icon(icons::ADD));
     rows
   }
 

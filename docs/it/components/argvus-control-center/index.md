@@ -3,6 +3,15 @@ title: Centro di Controllo
 description: Configura le parti persistenti del tuo desktop ARGVUS.
 ---
 
+## Navigazione e azioni attuali
+
+La schermata Home presenta le destinazioni raggruppate, senza riquadri bordati né intestazione separata. Premi `/` per avviare la ricerca globale: il campo appare nella barra della schermata e i risultati sostituiscono la pagina corrente. In Home i risultati compaiono dopo il primo carattere. Usa `↑`/`↓` per scorrerli e `Enter` per aprire una destinazione. About non è incluso nella ricerca globale.
+
+Tutte le pagine condividono lo stesso layout: percorso di navigazione in alto, contenuto nel corpo, azioni della pagina e stato nella fascia sopra il piè di pagina e scorciatoie contestuali nel piè di pagina. Le azioni della pagina, come **Applica**, **Salva**, **Aggiorna** e **Aggiorna tutto**, appaiono nella fascia quando disponibili. Usa `Tab` per passare dal contenuto alle azioni, `←`/`→` per scegliere un’azione e `Enter` per eseguirla; `↑`/`↓` torna all’elenco. Le azioni relative a un singolo elemento restano sulla sua riga o si aprono dopo averlo selezionato. In **Packages → Updates**, `Enter` su un pacchetto aggiorna quel pacchetto; **Aggiorna tutto** è un’azione della pagina.
+
+About usa lo stesso riquadro, con percorso e scorciatoie, schede sopra un separatore e il documento sotto.
+
+
 Il cambio tema usa l’immagine indicata nel manifesto.
 Il Centro di Controllo è l'applicazione per le impostazioni di ARGVUS pensata principalmente per l'uso da tastiera. Usalo quando vuoi configurare il desktop piuttosto che eseguire un'azione una tantum.
 

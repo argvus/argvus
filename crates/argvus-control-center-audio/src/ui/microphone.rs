@@ -185,12 +185,12 @@ impl AudioApp {
   pub(super) fn draw_microphone(&self, frame: &mut Frame, body: Rect) {
     let [controls, level] =
       Layout::vertical([Constraint::Length(2), Constraint::Length(1)]).areas(body);
-    list(
+    described_rows(
       frame,
       controls,
       &self.theme,
       &self.microphone_rows(),
-      self.selected.index,
+      Some(self.selected.index),
     );
     let Some(capture) = self
       .microphone
@@ -219,15 +219,8 @@ impl AudioApp {
         level,
       );
     } else if !capture.stopping {
-      readonly(
-        frame,
-        level,
-        &self.theme,
-        &[Line::from(tr(
-          self.lang,
-          "control_center.microphone_test_connecting",
-        ))],
-      );
+      let connecting = tr(self.lang, "control_center.microphone_test_connecting");
+      described_rows(frame, level, &self.theme, &[connecting.into()], None);
     }
   }
 }

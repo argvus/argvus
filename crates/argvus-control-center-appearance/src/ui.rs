@@ -30,11 +30,12 @@ use argvus_control_center_core::{
 use argvus_i18n::{Lang, tr};
 use argvus_theme::Theme;
 use argvus_tui::{
-  action_buttons::ActionFocus,
+  action_buttons::{ActionButton, ActionEvent, ActionFocus, enabled_indexes},
   components::{StatusKind, StatusMessage},
   confirm::{ConfirmDialog, ConfirmOutcome, ConfirmState, draw_confirm},
-  hints::{HintContext, confirm_hints, hints},
+  hints::{HintContext, action_bar_hints, confirm_hints, hints},
   menu::{MenuEvent, MenuState, MenuStyle, Row, RowKind, draw_menu},
+  screen::{Filter, Screen},
 };
 use crossterm::event::KeyCode;
 use ratatui::{
@@ -193,12 +194,13 @@ pub struct AppearanceApp {
   /// Whether the host compiles the Fonts page in (the `fonts` feature).
   pub fonts_available: bool,
   /// Icons page: the search text, whether it is being typed, the unapplied
-  /// theme choice (`None` means the configured theme) and the Actions focus.
+  /// theme choice (`None` means the configured theme).
   icon_search: String,
   pub filter_area: ratatui::layout::Rect,
   icon_searching: bool,
   icon_draft: Option<String>,
-  icon_actions: ActionFocus,
+  /// Focus of the action bar of the current page.
+  actions: ActionFocus,
 }
 impl AppearanceApp {
   pub fn filter_focused(&self) -> bool {
@@ -260,7 +262,7 @@ impl AppearanceApp {
       filter_area: Default::default(),
       icon_searching: false,
       icon_draft: None,
-      icon_actions: ActionFocus::default(),
+      actions: ActionFocus::default(),
     }
   }
 

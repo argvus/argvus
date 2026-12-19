@@ -9,11 +9,6 @@ pub(super) fn filters_while_typing(page: PackagesPage) -> bool {
   matches!(page, PackagesPage::Task(..) | PackagesPage::Orphans)
 }
 
-/// The Update lists, which keep the action bar under the list.
-pub(super) fn has_action_bar(page: PackagesPage) -> bool {
-  matches!(page, PackagesPage::Task(_, PackageTask::Update))
-}
-
 impl PackagesApp {
   /// The footer derived from the selected row.
   pub(super) fn footer_hints(&self, rows: &[Row<Item>]) -> String {
@@ -38,6 +33,9 @@ impl PackagesApp {
       )
       .into();
     }
+    if self.actions.cursor().is_some() {
+      return action_bar_hints(self.lang);
+    }
     if let PackagesPage::Task(_, task) = self.page {
       return self.task_footer_hints(rows, task);
     }
@@ -49,7 +47,13 @@ impl PackagesApp {
       Some(RowKind::Toggle { .. }) if self.page == PackagesPage::Orphans => Some(RowKind::Submenu),
       kind => kind,
     };
-    let mark = [("Space", tr(self.lang, "control_center.mark"))];
+    let mut extra = Vec::new();
+    if self.page == PackagesPage::Orphans {
+      extra.push(("Space", tr(self.lang, "control_center.mark")));
+    }
+    if !enabled_indexes(&self.action_rows()).is_empty() {
+      extra.push(("Tab", tr(self.lang, "control_center.actions")));
+    }
     hints(
       self.lang,
       &HintContext {
@@ -57,11 +61,7 @@ impl PackagesApp {
         can_go_back: true,
         search: typing,
         refresh: !typing && self.page != PackagesPage::MirrorEditor,
-        extra: if self.page == PackagesPage::Orphans {
-          &mark
-        } else {
-          &[]
-        },
+        extra: &extra,
         ..HintContext::default()
       },
     )
@@ -71,21 +71,22 @@ impl PackagesApp {
   /// opens its details; on the Update lists, `Tab` reaches the action bar.
   pub(super) fn task_footer_hints(&self, rows: &[Row<Item>], task: PackageTask) -> String {
     let label = |key| tr(self.lang, key);
-    let bar_focused = self.actions.cursor().is_some();
     let mut menu = self.menu;
     menu.normalize(rows);
     let selected = menu.selected_id(rows);
     let mut extra = Vec::new();
-    if bar_focused {
-      extra.push(("Enter", label("control_center.hint.run")));
-    } else if selected.is_some_and(Item::is_list_entry) {
+    if selected.is_some_and(Item::is_list_entry) {
       extra.push(("Enter", self.task_label(task)));
       extra.push(("→", label("control_center.details")));
     } else if selected.is_some() {
       extra.push(("→/Enter", label("control_center.hint.open")));
     }
-    if has_action_bar(self.page) && !bar_focused && !self.enabled_action_indexes().is_empty() {
+    if !enabled_indexes(&self.action_rows()).is_empty() {
       extra.push(("Tab", label("control_center.actions")));
+    }
+    let integrated = argvus_tui::screen::has_global_search();
+    if integrated {
+      extra.push(("Ctrl+F", label("control_center.filter")));
     }
     hints(
       self.lang,
@@ -93,7 +94,7 @@ impl PackagesApp {
         // The row's own segment would name `→/Enter`; the task is listed above.
         row: Some(RowKind::Info),
         can_go_back: true,
-        search: !bar_focused,
+        search: !integrated,
         extra: &extra,
         ..HintContext::default()
       },
@@ -107,6 +108,7 @@ impl PackagesApp {
     let words = self
       .rows()
       .into_iter()
+      .chain(self.action_rows())
       .map(|row| row.label().to_string())
       .collect();
     self.page = previous;
@@ -140,182 +142,72 @@ impl PackagesApp {
         | PackagesPage::HistoryDetails(_)
         | PackagesPage::Repositories
     );
-    let body = shell_with_status(
-      f,
-      area,
-      &self.theme,
-      self.lang,
-      &self.breadcrumb(),
-      &self.terminal_footer(&rows),
-      argvus_tui::page::PageStatus {
-        message: self.status.as_ref(),
-        admin_required: false,
-      },
-    );
-    let body = argvus_tui::page::admin_warning_top(f, body, &self.theme, self.lang, admin_required);
-    if filters_while_typing(self.page) {
-      self.draw_filtered_list(f, body, &rows);
+    let buttons: Vec<ActionButton> = self
+      .action_rows()
+      .iter()
+      .map(ActionButton::from_row)
+      .collect();
+    let breadcrumb = self.breadcrumb();
+    let hints = self.terminal_footer(&rows);
+    // An empty list shows its reason, not the titles of columns it has not.
+    let is_table = rows.iter().any(|row| row.cell(0).is_some());
+    let mut screen = Screen::new(&self.theme, self.lang, &breadcrumb, &hints)
+      .admin(admin_required)
+      .filter(self.filter())
+      .table_header(is_table)
+      .actions(&buttons, self.actions.cursor())
+      .status(self.status.as_ref());
+    if matches!(self.page, PackagesPage::Task(_, PackageTask::Update)) {
+      screen = screen.title(tr(self.lang, "control_center.package_updates"));
+    }
+    let areas = screen.draw(f, area);
+    self.filter_area = areas.filter;
+    self.list_height = areas.body.height;
+    let style = MenuStyle {
+      icons: AppConfig::icons_enabled(),
+    };
+    if is_table {
+      draw_table(
+        f,
+        areas.table_header,
+        areas.body,
+        &self.theme,
+        &self.updates_header(),
+        &rows,
+        &mut self.menu,
+        style,
+      );
     } else {
-      self.list_height = body.height;
-      self.draw_list(f, body, &rows);
+      draw_menu(f, areas.body, &self.theme, &rows, &mut self.menu, style);
     }
     self.overlays(f);
   }
 
-  /// Draws `rows` as the page list, with the menu style of the Packages pages.
-  pub(super) fn draw_list(&mut self, f: &mut Frame, area: Rect, rows: &[Row<Item>]) {
-    draw_menu(
-      f,
-      area,
-      &self.theme,
-      rows,
-      &mut self.menu,
-      MenuStyle {
-        icons: AppConfig::icons_enabled(),
-      },
-    );
-  }
-
-  /// The lists that filter while typing, in the layout of Time Zone: the
-  /// filter fixed on top and the list in a bordered block (`Results`, or
-  /// `Updates` with its action bar at the bottom). The six task lists share
-  /// this screen.
-  pub(super) fn draw_filtered_list(&mut self, f: &mut Frame, area: Rect, rows: &[Row<Item>]) {
-    let has_action_bar = has_action_bar(self.page);
-    let [search, _, list, bar] = Layout::vertical([
-      Constraint::Length(1),
-      Constraint::Length(1),
-      Constraint::Min(3),
-      Constraint::Length(if has_action_bar { 3 } else { 0 }),
-    ])
-    .areas(area);
-    self.filter_area = search;
-    self.draw_search_box(f, search);
-    let title = if has_action_bar {
-      "control_center.updates"
-    } else {
-      "control_center.search_results"
-    };
-    // As on Time Zone, the list and the bar keep the active border; the focus
-    // shows on the selected row or on the focused button.
-    let block = Block::bordered()
-      .border_style(Style::new().fg(self.theme.border_active))
-      .title(tr(self.lang, title));
-    let inner = block.inner(list);
-    f.render_widget(block, list);
-    self.list_height = inner.height;
-    self.draw_list(f, inner, rows);
-    if has_action_bar {
-      self.draw_updates_actions(f, bar);
-    }
-  }
-
-  /// The filter of a list: a bordered `Search:` line that shows the typed
-  /// text and cursor, highlighted only while Search owns the input.
-  pub(super) fn draw_search_box(&self, f: &mut Frame, area: Rect) {
-    let border = if self.search_focused && self.captures_text() {
-      self.theme.border_active
-    } else {
-      self.theme.border
-    };
-    let (mut before, after) = if self.search_focused {
-      self
-        .query
-        .split_at_checked(self.query_cursor)
-        .unwrap_or((&self.query, ""))
-    } else {
-      (&self.query[..], "")
-    };
+  /// The filter of the lists that filter while typing.
+  fn filter(&self) -> Option<Filter<'_>> {
     let label = if self.is_install_search() {
-      format!(
-        "{} {} [Ctrl+F]: ",
-        argvus_tui::icons::SEARCH,
-        tr(self.lang, "control_center.find_package")
-      )
+      "control_center.find_package"
     } else {
-      argvus_tui::filter_search::filter_label(tr(self.lang, "control_center.filter"))
+      "control_center.filter"
     };
-    let available = usize::from(area.width.saturating_sub(2))
-      .saturating_sub(argvus_tui::text::display_width(&label));
-    if self.search_focused {
-      // Scroll only the query, keeping both the Search label and editing cursor visible.
-      while argvus_tui::text::display_width(before) + 1 > available {
-        let Some(character) = before.chars().next() else {
-          break;
-        };
-        before = &before[character.len_utf8()..];
-      }
-    }
-    let line = Line::from(vec![
-      Span::styled(
-        label,
-        Style::new()
-          .fg(self.theme.accent)
-          .add_modifier(Modifier::BOLD),
-      ),
-      Span::styled(
-        format!(
-          "{before}{}{after}",
-          if self.search_focused {
-            argvus_tui::filter_search::cursor()
-          } else {
-            ""
-          }
-        ),
-        Style::new().fg(self.theme.foreground),
-      ),
-    ]);
-    f.render_widget(
-      Paragraph::new(line)
-        .style(Style::new().bg(self.theme.background))
-        .block(
-          Block::default()
-            .borders(ratatui::widgets::Borders::LEFT)
-            .border_style(Style::new().fg(border)),
-        ),
-      area,
-    );
+    filters_while_typing(self.page).then(|| Filter {
+      label: tr(self.lang, label),
+      query: &self.query,
+      focused: self.search_focused,
+      cursor: Some(self.query_cursor),
+    })
   }
 
-  /// The Updates action bar: a bordered `Actions` block with one button per
-  /// action row; the focused button is highlighted while the bar has the focus.
-  pub(super) fn draw_updates_actions(&self, f: &mut Frame, area: Rect) {
-    let rows = self.update_action_rows();
-    let block = Block::bordered()
-      .border_style(Style::new().fg(self.theme.border_active))
-      .title(
-        ratatui::text::Line::from(format!(
-          "{} · {}",
-          tr(self.lang, "control_center.actions"),
-          tr(self.lang, "control_center.actions_hint")
-        ))
-        .style(Style::new().fg(self.theme.foreground)),
-      );
-    let inner = block.inner(area);
-    f.render_widget(block, area);
-    let buttons: Vec<ActionButton> = rows
-      .iter()
-      .map(|row| {
-        let icon = if AppConfig::icons_enabled() {
-          row.icon_glyph().unwrap_or("")
-        } else {
-          ""
-        };
-        if row.is_selectable() {
-          ActionButton::primary(icon, row.label(), "")
-        } else {
-          ActionButton::secondary(icon, row.label(), "")
-        }
-      })
-      .collect();
-    draw_aligned_transparent(
-      f,
-      inner,
-      &buttons,
-      self.actions.cursor().unwrap_or(usize::MAX),
-      &self.theme,
-      Alignment::Left,
-    );
+  /// Titles of the Update lists, in the order of the cells of `update_rows`.
+  fn updates_header(&self) -> TableHeader {
+    TableHeader::new(
+      tr(self.lang, "control_center.column_package"),
+      vec![
+        Column::right(tr(self.lang, "control_center.installed")),
+        Column::left(""),
+        Column::left(tr(self.lang, "control_center.available")),
+      ],
+    )
   }
 
   /// Draws the input field, the confirmation, the status and the live

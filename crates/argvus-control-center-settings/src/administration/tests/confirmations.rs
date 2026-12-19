@@ -143,5 +143,8 @@ fn confirmation_renders_vertical_rows_without_button_labels() {
   assert!(rendered.contains(tr(app.lang, "control_center.yes")));
   assert!(rendered.contains(tr(app.lang, "control_center.no")));
   assert!(rendered.contains("irreversible"));
-  assert!(!rendered.contains(tr(app.lang, "control_center.cancel_f8378f")));
+  // The page behind keeps its own action bar, so only the answers are checked.
+  for answer in ["control_center.yes", "control_center.no"] {
+    assert!(!rendered.contains(&format!("[ {} ]", tr(app.lang, answer))));
+  }
 }

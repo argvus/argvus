@@ -147,9 +147,15 @@ impl DisplaysApp {
       .map(|(keys, action)| format!("{keys} {action}"))
       .join(FOOTER_GAP);
     }
+    if self.actions.cursor().is_some() {
+      return action_bar_hints(self.lang);
+    }
     let mut extra = Vec::new();
     if matches!(self.page, DisplayPage::Picker { .. }) {
       extra.push(("r", label("control_center.cancel")));
+    }
+    if !enabled_indexes(&self.action_rows()).is_empty() {
+      extra.push(("Tab", label("control_center.actions")));
     }
     let mut menu = self.menu;
     menu.normalize(rows);
@@ -179,6 +185,7 @@ impl DisplaysApp {
     let words = self
       .rows()
       .into_iter()
+      .chain(self.action_rows())
       .map(|row| row.label().to_string())
       .collect();
     self.page = previous;
@@ -196,14 +203,17 @@ impl DisplaysApp {
   pub fn draw_in(&mut self, frame: &mut Frame, area: ratatui::layout::Rect) {
     let rows = self.rows();
     self.menu.normalize(&rows);
-    let body = shell(
-      frame,
-      area,
-      &self.theme,
-      self.lang,
-      &self.breadcrumb(),
-      &self.footer_hints(&rows),
-    );
+    let buttons: Vec<ActionButton> = self
+      .action_rows()
+      .iter()
+      .map(ActionButton::from_row)
+      .collect();
+    let (breadcrumb, hints) = (self.breadcrumb(), self.footer_hints(&rows));
+    let body = Screen::new(&self.theme, self.lang, &breadcrumb, &hints)
+      .actions(&buttons, self.actions.cursor())
+      .status(self.status.as_ref())
+      .draw(frame, area)
+      .body;
     if let DisplayPage::Prompt { goal } = self.page {
       self.draw_prompt(frame, body, goal);
       return;
@@ -284,10 +294,6 @@ impl DisplaysApp {
         deadline: None,
       };
       draw_confirm(frame, area, &self.theme, dialog, focus);
-      return;
-    }
-    if let Some(s) = &self.status {
-      status(frame, area, &self.theme, s);
     }
   }
 }

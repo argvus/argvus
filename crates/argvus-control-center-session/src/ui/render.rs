@@ -55,18 +55,23 @@ impl SessionApp {
   }
 
   pub fn draw_in(&mut self, frame: &mut Frame, area: ratatui::layout::Rect) {
-    let body = argvus_tui::page::shell_with_status(
-      frame,
-      area,
-      &self.theme,
-      self.lang,
-      &self.breadcrumb(),
-      self.footer_hints(),
-      argvus_tui::page::PageStatus {
-        message: self.status.as_ref(),
-        admin_required: false,
-      },
-    );
+    let buttons: Vec<ActionButton> = self
+      .buttons()
+      .into_iter()
+      .map(|(_, button)| button.into())
+      .collect();
+    let focused = self.on_buttons.then_some(self.button_selected);
+    let hints = if self.on_buttons {
+      action_bar_hints(self.lang)
+    } else {
+      self.footer_hints().to_owned()
+    };
+    let breadcrumb = self.breadcrumb();
+    let body = Screen::new(&self.theme, self.lang, &breadcrumb, &hints)
+      .actions(&buttons, focused)
+      .status(self.status.as_ref())
+      .draw(frame, area)
+      .body;
     let lines = match self.page {
       SessionPage::Home => self.home_rows(),
       SessionPage::Components => self.component_rows(),
@@ -80,54 +85,14 @@ impl SessionApp {
       readonly(frame, body, &self.theme, &entries);
       return;
     }
-    let buttons = self.buttons();
-    let raw_buttons: Vec<Button> = buttons.into_iter().map(|(_, button)| button).collect();
-    let (body, button_area) = if raw_buttons.is_empty() {
-      (body, None)
+    let selected = self.job.is_none().then_some(self.selected);
+    if self.page == SessionPage::Logs {
+      // Log lines are already aligned in columns of their own.
+      let last = lines.len().saturating_sub(1);
+      let selected = selected.map_or(usize::MAX, |index| index.min(last));
+      list(frame, body, &self.theme, &lines, selected);
     } else {
-      let button_height = (argvus_tui::buttons::height(&raw_buttons, body.width.saturating_sub(2))
-        + 2)
-        .min(body.height);
-      let split =
-        Layout::vertical([Constraint::Min(1), Constraint::Length(button_height)]).split(body);
-      (split[0], Some(split[1]))
-    };
-    let list_selection = if self.job.is_some() {
-      usize::MAX
-    } else {
-      self.selected.min(lines.len().saturating_sub(1))
-    };
-    list(frame, body, &self.theme, &lines, list_selection);
-    if let Some(button_area) = button_area {
-      let focus = if self.on_buttons {
-        self.button_selected
-      } else {
-        usize::MAX
-      };
-      let block = ratatui::widgets::Block::bordered()
-        .border_style(ratatui::style::Style::new().fg(self.theme.border_active))
-        .title(
-          Line::from(format!(
-            "{} · {}",
-            tr(self.lang, "control_center.actions"),
-            tr(self.lang, "control_center.actions_hint")
-          ))
-          .style(ratatui::style::Style::new().fg(self.theme.foreground)),
-        );
-      let inner = block.inner(button_area);
-      frame.render_widget(block, button_area);
-      let buttons: Vec<_> = raw_buttons
-        .iter()
-        .map(|button| argvus_tui::action_buttons::ActionButton::secondary("", &button.label, ""))
-        .collect();
-      argvus_tui::action_buttons::draw_aligned_transparent(
-        frame,
-        inner,
-        &buttons,
-        focus,
-        &self.theme,
-        ratatui::layout::Alignment::Left,
-      );
+      described_rows(frame, body, &self.theme, &lines, selected);
     }
     if let Some(pending) = &self.pending {
       self.draw_pending(frame, area, pending);

@@ -97,53 +97,23 @@ impl BluetoothApp {
       BluetoothPage::Pair => tr(self.lang, "control_center.bluetooth_pair"),
     };
     let breadcrumb = join(&[HomeCardId::Hardware.label(self.lang), page]);
-    let area = shell(
-      f,
-      area,
-      &self.theme,
-      self.lang,
-      &breadcrumb,
-      self.footer_hints(),
-    );
-    let buttons = self.buttons();
-    let raw_buttons: Vec<Button> = buttons.iter().map(|(_, button)| button.clone()).collect();
-    let (body, button_area) = if raw_buttons.is_empty() {
-      (area, None)
+    let buttons: Vec<BarButton> = self
+      .buttons()
+      .into_iter()
+      .map(|(_, button)| button.into())
+      .collect();
+    let hints = if self.on_buttons {
+      action_bar_hints(self.lang)
     } else {
-      let button_height = argvus_tui::buttons::height(&raw_buttons, area.width).min(area.height);
-      let split =
-        Layout::vertical([Constraint::Min(1), Constraint::Length(button_height)]).split(area);
-      (split[0], Some(split[1]))
+      self.footer_hints().to_owned()
     };
+    let body = Screen::new(&self.theme, self.lang, &breadcrumb, &hints)
+      .actions(&buttons, self.on_buttons.then_some(self.button_selected))
+      .status(self.status.as_ref())
+      .draw(f, area)
+      .body;
     let rows = self.search_rows(self.page);
-    list(
-      f,
-      body,
-      &self.theme,
-      &rows,
-      self.selected.index.min(rows.len().saturating_sub(1)),
-    );
-    if let Some(button_area) = button_area {
-      let focus = if self.on_buttons {
-        self.button_selected
-      } else {
-        usize::MAX
-      };
-      argvus_tui::buttons::draw(f, button_area, &raw_buttons, focus, &self.theme);
-    }
-    if let Some(s) = &self.status {
-      draw_status(
-        f,
-        Rect::new(
-          body.x,
-          body.y + body.height.saturating_sub(1),
-          body.width,
-          1,
-        ),
-        &self.theme,
-        s,
-      );
-    }
+    described_rows(f, body, &self.theme, &rows, Some(self.selected.index));
     if self.confirm_remove.is_some() {
       draw_confirmation(
         f,

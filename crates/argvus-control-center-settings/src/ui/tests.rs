@@ -342,11 +342,11 @@ fn administrative_pages_show_warning_without_hiding_actions_or_footer() {
           .collect();
         let warning = lines
           .iter()
-          .position(|row| row.contains("[WARN]"))
+          .position(|row| row.contains(tr(app.lang, "control_center.admin_required")))
           .unwrap_or_else(|| panic!("missing warning: {page:?} {locale}"));
         assert!(warning < height as usize - 2);
         assert!(
-          lines[height as usize - 3].contains("Esc"),
+          lines[height as usize - 2].contains("Esc"),
           "footer lost: {page:?} {lines:?}"
         );
         assert!(!lines.join("").contains("control_center."));
@@ -381,7 +381,10 @@ fn personal_language_and_keyboard_pages_do_not_require_root() {
       .iter()
       .map(|cell| cell.symbol())
       .collect();
-    assert!(!rendered.contains("[WARN]"), "{page:?}");
+    assert!(
+      !rendered.contains(tr(app.lang, "control_center.admin_required")),
+      "{page:?}"
+    );
   }
 }
 

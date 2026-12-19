@@ -31,12 +31,7 @@ impl HardwareApp {
   }
 
   pub fn draw_in(&mut self, frame: &mut Frame, area: ratatui::layout::Rect) {
-    let hints = if self.on_buttons {
-      tr(
-        self.lang,
-        "control_center.select_button_enter_confirm_tab_switch_focus_esc_back",
-      )
-    } else if matches!(
+    let hints = if matches!(
       self.page,
       HardwarePage::Summary
         | HardwarePage::Memory
@@ -61,33 +56,23 @@ impl HardwareApp {
       )
     };
 
-    let body = argvus_tui::page::shell_with_status(
-      frame,
-      area,
-      &self.theme,
-      self.lang,
-      &self.breadcrumb(),
-      hints,
-      argvus_tui::page::PageStatus {
-        message: self.status.as_ref(),
-        admin_required: false,
-      },
-    );
-    let body = argvus_tui::page::admin_warning_top(
-      frame,
-      body,
-      &self.theme,
-      self.lang,
-      matches!(self.page, HardwarePage::Cpu | HardwarePage::Power),
-    );
-    let buttons = self.buttons();
-
-    let (content_area, button_area) = if buttons.is_empty() {
-      (body, None)
+    let hints = if self.on_buttons {
+      action_bar_hints(self.lang)
     } else {
-      let chunks = Layout::vertical([Constraint::Min(1), Constraint::Length(3)]).split(body);
-      (chunks[0], Some(chunks[1]))
+      hints.to_owned()
     };
+    let buttons: Vec<BarButton> = self
+      .buttons()
+      .into_iter()
+      .map(|(_, button)| button.into())
+      .collect();
+    let breadcrumb = self.breadcrumb();
+    let body = Screen::new(&self.theme, self.lang, &breadcrumb, &hints)
+      .admin(matches!(self.page, HardwarePage::Cpu | HardwarePage::Power))
+      .actions(&buttons, self.on_buttons.then_some(self.button_selected))
+      .status(self.status.as_ref())
+      .draw(frame, area)
+      .body;
 
     if matches!(
       self.page,
@@ -96,26 +81,11 @@ impl HardwareApp {
         | HardwarePage::GpuDetail(_)
         | HardwarePage::DeviceDetail(_)
     ) {
-      readonly(frame, content_area, &self.theme, &detail_lines(self));
+      let rows: Vec<String> = detail_lines(self).iter().map(Line::to_string).collect();
+      described_rows(frame, body, &self.theme, &rows, None);
     } else {
       let rows = self.rows();
-      list(
-        frame,
-        content_area,
-        &self.theme,
-        &rows,
-        self.selected.index.min(rows.len().saturating_sub(1)),
-      );
-    }
-
-    if let Some(btn_area) = button_area {
-      let raw_buttons: Vec<Button> = buttons.iter().map(|(_, b)| b.clone()).collect();
-      let active_idx = if self.on_buttons {
-        self.button_selected
-      } else {
-        usize::MAX
-      };
-      argvus_tui::buttons::draw(frame, btn_area, &raw_buttons, active_idx, &self.theme);
+      described_rows(frame, body, &self.theme, &rows, Some(self.selected.index));
     }
 
     if let Some(Pending::Action(action)) = &self.pending {

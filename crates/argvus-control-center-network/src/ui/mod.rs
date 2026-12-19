@@ -45,11 +45,13 @@ use argvus_control_center_core::{
 use argvus_i18n::{Lang, tr};
 use argvus_theme::Theme;
 use argvus_tui::{
+  action_buttons::{ActionButton, ActionEvent, ActionFocus, enabled_indexes, split_page_actions},
   components::{StatusKind, StatusMessage},
   confirm::{ConfirmDialog, ConfirmOutcome, ConfirmState, draw_confirm},
-  hints::{HintContext, confirm_hints, hints},
+  hints::{HintContext, action_bar_hints, confirm_hints, hints},
   icons,
   menu::{MenuEvent, MenuState, MenuStyle, Row, draw_menu},
+  screen::{Filter, Screen},
   text_editor::{EditorOutcome, TextEditor},
 };
 use crossterm::event::{KeyCode, KeyEvent};
@@ -64,6 +66,7 @@ pub struct NetworkApp {
   pub page: NetworkPage,
   detail_parent: NetworkPage,
   menu: MenuState,
+  actions: ActionFocus,
   list_height: u16,
   snapshot: NetworkSnapshot,
   job: Option<JobHandle<Result<NetworkSnapshot, String>>>,
@@ -165,6 +168,7 @@ impl NetworkApp {
       page: NetworkPage::Home,
       detail_parent: NetworkPage::Interfaces,
       menu: MenuState::default(),
+      actions: ActionFocus::default(),
       list_height: 0,
       snapshot: Default::default(),
       job: None,

@@ -14,11 +14,7 @@ fn animations_root_lists_the_switch_options_and_the_five_categories() {
   assert_eq!(rows[5].label(), "Layers & popups");
   assert_eq!(rows[6].label(), "Borders & effects");
   assert_eq!(rows[7].label(), "Other animations");
-  assert_eq!(
-    rows.last().unwrap().id(),
-    Some(&Item::Apply),
-    "shared Apply row"
-  );
+  assert_eq!(apply_enabled(&application), Some(false), "shared Apply");
 }
 
 #[test]
@@ -26,14 +22,14 @@ fn leaf_pages_show_only_the_rows_of_their_kind() {
   let opening = app(AppearancePage::AnimationsLeaf {
     leaf: AnimationLeaf::Opening,
   })
-  .page_rows();
+  .rows();
   let labels: Vec<String> = opening.iter().map(|row| row.label().to_owned()).collect();
   assert_eq!(labels, ["Style", "Speed", "Curve", "Pop-in percentage"]);
 
   let moving = app(AppearancePage::AnimationsLeaf {
     leaf: AnimationLeaf::Moving,
   })
-  .page_rows();
+  .rows();
   assert_eq!(moving.len(), 3, "Enable, Speed and Curve only");
   assert_eq!(moving[0].kind(), RowKind::Toggle { on: true });
 }
@@ -43,25 +39,25 @@ fn custom_curves_list_their_parameters_and_fixed_points() {
   let bezier = app(AppearancePage::AnimationsCurve {
     curve: AnimationCurve::Bezier,
   })
-  .page_rows();
+  .rows();
   assert_eq!(bezier.len(), 4, "x1, y1, x2, y2");
 
   let spring = app(AppearancePage::AnimationsCurve {
     curve: AnimationCurve::Spring,
   })
-  .page_rows();
+  .rows();
   assert_eq!(spring.len(), 3, "mass, stiffness, dampening");
 
   let linear = app(AppearancePage::AnimationsCurve {
     curve: AnimationCurve::Linear,
   })
-  .page_rows();
+  .rows();
   assert_eq!(linear.len(), 1, "fixed curve: points only");
   assert_eq!(linear[0].label(), "Control points");
 }
 
 #[test]
-fn every_animations_page_ends_with_the_shared_apply_row() {
+fn every_animations_page_has_the_shared_apply_button() {
   let pages = [
     AppearancePage::Animations,
     AppearancePage::AnimationsCustomCurves,
@@ -76,12 +72,9 @@ fn every_animations_page_ends_with_the_shared_apply_row() {
     },
   ];
   for page in pages {
-    let application = app(page);
-    let rows = application.rows();
-    let apply = rows.last().unwrap();
-    assert_eq!(apply.id(), Some(&Item::Apply), "{page:?}");
-    assert!(
-      !apply.is_selectable(),
+    assert_eq!(
+      apply_enabled(&app(page)),
+      Some(false),
       "clean draft: Apply is skipped ({page:?})"
     );
   }

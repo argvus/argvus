@@ -15,13 +15,14 @@ use argvus_control_center_core::{
 use argvus_i18n::{Lang, tr};
 use argvus_theme::Theme;
 use argvus_tui::{
-  action_buttons::{ActionButton, ActionFocus, draw_aligned_transparent},
+  action_buttons::{ActionButton, ActionEvent, ActionFocus, enabled_indexes},
   chrome,
   components::{StatusKind, StatusMessage},
   confirm::{ConfirmDialog, ConfirmOutcome, ConfirmState, draw_confirm},
-  hints::{HintContext, confirm_hints, hints},
+  hints::{HintContext, action_bar_hints, confirm_hints, hints},
   icons,
   menu::{MenuEvent, MenuState, MenuStyle, Row, draw_menu},
+  screen::Screen,
   text,
 };
 use crossterm::event::KeyCode;

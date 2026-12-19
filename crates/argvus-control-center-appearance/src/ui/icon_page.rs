@@ -1,24 +1,13 @@
-//! Appearance > Desktop > Icons: a search field, the icon-theme list and an
-//! Actions bar whose only button applies the chosen theme. Enter and Space
+//! Appearance > Desktop > Icons: a filter, the icon-theme list and an action
+//! bar whose only button applies the chosen theme. Enter and Space
 //! choose a theme as a draft; nothing is written until `[ Apply ]` runs.
 //! Leaving the page drops the draft (see `AppearanceApp::back_discards_draft`).
 
 use super::{AppearanceApp, FOOTER_GAP, rows::Item};
 use crate::backend;
-use argvus_control_center_core::config::AppConfig;
 use argvus_i18n::tr;
-use argvus_tui::{
-  action_buttons::{ActionButton, draw_aligned_transparent},
-  icons,
-  menu::{MenuStyle, Row, draw_menu},
-};
+use argvus_tui::{action_buttons::enabled_indexes, menu::Row};
 use crossterm::event::KeyCode;
-use ratatui::{
-  Frame,
-  layout::{Alignment, Constraint, Layout, Rect},
-  style::Style,
-  widgets::{Block, Borders},
-};
 
 impl AppearanceApp {
   /// Rows of the Icons list: the installed themes, filtered by the search
@@ -47,16 +36,6 @@ impl AppearanceApp {
     })
   }
 
-  /// Indexes of the enabled Actions buttons: only `[ Apply ]`, and only when
-  /// the draft differs from the configured theme.
-  fn icon_enabled_actions(&self) -> Vec<usize> {
-    if self.icon_changed() {
-      vec![0]
-    } else {
-      Vec::new()
-    }
-  }
-
   /// Space or Enter on a theme row: chooses it as the draft. Nothing is
   /// applied here.
   pub(super) fn select_icon_theme(&mut self, index: usize) {
@@ -66,7 +45,7 @@ impl AppearanceApp {
   }
 
   /// Runs `[ Apply ]`: writes the draft through the backend.
-  fn apply_icon_draft(&mut self) {
+  pub(super) fn apply_icon_draft(&mut self) {
     if !self.icon_changed() {
       return;
     }
@@ -98,123 +77,38 @@ impl AppearanceApp {
       self.menu = Default::default();
       return Some(false);
     }
-    let on_actions = self.icon_actions.cursor().is_some();
     match key {
       KeyCode::Char('/') => {
         self.icon_searching = true;
         Some(false)
       }
-      KeyCode::Tab | KeyCode::BackTab => {
-        let enabled = self.icon_enabled_actions();
-        self.icon_actions.toggle(&enabled);
-        Some(false)
-      }
+      // On this page the arrows also reach the action bar from the list.
       KeyCode::Left | KeyCode::Right => {
-        let enabled = self.icon_enabled_actions();
-        self.icon_actions.move_by(key == KeyCode::Left, &enabled);
+        let enabled = enabled_indexes(&self.action_rows());
+        self.actions.move_by(key == KeyCode::Left, &enabled);
         Some(false)
       }
-      KeyCode::Enter if on_actions => {
-        self.apply_icon_draft();
+      KeyCode::Esc if self.actions.cursor().is_some() => {
+        self.actions.focus_list();
         Some(false)
-      }
-      KeyCode::Esc if on_actions => {
-        self.icon_actions.focus_list();
-        Some(false)
-      }
-      // Up and Down give the focus back to the list and move there.
-      KeyCode::Up | KeyCode::Down if on_actions => {
-        self.icon_actions.focus_list();
-        None
       }
       _ => None,
     }
   }
 
-  /// Footer shortcuts of the Icons page, drawn on the right.
+  /// Footer shortcuts of the Icons page. The filter shows its own, beside the
+  /// title.
   pub(super) fn icon_hints(&self) -> String {
     let label = |key: &str| tr(self.lang, key);
     [
       ("↑/↓", label("control_center.hint.navigate")),
       ("←/→", label("control_center.actions")),
       ("Space", label("control_center.hint.select")),
-      ("Ctrl+F", label("control_center.hint.search")),
       ("r", label("control_center.refresh")),
       ("Esc", label("control_center.hint.back")),
       ("?", label("control_center.hint.help")),
     ]
     .map(|(keys, action)| format!("{keys} {action}"))
     .join(FOOTER_GAP)
-  }
-
-  /// Draws the Icons body: the search box, the theme list and the Actions bar.
-  pub(super) fn draw_icons(&mut self, frame: &mut Frame, area: Rect, rows: &[Row<Item>]) {
-    let parts = Layout::vertical([
-      Constraint::Length(1),
-      Constraint::Length(1),
-      Constraint::Min(1),
-      Constraint::Length(3),
-    ])
-    .split(area);
-    let (search_area, list_area, actions_area) = (parts[0], parts[2], parts[3]);
-
-    self.filter_area = search_area;
-    argvus_tui::filter_search::search_box(
-      frame,
-      search_area,
-      &self.theme,
-      tr(self.lang, "control_center.filter"),
-      &self.icon_search,
-      self.icon_searching,
-    );
-
-    let list_block = Block::default()
-      .borders(Borders::ALL)
-      .border_style(Style::new().fg(self.theme.border_active))
-      .title(tr(self.lang, "control_center.icons"));
-    let list_inner = list_block.inner(list_area);
-    frame.render_widget(list_block, list_area);
-    self.list_height = list_inner.height;
-    draw_menu(
-      frame,
-      list_inner,
-      &self.theme,
-      rows,
-      &mut self.menu,
-      MenuStyle {
-        icons: AppConfig::icons_enabled(),
-      },
-    );
-
-    let actions_block = Block::default()
-      .borders(Borders::ALL)
-      .border_style(Style::new().fg(self.theme.border_active))
-      .title(format!(
-        "{} · {}",
-        tr(self.lang, "control_center.actions"),
-        tr(self.lang, "control_center.actions_hint")
-      ));
-    let actions_inner = actions_block.inner(actions_area);
-    frame.render_widget(actions_block, actions_area);
-    let apply_icon = if AppConfig::icons_enabled() {
-      icons::APPLY
-    } else {
-      ""
-    };
-    let apply_label = tr(self.lang, "control_center.apply");
-    let apply = if self.icon_enabled_actions().is_empty() {
-      ActionButton::secondary(apply_icon, apply_label, "")
-    } else {
-      ActionButton::primary(apply_icon, apply_label, "")
-    };
-    let selected = self.icon_actions.cursor().unwrap_or(usize::MAX);
-    draw_aligned_transparent(
-      frame,
-      actions_inner,
-      &[apply],
-      selected,
-      &self.theme,
-      Alignment::Left,
-    );
   }
 }

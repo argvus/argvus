@@ -41,36 +41,17 @@ impl AudioApp {
   }
 
   pub fn draw_in(&self, frame: &mut Frame, area: ratatui::layout::Rect) {
-    let body = argvus_tui::page::shell_with_status(
-      frame,
-      area,
-      &self.theme,
-      self.lang,
-      &self.breadcrumb(),
-      self.footer_hints(),
-      argvus_tui::page::PageStatus {
-        message: self.status.as_ref(),
-        admin_required: false,
-      },
-    );
-    let rows = self.rows();
+    let breadcrumb = self.breadcrumb();
+    let body = Screen::new(&self.theme, self.lang, &breadcrumb, self.footer_hints())
+      .status(self.status.as_ref())
+      .draw(frame, area)
+      .body;
     if self.page == AudioPage::MicrophoneTest {
       self.draw_microphone(frame, body);
-    } else if matches!(self.page, AudioPage::Summary | AudioPage::Devices) {
-      readonly(
-        frame,
-        body,
-        &self.theme,
-        &rows.into_iter().map(Line::from).collect::<Vec<_>>(),
-      );
     } else {
-      list(
-        frame,
-        body,
-        &self.theme,
-        &rows,
-        self.selected.index.min(rows.len().saturating_sub(1)),
-      );
+      let informative = matches!(self.page, AudioPage::Summary | AudioPage::Devices);
+      let selected = (!informative).then_some(self.selected.index);
+      described_rows(frame, body, &self.theme, &self.rows(), selected);
     }
     if let Some(value) = &self.volume_input {
       let popup = argvus_tui::chrome::centered(area, 48, 7);

@@ -1,6 +1,6 @@
 //! Keyboard and text input: list keys, the action bar, the transaction window, filters, search and number fields.
 
-use super::render::{filters_while_typing, has_action_bar};
+use super::render::filters_while_typing;
 use super::*;
 use crossterm::event::KeyModifiers;
 
@@ -82,7 +82,7 @@ impl PackagesApp {
     if filters_while_typing(self.page) && self.handle_filter_key(key) {
       return false;
     }
-    if has_action_bar(self.page) && self.handle_action_bar(key) {
+    if self.handle_action_bar(key) {
       return false;
     }
     if key == KeyCode::Right && self.open_selected_details() {
@@ -174,69 +174,21 @@ impl PackagesApp {
     }
   }
 
-  /// The action bar under the Update lists: `Tab` moves the focus to its
-  /// buttons and back, `←/→` move between them, `Enter`/`Space` run the
-  /// focused one, and `↑/↓` give the focus back to the list. On the list,
-  /// `→` opens the package details and `←` goes back (D58). `true` when the
-  /// key was consumed.
+  /// The action bar of the page, see [`ActionFocus::handle`]. On the list, `→`
+  /// opens the package details and `←` goes back (D58). Typing on the bar goes
+  /// back to the filter. `true` when the key was consumed.
   pub(super) fn handle_action_bar(&mut self, key: KeyCode) -> bool {
-    let focused = self.actions.cursor().is_some();
-    match key {
-      KeyCode::Left | KeyCode::Right if focused => {
-        let enabled = self.enabled_action_indexes();
-        self.actions.move_by(key == KeyCode::Left, &enabled);
-        true
-      }
-      KeyCode::Tab | KeyCode::BackTab => {
-        let enabled = self.enabled_action_indexes();
-        self.actions.toggle(&enabled);
-        true
-      }
-      KeyCode::Enter | KeyCode::Char(' ') if focused => {
-        self.activate_focused_action();
-        true
-      }
-      KeyCode::Up
-      | KeyCode::Down
-      | KeyCode::PageUp
-      | KeyCode::PageDown
-      | KeyCode::Home
-      | KeyCode::End
-      | KeyCode::Backspace
-      | KeyCode::Char(_)
-        if focused =>
-      {
-        // The list and its filter handle the key itself, below: typing on
-        // the bar goes back to the filter instead of leaving the focus there.
-        self.actions.focus_list();
-        false
-      }
-      _ => false,
+    let rows = self.action_rows();
+    if rows.is_empty() {
+      return false;
     }
-  }
-
-  /// Indexes of the enabled buttons of the Updates action bar.
-  pub(super) fn enabled_action_indexes(&self) -> Vec<usize> {
-    self
-      .update_action_rows()
-      .iter()
-      .enumerate()
-      .filter(|(_, row)| row.is_selectable())
-      .map(|(index, _)| index)
-      .collect()
-  }
-
-  /// Enter/Space on the focused button: runs its row, as Enter on the row would.
-  pub(super) fn activate_focused_action(&mut self) {
-    let rows = self.update_action_rows();
-    let Some(row) = self.actions.cursor().and_then(|index| rows.get(index)) else {
-      return;
-    };
-    if !row.is_selectable() {
-      return;
-    }
-    if let Some(item) = row.id().copied() {
-      self.activate(item);
+    match self.actions.handle(key, &rows) {
+      ActionEvent::None => false,
+      ActionEvent::Moved => true,
+      ActionEvent::Run(item) => {
+        self.activate(item);
+        true
+      }
     }
   }
 

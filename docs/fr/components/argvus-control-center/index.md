@@ -3,6 +3,15 @@ title: Centre de contrôle
 description: Configurez les parties persistantes de votre bureau ARGVUS.
 ---
 
+## Navigation et actions actuelles
+
+L’écran Home présente les destinations regroupées, sans cartes encadrées ni titre distinct. Appuyez sur `/` pour lancer la recherche globale ; le champ apparaît dans la barre de l’écran et les résultats remplacent la page actuelle. Sur Home, les résultats apparaissent après la première lettre. Utilisez `↑`/`↓` pour parcourir les résultats et `Enter` pour ouvrir une destination. About n’est pas inclus dans la recherche globale.
+
+Toutes les pages partagent la même disposition : fil d’Ariane en haut, contenu dans le corps, actions de la page et état dans la bande au-dessus du pied de page, et raccourcis contextuels dans le pied de page. Les actions de page, telles que **Appliquer**, **Enregistrer**, **Mettre à jour** et **Tout mettre à jour**, apparaissent dans cette bande lorsqu’elles sont disponibles. Utilisez `Tab` pour passer du contenu aux actions, `←`/`→` pour choisir une action et `Enter` pour l’exécuter ; `↑`/`↓` revient à la liste. Les actions portant sur un élément restent sur sa ligne ou s’ouvrent après sa sélection. Dans **Packages → Updates**, `Enter` sur un paquet met à jour ce paquet ; **Tout mettre à jour** est une action de page.
+
+About utilise le même cadre, avec son fil d’Ariane et ses raccourcis, des onglets au-dessus d’un séparateur et le document en dessous.
+
+
 Le changement de thème utilise l’image déclarée dans son manifeste.
 Le Centre de Contrôle est l'application de paramètres axée sur le clavier d'ARGVUS. Utilisez-le lorsque vous souhaitez configurer le bureau plutôt que d'effectuer une action ponctuelle.
 
@@ -265,7 +274,7 @@ L’alimentation fournit les pages de contrôle de l’alimentation du système 
 
 La section du système peut exposer des informations de démarrage, des packages, des services, le stockage, des diagnostics, l'administration des utilisateurs/groupes et des informations système. Ce sont des outils administratifs ou de diagnostic ; une page peut être en lecture seule ou nécessiter une autorisation selon l'opération.
 
-**Services** a quatre pages : unités système, unités utilisateur, unités échouées et le journal (Logs). Chaque liste d'unités montre une ligne `Filter:`, que `f` fait défiler, et une boîte `Search:` encadrée, ouverte avec `Ctrl+F`. Chaque unité montre son état Actif et Activé sous forme de points remplis ou vides. Dans Logs, `b` bascule entre le démarrage actuel et le précédent, `u` fait défiler l'unité et `p` fait défiler la priorité ; la ligne `Filter:` montre les valeurs utilisées. `Enter` ouvre une unité ou une entrée du journal.
+**Services** a quatre pages : unités système, unités utilisateur, unités échouées et le journal (Logs). Chaque liste d'unités montre une ligne `Filter:`, que `f` fait défiler, et une boîte `Search:` , ouverte avec `Ctrl+F`. Chaque unité montre son état Actif et Activé sous forme de points remplis ou vides. Dans Logs, `b` bascule entre le démarrage actuel et le précédent, `u` fait défiler l'unité et `p` fait défiler la priorité ; la ligne `Filter:` montre les valeurs utilisées. `Enter` ouvre une unité ou une entrée du journal.
 
 **Services Dev** rapporte trois sources orientées développement sur une page en lecture seule : les services systemd de l'utilisateur actuel, les ports TCP actuellement à l'écoute (`ss`) et les conteneurs en cours d'exécution de tout runtime de conteneur installé (Podman, Docker). Elle n'apparaît sur la grille d'accueil que si au moins l'une de ces sources est disponible sur le système — une machine sans session utilisateur systemd, sans Podman et sans Docker n'affiche pas l'entrée. `r` actualise les trois sources indépendamment, de sorte qu'une source lente ou défaillante (par exemple un runtime de conteneur qui a cessé de répondre) ne bloque pas les autres pour afficher leurs données.
 

@@ -213,7 +213,7 @@ fn p7_amplified_observation_is_preserved_until_an_explicit_bounded_edit() {
 }
 
 #[test]
-fn status_appears_below_footer_without_surface_background() {
+fn status_appears_above_footer_without_surface_background() {
   let mut app = app_with_output(None);
   app.status = Some(StatusMessage {
     kind: StatusKind::Success,
@@ -233,9 +233,9 @@ fn status_appears_below_footer_without_surface_background() {
       .iter()
       .position(|line| line.contains("status marker"))
       .unwrap();
-    assert_eq!(status, height as usize - 2);
+    assert_eq!(status, height as usize - 4);
     assert_eq!(buffer[(1, status as u16)].bg, app.theme.background);
-    assert!(lines[status - 1].contains("Esc"));
+    assert!(lines[status + 2].contains("Esc"));
   }
 }
 

@@ -8,7 +8,12 @@ use std::{
 use argvus_control_center_core::{process::command, sanitize::terminal_text};
 use argvus_i18n::{Lang, tr};
 use argvus_theme::Theme;
-use argvus_tui::page::{list, shell};
+use argvus_tui::{
+  components::{StatusKind, StatusMessage},
+  icons,
+  menu::{self, MenuState, MenuStyle, draw_menu},
+  screen::Screen,
+};
 use crossterm::event::KeyCode;
 use ratatui::{Frame, layout::Rect};
 
@@ -58,59 +63,100 @@ impl Page {
 
   fn rows(self) -> &'static [Row] {
     const ACCESSIBILITY: &[Row] = &[
-      Row {
-        label: "control_center.high_contrast",
-        action: Action::Toggle(Effect::Contrast),
-      },
-      Row {
-        label: "control_center.reduced_motion",
-        action: Action::Toggle(Effect::Motion),
-      },
+      Row::new(
+        icons::CONTRAST,
+        "control_center.high_contrast",
+        Action::Toggle(Effect::Contrast),
+      ),
+      Row::new(
+        icons::ANIMATION,
+        "control_center.reduced_motion",
+        Action::Toggle(Effect::Motion),
+      ),
     ];
     const TOOLS: &[Row] = &[
-      Row {
-        label: "control_center.assistive_reader",
-        action: Action::Section(Page::Reader),
-      },
-      Row {
-        label: "control_center.assistive_speech",
-        action: Action::Section(Page::Speech),
-      },
-      Row {
-        label: "OCR",
-        action: Action::Section(Page::Ocr),
-      },
+      Row::new(
+        icons::SPEAKER,
+        "control_center.assistive_reader",
+        Action::Section(Page::Reader),
+      ),
+      Row::new(
+        icons::MICROPHONE,
+        "control_center.assistive_speech",
+        Action::Section(Page::Speech),
+      ),
+      Row::new(icons::TEXT_EDITOR, "OCR", Action::Section(Page::Ocr)),
     ];
     const READER: &[Row] = &[
       Row::run(
+        icons::SPEAKER,
         "control_center.assistive_reader",
         &["screen-reader", "toggle"],
       ),
-      Row::launch(
+      Row::new(
+        icons::SETTINGS,
         "control_center.assistive_reader_settings",
-        &["screen-reader", "settings"],
+        Action::Launch(&["screen-reader", "settings"]),
       ),
       Row::run(
+        icons::TRANSLATE,
         "control_center.assistive_reader_language",
         &["screen-reader", "language"],
       ),
-      Row::run("Orca · AT-SPI", &["accessibility", "reader"]),
-      Row::run("control_center.status_b853ab", &["screen-reader", "status"]),
+      Row::run(
+        icons::SERVICES,
+        "Orca · AT-SPI",
+        &["accessibility", "reader"],
+      ),
+      Row::run(
+        icons::INFO,
+        "control_center.status_b853ab",
+        &["screen-reader", "status"],
+      ),
     ];
     const OCR: &[Row] = &[
-      Row::launch("control_center.ocr_capture", &["ocr"]),
-      Row {
-        label: "control_center.ocr_language",
-        action: Action::OcrLanguage,
-      },
+      Row::new(
+        icons::IMAGE,
+        "control_center.ocr_capture",
+        Action::Launch(&["ocr"]),
+      ),
+      Row::new(
+        icons::TRANSLATE,
+        "control_center.ocr_language",
+        Action::OcrLanguage,
+      ),
     ];
     const SPEECH: &[Row] = &[
-      Row::run("control_center.assistive_speech", &["dictation", "toggle"]),
-      Row::run("control_center.cancel", &["dictation", "cancel"]),
-      Row::run("Whisper · auto", &["dictation", "language", "auto"]),
-      Row::run("Whisper · en", &["dictation", "language", "en"]),
-      Row::run("Whisper · pt", &["dictation", "language", "pt"]),
-      Row::run("control_center.status_b853ab", &["dictation", "status"]),
+      Row::run(
+        icons::MICROPHONE,
+        "control_center.assistive_speech",
+        &["dictation", "toggle"],
+      ),
+      Row::run(
+        icons::CANCEL,
+        "control_center.cancel",
+        &["dictation", "cancel"],
+      ),
+      Row::run(
+        icons::TRANSLATE,
+        "Whisper · auto",
+        &["dictation", "language", "auto"],
+      ),
+      Row::run(
+        icons::TRANSLATE,
+        "Whisper · en",
+        &["dictation", "language", "en"],
+      ),
+      Row::run(
+        icons::TRANSLATE,
+        "Whisper · pt",
+        &["dictation", "language", "pt"],
+      ),
+      Row::run(
+        icons::INFO,
+        "control_center.status_b853ab",
+        &["dictation", "status"],
+      ),
     ];
     match self {
       Self::Accessibility => ACCESSIBILITY,
@@ -132,22 +178,30 @@ enum Action {
 }
 
 struct Row {
+  icon: &'static str,
   label: &'static str,
   action: Action,
 }
 
 impl Row {
-  const fn run(label: &'static str, args: &'static [&'static str]) -> Self {
+  const fn new(icon: &'static str, label: &'static str, action: Action) -> Self {
     Self {
+      icon,
       label,
-      action: Action::Run(args),
+      action,
     }
   }
 
-  const fn launch(label: &'static str, args: &'static [&'static str]) -> Self {
-    Self {
-      label,
-      action: Action::Launch(args),
+  const fn run(icon: &'static str, label: &'static str, args: &'static [&'static str]) -> Self {
+    Self::new(icon, label, Action::Run(args))
+  }
+
+  /// The label is a translation key or a product name.
+  fn label(&self, lang: Lang) -> &'static str {
+    if self.label.starts_with("control_center.") {
+      tr(lang, self.label)
+    } else {
+      self.label
     }
   }
 }
@@ -236,6 +290,8 @@ pub(crate) struct Menu {
   ocr_saving: bool,
   ocr_status: Option<&'static str>,
   ocr_area: Rect,
+  /// First row shown in `ocr_area`.
+  ocr_offset: usize,
 }
 
 impl Menu {
@@ -347,12 +403,7 @@ impl Menu {
     } else {
       Page::Ocr.rows().len()
     };
-    let height = usize::from(self.ocr_area.height).max(1);
-    let offset = self
-      .selected
-      .saturating_sub(height - 1)
-      .min(count.saturating_sub(height));
-    let index = offset + usize::from(row - self.ocr_area.y);
+    let index = self.ocr_offset + usize::from(row - self.ocr_area.y);
     if index < count {
       self.selected = index;
       self.handle(Page::AssistiveTools, KeyCode::Enter);
@@ -534,117 +585,100 @@ impl Menu {
     area: Rect,
   ) {
     let page = self.current_page(page);
-    let breadcrumb = page.breadcrumb(lang);
-    if matches!(page, Page::Ocr) {
-      use argvus_tui::{
-        components::{StatusKind, StatusMessage},
-        page::{PageStatus, shell_with_status},
-      };
-      let language_label = tr(lang, "control_center.ocr_language");
-      let status_key = if self.ocr_job.is_some() {
-        Some(if self.ocr_saving {
-          "control_center.ocr_saving"
-        } else {
-          "control_center.loading"
-        })
-      } else {
-        self.ocr_status
-      };
-      let status = status_key
-        .map(|key| tr(lang, key))
-        .or_else(|| (!self.status.is_empty()).then_some(self.status.as_str()))
-        .map(|message| StatusMessage {
-          kind: StatusKind::Info,
-          text: message.to_owned(),
-        });
-      let breadcrumb = if self.ocr_choice {
-        format!("{breadcrumb} > {language_label}")
-      } else {
-        breadcrumb
-      };
-      let body = shell_with_status(
-        frame,
-        area,
-        theme,
-        lang,
-        &breadcrumb,
-        tr(lang, "control_center.navigate_enter_open_esc_back_help"),
-        PageStatus {
-          message: status.as_ref(),
-          admin_required: false,
-        },
-      );
+    let is_ocr = matches!(page, Page::Ocr);
+    let mut path = page.breadcrumb(lang);
+    if is_ocr && self.ocr_choice {
+      path = format!("{path} > {}", tr(lang, "control_center.ocr_language"));
+    }
+    let status = self.status_message(page, lang);
+    let hints = if matches!(page, Page::Accessibility) {
+      "control_center.navigate_enter_space_toggle_esc_back_help"
+    } else {
+      "control_center.navigate_enter_open_esc_back_help"
+    };
+    let body = Screen::new(theme, lang, &path, tr(lang, hints))
+      .status(status.as_ref())
+      .draw(frame, area)
+      .body;
+    let rows = self.menu_rows(page, lang);
+    let mut menu = MenuState::default();
+    menu.select(&rows, &self.selected);
+    let style = MenuStyle {
+      icons: argvus_control_center_core::config::AppConfig::icons_enabled(),
+    };
+    draw_menu(frame, body, theme, &rows, &mut menu, style);
+    if is_ocr {
       self.ocr_area = body;
-      let mut rows = Vec::new();
-      if self.ocr_choice {
-        if let Some(status) = &self.ocr {
-          rows.extend(status.installed.iter().map(|code| {
-            let mark = if status.effective.as_ref() == Some(code) {
-              "✓"
-            } else {
-              " "
-            };
-            format!("{mark} {}", ocr_language_label(lang, code))
-          }));
-        }
-      } else {
-        let capture = tr(lang, "control_center.ocr_capture");
-        let shortcut = self
-          .ocr
-          .as_ref()
-          .and_then(|state| state.shortcut.as_deref());
-        rows
-          .push(shortcut.map_or_else(|| capture.to_owned(), |keys| format!("{capture} · {keys}")));
+      self.ocr_offset = menu.offset();
+    }
+  }
+
+  /// What the page is doing or the result of its last action.
+  fn status_message(&self, page: Page, lang: Lang) -> Option<StatusMessage> {
+    let text = match page {
+      Page::Ocr if self.ocr_saving => tr(lang, "control_center.ocr_saving"),
+      Page::Ocr if self.ocr_job.is_some() => tr(lang, "control_center.loading"),
+      Page::Ocr => self.ocr_status.map_or(&*self.status, |key| tr(lang, key)),
+      Page::Accessibility if self.effects.iter().any(|state| state.pending.is_some()) => {
+        tr(lang, "control_center.loading")
+      }
+      Page::Accessibility if !self.effect_status.is_empty() => &self.effect_status,
+      _ => &self.status,
+    };
+    (!text.is_empty()).then(|| StatusMessage {
+      kind: StatusKind::Info,
+      text: text.to_owned(),
+    })
+  }
+
+  /// The rows of the page; each id is the position that `selected` holds.
+  fn menu_rows(&self, page: Page, lang: Lang) -> Vec<menu::Row<usize>> {
+    if matches!(page, Page::Ocr) && self.ocr_choice {
+      let Some(status) = &self.ocr else {
+        return Vec::new();
+      };
+      return status
+        .installed
+        .iter()
+        .enumerate()
+        .map(|(index, code)| {
+          let current = status.effective.as_ref() == Some(code);
+          menu::Row::choice(index, ocr_language_label(lang, code), current)
+        })
+        .collect();
+    }
+    page
+      .rows()
+      .iter()
+      .enumerate()
+      .map(|(index, row)| self.menu_row(index, row, lang))
+      .collect()
+  }
+
+  fn menu_row(&self, index: usize, row: &Row, lang: Lang) -> menu::Row<usize> {
+    let label = row.label(lang);
+    let menu_row = match row.action {
+      Action::Section(_) => menu::Row::submenu(index, label),
+      Action::OcrLanguage => {
         let code = self
           .ocr
           .as_ref()
           .and_then(|state| state.effective.as_ref().or(state.saved.as_ref()));
-        rows.push(code.map_or_else(
-          || language_label.to_owned(),
-          |code| format!("{language_label} · {}", ocr_language_label(lang, code)),
-        ));
+        let language = code.map(|code| ocr_language_label(lang, code));
+        menu::Row::submenu(index, label).detail(language.unwrap_or_default())
       }
-      list(frame, body, theme, &rows, self.selected);
-      return;
-    }
-    let hint = if matches!(page, Page::Accessibility)
-      && self.effects.iter().any(|state| state.pending.is_some())
-    {
-      tr(lang, "control_center.loading")
-    } else if matches!(page, Page::Accessibility) && !self.effect_status.is_empty() {
-      &self.effect_status
-    } else if matches!(page, Page::Accessibility) && self.status.is_empty() {
-      tr(
-        lang,
-        "control_center.navigate_enter_space_toggle_esc_back_help",
-      )
-    } else if self.status.is_empty() {
-      tr(lang, "control_center.navigate_enter_open_esc_back_help")
-    } else {
-      &self.status
+      // Until the state is read, the row does not claim to be on or off.
+      Action::Toggle(effect) => match self.effects[effect as usize].enabled {
+        Some(enabled) => menu::Row::toggle(index, label, enabled),
+        None => menu::Row::action(index, label),
+      },
+      Action::Launch(["ocr"]) => {
+        let shortcut = self.ocr.as_ref().and_then(|state| state.shortcut.clone());
+        menu::Row::action(index, label).detail(shortcut.unwrap_or_default())
+      }
+      Action::Run(_) | Action::Launch(_) => menu::Row::action(index, label),
     };
-    let body = shell(frame, area, theme, lang, &breadcrumb, hint);
-    let rows = page
-      .rows()
-      .iter()
-      .map(|row| {
-        let label = if row.label.starts_with("control_center.") {
-          tr(lang, row.label)
-        } else {
-          row.label
-        };
-        let enabled = match row.action {
-          Action::Toggle(effect) => self.effects[effect as usize].enabled,
-          _ => None,
-        };
-        match enabled {
-          Some(true) => format!("[x] {label}"),
-          Some(false) => format!("[ ] {label}"),
-          None => format!("  {label}"),
-        }
-      })
-      .collect::<Vec<_>>();
-    list(frame, body, theme, &rows, self.selected);
+    menu_row.icon(row.icon)
   }
 }
 
@@ -786,10 +820,7 @@ mod tests {
   fn checkboxes_render_independent_states() {
     let lang = Lang::for_locale("en-US");
     let theme = Theme::load();
-    for (enabled, contrast, motion) in [
-      (true, "[x] High Contrast", "[ ] Reduce Motion"),
-      (false, "[ ] High Contrast", "[x] Reduce Motion"),
-    ] {
+    for (enabled, contrast, motion) in [(true, "[x]", "[ ]"), (false, "[ ]", "[x]")] {
       let mut menu = Menu::default();
       menu.effects[Effect::Contrast as usize].enabled = Some(enabled);
       menu.effects[Effect::Motion as usize].enabled = Some(!enabled);
@@ -798,15 +829,20 @@ mod tests {
       terminal
         .draw(|frame| menu.draw(Page::Accessibility, frame, lang, &theme, frame.area()))
         .unwrap();
-      let screen: String = terminal
+      let lines: Vec<String> = terminal
         .backend()
         .buffer()
         .content()
-        .iter()
-        .map(|cell| cell.symbol())
+        .chunks(100)
+        .map(|line| line.iter().map(|cell| cell.symbol()).collect())
         .collect();
-      assert!(screen.contains(contrast));
-      assert!(screen.contains(motion));
+      let shows = |mark: &str, label: &str| {
+        lines
+          .iter()
+          .any(|line| line.contains(mark) && line.contains(label))
+      };
+      assert!(shows(contrast, "High Contrast"));
+      assert!(shows(motion, "Reduce Motion"));
     }
   }
 

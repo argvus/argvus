@@ -17,7 +17,8 @@ use argvus_tui::{
     ConfirmationDialog, ConfirmationOutcome, ConfirmationState, StatusKind, StatusMessage,
     draw_confirmation,
   },
-  page::{Selection, list, readonly},
+  page::{Selection, described_rows},
+  screen::Screen,
 };
 use crossterm::event::KeyCode;
 use ratatui::{

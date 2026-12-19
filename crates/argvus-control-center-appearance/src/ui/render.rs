@@ -11,7 +11,11 @@ impl AppearanceApp {
     if self.confirm.is_some() {
       return confirm_hints(self.lang);
     }
+    if self.actions.cursor().is_some() {
+      return action_bar_hints(self.lang);
+    }
     match self.page {
+      AppearancePage::Icons => self.icon_hints(),
       AppearancePage::AccentEdit => [
         ("#/0-9/A-F", label("control_center.hex_color")),
         ("Enter", label("control_center.apply")),
@@ -55,6 +59,9 @@ impl AppearanceApp {
         {
           extra.push(("⇧↑/⇧↓", label("control_center.move_block")));
         }
+        if !enabled_indexes(&self.action_rows()).is_empty() {
+          extra.push(("Tab", label("control_center.actions")));
+        }
         hints(
           self.lang,
           &HintContext {
@@ -82,31 +89,36 @@ impl AppearanceApp {
     let rows = self.rows();
     self.menu.normalize(&rows);
     let icons_page = self.page == AppearancePage::Icons;
-    let hints = if icons_page {
-      self.icon_hints()
-    } else {
-      self.hints(&rows)
-    };
+    let hints = self.hints(&rows);
     let loading = self.status_loading.then(|| StatusMessage {
       kind: StatusKind::Info,
       text: tr(self.lang, "control_center.loading_appearance").into(),
     });
-    let area = argvus_tui::page::shell_with_status(
-      frame,
-      area,
-      &self.theme,
-      self.lang,
-      &self.breadcrumb(),
-      &hints,
-      argvus_tui::page::PageStatus {
-        message: loading.as_ref().or(self.status.as_ref()),
-        admin_required: false,
-      },
-    );
+    let breadcrumb = self.breadcrumb();
+    let filter = icons_page.then(|| Filter {
+      label: tr(self.lang, "control_center.filter"),
+      query: &self.icon_search,
+      focused: self.icon_searching,
+      cursor: None,
+    });
+    let actions = self.action_rows();
+    let buttons: Vec<ActionButton> = actions.iter().map(ActionButton::from_row).collect();
+    let pending = if actions.iter().any(Row::is_enabled) {
+      tr(self.lang, "control_center.draft_changed")
+    } else {
+      ""
+    };
+    let areas = Screen::new(&self.theme, self.lang, &breadcrumb, &hints)
+      .context(pending)
+      .filter(filter)
+      .actions(&buttons, self.actions.cursor())
+      .status(loading.as_ref().or(self.status.as_ref()))
+      .draw(frame, area);
+    self.filter_area = areas.filter;
+    let area = areas.body;
     match self.page {
       AppearancePage::AccentEdit => self.draw_accent_editor(frame, area),
       AppearancePage::Prompt { goal } => self.draw_prompt(frame, area, goal),
-      AppearancePage::Icons => self.draw_icons(frame, area, &rows),
       _ => {
         self.list_height = area.height;
         draw_menu(

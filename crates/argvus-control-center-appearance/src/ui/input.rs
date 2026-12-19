@@ -51,6 +51,17 @@ impl AppearanceApp {
       }
       return false;
     }
+    match self.actions.handle(key, &self.action_rows()) {
+      ActionEvent::None => {}
+      ActionEvent::Moved => return false,
+      ActionEvent::Run(item) => {
+        // As for the list, nothing runs while a load or an action does.
+        if self.job.is_none() && self.action.is_none() {
+          self.activate(item);
+        }
+        return false;
+      }
+    }
     let rows = self.rows();
     let mut menu = self.menu;
     menu.normalize(&rows);

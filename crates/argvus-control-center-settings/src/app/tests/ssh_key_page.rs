@@ -118,7 +118,7 @@ fn ssh_keys_action_bar_holds_refresh_and_unload_all() {
     available: true,
     entries: vec![ssh_key_entry("alpha", AgentState::Loaded)],
   };
-  assert!(app.has_action_bar());
+  assert!(app.arrows_reach_actions());
   let actions: Vec<Option<Item>> = app
     .action_rows()
     .iter()

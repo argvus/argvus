@@ -12,14 +12,17 @@ use argvus_i18n::{Lang, tr};
 use argvus_theme::Theme;
 use argvus_tui::{
   components::{StatusKind, StatusMessage},
-  page::{list, readonly},
+  icons,
+  menu::{MenuState, MenuStyle, Row, draw_menu},
+  screen::Screen,
 };
 use crossterm::event::KeyCode;
 use ratatui::Frame;
-use ratatui::layout::{Constraint, Layout};
-use ratatui::text::Line;
 
 type ConfigOperation = Arc<dyn PrivilegedOperation>;
+
+/// The only row with a value, which `←/→` adjust.
+const TRANSPARENCY_ROW: usize = 1;
 
 /// The ARGVUS Control Center configuration screen. Hosts the option that
 /// enables/disables the decorative icons across the whole layout plus the
@@ -94,19 +97,16 @@ impl ConfigApp {
     }
   }
 
-  pub fn rows(&self) -> Vec<String> {
+  pub fn rows(&self) -> Vec<Row<usize>> {
     vec![
-      format!(
-        "[{}] {}",
-        checkbox(self.icons),
-        tr(self.lang, "control_center.icons")
-      ),
-      format!(
-        "[{}] {} {}%",
-        checkbox(self.transparency),
+      Row::toggle(0, tr(self.lang, "control_center.icons"), self.icons).icon(icons::STAR),
+      Row::toggle(
+        TRANSPARENCY_ROW,
         tr(self.lang, "control_center.control_center_transparency"),
-        self.transparency_value
-      ),
+        self.transparency,
+      )
+      .icon(icons::OPACITY)
+      .detail(format!("{}%", self.transparency_value)),
     ]
   }
 
@@ -121,7 +121,11 @@ impl ConfigApp {
   pub fn footer_hints(&self) -> &'static str {
     tr(
       self.lang,
-      "control_center.navigate_enter_space_toggle_left_right_value_esc_back_help",
+      if self.selected == TRANSPARENCY_ROW {
+        "control_center.navigate_enter_space_toggle_left_right_value_esc_back_help"
+      } else {
+        "control_center.navigate_enter_space_toggle_esc_back_help"
+      },
     )
   }
 
@@ -331,44 +335,18 @@ impl ConfigApp {
   }
 
   pub fn draw_in(&self, frame: &mut Frame, area: ratatui::layout::Rect) {
-    let body = argvus_tui::page::shell_with_status(
-      frame,
-      area,
-      &self.theme,
-      self.lang,
-      &self.breadcrumb(),
-      self.footer_hints(),
-      argvus_tui::page::PageStatus {
-        message: self.status.as_ref(),
-        admin_required: false,
-      },
-    );
-    let body = argvus_tui::page::admin_warning_top(frame, body, &self.theme, self.lang, true);
-    let split = Layout::vertical([Constraint::Length(1), Constraint::Min(1)]).split(body);
-    readonly(
-      frame,
-      split[0],
-      &self.theme,
-      &[Line::from(format!(
-        "  {}",
-        tr(self.lang, "control_center.style")
-      ))],
-    );
+    let path = self.breadcrumb();
+    let body = Screen::new(&self.theme, self.lang, &path, self.footer_hints())
+      .admin(true)
+      .status(self.status.as_ref())
+      .draw(frame, area)
+      .body;
     let rows = self.rows();
-    list(
-      frame,
-      split[1],
-      &self.theme,
-      &rows,
-      self.selected.min(rows.len().saturating_sub(1)),
-    );
+    let mut menu = MenuState::default();
+    menu.select(&rows, &self.selected);
+    let style = MenuStyle { icons: self.icons };
+    draw_menu(frame, body, &self.theme, &rows, &mut menu, style);
   }
-}
-
-/// Renders the checkbox glyph for `enabled`.
-fn checkbox(enabled: bool) -> &'static str {
-  // Same `[x]` / `[ ]` convention used by every selection list in the Control Center.
-  if enabled { "x" } else { " " }
 }
 
 /// Reads the Control Center effect keys from argvus-config in a best-effort

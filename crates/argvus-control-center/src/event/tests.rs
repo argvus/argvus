@@ -196,18 +196,20 @@ fn global_language_search_opens_the_preferences_language_page() {
 }
 
 #[test]
-fn clicking_home_search_field_focuses_global_search() {
+fn clicking_the_home_search_shortcut_focuses_global_search() {
   let mut app = App::new(InitialRoute::Home);
   let mut terminal = ratatui::Terminal::new(ratatui::backend::TestBackend::new(90, 32)).unwrap();
   terminal
     .draw(|frame| crate::ui::draw(&mut app, frame))
     .unwrap();
+  let shortcut = app.search_area;
+  assert!(!shortcut.is_empty());
   handle(
     &mut app,
     Event::Mouse(crossterm::event::MouseEvent {
       kind: MouseEventKind::Down(MouseButton::Left),
-      column: 10,
-      row: 3,
+      column: shortcut.x,
+      row: shortcut.y,
       modifiers: KeyModifiers::NONE,
     }),
   );
