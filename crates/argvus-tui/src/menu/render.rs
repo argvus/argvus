@@ -273,23 +273,40 @@ fn row_line<Id>(
   } else {
     base
   };
-  let spans = if right_to_left {
+  let marker_style = if crate::screen::control_center_controls()
+    && matches!(row.kind(), RowKind::Toggle { on: true })
+    && !is_selected
+    && row.is_selectable()
+  {
+    base.fg(theme.accent)
+  } else {
+    base
+  };
+  let prefix_spans = [
+    Span::styled(format!(" {cursor} {mark}"), base),
+    Span::styled(marker, marker_style),
+    Span::styled(icon, base),
+  ];
+  let mut spans = if right_to_left {
     vec![
       Span::styled(suffix, base),
       Span::styled(detail, detail_style),
       Span::styled(" ".repeat(padding), base),
       Span::styled(label, base),
-      Span::styled(prefix, base),
     ]
   } else {
     vec![
-      Span::styled(prefix, base),
       Span::styled(label, base),
       Span::styled(" ".repeat(padding), base),
       Span::styled(detail, detail_style),
       Span::styled(suffix, base),
     ]
   };
+  if right_to_left {
+    spans.extend(prefix_spans);
+  } else {
+    spans.splice(0..0, prefix_spans);
+  }
   Line::from(spans).style(base)
 }
 
@@ -385,6 +402,8 @@ fn marker_cell(kind: RowKind, width: usize) -> String {
     return String::new();
   }
   let marker = match kind {
+    RowKind::Toggle { on: true } if crate::screen::control_center_controls() => "🗹",
+    RowKind::Toggle { on: false } if crate::screen::control_center_controls() => "囗",
     RowKind::Toggle { on: true } => TOGGLE_ON,
     RowKind::Toggle { on: false } => TOGGLE_OFF,
     RowKind::Choice { current: true } => CHOICE_CURRENT,

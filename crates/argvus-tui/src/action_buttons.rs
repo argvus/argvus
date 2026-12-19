@@ -83,11 +83,27 @@ impl ActionButton {
     } else {
       ActionButtonKind::Primary
     };
-    Self::new("", row.label(), "", kind)
+    Self::new(
+      if crate::screen::control_center_controls() {
+        row.icon_glyph().unwrap_or("")
+      } else {
+        ""
+      },
+      row.label(),
+      "",
+      kind,
+    )
   }
 
   /// Text inside the brackets: the label, after its icon when there is one.
   fn caption(&self) -> String {
+    if crate::screen::control_center_controls() {
+      return if self.icon.is_empty() {
+        format!("  {}  ", self.label)
+      } else {
+        format!("  {} {}  ", self.icon, self.label)
+      };
+    }
     if self.icon.is_empty() {
       format!("[ {} ]", self.label)
     } else {
@@ -369,7 +385,14 @@ fn draw_bar(
       line_width += BUTTON_GAP;
     }
 
-    let button_style = style_for(button, index == selected, theme);
+    let featured = crate::screen::control_center_controls()
+      && selected == usize::MAX
+      && index == 0
+      && button.kind == ActionButtonKind::Primary;
+    let mut button_style = style_for(button, index == selected || featured, theme);
+    if crate::screen::control_center_controls() && index != selected && !featured {
+      button_style = button_style.bg(theme.surface);
+    }
 
     current.push(Span::styled(button_display, button_style));
     if !button.shortcut.is_empty() {

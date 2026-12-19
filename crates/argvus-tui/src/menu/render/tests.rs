@@ -250,3 +250,21 @@ fn fits_80_columns_without_overflow() {
     "right margin stays free: {submenu:?}"
   );
 }
+
+#[test]
+fn control_center_checkbox_states_have_the_same_label_alignment() {
+  let rows = [
+    Row::toggle(1u8, "First", true),
+    Row::toggle(2, "Other", false),
+  ];
+  for icons in [false, true] {
+    let lines = crate::screen::with_control_center_controls(|| {
+      render(&rows, &mut MenuState::default(), 32, 2, icons)
+    });
+    assert!(lines[0].contains("🗹"));
+    assert!(lines[1].contains("囗"));
+    let first = lines[0].split_once("First").unwrap().0;
+    let other = lines[1].split_once("Other").unwrap().0;
+    assert_eq!(first.chars().count(), other.chars().count());
+  }
+}

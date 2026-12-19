@@ -220,19 +220,7 @@ pub fn draw_confirmation(
     (message_rows.saturating_add(5).max(9) as u16).min(area.height),
   );
   frame.render_widget(Clear, popup);
-  let selected = |label: &str, active: bool| {
-    if active {
-      Span::styled(
-        format!("[ {label} ]"),
-        Style::new()
-          .fg(theme.selected_foreground)
-          .bg(theme.selected_background)
-          .add_modifier(Modifier::BOLD),
-      )
-    } else {
-      Span::styled(format!("[ {label} ]"), Style::new().fg(theme.accent))
-    }
-  };
+  let selected = |label: &str, active: bool| choice_button(label, active, theme);
   let mut lines = vec![Line::from("")];
   lines.extend(message_lines);
   lines.push(Line::from(""));
@@ -253,6 +241,35 @@ pub fn draw_confirmation(
       ),
     popup,
   );
+}
+
+/// Visual button shared by confirmations and pairing prompts.
+pub fn choice_button(label: &str, active: bool, theme: &Theme) -> Span<'static> {
+  let modern = crate::screen::control_center_controls();
+  let caption = if modern {
+    format!("  {label}  ")
+  } else {
+    format!("[ {label} ]")
+  };
+
+  if active {
+    Span::styled(
+      caption,
+      Style::new()
+        .fg(theme.selected_foreground)
+        .bg(theme.selected_background)
+        .add_modifier(Modifier::BOLD),
+    )
+  } else {
+    Span::styled(
+      caption,
+      if modern {
+        Style::new().fg(theme.accent).bg(theme.surface)
+      } else {
+        Style::new().fg(theme.accent)
+      },
+    )
+  }
 }
 
 #[cfg(test)]

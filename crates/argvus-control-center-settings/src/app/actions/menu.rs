@@ -517,13 +517,17 @@ impl App {
         let ready = !self.admin.busy();
         vec![
           Row::action(Item::SaveFirewall, tr(self.lang, "control_center.save"))
+            .icon("✓")
             .enabled(ready && self.admin.firewall_draft_changed()),
           Row::action(
             Item::DiscardFirewall,
             tr(self.lang, "control_center.cancel"),
           )
+          .icon("×")
           .enabled(ready && self.admin.firewall_draft_changed()),
-          Row::action(Item::ApplyRules, tr(self.lang, "control_center.restart")).enabled(ready),
+          Row::action(Item::ApplyRules, tr(self.lang, "control_center.restart"))
+            .icon("↻")
+            .enabled(ready),
         ]
       }
       Page::CustomShortcut => self.custom_shortcut_action_rows(),

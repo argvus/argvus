@@ -138,19 +138,8 @@ impl BluetoothApp {
 
   pub(super) fn draw_agent_prompt(&self, f: &mut Frame, prompt: &AgentPrompt) {
     let device_name = prompt.device();
-    let selected = |label: &str, active: bool| {
-      if active {
-        Span::styled(
-          format!("[ {label} ]"),
-          Style::new()
-            .fg(self.theme.selected_foreground)
-            .bg(self.theme.selected_background)
-            .add_modifier(Modifier::BOLD),
-        )
-      } else {
-        Span::styled(format!("[ {label} ]"), Style::new().fg(self.theme.accent))
-      }
-    };
+    let selected =
+      |label: &str, active| argvus_tui::components::choice_button(label, active, &self.theme);
     let input_line = |label: &str, value: &str| {
       Line::from(vec![
         Span::styled(format!("{label} "), Style::new().fg(self.theme.muted)),

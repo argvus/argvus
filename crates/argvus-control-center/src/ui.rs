@@ -22,6 +22,10 @@ use crate::home::{HomeCategory, HomeDestination, HomeRow};
 const HOME_COLUMN_GAP: u16 = 3;
 
 pub fn draw(app: &mut App, frame: &mut Frame) {
+  screen::with_control_center_controls(|| draw_content(app, frame));
+}
+
+fn draw_content(app: &mut App, frame: &mut Frame) {
   argvus_tui::menu::set_right_to_left(
     app.lang.direction() == argvus_i18n::TextDirection::RightToLeft,
   );
@@ -781,7 +785,7 @@ mod tests {
       .collect::<String>();
     assert!(text.contains("ARGVUS"));
     assert!(text.contains("Style"));
-    assert!(text.contains("[x]") || text.contains("[ ]"));
+    assert!(text.contains("🗹") || text.contains("囗"));
     assert!(text.contains("Icons"));
   }
 

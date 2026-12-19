@@ -50,6 +50,26 @@ const MINIMUM_BODY_HEIGHT: u16 = 3;
 const FOOTER_GAP: usize = 3;
 const FOOTER_NARROW_GAP: usize = 2;
 
+thread_local! {
+  static CONTROL_CENTER_CONTROLS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Draw all controls in this frame using the Control Center's theme.
+pub fn with_control_center_controls<T>(draw: impl FnOnce() -> T) -> T {
+  struct Restore(bool);
+  impl Drop for Restore {
+    fn drop(&mut self) {
+      CONTROL_CENTER_CONTROLS.set(self.0);
+    }
+  }
+  let _restore = Restore(CONTROL_CENTER_CONTROLS.replace(true));
+  draw()
+}
+
+pub(crate) fn control_center_controls() -> bool {
+  CONTROL_CENTER_CONTROLS.get()
+}
+
 /// The global search, which belongs to the application and not to the page.
 #[derive(Debug, Clone, Default)]
 pub struct GlobalSearch {
