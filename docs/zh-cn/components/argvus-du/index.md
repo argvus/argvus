@@ -12,3 +12,5 @@ argvus du
 使用 Tab 键或箭头键在目录、选项和操作之间移动。图表、百分比、深色配色方案和目录优先排序默认启用。其余的扫描和显示选项可以在选择 **Analyze** 之前切换。在结果界面中，使用 ncdu 的键盘控制；`q` 返回表单，`Esc` 停止扫描。按 `d` 可删除选定的文件或目录。ncdu 会要求确认；删除是永久性的，并使用当前用户的权限。不会请求提升权限。
 
 外部界面遵循活动的 ARGVUS 主题和区域设置。需要 Kitty 和 ncdu；`argvus-devtools` 软件包提供 ncdu。如果缺少 Kitty 或 ncdu，应用程序会报告缺失的依赖项。
+
+The form uses one outlined panel with Browse beside the path, six checkbox options, and Analyze at the bottom. Results appear in a separate section with the same ncdu view. Tab and Shift+Tab cycle through the path, Browse, options, and Analyze; the focused control is visibly highlighted.

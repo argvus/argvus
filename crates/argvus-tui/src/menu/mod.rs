@@ -10,7 +10,9 @@ mod row;
 mod state;
 mod table;
 
-pub use render::{MenuStyle, draw_menu, draw_table, is_right_to_left, set_right_to_left};
+pub use render::{
+  MenuStyle, checkbox_mark, draw_menu, draw_table, is_right_to_left, set_right_to_left,
+};
 pub use row::{Emphasis, Row, RowKind, draft_actions};
 pub use state::{MenuEvent, MenuState};
 pub use table::{Column, ColumnAlign, TableHeader};

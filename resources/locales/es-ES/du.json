@@ -6,8 +6,8 @@
   "analyze": "Analizar",
   "initial": "Seleccione Analizar para escanear el directorio",
   "small": "Amplíe el terminal al menos a 40 × 22. Sale Esc.",
-  "footer_main": "Tab: siguiente • flechas: mover • Enter: seleccionar • Esc: salir",
-  "footer_results": "Esc: volver • d: eliminar • q: salir",
+  "footer_main": "Tab: siguiente  Shift+Tab: anterior  flechas: mover  Enter: seleccionar  Esc: salir",
+  "footer_results": "Esc: volver  d: eliminar  q: volver al formulario",
   "stopped": "Análisis detenido",
   "empty": "Enter un directorio",
   "not_directory": "La ruta no es un directorio",
@@ -27,6 +27,6 @@
   "option_apparent_size": "Mostrar tamaño aparente",
   "option_si": "Usa unidades decimales",
   "option_itemcount": "Mostrar recuentos de artículos",
-  "picker_help": "Space: seleccionar directorio actual • q / Esc: cancelar",
+  "picker_help": "Space: seleccionar directorio actual  q / Esc: cancelar",
   "manager_no_selection": "El administrador de archivos no puede devolver un directorio; ingrese la ruta manualmente"
 }

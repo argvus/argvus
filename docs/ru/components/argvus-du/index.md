@@ -12,3 +12,5 @@ argvus du
 Используйте Tab или клавиши со стрелками для перемещения между каталогом, параметрами и действиями. График, процент, темная цветовая схема и сортировка с каталогами в начале включены по умолчанию. Остальные параметры сканирования и отображения можно переключить перед выбором **Анализировать**. В Результатах используйте клавиатурные команды ncdu; `q` возвращается к форме, а `Esc` останавливает сканирование. Нажмите `d`, чтобы удалить выбранный файл или каталог. ncdu запрашивает подтверждение; удаление является постоянным и использует разрешения текущего пользователя. Повышенные привилегии не требуются.
 
 Внешний интерфейс следует активной теме ARGVUS и локали. Kitty и ncdu необходимы; пакет `argvus-devtools` предоставляет ncdu. Если Kitty или ncdu отсутствуют, приложение сообщает о недостающей зависимости.
+
+The form uses one outlined panel with Browse beside the path, six checkbox options, and Analyze at the bottom. Results appear in a separate section with the same ncdu view. Tab and Shift+Tab cycle through the path, Browse, options, and Analyze; the focused control is visibly highlighted.

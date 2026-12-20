@@ -6,8 +6,8 @@
   "analyze": "Analizzare",
   "initial": "Selezionare Analizza per eseguire la scansione della directory",
   "small": "Ingrandisce il terminale ad almeno 40 × 22. Esc esce.",
-  "footer_main": "Tab: successivo • frecce: sposta • Enter: seleziona • Esc: esci",
-  "footer_results": "Esc: indietro • d: cancella • q: esci",
+  "footer_main": "Tab: successivo  Shift+Tab: precedente  frecce: sposta  Enter: seleziona  Esc: esci",
+  "footer_results": "Esc: indietro  d: elimina  q: torna al modulo",
   "stopped": "L'analisi si fermò",
   "empty": "Enter una directory",
   "not_directory": "Il percorso non è una directory",
@@ -27,6 +27,6 @@
   "option_apparent_size": "Mostra la dimensione apparente",
   "option_si": "Utilizza unità decimali",
   "option_itemcount": "Mostra il conteggio degli articoli",
-  "picker_help": "Space: seleziona la directory corrente • q / Esc: annulla",
+  "picker_help": "Space: seleziona la directory corrente  q / Esc: annulla",
   "manager_no_selection": "Il file manager non può restituire una directory; inserire il percorso manualmente"
 }

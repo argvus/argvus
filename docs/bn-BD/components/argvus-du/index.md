@@ -14,3 +14,5 @@ argvus du
 ডিরেক্টরি, বিকল্প এবং ক্রিয়াগুলির মধ্যে সরাতে ট্যাব বা তীর কীগুলি ব্যবহার করুন৷ গ্রাফ, শতাংশ, গাঢ় রঙের স্কিম এবং ডিরেক্টরি-প্রথম অর্ডার ডিফল্টরূপে সক্রিয় করা হয়। **বিশ্লেষণ** নির্বাচন করার আগে অবশিষ্ট স্ক্যান এবং প্রদর্শন বিকল্পগুলি টগল করা যেতে পারে। ফলাফলে, ncdu এর কীবোর্ড নিয়ন্ত্রণ ব্যবহার করুন; `q ` ফর্মে ফিরে আসে এবং ` Esc ` স্ক্যান বন্ধ করে দেয়। নির্বাচিত ফাইল বা ডিরেক্টরি মুছে ফেলতে ` d` টিপুন। ncdu নিশ্চিতকরণের জন্য জিজ্ঞাসা করে; মুছে ফেলা স্থায়ী এবং বর্তমান ব্যবহারকারীর অনুমতি ব্যবহার করে। কোন উন্নত বিশেষাধিকার অনুরোধ করা হয় না.
 
 বাইরের ইন্টারফেস সক্রিয় ARGVUS থিম এবং লোকেল অনুসরণ করে। কিটি এবং ncdu প্রয়োজন; `argvus-devtools` প্যাকেজ ncdu প্রদান করে। কিটি বা ncdu অনুপস্থিত থাকলে, অ্যাপ্লিকেশনটি অনুপস্থিত নির্ভরতার প্রতিবেদন করে।
+
+The form uses one outlined panel with Browse beside the path, six checkbox options, and Analyze at the bottom. Results appear in a separate section with the same ncdu view. Tab and Shift+Tab cycle through the path, Browse, options, and Analyze; the focused control is visibly highlighted.

@@ -14,3 +14,5 @@ argvus du
 ڈائرکٹری، اختیارات اور اعمال کے درمیان منتقل ہونے کے لیے Tab یا تیر والے بٹنوں کا استعمال کریں۔ گراف، فیصد، گہرا رنگ سکیم اور ڈائریکٹریز-پہلی ترتیب بطور ڈیفالٹ فعال ہیں۔ باقی اسکین اور ڈسپلے آپشنز کو **تجزیہ** کو منتخب کرنے سے پہلے ٹوگل کیا جا سکتا ہے۔ نتائج میں، ncdu کے کی بورڈ کنٹرولز کا استعمال کریں؛ `q ` فارم پر واپس آتا ہے اور ` Esc ` اسکین کو روک دیتا ہے۔ منتخب فائل یا ڈائرکٹری کو حذف کرنے کے لیے ` d` دبائیں۔ ncdu تصدیق کے لیے پوچھتا ہے؛ حذف کرنا مستقل ہے اور موجودہ صارف کی اجازتوں کو استعمال کرتا ہے۔ کسی اعلیٰ مراعات کی درخواست نہیں کی جاتی ہے۔
 
 بیرونی انٹرفیس فعال ARGVUS تھیم اور مقام کی پیروی کرتا ہے۔ کٹی اور این سی ڈی یو کی ضرورت ہے۔ `argvus-devtools` پیکیج ncdu فراہم کرتا ہے۔ اگر کٹی یا این سی ڈی یو غائب ہے، تو ایپلیکیشن گمشدہ انحصار کی اطلاع دیتی ہے۔
+
+The form uses one outlined panel with Browse beside the path, six checkbox options, and Analyze at the bottom. Results appear in a separate section with the same ncdu view. Tab and Shift+Tab cycle through the path, Browse, options, and Analyze; the focused control is visibly highlighted.

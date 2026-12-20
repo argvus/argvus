@@ -14,3 +14,5 @@ Penganalisis membuka jendela Kitty khusus dan terpusat dan menyematkan antarmuka
 Gunakan Tab atau tombol panah untuk berpindah antar direktori, opsi, dan tindakan. Grafik, persentase, skema warna gelap, dan pengurutan pertama direktori diaktifkan secara default. Opsi pemindaian dan tampilan yang tersisa dapat diubah sebelum memilih **Analyze**. Di Hasil, gunakan kontrol keyboard ncdu; `q` kembali ke formulir dan `Esc` menghentikan pemindaian. Tekan `d` untuk menghapus file atau direktori yang dipilih. ncdu meminta konfirmasi; penghapusan bersifat permanen dan menggunakan izin pengguna saat ini. Tidak ada hak istimewa yang lebih tinggi yang diminta.
 
 Antarmuka luar mengikuti tema dan lokal ARGVUS yang aktif. Kitty dan ncdu diperlukan; paket `argvus-devtools` menyediakan ncdu. Jika Kitty atau ncdu hilang, aplikasi melaporkan ketergantungan yang hilang.
+
+The form uses one outlined panel with Browse beside the path, six checkbox options, and Analyze at the bottom. Results appear in a separate section with the same ncdu view. Tab and Shift+Tab cycle through the path, Browse, options, and Analyze; the focused control is visibly highlighted.

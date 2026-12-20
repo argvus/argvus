@@ -14,3 +14,5 @@ Máy phân tích sẽ mở một cửa sổ Kitty chuyên dụng, ở giữa và
 Sử dụng Tab hoặc các phím mũi tên để di chuyển giữa thư mục, tùy chọn và hành động. Biểu đồ, tỷ lệ phần trăm, bảng màu tối và thứ tự thư mục đầu tiên được bật theo mặc định. Các tùy chọn quét và hiển thị còn lại có thể được chuyển đổi trước khi chọn **Phân tích**. Trong Kết quả, hãy sử dụng các điều khiển bàn phím của ncdu; `q` quay lại biểu mẫu và `Esc` dừng quá trình quét. Nhấn `d` để xóa tệp hoặc thư mục đã chọn. ncdu yêu cầu xác nhận; việc xóa là vĩnh viễn và sử dụng quyền của người dùng hiện tại. Không có đặc quyền nâng cao được yêu cầu.
 
 Giao diện bên ngoài tuân theo chủ đề và ngôn ngữ ARGVUS đang hoạt động. Cần có Kitty và ncdu; gói `argvus-devtools` cung cấp ncdu. Nếu thiếu Kitty hoặc ncdu, ứng dụng sẽ báo cáo phần phụ thuộc bị thiếu.
+
+The form uses one outlined panel with Browse beside the path, six checkbox options, and Analyze at the bottom. Results appear in a separate section with the same ncdu view. Tab and Shift+Tab cycle through the path, Browse, options, and Analyze; the focused control is visibly highlighted.

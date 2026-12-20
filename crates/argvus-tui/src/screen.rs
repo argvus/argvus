@@ -324,6 +324,11 @@ pub fn draw_frame(frame: &mut Frame, area: Rect, theme: &Theme) -> Rect {
 
 /// Draws the `ARGVUS  Control Center` line.
 pub fn draw_brand(frame: &mut Frame, area: Rect, theme: &Theme) {
+  draw_app_brand(frame, area, theme, "Control Center");
+}
+
+/// Draws a compact ARGVUS badge with the application's localized title.
+pub fn draw_app_brand(frame: &mut Frame, area: Rect, theme: &Theme, title: &str) {
   let badge = Span::styled(
     " ARGVUS ",
     Style::new()
@@ -332,7 +337,7 @@ pub fn draw_brand(frame: &mut Frame, area: Rect, theme: &Theme) {
       .add_modifier(Modifier::BOLD),
   );
   let name = Span::styled(
-    " Control Center",
+    format!(" {title}"),
     Style::new()
       .fg(theme.foreground)
       .add_modifier(Modifier::BOLD),

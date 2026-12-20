@@ -19,3 +19,5 @@ The workspace package build installs the private executable and payload files:
 the `.desktop` entry, Kitty policy and `du` locale catalogs. `argvus-du` replaces
 the former standalone package during upgrade. `ncdu` comes from the required
 `argvus-devtools` dependency, and Kitty is provided by `argvus-desktop`.
+
+The form is a single outlined panel: the path field with inline Browse, six checkbox options, then Analyze. Results occupy a separate section and retain the same ncdu terminal view. Tab and Shift+Tab cycle path, Browse, options, and Analyze, with visible focus styling. This is a presentation and keyboard-navigation contract; it does not change the backend.

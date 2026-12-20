@@ -6,8 +6,8 @@
   "analyze": "Analysieren",
   "initial": "Wählen Sie „Analysieren“, um das Verzeichnis zu scannen",
   "small": "Vergrößern Sie das Terminal auf mindestens 40 × 22. Esc wird beendet.",
-  "footer_main": "Tab: weiter • Pfeile: verschieben • Enter: auswählen • Esc: beenden",
-  "footer_results": "Esc: zurück • d: löschen • q: beenden",
+  "footer_main": "Tab: weiter  Shift+Tab: zurück  Pfeile: verschieben  Enter: auswählen  Esc: beenden",
+  "footer_results": "Esc: zurück  d: löschen  q: zum Formular",
   "stopped": "Die Analyse wurde gestoppt",
   "empty": "Enter ein Verzeichnis",
   "not_directory": "Pfad ist kein Verzeichnis",
@@ -27,6 +27,6 @@
   "option_apparent_size": "Scheinbare Größe anzeigen",
   "option_si": "Verwenden Sie Dezimaleinheiten",
   "option_itemcount": "Anzahl der Artikel anzeigen",
-  "picker_help": "Space: Aktuelles Verzeichnis auswählen • q / Esc: Abbrechen",
+  "picker_help": "Space: Aktuelles Verzeichnis auswählen  q / Esc: Abbrechen",
   "manager_no_selection": "Der Dateimanager kann kein Verzeichnis zurückgeben; Geben Sie den Pfad manuell ein"
 }

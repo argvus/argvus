@@ -14,3 +14,5 @@ argvus du
 استخدم Tab أو مفاتيح الأسهم للتنقل بين الدليل والخيارات والإجراءات. يتم تمكين الرسم البياني والنسبة المئوية ونظام الألوان الداكنة والترتيب الأول للأدلة بشكل افتراضي. يمكن تبديل خيارات الفحص والعرض المتبقية قبل تحديد **تحليل**. في النتائج، استخدم عناصر تحكم لوحة المفاتيح الخاصة بـ ncdu؛ يعود `q` إلى النموذج ويوقف `Esc` عملية الفحص. اضغط على `d` لحذف الملف أو الدليل المحدد. ncdu يطلب التأكيد؛ الحذف دائم ويستخدم أذونات المستخدم الحالي. لا توجد امتيازات مرتفعة مطلوبة.
 
 تتبع الواجهة الخارجية موضوع ARGVUS النشط واللغة المحلية. كيتي وNCDU مطلوبة؛ توفر حزمة `argvus-devtools` ncdu. في حالة فقدان Kitty أو ncdu، يقوم التطبيق بالإبلاغ عن التبعية المفقودة.
+
+The form uses one outlined panel with Browse beside the path, six checkbox options, and Analyze at the bottom. Results appear in a separate section with the same ncdu view. Tab and Shift+Tab cycle through the path, Browse, options, and Analyze; the focused control is visibly highlighted.

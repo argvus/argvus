@@ -1,13 +1,18 @@
 use crate::i18n::Messages;
-use argvus_tui::{terminal::TerminalGuard, terminal_view::TerminalView};
+use argvus_tui::{
+  action_buttons::{ActionButton, draw_aligned_transparent, single_line_width},
+  icons, menu, screen,
+  terminal::TerminalGuard,
+  terminal_view::TerminalView,
+};
 use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 use portable_pty::{CommandBuilder, MasterPty, PtySize, native_pty_system};
 use ratatui::{
   Frame,
-  layout::{Alignment, Constraint, Layout, Rect},
+  layout::{Alignment, Constraint, Layout, Margin, Rect},
   style::{Modifier, Style},
   text::{Line, Span},
-  widgets::{Block, Borders, Paragraph},
+  widgets::{Paragraph, Wrap},
 };
 use std::{
   ffi::CString,
@@ -342,205 +347,272 @@ struct App {
   messages: Messages,
   theme: crate::theme::Theme,
 }
-fn layout(area: Rect) -> std::rc::Rc<[Rect]> {
-  Layout::vertical([
-    Constraint::Length(3),
-    Constraint::Length(3),
-    Constraint::Length(8),
-    Constraint::Min(3),
-    Constraint::Length(2),
-    Constraint::Length(1),
-  ])
-  .split(area)
+const MIN_WIDTH: u16 = 40;
+const MIN_HEIGHT: u16 = 22;
+
+struct FormAreas {
+  brand: Rect,
+  header_rule: Rect,
+  directory: Rect,
+  path: Rect,
+  options: Rect,
+  checks: Rect,
+  results_rule: Rect,
+  results_title: Rect,
+  results: Rect,
+  action_rule: Rect,
+  actions: Rect,
+  footer_rule: Rect,
+  footer: Rect,
 }
+
+impl FormAreas {
+  fn new(area: Rect) -> Self {
+    let content = area.inner(Margin::new(1, 1)).inner(Margin::new(1, 0));
+    let [
+      brand,
+      header_rule,
+      directory,
+      path,
+      options,
+      checks,
+      results_rule,
+      results_title,
+      results,
+      action_rule,
+      actions,
+      footer_rule,
+      footer,
+    ] = Layout::vertical([
+      Constraint::Length(1),
+      Constraint::Length(1),
+      Constraint::Length(1),
+      Constraint::Length(1),
+      Constraint::Length(1),
+      Constraint::Length(OPTIONS.len() as u16),
+      Constraint::Length(1),
+      Constraint::Length(1),
+      Constraint::Min(3),
+      Constraint::Length(1),
+      Constraint::Length(1),
+      Constraint::Length(1),
+      Constraint::Length(1),
+    ])
+    .areas(content);
+    Self {
+      brand,
+      header_rule,
+      directory,
+      path,
+      options,
+      checks,
+      results_rule,
+      results_title,
+      results,
+      action_rule,
+      actions,
+      footer_rule,
+      footer,
+    }
+  }
+}
+
 fn results(area: Rect) -> Rect {
-  layout(area)[3].inner(ratatui::layout::Margin {
-    horizontal: 1,
-    vertical: 1,
-  })
+  FormAreas::new(area).results
 }
-fn draw(f: &mut Frame, a: &App) {
-  let area = f.area();
-  if area.width < 40 || area.height < 22 {
-    f.render_widget(Paragraph::new(a.messages.get("small")), area);
+
+fn draw(frame: &mut Frame, app: &App) {
+  menu::set_right_to_left(app.messages.is_rtl());
+  screen::with_control_center_controls(|| draw_form(frame, app));
+}
+
+fn draw_form(frame: &mut Frame, app: &App) {
+  let area = frame.area();
+  let theme = &app.theme;
+  let alignment = if app.messages.is_rtl() {
+    Alignment::Right
+  } else {
+    Alignment::Left
+  };
+  screen::draw_frame(frame, area, theme);
+  if area.width < MIN_WIDTH || area.height < MIN_HEIGHT {
+    frame.render_widget(
+      Paragraph::new(app.messages.get("small"))
+        .alignment(alignment)
+        .wrap(Wrap { trim: true }),
+      area.inner(Margin::new(1, 1)),
+    );
     return;
   }
-  let rows = layout(area);
-  let theme = &a.theme;
-  f.render_widget(
-    Block::default().style(Style::default().fg(theme.foreground).bg(theme.background)),
-    area,
-  );
-  let accent = Style::default().fg(theme.accent);
-  let focus = |n| {
-    if a.focus == n && a.child.is_none() {
-      accent.add_modifier(Modifier::BOLD)
-    } else {
-      Style::default().fg(theme.foreground)
-    }
-  };
-  f.render_widget(
-    Paragraph::new(Line::from(vec![
-      Span::styled(
-        " ARGVUS ",
-        Style::default()
-          .fg(theme.background)
-          .bg(theme.accent)
-          .add_modifier(Modifier::BOLD),
-      ),
-      Span::styled(
-        format!("  {}", a.messages.get("title")),
-        Style::default().add_modifier(Modifier::BOLD),
-      ),
-    ]))
-    .alignment(if a.messages.is_rtl() {
-      Alignment::Right
-    } else {
-      Alignment::Left
-    })
-    .block(
-      Block::default()
-        .borders(Borders::BOTTOM)
-        .border_style(Style::default().fg(theme.accent)),
-    ),
-    rows[0],
-  );
-  let prefix = &a.path[..a.cursor];
-  let directory_constraints = if a.messages.is_rtl() {
-    [Constraint::Length(16), Constraint::Min(1)]
-  } else {
-    [Constraint::Min(1), Constraint::Length(16)]
-  };
-  let directory_areas = Layout::horizontal(directory_constraints).split(rows[1]);
-  let (path_area, browse_slot) = if a.messages.is_rtl() {
-    (directory_areas[1], directory_areas[0])
-  } else {
-    (directory_areas[0], directory_areas[1])
-  };
-  let width = usize::from(path_area.width.saturating_sub(2));
-  let mut start = 0;
-  for (offset, _) in prefix.char_indices() {
-    if UnicodeWidthStr::width(&prefix[start..]) < width {
-      break;
-    }
-    start = offset
-      + a.path[offset..]
-        .chars()
-        .next()
-        .map(char::len_utf8)
-        .unwrap_or(0);
+  let areas = FormAreas::new(area);
+  screen::draw_app_brand(frame, areas.brand, theme, app.messages.get("title"));
+  for rule in [
+    areas.header_rule,
+    areas.results_rule,
+    areas.action_rule,
+    areas.footer_rule,
+  ] {
+    screen::draw_rule(frame, rule, theme);
   }
-  f.render_widget(
-    Paragraph::new(&a.path[start..]).block(
-      Block::default()
-        .title(format!(" {} ", a.messages.get("directory")))
-        .borders(Borders::ALL)
-        .border_style(Style::default().fg(theme.accent)),
-    ),
-    path_area,
-  );
-  let browse_area = Layout::vertical([Constraint::Length(1)])
-    .flex(ratatui::layout::Flex::Center)
-    .split(browse_slot)[0];
-  f.render_widget(
-    Paragraph::new(format!("[ {} ]", a.messages.get("browse")))
-      .alignment(if a.messages.is_rtl() {
-        Alignment::Right
-      } else {
-        Alignment::Left
-      })
-      .style(focus(1)),
-    browse_area,
-  );
-  if a.focus == 0 && a.child.is_none() && width > 0 {
-    let column = UnicodeWidthStr::width(&a.path[start..a.cursor]).min(width - 1);
-    f.set_cursor_position((rows[1].x + 1 + column as u16, rows[1].y + 1));
-  }
-  let opts = (0..OPTIONS.len())
-    .map(|i| {
-      Line::from(Span::styled(
-        format!(
-          "{} {}",
-          if a.messages.is_rtl() {
-            a.messages.get(OPTIONS[i].0)
-          } else if a.options[i] {
-            "[x]"
-          } else {
-            "[ ]"
-          },
-          if a.messages.is_rtl() {
-            if a.options[i] { "[x]" } else { "[ ]" }
-          } else {
-            a.messages.get(OPTIONS[i].0)
-          }
-        ),
-        focus(i + 2),
-      ))
-    })
-    .collect::<Vec<_>>();
-  f.render_widget(
-    Paragraph::new(opts)
-      .alignment(if a.messages.is_rtl() {
-        Alignment::Right
-      } else {
-        Alignment::Left
-      })
-      .block(
-        Block::default()
-          .title(format!(" {} ", a.messages.get("options")))
-          .borders(Borders::ALL)
-          .border_style(Style::default().fg(theme.accent)),
-      ),
-    rows[2],
-  );
-  f.render_widget(
-    Block::default()
-      .title(format!(" {} ", a.messages.get("results")))
-      .borders(Borders::ALL)
-      .border_style(Style::default().fg(theme.accent)),
-    rows[3],
-  );
-  let inner = results(area);
-  if let Some(child) = &a.child {
-    render_child(f, child, inner, theme);
-  } else {
-    f.render_widget(
-      Paragraph::new(if a.status.is_empty() {
-        a.messages.get("initial")
-      } else {
-        &a.status
-      })
-      .alignment(if a.messages.is_rtl() {
-        Alignment::Right
-      } else {
-        Alignment::Left
-      }),
-      inner,
+  for (key, area) in [
+    ("directory", areas.directory),
+    ("options", areas.options),
+    ("results", areas.results_title),
+  ] {
+    frame.render_widget(
+      Paragraph::new(app.messages.get(key))
+        .alignment(alignment)
+        .style(Style::new().fg(theme.accent).add_modifier(Modifier::BOLD)),
+      area,
     );
   }
-  f.render_widget(
-    Paragraph::new(format!("[ {} ]", a.messages.get("analyze")))
-      .alignment(if a.messages.is_rtl() {
-        Alignment::Right
-      } else {
-        Alignment::Left
-      })
-      .style(focus(ANALYZE_FOCUS)),
-    rows[4],
+  let form_active = app.child.is_none() && app.picker.is_none();
+  draw_directory(frame, app, areas.path, alignment, form_active);
+  for (index, (key, _)) in OPTIONS.iter().enumerate() {
+    let on = app.options[index];
+    let focused = form_active && app.focus == index + 2;
+    let base = if focused {
+      Style::new()
+        .fg(theme.selected_foreground)
+        .bg(theme.selected_background)
+        .add_modifier(Modifier::BOLD)
+    } else {
+      Style::new().fg(theme.foreground)
+    };
+    let marker_style = if on && !focused {
+      base.fg(theme.accent)
+    } else {
+      base
+    };
+    let marker = Span::styled(menu::checkbox_mark(on), marker_style);
+    let label = Span::styled(app.messages.get(key), base);
+    let spans = if app.messages.is_rtl() {
+      vec![
+        label,
+        Span::raw("  "),
+        marker,
+        Span::raw(if focused { " <" } else { "  " }),
+      ]
+    } else {
+      vec![
+        Span::raw(if focused { "> " } else { "  " }),
+        marker,
+        Span::raw("  "),
+        label,
+      ]
+    };
+    let row = Rect::new(
+      areas.checks.x,
+      areas.checks.y + index as u16,
+      areas.checks.width,
+      1,
+    );
+    frame.render_widget(
+      Paragraph::new(Line::from(spans))
+        .alignment(alignment)
+        .style(base),
+      row,
+    );
+  }
+  if let Some(child) = &app.child {
+    render_child(frame, child, areas.results, theme);
+  } else {
+    let message = if app.status.is_empty() {
+      app.messages.get("initial")
+    } else {
+      &app.status
+    };
+    frame.render_widget(
+      Paragraph::new(message)
+        .alignment(alignment)
+        .wrap(Wrap { trim: true }),
+      areas.results,
+    );
+  }
+  let analyze = ActionButton::primary(icons::SEARCH, app.messages.get("analyze"), "");
+  draw_aligned_transparent(
+    frame,
+    areas.actions,
+    &[analyze],
+    if form_active && app.focus == ANALYZE_FOCUS {
+      0
+    } else {
+      usize::MAX
+    },
+    theme,
+    alignment,
   );
-  f.render_widget(
-    Paragraph::new(if a.child.is_some() {
-      a.messages.get("footer_results")
+  screen::draw_hints(
+    frame,
+    areas.footer,
+    theme,
+    app.messages.get(if app.child.is_some() {
+      "footer_results"
     } else {
-      a.messages.get("footer_main")
-    })
-    .alignment(if a.messages.is_rtl() {
-      Alignment::Right
+      "footer_main"
+    }),
+  );
+}
+
+fn draw_directory(
+  frame: &mut Frame,
+  app: &App,
+  area: Rect,
+  alignment: Alignment,
+  form_active: bool,
+) {
+  let browse = ActionButton::secondary(icons::FOLDER, app.messages.get("browse"), "");
+  let browse_width = (single_line_width(std::slice::from_ref(&browse)) as u16).min(area.width / 2);
+  let (path_area, browse_area) = if app.messages.is_rtl() {
+    let [browse, _, path] = Layout::horizontal([
+      Constraint::Length(browse_width),
+      Constraint::Length(2),
+      Constraint::Min(1),
+    ])
+    .areas(area);
+    (path, browse)
+  } else {
+    let [path, _, browse] = Layout::horizontal([
+      Constraint::Min(1),
+      Constraint::Length(2),
+      Constraint::Length(browse_width),
+    ])
+    .areas(area);
+    (path, browse)
+  };
+  let width = usize::from(path_area.width);
+  let prefix = &app.path[..app.cursor];
+  let mut start = 0;
+  while UnicodeWidthStr::width(&prefix[start..]) >= width.max(1) {
+    let Some(character) = prefix[start..].chars().next() else {
+      break;
+    };
+    start += character.len_utf8();
+  }
+  let focused = form_active && app.focus == 0;
+  let style = if focused {
+    Style::new()
+      .fg(app.theme.selected_foreground)
+      .bg(app.theme.selected_background)
+  } else {
+    Style::new().fg(app.theme.foreground).bg(app.theme.surface)
+  };
+  frame.render_widget(Paragraph::new(&app.path[start..]).style(style), path_area);
+  if focused && width > 0 {
+    let column = UnicodeWidthStr::width(&prefix[start..]).min(width - 1);
+    frame.set_cursor_position((path_area.x + column as u16, path_area.y));
+  }
+  draw_aligned_transparent(
+    frame,
+    browse_area,
+    &[browse],
+    if form_active && app.focus == 1 {
+      0
     } else {
-      Alignment::Left
-    })
-    .style(Style::default().fg(theme.muted)),
-    rows[5],
+      usize::MAX
+    },
+    &app.theme,
+    alignment,
   );
 }
 fn render_child(f: &mut Frame, child: &Child, inner: Rect, theme: &crate::theme::Theme) {
@@ -836,11 +908,8 @@ pub fn run_directory_picker(
       .draw(|frame| {
         render_child(frame, &child, area, &theme);
         let footer = Rect::new(0, area.height, size.width, 1);
-        frame.render_widget(
-          Paragraph::new(messages.get("picker_help"))
-            .style(Style::default().fg(theme.accent).bg(theme.background)),
-          footer,
-        );
+        menu::set_right_to_left(messages.is_rtl());
+        screen::draw_hints(frame, footer, &theme, messages.get("picker_help"));
       })
       .map_err(|e| e.to_string())?;
     if event::poll(Duration::from_millis(30)).map_err(|e| e.to_string())? {
@@ -944,7 +1013,7 @@ mod tests {
     let mut terminal = Terminal::new(backend).unwrap();
     let accent = ratatui::style::Color::Rgb(100, 70, 130);
     let mut theme = crate::theme::Theme::load();
-    theme.accent = accent;
+    theme.border_active = accent;
     let app = App {
       path: "/tmp".into(),
       cursor: 4,
@@ -958,12 +1027,19 @@ mod tests {
     };
     terminal.draw(|frame| draw(frame, &app)).unwrap();
     let buffer = terminal.backend().buffer();
+    let areas = FormAreas::new(buffer.area);
+    for rule in [
+      areas.header_rule,
+      areas.results_rule,
+      areas.action_rule,
+      areas.footer_rule,
+    ] {
+      assert_eq!(buffer[(rule.x, rule.y)].symbol(), "─");
+    }
     assert_eq!(buffer[(0, 2)].fg, accent);
-    assert_eq!(buffer[(0, 6)].fg, accent);
-    assert_eq!(buffer[(0, 14)].fg, accent);
   }
   #[test]
-  fn browse_button_shows_only_its_bracketed_label_without_a_frame() {
+  fn browse_button_has_a_visible_focus_marker() {
     let backend = ratatui::backend::TestBackend::new(100, 30);
     let mut terminal = Terminal::new(backend).expect("test backend creates a terminal");
     let app = App {
@@ -980,15 +1056,13 @@ mod tests {
     terminal
       .draw(|frame| draw(frame, &app))
       .expect("the form renders");
-    let button_area = Layout::horizontal([Constraint::Min(1), Constraint::Length(16)])
-      .split(layout(Rect::new(0, 0, 100, 30))[1])[1];
     let buffer = terminal.backend().buffer();
-    assert_eq!(buffer[(button_area.x, button_area.y)].symbol(), " ");
-    assert_eq!(buffer[(button_area.x, button_area.y + 1)].symbol(), "[");
-    assert_eq!(
-      buffer[(button_area.x + button_area.width - 1, button_area.y)].symbol(),
-      " "
-    );
+    let area = FormAreas::new(buffer.area).path;
+    let text: String = (area.x..area.right())
+      .map(|x| buffer[(x, area.y)].symbol())
+      .collect();
+    assert!(text.contains(">") || text.contains("<"));
+    assert!(text.contains(app.messages.get("browse")));
   }
   #[test]
   fn cursor_encoding_tracks_terminal_mode() {

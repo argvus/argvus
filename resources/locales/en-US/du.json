@@ -6,8 +6,8 @@
   "analyze": "Analyze",
   "initial": "Select Analyze to scan the directory",
   "small": "Enlarge terminal to at least 40 × 22. Esc exits.",
-  "footer_main": "Tab: next  •  arrows: move  •  Enter: select  •  Esc: quit",
-  "footer_results": "Esc: back  •  d: delete  •  q: quit",
+  "footer_main": "Tab: next  Shift+Tab: previous  arrows: move  Enter: select  Esc: quit",
+  "footer_results": "Esc: back  d: delete  q: back to form",
   "stopped": "Analysis stopped",
   "empty": "Enter a directory",
   "not_directory": "Path is not a directory",
@@ -27,6 +27,6 @@
   "option_apparent_size": "Show apparent size",
   "option_si": "Use decimal units",
   "option_itemcount": "Show item counts",
-  "picker_help": "Space: select current directory  •  q / Esc: cancel",
+  "picker_help": "Space: select current directory  q / Esc: cancel",
   "manager_no_selection": "The file manager cannot return a directory; enter the path manually"
 }

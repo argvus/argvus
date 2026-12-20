@@ -6,8 +6,8 @@
   "analyze": "Analisar",
   "initial": "Selecione Analisar para verificar o diretório",
   "small": "Aumentar o terminal para, pelo menos, 40 × 22. Esc sai.",
-  "footer_main": "Tab: seguinte • setas: mover • Enter: select • Esc: quit",
-  "footer_results": "Esc: voltar • d: apagar • q: sair",
+  "footer_main": "Tab: seguinte  Shift+Tab: anterior  setas: mover  Enter: selecionar  Esc: sair",
+  "footer_results": "Esc: voltar  d: apagar  q: voltar ao formulário",
   "stopped": "Análise interrompida",
   "empty": "Digite um diretório",
   "not_directory": "O caminho não é uma pasta",
@@ -27,6 +27,6 @@
   "option_apparent_size": "Mostrar o tamanho aparente",
   "option_si": "Usar unidades decimais",
   "option_itemcount": "Mostrar as contagens de itens",
-  "picker_help": "Espaço: selecione o diretório atual • q / Esc: cancele",
+  "picker_help": "Espaço: selecione o diretório atual  q / Esc: cancele",
   "manager_no_selection": "O gerenciador de arquivos não pode retornar uma pasta; digite o caminho manualmente"
 }

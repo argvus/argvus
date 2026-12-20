@@ -12,3 +12,5 @@ argvus du
 ディレクトリ、オプション、アクション間の移動にはTabキーまたは方向キーを使用します。グラフ、パーセンテージ、ダークカラースキーム、ディレクトリ優先の並び順はデフォルトで有効になっています。残りのスキャンおよび表示オプションは、**分析**を選択する前に切り替えることができます。結果では、ncduのキーボード操作を使用します；`q`はフォームに戻り、`Esc`はスキャンを停止します。`d`を押すと、選択したファイルまたはディレクトリを削除します。ncduは確認を求めます；削除は永久で、現在のユーザーの権限を使用します。昇格した権限は要求されません。
 
 外部インターフェースはアクティブなARGVUSテーマおよびロケールに従います。Kittyおよびncduが必要です；`argvus-devtools`パッケージはncduを提供します。Kittyまたはncduがない場合、アプリケーションは不足している依存関係を報告します。
+
+The form uses one outlined panel with Browse beside the path, six checkbox options, and Analyze at the bottom. Results appear in a separate section with the same ncdu view. Tab and Shift+Tab cycle through the path, Browse, options, and Analyze; the focused control is visibly highlighted.

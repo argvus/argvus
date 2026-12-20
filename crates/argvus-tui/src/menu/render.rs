@@ -411,10 +411,14 @@ fn marker_cell(kind: RowKind, width: usize) -> String {
   format!("{marker}{} ", " ".repeat(fill))
 }
 
+/// Checkbox symbol used by the themed settings controls.
+pub fn checkbox_mark(on: bool) -> &'static str {
+  if on { "󰱒" } else { "󰄱" }
+}
+
 fn state_marker(kind: RowKind) -> &'static str {
   match kind {
-    RowKind::Toggle { on: true } if crate::screen::control_center_controls() => "󰱒",
-    RowKind::Toggle { on: false } if crate::screen::control_center_controls() => "󰄱",
+    RowKind::Toggle { on } if crate::screen::control_center_controls() => checkbox_mark(on),
     RowKind::Toggle { on: true } => TOGGLE_ON,
     RowKind::Toggle { on: false } => TOGGLE_OFF,
     RowKind::Choice { current: true } => CHOICE_CURRENT,

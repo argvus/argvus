@@ -7,7 +7,7 @@ const MESSAGES: &[(&str, &str)] = &[
   ("browse", "Browse"),
   (
     "picker_help",
-    "Space: select current directory  •  q / Esc: cancel",
+    "Space: select current directory  q / Esc: cancel",
   ),
   ("browse_title", "Select a directory"),
   ("browse_error", "Cannot open directory chooser"),
@@ -29,9 +29,9 @@ const MESSAGES: &[(&str, &str)] = &[
   ("small", "Enlarge terminal to at least 40 × 22. Esc exits."),
   (
     "footer_main",
-    "Tab: next  •  arrows: move  •  Enter: select  •  Esc: quit",
+    "Tab: next  Shift+Tab: previous  arrows: move  Enter: select  Esc: quit",
   ),
-  ("footer_results", "Esc: back  •  d: delete  •  q: quit"),
+  ("footer_results", "Esc: back  d: delete  q: back to form"),
   ("stopped", "Analysis stopped"),
   ("empty", "Enter a directory"),
   ("not_directory", "Path is not a directory"),

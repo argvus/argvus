@@ -6,8 +6,8 @@
   "analyze": "分析する",
   "initial": "「分析」を選択してディレクトリをスキャンします",
   "small": "端子を少なくとも 40 × 22 に拡大します。Esc が終了します。",
-  "footer_main": "Tab: 次へ • 矢印: 移動 • Enter: 選択 • Esc: 終了",
-  "footer_results": "Esc: 戻る • d: 削除 • q: 終了",
+  "footer_main": "Tab: 次へ  Shift+Tab: 前へ  矢印: 移動  Enter: 選択  Esc: 終了",
+  "footer_results": "Esc: 戻る  d: 削除  q: フォームに戻る",
   "stopped": "分析停止",
   "empty": "Enter ディレクトリ",
   "not_directory": "パスはディレクトリではありません",
@@ -27,6 +27,6 @@
   "option_apparent_size": "見かけのサイズを表示",
   "option_si": "小数単位を使用する",
   "option_itemcount": "アイテム数を表示",
-  "picker_help": "Space: 現在のディレクトリを選択 • q / Esc: キャンセル",
+  "picker_help": "Space: 現在のディレクトリを選択  q / Esc: キャンセル",
   "manager_no_selection": "ファイル マネージャーはディレクトリを返すことができません。パスを手動で入力してください"
 }

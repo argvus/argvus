@@ -6,8 +6,8 @@
   "analyze": "Analisar",
   "initial": "Selecione Analisar para examinar o diretório",
   "small": "Amplie o terminal para pelo menos 40 × 22. Esc sai.",
-  "footer_main": "Tab: próximo  •  setas: mover  •  Enter: selecionar  •  Esc: sair",
-  "footer_results": "Esc: voltar  •  d: excluir  •  q: sair",
+  "footer_main": "Tab: próximo  Shift+Tab: anterior  setas: mover  Enter: selecionar  Esc: sair",
+  "footer_results": "Esc: voltar  d: excluir  q: voltar ao formulário",
   "stopped": "Análise interrompida",
   "empty": "Informe um diretório",
   "not_directory": "O caminho não é um diretório",
@@ -27,6 +27,6 @@
   "option_apparent_size": "Mostrar tamanho aparente",
   "option_si": "Usar unidades decimais",
   "option_itemcount": "Mostrar quantidade de itens",
-  "picker_help": "Espaço: selecionar diretório atual  •  q / Esc: cancelar",
+  "picker_help": "Espaço: selecionar diretório atual  q / Esc: cancelar",
   "manager_no_selection": "O gerenciador não retorna um diretório; informe o caminho manualmente"
 }
