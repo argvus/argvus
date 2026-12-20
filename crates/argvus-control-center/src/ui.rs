@@ -785,7 +785,7 @@ mod tests {
       .collect::<String>();
     assert!(text.contains("ARGVUS"));
     assert!(text.contains("Style"));
-    assert!(text.contains("🗹") || text.contains("囗"));
+    assert!(text.contains("󰱒") || text.contains("󰄱"));
     assert!(text.contains("Icons"));
   }
 

@@ -68,10 +68,15 @@ struct Columns {
 
 impl Columns {
   fn for_rows<Id>(rows: &[Row<Id>], style: MenuStyle) -> Self {
+    let checkbox_width = [true, false]
+      .map(|on| display_width(state_marker(RowKind::Toggle { on })))
+      .into_iter()
+      .max()
+      .unwrap_or_default();
     let marker = rows
       .iter()
       .map(|row| match row.kind() {
-        RowKind::Toggle { .. } => display_width(TOGGLE_ON),
+        RowKind::Toggle { .. } => checkbox_width,
         RowKind::Choice { .. } => display_width(CHOICE_CURRENT),
         _ => 0,
       })
@@ -401,16 +406,20 @@ fn marker_cell(kind: RowKind, width: usize) -> String {
   if width == 0 {
     return String::new();
   }
-  let marker = match kind {
-    RowKind::Toggle { on: true } if crate::screen::control_center_controls() => "🗹",
-    RowKind::Toggle { on: false } if crate::screen::control_center_controls() => "囗",
+  let marker = state_marker(kind);
+  let fill = width.saturating_sub(display_width(marker));
+  format!("{marker}{} ", " ".repeat(fill))
+}
+
+fn state_marker(kind: RowKind) -> &'static str {
+  match kind {
+    RowKind::Toggle { on: true } if crate::screen::control_center_controls() => "󰱒",
+    RowKind::Toggle { on: false } if crate::screen::control_center_controls() => "󰄱",
     RowKind::Toggle { on: true } => TOGGLE_ON,
     RowKind::Toggle { on: false } => TOGGLE_OFF,
     RowKind::Choice { current: true } => CHOICE_CURRENT,
     _ => "",
-  };
-  let fill = width.saturating_sub(display_width(marker));
-  format!("{marker}{} ", " ".repeat(fill))
+  }
 }
 
 fn row_style<Id>(row: &Row<Id>, is_selected: bool, theme: &Theme) -> Style {

@@ -261,8 +261,8 @@ fn control_center_checkbox_states_have_the_same_label_alignment() {
     let lines = crate::screen::with_control_center_controls(|| {
       render(&rows, &mut MenuState::default(), 32, 2, icons)
     });
-    assert!(lines[0].contains("🗹"));
-    assert!(lines[1].contains("囗"));
+    assert!(lines[0].contains("󰱒"));
+    assert!(lines[1].contains("󰄱"));
     let first = lines[0].split_once("First").unwrap().0;
     let other = lines[1].split_once("Other").unwrap().0;
     assert_eq!(first.chars().count(), other.chars().count());

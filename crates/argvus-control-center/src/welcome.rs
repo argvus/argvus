@@ -411,10 +411,10 @@ fn step_rows(app: &App) -> Vec<Row<usize>> {
     .enumerate()
     .map(|(index, step)| {
       let (mark, status) = match app.welcome.progress.status(step.id) {
-        StepStatus::Reviewed => ("🗹 ", "reviewed"),
+        StepStatus::Reviewed => ("󰱒 ", "reviewed"),
         StepStatus::Skipped => ("[-]", "skipped"),
         StepStatus::NotApplicable => ("[-]", "not_applicable"),
-        StepStatus::Pending => ("囗 ", "pending"),
+        StepStatus::Pending => ("󰄱 ", "pending"),
       };
       let label = tr(
         app.lang,
@@ -521,7 +521,7 @@ mod tests {
         .iter()
         .map(|cell| cell.symbol())
         .collect();
-      assert!(contents.contains("🗹 "));
+      assert!(contents.contains("󰱒 "));
       assert!(contents.contains(tr(app.lang, "control_center.welcome_title")));
       assert!(contents.contains(tr(app.lang, "control_center.card_tools")));
       assert!(!contents.contains("control_center."));
