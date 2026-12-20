@@ -245,12 +245,11 @@ async fn main() {
     && argvus_config_core::ConfigStore::from_environment()
       .and_then(|store| store.load_effective())
       .map_or(mode == Some("--tui"), |config| {
-        argvus_config_core::window_mode::allows_terminal_applications(&config)
-          && (mode == Some("--tui")
-            || config
-              .get("/appearance/application_interfaces/removable_devices")
-              .and_then(serde_json::Value::as_str)
-              == Some("tui"))
+        mode == Some("--tui")
+          || config
+            .get("/appearance/application_interfaces/removable_devices")
+            .and_then(serde_json::Value::as_str)
+            == Some("tui")
       });
   const TUI_CLASS: &str = "argvus-removable-devices-tui";
   if terminal && !argvus_tui_terminal::in_application_window(TUI_CLASS) {

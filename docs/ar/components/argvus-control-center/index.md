@@ -759,7 +759,7 @@ argvus control-center appearance application-interfaces
 
 - ARGVUS الطقس · GTK / TUI · `argvus weather`
 
-يحتفظ تغيير السمة أو التخطيط بتفضيلات الواجهة المحفوظة. في وضع Floating Windows تفتح التطبيقات بواجهة GTK. عند العودة إلى وضع التجانب تُستخدم التفضيلات المحفوظة مجددًا.
+يحتفظ تغيير السمة أو التخطيط بتفضيلات الواجهة المحفوظة.
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`
 

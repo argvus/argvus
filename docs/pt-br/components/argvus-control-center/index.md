@@ -792,7 +792,7 @@ GTK abre uma janela gráfica. TUI abre uma interface no terminal. A preferência
 
 - ARGVUS Clima · GTK / TUI · `argvus weather`
 
-Trocar o tema ou o layout mantém as preferências de interface salvas. No modo Janelas flutuantes, os aplicativos abrem em GTK. Ao voltar para janelas em mosaico, as preferências salvas voltam a valer.
+Trocar o tema ou o layout mantém as preferências de interface salvas. A interface escolhida é usada nos dois modos de janela.
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`
 

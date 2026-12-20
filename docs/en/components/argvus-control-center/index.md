@@ -793,7 +793,7 @@ GTK opens a graphical window. TUI opens a terminal interface. Set the preference
 
 - ARGVUS Weather · GTK / TUI · `argvus weather`
 
-Changing the theme or layout keeps your saved interface preferences. In Floating Windows, applications open in GTK. Tiling uses your saved preferences again.
+Changing the theme or layout keeps your saved interface preferences.
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`
 

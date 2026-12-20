@@ -636,3 +636,41 @@ fn password_generator_dispatches_to_gtk_when_selected() {
     "[--gtk]\nstdin=\n"
   );
 }
+
+#[test]
+fn application_interface_is_respected_in_both_window_modes() {
+  let sandbox = Sandbox::new("application-interface");
+  sandbox.fake(&sandbox.commands(), "emoji-picker");
+  let config_home = sandbox.root.join("config");
+  let config = config_home.join("argvus/config");
+  fs::create_dir_all(&config).unwrap();
+  let run = |arguments: &[&str]| {
+    let mut command = sandbox.command(&sandbox.tools_path(), arguments);
+    command.env("ARGVUS_CONFIG_HOME", &config_home);
+    let output = finish(command, "");
+    assert!(output.status.success(), "{:?}", output);
+    text(&output.stdout)
+  };
+  for layout in ["tile", "floating"] {
+    fs::write(
+      config.join("hyprland.json"),
+      format!(r#"{{"window_mode":"{layout}"}}"#),
+    )
+    .unwrap();
+    for interface in ["gui", "tui"] {
+      fs::write(
+        config.join("appearance.json"),
+        format!(r#"{{"application_interfaces":{{"emoji_picker":"{interface}"}}}}"#),
+      )
+      .unwrap();
+      let expected = if interface == "tui" {
+        "[--tui]\nstdin="
+      } else {
+        "stdin="
+      };
+      assert_eq!(run(&["emoji-picker"]), expected);
+      assert_eq!(run(&["emoji-picker", "--tui"]), "[--tui]\nstdin=");
+      assert_eq!(run(&["emoji-picker", "--gui"]), "stdin=");
+    }
+  }
+}

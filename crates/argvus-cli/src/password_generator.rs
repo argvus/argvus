@@ -26,9 +26,7 @@ pub fn open(arguments: &[OsString]) -> Outcome {
   let config = ConfigStore::from_environment()
     .and_then(|store| store.load_effective())
     .map_err(Failure::new)?;
-  if !argvus_config_core::window_mode::allows_terminal_applications(&config)
-    || Interface::from_document(&config) == Interface::Gtk
-  {
+  if Interface::from_document(&config) == Interface::Gtk {
     return Err(replace_process(Command::new(executable).arg("--gtk")));
   }
 

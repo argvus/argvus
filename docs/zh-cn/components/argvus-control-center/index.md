@@ -683,7 +683,7 @@ GTK 打开图形窗口，TUI 打开终端界面。每个应用可单独选择，
 
 - ARGVUS 天气 · GTK / TUI · `argvus weather`
 
-切换主题或布局会保留已保存的界面偏好。使用 Floating Windows 时，应用以 GTK 界面打开。切回平铺模式后，将重新使用已保存的偏好。
+切换主题或布局会保留已保存的界面偏好。使用.
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`
 

@@ -700,7 +700,7 @@ GTK öffnet ein grafisches Fenster. TUI öffnet eine Terminaloberfläche. Die Ei
 
 - ARGVUS Wetter · GTK / TUI · `argvus weather`
 
-Ein Wechsel des Themas oder Layouts erhält die gespeicherten Oberflächeneinstellungen. In Floating Windows öffnen Anwendungen in GTK. Im Kachelmodus gelten wieder die gespeicherten Einstellungen.
+Ein Wechsel des Themas oder Layouts erhält die gespeicherten Oberflächeneinstellungen.
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`
 

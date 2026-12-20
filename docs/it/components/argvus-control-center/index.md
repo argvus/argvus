@@ -686,7 +686,7 @@ GTK apre una finestra grafica. TUI apre un’interfaccia nel terminale. La prefe
 
 - ARGVUS Tempo atmosferico · GTK / TUI · `argvus weather`
 
-Cambiare tema o disposizione conserva le preferenze di interfaccia. In Floating Windows le applicazioni si aprono in GTK. La modalità a riquadri ripristina le preferenze salvate.
+Cambiare tema o disposizione conserva le preferenze di interfaccia.
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`
 

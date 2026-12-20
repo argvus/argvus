@@ -686,7 +686,7 @@ GTK abre una ventana gráfica. TUI abre una interfaz de terminal. La preferencia
 
 - ARGVUS Clima · GTK / TUI · `argvus weather`
 
-Cambiar el tema o la disposición conserva las preferencias de interfaz. En Floating Windows, las aplicaciones se abren en GTK. Al volver al modo mosaico, se usan las preferencias guardadas.
+Cambiar el tema o la disposición conserva las preferencias de interfaz.
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`
 

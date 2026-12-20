@@ -750,7 +750,7 @@ GTK membuka jendela grafis. TUI membuka antarmuka terminal. Preferensi disimpan 
 
 - ARGVUS Cuaca · GTK / TUI · `argvus weather`
 
-Mengganti tema atau tata letak mempertahankan preferensi antarmuka. Dalam Floating Windows, aplikasi dibuka dengan GTK. Mode ubin kembali menggunakan preferensi tersimpan.
+Mengganti tema atau tata letak mempertahankan preferensi antarmuka. Dalam.
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`
 

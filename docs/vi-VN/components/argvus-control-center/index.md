@@ -750,7 +750,7 @@ GTK mở cửa sổ đồ họa. TUI mở giao diện trong thiết bị đầu 
 
 - ARGVUS Comment · GTK / TUI · `argvus weather`
 
-Đổi chủ đề hoặc bố cục vẫn giữ tùy chọn giao diện đã lưu. Trong Floating Windows, ứng dụng mở bằng GTK. Chế độ xếp ô sẽ dùng lại tùy chọn đã lưu.
+Đổi chủ đề hoặc bố cục vẫn giữ tùy chọn giao diện đã lưu. Trong.
 
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`
 
