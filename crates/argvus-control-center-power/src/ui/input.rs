@@ -14,7 +14,7 @@ impl PowerApp {
     if self.pending.is_none() && self.action.is_none() && self.job.is_none() {
       match key {
         KeyCode::Tab | KeyCode::BackTab => {
-          self.toggle_actions();
+          self.cycle_actions(key == KeyCode::BackTab);
           return false;
         }
         KeyCode::Left | KeyCode::Char('h') | KeyCode::Right | KeyCode::Char('l')
@@ -94,7 +94,7 @@ impl PowerApp {
       return false;
     }
     match key {
-      KeyCode::Tab | KeyCode::BackTab => self.toggle_actions(),
+      KeyCode::Tab | KeyCode::BackTab => self.cycle_actions(key == KeyCode::BackTab),
       // On the list, `←/→` reach the action bar, as `Tab` does.
       KeyCode::Left | KeyCode::Char('h') => self.move_action(true),
       KeyCode::Right | KeyCode::Char('l') => self.move_action(false),

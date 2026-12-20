@@ -368,12 +368,10 @@ fn up_down_walk_the_info_list_and_left_right_walk_the_buttons() {
     Some(0),
     "Tab moves to the buttons"
   );
-  press(&mut app, KeyCode::Tab);
-  assert_eq!(
-    app.user_button_cursor(),
-    None,
-    "Tab again returns to the list"
-  );
+  for expected in [Some(1), Some(2), None] {
+    press(&mut app, KeyCode::Tab);
+    assert_eq!(app.user_button_cursor(), expected);
+  }
 }
 
 #[test]

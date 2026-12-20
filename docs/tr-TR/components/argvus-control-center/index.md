@@ -5,6 +5,8 @@ description: ARGVUS masaüstünüzün kalıcı bölümlerini yapılandırın.
 
 ## Geçerli gezinme ve işlemler
 
+Klavye ile gezinme: listeden `Tab`, etkin işlem düğmelerinde görüntülenen sırayla ilerleyip listeye döner. `Shift+Tab` ters sırada ilerler. Liste ve düğmeler arasında ok tuşlarıyla da geçiş yapabilirsiniz.
+
 Home ekranı hedefleri gruplar hâlinde, kenarlıklı kartlar ve ayrı bir başlık olmadan gösterir. Genel aramayı başlatmak için `/` tuşuna basın; arama alanı ekran çubuğunda görünür ve sonuçlar geçerli sayfanın yerini alır. Home'da sonuçlar ilk karakterden sonra görünür. Sonuçlarda gezinmek için `↑`/`↓`, hedefi açmak için `Enter` kullanın. About genel aramaya dahil değildir.
 
 Tüm sayfalar ortak bir düzen kullanır: üstte gezinme yolu, gövdede sayfa içeriği, altbilginin üzerindeki şeritte sayfa işlemleri ve durum, altbilgide bağlama duyarlı kısayollar bulunur. **Uygula**, **Kaydet**, **Güncelle** ve **Tümünü güncelle** gibi sayfa işlemleri kullanılabilir olduğunda işlem şeridinde görünür. İçerik ve işlemler arasında geçmek için `Tab`, işlem seçmek için `←`/`→`, çalıştırmak için `Enter` tuşuna basın; `↑`/`↓` listeye döner. Tek bir öğeye ait işlemler o öğenin satırında kalır veya öğe seçilince açılır. **Packages → Updates** bölümünde pakette `Enter` tuşuna basmak o paketi günceller; **Tümünü güncelle** sayfa işlemidir.

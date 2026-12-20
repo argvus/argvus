@@ -165,15 +165,19 @@ impl BluetoothApp {
     if count == 0 {
       return;
     }
-    if self.on_buttons {
+    let current = self.on_buttons.then_some(self.button_selected);
+    if let Some(next) = argvus_tui::action_buttons::next_action_focus(current, backwards, 0..count)
+    {
+      if !self.on_buttons {
+        self.button_from = Some(self.selected.index);
+      }
+      self.button_selected = next;
+      self.on_buttons = true;
+    } else {
       self.on_buttons = false;
       if let Some(index) = self.button_from.take() {
         self.selected.index = index;
       }
-    } else {
-      self.button_from = Some(self.selected.index);
-      self.button_selected = if backwards { count - 1 } else { 0 };
-      self.on_buttons = true;
     }
   }
   fn activate_button(&mut self) {

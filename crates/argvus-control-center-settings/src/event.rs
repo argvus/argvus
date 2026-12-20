@@ -170,7 +170,7 @@ fn handle_regular_key(app: &mut App, key: KeyEvent) {
         if focused {
           app.move_action(backwards);
         } else {
-          app.toggle_action_focus();
+          app.cycle_action_focus(false);
         }
         return;
       }
@@ -206,9 +206,11 @@ fn handle_regular_key(app: &mut App, key: KeyEvent) {
     KeyCode::Char('+') | KeyCode::Char('=') => return app.adjust_size(1),
     KeyCode::Char('-') => return app.adjust_size(-1),
     // Tab moves focus between the info list and the action buttons.
-    KeyCode::Tab | KeyCode::BackTab if is_user_form(page) => return app.toggle_user_focus(),
+    KeyCode::Tab | KeyCode::BackTab if is_user_form(page) => {
+      return app.cycle_user_focus(key.code == KeyCode::BackTab);
+    }
     // Without an enabled button there is nothing to focus and Tab does nothing.
-    KeyCode::Tab | KeyCode::BackTab => return app.toggle_action_focus(),
+    KeyCode::Tab | KeyCode::BackTab => return app.cycle_action_focus(key.code == KeyCode::BackTab),
     // Enter sets the default layout; Space (a Toggle) enables or disables it.
     KeyCode::Enter if page == Page::KeyboardLayout => {
       if let Some(item) = app.selected_item() {

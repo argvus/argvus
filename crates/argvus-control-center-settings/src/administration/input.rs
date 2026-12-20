@@ -67,12 +67,18 @@ impl App {
     self.admin.user_buttons_focused = false;
   }
 
-  /// Tab: switches focus between the info list and the buttons.
-  pub(crate) fn toggle_user_focus(&mut self) {
-    if self.admin.user_buttons_focused {
-      self.focus_user_info();
-    } else {
-      self.move_user_button(false);
+  /// Traverses the form and its enabled actions in tab order.
+  pub(crate) fn cycle_user_focus(&mut self, backwards: bool) {
+    let rows = self.user_action_rows();
+    let enabled = rows
+      .iter()
+      .enumerate()
+      .filter_map(|(index, row)| row.is_selectable().then_some(index));
+    let next =
+      argvus_tui::action_buttons::next_action_focus(self.user_button_cursor(), backwards, enabled);
+    self.admin.user_buttons_focused = next.is_some();
+    if let Some(index) = next {
+      self.admin.user_button = index;
     }
   }
 

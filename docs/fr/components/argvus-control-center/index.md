@@ -5,6 +5,8 @@ description: Configurez les parties persistantes de votre bureau ARGVUS.
 
 ## Navigation et actions actuelles
 
+Navigation au clavier : depuis la liste, `Tab` parcourt les boutons d’action activés dans l’ordre affiché, puis revient à la liste. `Shift+Tab` parcourt les boutons en sens inverse. Les flèches permettent aussi de passer entre la liste et les boutons.
+
 L’écran Home présente les destinations regroupées, sans cartes encadrées ni titre distinct. Appuyez sur `/` pour lancer la recherche globale ; le champ apparaît dans la barre de l’écran et les résultats remplacent la page actuelle. Sur Home, les résultats apparaissent après la première lettre. Utilisez `↑`/`↓` pour parcourir les résultats et `Enter` pour ouvrir une destination. About n’est pas inclus dans la recherche globale.
 
 Toutes les pages partagent la même disposition : fil d’Ariane en haut, contenu dans le corps, actions de la page et état dans la bande au-dessus du pied de page, et raccourcis contextuels dans le pied de page. Les actions de page, telles que **Appliquer**, **Enregistrer**, **Mettre à jour** et **Tout mettre à jour**, apparaissent dans cette bande lorsqu’elles sont disponibles. Utilisez `Tab` pour passer du contenu aux actions, `←`/`→` pour choisir une action et `Enter` pour l’exécuter ; `↑`/`↓` revient à la liste. Les actions portant sur un élément restent sur sa ligne ou s’ouvrent après sa sélection. Dans **Packages → Updates**, `Enter` sur un paquet met à jour ce paquet ; **Tout mettre à jour** est une action de page.

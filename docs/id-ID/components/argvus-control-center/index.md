@@ -5,6 +5,8 @@ description: Konfigurasikan bagian persisten desktop ARGVUS Anda.
 
 ## Navigasi dan tindakan saat ini
 
+Navigasi keyboard: dari daftar, `Tab` berpindah melalui tombol tindakan yang aktif sesuai urutan tampil, lalu kembali ke daftar. `Shift+Tab` berpindah dengan urutan terbalik. Tombol panah juga dapat digunakan untuk berpindah antara daftar dan tombol.
+
 Layar Home menampilkan tujuan dalam kelompok, tanpa kartu berbingkai dan tanpa judul terpisah. Tekan `/` untuk membuka pencarian global; kolom pencarian muncul di bilah layar dan hasil menggantikan halaman saat ini. Di Home, hasil muncul setelah karakter pertama. Gunakan `↑`/`↓` untuk menelusuri hasil dan `Enter` untuk membuka tujuan. About tidak disertakan dalam pencarian global.
 
 Semua halaman memakai tata letak yang sama: breadcrumb di atas, isi halaman di area utama, tindakan halaman dan status di bilah tepat di atas footer, serta pintasan kontekstual di footer. Tindakan halaman seperti **Terapkan**, **Simpan**, **Perbarui**, dan **Perbarui semua** muncul di bilah tindakan jika tersedia. Tekan `Tab` untuk berpindah antara isi dan tindakan, `←`/`→` untuk memilih tindakan, lalu `Enter` untuk menjalankannya; `↑`/`↓` kembali ke daftar. Tindakan untuk satu item tetap berada pada baris item atau terbuka setelah item dipilih. Di **Packages → Updates**, `Enter` pada paket akan memperbarui paket tersebut; **Perbarui semua** adalah tindakan halaman.

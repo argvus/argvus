@@ -352,10 +352,10 @@ impl PowerApp {
     (0..self.buttons().len()).collect()
   }
 
-  /// `Tab`: moves the focus between the list and the action bar.
-  fn toggle_actions(&mut self) {
+  /// `Tab` and `Shift+Tab` traverse the list and its enabled actions.
+  fn cycle_actions(&mut self, backwards: bool) {
     let enabled = self.enabled_actions();
-    self.actions.toggle(&enabled);
+    self.actions.cycle(backwards, &enabled);
   }
 
   /// Enter/Space on the focused button: suspend and hibernate ask first,

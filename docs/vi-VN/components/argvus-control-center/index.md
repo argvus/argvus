@@ -5,6 +5,8 @@ description: Định cấu hình các phần liên tục của màn hình ARGVUS
 
 ## Điều hướng và thao tác hiện tại
 
+Điều hướng bằng bàn phím: từ danh sách, `Tab` lần lượt chuyển qua các nút thao tác đang bật theo thứ tự hiển thị rồi quay lại danh sách. `Shift+Tab` đi theo thứ tự ngược lại. Có thể dùng phím mũi tên để di chuyển giữa danh sách và các nút.
+
 Màn hình Home hiển thị các đích đến theo nhóm, không có thẻ viền và không có tiêu đề riêng. Nhấn `/` để tìm kiếm toàn cục; ô tìm kiếm xuất hiện trên thanh màn hình và kết quả thay thế trang hiện tại. Ở Home, kết quả xuất hiện sau khi nhập ký tự đầu tiên. Dùng `↑`/`↓` để duyệt kết quả và `Enter` để mở đích đến. About không thuộc phạm vi tìm kiếm toàn cục.
 
 Mọi trang dùng cùng bố cục: đường dẫn điều hướng ở trên, nội dung trang ở phần thân, thao tác và trạng thái trang trên dải phía trên chân trang, cùng phím tắt theo ngữ cảnh ở chân trang. Các thao tác cấp trang như **Áp dụng**, **Lưu**, **Cập nhật** và **Cập nhật tất cả** xuất hiện trên dải thao tác khi có. Nhấn `Tab` để chuyển giữa nội dung và thao tác, `←`/`→` để chọn thao tác, rồi `Enter` để chạy; `↑`/`↓` quay lại danh sách. Thao tác cho từng mục nằm trên dòng của mục đó hoặc mở ra sau khi chọn mục. Trong **Packages → Updates**, nhấn `Enter` trên gói sẽ cập nhật gói đó; **Cập nhật tất cả** là thao tác cấp trang.

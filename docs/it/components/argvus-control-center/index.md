@@ -5,6 +5,8 @@ description: Configura le parti persistenti del tuo desktop ARGVUS.
 
 ## Navigazione e azioni attuali
 
+Navigazione da tastiera: dall’elenco, `Tab` passa tra i pulsanti di azione attivi nell’ordine visualizzato e poi torna all’elenco. `Shift+Tab` percorre l’ordine inverso. Puoi usare anche i tasti freccia per spostarti tra elenco e pulsanti.
+
 La schermata Home presenta le destinazioni raggruppate, senza riquadri bordati né intestazione separata. Premi `/` per avviare la ricerca globale: il campo appare nella barra della schermata e i risultati sostituiscono la pagina corrente. In Home i risultati compaiono dopo il primo carattere. Usa `↑`/`↓` per scorrerli e `Enter` per aprire una destinazione. About non è incluso nella ricerca globale.
 
 Tutte le pagine condividono lo stesso layout: percorso di navigazione in alto, contenuto nel corpo, azioni della pagina e stato nella fascia sopra il piè di pagina e scorciatoie contestuali nel piè di pagina. Le azioni della pagina, come **Applica**, **Salva**, **Aggiorna** e **Aggiorna tutto**, appaiono nella fascia quando disponibili. Usa `Tab` per passare dal contenuto alle azioni, `←`/`→` per scegliere un’azione e `Enter` per eseguirla; `↑`/`↓` torna all’elenco. Le azioni relative a un singolo elemento restano sulla sua riga o si aprono dopo averlo selezionato. In **Packages → Updates**, `Enter` su un pacchetto aggiorna quel pacchetto; **Aggiorna tutto** è un’azione della pagina.

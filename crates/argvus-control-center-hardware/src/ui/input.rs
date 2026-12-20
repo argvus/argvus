@@ -44,16 +44,23 @@ impl HardwareApp {
 
     let buttons = self.buttons();
 
-    if key == KeyCode::Tab && !buttons.is_empty() {
-      if self.on_buttons {
+    if matches!(key, KeyCode::Tab | KeyCode::BackTab) && !buttons.is_empty() {
+      let current = self.on_buttons.then_some(self.button_selected);
+      if let Some(next) = argvus_tui::action_buttons::next_action_focus(
+        current,
+        key == KeyCode::BackTab,
+        0..buttons.len(),
+      ) {
+        if !self.on_buttons {
+          self.button_from = Some(self.selected.index);
+        }
+        self.on_buttons = true;
+        self.button_selected = next;
+      } else {
         self.on_buttons = false;
-        if let Some(old) = self.button_from {
+        if let Some(old) = self.button_from.take() {
           self.selected.index = old;
         }
-      } else {
-        self.on_buttons = true;
-        self.button_from = Some(self.selected.index);
-        self.button_selected = 0;
       }
       return false;
     }

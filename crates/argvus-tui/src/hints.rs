@@ -208,7 +208,7 @@ pub fn choice_hints(lang: Lang) -> String {
 /// Segments shown while the page's action bar has the focus.
 pub fn action_bar_hint_keys() -> Vec<Hint> {
   vec![
-    hint("←/→", HintAction::Select),
+    hint("Tab/←/→", HintAction::Select),
     hint("Enter", HintAction::Run),
     // The list keys give the focus back to the list.
     hint("↑/↓", HintAction::Navigate),

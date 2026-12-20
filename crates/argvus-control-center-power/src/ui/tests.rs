@@ -193,16 +193,15 @@ fn power_app_navigates_and_toggles_action_focus() {
   app.state = Some(laptop_state());
   app.handle(KeyCode::Down);
   assert_eq!(app.selected, 1);
-  app.handle(KeyCode::Tab);
-  assert_eq!(app.actions.cursor(), Some(0));
+  let count = app.buttons().len();
+  for index in 0..count {
+    app.handle(KeyCode::Tab);
+    assert_eq!(app.actions.cursor(), Some(index));
+  }
   app.handle(KeyCode::Tab);
   assert_eq!(app.actions.cursor(), None);
   app.handle(KeyCode::BackTab);
-  assert_eq!(
-    app.actions.cursor(),
-    Some(0),
-    "Tab and BackTab both focus the first button, as in Time Zone"
-  );
+  assert_eq!(app.actions.cursor(), Some(count - 1));
 }
 
 #[test]

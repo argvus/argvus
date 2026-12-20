@@ -109,12 +109,23 @@ fn tab_moves_between_the_update_list_and_its_action_bar() {
   let mut app = app();
   app.page = OFFICIAL_UPDATE;
   app.updates.push(update("linux"));
+  let focused_label = |app: &mut PackagesApp, label: &str| {
+    argvus_tui::screen::with_control_center_controls(|| screen(app, 90, 25))
+      .lines()
+      .any(|line| line.contains("> ") && line.contains(label))
+  };
+  assert!(!focused_label(&mut app, "Upgrade all"));
   assert_eq!(app.actions.cursor(), None);
   app.handle(KeyCode::Tab);
   assert_eq!(app.actions.cursor(), Some(0));
-  app.handle(KeyCode::Right);
+  assert!(focused_label(&mut app, "Upgrade all"));
+  app.handle(KeyCode::Tab);
   assert_eq!(app.actions.cursor(), Some(1));
-  app.handle(KeyCode::Left);
+  app.handle(KeyCode::Tab);
+  assert_eq!(app.actions.cursor(), None);
+  app.handle(KeyCode::BackTab);
+  assert_eq!(app.actions.cursor(), Some(1));
+  app.handle(KeyCode::BackTab);
   assert_eq!(app.actions.cursor(), Some(0));
   app.handle(KeyCode::Up);
   assert_eq!(app.actions.cursor(), None);

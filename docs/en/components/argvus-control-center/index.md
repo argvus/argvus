@@ -7,7 +7,7 @@ description: Configure the persistent parts of your ARGVUS desktop.
 
 The Home screen presents destinations grouped without bordered cards and without a separate heading. Use `/` for global search; the search field appears in the screen bar and results replace the current page. On Home, results appear after the first character. Use `↑`/`↓` to move through results and `Enter` to open one. About does not participate in global search.
 
-Each page uses a shared layout: breadcrumb at the top, page content in the body, page actions and status in the strip above the footer, and contextual shortcuts in the footer. Page-level actions such as **Apply**, **Save**, **Update**, and **Update all** appear in the action strip when available. Use `Tab` to move between the page content and its actions, `←`/`→` to choose an action, and `Enter` to run it; `↑`/`↓` returns to the list. Actions that apply to one item remain on that item's row or open after selecting it. In **Packages → Updates**, `Enter` on a package updates that package; **Update all** is a page action.
+Each page uses a shared layout: breadcrumb at the top, page content in the body, page actions and status in the strip above the footer, and contextual shortcuts in the footer. Page-level actions such as **Apply**, **Save**, **Update**, and **Update all** appear in the action strip when available. From the list, `Tab` moves focus through enabled page action buttons in their displayed order, then returns to the list; `Shift+Tab` moves in reverse and wraps back to the list. Arrow keys can also move between the list and action buttons, and `Enter` runs the focused action. Actions that apply to one item remain on that item's row or open after selecting it. In **Packages → Updates**, `Enter` on a package updates that package; **Update all** is a page action.
 
 About uses the same screen frame, with its breadcrumb and shortcuts, tabs above a divider, and the document below.
 
@@ -22,7 +22,7 @@ Press `/` to search throughout Control Center except About and ARGVUS Welcome. U
 - `shell` / `Shell` / `SHELL` → `System Administration > Users & Groups > Users > ana`
 
 
-In **Session**, Components, Autostart and Logs place page actions in the shared action strip above the footer. Use `Tab` to move focus to the actions, `←/→` to choose a button and `Enter` to run it. Status messages share this strip in Session, Storage and Audio.
+In **Session**, Components, Autostart and Logs place page actions in the shared action strip above the footer. From the list, `Tab` cycles through enabled action buttons in displayed order and returns to the list; `Shift+Tab` cycles in reverse. Arrow keys can also move between the list and actions; `Enter` runs the focused button. Status messages share this strip in Session, Storage and Audio.
 
 ## Control Center and Control Panel
 
@@ -154,7 +154,7 @@ Actions       Refresh and Unload all keys from agent
 6. **Remove a key from the agent:** in the pair's block, select **Unload from agent**. To remove every key, use **Unload all keys from agent** in **Actions**. The key files stay on disk.
 7. **Delete a pair:** in the pair's block, select **Delete** and press `Enter`. The confirmation focuses **Cancel**, so a stray `Enter` does nothing. Press `y` to confirm, or `n`/`Esc` to cancel. A key that is loaded in the agent cannot be deleted; unload it first.
 
-Moving around: `↑`/`↓` or `j`/`k` move through the list, `Enter` activates a row, `Esc` goes back and `?` shows help. `Tab` moves the focus into **Actions**, where `←`/`→` choose a button and `Enter` runs it. `↑`/`↓` bring the focus back to the list.
+Moving around: `↑`/`↓` or `j`/`k` move through the list, `Enter` activates a row, `Esc` goes back and `?` shows help. `Tab` moves focus from the list through enabled action buttons in displayed order and returns to the list; `Shift+Tab` cycles in reverse. Arrow keys can also move between the list and actions, and `Enter` runs the focused button.
 
 Passphrases are never typed into the Control Center and never passed as command arguments. The page reads the list with `argvus keys list` and writes only through `argvus keys`. When `argvus-keys` is not installed, the page says so.
 

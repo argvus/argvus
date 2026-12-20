@@ -5,6 +5,8 @@ description: Konfigurieren Sie die persistenten Teile Ihres ARGVUS-Desktops.
 
 ## Aktuelle Navigation und Aktionen
 
+Tastaturnavigation: Aus der Liste wechselt `Tab` durch die aktivierten Aktionsschaltflächen in der angezeigten Reihenfolge und dann zurück zur Liste. `Shift+Tab` durchläuft sie rückwärts. Mit den Pfeiltasten kann ebenfalls zwischen Liste und Schaltflächen gewechselt werden.
+
 Die Home-Seite zeigt Ziele gruppiert, ohne umrandete Karten und ohne separate Überschrift. Mit `/` öffnest du die globale Suche; das Suchfeld erscheint in der Bildschirmleiste und die Ergebnisse ersetzen die aktuelle Seite. Auf Home erscheinen Ergebnisse nach dem ersten eingegebenen Zeichen. Mit `↑`/`↓` navigierst du durch die Ergebnisse, mit `Enter` öffnest du ein Ziel. About ist von der globalen Suche ausgenommen.
 
 Alle Seiten verwenden dasselbe Layout: Breadcrumb oben, Seiteninhalt im Hauptbereich, Seitenaktionen und Status in der Leiste über der Fußzeile sowie kontextbezogene Tastenkürzel in der Fußzeile. Seitenaktionen wie **Anwenden**, **Speichern**, **Aktualisieren** und **Alle aktualisieren** erscheinen bei Bedarf in der Aktionsleiste. Mit `Tab` wechselst du zwischen Inhalt und Aktionen, mit `←`/`→` wählst du eine Aktion und mit `Enter` führst du sie aus; `↑`/`↓` kehrt zur Liste zurück. Aktionen für einzelne Einträge bleiben in deren Zeile oder werden nach Auswahl des Eintrags geöffnet. Unter **Packages → Updates** aktualisiert `Enter` auf einem Paket genau dieses Paket; **Alle aktualisieren** ist eine Seitenaktion.

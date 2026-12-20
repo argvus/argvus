@@ -500,7 +500,7 @@ impl App {
   /// select, so that Enter works there as on any other page.
   pub(crate) fn focus_only_actions(&mut self) {
     if self.action_cursor().is_none() && !self.rows().iter().any(Row::is_selectable) {
-      self.toggle_action_focus();
+      self.cycle_action_focus(false);
     }
   }
 
@@ -556,10 +556,14 @@ impl App {
       .collect()
   }
 
-  /// `Tab`: moves the focus between the list and the action bar.
-  pub(crate) fn toggle_action_focus(&mut self) {
+  /// `Tab` and `Shift+Tab` traverse the list and its enabled actions.
+  pub(crate) fn cycle_action_focus(&mut self, backwards: bool) {
     let enabled = self.enabled_action_indexes();
-    self.navigation.current_mut().actions.toggle(&enabled);
+    self
+      .navigation
+      .current_mut()
+      .actions
+      .cycle(backwards, &enabled);
   }
 
   /// `←/→` on the action bar: steps through its enabled buttons.

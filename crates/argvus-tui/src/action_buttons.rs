@@ -235,7 +235,7 @@ impl ActionFocus {
   }
 
   /// Interprets a key for the bar made of `rows`. `Tab` switches between the
-  /// list and the bar, `←/→` step through its buttons, `Enter` and `Space` run
+  /// list and each enabled button, `←/→` wrap within the bar, `Enter` and `Space` run
   /// the focused one. A list key gives the focus back to the list, which must
   /// then handle that same key.
   pub fn handle<Id: Copy>(&mut self, key: KeyCode, rows: &[Row<Id>]) -> ActionEvent<Id> {
@@ -253,7 +253,7 @@ impl ActionFocus {
     }
     match key {
       KeyCode::Tab | KeyCode::BackTab if !rows.is_empty() => {
-        self.toggle(&enabled);
+        self.cycle(key == KeyCode::BackTab, &enabled);
         ActionEvent::Moved
       }
       KeyCode::Left | KeyCode::Right if self.cursor.is_some() => {
@@ -282,13 +282,24 @@ impl ActionFocus {
     }
   }
 
-  /// `Tab`: moves the focus between the list and the bar.
-  pub fn toggle(&mut self, enabled: &[usize]) {
-    if self.cursor.is_some() {
-      self.focus_list();
-    } else {
-      self.move_by(false, enabled);
-    }
+  /// Traverses the list and enabled actions as one focus cycle.
+  pub fn cycle(&mut self, backwards: bool, enabled: &[usize]) {
+    self.cursor = next_action_focus(self.cursor, backwards, enabled.iter().copied());
+  }
+}
+
+/// Returns the next button in tab order, or the list at either end.
+pub fn next_action_focus(
+  current: Option<usize>,
+  backwards: bool,
+  mut enabled: impl DoubleEndedIterator<Item = usize>,
+) -> Option<usize> {
+  if backwards {
+    enabled
+      .rev()
+      .find(|&index| current.is_none_or(|current| index < current))
+  } else {
+    enabled.find(|&index| current.is_none_or(|current| index > current))
   }
 }
 
@@ -372,7 +383,15 @@ fn draw_bar(
   let mut line_width = 0usize;
 
   for (index, button) in buttons.iter().enumerate() {
-    let button_display = button.caption();
+    let mut button_display = button.caption();
+    if crate::screen::control_center_controls() && index == selected {
+      if crate::menu::is_right_to_left() {
+        let last = button_display.len() - 1;
+        button_display.replace_range(last.., "<");
+      } else {
+        button_display.replace_range(..1, ">");
+      }
+    }
     let item_total = item_width(button);
 
     if line_width > 0 && line_width + BUTTON_GAP + item_total > area.width as usize {
@@ -546,13 +565,13 @@ mod tests {
   #[test]
   fn tab_moves_focus_between_the_list_and_the_bar() {
     let mut focus = ActionFocus::default();
-    focus.toggle(&[0]);
+    focus.cycle(false, &[0]);
     assert_eq!(
       focus.cursor(),
       Some(0),
       "Tab focuses the first enabled button"
     );
-    focus.toggle(&[0]);
+    focus.cycle(false, &[0]);
     assert_eq!(focus.cursor(), None, "Tab again gives the list the focus");
   }
 
@@ -573,7 +592,7 @@ mod tests {
   #[test]
   fn no_enabled_button_means_no_focus() {
     let mut focus = ActionFocus::default();
-    focus.toggle(&[]);
+    focus.cycle(false, &[]);
     focus.move_by(false, &[]);
     assert_eq!(focus.cursor(), None);
   }
