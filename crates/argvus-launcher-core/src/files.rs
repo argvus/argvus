@@ -446,7 +446,7 @@ pub fn search_files(
     return Ok(best);
   }
   let normalized = search::normalize(query);
-  if normalized.is_empty() && category.is_empty() {
+  if normalized.is_empty() {
     for id in &settings.favorites {
       let Some(action) = id.strip_prefix("file:") else {
         continue;
@@ -466,7 +466,10 @@ pub fn search_files(
         best.push(file_entry(path));
       }
     }
-    return Ok(search::rank(&best, query, category, settings));
+    best = search::rank(&best, query, category, settings);
+    if category.is_empty() {
+      return Ok(best);
+    }
   }
 
   let terms = normalized
@@ -475,7 +478,10 @@ pub fn search_files(
     .map(|term| format!(r#""{}""#, term.replace('"', r#""""#)))
     .collect::<Vec<_>>()
     .join(" AND ");
-  let has_file_favorites = settings.favorites.iter().any(|id| id.starts_with("file:"));
+  // Without a query the favorites are already in the results, so the files can
+  // be read in order up to the last one that fits.
+  let has_file_favorites =
+    !normalized.is_empty() && settings.favorites.iter().any(|id| id.starts_with("file:"));
   let mut batch = Vec::with_capacity(100);
   let mut collect = |best: &mut Vec<Entry>,
                      sql: &str,
@@ -551,7 +557,7 @@ pub fn search_files(
     *best = search::rank(best, query, category, settings);
     Ok(())
   };
-  if normalized.is_empty() && settings.favorites.is_empty() {
+  if normalized.is_empty() {
     collect(
       &mut best,
       "SELECT path,title,description FROM files ORDER BY title,path",

@@ -111,6 +111,87 @@ fn application_activation_carries_the_language_saved_during_the_session() {
   result.unwrap();
 }
 
+/// Files answers once, with its favorites first, and closing the engine right
+/// after quick category changes keeps the last one.
+#[test]
+fn files_answer_when_found_and_the_last_category_is_saved_on_exit() {
+  let temporary = tempfile::tempdir().unwrap();
+  let root = temporary.path();
+  let documents = root.join("documents");
+  fs::create_dir(&documents).unwrap();
+  for index in 0..150 {
+    fs::write(documents.join(format!("a{index:03}.txt")), "").unwrap();
+  }
+  let favorite = documents.join("zebra.txt");
+  fs::write(&favorite, "").unwrap();
+  let modules = root.join("config/argvus/config");
+  fs::create_dir_all(&modules).unwrap();
+  let favorite_id = format!("file:{}", favorite.display());
+  let settings = json!({
+    "sources": ["applications", "files", "windows"],
+    "favorites": ["app:browser.desktop", favorite_id],
+    "recent_files": false,
+    "roots": [documents],
+  });
+  fs::write(modules.join("launcher.json"), settings.to_string()).unwrap();
+  let mut child = Command::new(env!("CARGO_BIN_EXE_argvus"))
+    .args(["launcher-engine", "serve"])
+    .env("HOME", root)
+    .env("ARGVUS_CONFIG_HOME", root.join("config"))
+    .env("XDG_CONFIG_HOME", root.join("config"))
+    .env("XDG_CACHE_HOME", root.join("cache"))
+    .env("XDG_STATE_HOME", root.join("state"))
+    .env("XDG_DATA_HOME", root.join("data"))
+    .env("ARGVUS_I18N_DIR", "../../resources/locales")
+    .stdin(Stdio::piped())
+    .stdout(Stdio::piped())
+    .stderr(Stdio::null())
+    .spawn()
+    .unwrap();
+  let mut input = child.stdin.take().unwrap();
+  let output = BufReader::new(child.stdout.take().unwrap());
+  let (sender, results) = mpsc::channel();
+  std::thread::spawn(move || {
+    for line in output.lines().map_while(Result::ok) {
+      let value: Value = serde_json::from_str(&line).unwrap();
+      if value["event"] == "results" && sender.send(value).is_err() {
+        break;
+      }
+    }
+  });
+  let mut sequence = 0;
+  let mut first_answer = |input: &mut dyn Write| {
+    sequence += 1;
+    let query = json!({"op":"query","sequence":sequence,"query":"","category":"files"});
+    writeln!(input, "{query}").unwrap();
+    loop {
+      let value = results.recv_timeout(Duration::from_secs(5)).unwrap();
+      if value["sequence"] == sequence {
+        return value["entries"].as_array().unwrap().clone();
+      }
+    }
+  };
+  let deadline = Instant::now() + Duration::from_secs(10);
+  while first_answer(&mut input).is_empty() {
+    assert!(Instant::now() < deadline, "the index was not built");
+    std::thread::sleep(Duration::from_millis(50));
+  }
+  let entries = first_answer(&mut input);
+  assert_eq!(entries.len(), 100);
+  assert_eq!(entries[0]["id"], favorite_id);
+  assert_eq!(entries[1]["title"], "a000.txt");
+
+  for category in ["applications", "windows", "files"] {
+    let request = json!({"op":"select_category","category":category});
+    writeln!(input, "{request}").unwrap();
+  }
+  drop(input);
+  assert!(child.wait().unwrap().success());
+  let saved = fs::read(modules.join("launcher.json")).unwrap();
+  let saved: Value = serde_json::from_slice(&saved).unwrap();
+  assert_eq!(saved["selected_category"], "files");
+}
+
 #[test]
 fn tui_application_survives_terminal_shutdown() -> io::Result<()> {
   let temporary = tempfile::tempdir()?;

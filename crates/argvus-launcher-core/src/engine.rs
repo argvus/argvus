@@ -13,9 +13,10 @@ use std::{
   process::ExitCode,
   sync::{
     Arc,
-    atomic::{AtomicBool, Ordering},
+    atomic::{AtomicBool, AtomicUsize, Ordering},
     mpsc,
   },
+  thread::JoinHandle,
   time::{Duration, Instant},
 };
 
@@ -40,6 +41,7 @@ enum Message {
   IndexDone(Result<(), String>),
   FileResults(u64, Result<Vec<Entry>, String>),
   Activated(Result<(), String>),
+  CategoryNotSaved(String),
   End,
 }
 
@@ -100,6 +102,75 @@ fn refresh(sender: mpsc::Sender<Message>, settings: Settings, stop: Arc<AtomicBo
   });
 }
 
+/// Saves the selected category on its own thread. A save rewrites and syncs the
+/// whole configuration, which takes far longer than a search, so the search of
+/// the new category must not wait for it.
+struct CategorySaver {
+  categories: Option<mpsc::Sender<String>>,
+  unsaved: Arc<AtomicUsize>,
+  worker: Option<JoinHandle<()>>,
+}
+
+impl CategorySaver {
+  fn start(
+    save: impl Fn(&str) -> Result<(), String> + Send + 'static,
+    failed: impl Fn(String) + Send + 'static,
+  ) -> Self {
+    let (categories, pending) = mpsc::channel::<String>();
+    let unsaved = Arc::new(AtomicUsize::new(0));
+    let remaining = Arc::clone(&unsaved);
+    let worker = std::thread::spawn(move || {
+      while let Ok(mut category) = pending.recv() {
+        let mut received = 1;
+        // Only the last of several quick changes is worth a write.
+        while let Ok(newer) = pending.try_recv() {
+          category = newer;
+          received += 1;
+        }
+        if let Err(error) = save(&category) {
+          failed(error);
+        }
+        remaining.fetch_sub(received, Ordering::Release);
+      }
+    });
+    Self {
+      categories: Some(categories),
+      unsaved,
+      worker: Some(worker),
+    }
+  }
+
+  fn save(&self, category: String) {
+    if let Some(categories) = &self.categories {
+      self.unsaved.fetch_add(1, Ordering::Relaxed);
+      let _ = categories.send(category);
+    }
+  }
+
+  /// Loads the stored settings. A category still being saved is newer than the
+  /// stored one, so it stays.
+  fn load_settings(&self, current: &Settings) -> Result<Settings, String> {
+    let unsaved = self.unsaved.load(Ordering::Acquire) > 0;
+    let mut settings = Settings::load()?;
+    if unsaved {
+      settings
+        .selected_category
+        .clone_from(&current.selected_category);
+    }
+    Ok(settings)
+  }
+}
+
+impl Drop for CategorySaver {
+  /// Waits for the pending save, so closing the launcher keeps the category.
+  fn drop(&mut self) {
+    self.categories = None;
+    if let Some(worker) = self.worker.take() {
+      let _ = worker.join();
+    }
+  }
+}
+
 /// Runs the launcher engine with the host's desktop metadata resolver.
 pub fn run_command(arguments: Vec<String>, localize: fn(&mut [Entry], &str)) -> ExitCode {
   if arguments.first().map(String::as_str) != Some("serve") {
@@ -121,6 +192,10 @@ fn serve(localize: fn(&mut [Entry], &str)) -> Result<(), String> {
   let mut settings = Settings::load()?;
   let (sender, receiver) = mpsc::channel();
   let input = sender.clone();
+  let failures = sender.clone();
+  let category_saver = CategorySaver::start(Settings::save_selected_category, move |error| {
+    let _ = failures.send(Message::CategoryNotSaved(error));
+  });
   std::thread::spawn(move || {
     for line in io::stdin().lock().lines() {
       let Ok(line) = line else {
@@ -342,22 +417,22 @@ fn serve(localize: fn(&mut [Entry], &str)) -> Result<(), String> {
         }
         redraw = false;
       }
+      Message::CategoryNotSaved(error) => {
+        eprintln!("launcher preferences: {error}");
+        emit(
+          json!({"event":"error","message":argvus_i18n::tr(providers::language(),"universal.action_error")}),
+        );
+        redraw = false;
+      }
       Message::Request(request) => match request.op.as_str() {
         "select_category" => {
-          let previous = settings.clone();
           if request.category.is_empty() || settings.enabled(&request.category) {
-            settings.selected_category = request.category;
-            match settings.save_changes(&previous) {
-              Ok(()) => ready(&settings, language),
-              Err(error) => {
-                settings = previous;
-                eprintln!("launcher preferences: {error}");
-                emit(
-                  json!({"event":"error","message":argvus_i18n::tr(providers::language(),"universal.action_error")}),
-                );
-              }
-            }
+            settings.selected_category.clone_from(&request.category);
+            category_saver.save(request.category);
+            ready(&settings, language);
           }
+          // The query of the new category follows.
+          redraw = false;
         }
         "query" => {
           if suspended {
@@ -415,7 +490,7 @@ fn serve(localize: fn(&mut [Entry], &str)) -> Result<(), String> {
         }
         "refresh" => {
           let previous = settings;
-          settings = Settings::load()?;
+          settings = category_saver.load_settings(&previous)?;
           let new_order = crate::usage::recent_order().unwrap_or_default();
           let changed = previous != settings || new_order != recent_order;
           recent_order = new_order;
@@ -446,7 +521,7 @@ fn serve(localize: fn(&mut [Entry], &str)) -> Result<(), String> {
           index_stop.store(true, Ordering::Relaxed);
           reported_sequence = None;
           crate::clear_index()?;
-          settings = Settings::load()?;
+          settings = category_saver.load_settings(&settings)?;
           file_results.clear();
           visible.retain(|entry| entry.category != "files");
           search_generation += 1;
@@ -570,7 +645,14 @@ fn serve(localize: fn(&mut [Entry], &str)) -> Result<(), String> {
         }
       },
     }
-    if redraw {
+    // The Files category has no other entries: an answer before its search ends
+    // would report that there are no files.
+    let awaiting_files = devices.is_none()
+      && current.category == "files"
+      && settings.enabled("files")
+      && (search_busy || search_pending)
+      && reported_sequence != Some(current.sequence);
+    if redraw && !awaiting_files {
       let previous = std::mem::take(&mut visible);
       if let Some(entries) = &devices {
         let mut device_settings = settings.clone();
@@ -597,4 +679,46 @@ fn serve(localize: fn(&mut [Entry], &str)) -> Result<(), String> {
     }
   }
   Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+  use std::sync::Mutex;
+
+  #[test]
+  fn quick_category_changes_do_not_wait_and_the_last_one_is_saved() {
+    let saved = Arc::new(Mutex::new(Vec::new()));
+    let log = Arc::clone(&saved);
+    let (release, blocked) = mpsc::channel::<()>();
+    let saver = CategorySaver::start(
+      move |category| {
+        let _ = blocked.recv();
+        log.lock().unwrap().push(category.to_owned());
+        Ok(())
+      },
+      |_| {},
+    );
+    for category in ["windows", "settings", "actions", "files"] {
+      saver.save(category.into());
+    }
+    assert!(saved.lock().unwrap().is_empty());
+    drop(release);
+    drop(saver);
+    let saved = saved.lock().unwrap();
+    assert_eq!(saved.last().map(String::as_str), Some("files"));
+    assert!(saved.len() <= 2, "{saved:?}");
+  }
+
+  #[test]
+  fn a_failed_save_is_reported() {
+    let (failed, failures) = mpsc::channel();
+    let saver = CategorySaver::start(
+      |_| Err("read-only".into()),
+      move |error| failed.send(error).unwrap(),
+    );
+    saver.save("windows".into());
+    drop(saver);
+    assert_eq!(failures.recv().as_deref(), Ok("read-only"));
+  }
 }

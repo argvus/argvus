@@ -164,6 +164,14 @@ impl Settings {
     self.save_changes_at(previous, &store)
   }
 
+  /// Saves the category shown on the next opening, and nothing else.
+  pub(crate) fn save_selected_category(category: &str) -> Result<(), String> {
+    ConfigStore::from_environment()
+      .and_then(|store| store.update("/launcher/selected_category", category.into()))
+      .map(|_| ())
+      .map_err(|error| error.to_string())
+  }
+
   fn save_changes_at(&self, previous: &Self, store: &ConfigStore) -> Result<(), String> {
     self.validate()?;
     let before = serde_json::to_value(previous).map_err(|error| error.to_string())?;
