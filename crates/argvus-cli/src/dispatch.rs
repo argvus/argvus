@@ -489,11 +489,15 @@ pub(crate) fn picker_terminal(name: &str, args: &[OsString]) -> Outcome {
 
   // One window per application: an open one is focused (Hyprland switches to its
   // workspace) and this launch ends.
-  let guard = match argvus_single_instance::claim(
-    &format!("{name}-tui"),
-    argvus_single_instance::Target::Class(&class),
-  )
-  .map_err(|error| Failure::new(format!("cannot claim the {name} window: {error}")))?
+  // The Launcher is a layer-shell surface named after its class; the other
+  // pickers are windows.
+  let target = if name == "launcher" {
+    argvus_single_instance::Target::Namespace(&class)
+  } else {
+    argvus_single_instance::Target::Class(&class)
+  };
+  let guard = match argvus_single_instance::claim(&format!("{name}-tui"), target)
+    .map_err(|error| Failure::new(format!("cannot claim the {name} window: {error}")))?
   {
     argvus_single_instance::Claim::Existing => return Ok(ExitCode::SUCCESS),
     argvus_single_instance::Claim::Start(guard) => guard,
@@ -561,9 +565,6 @@ pub(crate) fn picker_terminal(name: &str, args: &[OsString]) -> Outcome {
   {
     command.env("ARGVUS_SNIPPETS_TARGET", address);
   }
-  if name == "launcher" {
-    place_launcher_window();
-  }
   // Spawn instead of `exec`: the lock must outlive this process until the window
   // registers with Hyprland, or a second key press could open another one.
   let mut child = command.spawn().map_err(|error| {
@@ -577,29 +578,6 @@ pub(crate) fn picker_terminal(name: &str, args: &[OsString]) -> Outcome {
       crate::control_center::status_code(status),
     )),
     _ => Ok(ExitCode::SUCCESS),
-  }
-}
-
-/// Points the launcher window rule at the current taskbar edge and monitor.
-/// Moving the taskbar does not reload Hyprland, so the rule of the last reload
-/// may be stale. Best effort: on failure the launcher opens with that rule.
-fn place_launcher_window() {
-  let Ok(config) = application_config() else {
-    return;
-  };
-  let position = config
-    .get("/layout/taskbar/position")
-    .and_then(serde_json::Value::as_str);
-  let _ = argvus_config_core::hyprland_ipc::eval(launcher_window_lua(position));
-}
-
-/// The Lua call that places the launcher. Any position other than `bottom`
-/// counts as the default top edge. Without the module the call does nothing.
-fn launcher_window_lua(taskbar_position: Option<&str>) -> &'static str {
-  if taskbar_position == Some("bottom") {
-    "if argvus_launcher_window then argvus_launcher_window('bottom') end"
-  } else {
-    "if argvus_launcher_window then argvus_launcher_window('top') end"
   }
 }
 
@@ -622,14 +600,6 @@ pub(crate) fn prefers_terminal(app: &str) -> Result<bool, Failure> {
 #[cfg(test)]
 mod tests {
   use super::*;
-
-  #[test]
-  fn launcher_window_follows_the_taskbar_edge() {
-    assert!(launcher_window_lua(Some("bottom")).contains("argvus_launcher_window('bottom')"));
-    for position in [Some("top"), Some("unknown"), None] {
-      assert!(launcher_window_lua(position).contains("argvus_launcher_window('top')"));
-    }
-  }
 
   #[test]
   fn default_arguments_apply_only_when_empty() {

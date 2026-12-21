@@ -165,15 +165,22 @@ fn run(options: Options) -> ExitCode {
         Ok(config) => config,
         Err(code) => return code,
       };
+      let launcher = options.profile == "tui-launcher";
       let mut command = Command::new("kitty");
+      if launcher {
+        // Like the GTK Launcher, the TUI is a full-screen layer-shell surface on
+        // the overlay layer: above the taskbar, blurred by Hyprland as a layer,
+        // with the keyboard grabbed while it is open.
+        command.args(kitty::LAUNCHER_PANEL_ARGUMENTS);
+      }
       command
         .args(["--class", &options.class, "--config"])
         .arg(config);
-      if let Some(title) = &options.title {
+      if let Some(title) = options.title.as_ref().filter(|_| !launcher) {
         command.args(["--title", title]);
       }
       let close_watcher = std::path::Path::new("/usr/share/argvus/terminal/close-watcher.py");
-      if options.profile != "greeter" && close_watcher.is_file() {
+      if options.profile != "greeter" && !launcher && close_watcher.is_file() {
         // A previously generated profile may predate the watcher.
         command.args([
           "--override",
@@ -188,7 +195,10 @@ fn run(options: Options) -> ExitCode {
       for setting in kitty::initial_grid_overrides(&options.class) {
         command.args(["--override", setting]);
       }
-      command.arg("-e");
+      // The panel kitten takes the command line directly, without `-e`.
+      if !launcher {
+        command.arg("-e");
+      }
       command
     }
     "alacritty" => {
@@ -442,20 +452,7 @@ fn runtime_kitty_config(options: &Options, selection: Selection) -> Result<PathB
       &config_value("/effects/transparency_terminal_enabled"),
       &config_value("/effects/transparency_terminal_value"),
     ))),
-    "tui-launcher" => {
-      let enabled = config_value("/effects/transparency_launchers_enabled");
-      let transparency = config_value("/effects/transparency_launchers_value");
-      let opacity = background_opacity(
-        if enabled.is_empty() { "true" } else { &enabled },
-        if transparency.is_empty() {
-          "15"
-        } else {
-          &transparency
-        },
-        "true",
-      );
-      output.push_str(&kitty::application_policy(&opacity));
-    }
+    "tui-launcher" => output.push_str(&kitty::launcher_policy()),
     "taskbar-monitor" => output.push_str(&kitty::taskbar_monitor_policy(
       options
         .tab_title

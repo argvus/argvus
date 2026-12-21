@@ -9,8 +9,11 @@ use argvus_launcher_core::{
   settings::{SOURCES, Settings},
 };
 use argvus_tui::terminal::{TerminalGuard, install_panic_hook};
-use crossterm::event::{self, Event as TerminalEvent, KeyCode, KeyEventKind, KeyModifiers};
+use crossterm::event::{
+  self, Event as TerminalEvent, KeyCode, KeyEventKind, KeyModifiers, MouseButton, MouseEventKind,
+};
 use engine::{Engine, Event};
+use ratatui::layout::{Position, Rect};
 use serde_json::json;
 use std::{
   io,
@@ -251,6 +254,18 @@ pub(crate) fn run() -> io::Result<()> {
         continue;
       }
       TerminalEvent::Key(key) if key.kind != KeyEventKind::Release => key,
+      // The window covers the monitor: a click on the backdrop closes it.
+      TerminalEvent::Mouse(mouse) if mouse.kind == MouseEventKind::Down(MouseButton::Left) => {
+        let (columns, rows) = terminal
+          .terminal_mut()
+          .size()
+          .map(|s| (s.width, s.height))?;
+        let panel = view::panel_area(Rect::new(0, 0, columns, rows));
+        if !panel.contains(Position::new(mouse.column, mouse.row)) {
+          return Ok(());
+        }
+        continue;
+      }
       _ => continue,
     };
     if key.code == KeyCode::Esc && !state.submenu {

@@ -55,15 +55,9 @@ pub fn initial_grid_overrides(class: &str) -> &'static [&'static str] {
       "initial_window_width=100c",
       "initial_window_height=25c",
     ],
-    // 6pt is a whole number of pixels (8 at 96 DPI). With the fractional spacing
-    // of the shared profile, Kitty rounds each edge up and loses a row and a column.
-    "argvus-launcher-tui" => &[
-      "remember_window_size=no",
-      "initial_window_width=115c",
-      "initial_window_height=25c",
-      "window_margin_width=0",
-      "window_padding_width=6",
-    ],
+    // The Launcher surface covers the monitor and the TUI draws its own panel,
+    // so Kitty adds no margin or padding around the grid.
+    "argvus-launcher-tui" => &["window_margin_width=0", "window_padding_width=0"],
     _ => &[],
   }
 }
@@ -83,6 +77,30 @@ pub fn ai_agents_policy() -> &'static str {
 pub fn application_policy(opacity: &str) -> String {
   format!(
     "\n# ARGVUS application window\nhide_window_decorations yes\nbackground_opacity {opacity}\nconfirm_os_window_close 0\n{}",
+    ai_agents_policy()
+  )
+}
+
+/// `kitty` arguments that run the Launcher as a layer-shell panel covering the
+/// monitor on the overlay layer, over the taskbar (exclusive zone -1, like the
+/// GTK Launcher), with exclusive keyboard focus. `--class` then
+/// sets the layer namespace.
+pub const LAUNCHER_PANEL_ARGUMENTS: &[&str] = &[
+  "+kitten",
+  "panel",
+  "--edge=center",
+  "--layer=overlay",
+  "--focus-policy=exclusive",
+  "--exclusive-zone=-1",
+];
+
+/// Policy of the Launcher surface. Default-background cells (the backdrop around
+/// the panel) are fully transparent. The panel, painted with a color one step
+/// away from the default background (`argvus_tui::picker::floating_panel_fill`),
+/// stays opaque like the GTK Launcher panel.
+pub fn launcher_policy() -> String {
+  format!(
+    "\n# ARGVUS Launcher surface\nhide_window_decorations yes\nbackground_opacity 0.00\nconfirm_os_window_close 0\n{}",
     ai_agents_policy()
   )
 }
@@ -133,17 +151,40 @@ mod tests {
   }
 
   #[test]
-  fn launcher_starts_at_one_hundred_fifteen_columns_and_twenty_five_rows() {
+  fn launcher_window_has_no_margin_or_padding() {
     assert_eq!(
       super::initial_grid_overrides("argvus-launcher-tui"),
-      [
-        "remember_window_size=no",
-        "initial_window_width=115c",
-        "initial_window_height=25c",
-        "window_margin_width=0",
-        "window_padding_width=6",
-      ]
+      ["window_margin_width=0", "window_padding_width=0",]
     );
+  }
+
+  #[test]
+  fn launcher_runs_as_an_overlay_panel_over_the_whole_monitor() {
+    for argument in [
+      "panel",
+      "--edge=center",
+      "--layer=overlay",
+      "--focus-policy=exclusive",
+    ] {
+      assert!(
+        super::LAUNCHER_PANEL_ARGUMENTS.contains(&argument),
+        "{argument}"
+      );
+    }
+  }
+
+  #[test]
+  fn launcher_policy_has_a_transparent_backdrop_and_the_shared_app_policy() {
+    let policy = super::launcher_policy();
+    assert!(policy.ends_with(super::ai_agents_policy()));
+    for setting in [
+      "background_opacity 0.00",
+      "hide_window_decorations yes",
+      "tab_bar_style hidden",
+    ] {
+      assert!(policy.lines().any(|line| line == setting), "{setting}");
+    }
+    assert!(!policy.contains("transparent_background_colors"));
   }
 
   #[test]

@@ -3,7 +3,7 @@ use argvus_theme::Theme;
 use ratatui::{
   Frame,
   layout::{Constraint, Layout, Margin, Rect},
-  style::Style,
+  style::{Color, Style},
   text::{Line, Span},
   widgets::{Block, BorderType, List, ListState, Padding, Paragraph, Wrap},
 };
@@ -48,6 +48,18 @@ pub fn layout(
   too_small: &str,
 ) -> Option<PickerLayout> {
   let area = frame.area();
+  layout_in(frame, area, theme, title, controls_height, too_small)
+}
+
+/// Like [`layout`], inside `area` instead of the whole frame.
+pub fn layout_in(
+  frame: &mut Frame,
+  area: Rect,
+  theme: &Theme,
+  title: &str,
+  controls_height: u16,
+  too_small: &str,
+) -> Option<PickerLayout> {
   let base = Style::new().bg(theme.background).fg(theme.foreground);
   if area.width < 28 || area.height < 12 {
     frame.render_widget(
@@ -98,6 +110,42 @@ pub fn layout(
     preview,
     footer,
   })
+}
+
+/// Fill of a floating panel: the theme background, one step away in the blue
+/// channel. Kitty treats a cell painted with its own default background color
+/// as default background and gives it the backdrop opacity, so the panel needs
+/// a color it can tell apart (see `transparent_background_colors`). One step is
+/// not visible.
+pub fn floating_panel_fill(theme: &Theme) -> Color {
+  match theme.background {
+    Color::Rgb(red, green, blue) => {
+      Color::Rgb(red, green, if blue < u8::MAX { blue + 1 } else { blue - 1 })
+    }
+    other => other,
+  }
+}
+
+/// Draws the bordered panel of a picker that floats over a translucent backdrop.
+/// The fill is explicit, so Kitty gives it the panel opacity instead of the
+/// backdrop one. Returns the interior.
+pub fn floating_panel(frame: &mut Frame, area: Rect, theme: &Theme) -> Rect {
+  let corners = if theme.rounded_corners {
+    BorderType::Rounded
+  } else {
+    BorderType::Plain
+  };
+  let block = Block::bordered()
+    .border_type(corners)
+    .border_style(Style::new().fg(theme.border))
+    .style(
+      Style::new()
+        .bg(floating_panel_fill(theme))
+        .fg(theme.foreground),
+    );
+  let inner = block.inner(area);
+  frame.render_widget(block, area);
+  inner
 }
 
 pub fn search<'a>(theme: &Theme, label: &'a str, query: &'a str) -> Line<'a> {
@@ -213,6 +261,21 @@ pub fn footer(frame: &mut Frame, area: Rect, theme: &Theme, actions: &[(&str, &s
 
 #[cfg(test)]
 mod tests {
+  #[test]
+  fn floating_panel_fill_differs_from_the_background_by_one_step() {
+    let mut theme = argvus_theme::Theme::load_for_theme_name("argvus-dark");
+    theme.background = ratatui::style::Color::Rgb(0x11, 0x13, 0x16);
+    assert_eq!(
+      super::floating_panel_fill(&theme),
+      ratatui::style::Color::Rgb(0x11, 0x13, 0x17)
+    );
+    theme.background = ratatui::style::Color::Rgb(0xff, 0xff, 0xff);
+    assert_eq!(
+      super::floating_panel_fill(&theme),
+      ratatui::style::Color::Rgb(0xff, 0xff, 0xfe)
+    );
+  }
+
   use super::*;
   use ratatui::{Terminal, backend::TestBackend};
 

@@ -4,11 +4,35 @@ use argvus_theme::Theme;
 use argvus_tui::picker;
 use ratatui::{
   Frame,
-  layout::{Constraint, Layout},
+  layout::{Constraint, Layout, Rect},
   style::Style,
   text::{Line, Span},
   widgets::Paragraph,
 };
+
+/// Size of the Launcher panel in cells.
+const PANEL_WIDTH: u16 = 115;
+const PANEL_HEIGHT: u16 = 25;
+/// Smallest frame that still gets a floating panel; below it the panel fills
+/// the frame, like any other picker.
+const MIN_FRAME: (u16, u16) = (28, 12);
+
+/// Where the panel sits in a frame: centered horizontally, with a third of the
+/// free vertical space above it. The window covers the monitor, so the rest is
+/// the blurred backdrop.
+pub(super) fn panel_area(frame: Rect) -> Rect {
+  if frame.width < MIN_FRAME.0 || frame.height < MIN_FRAME.1 {
+    return frame;
+  }
+  let width = PANEL_WIDTH.min(frame.width.saturating_sub(2));
+  let height = PANEL_HEIGHT.min(frame.height.saturating_sub(2));
+  Rect::new(
+    frame.x + (frame.width - width) / 2,
+    frame.y + (frame.height - height) / 3,
+    width,
+    height,
+  )
+}
 
 pub(super) fn draw(
   frame: &mut Frame,
@@ -20,8 +44,15 @@ pub(super) fn draw(
 ) {
   // Four rows: gap, search, gap, category tabs. The gaps keep the search
   // field from touching the tabs or the list.
-  let Some(view) = picker::layout(
+  let area = panel_area(frame.area());
+  let interior = if area == frame.area() {
+    area
+  } else {
+    picker::floating_panel(frame, area, theme)
+  };
+  let Some(view) = picker::layout_in(
     frame,
+    interior,
     theme,
     tr(lang, "universal.grid_title"),
     4,
@@ -164,10 +195,53 @@ mod tests {
       .draw(|frame| draw(frame, &theme, &state, lang, lang, lang))
       .unwrap();
     let buffer = terminal.backend().buffer();
-    // Header takes rows 1-2; controls are gap (3), search (4), gap (5), tabs (6).
-    assert_eq!(buffer[(1, 4)].symbol(), "›");
-    assert_eq!(buffer[(1, 3)].symbol(), " ");
-    assert_eq!(buffer[(1, 5)].symbol(), " ");
-    assert_eq!(buffer[(1, 6)].bg, theme.selected_background);
+    // Inside the panel border, the header takes two rows; then come the gap,
+    // the search field, a gap and the category tabs.
+    let panel = panel_area(Rect::new(0, 0, 92, 24));
+    let (x, top) = (panel.x + 2, panel.y + 2);
+    assert_eq!(buffer[(x, top + 3)].symbol(), "›");
+    assert_eq!(buffer[(x, top + 2)].symbol(), " ");
+    assert_eq!(buffer[(x, top + 4)].symbol(), " ");
+    assert_eq!(buffer[(x, top + 5)].bg, theme.selected_background);
+  }
+
+  #[test]
+  fn panel_is_centered_with_a_third_of_the_free_height_above() {
+    let panel = panel_area(Rect::new(0, 0, 240, 70));
+    assert_eq!((panel.width, panel.height), (115, 25));
+    assert_eq!(panel.x, (240 - 115) / 2);
+    assert_eq!(panel.y, (70 - 25) / 3);
+  }
+
+  #[test]
+  fn panel_shrinks_with_the_frame_and_fills_a_tiny_one() {
+    let panel = panel_area(Rect::new(0, 0, 60, 20));
+    assert_eq!(
+      (panel.x, panel.y, panel.width, panel.height),
+      (1, 0, 58, 18)
+    );
+    let tiny = Rect::new(0, 0, 20, 8);
+    assert_eq!(panel_area(tiny), tiny);
+  }
+
+  #[test]
+  fn backdrop_cells_keep_the_default_background() {
+    let theme = Theme::load_for_theme_name_and_accent("argvus-dark", Some("#3070c0"));
+    let lang = Lang::for_domain("en-US", "launcher");
+    let state = State::new();
+    let mut terminal = Terminal::new(TestBackend::new(140, 40)).unwrap();
+    terminal
+      .draw(|frame| draw(frame, &theme, &state, lang, lang, lang))
+      .unwrap();
+    let buffer = terminal.backend().buffer();
+    let panel = panel_area(Rect::new(0, 0, 140, 40));
+    assert_eq!(buffer[(0, 0)].bg, ratatui::style::Color::Reset);
+    let corner = if theme.rounded_corners { "╭" } else { "┌" };
+    assert_eq!(buffer[(panel.x, panel.y)].symbol(), corner);
+    assert_eq!(
+      buffer[(panel.x + 2, panel.y + 1)].bg,
+      picker::floating_panel_fill(&theme)
+    );
+    assert_ne!(picker::floating_panel_fill(&theme), theme.background);
   }
 }
