@@ -9,6 +9,7 @@
   "copied": "Sonuç kopyalandı",
   "error.copy": "Sonuç kopyalanamadı",
   "action.clear": "Temizle",
+  "action.evaluate": "Hesapla",
   "action.backspace": "Karakter sil",
   "action.clear_history": "Geçmişi temizle",
   "error.syntax": "İfadeyi kontrol edin",

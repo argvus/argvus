@@ -9,6 +9,7 @@
   "copied": "Result copied",
   "error.copy": "Could not copy the result",
   "action.clear": "Clear",
+  "action.evaluate": "Evaluate",
   "action.backspace": "Backspace",
   "action.clear_history": "Clear history",
   "error.syntax": "Check the expression",

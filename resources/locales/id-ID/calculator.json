@@ -9,6 +9,7 @@
   "copied": "Hasil disalin",
   "error.copy": "Hasil tidak dapat disalin",
   "action.clear": "Hapus",
+  "action.evaluate": "Hitung",
   "action.backspace": "Hapus karakter",
   "action.clear_history": "Hapus riwayat",
   "error.syntax": "Periksa ekspresi",

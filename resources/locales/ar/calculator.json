@@ -9,6 +9,7 @@
   "copied": "تم نسخ النتيجة",
   "error.copy": "تعذّر نسخ النتيجة",
   "action.clear": "مسح",
+  "action.evaluate": "احسب",
   "action.backspace": "حذف حرف",
   "action.clear_history": "مسح السجل",
   "error.syntax": "تحقق من التعبير",

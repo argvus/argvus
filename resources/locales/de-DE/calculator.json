@@ -9,6 +9,7 @@
   "copied": "Ergebnis kopiert",
   "error.copy": "Ergebnis konnte nicht kopiert werden",
   "action.clear": "Löschen",
+  "action.evaluate": "Berechnen",
   "action.backspace": "Zeichen löschen",
   "action.clear_history": "Verlauf löschen",
   "error.syntax": "Ausdruck prüfen",

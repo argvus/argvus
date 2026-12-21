@@ -9,6 +9,7 @@
   "copied": "ফলাফল কপি করা হয়েছে",
   "error.copy": "ফলাফল কপি করা যায়নি",
   "action.clear": "মুছুন",
+  "action.evaluate": "গণনা করুন",
   "action.backspace": "অক্ষর মুছুন",
   "action.clear_history": "ইতিহাস মুছুন",
   "error.syntax": "রাশি পরীক্ষা করুন",

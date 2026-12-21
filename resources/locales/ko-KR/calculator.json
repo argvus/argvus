@@ -9,6 +9,7 @@
   "copied": "결과를 복사했습니다",
   "error.copy": "결과를 복사할 수 없습니다",
   "action.clear": "지우기",
+  "action.evaluate": "계산",
   "action.backspace": "문자 삭제",
   "action.clear_history": "기록 지우기",
   "error.syntax": "수식을 확인하세요",

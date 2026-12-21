@@ -9,6 +9,7 @@
   "copied": "Результат скопирован",
   "error.copy": "Не удалось скопировать результат",
   "action.clear": "Очистить",
+  "action.evaluate": "Вычислить",
   "action.backspace": "Удалить символ",
   "action.clear_history": "Очистить историю",
   "error.syntax": "Проверьте выражение",

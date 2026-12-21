@@ -9,6 +9,7 @@
   "copied": "Đã sao chép kết quả",
   "error.copy": "Không thể sao chép kết quả",
   "action.clear": "Xóa",
+  "action.evaluate": "Tính",
   "action.backspace": "Xóa ký tự",
   "action.clear_history": "Xóa lịch sử",
   "error.syntax": "Kiểm tra biểu thức",

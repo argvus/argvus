@@ -9,6 +9,7 @@
   "copied": "結果をコピーしました",
   "error.copy": "結果をコピーできませんでした",
   "action.clear": "クリア",
+  "action.evaluate": "計算",
   "action.backspace": "一文字削除",
   "action.clear_history": "履歴を消去",
   "error.syntax": "数式を確認してください",
