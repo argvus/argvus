@@ -81,5 +81,14 @@ argvus calculator --tui
 argvus calculator --gui
 ```
 
-- `F2` · ⚙
-- `F3` · Riwayat
+- Header: lencana ARGVUS dan **Kalkulator ARGVUS**; profil aktif ditampilkan di kanan sebagai `[ Profil ]`.
+- Panel **Ekspresi**: hasil rata kanan pada baris terakhirnya. Di sebelah kiri baris itu ada ringkasan profil (derajat/radian; basis, ukuran kata dan signed/unsigned; operasi keuangan; kategori dan satuan konversi) atau pesan status/kesalahan. Pada Keuangan, judul panel adalah label pokok/jumlah dan bidang keuangan dicantumkan di bawah ekspresi.
+- Keypad 4 kolom. Blok angka (`( ) ^ AC`, `7 8 9 ÷`, `4 5 6 ×`, `1 2 3 −`, `0 . % +`) dipakai bersama oleh semua profil. Scientific menambahkan `sin cos tan sqrt` dan `log ln π e` di atasnya; Programming menambahkan `A B C D`, `E F << >>` dan `AND OR XOR NOT`.
+- `÷ × −` menyisipkan `/ * -`; `AC` menghapus bidang aktif dan hasil. Pada Programming, titik desimal dan digit di luar basis yang dipilih tampak redup dan tidak berfungsi.
+- **= Hitung** adalah tombol selebar penuh di bawah keypad. Kolom **Riwayat** di kanan menampilkan hasil terbaru (`ekspresi = hasil`) dengan tombol **Hapus riwayat**.
+- `Tab` / `Shift+Tab` memindahkan fokus melalui bidang input, keypad, Hitung dan Hapus riwayat. Tombol panah bergerak pada keypad: ↓ dari baris terakhir menuju Hitung, ↑ dari baris pertama kembali ke bidang. ↑/↓ juga berpindah antarbidang keuangan.
+- `Enter` menghitung di bidang atau mengaktifkan tombol/keypad yang difokus. Mengetik saat tombol difokus kembali ke bidang aktif. `Ctrl+C` menyalin hasil; tempel menyisipkan ke bidang aktif.
+- Mouse: klik kiri menekan tombol keypad, Hitung atau Hapus riwayat, dan klik pada bidang memberi fokus padanya.
+- Hapus riwayat (tombol atau `Del` di halaman Riwayat) meminta konfirmasi: `Enter` mengonfirmasi, `Esc` membatalkan.
+- `F2` membuka Pengaturan (profil dan opsi profil). `F3` membuka halaman Riwayat (`Enter` memakai ulang entri dengan profilnya, `Del` menghapus). `Esc` kembali ke kalkulator atau menutupnya.
+- Jendela sempit (badan kurang dari 76 kolom) menyembunyikan kolom Riwayat; F3 tetap berfungsi. Jendela pendek memperkecil tombol menjadi satu baris; jendela yang terlalu kecil menampilkan pesan.

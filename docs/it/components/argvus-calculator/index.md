@@ -81,5 +81,14 @@ argvus calculator --tui
 argvus calculator --gui
 ```
 
-- `F2` · ⚙
-- `F3` · Cronologia
+- Intestazione: badge ARGVUS e **Calcolatrice ARGVUS**; il profilo attivo è mostrato a destra come `[ Profilo ]`.
+- Pannello **Espressione**: il risultato è allineato a destra sull’ultima riga. A sinistra di quella riga c’è il riepilogo del profilo (gradi/radianti; base, dimensione della parola e con/senza segno; operazione finanziaria; categoria e unità di conversione) oppure un messaggio di stato o errore. In Finanziaria, il titolo del pannello è l’etichetta di capitale/importo e i campi finanziari sono elencati sotto l’espressione.
+- Tastiera a 4 colonne. Il blocco numerico (`( ) ^ AC`, `7 8 9 ÷`, `4 5 6 ×`, `1 2 3 −`, `0 . % +`) è comune a tutti i profili. Scientifica aggiunge sopra `sin cos tan sqrt` e `log ln π e`; Programmazione aggiunge `A B C D`, `E F << >>` e `AND OR XOR NOT`.
+- `÷ × −` inseriscono `/ * -`; `AC` cancella il campo attivo e il risultato. In Programmazione, il punto decimale e le cifre fuori dalla base selezionata sono attenuati e non fanno nulla.
+- **= Calcola** è un pulsante a larghezza piena sotto la tastiera. La colonna **Cronologia** a destra elenca i risultati recenti (`espressione = risultato`) con il pulsante **Cancella cronologia**.
+- `Tab` / `Shift+Tab` spostano il focus tra i campi di input, la tastiera, Calcola e Cancella cronologia. I tasti freccia si muovono sulla tastiera: ↓ dall’ultima riga va a Calcola, ↑ dalla prima riga torna ai campi. ↑/↓ si muovono anche tra i campi finanziari.
+- `Invio` valuta in un campo oppure attiva il tasto o il pulsante con il focus. Digitare mentre un pulsante ha il focus riporta al campo attivo. `Ctrl+C` copia il risultato; incollare inserisce nel campo attivo.
+- Mouse: un clic sinistro preme un tasto della tastiera, Calcola o Cancella cronologia, e un clic su un campo ne attiva il focus.
+- Cancella cronologia (pulsante o `Canc`/`Del` nella pagina Cronologia) chiede conferma: `Invio` conferma, `Esc` annulla.
+- `F2` apre le Impostazioni (profilo e opzioni del profilo). `F3` apre la pagina Cronologia (`Invio` riusa una voce con il suo profilo, `Canc`/`Del` cancella). `Esc` torna alla calcolatrice o la chiude.
+- Le finestre strette (corpo sotto 76 colonne) nascondono la colonna Cronologia; F3 continua a funzionare. Le finestre basse riducono i tasti a una riga; una finestra troppo piccola mostra un messaggio.

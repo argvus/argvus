@@ -81,5 +81,14 @@ argvus calculator --tui
 argvus calculator --gui
 ```
 
-- `F2` · ⚙
-- `F3` · Histórico
+- Cabeçalho: selo ARGVUS e **Calculadora ARGVUS**; o perfil ativo aparece à direita como `[ Perfil ]`.
+- Painel **Expressão**: o resultado fica alinhado à direita na última linha. À esquerda dessa linha aparecem o resumo do perfil (graus/radianos; base, tamanho da palavra e com/sem sinal; operação financeira; categoria e unidades de conversão) ou uma mensagem de status/erro. Em Financeiro, o título do painel é o rótulo do principal/valor e os campos financeiros aparecem abaixo da expressão.
+- Teclado com 4 colunas. O bloco numérico (`( ) ^ AC`, `7 8 9 ÷`, `4 5 6 ×`, `1 2 3 −`, `0 . % +`) é comum a todos os perfis. Científica acrescenta acima `sin cos tan sqrt` e `log ln π e`; Programação acrescenta `A B C D`, `E F << >>` e `AND OR XOR NOT`.
+- `÷ × −` inserem `/ * -`; `AC` limpa o campo ativo e o resultado. Em Programação, o ponto decimal e os dígitos fora da base selecionada ficam esmaecidos e não fazem nada.
+- **= Calcular** é um botão de largura total abaixo do teclado. A coluna **Histórico**, à direita, lista os resultados recentes (`expressão = resultado`) com o botão **Limpar histórico**.
+- `Tab` / `Shift+Tab` movem o foco entre os campos de entrada, o teclado, Calcular e Limpar histórico. As setas se movem no teclado: ↓ a partir da última linha vai para Calcular; ↑ a partir da primeira linha volta aos campos. ↑/↓ também se movem entre os campos financeiros.
+- `Enter` calcula em um campo ou ativa a tecla ou botão com foco. Digitar com um botão em foco devolve o foco ao campo ativo. `Ctrl+C` copia o resultado; colar insere no campo ativo.
+- Mouse: um clique com o botão esquerdo pressiona uma tecla do teclado, Calcular ou Limpar histórico, e um clique em um campo o coloca em foco.
+- Limpar histórico (botão ou `Del` na página Histórico) pede confirmação: `Enter` confirma, `Esc` cancela.
+- `F2` abre as Configurações (perfil e opções do perfil). `F3` abre a página Histórico (`Enter` reutiliza uma entrada com o seu perfil, `Del` limpa). `Esc` volta à calculadora ou a fecha.
+- Janelas estreitas (corpo com menos de 76 colunas) ocultam a coluna Histórico; F3 continua funcionando. Janelas baixas reduzem as teclas a uma linha; uma janela muito pequena mostra uma mensagem.

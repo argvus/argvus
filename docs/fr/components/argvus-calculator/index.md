@@ -81,5 +81,14 @@ argvus calculator --tui
 argvus calculator --gui
 ```
 
-- `F2` · ⚙
-- `F3` · Historique
+- En-tête : pastille ARGVUS et **Calculatrice ARGVUS** ; le profil actif est affiché à droite sous la forme `[ Profil ]`.
+- Panneau **Expression** : le résultat est aligné à droite sur sa dernière ligne. À gauche de cette ligne figurent le résumé du profil (degrés/radians ; base, taille de mot et signé/non signé ; opération financière ; catégorie et unités de conversion) ou un message d’état ou d’erreur. En Financier, le titre du panneau est le libellé du capital/montant et les champs financiers sont listés sous l’expression.
+- Clavier à 4 colonnes. Le bloc numérique (`( ) ^ AC`, `7 8 9 ÷`, `4 5 6 ×`, `1 2 3 −`, `0 . % +`) est commun à tous les profils. Scientifique ajoute au-dessus `sin cos tan sqrt` et `log ln π e` ; Programmation ajoute `A B C D`, `E F << >>` et `AND OR XOR NOT`.
+- `÷ × −` insèrent `/ * -` ; `AC` efface le champ actif et le résultat. En Programmation, le point décimal et les chiffres hors de la base choisie sont atténués et sans effet.
+- **= Calculer** est un bouton pleine largeur sous le clavier. La colonne **Historique**, à droite, liste les résultats récents (`expression = résultat`) avec le bouton **Effacer l’historique**.
+- `Tab` / `Shift+Tab` déplacent le focus entre les champs de saisie, le clavier, Calculer et Effacer l’historique. Les flèches se déplacent sur le clavier : ↓ depuis la dernière ligne va à Calculer, ↑ depuis la première ligne revient aux champs. ↑/↓ circulent aussi entre les champs financiers.
+- `Entrée` calcule dans un champ ou active la touche ou le bouton ayant le focus. Taper pendant qu’un bouton a le focus renvoie au champ actif. `Ctrl+C` copie le résultat ; le collage insère dans le champ actif.
+- Souris : un clic gauche appuie sur une touche du clavier, sur Calculer ou sur Effacer l’historique ; un clic sur un champ lui donne le focus.
+- Effacer l’historique (bouton ou `Suppr` sur la page Historique) demande une confirmation : `Entrée` confirme, `Échap` annule.
+- `F2` ouvre les Paramètres (profil et options du profil). `F3` ouvre la page Historique (`Entrée` réutilise une entrée avec son profil, `Suppr` efface). `Échap` revient à la calculatrice ou la ferme.
+- Les fenêtres étroites (corps de moins de 76 colonnes) masquent la colonne Historique ; F3 fonctionne toujours. Les fenêtres basses réduisent les touches à une ligne ; une fenêtre trop petite affiche un message.

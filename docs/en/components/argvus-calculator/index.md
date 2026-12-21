@@ -81,5 +81,14 @@ argvus calculator --tui
 argvus calculator --gui
 ```
 
-- `F2` · ⚙
-- `F3` · History
+- Header: ARGVUS badge and **Calculator**; the active profile is shown on the right as `[ Profile ]`.
+- **Expression** panel: the result is right-aligned on its last line. On the left of that line is the profile summary (degrees/radians; base, word size and signed/unsigned; financial operation; conversion category and units) or a status/error message. Financial uses the principal/amount label as the panel title and lists its fields below the expression.
+- Keypad with 4 columns. The number block (`( ) ^ AC`, `7 8 9 ÷`, `4 5 6 ×`, `1 2 3 −`, `0 . % +`) is shared by all profiles. Scientific adds `sin cos tan sqrt` and `log ln π e` above it; Programming adds `A B C D`, `E F << >>` and `AND OR XOR NOT`.
+- `÷ × −` insert `/ * -`; `AC` clears the active field and the result. In Programming, `.` and the digits outside the selected base are dimmed and do nothing.
+- **= Evaluate** is a full-width button below the keypad. The **History** column on the right lists recent results (`expression = result`) with a **Clear history** button.
+- `Tab` / `Shift+Tab` move focus through the input fields, the keypad, Evaluate and Clear history. Arrow keys move on the keypad: Down from the last row goes to Evaluate, Up from the first row returns to the fields. Up/Down also move between the financial fields.
+- `Enter` evaluates in a field or activates the focused key or button. Typing while a button is focused returns to the active field. `Ctrl+C` copies the result; paste inserts into the active field.
+- Mouse: a left click presses a keypad key, Evaluate or Clear history, and a click on a field focuses it.
+- Clear history (button or `Del` on the History page) asks for confirmation: `Enter` confirms, `Esc` cancels.
+- `F2` opens Settings (profile and profile options). `F3` opens the History page (`Enter` reuses an entry with its profile, `Del` clears). `Esc` returns to the calculator or closes it.
+- Narrow windows (body under 76 columns) hide the History column; F3 still works. Short windows shrink the keys to one line; a window that is too small shows a message.

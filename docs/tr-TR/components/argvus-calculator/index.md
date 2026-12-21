@@ -81,5 +81,14 @@ argvus calculator --tui
 argvus calculator --gui
 ```
 
-- `F2` · ⚙
-- `F3` · Geçmiş
+- Üst bilgi: ARGVUS rozeti ve **Hesap Makinesi**; etkin profil sağda `[ Profil ]` olarak gösterilir.
+- **İfade** paneli: sonuç, son satırında sağa hizalıdır. Bu satırın solunda profil özeti (derece/radyan; taban, sözcük boyutu ve işaretli/işaretsiz; finansal işlem; dönüştürme kategorisi ve birimleri) ya da durum/hata iletisi bulunur. Finansal profilde panelin başlığı anapara/tutar etiketidir ve finansal alanlar ifadenin altında listelenir.
+- 4 sütunlu tuş takımı. Sayı bloğu (`( ) ^ AC`, `7 8 9 ÷`, `4 5 6 ×`, `1 2 3 −`, `0 . % +`) tüm profillerde ortaktır. Bilimsel, üstüne `sin cos tan sqrt` ve `log ln π e` ekler; Programlama `A B C D`, `E F << >>` ve `AND OR XOR NOT` ekler.
+- `÷ × −` sırasıyla `/ * -` ekler; `AC` etkin alanı ve sonucu temizler. Programlama'da ondalık nokta ve seçili tabanın dışındaki rakamlar soluk görünür ve hiçbir işlem yapmaz.
+- **= Hesapla**, tuş takımının altında tam genişlikte bir düğmedir. Sağdaki **Geçmiş** sütunu son sonuçları (`ifade = sonuç`) ve **Geçmişi temizle** düğmesini gösterir.
+- `Tab` / `Shift+Tab` odağı giriş alanları, tuş takımı, Hesapla ve Geçmişi temizle arasında taşır. Ok tuşları tuş takımında hareket eder: son satırdan ↓ Hesapla'e gider, ilk satırdan ↑ alanlara döner. ↑/↓ finansal alanlar arasında da hareket eder.
+- `Enter` bir alanda hesaplar ya da odaklanan tuşu/düğmeyi etkinleştirir. Bir düğme odaktayken yazmak etkin alana döndürür. `Ctrl+C` sonucu kopyalar; yapıştırma etkin alana ekler.
+- Fare: sol tık bir tuş takımı tuşuna, Hesapla'e ya da Geçmişi temizle'ye basar; bir alana tıklamak o alanı odaklar.
+- Geçmişi temizle (düğme ya da Geçmiş sayfasında `Del`) onay ister: `Enter` onaylar, `Esc` iptal eder.
+- `F2` Ayarları (profil ve profil seçenekleri) açar. `F3` Geçmiş sayfasını açar (`Enter` bir kaydı profiliyle yeniden kullanır, `Del` temizler). `Esc` hesap makinesine döner ya da kapatır.
+- Dar pencereler (gövde 76 sütundan dar) Geçmiş sütununu gizler; F3 yine çalışır. Kısa pencereler tuşları tek satıra küçültür; çok küçük bir pencere bir ileti gösterir.

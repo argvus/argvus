@@ -81,5 +81,14 @@ argvus calculator --tui
 argvus calculator --gui
 ```
 
-- `F2` · ⚙
-- `F3` · Historial
+- Cabecera: insignia ARGVUS y **Calculadora ARGVUS**; el perfil activo aparece a la derecha como `[ Perfil ]`.
+- Panel **Expresión**: el resultado va alineado a la derecha en su última línea. A la izquierda de esa línea están el resumen del perfil (grados/radianes; base, tamaño de palabra y con/sin signo; operación financiera; categoría de conversión y unidades) o un mensaje de estado o error. En Financiero, el título del panel es la etiqueta del capital/importe y los campos financieros se listan debajo de la expresión.
+- Teclado con 4 columnas. El bloque numérico (`( ) ^ AC`, `7 8 9 ÷`, `4 5 6 ×`, `1 2 3 −`, `0 . % +`) es común a todos los perfiles. Científica añade encima `sin cos tan sqrt` y `log ln π e`; Programación añade `A B C D`, `E F << >>` y `AND OR XOR NOT`.
+- `÷ × −` insertan `/ * -`; `AC` borra el campo activo y el resultado. En Programación, el punto decimal y los dígitos fuera de la base seleccionada aparecen atenuados y no hacen nada.
+- **= Calcular** es un botón de ancho completo bajo el teclado. La columna **Historial** de la derecha muestra los resultados recientes (`expresión = resultado`) con el botón **Borrar historial**.
+- `Tab` / `Shift+Tab` mueven el foco entre los campos de entrada, el teclado, Calcular y Borrar historial. Las flechas se mueven en el teclado: ↓ desde la última fila va a Calcular, ↑ desde la primera fila vuelve a los campos. ↑/↓ también se mueven entre los campos financieros.
+- `Enter` evalúa en un campo o activa la tecla o botón enfocado. Escribir con un botón enfocado devuelve el foco al campo activo. `Ctrl+C` copia el resultado; pegar inserta en el campo activo.
+- Ratón: un clic izquierdo pulsa una tecla del teclado, Calcular o Borrar historial, y un clic en un campo lo enfoca.
+- Borrar historial (botón o `Supr`/`Del` en la página de Historial) pide confirmación: `Enter` confirma, `Esc` cancela.
+- `F2` abre Configuración (perfil y opciones del perfil). `F3` abre la página de Historial (`Enter` reutiliza una entrada con su perfil, `Supr`/`Del` borra). `Esc` vuelve a la calculadora o la cierra.
+- Las ventanas estrechas (cuerpo de menos de 76 columnas) ocultan la columna de Historial; F3 sigue funcionando. Las ventanas bajas reducen las teclas a una línea; una ventana demasiado pequeña muestra un mensaje.

@@ -81,5 +81,14 @@ argvus calculator --tui
 argvus calculator --gui
 ```
 
-- `F2` · ⚙
-- `F3` · Lịch sử
+- Tiêu đề: huy hiệu ARGVUS và **Máy tính ARGVUS**; hồ sơ đang hoạt động hiển thị bên phải dạng `[ Profile ]`.
+- Khung **Biểu thức**: kết quả căn phải ở dòng cuối. Bên trái dòng đó là tóm tắt hồ sơ (độ/radian; cơ số, kích thước từ và có dấu/không dấu; phép toán tài chính; danh mục và đơn vị chuyển đổi) hoặc thông báo trạng thái/lỗi. Ở chế độ Tài chính, tiêu đề khung là nhãn số tiền gốc/số tiền và các trường tài chính được liệt kê dưới biểu thức.
+- Bàn phím 4 cột. Khối số (`( ) ^ AC`, `7 8 9 ÷`, `4 5 6 ×`, `1 2 3 −`, `0 . % +`) dùng chung cho mọi hồ sơ. Khoa học thêm phía trên `sin cos tan sqrt` và `log ln π e`; Lập trình thêm `A B C D`, `E F << >>` và `AND OR XOR NOT`.
+- `÷ × −` chèn lần lượt `/ * -`; `AC` xóa trường đang hoạt động và kết quả. Ở Lập trình, dấu thập phân và các chữ số ngoài cơ số đã chọn bị làm mờ và không có tác dụng.
+- **= Tính** là nút rộng toàn bộ dưới bàn phím. Cột **Lịch sử** bên phải liệt kê kết quả gần đây (`biểu thức = kết quả`) cùng nút **Xóa lịch sử**.
+- `Tab` / `Shift+Tab` di chuyển tiêu điểm giữa các trường nhập, bàn phím, Tính và Xóa lịch sử. Phím mũi tên di chuyển trên bàn phím: ↓ từ hàng cuối xuống Tính, ↑ từ hàng đầu quay lại các trường. ↑/↓ cũng di chuyển giữa các trường tài chính.
+- `Enter` tính toán trong trường hoặc kích hoạt phím/nút đang có tiêu điểm. Gõ khi nút đang có tiêu điểm sẽ quay lại trường đang hoạt động. `Ctrl+C` sao chép kết quả; dán chèn vào trường đang hoạt động.
+- Chuột: nhấn chuột trái để bấm một phím bàn phím, Tính hoặc Xóa lịch sử; nhấp vào trường sẽ đặt tiêu điểm vào trường đó.
+- Xóa lịch sử (nút hoặc `Del` ở trang Lịch sử) yêu cầu xác nhận: `Enter` xác nhận, `Esc` hủy.
+- `F2` mở Cài đặt (hồ sơ và tùy chọn hồ sơ). `F3` mở trang Lịch sử (`Enter` dùng lại một mục cùng hồ sơ của nó, `Del` xóa). `Esc` quay lại máy tính hoặc đóng ứng dụng.
+- Cửa sổ hẹp (phần nội dung dưới 76 cột) ẩn cột Lịch sử; F3 vẫn hoạt động. Cửa sổ thấp thu gọn phím còn một dòng; cửa sổ quá nhỏ hiển thị thông báo.

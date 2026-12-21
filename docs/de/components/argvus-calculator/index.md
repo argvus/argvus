@@ -81,5 +81,14 @@ argvus calculator --tui
 argvus calculator --gui
 ```
 
-- `F2` · ⚙
-- `F3` · Verlauf
+- Kopfzeile: ARGVUS-Badge und **Rechner**; das aktive Profil steht rechts als `[ Profil ]`.
+- **Ausdruck**-Feld: Das Ergebnis ist rechtsbündig in der letzten Zeile. Links in dieser Zeile stehen die Profilzusammenfassung (Grad/Bogenmaß; Basis, Wortbreite und vorzeichenbehaftet/vorzeichenlos; Finanzoperation; Umrechnungskategorie und Einheiten) oder eine Status- bzw. Fehlermeldung. Bei Finanzen ist der Titel des Feldes die Bezeichnung für Kapital/Betrag, die Finanzfelder stehen unter dem Ausdruck.
+- Tastenfeld mit 4 Spalten. Der Zahlenblock (`( ) ^ AC`, `7 8 9 ÷`, `4 5 6 ×`, `1 2 3 −`, `0 . % +`) ist für alle Profile gleich. Scientific ergänzt darüber `sin cos tan sqrt` und `log ln π e`; Programmierung ergänzt `A B C D`, `E F << >>` und `AND OR XOR NOT`.
+- `÷ × −` fügen `/ * -` ein; `AC` leert das aktive Feld und das Ergebnis. In Programmierung sind der Dezimalpunkt und die Ziffern außerhalb der gewählten Basis abgeblendet und ohne Funktion.
+- **= Berechnen** ist eine Schaltfläche über die volle Breite unter dem Tastenfeld. Die Spalte **Verlauf** rechts listet die letzten Ergebnisse (`Ausdruck = Ergebnis`) mit der Schaltfläche **Verlauf löschen**.
+- `Tab` / `Shift+Tab` bewegen den Fokus durch die Eingabefelder, das Tastenfeld, Berechnen und Verlauf löschen. Die Pfeiltasten bewegen sich im Tastenfeld: Unten von der letzten Zeile geht es zu Berechnen, oben von der ersten Zeile zurück zu den Feldern. ↑/↓ wechseln auch zwischen den Finanzfeldern.
+- `Enter` berechnet in einem Feld oder betätigt die fokussierte Taste bzw. Schaltfläche. Tippen bei fokussierter Schaltfläche springt zum aktiven Feld zurück. `Ctrl+C` kopiert das Ergebnis; Einfügen schreibt in das aktive Feld.
+- Maus: Ein Linksklick betätigt eine Taste des Tastenfelds, Berechnen oder Verlauf löschen; ein Klick auf ein Feld setzt den Fokus darauf.
+- Verlauf löschen (Schaltfläche oder `Entf`/`Del` auf der Verlaufsseite) fragt nach einer Bestätigung: `Enter` bestätigt, `Esc` bricht ab.
+- `F2` öffnet die Einstellungen (Profil und Profiloptionen). `F3` öffnet die Verlaufsseite (`Enter` übernimmt einen Eintrag mit seinem Profil, `Del` leert). `Esc` kehrt zum Rechner zurück oder schließt ihn.
+- Schmale Fenster (Inhalt unter 76 Spalten) blenden die Verlaufsspalte aus; F3 funktioniert trotzdem. Kurze Fenster verkleinern die Tasten auf eine Zeile; ein zu kleines Fenster zeigt eine Meldung.
