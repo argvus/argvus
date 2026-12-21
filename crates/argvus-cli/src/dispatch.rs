@@ -558,6 +558,10 @@ pub(crate) fn picker_terminal(name: &str, args: &[OsString]) -> Outcome {
     command.arg(&argvus).arg(name).args(args);
   }
   command.env_remove("ARGVUS_SNIPPETS_TARGET");
+  if name == "launcher" {
+    // Its rows leave room beside each icon, so icons keep their full size.
+    command.env("ARGVUS_ICON_SCALE", "off");
+  }
   if !from_terminal
     && matches!(name, "emoji-picker" | "snippets")
     && let Some(address) =

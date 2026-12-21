@@ -69,7 +69,11 @@ fn applications() -> Vec<Entry> {
         category: "applications".into(),
         keywords: vec![app.name().to_string()],
         action: Action::Application(id),
-        icon: String::new(),
+        icon: app
+          .icon()
+          .and_then(|icon| IconExt::to_string(&icon))
+          .map(String::from)
+          .unwrap_or_default(),
         is_active: false,
         usage_id: String::new(),
       })

@@ -347,6 +347,58 @@ pub const ROUTES: &str = "\u{f0d20}";
 pub const PORT: &str = "\u{f0fe8}";
 /// Nerd Fonts: nf-md-key_plus, for generating a key.
 pub const KEY_GENERATE: &str = "\u{f0309}";
+/// Nerd Fonts: nf-md-star-outline
+pub const STAR_OUTLINE: &str = "\u{f04d2}";
+/// Nerd Fonts: nf-md-web
+pub const WEB: &str = "\u{f059f}";
+/// Nerd Fonts: nf-md-google-chrome
+pub const CHROME: &str = "\u{f02af}";
+/// Nerd Fonts: nf-md-firefox
+pub const FIREFOX: &str = "\u{f0239}";
+/// Nerd Fonts: nf-md-code-tags
+pub const CODE: &str = "\u{f0174}";
+/// Nerd Fonts: nf-md-folder-outline
+pub const FOLDER_OUTLINE: &str = "\u{f0256}";
+/// Nerd Fonts: nf-md-camera-outline
+pub const CAMERA: &str = "\u{f0d5d}";
+/// Nerd Fonts: nf-md-share-variant-outline
+pub const SHARE: &str = "\u{f1514}";
+/// Nerd Fonts: nf-md-clipboard-check-outline
+pub const CHECKLIST: &str = "\u{f08a8}";
+/// Nerd Fonts: nf-md-clipboard-text-outline
+pub const CLIPBOARD: &str = "\u{f0a38}";
+/// Nerd Fonts: nf-md-calculator
+pub const CALCULATOR: &str = "\u{f00ec}";
+/// Nerd Fonts: nf-md-email-outline
+pub const EMAIL: &str = "\u{f01f0}";
+/// Nerd Fonts: nf-md-message-text-outline
+pub const CHAT: &str = "\u{f036a}";
+/// Nerd Fonts: nf-md-gamepad-variant-outline
+pub const GAMEPAD: &str = "\u{f0eb7}";
+/// Nerd Fonts: nf-md-printer-outline
+pub const PRINTER: &str = "\u{f1786}";
+/// Nerd Fonts: nf-md-file-document-outline
+pub const DOCUMENT: &str = "\u{f09ee}";
+/// Nerd Fonts: nf-md-archive-outline
+pub const ARCHIVE: &str = "\u{f120e}";
+/// Nerd Fonts: nf-md-trash-can-outline
+pub const TRASH: &str = "\u{f0a7a}";
+/// Nerd Fonts: nf-md-weather-partly-cloudy
+pub const WEATHER: &str = "\u{f0595}";
+/// Nerd Fonts: nf-md-emoticon-outline
+pub const EMOTICON: &str = "\u{f01f2}";
+/// Nerd Fonts: nf-md-download-outline
+pub const DOWNLOAD: &str = "\u{f0b8f}";
+/// Nerd Fonts: nf-md-map-outline
+pub const MAP: &str = "\u{f0982}";
+/// Nerd Fonts: nf-md-book-open-outline
+pub const BOOK: &str = "\u{f0b63}";
+/// Nerd Fonts: nf-md-help-circle-outline
+pub const HELP: &str = "\u{f0625}";
+/// Nerd Fonts: nf-md-application-outline
+pub const WINDOW: &str = "\u{f0614}";
+/// Nerd Fonts: nf-md-desktop-tower-monitor
+pub const VIRTUAL_MACHINE: &str = "\u{f0aab}";
 
 #[cfg(test)]
 mod tests {
@@ -516,6 +568,32 @@ mod tests {
     ROUTES,
     PORT,
     KEY_GENERATE,
+    STAR_OUTLINE,
+    WEB,
+    CHROME,
+    FIREFOX,
+    CODE,
+    FOLDER_OUTLINE,
+    CAMERA,
+    SHARE,
+    CHECKLIST,
+    CLIPBOARD,
+    CALCULATOR,
+    EMAIL,
+    CHAT,
+    GAMEPAD,
+    PRINTER,
+    DOCUMENT,
+    ARCHIVE,
+    TRASH,
+    WEATHER,
+    EMOTICON,
+    DOWNLOAD,
+    MAP,
+    BOOK,
+    HELP,
+    WINDOW,
+    VIRTUAL_MACHINE,
   ];
 
   #[test]
