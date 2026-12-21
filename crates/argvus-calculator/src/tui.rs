@@ -1,3 +1,6 @@
+mod keypad;
+mod view;
+
 use crate::{
   calculation, conversion, financial,
   history::{self, Context, Record},
@@ -9,11 +12,14 @@ use argvus_theme::Theme;
 use argvus_tui::{
   picker,
   terminal::{TerminalGuard, install_panic_hook},
-  text_editor::TextEditor,
+  text_editor::{TextEditor, text_character},
 };
-use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
+use crossterm::event::{
+  self, Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseButton, MouseEventKind,
+};
 use ratatui::{
   Frame,
+  layout::Position,
   style::Style,
   text::{Line, Span},
   widgets::Paragraph,
@@ -32,6 +38,20 @@ enum Page {
   Settings,
   History,
 }
+
+/// Keyboard focus on the Calculator page.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Focus {
+  /// An input field: 0 is the expression, then the financial fields.
+  Field(usize),
+  /// A keypad key, in [`keypad::keys`] order.
+  Key(usize),
+  Evaluate,
+  ClearHistory,
+}
+
+/// Longest text accepted in an input field, in characters.
+const MAX_INPUT_CHARS: usize = 4096;
 
 #[derive(Clone, Copy)]
 enum Setting {
@@ -54,7 +74,12 @@ enum Update {
 
 struct App {
   page: Page,
+  /// Row selected on the Settings and History pages.
   selected: usize,
+  focus: Focus,
+  /// Field that receives typing and keypad keys.
+  field: usize,
+  hits: view::Hits,
   input: TextEditor,
   fields: [TextEditor; 3],
   drafts: [String; 5],
@@ -82,17 +107,33 @@ impl App {
       None
     };
     Self {
+      settings_path,
+      history_path,
+      status,
+      ..Self::new(
+        config.ok().flatten().unwrap_or_default(),
+        records.ok().flatten().unwrap_or_default(),
+      )
+    }
+  }
+
+  /// State that keeps settings and history in memory only.
+  fn new(config: Preferences, records: Vec<Record>) -> Self {
+    Self {
       page: Page::Calculator,
       selected: 0,
+      focus: Focus::Field(0),
+      field: 0,
+      hits: view::Hits::default(),
       input: edit(""),
       fields: ["0", "12", "0"].map(edit),
       drafts: Default::default(),
       result: String::new(),
-      config: config.ok().flatten().unwrap_or_default(),
-      records: records.ok().flatten().unwrap_or_default(),
-      settings_path,
-      history_path,
-      status,
+      config,
+      records,
+      settings_path: None,
+      history_path: None,
+      status: None,
       confirm_clear: false,
       job: None,
     }
@@ -109,6 +150,17 @@ impl App {
       (Profile::Financial, _) => &["finance.rate", "finance.periods"],
       _ => &[],
     }
+  }
+
+  /// Number of input fields: the expression and the financial fields.
+  fn input_count(&self) -> usize {
+    1 + self.finance_fields().len()
+  }
+
+  /// Label key and editor of every input field, the expression first.
+  fn inputs(&self) -> impl Iterator<Item = (&'static str, &TextEditor)> {
+    std::iter::once((self.expression_label(), &self.input))
+      .chain(self.finance_fields().iter().copied().zip(&self.fields))
   }
 
   fn expression_label(&self) -> &'static str {
@@ -210,9 +262,7 @@ impl App {
       self.input = edit(&self.drafts[next.profile.index()]);
     }
     self.config = next;
-    if self.page == Page::Calculator {
-      self.selected = self.selected.min(self.finance_fields().len());
-    }
+    self.clamp_focus();
     if self.page == Page::Settings {
       self.selected = self.selected.min(self.options().len().saturating_sub(1));
     }
@@ -292,6 +342,9 @@ impl App {
       self.records.clear();
     }
     self.selected = 0;
+    if self.focus == Focus::ClearHistory {
+      self.focus = Focus::Evaluate;
+    }
   }
 
   fn open_history(&mut self) {
@@ -312,6 +365,8 @@ impl App {
     };
     self.page = Page::Calculator;
     self.selected = 0;
+    self.field = 0;
+    self.focus = Focus::Field(0);
     let mut config = Preferences::default();
     if let Some(context) = record.context {
       self.fields = context.fields.map(|value| edit(&value));
@@ -355,11 +410,155 @@ impl App {
   }
 
   fn input(&mut self) -> &mut TextEditor {
-    if self.selected == 0 {
+    if self.field == 0 {
       &mut self.input
     } else {
-      &mut self.fields[self.selected - 1]
+      &mut self.fields[self.field - 1]
     }
+  }
+
+  /// Inserts `value` at the cursor of the active field, within its limit.
+  fn insert(&mut self, value: &str) {
+    let input = self.input();
+    let remaining = MAX_INPUT_CHARS.saturating_sub(input.text().chars().count());
+    input.paste(&value.chars().take(remaining).collect::<String>());
+  }
+
+  /// Keeps the focus on a field and a key that exist after a profile change.
+  fn clamp_focus(&mut self) {
+    self.field = self.field.min(self.input_count() - 1);
+    match self.focus {
+      Focus::Field(_) => self.focus = Focus::Field(self.field),
+      Focus::Key(index) => {
+        let count = keypad::keys(self.config.profile).len();
+        self.focus = Focus::Key(index.min(count - 1));
+      }
+      Focus::Evaluate | Focus::ClearHistory => {}
+    }
+  }
+
+  fn focus_on(&mut self, focus: Focus) {
+    if let Focus::Field(index) = focus {
+      self.field = index;
+    }
+    self.focus = focus;
+  }
+
+  /// Whether the Clear history button is shown and has something to clear.
+  fn can_clear_history(&self) -> bool {
+    self.hits.clear_history.is_some() && !self.records.is_empty()
+  }
+
+  /// Tab order: input fields, keypad, Evaluate, Clear history.
+  fn cycle_focus(&mut self, direction: isize) {
+    let mut stops: Vec<Focus> = (0..self.input_count()).map(Focus::Field).collect();
+    stops.extend([Focus::Key(0), Focus::Evaluate]);
+    if self.can_clear_history() {
+      stops.push(Focus::ClearHistory);
+    }
+    let current = match self.focus {
+      Focus::Key(_) => Focus::Key(0),
+      focus => focus,
+    };
+    let index = stops
+      .iter()
+      .position(|stop| *stop == current)
+      .map_or(0, |index| step(index, stops.len(), direction));
+    self.focus_on(stops[index]);
+  }
+
+  /// Arrow keys outside the input fields: move on the keypad grid and
+  /// between the buttons below and beside it.
+  fn move_focus(&mut self, code: KeyCode) {
+    let count = keypad::keys(self.config.profile).len();
+    let last_row = (count - 1) / keypad::COLUMNS * keypad::COLUMNS;
+    let next = match (self.focus, code) {
+      (Focus::Key(index), KeyCode::Left) if index % keypad::COLUMNS > 0 => Focus::Key(index - 1),
+      (Focus::Key(index), KeyCode::Right)
+        if index % keypad::COLUMNS + 1 < keypad::COLUMNS && index + 1 < count =>
+      {
+        Focus::Key(index + 1)
+      }
+      (Focus::Key(index), KeyCode::Up) if index >= keypad::COLUMNS => {
+        Focus::Key(index - keypad::COLUMNS)
+      }
+      (Focus::Key(_), KeyCode::Up) => Focus::Field(self.input_count() - 1),
+      (Focus::Key(index), KeyCode::Down) if index + keypad::COLUMNS < count => {
+        Focus::Key(index + keypad::COLUMNS)
+      }
+      (Focus::Key(_), KeyCode::Down) => Focus::Evaluate,
+      (Focus::Evaluate, KeyCode::Up) => Focus::Key(last_row),
+      (Focus::Evaluate, KeyCode::Right) if self.can_clear_history() => Focus::ClearHistory,
+      (Focus::ClearHistory, KeyCode::Left | KeyCode::Up | KeyCode::Down) => Focus::Evaluate,
+      (focus, _) => focus,
+    };
+    self.focus_on(next);
+  }
+
+  /// Presses the keypad key at `index`; disabled keys do nothing.
+  fn press(&mut self, index: usize) {
+    let Some(key) = keypad::keys(self.config.profile).get(index).copied() else {
+      return;
+    };
+    if !keypad::enabled(&key, &self.config) {
+      return;
+    }
+    match key.action {
+      keypad::Action::Insert(value) => self.insert(value),
+      keypad::Action::Clear => {
+        *self.input() = edit("");
+        self.result.clear();
+      }
+    }
+  }
+
+  fn request_clear_history(&mut self) {
+    if !self.records.is_empty() {
+      self.confirm_clear = true;
+    }
+  }
+
+  /// Enter on the Calculator page acts on the focused control.
+  fn activate(&mut self) {
+    match self.focus {
+      Focus::Field(_) | Focus::Evaluate => self.calculate(),
+      Focus::Key(index) => self.press(index),
+      Focus::ClearHistory => self.request_clear_history(),
+    }
+  }
+
+  /// Left click on the Calculator page; returns whether a control was hit.
+  fn click(&mut self, column: u16, row: u16) -> bool {
+    if self.job.is_some() || self.confirm_clear || self.page != Page::Calculator {
+      return false;
+    }
+    let position = Position::new(column, row);
+    let hit =
+      |areas: &[ratatui::layout::Rect]| areas.iter().position(|area| area.contains(position));
+    self.status = None;
+    if let Some(index) = hit(&self.hits.fields) {
+      self.focus_on(Focus::Field(index));
+    } else if let Some(index) = hit(&self.hits.keys) {
+      self.focus_on(Focus::Key(index));
+      self.press(index);
+    } else if self
+      .hits
+      .evaluate
+      .is_some_and(|area| area.contains(position))
+    {
+      self.focus_on(Focus::Evaluate);
+      self.calculate();
+    } else if self
+      .hits
+      .clear_history
+      .is_some_and(|area| area.contains(position))
+    {
+      self.focus_on(Focus::ClearHistory);
+      self.request_clear_history();
+    } else {
+      return false;
+    }
+    true
   }
 
   fn key(&mut self, key: KeyEvent) -> bool {
@@ -398,15 +597,26 @@ impl App {
         }
       }
       (KeyCode::Tab | KeyCode::BackTab, _, Page::Calculator) => {
-        self.selected = step(
-          self.selected,
-          1 + self.finance_fields().len(),
-          if key.code == KeyCode::BackTab { -1 } else { 1 },
-        );
+        self.cycle_focus(if key.code == KeyCode::BackTab { -1 } else { 1 });
+      }
+      (KeyCode::Up | KeyCode::Down | KeyCode::Left | KeyCode::Right, _, Page::Calculator)
+        if !matches!(self.focus, Focus::Field(_)) =>
+      {
+        self.move_focus(key.code)
+      }
+      (KeyCode::Up, _, Page::Calculator) => {
+        self.focus_on(Focus::Field(self.field.saturating_sub(1)))
+      }
+      (KeyCode::Down, _, Page::Calculator) => {
+        self.focus_on(if self.field + 1 < self.input_count() {
+          Focus::Field(self.field + 1)
+        } else {
+          Focus::Key(0)
+        })
       }
       (KeyCode::Up | KeyCode::Down, _, page) => {
         let count = match page {
-          Page::Calculator => 1 + self.finance_fields().len(),
+          Page::Calculator => 0,
           Page::Settings => self.options().len(),
           Page::History => self.records.len(),
         };
@@ -416,9 +626,18 @@ impl App {
           (self.selected + 1).min(count.saturating_sub(1))
         };
       }
-      (KeyCode::Enter, _, Page::Calculator) => self.calculate(),
+      (KeyCode::Enter, _, Page::Calculator) => self.activate(),
       (_, _, Page::Calculator) => {
-        let _ = self.input().handle(key);
+        // Typing from a button returns to the active field, so no key is lost.
+        let edits = text_character(key).is_some()
+          || matches!(
+            key.code,
+            KeyCode::Backspace | KeyCode::Delete | KeyCode::Home | KeyCode::End
+          );
+        if matches!(self.focus, Focus::Field(_)) || edits {
+          self.focus = Focus::Field(self.field);
+          let _ = self.input().handle(key);
+        }
       }
       _ => {}
     }
@@ -459,23 +678,56 @@ fn copy_result(result: &str) -> io::Result<()> {
   }
 }
 
-fn draw(frame: &mut Frame, theme: &Theme, app: &App, controls: Lang, clipboard: Lang) {
+/// Key hints of the current page and state.
+fn actions(app: &App, controls: Lang, clipboard: Lang) -> Vec<(&'static str, &'static str)> {
+  if app.confirm_clear {
+    return vec![
+      ("Enter", tr(controls, "control_center.hint.confirm")),
+      ("Esc", tr(clipboard, "cancel")),
+    ];
+  }
+  let mut keys = match app.page {
+    Page::Calculator => vec![
+      ("Tab", tr(clipboard, "navigate")),
+      ("Enter", "="),
+      ("Ctrl+C", text("action.copy")),
+    ],
+    Page::Settings => vec![("←→/Enter", tr(controls, "control_center.hint.adjust"))],
+    Page::History => vec![
+      ("Enter", tr(controls, "control_center.hint.open")),
+      ("Del", text("action.clear_history")),
+    ],
+  };
+  keys.extend([
+    ("F2", text("settings")),
+    ("F3", text("history")),
+    ("Esc", tr(clipboard, "close")),
+  ]);
+  keys
+}
+
+/// Draws the current page; returns the control areas of the Calculator page.
+fn draw(
+  frame: &mut Frame,
+  theme: &Theme,
+  app: &App,
+  controls: Lang,
+  clipboard: Lang,
+) -> view::Hits {
+  let actions = actions(app, controls, clipboard);
+  let too_small = tr(controls, "control_center.terminal_window_is_too_small");
+  if app.page == Page::Calculator {
+    return view::calculator(frame, theme, app, &actions, too_small);
+  }
   let title = text("app.name")
     .strip_prefix("ARGVUS ")
     .unwrap_or_else(|| text("app.name"));
-  let Some(view) = picker::layout(
-    frame,
-    theme,
-    title,
-    2,
-    tr(controls, "control_center.terminal_window_is_too_small"),
-  ) else {
-    return;
+  let Some(view) = picker::layout(frame, theme, title, 2, too_small) else {
+    return view::Hits::default();
   };
   let label = match app.page {
-    Page::Calculator => text(app.config.profile.key()),
     Page::Settings => text("settings"),
-    Page::History => text("history"),
+    Page::Calculator | Page::History => text("history"),
   };
   frame.render_widget(
     Paragraph::new(vec![
@@ -485,30 +737,12 @@ fn draw(frame: &mut Frame, theme: &Theme, app: &App, controls: Lang, clipboard: 
     view.controls,
   );
   let rows: Vec<_> = match app.page {
-    Page::Calculator => std::iter::once((app.expression_label(), &app.input))
-      .chain(
-        app
-          .finance_fields()
-          .iter()
-          .zip(&app.fields)
-          .map(|(key, value)| (*key, value)),
-      )
-      .enumerate()
-      .map(|(index, (key, input))| {
-        let value = if index == app.selected {
-          input.inline_value()
-        } else {
-          input.text()
-        };
-        Line::from(format!("{} · {value}", text(key)))
-      })
-      .collect(),
     Page::Settings => app
       .options()
       .into_iter()
       .map(|(_, label)| Line::from(label))
       .collect(),
-    Page::History => app
+    Page::Calculator | Page::History => app
       .records
       .iter()
       .rev()
@@ -538,33 +772,8 @@ fn draw(frame: &mut Frame, theme: &Theme, app: &App, controls: Lang, clipboard: 
     vec![Line::styled(&app.result, picker::accent(theme))]
   };
   picker::preview(frame, view.preview, theme, detail);
-  let back = tr(clipboard, "close");
-  let actions = if app.confirm_clear {
-    vec![
-      ("Enter", tr(controls, "control_center.hint.confirm")),
-      ("Esc", tr(clipboard, "cancel")),
-    ]
-  } else {
-    let mut keys = match app.page {
-      Page::Calculator => vec![
-        ("Tab", tr(clipboard, "navigate")),
-        ("Enter", "="),
-        ("Ctrl+C", text("action.copy")),
-      ],
-      Page::Settings => vec![("←→/Enter", tr(controls, "control_center.hint.adjust"))],
-      Page::History => vec![
-        ("Enter", tr(controls, "control_center.hint.open")),
-        ("Del", text("action.clear_history")),
-      ],
-    };
-    keys.extend([
-      ("F2", text("settings")),
-      ("F3", text("history")),
-      ("Esc", back),
-    ]);
-    keys
-  };
   picker::footer(frame, view.footer, theme, &actions);
+  view::Hits::default()
 }
 
 pub(crate) fn run() -> io::Result<()> {
@@ -583,9 +792,11 @@ pub(crate) fn run() -> io::Result<()> {
     dirty |= theme.refresh();
     dirty |= app.poll();
     if dirty {
+      let mut hits = view::Hits::default();
       terminal
         .terminal_mut()
-        .draw(|frame| draw(frame, &theme, &app, controls, clipboard))?;
+        .draw(|frame| hits = draw(frame, &theme, &app, controls, clipboard))?;
+      app.hits = hits;
       dirty = false;
     }
     if event::poll(Duration::from_millis(80))? {
@@ -597,14 +808,195 @@ pub(crate) fn run() -> io::Result<()> {
           dirty = true;
         }
         Event::Paste(value) if app.page == Page::Calculator && app.job.is_none() => {
-          let input = app.input();
-          let remaining = 4096usize.saturating_sub(input.text().chars().count());
-          input.paste(&value.chars().take(remaining).collect::<String>());
+          app.insert(&value);
           dirty = true;
+        }
+        Event::Mouse(mouse) if mouse.kind == MouseEventKind::Down(MouseButton::Left) => {
+          dirty |= app.click(mouse.column, mouse.row);
         }
         Event::Resize(_, _) => dirty = true,
         _ => {}
       }
     }
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+  use ratatui::{Terminal, backend::TestBackend, buffer::Buffer};
+
+  fn app(profile: Profile) -> App {
+    App::new(
+      Preferences {
+        profile,
+        ..Preferences::default()
+      },
+      Vec::new(),
+    )
+  }
+
+  fn render(app: &mut App, width: u16, height: u16) -> Buffer {
+    let theme = Theme::load_for_theme_name_and_accent("argvus-dark", Some("#3070c0"));
+    let lang = Lang::for_domain("en-US", "control-center");
+    let mut terminal = Terminal::new(TestBackend::new(width, height)).unwrap();
+    let mut hits = view::Hits::default();
+    terminal
+      .draw(|frame| hits = draw(frame, &theme, app, lang, lang))
+      .unwrap();
+    app.hits = hits;
+    terminal.backend().buffer().clone()
+  }
+
+  fn press_key(app: &mut App, code: KeyCode) {
+    app.key(KeyEvent::new(code, KeyModifiers::NONE));
+  }
+
+  fn key_index(app: &App, label: &str) -> usize {
+    keypad::keys(app.config.profile)
+      .iter()
+      .position(|key| key.label == label)
+      .unwrap()
+  }
+
+  fn click(app: &mut App, area: ratatui::layout::Rect) -> bool {
+    app.click(area.x + area.width / 2, area.y + area.height / 2)
+  }
+
+  fn row_text(buffer: &Buffer, area: ratatui::layout::Rect) -> String {
+    let y = area.y + area.height / 2;
+    (area.x..area.right())
+      .map(|x| buffer[(x, y)].symbol())
+      .collect()
+  }
+
+  #[test]
+  fn scientific_page_draws_the_keypad_and_the_history_column() {
+    let mut app = app(Profile::Scientific);
+    let buffer = render(&mut app, 92, 30);
+    assert_eq!(app.hits.keys.len(), 28);
+    assert!(app.hits.evaluate.is_some());
+    assert!(app.hits.clear_history.is_some());
+    assert_eq!(row_text(&buffer, app.hits.keys[0]).trim(), "sin");
+    let seven = app.hits.keys[key_index(&app, "7")];
+    assert_eq!(row_text(&buffer, seven).trim(), "7");
+    // Keys of a row share their line, from left to right.
+    assert_eq!(app.hits.keys[0].y, app.hits.keys[3].y);
+    assert!(app.hits.keys[0].x < app.hits.keys[1].x);
+  }
+
+  #[test]
+  fn narrow_and_tiny_terminals_drop_the_history_and_then_the_page() {
+    let mut app = app(Profile::Programming);
+    render(&mut app, 60, 30);
+    assert_eq!(app.hits.keys.len(), 32);
+    assert!(app.hits.clear_history.is_none());
+    render(&mut app, 20, 8);
+    assert!(app.hits.keys.is_empty());
+    assert!(app.hits.evaluate.is_none());
+  }
+
+  #[test]
+  fn tab_visits_fields_keypad_evaluate_and_clear_history() {
+    let mut app = app(Profile::Financial);
+    app.records.push(Record {
+      expression: "1+1".into(),
+      result: "2".into(),
+      context: None,
+    });
+    render(&mut app, 92, 30);
+    let count = app.input_count();
+    let mut visited = Vec::new();
+    for _ in 0..count + 3 {
+      press_key(&mut app, KeyCode::Tab);
+      visited.push(app.focus);
+    }
+    let mut expected: Vec<Focus> = (1..count).map(Focus::Field).collect();
+    expected.extend([
+      Focus::Key(0),
+      Focus::Evaluate,
+      Focus::ClearHistory,
+      Focus::Field(0),
+    ]);
+    assert_eq!(visited, expected);
+    press_key(&mut app, KeyCode::BackTab);
+    assert_eq!(app.focus, Focus::ClearHistory);
+  }
+
+  #[test]
+  fn arrows_move_on_the_grid_and_typing_returns_to_the_field() {
+    let mut app = app(Profile::Basic);
+    render(&mut app, 92, 30);
+    app.focus_on(Focus::Key(0));
+    press_key(&mut app, KeyCode::Right);
+    press_key(&mut app, KeyCode::Down);
+    assert_eq!(app.focus, Focus::Key(5));
+    press_key(&mut app, KeyCode::Up);
+    press_key(&mut app, KeyCode::Up);
+    assert_eq!(app.focus, Focus::Field(0));
+    app.focus_on(Focus::Key(17));
+    press_key(&mut app, KeyCode::Down);
+    assert_eq!(app.focus, Focus::Evaluate);
+    press_key(&mut app, KeyCode::Char('4'));
+    assert_eq!(app.focus, Focus::Field(0));
+    assert_eq!(app.input.text(), "4");
+  }
+
+  #[test]
+  fn keypad_keys_insert_evaluator_operators_and_clear() {
+    let mut app = app(Profile::Scientific);
+    for label in ["sqrt", "9", ")", "÷", "3", "×", "π"] {
+      app.press(key_index(&app, label));
+    }
+    assert_eq!(app.input.text(), "sqrt(9)/3*pi");
+    app.focus_on(Focus::Key(key_index(&app, "AC")));
+    app.result = "1".into();
+    press_key(&mut app, KeyCode::Enter);
+    assert_eq!(app.input.text(), "");
+    assert!(app.result.is_empty());
+  }
+
+  #[test]
+  fn programming_ignores_digits_outside_the_base() {
+    let mut app = app(Profile::Programming);
+    app.config.programming.base = programming::Base::Octal;
+    app.press(key_index(&app, "9"));
+    app.press(key_index(&app, "7"));
+    assert_eq!(app.input.text(), "7");
+  }
+
+  #[test]
+  fn clicks_press_keys_evaluate_and_ask_before_clearing_history() {
+    let mut app = app(Profile::Basic);
+    render(&mut app, 92, 30);
+    for label in ["7", "×", "6"] {
+      let area = app.hits.keys[key_index(&app, label)];
+      assert!(click(&mut app, area));
+    }
+    assert_eq!(app.input.text(), "7*6");
+    let evaluate = app.hits.evaluate.unwrap();
+    assert!(click(&mut app, evaluate));
+    assert_eq!(app.result, "42");
+    assert_eq!(app.records.len(), 1);
+    assert_eq!(app.focus, Focus::Evaluate);
+    let clear = app.hits.clear_history.unwrap();
+    assert!(click(&mut app, clear));
+    assert!(app.confirm_clear);
+    // The confirmation takes the keys; clicks wait for it.
+    assert!(!click(&mut app, clear));
+    press_key(&mut app, KeyCode::Enter);
+    assert!(app.records.is_empty());
+    assert_eq!(app.focus, Focus::Evaluate);
+    let expression = app.hits.fields[0];
+    assert!(click(&mut app, expression));
+    assert_eq!(app.focus, Focus::Field(0));
+  }
+
+  #[test]
+  fn a_profile_change_keeps_the_focus_inside_the_new_keypad() {
+    let mut app = app(Profile::Programming);
+    app.focus_on(Focus::Key(31));
+    app.apply_preferences(Preferences::default());
+    assert_eq!(app.focus, Focus::Key(19));
   }
 }
