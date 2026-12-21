@@ -79,7 +79,7 @@ pub(super) fn apply_control_panel_draft(
     .collect::<Vec<_>>();
   backend::set_control_panel_cards(&changes)?;
   if draft.control_panel_enabled != current.control_panel_enabled {
-    // `master set` restarts or stops the panel.
+    // `master set` shows or hides the panel, which reads its cards when shown.
     return backend::set_control_panel_enabled(draft.control_panel_enabled);
   }
   if draft.control_panel_enabled && !changes.is_empty() {

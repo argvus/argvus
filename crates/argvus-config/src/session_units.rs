@@ -12,6 +12,7 @@ use serde_json::Value;
 
 use crate::ConfigStore;
 
+const SHELL_UNIT: &str = "argvus-shell.service";
 const TASKBAR_UNIT: &str = "argvus-taskbar.service";
 const TELEMETRY_UNIT: &str = "argvus-widget-telemetry.service";
 
@@ -48,9 +49,8 @@ pub fn units_for(
       "hyprland" => units.push("argvus-hyprland.service"),
       "hypridle" | "idle" => units.push("argvus-hypridle.service"),
       "dunst" | "notifications" => units.push("argvus-dunst.service"),
-      "control-panel" | "shell" | "quickshell" => {
-        units.push("argvus-control-panel.service");
-      }
+      // The Control Panel is docked in the taskbar, inside the shared shell.
+      "control-panel" | "shell" | "quickshell" => units.push(SHELL_UNIT),
       "clipboard" => {
         units.push("argvus-clipboard-text.service");
         units.push("argvus-clipboard-image.service");
@@ -159,6 +159,14 @@ mod tests {
     let units =
       units_for(&["wallpaper"], || panic!("must not be called")).expect("known component");
     assert_eq!(units, vec!["argvus-wallpaper.service"]);
+  }
+
+  #[test]
+  fn control_panel_resolves_to_the_shell_that_hosts_it() {
+    assert_eq!(
+      units_for(&["control-panel"], || panic!("must not be called")).expect("known component"),
+      vec![SHELL_UNIT]
+    );
   }
 
   #[test]

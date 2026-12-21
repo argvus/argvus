@@ -33,10 +33,9 @@ const BAR_UNITS: [&str; 2] = ["argvus-taskbar.service", "argvus-widget-telemetry
 /// The surfaces that show the theme, by the consumer that reloads them in
 /// place. A switch restarts the unit of a consumer that is not registered (its
 /// package is older than the registry), as switches did before it.
-const SURFACE_UNITS: [(&str, &str); 4] = [
+const SURFACE_UNITS: [(&str, &str); 3] = [
   ("taskbar", "argvus-taskbar.service"),
   ("widget-telemetry", "argvus-widget-telemetry.service"),
-  ("control-panel", "argvus-control-panel.service"),
   ("notifications", "argvus-dunst.service"),
 ];
 
