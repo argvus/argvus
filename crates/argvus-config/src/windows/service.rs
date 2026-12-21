@@ -145,6 +145,7 @@ struct Service {
   desktop_hidden: HashSet<String>,
   desktop_focus: Option<String>,
   bounded_windows: HashSet<String>,
+  placement: Option<Value>,
 }
 
 impl Service {
@@ -176,8 +177,31 @@ impl Service {
     let outputs = monitors()?;
     let document = crate::ConfigStore::from_environment()?.load_effective()?;
     let floating_mode = mode_applied();
-    if floating_mode && bar_mapped()? {
-      let spaced = document.get("/layout/variant").and_then(Value::as_str) == Some("spaced");
+    {
+      let spaced =
+        floating_mode && document.get("/layout/variant").and_then(Value::as_str) == Some("spaced");
+      let spacing = Self::spacing()?;
+      let placement = json!([
+        spacing,
+        outputs
+          .iter()
+          .map(|output| {
+            json!([
+              output["id"],
+              output["x"],
+              output["y"],
+              output["width"],
+              output["height"],
+              output["scale"],
+              output["transform"],
+              output["reserved"]
+            ])
+          })
+          .collect::<Vec<_>>()
+      ]);
+      if self.placement.as_ref() != Some(&placement) {
+        self.bounded_windows.clear();
+      }
       // Sticky windows are bounded once after becoming floating, so later
       // manual moves remain under the user's control.
       let candidates: Vec<_> = windows
@@ -192,7 +216,7 @@ impl Service {
         })
         .cloned()
         .collect();
-      if !candidates.is_empty() && self.apply_spacing(&candidates, &outputs)? {
+      if !candidates.is_empty() && self.apply_spacing(&candidates, &outputs, spacing)? {
         windows = clients()?;
       }
       self.bounded_windows = windows
@@ -211,8 +235,7 @@ impl Service {
         })
         .filter_map(|window| window["address"].as_str().map(str::to_owned))
         .collect();
-    } else if !floating_mode {
-      self.bounded_windows.clear();
+      self.placement = Some(placement);
     }
     let active = query("activewindow")?["address"].clone();
     let mut all_entries = Vec::new();
@@ -318,10 +341,19 @@ impl Service {
       .as_i64()
       .unwrap_or(1)
       .max(0);
-    let title = query("getoption plugin:hyprbars:bar_height")?["int"]
-      .as_i64()
-      .unwrap_or(28)
-      .max(0);
+    let title = if mode_applied() {
+      let reply = hyprland_ipc::send("j/getoption plugin:hyprbars:enabled")?;
+      if reply == "no such option" || serde_json::from_str::<Value>(&reply)?["bool"] != true {
+        0
+      } else {
+        query("getoption plugin:hyprbars:bar_height")?["int"]
+          .as_i64()
+          .ok_or_else(|| invalid("compositor title height unavailable"))?
+          .max(0)
+      }
+    } else {
+      0
+    };
     Ok((gaps, border, title))
   }
 
@@ -335,8 +367,12 @@ impl Service {
     )
   }
 
-  fn apply_spacing(&self, windows: &[Value], outputs: &[Value]) -> ConfigResult<bool> {
-    let (gaps, border, title) = Self::spacing()?;
+  fn apply_spacing(
+    &self,
+    windows: &[Value],
+    outputs: &[Value],
+    (gaps, border, title): ([i64; 4], i64, i64),
+  ) -> ConfigResult<bool> {
     let mut changed = false;
     for window in windows {
       let Some(target) = window["address"].as_str() else {
@@ -785,6 +821,7 @@ pub(super) fn run() -> ConfigResult<()> {
     desktop_hidden: HashSet::new(),
     desktop_focus: None,
     bounded_windows: HashSet::new(),
+    placement: None,
   };
   let mut last_floating = mode_applied();
   let mut refreshed = Instant::now() - Duration::from_secs(2);
