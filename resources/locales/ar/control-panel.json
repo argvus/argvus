@@ -162,5 +162,18 @@
   "weather.hourly_tab": "بالساعة",
   "weather.daily_tab": "يوميًا",
   "weather.previous": "التوقعات السابقة",
-  "weather.next": "التوقعات التالية"
+  "weather.next": "التوقعات التالية",
+  "weather.conditions_now": "الأحوال الحالية",
+  "weather.details": "التفاصيل",
+  "weather.hourly_forecast": "التوقعات بالساعة",
+  "weather.daily_forecast": "التوقعات اليومية",
+  "weather.temperature_trend": "اتجاه الحرارة",
+  "weather.temperature_range": "نطاق الحرارة",
+  "weather.time": "الوقت",
+  "weather.date": "التاريخ",
+  "weather.conditions": "الأحوال",
+  "weather.temperature_short": "الحرارة",
+  "weather.precipitation_short": "الهطول",
+  "weather.low": "الصغرى",
+  "weather.high": "العظمى"
 }

@@ -162,5 +162,18 @@
   "weather.hourly_tab": "По часам",
   "weather.daily_tab": "По дням",
   "weather.previous": "Предыдущий прогноз",
-  "weather.next": "Следующий прогноз"
+  "weather.next": "Следующий прогноз",
+  "weather.conditions_now": "Текущая погода",
+  "weather.details": "Подробности",
+  "weather.hourly_forecast": "Почасовой прогноз",
+  "weather.daily_forecast": "Прогноз по дням",
+  "weather.temperature_trend": "Изменение температуры",
+  "weather.temperature_range": "Диапазон температур",
+  "weather.time": "Время",
+  "weather.date": "Дата",
+  "weather.conditions": "Погода",
+  "weather.temperature_short": "Темп.",
+  "weather.precipitation_short": "Осадки",
+  "weather.low": "Мин.",
+  "weather.high": "Макс."
 }

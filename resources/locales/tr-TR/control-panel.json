@@ -162,5 +162,18 @@
   "weather.hourly_tab": "Saatlik",
   "weather.daily_tab": "Günlük",
   "weather.previous": "Önceki tahmin",
-  "weather.next": "Sonraki tahmin"
+  "weather.next": "Sonraki tahmin",
+  "weather.conditions_now": "Güncel durum",
+  "weather.details": "Ayrıntılar",
+  "weather.hourly_forecast": "Saatlik tahmin",
+  "weather.daily_forecast": "Günlük tahmin",
+  "weather.temperature_trend": "Sıcaklık eğilimi",
+  "weather.temperature_range": "Sıcaklık aralığı",
+  "weather.time": "Saat",
+  "weather.date": "Tarih",
+  "weather.conditions": "Durum",
+  "weather.temperature_short": "Sıc.",
+  "weather.precipitation_short": "Yağış",
+  "weather.low": "Min.",
+  "weather.high": "Maks."
 }

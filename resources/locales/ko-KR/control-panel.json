@@ -162,5 +162,18 @@
   "weather.hourly_tab": "시간별",
   "weather.daily_tab": "일별",
   "weather.previous": "이전 예보",
-  "weather.next": "다음 예보"
+  "weather.next": "다음 예보",
+  "weather.conditions_now": "현재 날씨",
+  "weather.details": "세부 정보",
+  "weather.hourly_forecast": "시간별 예보",
+  "weather.daily_forecast": "일별 예보",
+  "weather.temperature_trend": "기온 추이",
+  "weather.temperature_range": "기온 범위",
+  "weather.time": "시간",
+  "weather.date": "날짜",
+  "weather.conditions": "날씨",
+  "weather.temperature_short": "기온",
+  "weather.precipitation_short": "강수",
+  "weather.low": "최저",
+  "weather.high": "최고"
 }

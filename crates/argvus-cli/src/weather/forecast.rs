@@ -34,18 +34,18 @@ fn resolve(location: &str, language: &str) -> Result<(f64, f64, String), String>
   Ok((lat, lon, place.name))
 }
 
-pub(super) fn condition(code: i64) -> (&'static str, &'static str, &'static str) {
+pub(super) fn condition(code: i64) -> &'static str {
   match code {
-    0 => ("clear_sky", "weather-clear-symbolic", "☀"),
-    1..=3 => ("partly_cloudy", "weather-few-clouds-symbolic", "☁"),
-    45 | 48 => ("fog", "weather-fog-symbolic", "≋"),
-    51..=57 => ("drizzle", "weather-showers-scattered-symbolic", "☂"),
-    61..=67 => ("rain", "weather-showers-symbolic", "☂"),
-    71..=77 => ("snow", "weather-snow-symbolic", "❄"),
-    80..=82 => ("rain_showers", "weather-showers-symbolic", "☂"),
-    85 | 86 => ("snow_showers", "weather-snow-symbolic", "❄"),
-    95..=99 => ("thunderstorm", "weather-storm-symbolic", "ϟ"),
-    _ => ("unknown", "weather-severe-alert-symbolic", "?"),
+    0 => "clear_sky",
+    1..=3 => "partly_cloudy",
+    45 | 48 => "fog",
+    51..=57 => "drizzle",
+    61..=67 => "rain",
+    71..=77 => "snow",
+    80..=82 => "rain_showers",
+    85 | 86 => "snow_showers",
+    95..=99 => "thunderstorm",
+    _ => "unknown",
   }
 }
 
@@ -188,7 +188,7 @@ pub(super) fn get(location: &str, locale: &str, force: bool) -> Result<Value, St
   let code = current["weatherCode"].as_i64().unwrap_or(-1);
   let lang = Lang::for_domain(locale, "control-panel");
   current["weatherDesc"] =
-    json!([{"value":lang.tr(&format!("weather.condition.{}",condition(code).0))}]);
+    json!([{"value":lang.tr(&format!("weather.condition.{}",condition(code)))}]);
   value["updated"] = json!(cached.updated);
   value["stale"] = json!(stale);
   Ok(value)

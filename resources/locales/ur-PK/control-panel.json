@@ -162,5 +162,18 @@
   "weather.hourly_tab": "فی گھنٹہ",
   "weather.daily_tab": "روزانہ",
   "weather.previous": "پچھلی پیش گوئی",
-  "weather.next": "اگلی پیش گوئی"
+  "weather.next": "اگلی پیش گوئی",
+  "weather.conditions_now": "موجودہ حالات",
+  "weather.details": "تفصیلات",
+  "weather.hourly_forecast": "فی گھنٹہ پیش گوئی",
+  "weather.daily_forecast": "روزانہ پیش گوئی",
+  "weather.temperature_trend": "درجہ حرارت کا رجحان",
+  "weather.temperature_range": "درجہ حرارت کی حد",
+  "weather.time": "وقت",
+  "weather.date": "تاریخ",
+  "weather.conditions": "حالات",
+  "weather.temperature_short": "درجہ",
+  "weather.precipitation_short": "بارش",
+  "weather.low": "کم ترین",
+  "weather.high": "زیادہ ترین"
 }

@@ -162,5 +162,18 @@
   "weather.hourly_tab": "Stündlich",
   "weather.daily_tab": "Täglich",
   "weather.previous": "Vorherige Vorhersage",
-  "weather.next": "Nächste Vorhersage"
+  "weather.next": "Nächste Vorhersage",
+  "weather.conditions_now": "Aktuelle Bedingungen",
+  "weather.details": "Details",
+  "weather.hourly_forecast": "Stündliche Vorhersage",
+  "weather.daily_forecast": "Tägliche Vorhersage",
+  "weather.temperature_trend": "Temperaturverlauf",
+  "weather.temperature_range": "Temperaturbereich",
+  "weather.time": "Uhrzeit",
+  "weather.date": "Datum",
+  "weather.conditions": "Wetterlage",
+  "weather.temperature_short": "Temp.",
+  "weather.precipitation_short": "Niederschl.",
+  "weather.low": "Tief",
+  "weather.high": "Hoch"
 }

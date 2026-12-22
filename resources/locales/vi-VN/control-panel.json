@@ -162,5 +162,18 @@
   "weather.hourly_tab": "Theo giờ",
   "weather.daily_tab": "Theo ngày",
   "weather.previous": "Dự báo trước",
-  "weather.next": "Dự báo tiếp theo"
+  "weather.next": "Dự báo tiếp theo",
+  "weather.conditions_now": "Thời tiết hiện tại",
+  "weather.details": "Chi tiết",
+  "weather.hourly_forecast": "Dự báo theo giờ",
+  "weather.daily_forecast": "Dự báo theo ngày",
+  "weather.temperature_trend": "Xu hướng nhiệt độ",
+  "weather.temperature_range": "Khoảng nhiệt độ",
+  "weather.time": "Giờ",
+  "weather.date": "Ngày",
+  "weather.conditions": "Thời tiết",
+  "weather.temperature_short": "Nhiệt",
+  "weather.precipitation_short": "Mưa",
+  "weather.low": "Thấp",
+  "weather.high": "Cao"
 }

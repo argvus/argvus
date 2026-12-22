@@ -1,4 +1,4 @@
-//! GTK forecast board. The TUI shares the forecast state and formatting only.
+//! GTK forecast board. The terminal interface shares the forecast state and formatting only.
 use super::*;
 use gtk::cairo::Context;
 use std::f64::consts::{PI, TAU};
@@ -10,43 +10,6 @@ fn text(value: &str, class: &str) -> gtk::Label {
   let text = gtk::Label::new(Some(value));
   text.add_css_class(class);
   text
-}
-
-fn condition_text(lang: Lang, code: i64) -> String {
-  label(
-    lang,
-    &format!("weather.condition.{}", forecast::condition(code).0),
-  )
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Sky {
-  Sun,
-  Moon,
-  Partly,
-  PartlyNight,
-  Cloud,
-  Fog,
-  Rain,
-  Snow,
-  Storm,
-  Unknown,
-}
-
-fn sky(value: &Value) -> Sky {
-  let night = value["is_day"].as_i64() == Some(0);
-  match value["weatherCode"].as_i64() {
-    Some(0) if night => Sky::Moon,
-    Some(0) => Sky::Sun,
-    Some(1 | 2) if night => Sky::PartlyNight,
-    Some(1 | 2) => Sky::Partly,
-    Some(3) => Sky::Cloud,
-    Some(45 | 48) => Sky::Fog,
-    Some(51..=67 | 80..=82) => Sky::Rain,
-    Some(71..=77 | 85 | 86) => Sky::Snow,
-    Some(95..=99) => Sky::Storm,
-    _ => Sky::Unknown,
-  }
 }
 
 fn circle(cr: &Context, x: f64, y: f64, radius: f64) {
@@ -209,13 +172,6 @@ fn scale_points(values: &[Option<f64>]) -> Vec<Option<f64>> {
       })
     })
     .collect()
-}
-
-fn number(value: &Value) -> Option<f64> {
-  value
-    .as_f64()
-    .or_else(|| value.as_str()?.parse().ok())
-    .filter(|value: &f64| value.is_finite())
 }
 
 fn curve(entries: &[&Value], light: bool) -> gtk::DrawingArea {

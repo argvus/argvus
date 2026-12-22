@@ -162,5 +162,18 @@
   "weather.hourly_tab": "प्रति घंटा",
   "weather.daily_tab": "दैनिक",
   "weather.previous": "पिछला पूर्वानुमान",
-  "weather.next": "अगला पूर्वानुमान"
+  "weather.next": "अगला पूर्वानुमान",
+  "weather.conditions_now": "वर्तमान स्थिति",
+  "weather.details": "विवरण",
+  "weather.hourly_forecast": "प्रति घंटा पूर्वानुमान",
+  "weather.daily_forecast": "दैनिक पूर्वानुमान",
+  "weather.temperature_trend": "तापमान का रुझान",
+  "weather.temperature_range": "तापमान की सीमा",
+  "weather.time": "समय",
+  "weather.date": "तारीख",
+  "weather.conditions": "स्थिति",
+  "weather.temperature_short": "ताप.",
+  "weather.precipitation_short": "वर्षा",
+  "weather.low": "न्यूनतम",
+  "weather.high": "अधिकतम"
 }

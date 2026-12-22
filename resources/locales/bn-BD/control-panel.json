@@ -162,5 +162,18 @@
   "weather.hourly_tab": "ঘণ্টাভিত্তিক",
   "weather.daily_tab": "দৈনিক",
   "weather.previous": "আগের পূর্বাভাস",
-  "weather.next": "পরের পূর্বাভাস"
+  "weather.next": "পরের পূর্বাভাস",
+  "weather.conditions_now": "বর্তমান অবস্থা",
+  "weather.details": "বিবরণ",
+  "weather.hourly_forecast": "ঘণ্টাভিত্তিক পূর্বাভাস",
+  "weather.daily_forecast": "দৈনিক পূর্বাভাস",
+  "weather.temperature_trend": "তাপমাত্রার প্রবণতা",
+  "weather.temperature_range": "তাপমাত্রার পরিসর",
+  "weather.time": "সময়",
+  "weather.date": "তারিখ",
+  "weather.conditions": "অবস্থা",
+  "weather.temperature_short": "তাপ.",
+  "weather.precipitation_short": "বৃষ্টি",
+  "weather.low": "সর্বনিম্ন",
+  "weather.high": "সর্বোচ্চ"
 }

@@ -162,5 +162,18 @@
   "weather.hourly_tab": "時間別",
   "weather.daily_tab": "日別",
   "weather.previous": "前の予報",
-  "weather.next": "次の予報"
+  "weather.next": "次の予報",
+  "weather.conditions_now": "現在の天気",
+  "weather.details": "詳細",
+  "weather.hourly_forecast": "1時間ごとの予報",
+  "weather.daily_forecast": "日ごとの予報",
+  "weather.temperature_trend": "気温の推移",
+  "weather.temperature_range": "気温の範囲",
+  "weather.time": "時刻",
+  "weather.date": "日付",
+  "weather.conditions": "天気",
+  "weather.temperature_short": "気温",
+  "weather.precipitation_short": "降水",
+  "weather.low": "最低",
+  "weather.high": "最高"
 }

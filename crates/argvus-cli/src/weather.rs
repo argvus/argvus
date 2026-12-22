@@ -243,7 +243,13 @@ fn detect() -> Result<String, String> {
   )
 }
 
+/// Notifies about the new location and prints it for scripts.
 fn report(lang: Lang, location: &str, detected: Option<&str>) {
+  notify(lang, location, detected);
+  println!("{location}");
+}
+
+fn notify(lang: Lang, location: &str, detected: Option<&str>) {
   let summary = lang.tr("weather.notification.title");
   let automatic = lang.tr("weather.notification.auto");
   let message = detected.unwrap_or(if location.is_empty() {
@@ -264,7 +270,6 @@ fn report(lang: Lang, location: &str, detected: Option<&str>) {
     .stdout(std::process::Stdio::null())
     .stderr(std::process::Stdio::null())
     .spawn();
-  println!("{location}");
 }
 
 pub fn run(args: &[OsString]) -> Outcome {

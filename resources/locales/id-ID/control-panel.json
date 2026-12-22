@@ -162,5 +162,18 @@
   "weather.hourly_tab": "Per jam",
   "weather.daily_tab": "Harian",
   "weather.previous": "Prakiraan sebelumnya",
-  "weather.next": "Prakiraan berikutnya"
+  "weather.next": "Prakiraan berikutnya",
+  "weather.conditions_now": "Kondisi saat ini",
+  "weather.details": "Detail",
+  "weather.hourly_forecast": "Prakiraan per jam",
+  "weather.daily_forecast": "Prakiraan harian",
+  "weather.temperature_trend": "Tren suhu",
+  "weather.temperature_range": "Rentang suhu",
+  "weather.time": "Waktu",
+  "weather.date": "Tanggal",
+  "weather.conditions": "Kondisi",
+  "weather.temperature_short": "Suhu",
+  "weather.precipitation_short": "Presip.",
+  "weather.low": "Min.",
+  "weather.high": "Maks."
 }
