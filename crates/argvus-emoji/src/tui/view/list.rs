@@ -1,5 +1,5 @@
 //! List of emojis: one striped row per result with its favorite mark.
-use super::{Regions, State, Target, titled_panel};
+use super::{Focus, Regions, State, Target, focus_color, titled_panel};
 use argvus_i18n::{Lang, tr};
 use argvus_theme::Theme;
 use argvus_tui::{
@@ -27,7 +27,8 @@ pub(super) fn draw(
   lang: Lang,
   regions: &mut Regions,
 ) {
-  let rows = titled_panel(frame, area, theme, tr(lang, "emojis"));
+  let color = focus_color(theme, state.focus == Focus::List);
+  let rows = titled_panel(frame, area, theme, tr(lang, "emojis"), color);
   if state.results.is_empty() {
     let message = Line::styled(tr(lang, "empty"), Style::new().fg(theme.muted));
     frame.render_widget(message, rows.inner(Margin::new(1, 0)));

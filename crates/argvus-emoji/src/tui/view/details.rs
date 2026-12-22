@@ -1,5 +1,5 @@
 //! Details of the selected emoji and its actions.
-use super::{Regions, State, Target, list, outline, titled_panel};
+use super::{Focus, Regions, State, Target, focus_color, list, outline, titled_panel};
 use crate::catalog::Emoji;
 use argvus_i18n::{Lang, tr};
 use argvus_theme::Theme;
@@ -39,7 +39,8 @@ pub(super) fn draw(
   regions: &mut Regions,
 ) {
   let interior = if area.height >= 3 {
-    titled_panel(frame, area, theme, tr(lang, "details"))
+    let color = focus_color(theme, state.focus == Focus::Details);
+    titled_panel(frame, area, theme, tr(lang, "details"), color)
   } else {
     area
   };

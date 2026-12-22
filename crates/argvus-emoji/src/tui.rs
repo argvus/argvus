@@ -26,6 +26,14 @@ struct Delivery {
   job: thread::JoinHandle<Result<(), &'static str>>,
 }
 
+/// Panel the arrows act on: the list changes the category, the details change
+/// the skin tone.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Focus {
+  List,
+  Details,
+}
+
 struct State {
   items: Vec<Emoji>,
   history: History,
@@ -40,6 +48,7 @@ struct State {
   /// Catalog indices of the selected emoji and its skin tones.
   variants: Vec<usize>,
   variant: usize,
+  focus: Focus,
   /// Catalog key of the message shown, or an empty string.
   status: &'static str,
   /// First result shown by the list.
@@ -60,6 +69,7 @@ impl State {
       index: 0,
       variants: Vec::new(),
       variant: 0,
+      focus: Focus::List,
       status: if writable { "" } else { "state_error" },
       scroll: 0,
       delivery: None,
@@ -118,6 +128,29 @@ impl State {
     self.query.clear();
     self.variant = 0;
     self.refresh();
+  }
+
+  fn toggle_focus(&mut self) {
+    self.focus = match self.focus {
+      Focus::List => Focus::Details,
+      Focus::Details => Focus::List,
+    };
+  }
+
+  /// Left and right go around the categories from the list, and pick the skin
+  /// tone from the details.
+  fn step(&mut self, direction: isize) {
+    match self.focus {
+      Focus::List => {
+        let count = CATEGORIES.len() as isize;
+        let category = (self.category as isize + direction).rem_euclid(count);
+        self.open_category(category as usize);
+      }
+      Focus::Details => {
+        let last = self.variants.len().saturating_sub(1);
+        self.variant = self.variant.saturating_add_signed(direction).min(last);
+      }
+    }
   }
 
   fn edit_query(&mut self, edit: impl FnOnce(&mut String)) {
@@ -191,14 +224,9 @@ impl State {
     match (key.code, key.modifiers) {
       (KeyCode::Up, _) => self.move_selection(-1),
       (KeyCode::Down, _) => self.move_selection(1),
-      (KeyCode::Tab, _) => self.open_category((self.category + 1) % CATEGORIES.len()),
-      (KeyCode::BackTab, _) => {
-        self.open_category((self.category + CATEGORIES.len() - 1) % CATEGORIES.len());
-      }
-      (KeyCode::Left, _) => self.variant = self.variant.saturating_sub(1),
-      (KeyCode::Right, _) => {
-        self.variant = (self.variant + 1).min(self.variants.len().saturating_sub(1));
-      }
+      (KeyCode::Tab | KeyCode::BackTab, _) => self.toggle_focus(),
+      (KeyCode::Left, _) => self.step(-1),
+      (KeyCode::Right, _) => self.step(1),
       (KeyCode::Char('d'), KeyModifiers::CONTROL) => self.toggle_favorite(),
       (KeyCode::Char('c'), KeyModifiers::CONTROL) => self.deliver(false, target),
       (KeyCode::Enter, _) => self.deliver(true, target),
@@ -252,6 +280,7 @@ impl State {
 
   /// A click on the selected row keeps the chosen skin tone.
   fn select_clicked(&mut self, index: usize) {
+    self.focus = Focus::List;
     if index != self.index {
       self.select(index);
     }
@@ -335,6 +364,7 @@ mod tests {
       .for_each(|character| press(&mut state, KeyCode::Char(character)));
     assert_eq!(choice(&state), "👍");
     assert_eq!(state.variants.len(), 6);
+    press(&mut state, KeyCode::Tab);
     press(&mut state, KeyCode::Left);
     assert_eq!(choice(&state), "👍");
     for expected in ["👍🏻", "👍🏼", "👍🏽", "👍🏾", "👍🏿", "👍🏿"] {
@@ -358,20 +388,45 @@ mod tests {
   }
 
   #[test]
-  fn tab_goes_around_the_categories_and_clears_the_search() {
+  fn arrows_go_around_the_categories_and_clear_the_search() {
     let mut state = state();
     press(&mut state, KeyCode::Char('x'));
-    press(&mut state, KeyCode::BackTab);
+    press(&mut state, KeyCode::Left);
     assert_eq!((state.category, state.query.as_str()), (1, ""));
-    press(&mut state, KeyCode::BackTab);
-    press(&mut state, KeyCode::BackTab);
+    press(&mut state, KeyCode::Left);
+    press(&mut state, KeyCode::Left);
     assert_eq!(state.category, CATEGORIES.len() - 1);
-    press(&mut state, KeyCode::Tab);
+    press(&mut state, KeyCode::Right);
     assert_eq!(state.category, 0);
     assert!(state.choice().is_none());
     press(&mut state, KeyCode::Down);
     press(&mut state, KeyCode::Right);
-    assert!(state.choice().is_none());
+    assert_eq!(state.category, 1);
+  }
+
+  #[test]
+  fn tab_moves_the_focus_between_the_list_and_the_details() {
+    let mut state = state();
+    assert_eq!(state.focus, Focus::List);
+    press(&mut state, KeyCode::Tab);
+    assert_eq!(state.focus, Focus::Details);
+    press(&mut state, KeyCode::BackTab);
+    assert_eq!(state.focus, Focus::List);
+  }
+
+  #[test]
+  fn arrows_pick_the_skin_tone_only_in_the_details() {
+    let mut state = state();
+    state.query = "thumbs up".into();
+    state.refresh();
+    press(&mut state, KeyCode::Tab);
+    let category = state.category;
+    press(&mut state, KeyCode::Right);
+    assert_eq!((state.variant, state.category), (1, category));
+    press(&mut state, KeyCode::Tab);
+    press(&mut state, KeyCode::Right);
+    assert_eq!(state.category, (category + 1) % CATEGORIES.len());
+    assert_eq!(state.variant, 0);
   }
 
   #[test]
@@ -389,6 +444,7 @@ mod tests {
     let mut state = state();
     state.query = "thumbs up".into();
     state.refresh();
+    press(&mut state, KeyCode::Tab);
     press(&mut state, KeyCode::Right);
     state.click(Target::Row(0), None);
     assert_eq!(choice(&state), "👍🏻");

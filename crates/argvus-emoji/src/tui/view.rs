@@ -2,7 +2,7 @@
 mod details;
 mod list;
 
-use super::State;
+use super::{Focus, State};
 use crate::CATEGORIES;
 use argvus_i18n::{Lang, tr};
 use argvus_theme::Theme;
@@ -92,7 +92,7 @@ fn sections(area: Rect, hints_width: usize) -> Sections {
   let [header, _, search, tabs, _, body, _, footer] = Layout::vertical([
     Constraint::Length(2),
     Constraint::Length(gap),
-    Constraint::Length(if framed { 3 } else { 1 }),
+    Constraint::Length(if framed { 4 } else { 1 }),
     Constraint::Length(1),
     Constraint::Length(gap),
     Constraint::Min(3),
@@ -205,10 +205,15 @@ fn separator(theme: &Theme) -> Block<'static> {
     .border_style(Style::new().fg(theme.accent))
 }
 
+/// Border color of a panel: the accent when the arrows act on it.
+fn focus_color(theme: &Theme, focused: bool) -> Color {
+  if focused { theme.accent } else { theme.muted }
+}
+
 /// Draws a framed panel and returns its interior. The title sits above a line
 /// joined to the frame; short panels show it on the frame itself.
-fn titled_panel(frame: &mut Frame, area: Rect, theme: &Theme, title: &str) -> Rect {
-  let block = outline(theme, theme.accent);
+fn titled_panel(frame: &mut Frame, area: Rect, theme: &Theme, title: &str, color: Color) -> Rect {
+  let block = outline(theme, color);
   let title = Line::styled(format!(" {title} "), picker::accent(theme));
   let mut interior = block.inner(area);
   if area.height < TITLED_ROWS {
@@ -219,7 +224,7 @@ fn titled_panel(frame: &mut Frame, area: Rect, theme: &Theme, title: &str) -> Re
   frame.render_widget(title, Rect::new(interior.x, interior.y, interior.width, 1));
   let line = format!("├{}┤", "─".repeat(usize::from(interior.width)));
   frame.render_widget(
-    Line::styled(line, Style::new().fg(theme.accent)),
+    Line::styled(line, Style::new().fg(color)),
     Rect::new(area.x, interior.y + 1, area.width, 1),
   );
   interior.y += 2;
@@ -227,7 +232,19 @@ fn titled_panel(frame: &mut Frame, area: Rect, theme: &Theme, title: &str) -> Re
   interior
 }
 
+/// Search field. Where there is room, its hint is a caption above the frame;
+/// otherwise the hint is the placeholder inside the field.
 fn draw_search(frame: &mut Frame, area: Rect, theme: &Theme, state: &State, lang: Lang) {
+  let captioned = area.height >= 4;
+  let area = if captioned {
+    let [caption, rest] =
+      Layout::vertical([Constraint::Length(1), Constraint::Length(3)]).areas(area);
+    let hint = format!(" {}", tr(lang, "search"));
+    frame.render_widget(Line::styled(hint, Style::new().fg(theme.muted)), caption);
+    rest
+  } else {
+    area
+  };
   let field = if area.height >= 3 {
     let block = outline(theme, theme.accent);
     let interior = block.inner(area);
@@ -236,13 +253,15 @@ fn draw_search(frame: &mut Frame, area: Rect, theme: &Theme, state: &State, lang
   } else {
     area
   };
-  let text = if state.query.is_empty() {
-    Span::styled(tr(lang, "search"), Style::new().fg(theme.muted))
-  } else {
+  let text = if !state.query.is_empty() {
     Span::styled(
       state.query.as_str(),
       Style::new().fg(theme.foreground).bold(),
     )
+  } else if captioned {
+    Span::raw("")
+  } else {
+    Span::styled(tr(lang, "search"), Style::new().fg(theme.muted))
   };
   let line = Line::from(vec![
     Span::raw(format!(" {}  ", icons::SEARCH)),
@@ -321,12 +340,13 @@ fn draw_tabs(
 
 type KeyHint = (&'static str, &'static str);
 
-fn key_hints(labels: Labels) -> [KeyHint; 6] {
+fn key_hints(labels: Labels) -> [KeyHint; 7] {
   [
-    ("↑↓/Tab", tr(labels.hints, "navigate")),
-    ("←→", tr(labels.settings, "control_center.hint.adjust")),
+    ("↑↓", tr(labels.hints, "navigate")),
+    ("←→", tr(labels.emoji, "category")),
+    ("Tab", tr(labels.emoji, "details")),
     ("Ctrl+C", tr(labels.emoji, "copy")),
-    ("Ctrl+D", tr(labels.emoji, "favorites")),
+    ("Ctrl+D", tr(labels.emoji, "favorite")),
     ("Enter", tr(labels.emoji, "insert")),
     ("Esc", tr(labels.hints, "close")),
   ]

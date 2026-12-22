@@ -67,7 +67,7 @@ fn default_window_shows_every_section_of_the_picker() {
   let screen = text(&buffer);
   for expected in [
     " ARGVUS   Emoji",
-    "Search by name or keyword▌",
+    "Search by name or keyword",
     " Animals & Nature ",
     "│ Emojis",
     "│ Details",
@@ -80,13 +80,13 @@ fn default_window_shows_every_section_of_the_picker() {
     "↵ Insert",
     "Copy",
     "Favorite",
-    " Ctrl+D  Favorites",
+    " Ctrl+D  Favorite",
     " Esc  Close",
   ] {
     assert!(screen.contains(expected), "{expected:?} in\n{screen}");
   }
   assert_eq!(screen.matches('├').count(), 2);
-  assert_eq!(regions.list.height, 11);
+  assert_eq!(regions.list.height, 10);
 }
 
 #[test]
@@ -180,8 +180,8 @@ fn clicks_reach_what_is_drawn() {
   let mut state = state_in("en-US");
   state.select(40);
   let (buffer, regions) = render(&theme("argvus-dark"), &state, "en-US", (110, 28));
-  assert_eq!(regions.scroll, 30);
-  for index in 30..41 {
+  assert_eq!(regions.scroll, 31);
+  for index in 31..41 {
     let row = target_area(&regions, Target::Row(index));
     let name = &state.items[state.results[index]].name;
     assert!(text_in(&buffer, row).contains(name.as_str()));
