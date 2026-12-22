@@ -905,6 +905,8 @@ mod tests {
       ("ai-agents", Application::AiAgents),
       ("removable-devices", Application::RemovableDevices),
       ("web-apps", Application::WebApps),
+      ("projects", Application::Projects),
+      ("ssh", Application::Ssh),
       ("password-generator", Application::PasswordGenerator),
     ] {
       let id = format!("appearance.{name}");

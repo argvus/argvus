@@ -413,6 +413,29 @@ mod tests {
   }
 
   #[test]
+  fn projects_and_ssh_interfaces_use_the_keys_the_dispatcher_reads() {
+    let directory = tempfile::tempdir().unwrap();
+    let store = ConfigStore::at(directory.path());
+    for (application, key) in [
+      (Application::Projects, "projects"),
+      (Application::Ssh, "ssh"),
+    ] {
+      assert_eq!(
+        read_application_interfaces(&store)[application as usize],
+        Interface::Gtk
+      );
+      set_application_interface(&store, application, Interface::Tui).unwrap();
+      let document = store.load_effective().unwrap();
+      let value = document.get(&format!("/appearance/application_interfaces/{key}"));
+      assert_eq!(value.and_then(serde_json::Value::as_str), Some("tui"));
+      assert_eq!(
+        read_application_interfaces(&store)[application as usize],
+        Interface::Tui
+      );
+    }
+  }
+
+  #[test]
   fn todo_interface_is_validated_and_stored_under_its_own_key() {
     let directory = tempfile::tempdir().unwrap();
     let store = ConfigStore::at(directory.path());

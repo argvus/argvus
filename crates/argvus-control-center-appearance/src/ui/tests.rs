@@ -610,6 +610,8 @@ fn direct_application_interface_pages_return_to_the_interfaces_hub() {
     (Application::RemovableDevices, "Removable devices"),
     (Application::WebApps, "ARGVUS Web Apps"),
     (Application::PasswordGenerator, "Password Generator"),
+    (Application::Projects, "ARGVUS Projects"),
+    (Application::Ssh, "ARGVUS SSH"),
     (Application::Connect, "ARGVUS Connect"),
     (Application::Backup, "ARGVUS Backup"),
   ] {

@@ -251,6 +251,8 @@ fn parses_appearance_pages() {
     ("ai-agents", Application::AiAgents),
     ("removable-devices", Application::RemovableDevices),
     ("web-apps", Application::WebApps),
+    ("projects", Application::Projects),
+    ("ssh", Application::Ssh),
     ("password-generator", Application::PasswordGenerator),
   ] {
     assert_eq!(

@@ -139,6 +139,8 @@ pub enum Application {
   SpeechRecognition,
   Ocr,
   PasswordGenerator,
+  Projects,
+  Ssh,
   /// ARGVUS TODO, an independent package: listed only when it is installed.
   Todo,
   /// ARGVUS Connect, an independent package: listed only when it is installed.
@@ -148,7 +150,7 @@ pub enum Application {
 }
 
 impl Application {
-  pub(crate) const ALL: [Self; 15] = [
+  pub(crate) const ALL: [Self; 17] = [
     Self::Launcher,
     Self::Clipboard,
     Self::Emoji,
@@ -161,6 +163,8 @@ impl Application {
     Self::SpeechRecognition,
     Self::Ocr,
     Self::PasswordGenerator,
+    Self::Projects,
+    Self::Ssh,
     Self::Todo,
     Self::Connect,
     Self::Backup,
@@ -207,6 +211,8 @@ impl Application {
       Self::WebApps => "/appearance/application_interfaces/web_apps",
       Self::Snippets => "/appearance/application_interfaces/snippets",
       Self::RemovableDevices => "/appearance/application_interfaces/removable_devices",
+      Self::Projects => "/appearance/application_interfaces/projects",
+      Self::Ssh => "/appearance/application_interfaces/ssh",
       Self::Todo => "/appearance/application_interfaces/todo",
       Self::Connect => "/appearance/application_interfaces/connect",
       Self::Backup => "/appearance/application_interfaces/backup",
@@ -233,6 +239,8 @@ impl Application {
       Self::WebApps => tr(Lang::for_domain(&lang.locale(), "web-apps"), "title"),
       Self::Snippets => tr(lang, "control_center.snippets"),
       Self::Ocr => "ARGVUS OCR",
+      Self::Projects => "ARGVUS Projects",
+      Self::Ssh => "ARGVUS SSH",
       Self::Todo => "ARGVUS TODO",
       Self::Connect => "ARGVUS Connect",
       Self::Backup => "ARGVUS Backup",
