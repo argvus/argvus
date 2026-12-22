@@ -112,7 +112,7 @@ Uno script nella configurazione dell'utente sostituisce quello pacchettizzato. O
 
 `argvus emoji-picker` (`Super + .`). ←↑↓→  Tab   / Cerca per nome o parola chiave   Enter Inserisci   Ctrl+C Copia   Ctrl+D Preferiti   Esc.
 
-Il selettore si apre su Tutti. Tab cambia categoria e le frecce si spostano nella griglia.
+Il selettore si apre su Tutti. Le frecce sinistra e destra cambiano categoria. Tab sposta il focus sui dettagli, dove le frecce sinistra e destra scelgono la tonalità della pelle; Tab torna all'elenco. Le frecce su e giù scorrono l'elenco delle emoji.
 
 ## Esempi
 

@@ -112,7 +112,7 @@ Ein Skript in der Benutzerkonfiguration überschreibt das verpackte Skript. Such
 
 `argvus emoji-picker` (`Super + .`). ←↑↓→  Tab   / Nach Name oder Stichwort suchen   Enter Einfügen   Ctrl+C Kopieren   Ctrl+D Favoriten   Esc.
 
-Beim Öffnen ist „Alle“ ausgewählt. Tab wechselt die Kategorie, die Pfeiltasten bewegen die Auswahl im Raster.
+Beim Öffnen ist „Alle“ ausgewählt. Die Pfeiltasten links und rechts wechseln die Kategorie. Tab wechselt den Fokus zu den Details, wo die Pfeiltasten links und rechts den Hautton wählen; erneut Tab führt zurück zur Liste. Die Pfeiltasten nach oben und unten bewegen die Auswahl in der Liste.
 
 ## Beispiele
 

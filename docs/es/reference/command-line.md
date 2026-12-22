@@ -112,7 +112,7 @@ Un script en la configuración del usuario sobrescribe el empaquetado. Orden de 
 
 `argvus emoji-picker` (`Super + .`). ←↑↓→  Tab   / Busca por nombre o palabra clave   Enter Insertar   Ctrl+C Copiar   Ctrl+D Favoritos   Esc.
 
-El selector se abre en Todos. Tab recorre las categorías y las flechas recorren la cuadrícula.
+El selector se abre en Todos. Las flechas izquierda y derecha cambian de categoría. Tab pasa el foco a los detalles, donde las flechas izquierda y derecha eligen el tono de piel; Tab vuelve a la lista. Las flechas arriba y abajo recorren la lista de emojis.
 
 ## Ejemplos
 

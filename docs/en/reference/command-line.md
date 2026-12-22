@@ -113,7 +113,7 @@ A script in the user's configuration overrides the packaged one. Lookup order: t
 
 `argvus emoji-picker` (`Super + .`). ←↑↓→  Tab   / Search by name or keyword   Enter Insert   Ctrl+C Copy   Ctrl+D Favorites   Esc.
 
-All is selected on open. Tab cycles through categories and the arrow keys move through the emoji grid.
+All is selected on open. The left and right arrows change the category. Tab moves the focus to the details, where the left and right arrows choose the skin tone; Tab returns to the list. The up and down arrows move through the emoji list.
 
 ## Examples
 

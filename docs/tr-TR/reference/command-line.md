@@ -111,7 +111,7 @@ Kullanıcının yapılandırmasındaki bir komut dosyası, paketlenmiş olanı g
 
 `argvus emoji-picker` (`Super + .`). ←↑↓→  Tab   / Ada veya anahtar sözcüğe göre ara   Enter Ekle   Ctrl+C Kopyala   Ctrl+D Favoriler   Esc.
 
-Seçici Tümü sekmesinde açılır. Tab kategoriler arasında geçiş yapar, ok tuşları emoji ızgarasında gezinir.
+Seçici Tümü sekmesinde açılır. Sol ve sağ ok tuşları kategoriyi değiştirir. Tab odağı ayrıntılara taşır; orada sol ve sağ ok tuşları ten rengini seçer. Tekrar Tab listeye döner. Yukarı ve aşağı ok tuşları emoji listesinde gezinir.
 
 ## Örnekler
 

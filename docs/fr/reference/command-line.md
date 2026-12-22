@@ -112,7 +112,7 @@ Un script dans la configuration de l'utilisateur remplace celui emballé. L'ordr
 
 `argvus emoji-picker` (`Super + .`). ←↑↓→  Tab   / Rechercher par nom ou mot-clé   Enter Insérer   Ctrl+C Copier   Ctrl+D Favoris   Esc.
 
-Le sélecteur s’ouvre sur Tous. Tab parcourt les catégories et les flèches parcourent la grille.
+Le sélecteur s’ouvre sur Tous. Les flèches gauche et droite changent de catégorie. Tab fait passer le focus sur les détails, où les flèches gauche et droite choisissent la teinte de peau ; Tab revient à la liste. Les flèches haut et bas parcourent la liste des emojis.
 
 ## Exemples
 
