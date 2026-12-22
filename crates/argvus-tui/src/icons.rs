@@ -387,6 +387,24 @@ pub const ARCHIVE: &str = "\u{f120e}";
 pub const TRASH: &str = "\u{f0a7a}";
 /// Nerd Fonts: nf-md-weather-partly-cloudy
 pub const WEATHER: &str = "\u{f0595}";
+/// Nerd Fonts: nf-md-weather-sunny
+pub const WEATHER_SUNNY: &str = "\u{f0599}";
+/// Nerd Fonts: nf-md-weather-night
+pub const WEATHER_NIGHT: &str = "\u{f0594}";
+/// Nerd Fonts: nf-md-weather-night-partly-cloudy
+pub const WEATHER_NIGHT_CLOUDY: &str = "\u{f0f31}";
+/// Nerd Fonts: nf-md-weather-cloudy
+pub const WEATHER_CLOUDY: &str = "\u{f0590}";
+/// Nerd Fonts: nf-md-weather-fog
+pub const WEATHER_FOG: &str = "\u{f0591}";
+/// Nerd Fonts: nf-md-weather-rainy
+pub const WEATHER_RAINY: &str = "\u{f0597}";
+/// Nerd Fonts: nf-md-weather-snowy
+pub const WEATHER_SNOWY: &str = "\u{f0598}";
+/// Nerd Fonts: nf-md-weather-lightning
+pub const WEATHER_STORMY: &str = "\u{f0593}";
+/// Nerd Fonts: nf-md-weather-cloudy-alert
+pub const WEATHER_UNKNOWN: &str = "\u{f0f2f}";
 /// Nerd Fonts: nf-md-emoticon-outline
 pub const EMOTICON: &str = "\u{f01f2}";
 /// Nerd Fonts: nf-md-download-outline
@@ -590,6 +608,15 @@ mod tests {
     ARCHIVE,
     TRASH,
     WEATHER,
+    WEATHER_SUNNY,
+    WEATHER_NIGHT,
+    WEATHER_NIGHT_CLOUDY,
+    WEATHER_CLOUDY,
+    WEATHER_FOG,
+    WEATHER_RAINY,
+    WEATHER_SNOWY,
+    WEATHER_STORMY,
+    WEATHER_UNKNOWN,
     EMOTICON,
     DOWNLOAD,
     MAP,
