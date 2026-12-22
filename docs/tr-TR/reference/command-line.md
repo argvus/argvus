@@ -265,9 +265,11 @@ argvus snippets --gui
 
 ARGVUS TUI uygulamaları sekmesiz, ortalanmış yüzen pencerelerde açılır. Saydamlık ve bulanıklaştırma etkinken başlatıcının arka planı bulanıklaşır.
 
-**ARGVUS Emoji (TUI)** · 100 × 25 hücre
+**ARGVUS Emoji (TUI)** · 110 × 28 hücre
 
 `Enter` Ekle · `Ctrl+C` Kopyala
+
+Bir kategoriye, emojiye, yıldızına veya bir düğmeye tıklayabilirsiniz; fare tekerleği listeyi kaydırır.
 
 ## OCR · Tesseract
 

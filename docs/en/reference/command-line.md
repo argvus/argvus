@@ -271,9 +271,11 @@ argvus snippets --gui
 
 ARGVUS TUI applications open in centered floating windows without tabs. The Launcher blurs its background when transparency and blur are enabled.
 
-**ARGVUS Emoji (TUI)** · 100 × 25 cells
+**ARGVUS Emoji (TUI)** · 110 × 28 cells
 
 `Enter` Insert · `Ctrl+C` Copy
+
+Click a category, an emoji, its star or a button; the mouse wheel scrolls the list.
 
 ## OCR · Tesseract
 

@@ -262,9 +262,11 @@ argvus snippets --gui
 
 ARGVUS TUI 应用在居中的无标签页浮动窗口中打开。启用透明和模糊效果时，启动器的背景会模糊。
 
-**ARGVUS Emoji (TUI)** · 100 × 25 单元格
+**ARGVUS Emoji (TUI)** · 110 × 28 单元格
 
 `Enter` 插入 · `Ctrl+C` 复制
+
+可点击分类、表情、收藏星标或按钮；鼠标滚轮可滚动列表。
 
 ## OCR · Tesseract
 

@@ -264,9 +264,11 @@ argvus snippets --gui
 
 Les applications TUI d’ARGVUS s’ouvrent dans des fenêtres flottantes centrées et sans onglets. L’arrière-plan du lanceur est flouté lorsque la transparence et le flou sont activés.
 
-**ARGVUS Emoji (TUI)** · 100 × 25 cellules
+**ARGVUS Emoji (TUI)** · 110 × 28 cellules
 
 `Enter` Insérer · `Ctrl+C` Copier
+
+Cliquez sur une catégorie, un emoji, son étoile ou un bouton ; la molette de la souris fait défiler la liste.
 
 ## OCR · Tesseract
 

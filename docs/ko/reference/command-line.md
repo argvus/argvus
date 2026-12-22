@@ -262,9 +262,11 @@ argvus snippets --gui
 
 ARGVUS TUI 앱은 탭이 없는 플로팅 창으로 화면 가운데에 열립니다. 투명도와 흐림 효과를 켜면 런처 배경이 흐려집니다.
 
-**ARGVUS Emoji (TUI)** · 100 × 25 셀
+**ARGVUS Emoji (TUI)** · 110 × 28 셀
 
 `Enter` 삽입 · `Ctrl+C` 복사
+
+카테고리, 이모지, 즐겨찾기 별 또는 버튼을 클릭할 수 있습니다. 마우스 휠로 목록을 스크롤합니다.
 
 ## OCR · Tesseract
 

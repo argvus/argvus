@@ -264,9 +264,11 @@ argvus snippets --gui
 
 Die ARGVUS-TUI-Anwendungen öffnen sich in zentrierten, schwebenden Fenstern ohne Tabs. Bei aktivierter Transparenz und Unschärfe wird der Hintergrund des Launchers unscharf dargestellt.
 
-**ARGVUS Emoji (TUI)** · 100 × 25 Zellen
+**ARGVUS Emoji (TUI)** · 110 × 28 Zellen
 
 `Enter` Einfügen · `Ctrl+C` Kopieren
+
+Mit der Maus können Sie eine Kategorie, ein Emoji, dessen Stern oder eine Schaltfläche anklicken; das Mausrad scrollt die Liste.
 
 ## OCR · Tesseract
 

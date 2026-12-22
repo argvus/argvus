@@ -263,9 +263,11 @@ argvus snippets --gui
 
 Các ứng dụng TUI của ARGVUS mở trong cửa sổ nổi ở giữa màn hình, không có thẻ. Nền của Launcher được làm mờ khi bật độ trong suốt và hiệu ứng làm mờ.
 
-**ARGVUS Emoji (TUI)** · 100 × 25 ô
+**ARGVUS Emoji (TUI)** · 110 × 28 ô
 
 `Enter` Chèn · `Ctrl+C` Sao chép
+
+Nhấp vào danh mục, emoji, ngôi sao hoặc nút; con lăn chuột cuộn danh sách.
 
 ## OCR · Tesseract
 

@@ -263,9 +263,11 @@ argvus snippets --gui
 
 Aplikasi TUI ARGVUS terbuka di jendela mengambang yang terpusat tanpa tab. Latar belakang Launcher diburamkan saat transparansi dan efek buram aktif.
 
-**ARGVUS Emoji (TUI)** · 100 × 25 sel
+**ARGVUS Emoji (TUI)** · 110 × 28 sel
 
 `Enter` Sisipkan · `Ctrl+C` Salin
+
+Klik kategori, emoji, bintangnya, atau tombol; roda mouse menggulir daftar.
 
 ## OCR · Tesseract
 
