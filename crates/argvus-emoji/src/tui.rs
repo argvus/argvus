@@ -1,247 +1,400 @@
+//! Terminal picker: state, actions and event loop.
+mod view;
+
 use crate::{CATEGORIES, catalog, state::History, wayland};
-use argvus_i18n::I18n;
-use argvus_tui::picker;
+use argvus_i18n::{I18n, Lang};
 use argvus_tui::terminal::{TerminalGuard, install_panic_hook};
-use crossterm::event::{self, Event, KeyCode, KeyEventKind, KeyModifiers};
-use ratatui::{
-  style::Style,
-  text::{Line, Span},
-  widgets::Paragraph,
+use catalog::Emoji;
+use crossterm::event::{
+  self, Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseButton, MouseEvent,
+  MouseEventKind,
 };
+use ratatui::layout::Position;
 use std::{
   io::{self, IsTerminal},
   thread,
   time::Duration,
 };
+use view::{Regions, Target};
+
+const SKIN_TONES: [char; 5] = ['🏻', '🏼', '🏽', '🏾', '🏿'];
+/// Entries the selection moves per step of the mouse wheel.
+const WHEEL_STEP: isize = 3;
+
+struct Delivery {
+  sequence: String,
+  job: thread::JoinHandle<Result<(), &'static str>>,
+}
+
+struct State {
+  items: Vec<Emoji>,
+  history: History,
+  /// False when the history could not be read, so it is never overwritten.
+  writable: bool,
+  category: usize,
+  query: String,
+  /// Catalog indices that match the category and the query.
+  results: Vec<usize>,
+  /// Position of the selection in `results`.
+  index: usize,
+  /// Catalog indices of the selected emoji and its skin tones.
+  variants: Vec<usize>,
+  variant: usize,
+  /// Catalog key of the message shown, or an empty string.
+  status: &'static str,
+  /// First result shown by the list.
+  scroll: usize,
+  delivery: Option<Delivery>,
+}
+
+impl State {
+  fn new(items: Vec<Emoji>, history: io::Result<History>) -> Self {
+    let writable = history.is_ok();
+    let mut state = Self {
+      items,
+      history: history.unwrap_or_default(),
+      writable,
+      category: crate::ALL_CATEGORY,
+      query: String::new(),
+      results: Vec::new(),
+      index: 0,
+      variants: Vec::new(),
+      variant: 0,
+      status: if writable { "" } else { "state_error" },
+      scroll: 0,
+      delivery: None,
+    };
+    state.refresh();
+    state
+  }
+
+  /// Matches the catalog again, keeping the selected emoji when it remains.
+  fn refresh(&mut self) {
+    let selected = self.results.get(self.index).copied();
+    self.results = catalog::matching(&self.items, &self.history, self.category, &self.query);
+    let position = self.results.iter().position(|id| Some(*id) == selected);
+    self.index = position.unwrap_or(0);
+    self.find_variants();
+  }
+
+  fn find_variants(&mut self) {
+    self.variants.clear();
+    let Some(&id) = self.results.get(self.index) else {
+      return;
+    };
+    let base = &self.items[id].sequence;
+    let toned = self.items.iter().enumerate().filter(|(_, other)| {
+      other.sequence != *base && other.sequence.replace(SKIN_TONES, "") == *base
+    });
+    self.variants.push(id);
+    self.variants.extend(toned.map(|(index, _)| index));
+  }
+
+  /// The selected emoji in the chosen skin tone.
+  fn choice(&self) -> Option<&Emoji> {
+    let id = self
+      .variants
+      .get(self.variant)
+      .or_else(|| self.variants.first())?;
+    self.items.get(*id)
+  }
+
+  fn is_favorite(&self, emoji: &Emoji) -> bool {
+    self.history.favorites.contains(&emoji.sequence)
+  }
+
+  fn select(&mut self, index: usize) {
+    self.index = index.min(self.results.len().saturating_sub(1));
+    self.variant = 0;
+    self.find_variants();
+  }
+
+  fn move_selection(&mut self, step: isize) {
+    self.select(self.index.saturating_add_signed(step));
+  }
+
+  fn open_category(&mut self, category: usize) {
+    self.category = category;
+    self.query.clear();
+    self.variant = 0;
+    self.refresh();
+  }
+
+  fn edit_query(&mut self, edit: impl FnOnce(&mut String)) {
+    edit(&mut self.query);
+    self.variant = 0;
+    self.refresh();
+  }
+
+  fn toggle_favorite(&mut self) {
+    if !self.writable {
+      return;
+    }
+    let Some(sequence) = self.choice().map(|emoji| emoji.sequence.clone()) else {
+      return;
+    };
+    let favorites = &mut self.history.favorites;
+    let added = !favorites.contains(&sequence);
+    if added {
+      favorites.push(sequence);
+    } else {
+      favorites.retain(|favorite| *favorite != sequence);
+    }
+    self.status = if self.history.save().is_err() {
+      "state_error"
+    } else if added {
+      "favorite_added"
+    } else {
+      "favorite_removed"
+    };
+    self.refresh();
+  }
+
+  /// Inserts or copies the chosen emoji in the background, one at a time.
+  fn deliver(&mut self, insert: bool, target: Option<&str>) {
+    if self.delivery.is_some() {
+      return;
+    }
+    let Some(sequence) = self.choice().map(|emoji| emoji.sequence.clone()) else {
+      return;
+    };
+    let target = target.map(str::to_owned);
+    let sent = sequence.clone();
+    let job = thread::spawn(move || {
+      if insert {
+        wayland::insert_from_terminal(&sent, target.as_deref())
+      } else {
+        wayland::deliver(&sent, false, None)
+      }
+    });
+    self.delivery = Some(Delivery { sequence, job });
+  }
+
+  /// Handles a finished delivery. Returns true when the picker should close.
+  fn finish_delivery(&mut self, delivery: Delivery) -> bool {
+    match delivery.job.join().unwrap_or(Err("copy_error")) {
+      Ok(()) => {
+        self.history.record(delivery.sequence);
+        if self.writable && self.history.save().is_ok() {
+          return true;
+        }
+        self.status = "state_error";
+        self.refresh();
+      }
+      Err(error) => self.status = error,
+    }
+    false
+  }
+
+  fn press(&mut self, key: KeyEvent, target: Option<&str>) {
+    self.status = "";
+    match (key.code, key.modifiers) {
+      (KeyCode::Up, _) => self.move_selection(-1),
+      (KeyCode::Down, _) => self.move_selection(1),
+      (KeyCode::Tab, _) => self.open_category((self.category + 1) % CATEGORIES.len()),
+      (KeyCode::BackTab, _) => {
+        self.open_category((self.category + CATEGORIES.len() - 1) % CATEGORIES.len());
+      }
+      (KeyCode::Left, _) => self.variant = self.variant.saturating_sub(1),
+      (KeyCode::Right, _) => {
+        self.variant = (self.variant + 1).min(self.variants.len().saturating_sub(1));
+      }
+      (KeyCode::Char('d'), KeyModifiers::CONTROL) => self.toggle_favorite(),
+      (KeyCode::Char('c'), KeyModifiers::CONTROL) => self.deliver(false, target),
+      (KeyCode::Enter, _) => self.deliver(true, target),
+      (KeyCode::Backspace, _) => self.edit_query(|query| {
+        query.pop();
+      }),
+      (KeyCode::Char(character), KeyModifiers::NONE | KeyModifiers::SHIFT) => {
+        self.edit_query(|query| query.push(character));
+      }
+      _ => {}
+    }
+  }
+
+  /// Handles the pointer. Returns true when the screen has to be drawn again.
+  fn point(&mut self, mouse: MouseEvent, regions: &Regions, target: Option<&str>) -> bool {
+    let position = Position::new(mouse.column, mouse.row);
+    let wheel = match mouse.kind {
+      MouseEventKind::ScrollUp => -WHEEL_STEP,
+      MouseEventKind::ScrollDown => WHEEL_STEP,
+      MouseEventKind::Down(MouseButton::Left) => {
+        let Some(clicked) = regions.target(position) else {
+          return false;
+        };
+        self.status = "";
+        self.click(clicked, target);
+        return true;
+      }
+      _ => return false,
+    };
+    if !regions.list.contains(position) {
+      return false;
+    }
+    self.status = "";
+    self.move_selection(wheel);
+    true
+  }
+
+  fn click(&mut self, clicked: Target, target: Option<&str>) {
+    match clicked {
+      Target::Category(category) => self.open_category(category),
+      Target::Row(index) => self.select_clicked(index),
+      Target::RowFavorite(index) => {
+        self.select_clicked(index);
+        self.toggle_favorite();
+      }
+      Target::Insert => self.deliver(true, target),
+      Target::Copy => self.deliver(false, target),
+      Target::Favorite => self.toggle_favorite(),
+    }
+  }
+
+  /// A click on the selected row keeps the chosen skin tone.
+  fn select_clicked(&mut self, index: usize) {
+    if index != self.index {
+      self.select(index);
+    }
+  }
+}
 
 pub(crate) fn run(target: Option<&str>) -> Result<(), Box<dyn std::error::Error>> {
   if !io::stdin().is_terminal() || !io::stdout().is_terminal() {
     return Err(io::Error::other("TTY required").into());
   }
   let i18n = I18n::new("emoji")?;
-  let items = catalog::load(i18n.locale())?;
-  let history_read = History::load();
-  let writable = history_read.is_ok();
-  let mut history = history_read.unwrap_or_default();
-  let mut theme = argvus_theme::LiveTheme::default();
   let locale = i18n.locale();
-  let hints = argvus_i18n::Lang::for_domain(locale, "clipboard");
-  let settings = argvus_i18n::Lang::for_domain(locale, "control-center");
-  let mut query = String::new();
-  let mut category = crate::ALL_CATEGORY;
-  let mut selected = None;
-  let mut variant = 0;
-  let mut delivery = None::<(String, thread::JoinHandle<Result<(), &'static str>>)>;
-  let mut status = if writable { "" } else { "state_error" };
+  let labels = view::Labels {
+    emoji: Lang::for_domain(locale, "emoji"),
+    hints: Lang::for_domain(locale, "clipboard"),
+    settings: Lang::for_domain(locale, "control-center"),
+  };
+  let mut state = State::new(catalog::load(locale)?, History::load());
+  let mut theme = argvus_theme::LiveTheme::default();
+  let mut regions = Regions::default();
+  let mut dirty = true;
   install_panic_hook();
   let mut terminal = TerminalGuard::new()?;
   loop {
-    theme.refresh();
-    if delivery.as_ref().is_some_and(|(_, job)| job.is_finished())
-      && let Some((sequence, job)) = delivery.take()
+    dirty |= theme.refresh();
+    if let Some(delivery) = state
+      .delivery
+      .take_if(|delivery| delivery.job.is_finished())
     {
-      match job.join().unwrap_or(Err("copy_error")) {
-        Ok(()) => {
-          history.record(sequence);
-          if writable && history.save().is_ok() {
-            return Ok(());
-          }
-          status = "state_error";
-        }
-        Err(error) => status = error,
+      if state.finish_delivery(delivery) {
+        return Ok(());
       }
+      dirty = true;
     }
-    let results = catalog::matching(&items, &history, category, &query);
-    let index = selected
-      .and_then(|id| results.iter().position(|item| *item == id))
-      .unwrap_or(0);
-    selected = results.get(index).copied();
-    let variants = selected
-      .map(|id| {
-        let item = &items[id];
-        std::iter::once(item)
-          .chain(items.iter().filter(move |other| {
-            other.sequence != item.sequence
-              && other.sequence.replace(['🏻', '🏼', '🏽', '🏾', '🏿'], "") == item.sequence
-          }))
-          .collect::<Vec<_>>()
-      })
-      .unwrap_or_default();
-    let choice = variants.get(variant).or_else(|| variants.first()).copied();
-    terminal.terminal_mut().draw(|frame| {
-      let Some(view) = picker::layout(
-        frame,
-        &theme,
-        "Emoji",
-        3,
-        argvus_i18n::tr(settings, "control_center.terminal_window_is_too_small"),
-      ) else {
-        return;
-      };
-      let category_tabs = if view.controls.width >= 95 {
-        (0..CATEGORIES.len()).collect::<Vec<_>>()
-      } else if view.controls.width >= 48 {
-        vec![
-          (category + CATEGORIES.len() - 1) % CATEGORIES.len(),
-          category,
-          (category + 1) % CATEGORIES.len(),
-        ]
-      } else {
-        vec![category]
-      };
-      let tabs = Line::from(
-        category_tabs
-          .into_iter()
-          .map(|tab| {
-            let style = if tab == category {
-              picker::selected(&theme)
-            } else {
-              Style::new().fg(theme.tab_inactive)
-            };
-            Span::styled(format!(" {} ", i18n.tr(CATEGORIES[tab])), style)
-          })
-          .collect::<Vec<_>>(),
-      );
-      let search_label = i18n.tr("search");
-      frame.render_widget(
-        Paragraph::new(vec![
-          Line::default(),
-          picker::search(&theme, &search_label, &query),
-          tabs,
-        ]),
-        view.controls,
-      );
-      let rows = results.iter().map(|id| {
-        let item = &items[*id];
-        Line::from(format!(" {}  {}", item.sequence, item.name))
-      });
-      picker::results(frame, view.results, &theme, rows, selected.map(|_| index));
-      let mut preview = Vec::new();
-      if !status.is_empty() {
-        let success = matches!(status, "favorite_added" | "favorite_removed");
-        preview.push(Line::styled(
-          i18n.tr(status),
-          Style::new().fg(if success { theme.success } else { theme.error }),
-        ));
-      }
-      if let Some(item) = choice {
-        let mut heading = vec![Span::styled(
-          format!("{}  {}", item.sequence, item.name),
-          picker::accent(&theme),
-        )];
-        if variants.len() > 1 {
-          heading.push(Span::styled(
-            format!(
-              "  {}/{}",
-              variant.min(variants.len() - 1) + 1,
-              variants.len()
-            ),
-            Style::new().fg(theme.muted),
-          ));
-        }
-        preview.push(Line::from(heading));
-        preview.push(Line::styled(
-          item.unicode.as_str(),
-          Style::new().fg(theme.muted),
-        ));
-      } else if status.is_empty() {
-        preview.push(Line::styled(i18n.tr("empty"), Style::new().fg(theme.muted)));
-      }
-      picker::preview(frame, view.preview, &theme, preview);
-      let copy = i18n.tr("copy");
-      let favorites = i18n.tr("favorites");
-      let insert = i18n.tr("insert");
-      let mut actions = vec![
-        ("↑↓/Tab", argvus_i18n::tr(hints, "navigate")),
-        (
-          "←→",
-          argvus_i18n::tr(settings, "control_center.hint.adjust"),
-        ),
-        ("Ctrl+C", copy.as_str()),
-        ("Ctrl+D", favorites.as_str()),
-      ];
-      actions.push(("Enter", insert.as_str()));
-      actions.push(("Esc", argvus_i18n::tr(hints, "close")));
-      picker::footer(frame, view.footer, &theme, &actions);
-    })?;
+    if dirty {
+      terminal
+        .terminal_mut()
+        .draw(|frame| regions = view::draw(frame, &theme, &state, labels))?;
+      state.scroll = regions.scroll;
+      dirty = false;
+    }
     if !event::poll(Duration::from_millis(100))? {
       continue;
     }
-    let Event::Key(key) = event::read()? else {
-      continue;
-    };
-    if key.kind == KeyEventKind::Release {
-      continue;
-    }
-    status = "";
-    match (key.code, key.modifiers) {
-      (KeyCode::Esc, _) => return Ok(()),
-      (KeyCode::Up, _) => {
-        selected = results.get(index.saturating_sub(1)).copied();
-        variant = 0;
-      }
-      (KeyCode::Down, _) => {
-        selected = results
-          .get((index + 1).min(results.len().saturating_sub(1)))
-          .copied();
-        variant = 0;
-      }
-      (KeyCode::Tab, _) => {
-        category = (category + 1) % CATEGORIES.len();
-        query.clear();
-        variant = 0;
-      }
-      (KeyCode::BackTab, _) => {
-        category = (category + CATEGORIES.len() - 1) % CATEGORIES.len();
-        query.clear();
-        variant = 0;
-      }
-      (KeyCode::Left, _) => variant = variant.saturating_sub(1),
-      (KeyCode::Right, _) => variant = (variant + 1).min(variants.len().saturating_sub(1)),
-      (KeyCode::Char('d'), KeyModifiers::CONTROL) if writable => {
-        if let Some(item) = choice {
-          let added = !history.favorites.contains(&item.sequence);
-          if added {
-            history.favorites.push(item.sequence.clone());
-          } else {
-            history.favorites.retain(|value| value != &item.sequence);
-          }
-          status = if history.save().is_err() {
-            "state_error"
-          } else if added {
-            "favorite_added"
-          } else {
-            "favorite_removed"
-          };
+    match event::read()? {
+      Event::Key(key) if key.kind != KeyEventKind::Release => {
+        if key.code == KeyCode::Esc {
+          return Ok(());
         }
+        state.press(key, target);
+        dirty = true;
       }
-      (KeyCode::Enter, _) | (KeyCode::Char('c'), KeyModifiers::CONTROL) if delivery.is_none() => {
-        if let Some(item) = choice {
-          let insert = key.code == KeyCode::Enter;
-          let target = target.map(str::to_owned);
-          let sequence = item.sequence.clone();
-          let sent = sequence.clone();
-          delivery = Some((
-            sequence,
-            thread::spawn(move || {
-              if insert {
-                wayland::insert_from_terminal(&sent, target.as_deref())
-              } else {
-                wayland::deliver(&sent, false, None)
-              }
-            }),
-          ));
-        }
-      }
-      (KeyCode::Backspace, _) => {
-        query.pop();
-        variant = 0;
-      }
-      (KeyCode::Char(character), KeyModifiers::NONE | KeyModifiers::SHIFT) => {
-        query.push(character);
-        variant = 0;
-      }
+      Event::Mouse(mouse) => dirty |= state.point(mouse, &regions, target),
+      Event::Resize(_, _) => dirty = true,
       _ => {}
     }
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  fn state() -> State {
+    State::new(catalog::load("en-US").unwrap(), Ok(History::default()))
+  }
+
+  fn press(state: &mut State, code: KeyCode) {
+    state.press(KeyEvent::new(code, KeyModifiers::NONE), None);
+  }
+
+  fn choice(state: &State) -> &str {
+    &state.choice().unwrap().sequence
+  }
+
+  #[test]
+  fn arrows_choose_the_emoji_and_its_skin_tone() {
+    let mut state = state();
+    "thumbs up"
+      .chars()
+      .for_each(|character| press(&mut state, KeyCode::Char(character)));
+    assert_eq!(choice(&state), "👍");
+    assert_eq!(state.variants.len(), 6);
+    press(&mut state, KeyCode::Left);
+    assert_eq!(choice(&state), "👍");
+    for expected in ["👍🏻", "👍🏼", "👍🏽", "👍🏾", "👍🏿", "👍🏿"] {
+      press(&mut state, KeyCode::Right);
+      assert_eq!(choice(&state), expected);
+    }
+    press(&mut state, KeyCode::Backspace);
+    assert_eq!(state.query, "thumbs u");
+    assert_eq!(state.variant, 0);
+  }
+
+  #[test]
+  fn selection_stays_inside_the_results() {
+    let mut state = state();
+    press(&mut state, KeyCode::Up);
+    assert_eq!(state.index, 0);
+    state.move_selection(isize::MAX);
+    assert_eq!(state.index, state.results.len() - 1);
+    press(&mut state, KeyCode::Down);
+    assert_eq!(state.index, state.results.len() - 1);
+  }
+
+  #[test]
+  fn tab_goes_around_the_categories_and_clears_the_search() {
+    let mut state = state();
+    press(&mut state, KeyCode::Char('x'));
+    press(&mut state, KeyCode::BackTab);
+    assert_eq!((state.category, state.query.as_str()), (1, ""));
+    press(&mut state, KeyCode::BackTab);
+    press(&mut state, KeyCode::BackTab);
+    assert_eq!(state.category, CATEGORIES.len() - 1);
+    press(&mut state, KeyCode::Tab);
+    assert_eq!(state.category, 0);
+    assert!(state.choice().is_none());
+    press(&mut state, KeyCode::Down);
+    press(&mut state, KeyCode::Right);
+    assert!(state.choice().is_none());
+  }
+
+  #[test]
+  fn unreadable_history_is_reported_and_never_changed() {
+    let items = catalog::load("en-US").unwrap();
+    let mut state = State::new(items, Err(io::Error::other("unreadable")));
+    assert_eq!(state.status, "state_error");
+    state.click(Target::RowFavorite(2), None);
+    assert_eq!(state.index, 2);
+    assert!(state.history.favorites.is_empty());
+  }
+
+  #[test]
+  fn clicking_the_selected_row_keeps_the_skin_tone() {
+    let mut state = state();
+    state.query = "thumbs up".into();
+    state.refresh();
+    press(&mut state, KeyCode::Right);
+    state.click(Target::Row(0), None);
+    assert_eq!(choice(&state), "👍🏻");
+    state.click(Target::Category(4), None);
+    assert_eq!((state.category, state.query.as_str()), (4, ""));
+    state.click(Target::Row(3), None);
+    assert_eq!((state.index, state.variant), (3, 0));
   }
 }

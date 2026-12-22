@@ -52,8 +52,8 @@ pub fn initial_grid_overrides(class: &str) -> &'static [&'static str] {
   match class {
     "argvus-emoji-picker-tui" => &[
       "remember_window_size=no",
-      "initial_window_width=100c",
-      "initial_window_height=25c",
+      "initial_window_width=110c",
+      "initial_window_height=28c",
     ],
     // The Launcher surface covers the monitor and the TUI draws its own panel,
     // so Kitty adds no margin or padding around the grid.
@@ -138,13 +138,13 @@ mod tests {
   };
 
   #[test]
-  fn emoji_starts_at_one_hundred_columns_and_twenty_five_rows() {
+  fn emoji_starts_at_one_hundred_ten_columns_and_twenty_eight_rows() {
     assert_eq!(
       super::initial_grid_overrides("argvus-emoji-picker-tui"),
       [
         "remember_window_size=no",
-        "initial_window_width=100c",
-        "initial_window_height=25c",
+        "initial_window_width=110c",
+        "initial_window_height=28c",
       ]
     );
     assert!(super::initial_grid_overrides("argvus-clipboard-tui").is_empty());

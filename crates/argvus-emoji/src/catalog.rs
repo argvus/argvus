@@ -7,6 +7,8 @@ pub struct Emoji {
   pub category: &'static str,
   pub name: String,
   pub unicode: String,
+  /// Localized search terms, joined by ` · ` for display.
+  pub keywords: String,
   pub search: String,
 }
 
@@ -67,14 +69,14 @@ pub fn load(locale: &str) -> Result<Vec<Emoji>, serde_json::Error> {
           .map(|character| format!("U+{:04X}", u32::from(character)))
           .collect::<Vec<_>>()
           .join(" ");
-        let search = normalize(&format!(
-          "{name} {} {unicode} {sequence}",
-          annotation(1).unwrap_or("")
-        ));
+        let terms = annotation(1).unwrap_or("");
+        let search = normalize(&format!("{name} {terms} {unicode} {sequence}"));
+        let keywords = terms.replace(" | ", " · ");
         Emoji {
           sequence,
           name,
           unicode,
+          keywords,
           search,
           category: match group.as_str() {
             "Smileys & Emotion" => "smileys",
@@ -157,5 +159,14 @@ mod tests {
     assert!(heart.search.contains("coracao"));
     assert_eq!(heart.unicode, "U+2764 U+FE0F");
     assert_eq!(heart.category, "smileys");
+  }
+
+  #[test]
+  fn keywords_are_separated_for_display() {
+    let entries = load("en-US").unwrap();
+    let grinning = entries.iter().find(|entry| entry.sequence == "😀");
+    let keywords = &grinning.unwrap().keywords;
+    assert!(keywords.starts_with("cheerful · cheery · face"));
+    assert!(entries.iter().all(|entry| !entry.keywords.contains('|')));
   }
 }
