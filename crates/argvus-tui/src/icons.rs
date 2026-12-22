@@ -237,6 +237,8 @@ pub const DEVICES: &str = "\u{f0fb0}";
 pub const PROFILE: &str = "\u{f09fe}";
 /// Nerd Fonts: nf-md-launch
 pub const AUTOSTART: &str = "\u{f0327}";
+/// Nerd Fonts: nf-md-eject
+pub const EJECT: &str = "\u{f01ea}";
 /// Nerd Fonts: nf-md-usb
 pub const USB: &str = "\u{f0553}";
 /// Nerd Fonts: nf-md-volume-plus
@@ -523,6 +525,7 @@ mod tests {
     POWER_PLUG,
     KEY,
     LOCK_OPEN,
+    EJECT,
     LOCK_RESET,
     AVATAR,
     IMAGE_REMOVE,
