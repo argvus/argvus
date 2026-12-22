@@ -1,5 +1,8 @@
 {
   "picker.snippets": "Đoạn văn bản",
+  "snippets.search": "Tìm đoạn văn bản theo tên hoặc nội dung",
+  "snippets.count_one": "{count} đoạn văn bản",
+  "snippets.count_other": "{count} đoạn văn bản",
   "picker.no_results": "Không có kết quả.",
   "error.picker_open": "Không thể mở bộ chọn.",
   "error.snippet_focus": "Cửa sổ ban đầu không khả dụng hoặc đã mất tiêu điểm.",

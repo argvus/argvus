@@ -1,5 +1,8 @@
 {
   "picker.snippets": "片段",
+  "snippets.search": "按名称或内容搜索片段",
+  "snippets.count_one": "{count} 个片段",
+  "snippets.count_other": "{count} 个片段",
   "picker.no_results": "没有匹配项。",
   "error.picker_open": "无法打开选择器。",
   "error.snippet_focus": "原窗口不可用或已失去焦点。",

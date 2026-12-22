@@ -1,5 +1,8 @@
 {
   "picker.snippets": "스니펫",
+  "snippets.search": "이름 또는 내용으로 스니펫 검색",
+  "snippets.count_one": "스니펫 {count}개",
+  "snippets.count_other": "스니펫 {count}개",
   "picker.no_results": "일치하는 항목이 없습니다.",
   "error.picker_open": "선택기를 열 수 없습니다.",
   "error.snippet_focus": "원래 창을 사용할 수 없거나 포커스를 잃었습니다.",

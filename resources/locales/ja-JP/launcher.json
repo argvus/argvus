@@ -1,5 +1,8 @@
 {
   "picker.snippets": "スニペット",
+  "snippets.search": "名前または内容でスニペットを検索",
+  "snippets.count_one": "{count} 件のスニペット",
+  "snippets.count_other": "{count} 件のスニペット",
   "picker.no_results": "一致する項目がありません。",
   "error.picker_open": "選択画面を開けませんでした。",
   "error.snippet_focus": "元のウィンドウが利用できないか、フォーカスを失いました。",

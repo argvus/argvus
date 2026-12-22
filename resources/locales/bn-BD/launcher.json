@@ -1,5 +1,8 @@
 {
   "picker.snippets": "স্নিপেট",
+  "snippets.search": "নাম বা বিষয়বস্তু দিয়ে স্নিপেট খুঁজুন",
+  "snippets.count_one": "{count}টি স্নিপেট",
+  "snippets.count_other": "{count}টি স্নিপেট",
   "picker.no_results": "কোনো মিল পাওয়া যায়নি।",
   "error.picker_open": "নির্বাচক খোলা যায়নি।",
   "error.snippet_focus": "মূল উইন্ডোটি উপলব্ধ নেই বা ফোকাস হারিয়েছে।",

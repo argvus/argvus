@@ -1,5 +1,8 @@
 {
   "picker.snippets": "Cuplikan",
+  "snippets.search": "Cari cuplikan berdasarkan nama atau isi",
+  "snippets.count_one": "{count} cuplikan",
+  "snippets.count_other": "{count} cuplikan",
   "picker.no_results": "Tidak ada hasil.",
   "error.picker_open": "Pemilih tidak dapat dibuka.",
   "error.snippet_focus": "Jendela asal tidak tersedia atau kehilangan fokus.",

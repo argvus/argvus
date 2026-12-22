@@ -1,5 +1,8 @@
 {
   "picker.snippets": "Metin parçaları",
+  "snippets.search": "Metin parçalarını ada veya içeriğe göre ara",
+  "snippets.count_one": "{count} metin parçası",
+  "snippets.count_other": "{count} metin parçası",
   "picker.no_results": "Sonuç bulunamadı.",
   "error.picker_open": "Seçici açılamadı.",
   "error.snippet_focus": "İlk pencere kullanılamıyor veya odağını kaybetti.",

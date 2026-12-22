@@ -1,5 +1,8 @@
 {
   "picker.snippets": "متنی ٹکڑے",
+  "snippets.search": "نام یا مواد سے متنی ٹکڑے تلاش کریں",
+  "snippets.count_one": "متنی ٹکڑے: {count}",
+  "snippets.count_other": "متنی ٹکڑے: {count}",
   "picker.no_results": "کوئی نتیجہ نہیں ملا۔",
   "error.picker_open": "انتخاب کھولا نہیں جا سکا۔",
   "error.snippet_focus": "اصل ونڈو دستیاب نہیں یا اس کا فوکس ختم ہو گیا ہے۔",

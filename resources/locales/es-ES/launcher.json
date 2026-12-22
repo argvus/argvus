@@ -1,5 +1,8 @@
 {
   "picker.snippets": "Fragmentos",
+  "snippets.search": "Busca fragmentos por nombre o contenido",
+  "snippets.count_one": "{count} fragmento",
+  "snippets.count_other": "{count} fragmentos",
   "picker.no_results": "Sin resultados.",
   "error.picker_open": "No se pudo abrir el selector.",
   "error.snippet_focus": "La ventana original no está disponible o ha perdido el foco.",

@@ -1,5 +1,8 @@
 {
   "picker.snippets": "Фрагменты",
+  "snippets.search": "Поиск фрагментов по названию или содержимому",
+  "snippets.count_one": "Фрагменты: {count}",
+  "snippets.count_other": "Фрагменты: {count}",
   "picker.no_results": "Нет совпадений.",
   "error.picker_open": "Не удалось открыть окно выбора.",
   "error.snippet_focus": "Исходное окно недоступно или потеряло фокус.",

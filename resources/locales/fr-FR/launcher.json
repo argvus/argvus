@@ -1,5 +1,8 @@
 {
   "picker.snippets": "Extraits",
+  "snippets.search": "Rechercher des extraits par nom ou contenu",
+  "snippets.count_one": "{count} extrait",
+  "snippets.count_other": "{count} extraits",
   "picker.no_results": "Aucun résultat.",
   "error.picker_open": "Impossible d’ouvrir le sélecteur.",
   "error.snippet_focus": "La fenêtre d’origine est indisponible ou a perdu le focus.",

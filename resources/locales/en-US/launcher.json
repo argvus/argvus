@@ -1,5 +1,8 @@
 {
   "picker.snippets": "Snippets",
+  "snippets.search": "Search snippets by name or content",
+  "snippets.count_one": "{count} snippet",
+  "snippets.count_other": "{count} snippets",
   "picker.no_results": "No matches.",
   "error.picker_open": "Could not open the picker.",
   "error.snippet_focus": "The original window is unavailable or no longer focused.",

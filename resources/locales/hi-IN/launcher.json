@@ -1,5 +1,8 @@
 {
   "picker.snippets": "स्निपेट",
+  "snippets.search": "नाम या सामग्री से स्निपेट खोजें",
+  "snippets.count_one": "{count} स्निपेट",
+  "snippets.count_other": "{count} स्निपेट",
   "picker.no_results": "कोई परिणाम नहीं।",
   "error.picker_open": "चयनकर्ता नहीं खुल सका।",
   "error.snippet_focus": "मूल विंडो उपलब्ध नहीं है या फ़ोकस खो चुकी है।",

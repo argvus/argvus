@@ -1,5 +1,8 @@
 {
   "picker.snippets": "Frammenti",
+  "snippets.search": "Cerca frammenti per nome o contenuto",
+  "snippets.count_one": "{count} frammento",
+  "snippets.count_other": "{count} frammenti",
   "picker.no_results": "Nessun risultato.",
   "error.picker_open": "Impossibile aprire il selettore.",
   "error.snippet_focus": "La finestra originale non è disponibile o ha perso il focus.",
