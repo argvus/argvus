@@ -187,7 +187,9 @@ impl IconScaleBackend {
     // Write OSC 66 scaling sequence.
     write!(self, "{}", osc_66_escape(ch, n, d))?;
 
-    Ok(())
+    // The inner backend starts every draw from default attributes, so the
+    // style of this icon must not stay active.
+    self.write_all(b"\x1b[0m")
   }
 }
 
