@@ -9,13 +9,19 @@ description: منتقي المشروع وتكوين المشروعات، من خ
 ##الأوامر
 
 ```text
-argvus projects                    pick a project (SUPER + O)
+argvus projects [--gui|--tui]      يختار مشروعًا (SUPER + O)، في الواجهة المختارة
 argvus projects open SELECTOR      open a project by position, full path or unique name
 argvus projects add [--root] DIR   add a project, or a root holding projects
 argvus projects remove DIR         remove a project or root
 argvus projects list               print configured roots and paths
 argvus projects pick [PROMPT]      print the path picked from the list, for other tools
 ```
+
+## الواجهة
+
+يفتح `argvus projects` القائمة في الواجهة المختارة ضمن Control Center → الإفادات → نموذج التطبيق → واجهات التطبيقات → **ARGVUS Projects** (الافتراضي GTK). يختار `--gui` و`--tui` واجهة لتشغيل واحد. يتبع `argvus projects pick` التفضيل نفسه.
+
+تفتح واجهة TUI في نافذة عائمة 1060×700. الكتابة تصفّي القائمة؛ ↑ و↓ للتحديد؛ Tab و Shift+Tab للتنقل بين القائمة والأزرار؛ ← و→ للتنقل بين الأزرار؛ Enter لتشغيل الزر المحدد؛ Esc للإغلاق. النقر والعجلة يعملان أيضًا. تعرض لوحة التفاصيل المسار وفرع Git والاختصار. الأزرار هي **فتح** و**نسخ المسار**.
 
 ## ما هو المشروع
 

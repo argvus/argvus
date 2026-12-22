@@ -9,13 +9,19 @@ paket, dan `SUPER + O` membuka pemilih.
 ## Perintah
 
 ```text
-argvus projects                    pick a project (SUPER + O)
+argvus projects [--gui|--tui]      memilih proyek (SUPER + O), dalam antarmuka yang dipilih
 argvus projects open SELECTOR      open a project by position, full path or unique name
 argvus projects add [--root] DIR   add a project, or a root holding projects
 argvus projects remove DIR         remove a project or root
 argvus projects list               print configured roots and paths
 argvus projects pick [PROMPT]      print the path picked from the list, for other tools
 ```
+
+## Antarmuka
+
+`argvus projects` membuka daftar dalam antarmuka yang dipilih di Control Center → Penampilan → Gaya Aplikasi → Antarmuka aplikasi → **ARGVUS Projects** (GTK secara default). `--gui` dan `--tui` memilih satu antarmuka untuk satu kali jalan. `argvus projects pick` mengikuti preferensi yang sama.
+
+TUI terbuka dalam jendela mengambang 1060×700. Mengetik untuk memfilter; ↑ dan ↓ memilih; Tab dan Shift+Tab berpindah antara daftar dan tombol; ← dan → berpindah antartombol; Enter menjalankan tombol yang difokus; Esc menutup. Klik dan roda mouse juga berfungsi. Panel detail menampilkan jalur, cabang Git, dan pintasan. Tombolnya **Buka** dan **Salin jalur**.
 
 ## Apa itu proyek
 

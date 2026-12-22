@@ -777,6 +777,8 @@ Switch between GTK and TUI directly in the list.
 
 - Control Center → Appearance → Application Style → Application Interfaces → **AI Agents** · GTK / TUI · `argvus control-center appearance ai-agents`
 - Control Center → Appearance → Application Style → Application Interfaces → **Removable devices** · GTK / TUI · `argvus control-center appearance removable-devices`
+- Control Center → Appearance → Application Style → Application Interfaces → **ARGVUS Projects** · GTK / TUI · `argvus control-center appearance projects`
+- Control Center → Appearance → Application Style → Application Interfaces → **ARGVUS SSH** · GTK / TUI · `argvus control-center appearance ssh`
 - Control Center → Appearance → Application Style → Application Interfaces → **ARGVUS TODO** · GTK / TUI · `argvus control-center appearance todo` (listed only when the independent `argvus-todo` package is installed)
 - Control Center → Appearance → Application Style → Application Interfaces → **ARGVUS Backup** · GTK / TUI · `argvus control-center appearance backup` (listed only when the independent `argvus-backup` package is installed)
 - Control Center → Appearance → Application Style → Application Interfaces → **ARGVUS Connect** · GTK / TUI · `argvus control-center appearance connect` (listed only when the independent `argvus-connect` package is installed)

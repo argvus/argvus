@@ -7,13 +7,19 @@ description: argvus 프로젝트를 통해 프로젝트 선택기와 프로젝�
 ## 명령어
 
 ```text
-argvus projects                    pick a project (SUPER + O)
+argvus projects [--gui|--tui]      프로젝트를 선택(SUPER + O), 선택한 인터페이스에서
 argvus projects open SELECTOR      open a project by position, full path or unique name
 argvus projects add [--root] DIR   add a project, or a root holding projects
 argvus projects remove DIR         remove a project or root
 argvus projects list               print configured roots and paths
 argvus projects pick [PROMPT]      print the path picked from the list, for other tools
 ```
+## 인터페이스
+
+`argvus projects`는 Control Center → 모양 → 신청 스타일 → 애플리케이션 인터페이스 → **ARGVUS Projects**에서 선택한 인터페이스로 목록을 엽니다(기본값은 GTK). `--gui`와 `--tui`는 한 번 실행할 때 인터페이스를 고릅니다. `argvus projects pick`도 같은 설정을 따릅니다.
+
+TUI는 1060×700 크기의 떠 있는 창으로 열립니다. 입력하면 필터링되고, ↑와 ↓로 선택하며, Tab과 Shift+Tab으로 목록과 버튼 사이를 이동하고, ←와 →로 버튼을 옮기고, Enter로 포커스된 버튼을 실행하며, Esc로 닫습니다. 마우스 클릭과 휠도 작동합니다. 세부 정보 패널에는 경로, Git 브랜치, 단축키가 표시됩니다. 버튼은 **열기**와 **경로 복사**입니다.
+
 ## 프로젝트란 무엇인가
 
 프로젝트는 구성 파일(`/projects/paths`)에 나열된 디렉터리이거나, `/projects/roots`에 나열된 루트의 하위 디렉터리입니다. 최대 아홉 개의 프로젝트가 나열됩니다: `SUPER + CTRL + N` 바로 가기 번호들입니다. 프로젝트를 열면 해당 프로젝트의 Hyprland 작업 공간으로 포커스가 이동합니다. 프로젝트를 처음 열 때, ARGVUS는 터미널을 시작하고 그 안에서 `/projects/editor`에 설정된 편집기를 실행합니다.

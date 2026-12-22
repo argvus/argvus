@@ -677,6 +677,8 @@ Quickshell: `launcher/Theme.qml`
 
 - Control Center → চেহারা → অ্যাপ্লিকেশনের বিন্যাস → অ্যাপ্লিকেশনের ইন্টারফেস → **এজেন্টরা** · GTK / TUI · `argvus control-center appearance ai-agents`
 - Control Center → চেহারা → অ্যাপ্লিকেশনের বিন্যাস → অ্যাপ্লিকেশনের ইন্টারফেস → **অপসারণযোগ্য ডিভাইস** · GTK / TUI · `argvus control-center appearance removable-devices`
+- Control Center → চেহারা → অ্যাপ্লিকেশনের বিন্যাস → অ্যাপ্লিকেশনের ইন্টারফেস → **ARGVUS Projects** · GTK / TUI · `argvus control-center appearance projects`
+- Control Center → চেহারা → অ্যাপ্লিকেশনের বিন্যাস → অ্যাপ্লিকেশনের ইন্টারফেস → **ARGVUS SSH** · GTK / TUI · `argvus control-center appearance ssh`
 - Control Center → চেহারা → অ্যাপ্লিকেশনের বিন্যাস → অ্যাপ্লিকেশনের ইন্টারফেস → **ARGVUS TODO** · GTK / TUI · `argvus control-center appearance todo` (স্বতন্ত্র `argvus-todo` প্যাকেজ ইনস্টল করা থাকলেই এটি তালিকায় দেখা যায়)
 - Control Center → চেহারা → অ্যাপ্লিকেশনের বিন্যাস → অ্যাপ্লিকেশনের ইন্টারফেস → **ARGVUS Backup** · GTK / TUI · `argvus control-center appearance backup` (স্বতন্ত্র `argvus-backup` প্যাকেজ ইনস্টল করা থাকলেই এটি তালিকায় দেখা যায়)
 - Control Center → চেহারা → অ্যাপ্লিকেশনের বিন্যাস → অ্যাপ্লিকেশনের ইন্টারফেস → **ARGVUS Connect** · GTK / TUI · `argvus control-center appearance connect` (স্বতন্ত্র `argvus-connect` প্যাকেজ ইনস্টল করা থাকলেই এটি তালিকাভুক্ত হয়)

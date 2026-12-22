@@ -8,9 +8,9 @@ description: argvus 命令、它的子命令、为键绑定保留的标志，以
 
 ## 每个命令的运行位置
 
-- **进程内运行：** 该命令是工作区的库，并在 `argvus` 内运行。没有单独的可执行文件。这些命令包括 `config`、`theme`、`i18n`、`keys`、`gpg`、`projects`、`terminal`、`system-monitor`、`network`、`bluetooth`、`focus status`、`widget-telemetry`、`tui-terminal`、`sensors` 和 `setup`。
+- **进程内运行：** 该命令是工作区的库，并在 `argvus` 内运行。没有单独的可执行文件。这些命令包括 `config`、`theme`、`i18n`、`keys`、`gpg`、`projects`、`ssh`、`terminal`、`system-monitor`、`network`、`bluetooth`、`focus status`、`widget-telemetry`、`tui-terminal`、`sensors` 和 `setup`。
 - **帮助程序：** `/usr/lib/argvus/commands/` 中的单独可执行文件，由 `argvus` 软件包安装。它们是 `control-center`（终端应用程序）、`argvus-du`（与 `argvus du` 一起启动）和 GTK 4 应用程序 `taskbar-calendar`、`removable-devices`、`focus` 和 `clock`。
-- **私有可执行文件：**另一个包安装在 `/usr/lib/argvus/commands/` 中的可执行文件。 `argvus` 只启动它。其中包括 `session`、`start`、`tty`、`sessionctl`、`launcher`、`snippets`、`ssh`、`git`、 `app-profiles-yazi-keymap`、`notifications`、`displayctl`、`firewall`、`accounts`、`taskbar-actions` 和 `greeter-*` 入口点。
+- **私有可执行文件：**另一个包安装在 `/usr/lib/argvus/commands/` 中的可执行文件。 `argvus` 只启动它。其中包括 `session`、`start`、`tty`、`sessionctl`、`launcher`、`snippets`、`git`、 `app-profiles-yazi-keymap`、`notifications`、`displayctl`、`firewall`、`accounts`、`taskbar-actions` 和 `greeter-*` 入口点。
 - **脚本：** 使用 `/bin/sh` 运行的打包 shell 脚本。这些是下面列出的 Hyprland 脚本命令。
 
 `ARGVUS_COMMANDS_DIR` 更改命令目录，用于测试和 `DESTDIR` 检查。在 `PATH` 上查找未找到的私有可执行文件。
@@ -37,7 +37,8 @@ description: argvus 命令、它的子命令、为键绑定保留的标志，以
 | `argvus i18n ...` | 处理中 | 翻译：`get DOMAIN KEY [name=value...]`、`locale`、`list`、`validate [LOCALE]`。 |
 | `argvus keys ...` | 处理中 | SSH 密钥管理器。`gpg` 是 GPG 子命令的别名。 |
 | `argvus gpg ...` | 处理中 | GPG 密钥：`list`、`status`、`generate`、`export-public`、`export-private`、`import`、`import-private`、`delete`、`edit`、`keyserver`。 |
-| `argvus projects ...` | 进行中 | 项目选择器。|
+| `argvus projects ...` | 进行中 | 项目选择器，使用为 ARGVUS Projects 所选的界面（`--gui` 或 `--tui` 仅用于单次运行）。 |
+| `argvus ssh ...` | 进行中 | SSH 主机选择器，使用为 ARGVUS SSH 所选的界面：`[--gui\|--tui]`、`open HOST`、`list`。除 `list` 外，需要 SSH 服务（`sshd.service` 或 `sshd.socket`）正在运行。 |
 | `argvus terminal ...` | 进行中 | ARGVUS 终端配置文件。|
 | `argvus system-monitor ...` | 进行中 | btop 系统监视器；`--gpu` 选择仅 GPU 的框，`--panel [--cpu|--mem|--gpu]` 将其嵌入 ARGVUS TUI shell。|
 | `argvus du` | 辅助（终端应用程序） | 在独立的 Kitty 窗口中打开 ARGVUS 磁盘使用分析器并运行 ncdu。|
@@ -60,7 +61,7 @@ description: argvus 命令、它的子命令、为键绑定保留的标志，以
 | `argvus session`, `start`, `tty`, `sessionctl` | 私有可执行文件 | 会话入口点和会话控制器。 |
 | `argvus greeter`, `greeter-session`, `greeter-tui`, `greeter-setup` | 私有可执行文件 | 欢迎界面入口点。 |
 | `argvus accounts`, `firewall` | 私有可执行文件 | 帐户和防火墙工具。 |
-| `argvus launcher`, `snippets`, `ssh`, `git` | 私有可执行文件 | 启动器和选择器工具。|
+| `argvus launcher`, `snippets`, `git` | 私有可执行文件 | 启动器和选择器工具。|
 | `argvus tui-terminal` | 进程内 | TUI 应用程序的终端包装器。|
 | `argvus sensors` | 进程内 | 来自 `sensors -j` 的实时温度概览。|
 | `app-profiles-yazi-keymap` | 私有可执行文件 | 键位映射助手。|

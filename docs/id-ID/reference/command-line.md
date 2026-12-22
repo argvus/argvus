@@ -9,9 +9,9 @@ Jalankan `argvus --help` untuk daftar yang diinstal dengan versi Anda. Sub-perin
 
 ## Tempat setiap perintah dijalankan
 
-- **Dalam proses:** perintahnya adalah pustaka ruang kerja dan dijalankan di dalam `argvus`. Tidak ada executable terpisah. Ini adalah `config`, `theme`, `i18n`, `keys`, `gpg`, `projects`, `terminal`, `system-monitor`, `network`, `bluetooth`, `focus status`, `widget-telemetry`, `tui-terminal`, `sensors` dan `setup`.
+- **Dalam proses:** perintahnya adalah pustaka ruang kerja dan dijalankan di dalam `argvus`. Tidak ada executable terpisah. Ini adalah `config`, `theme`, `i18n`, `keys`, `gpg`, `projects`, `ssh`, `terminal`, `system-monitor`, `network`, `bluetooth`, `focus status`, `widget-telemetry`, `tui-terminal`, `sensors` dan `setup`.
 - **Helper:** executable terpisah di `/usr/lib/argvus/commands/`, diinstal oleh paket `argvus`. Ini adalah `control-center` (aplikasi terminal), `argvus-du` (diluncurkan dengan `argvus du`) dan aplikasi GTK 4 `taskbar-calendar`, `removable-devices`, `focus` dan `clock`.
-- **Private executable:** executable yang diinstal paket lain di `/usr/lib/argvus/commands/`. `argvus` hanya memulainya. Ini termasuk `session`, `start`, `tty`, `sessionctl`, `launcher`, `snippets`, `ssh`, `git`, `app-profiles-yazi-keymap`, `notifications`, `displayctl`, `firewall`, `accounts`, `taskbar-actions` dan `greeter-*` titik masuk.
+- **Private executable:** executable yang diinstal paket lain di `/usr/lib/argvus/commands/`. `argvus` hanya memulainya. Ini termasuk `session`, `start`, `tty`, `sessionctl`, `launcher`, `snippets`, `git`, `app-profiles-yazi-keymap`, `notifications`, `displayctl`, `firewall`, `accounts`, `taskbar-actions` dan `greeter-*` titik masuk.
 - **Skrip:** skrip shell terpaket yang dijalankan dengan `/bin/sh`. Ini adalah perintah skrip Hyprland yang tercantum di bawah.
 
 `ARGVUS_COMMANDS_DIR` mengubah direktori perintah, untuk pengujian dan pemeriksaan `DESTDIR`. Eksekusi pribadi yang tidak ditemukan di sana dicari di `PATH`.
@@ -38,7 +38,8 @@ Pengecualian: `argvus ferret` boleh membuka beberapa jendela. `argvus terminal`,
 | `argvus i18n ...` | Dalam proses | Terjemahan: `get DOMAIN KEY [name=value...]`, `locale`, `list`, `validate [LOCALE]`. |
 | `argvus keys ...` | Dalam proses | Manajer kunci SSH. `gpg` adalah alias untuk subperintah GPG. |
 | `argvus gpg ...` | Dalam proses | Kunci GPG: `list`, `status`, `generate`, `export-public`, `export-private`, `import`, `import-private`, `delete`, `edit`, `keyserver`. |
-| `argvus projects ...` | Dalam proses | Pemilih proyek. |
+| `argvus projects ...` | Dalam proses | Pemilih proyek, dalam antarmuka yang dipilih untuk ARGVUS Projects (`--gui` atau `--tui` untuk satu kali jalan). |
+| `argvus ssh ...` | Dalam proses | Pemilih host SSH, dalam antarmuka yang dipilih untuk ARGVUS SSH: `[--gui\|--tui]`, `open HOST`, `list`. Kecuali `list`, memerlukan layanan SSH (`sshd.service` atau `sshd.socket`) yang berjalan. |
 | `argvus terminal ...` | Dalam proses | Profil terminal ARGVUS. |
 | `argvus system-monitor ...` | Dalam proses | Monitor sistem btop; `--gpu` memilih kotak khusus GPU, dan `--panel [--cpu|--mem|--gpu]` menyematkannya di shell ARGVUS TUI. |
 | `argvus du` | Pembantu (aplikasi terminal) | Membuka ARGVUS Disk Usage Analyzer di jendela Kitty khusus dan menjalankan ncdu. |
@@ -60,7 +61,7 @@ Pengecualian: `argvus ferret` boleh membuka beberapa jendela. `argvus terminal`,
 | `argvus session`, `start`, `tty`, `sessionctl` | Eksekusi pribadi | Titik masuk sesi dan pengontrol sesi. |
 | `argvus greeter`, `greeter-session`, `greeter-tui`, `greeter-setup` | Eksekusi pribadi | Titik masuk yang lebih ramah. |
 | `argvus accounts`, `firewall` | Eksekusi pribadi | Akun dan alat firewall. |
-| `argvus launcher`, `snippets`, `ssh`, `git` | Eksekusi pribadi | Alat peluncur dan pemetik. |
+| `argvus launcher`, `snippets`, `git` | Eksekusi pribadi | Alat peluncur dan pemetik. |
 | `argvus tui-terminal` | Dalam proses | Pembungkus terminal untuk aplikasi TUI. |
 | `argvus sensors` | Dalam proses | Ikhtisar suhu langsung dari `sensors -j`. |
 | `app-profiles-yazi-keymap` | Eksekusi pribadi | Pembantu peta kunci. |

@@ -9,9 +9,9 @@ Chạy `argvus --help` để biết danh sách được cài đặt cùng với 
 
 ## Nơi mỗi lệnh chạy
 
-- **Đang xử lý:** lệnh là một thư viện của không gian làm việc và chạy bên trong `argvus`. Không có tệp thực thi riêng biệt nào tồn tại. Đó là `config`, `theme`, `i18n`, `keys`, `gpg`, `projects`, `terminal`, `system-monitor`, `network`, `bluetooth`, `focus status`, `widget-telemetry`, `tui-terminal`, `sensors` và `setup`.
+- **Đang xử lý:** lệnh là một thư viện của không gian làm việc và chạy bên trong `argvus`. Không có tệp thực thi riêng biệt nào tồn tại. Đó là `config`, `theme`, `i18n`, `keys`, `gpg`, `projects`, `ssh`, `terminal`, `system-monitor`, `network`, `bluetooth`, `focus status`, `widget-telemetry`, `tui-terminal`, `sensors` và `setup`.
 - **Trình trợ giúp:** một tệp thực thi riêng biệt trong `/usr/lib/argvus/commands/`, được cài đặt bởi gói `argvus`. Đó là `control-center` (ứng dụng đầu cuối), `argvus-du` (ra mắt cùng với `argvus du`) và các ứng dụng GTK 4 `taskbar-calendar`, `removable-devices`, `focus` và `clock`.
-- **Tệp thực thi riêng tư:** tệp thực thi mà gói khác cài đặt trong `/usr/lib/argvus/commands/`. `argvus` chỉ khởi động nó. Chúng bao gồm `session`, `start`, `tty`, `sessionctl`, `launcher`, `snippets`, `ssh`, `git`, `app-profiles-yazi-keymap`, `notifications`, `displayctl`, `firewall`, `accounts`, `taskbar-actions` và Điểm vào `greeter-*`.
+- **Tệp thực thi riêng tư:** tệp thực thi mà gói khác cài đặt trong `/usr/lib/argvus/commands/`. `argvus` chỉ khởi động nó. Chúng bao gồm `session`, `start`, `tty`, `sessionctl`, `launcher`, `snippets`, `git`, `app-profiles-yazi-keymap`, `notifications`, `displayctl`, `firewall`, `accounts`, `taskbar-actions` và Điểm vào `greeter-*`.
 - **Tập lệnh:** tập lệnh shell được đóng gói chạy với `/bin/sh`. Đây là các lệnh tập lệnh Hyprland được liệt kê bên dưới.
 
 `ARGVUS_COMMANDS_DIR` thay đổi thư mục lệnh để kiểm tra và kiểm tra `DESTDIR`. Một tệp thực thi riêng tư không được tìm thấy ở đó sẽ được tra cứu trên `PATH`.
@@ -38,7 +38,8 @@ Ngoại lệ: `argvus ferret` có thể mở nhiều cửa sổ. `argvus termina
 | `argvus i18n ...` | Đang xử lý | Bản dịch: `get DOMAIN KEY [name=value...]`, `locale`, `list`, `validate [LOCALE]`. |
 | `argvus keys ...` | Đang xử lý | Trình quản lý khóa SSH. `gpg` là bí danh cho các lệnh con GPG. |
 | `argvus gpg ...` | Đang xử lý | Khóa GPG: `list`, `status`, `generate`, `export-public`, `export-private`, `import`, `import-private`, `delete`, `edit`, `keyserver`. |
-| `argvus projects ...` | Đang xử lý | Bộ chọn dự án. |
+| `argvus projects ...` | Đang xử lý | Bộ chọn dự án, trong giao diện đã chọn cho ARGVUS Projects (`--gui` hoặc `--tui` cho một lần chạy). |
+| `argvus ssh ...` | Đang xử lý | Bộ chọn máy chủ SSH, trong giao diện đã chọn cho ARGVUS SSH: `[--gui\|--tui]`, `open HOST`, `list`. Trừ `list`, cần dịch vụ SSH (`sshd.service` hoặc `sshd.socket`) đang chạy. |
 | `argvus terminal ...` | Đang xử lý | Cấu hình thiết bị đầu cuối ARGVUS. |
 | `argvus system-monitor ...` | Đang xử lý | Giám sát hệ thống btop; `--gpu` chọn các hộp chỉ dành cho GPU và `--panel [--cpu|--mem|--gpu]` nhúng nó vào vỏ ARGVUS TUI. |
 | `argvus du` | Người trợ giúp (ứng dụng đầu cuối) | Mở Trình phân tích sử dụng đĩa ARGVUS trong cửa sổ Kitty chuyên dụng và chạy ncdu. |
@@ -60,7 +61,7 @@ Ngoại lệ: `argvus ferret` có thể mở nhiều cửa sổ. `argvus termina
 | `argvus session`, `start`, `tty`, `sessionctl` | Tệp thực thi riêng tư | Điểm vào phiên và bộ điều khiển phiên. |
 | `argvus greeter`, `greeter-session`, `greeter-tui`, `greeter-setup` | Tệp thực thi riêng tư | Điểm vào chào mừng. |
 | `argvus accounts`, `firewall` | Tệp thực thi riêng tư | Tài khoản và công cụ tường lửa. |
-| `argvus launcher`, `snippets`, `ssh`, `git` | Tệp thực thi riêng tư | Công cụ khởi chạy và chọn. |
+| `argvus launcher`, `snippets`, `git` | Tệp thực thi riêng tư | Công cụ khởi chạy và chọn. |
 | `argvus tui-terminal` | Đang xử lý | Trình bao bọc thiết bị đầu cuối cho các ứng dụng TUI. |
 | `argvus sensors` | Đang xử lý | Tổng quan về nhiệt độ trực tiếp từ `sensors -j`. |
 | `app-profiles-yazi-keymap` | Thực thi riêng tư | Người trợ giúp sơ đồ bàn phím. |

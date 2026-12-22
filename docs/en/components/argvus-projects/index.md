@@ -9,13 +9,19 @@ package, and `SUPER + O` opens the picker.
 ## Commands
 
 ```text
-argvus projects                    pick a project (SUPER + O)
+argvus projects [--gui|--tui]      pick a project (SUPER + O), in the chosen interface
 argvus projects open SELECTOR      open a project by position, full path or unique name
 argvus projects add [--root] DIR   add a project, or a root holding projects
 argvus projects remove DIR         remove a project or root
 argvus projects list               print configured roots and paths
 argvus projects pick [PROMPT]      print the path picked from the list, for other tools
 ```
+
+## Interface
+
+`argvus projects` opens the list in the interface chosen in **Control Center → Appearance → Application Style → Application Interfaces → ARGVUS Projects** (GTK by default). `--gui` and `--tui` choose one for a single run. `argvus projects pick` follows the same preference.
+
+The TUI floats in a 1060×700 window. Type to filter, Up and Down select a project, Tab and Shift+Tab move between the list and the buttons, Left and Right move between buttons, and Enter runs the focused button. Esc closes it. Mouse click and wheel work too. The details panel shows the path, the Git branch when the project is a repository, and the shortcut (`Super + Ctrl + N`). The buttons are **Open** and **Copy path**.
 
 ## What is a project
 

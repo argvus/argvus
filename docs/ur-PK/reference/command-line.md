@@ -7,9 +7,9 @@ description: argvus کمانڈ، اس کی ذیلی کمانڈ، کی بائنڈ
 
 اپنے ورژن کے ساتھ انسٹال کردہ فہرست کے لیے `argvus --help ` چلائیں۔ ذیلی کمانڈز معروف `--` کے بغیر لکھے گئے ہیں۔ `--` فارم صرف اسی جگہ رکھے جاتے ہیں جہاں کی بائنڈنگ یا ڈیسک ٹاپ اندراج انہیں استعمال کرتا ہے۔
 
-## جہاں ہر کمانڈ چلتا ہے۔- **عمل میں:** کمانڈ ورک اسپیس کی لائبریری ہے اور اندر چلتی ہے۔`argvus `. کوئی علیحدہ ایگزیکیوٹیبل موجود نہیں ہے۔ یہ ہیں۔` config `, ` theme `, ` i18n `, ` keys `, ` gpg `, ` projects `, ` terminal `, ` system-monitor `, ` network `, ` bluetooth `, ` focus status `, ` widget-telemetry `,` tui-terminal `، ` sensors ` اور ` setup`۔-
+## جہاں ہر کمانڈ چلتا ہے۔- **عمل میں:** کمانڈ ورک اسپیس کی لائبریری ہے اور اندر چلتی ہے۔`argvus `. کوئی علیحدہ ایگزیکیوٹیبل موجود نہیں ہے۔ یہ ہیں۔` config `, ` theme `, ` i18n `, ` keys `, ` gpg `, ` projects `, `ssh`, ` terminal `, ` system-monitor `, ` network `, ` bluetooth `, ` focus status `, ` widget-telemetry `,` tui-terminal `، ` sensors ` اور ` setup`۔-
 -
-- **اسکرپٹ:** ایک پیک شدہ شیل اسکرپٹ  greeter-*  taskbar-actions  accounts  firewall  displayctl  notifications  app-profiles-yazi-keymap  git  ssh  snippets  launcher  sessionctl  tty  start  session  argvus  `/usr/lib/argvus/commands/`  clock  focus  removable-devices  taskbar-calendar  argvus du  argvus-du  control-center  ` argvus `   ` control-center `  ` argvus-du `  ` argvus du `  ` taskbar-calendar `  ` removable-devices `  ` focus `  ` clock ` `/usr/lib/argvus/commands/`  ` argvus `  ` session `  ` start `  ` tty `  ` sessionctl `  ` launcher `  ` snippets `  ` ssh `  ` git `  ` app-profiles-yazi-keymap `  ` notifications `  ` displayctl `  ` firewall `  ` accounts `  ` taskbar-actions `  ` greeter-*` `/bin/sh` کے ساتھ چلتی ہے۔ یہ ذیل میں درج ہائپرلینڈ اسکرپٹ کمانڈز ہیں۔
+- **اسکرپٹ:** ایک پیک شدہ شیل اسکرپٹ  greeter-*  taskbar-actions  accounts  firewall  displayctl  notifications  app-profiles-yazi-keymap  git    snippets  launcher  sessionctl  tty  start  session  argvus  `/usr/lib/argvus/commands/`  clock  focus  removable-devices  taskbar-calendar  argvus du  argvus-du  control-center  ` argvus `   ` control-center `  ` argvus-du `  ` argvus du `  ` taskbar-calendar `  ` removable-devices `  ` focus `  ` clock ` `/usr/lib/argvus/commands/`  ` argvus `  ` session `  ` start `  ` tty `  ` sessionctl `  ` launcher `  ` snippets `  ` ssh `  ` git `  ` app-profiles-yazi-keymap `  ` notifications `  ` displayctl `  ` firewall `  ` accounts `  ` taskbar-actions `  ` greeter-*` `/bin/sh` کے ساتھ چلتی ہے۔ یہ ذیل میں درج ہائپرلینڈ اسکرپٹ کمانڈز ہیں۔
 
 `ARGVUS_COMMANDS_DIR ` ٹیسٹ اور ` DESTDIR ` چیکس کے لیے کمانڈ ڈائرکٹری کو تبدیل کرتا ہے۔ ایک پرائیویٹ ایگزیکیوٹیبل جو وہاں نہیں ملا اسے ` PATH` پر دیکھا جاتا ہے۔
 
@@ -34,7 +34,8 @@ Hyprland کے باہر کوئی ونڈو نہیں ملتی، اس لیے `$XDG_R
 | `argvus theme ...` | عمل میں | ` apply ID ` تھیم سوئچ ہے (` theme-switch ` کی طرح)۔ تھیم بناتا ہے: ` list ` انسٹال کردہ تھیمز، ` check DIRECTORY ` انسٹال شدہ ٹیمپلیٹس کے خلاف ایک تھیم، ` render ID [--variant sticky\|spaced] [--accent #RRGGBB] [--output DIRECTORY]`۔ دیکھیں [ظاہر اور تھیمز](/docs/developer-guide/subsystems/appearance-and-themes/)۔ |
 | `argvus i18n ...` | عمل میں | ترجمہ: ` get DOMAIN KEY [name=value...]`, ` locale `, ` list `, ` validate [LOCALE]`۔ || ` argvus keys ...`                                            ۔ﺮﺠﯿﻨﻣ ﯽﮐ ﭻﯾﺍ ﺲﯾﺍ ﺲﯾﺍ | ﻞﻤﻋ ﺮﯾﺯ | ` gpg`GPG ۔ﮯﮨ ﻡﺎﻧ ﯽﻓﺮﻋ ﮏﯾﺍ ﮯﯿﻟ ﮯﮐ ﺯﮉﻧﺎﻤﮐ ﯽﻠﯾﺫ |
 | `argvus gpg ...` | In-process | GPG keys: ` list `, ` status `, ` generate `, ` export-public `, ` export-private `, ` import `, ` import-private `, ` delete `, ` edit `, ` keyserver`. |
-| `argvus projects ...` | عمل میں | پروجیکٹ چننے والا۔ |
+| `argvus projects ...` | عمل میں | پروجیکٹ چننے والا، ARGVUS Projects کے لیے منتخب انٹرفیس میں (ایک رن کے لیے `--gui` یا `--tui`)۔ |
+| `argvus ssh ...` | عمل میں | SSH ہوسٹ چننے والا، ARGVUS SSH کے لیے منتخب انٹرفیس میں: `[--gui\|--tui]`، `open HOST`، `list`۔ `list` کے علاوہ اسے SSH سروس (`sshd.service` یا `sshd.socket`) کا چلنا ضروری ہے۔ |
 | `argvus terminal ...` | عمل میں | ARGVUS ٹرمینل پروفائل۔ |
 | `argvus system-monitor ...` | عمل میں | btop سسٹم مانیٹر؛ `--gpu ` صرف GPU باکسز کو منتخب کرتا ہے، اور `--panel [--cpu|--mem|--gpu]` اسے ARGVUS TUI شیل میں سرایت کرتا ہے۔ |
 | `argvus du ` | مددگار (ٹرمینل ایپلی کیشن) | ایک وقف کٹی ونڈو میں ARGVUS ڈسک کے استعمال کے تجزیہ کار کو کھولتا ہے اور ncdu چلاتا ہے۔ || ` argvus network ...` | عمل میں | نیٹ ورک مینیجر کی حیثیت اور کنٹرولز (` networkctl ` کو بطور عرف رکھا جاتا ہے)۔ || ` argvus bluetooth ...` | عمل میں | بلوٹوتھ کی حیثیت اور کنٹرولز (` bluetoothctl ` کو بطور عرف رکھا جاتا ہے)۔ || ` argvus widget-telemetry block ...` | عمل میں | وے بار ٹیلی میٹری بلاک۔ یہ بار کا گرم راستہ ہے۔ || ` argvus widget-telemetry toggle ...` | عمل میں | ٹیلی میٹری بلاکس کو آن اور آف کرتا ہے، اور ان کا آرڈر۔ |
@@ -53,7 +54,7 @@ Hyprland کے باہر کوئی ونڈو نہیں ملتی، اس لیے `$XDG_R
 | `argvus session `, ` start `, ` tty `, ` sessionctl` | پرائیویٹ ایگزیکیوٹیبلز | سیشن انٹری پوائنٹس اور سیشن کنٹرولر۔ |
 | `argvus greeter `, ` greeter-session `, ` greeter-tui `, ` greeter-setup` | پرائیویٹ ایگزیکیوٹیبلز | گریٹر انٹری پوائنٹس۔ |
 | `argvus accounts `, ` firewall` | پرائیویٹ ایگزیکیوٹیبلز | اکاؤنٹس اور فائر وال ٹولز۔ |
-| `argvus launcher `, ` snippets `, ` ssh `, ` git` | پرائیویٹ ایگزیکیوٹیبلز | لانچر اور چننے والے ٹولز۔ |
+| `argvus launcher `, ` snippets `, ` git` | پرائیویٹ ایگزیکیوٹیبلز | لانچر اور چننے والے ٹولز۔ |
 | `argvus tui-terminal` | عمل میں | TUI ایپلی کیشنز کے لیے ٹرمینل ریپر۔ |
 | `argvus sensors ` | عمل میں | ` sensors -j` سے براہ راست درجہ حرارت کا جائزہ۔ |
 | `app-profiles-yazi-keymap` | پرائیویٹ ایگزیکیوٹیبل | کلیدی نقشہ مددگار۔ |

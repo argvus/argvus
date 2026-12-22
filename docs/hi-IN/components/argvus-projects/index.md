@@ -9,13 +9,19 @@ description: argvus परियोजनाओं के माध्यम स
 ## आदेश
 
 ```text
-argvus projects                    pick a project (SUPER + O)
+argvus projects [--gui|--tui]      एक प्रोजेक्ट चुनता है (SUPER + O), चुने गए इंटरफ़ेस में
 argvus projects open SELECTOR      open a project by position, full path or unique name
 argvus projects add [--root] DIR   add a project, or a root holding projects
 argvus projects remove DIR         remove a project or root
 argvus projects list               print configured roots and paths
 argvus projects pick [PROMPT]      print the path picked from the list, for other tools
 ```
+
+## इंटरफ़ेस
+
+`argvus projects` सूची को Control Center → दिखावट → आवेदन शैली → ऐप्लिकेशन इंटरफ़ेस → **ARGVUS Projects** में चुने गए इंटरफ़ेस में खोलता है (डिफ़ॉल्ट GTK)। `--gui` और `--tui` एक ही रन के लिए इंटरफ़ेस चुनते हैं। `argvus projects pick` भी वही प्राथमिकता मानता है।
+
+TUI 1060×700 की फ़्लोटिंग विंडो में खुलती है। टाइप करने से सूची फ़िल्टर होती है; ↑ और ↓ से चुनें; Tab और Shift+Tab सूची और बटनों के बीच ले जाते हैं; ← और → बटनों के बीच चलते हैं; Enter फ़ोकस वाला बटन चलाता है; Esc बंद करता है। माउस क्लिक और स्क्रॉल भी काम करते हैं। विवरण पैनल में पथ, Git ब्रांच और शॉर्टकट दिखते हैं। बटन **खोलें** और **पथ कॉपी करें** हैं।
 
 ## प्रोजेक्ट क्या है
 

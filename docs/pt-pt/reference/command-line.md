@@ -9,9 +9,9 @@ Execute `argvus --help` para ver a lista da sua versão instalada. Os subcomando
 
 ## Onde cada comando roda
 
-- **Em processo:** o comando é uma biblioteca do workspace e roda dentro do `argvus`. Não existe executável separado. São `config`, `theme`, `i18n`, `keys`, `gpg`, `projects`, `terminal`, `system-monitor`, `network`, `bluetooth`, `focus status`, `widget-telemetry`, `tui-terminal`, `sensors` e `setup`.
+- **Em processo:** o comando é uma biblioteca do workspace e roda dentro do `argvus`. Não existe executável separado. São `config`, `theme`, `i18n`, `keys`, `gpg`, `projects`, `ssh`, `terminal`, `system-monitor`, `network`, `bluetooth`, `focus status`, `widget-telemetry`, `tui-terminal`, `sensors` e `setup`.
 - **Auxiliar:** um executável separado em `/usr/lib/argvus/commands/`, instalado pelo pacote `argvus`. São `control-center` (aplicação de terminal), `argvus-du` (iniciado com `argvus du`) e as aplicações GTK 4 `taskbar-calendar`, `removable-devices`, `focus` e `clock`.
-- **Executável privado:** um executável que outro pacote instala em `/usr/lib/argvus/commands/`. O `argvus` apenas o inicia. Incluem `session`, `start`, `tty`, `sessionctl`, `launcher`, `snippets`, `ssh`, `git`, `app-profiles-yazi-keymap`, `notifications`, `displayctl`, `firewall`, `accounts`, `taskbar-actions` e os pontos de entrada `greeter-*`.
+- **Executável privado:** um executável que outro pacote instala em `/usr/lib/argvus/commands/`. O `argvus` apenas o inicia. Incluem `session`, `start`, `tty`, `sessionctl`, `launcher`, `snippets`, `git`, `app-profiles-yazi-keymap`, `notifications`, `displayctl`, `firewall`, `accounts`, `taskbar-actions` e os pontos de entrada `greeter-*`.
 - **Script:** um script de shell empacotado, executado com `/bin/sh`. São os comandos de script do Hyprland listados abaixo.
 
 `ARGVUS_COMMANDS_DIR` troca o diretório de comandos, para testes e verificações com `DESTDIR`. Um executável privado que não for encontrado ali é procurado no `PATH`.
@@ -38,7 +38,8 @@ Exceções: `argvus ferret` pode abrir várias janelas. `argvus terminal`, `argv
 | `argvus i18n ...` | Em processo | Traduções: `get DOMAIN KEY [nome=valor...]`, `locale`, `list`, `validate [LOCALE]`. |
 | `argvus keys ...` | Em processo | Gestor de chaves SSH. `gpg` é um atalho para os subcomandos GPG. |
 | `argvus gpg ...` | Em processo | Chaves GPG: `list`, `status`, `generate`, `export-public`, `export-private`, `import`, `import-private`, `delete`, `edit`, `keyserver`. |
-| `argvus projects ...` | Em processo | Seletor de projetos. |
+| `argvus projects ...` | Em processo | Seletor de projetos, na interface escolhida para ARGVUS Projects (`--gui` ou `--tui` para uma execução). |
+| `argvus ssh ...` | Em processo | Seletor de anfitriões SSH, na interface escolhida para ARGVUS SSH: `[--gui\|--tui]`, `open HOST`, `list`. Exceto `list`, requer o serviço SSH (`sshd.service` ou `sshd.socket`) em execução. |
 | `argvus terminal ...` | Em processo | O perfil de terminal do ARGVUS. |
 | `argvus system-monitor ...` | Em processo | O monitor btop; `--gpu` seleciona apenas as caixas de GPU, e `--panel [--cpu|--mem|--gpu]` o embute na moldura TUI ARGVUS. |
 | `argvus du` | Auxiliar (aplicação de terminal) | Abre o ARGVUS Disk Usage Analyzer em uma janela Kitty dedicada e executa o ncdu. |
@@ -61,7 +62,7 @@ Exceções: `argvus ferret` pode abrir várias janelas. `argvus terminal`, `argv
 | `argvus session`, `start`, `tty`, `sessionctl` | Executáveis privados | Pontos de entrada da sessão e o controlador da sessão. |
 | `argvus greeter`, `greeter-session`, `greeter-tui`, `greeter-setup` | Executáveis privados | Pontos de entrada do greeter. |
 | `argvus accounts`, `firewall` | Executáveis privados | Ferramentas de contas e de firewall. |
-| `argvus launcher`, `snippets`, `ssh`, `git` | Executáveis privados | Ferramentas de lançador e seletor. |
+| `argvus launcher`, `snippets`, `git` | Executáveis privados | Ferramentas de lançador e seletor. |
 | `argvus tui-terminal` | Em processo | Wrapper de terminal para aplicações TUI. |
 | `argvus sensors` | Em processo | Painel ao vivo de temperaturas usando `sensors -j`. |
 | `app-profiles-yazi-keymap` | Executável privado | Auxiliar de keymap. |

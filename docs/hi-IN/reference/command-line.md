@@ -34,7 +34,8 @@ Hyprland के बाहर कोई विंडो नहीं मिल �
 | `argvus i18n ...` | प्रक्रिया में | अनुवाद: `get DOMAIN KEY [name=value...]`, `locale`, `list`, `validate [LOCALE]`। |
 | `argvus keys ...` | प्रक्रिया में | एसएसएच कुंजी प्रबंधक। `gpg` GPG उपकमांड के लिए एक उपनाम है। |
 | `argvus gpg ...` | प्रक्रिया में | GPG कुंजियाँ: `list`, `status`, `generate`, `export-public`, `export-private`, `import`, `import-private`, `delete`, `edit`, `keyserver`। |
-| `argvus projects ...` | प्रक्रिया में | प्रोजेक्ट पिकर. |
+| `argvus projects ...` | प्रक्रिया में | प्रोजेक्ट पिकर, ARGVUS Projects के लिए चुने गए इंटरफ़ेस में (एक रन के लिए `--gui` या `--tui`)। |
+| `argvus ssh ...` | प्रक्रिया में | SSH होस्ट पिकर, ARGVUS SSH के लिए चुने गए इंटरफ़ेस में: `[--gui\|--tui]`, `open HOST`, `list`। `list` को छोड़कर इसे SSH सेवा (`sshd.service` या `sshd.socket`) चालू होनी चाहिए। |
 | `argvus terminal ...` | प्रक्रिया में | ARGVUS टर्मिनल प्रोफ़ाइल। |
 | `argvus system-monitor ...` | प्रक्रिया में | बीटॉप सिस्टम मॉनिटर; `--gpu` केवल GPU बॉक्स का चयन करता है, और `--panel [--cpu|--mem|--gpu]` इसे ARGVUS TUI शेल में एम्बेड करता है। |
 | `argvus du` | हेल्पर (टर्मिनल एप्लिकेशन) | एक समर्पित किटी विंडो में ARGVUS डिस्क उपयोग विश्लेषक खोलता है और एनसीडीयू चलाता है। |
@@ -55,7 +56,7 @@ Hyprland के बाहर कोई विंडो नहीं मिल �
 |  `/usr/lib/argvus/loading-theme/splash` `argvus session`, `start`, `tty`, `sessionctl` | निजी निष्पादनयोग्य | सत्र प्रवेश बिंदु और सत्र नियंत्रक। |
 | `argvus greeter`, `greeter-session`, `greeter-tui`, `greeter-setup` | निजी निष्पादनयोग्य | स्वागतकर्ता प्रवेश बिंदु. |
 | `argvus accounts`, `firewall` | निजी निष्पादनयोग्य | खाते और फ़ायरवॉल उपकरण. |
-| `argvus launcher`, `snippets`, `ssh`, `git` | निजी निष्पादनयोग्य | लांचर और पिकर उपकरण. |
+| `argvus launcher`, `snippets`, `git` | निजी निष्पादनयोग्य | लांचर और पिकर उपकरण. |
 | `argvus tui-terminal` | प्रक्रिया में | टीयूआई अनुप्रयोगों के लिए टर्मिनल रैपर। |
 | `argvus sensors` | प्रक्रिया में | `sensors -j` से लाइव तापमान अवलोकन। |
 | `app-profiles-yazi-keymap` | निजी निष्पादन योग्य | कीमैप सहायक. |

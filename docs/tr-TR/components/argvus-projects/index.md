@@ -9,13 +9,19 @@ paket ve `SUPER + O` seçiciyi açar.
 ## Komutlar
 
 ```text
-argvus projects                    pick a project (SUPER + O)
+argvus projects [--gui|--tui]      bir proje seçer (SUPER + O), seçilen arayüzde
 argvus projects open SELECTOR      open a project by position, full path or unique name
 argvus projects add [--root] DIR   add a project, or a root holding projects
 argvus projects remove DIR         remove a project or root
 argvus projects list               print configured roots and paths
 argvus projects pick [PROMPT]      print the path picked from the list, for other tools
 ```
+
+## Arayüz
+
+`argvus projects`, listeyi Control Center → Görünüm görünümü → Uygulama Style → Uygulama arayüzleri → **ARGVUS Projects** altında seçilen arayüzde açar (varsayılan GTK). `--gui` ve `--tui`, tek bir çalıştırma için arayüz seçer. `argvus projects pick` de aynı tercihi izler.
+
+TUI, 1060×700 boyutunda yüzen bir pencerede açılır. Yazmak listeyi süzer; ↑ ve ↓ seçer; Tab ve Shift+Tab liste ile düğmeler arasında geçer; ← ve → düğmeler arasında hareket eder; Enter odaktaki düğmeyi çalıştırır; Esc kapatır. Fare tıklaması ve tekerleği de çalışır. Ayrıntı paneli yolu, Git dalını ve kısayolu gösterir. Düğmeler **Aç** ve **Yolu kopyala**dır.
 
 ## Proje nedir
 

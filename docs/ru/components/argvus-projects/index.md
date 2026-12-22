@@ -7,13 +7,19 @@ description: Выбор проекта и конфигурация проект�
 ## Команды
 
 ```text
-argvus projects                    pick a project (SUPER + O)
+argvus projects [--gui|--tui]      выбрать проект (SUPER + O), в выбранном интерфейсе
 argvus projects open SELECTOR      open a project by position, full path or unique name
 argvus projects add [--root] DIR   add a project, or a root holding projects
 argvus projects remove DIR         remove a project or root
 argvus projects list               print configured roots and paths
 argvus projects pick [PROMPT]      print the path picked from the list, for other tools
 ```
+## Интерфейс
+
+`argvus projects` открывает список в интерфейсе, выбранном в Control Center → Внешний вид → Стиль приложения → Интерфейсы приложений → **ARGVUS Projects** (по умолчанию GTK). `--gui` и `--tui` выбирают интерфейс для одного запуска. `argvus projects pick` следует той же настройке.
+
+TUI открывается в плавающем окне 1060×700. Ввод фильтрует список; ↑ и ↓ выбирают; Tab и Shift+Tab переключают фокус между списком и кнопками; ← и → перемещаются между кнопками; Enter запускает выбранную кнопку; Esc закрывает. Работают также щелчок и колесо мыши. Панель сведений показывает путь, ветку Git и сочетание клавиш. Кнопки: **Открыть** и **Копировать путь**.
+
 ## Что такое проект
 
 Проект — это каталог, указанный в конфигурации (`/projects/paths`), или подкаталог корневого каталога, указанного в `/projects/roots`. Всего может быть указано не более девяти проектов: это номера ярлыков `SUPER + CTRL + N`. Открытие проекта фокусирует рабочее пространство Hyprland. В первый раз при открытии проекта ARGVUS запускает терминал и установленный в `/projects/editor` редактор внутри него.

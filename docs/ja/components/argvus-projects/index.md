@@ -7,13 +7,19 @@ description: argvus プロジェクトを通じたプロジェクトピッカー
 ## コマンド
 
 ```text
-argvus projects                    pick a project (SUPER + O)
+argvus projects [--gui|--tui]      プロジェクトを選択 (SUPER + O)、選択したインターフェースで
 argvus projects open SELECTOR      open a project by position, full path or unique name
 argvus projects add [--root] DIR   add a project, or a root holding projects
 argvus projects remove DIR         remove a project or root
 argvus projects list               print configured roots and paths
 argvus projects pick [PROMPT]      print the path picked from the list, for other tools
 ```
+## インターフェース
+
+`argvus projects` は、Control Center → 外観 → 申請スタイル → アプリケーションのインターフェース → **ARGVUS Projects** で選択したインターフェースで一覧を開きます（既定は GTK）。`--gui` と `--tui` は、一回の実行だけ選択します。`argvus projects pick` も同じ設定に従います。
+
+TUI は 1060×700 のフローティングウィンドウで開きます。入力で絞り込み、↑ と ↓ で選択、Tab と Shift+Tab で一覧とボタンを切り替え、← と → でボタンを移動、Enter で選択中のボタンを実行、Esc で閉じます。マウスのクリックとホイールも使えます。詳細パネルにはパス、Git のブランチ、ショートカットが表示されます。ボタンは **開く** と **パスをコピー** です。
+
 ## プロジェクトとは何か
 
 プロジェクトとは、設定（`/projects/paths`）にリストされているディレクトリ、または`/projects/roots`にリストされているルートのサブディレクトリのことです。最大で9つのプロジェクトがリストされます：`SUPER + CTRL + N`ショートカットの番号です。プロジェクトを開くと、そのHyprlandワークスペースにフォーカスが移ります。プロジェクトを最初に開くと、ARGVUSが端末と`/projects/editor`に設定されたエディタをその中で起動します。

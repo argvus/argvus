@@ -9,13 +9,19 @@ description: প্রজেক্ট পিকার এবং প্রজে�
 ## কমান্ড
 
 ```text
-argvus projects                    pick a project (SUPER + O)
+argvus projects [--gui|--tui]      একটি প্রকল্প বেছে নেয় (SUPER + O), নির্বাচিত ইন্টারফেসে
 argvus projects open SELECTOR      open a project by position, full path or unique name
 argvus projects add [--root] DIR   add a project, or a root holding projects
 argvus projects remove DIR         remove a project or root
 argvus projects list               print configured roots and paths
 argvus projects pick [PROMPT]      print the path picked from the list, for other tools
 ```
+
+## ইন্টারফেস
+
+`argvus projects` তালিকাটি Control Center → চেহারা → অ্যাপ্লিকেশনের বিন্যাস → অ্যাপ্লিকেশনের ইন্টারফেস → **ARGVUS Projects**-এ নির্বাচিত ইন্টারফেসে খোলে (ডিফল্ট GTK)। `--gui` ও `--tui` একবারের চালানোর জন্য ইন্টারফেস বেছে নেয়। `argvus projects pick`-ও একই পছন্দ অনুসরণ করে।
+
+TUI 1060×700 আকারের ভাসমান উইন্ডোতে খোলে। টাইপ করলে তালিকা ফিল্টার হয়; ↑ ও ↓ দিয়ে নির্বাচন; Tab ও Shift+Tab দিয়ে তালিকা ও বোতামের মধ্যে যাওয়া; ← ও → দিয়ে বোতামের মধ্যে যাওয়া; Enter ফোকাসড বোতাম চালায়; Esc বন্ধ করে। মাউস ক্লিক ও স্ক্রোলও কাজ করে। বিবরণ প্যানেলে পথ, Git শাখা ও শর্টকাট দেখা যায়। বোতামগুলো **খুলুন** ও **পথ কপি করুন**।
 
 ## একটি প্রকল্প কি
 

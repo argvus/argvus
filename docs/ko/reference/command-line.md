@@ -8,9 +8,9 @@ description: argvus 명령어, 그 하위 명령어들, 키 바인딩을 위해 
 
 ## 각 명령어의 실행 위치
 
-- **프로세스 내:** 명령어는 워크스페이스의 라이브러리이며 `argvus` 내에서 실행됩니다. 별도의 실행 파일은 존재하지 않습니다. 이들은 `config`, `theme`, `i18n`, `keys`, `gpg`, `projects`, `terminal`, `system-monitor`, `network`, `bluetooth`, `focus status`, `widget-telemetry`, `tui-terminal`, `sensors` 및 `setup`입니다.
+- **프로세스 내:** 명령어는 워크스페이스의 라이브러리이며 `argvus` 내에서 실행됩니다. 별도의 실행 파일은 존재하지 않습니다. 이들은 `config`, `theme`, `i18n`, `keys`, `gpg`, `projects`, `ssh`, `terminal`, `system-monitor`, `network`, `bluetooth`, `focus status`, `widget-telemetry`, `tui-terminal`, `sensors` 및 `setup`입니다.
 - **도우미:** argvus 패키지에 의해 설치되는 `/usr/lib/argvus/commands/`의 별도 실행 파일입니다. 이는  `argvus` `control-center`(터미널 애플리케이션), `argvus-du`(`argvus du`로 시작) 및 GTK 4 애플리케이션 `taskbar-calendar`, `removable-devices`, `focus` 및 `clock`입니다.
-- **전용 실행 파일:** `/usr/lib/argvus/commands/`에 다른 패키지가 설치하는 실행 파일입니다. `argvus`만 시작합니다. 여기에는 `session`, `start`, `tty`, `sessionctl`, `launcher`, `snippets`, `ssh`, `git`, `app-profiles-yazi-keymap`, `notifications`, `displayctl`, `firewall`, `accounts`, `taskbar-actions` 및 `greeter-*` 진입점.
+- **전용 실행 파일:** `/usr/lib/argvus/commands/`에 다른 패키지가 설치하는 실행 파일입니다. `argvus`만 시작합니다. 여기에는 `session`, `start`, `tty`, `sessionctl`, `launcher`, `snippets`, `git`, `app-profiles-yazi-keymap`, `notifications`, `displayctl`, `firewall`, `accounts`, `taskbar-actions` 및 `greeter-*` 진입점.
 - **스크립트:** `/bin/sh`로 실행되는 패키지된 셸 스크립트입니다. 아래 나열된 Hyprland 스크립트 명령은 다음과 같습니다.
 
 `ARGVUS_COMMANDS_DIR`는 테스트 및 `DESTDIR` 검사를 위해 명령 디렉터리를 변경합니다. 찾을 수 없는 개인 실행 파일은 `PATH`에서 조회됩니다.
@@ -37,7 +37,8 @@ Hyprland 밖에서는 창을 찾을 수 없으므로 `$XDG_RUNTIME_DIR`의 잠�
 | `argvus i18n ...` | 진행 중 | 번역: `get DOMAIN KEY [name=value...]`, `locale`, `list`, `validate [LOCALE]`. |
 | `argvus keys ...` | 진행 중 | SSH 키 관리자. `gpg`는 GPG 하위 명령어의 별칭. |
 | `argvus gpg ...` | 진행 중 | GPG 키: `list`, `status`, `generate`, `export-public`, `export-private`, `import`, `import-private`, `delete`, `edit`, `keyserver`. |
-| `argvus projects ...` | 진행 중 | 프로젝트 선택기. |
+| `argvus projects ...` | 진행 중 | 프로젝트 선택기. ARGVUS Projects에서 선택한 인터페이스로 열립니다(`--gui` 또는 `--tui`로 한 번만 선택). |
+| `argvus ssh ...` | 진행 중 | SSH 호스트 선택기. ARGVUS SSH에서 선택한 인터페이스로 열립니다: `[--gui\|--tui]`, `open HOST`, `list`. `list`를 제외하고 SSH 서비스(`sshd.service` 또는 `sshd.socket`)가 실행 중이어야 합니다. |
 | `argvus terminal ...` | 진행 중 | ARGVUS 터미널 프로파일. |
 | `argvus system-monitor ...` | 진행 중 | btop 시스템 모니터; `--gpu`은 GPU 전용 박스를 선택하고, `--panel [--cpu|--mem|--gpu]`은 이를 ARGVUS TUI 셸에 내장합니다. |
 | `argvus du` | 도우미(터미널 애플리케이션) | 전용 Kitty 창에서 ARGVUS 디스크 사용량 분석기를 열고 ncdu를 실행합니다. |
@@ -60,7 +61,7 @@ Hyprland 밖에서는 창을 찾을 수 없으므로 `$XDG_RUNTIME_DIR`의 잠�
 | `argvus session`, `start`, `tty`, `sessionctl` | 개인 실행 파일 | 세션 진입점 및 세션 컨트롤러. |
 | `argvus greeter`, `greeter-session`, `greeter-tui`, `greeter-setup` | 개인 실행 파일 | 그리터 진입점. |
 | `argvus accounts`, `firewall` | 개인 실행 파일 | 계정 및 방화벽 도구. |
-| `argvus launcher`, `snippets`, `ssh`, `git` | 비공개 실행 파일 | 실행기 및 선택 도구. |
+| `argvus launcher`, `snippets`, `git` | 비공개 실행 파일 | 실행기 및 선택 도구. |
 | `argvus tui-terminal` | 프로세스 내 | TUI 애플리케이션용 터미널 래퍼. |
 | `argvus sensors` | 프로세스 내 | `sensors -j`에서 실시간 온도 개요. |
 | `app-profiles-yazi-keymap` | 비공개 실행 파일 | 키맵 도우미. |

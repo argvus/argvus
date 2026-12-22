@@ -9,7 +9,7 @@ gói và `SUPER + O` sẽ mở bộ chọn.
 ## Lệnh
 
 ```text
-argvus projects                    pick a project (SUPER + O)
+argvus projects [--gui|--tui]      chọn một dự án (SUPER + O), trong giao diện đã chọn
 argvus projects open SELECTOR      open a project by position, full path or unique name
 argvus projects add [--root] DIR   add a project, or a root holding projects
 argvus projects remove DIR         remove a project or root
@@ -26,6 +26,12 @@ dự án mở ra, ARGVUS khởi động một thiết bị đầu cuối và tr�
 
 Cấu hình được đọc và ghi thông qua `argvus config`, do đó Trung tâm điều khiển và
 shell xem danh sách tương tự.
+
+## Giao diện
+
+`argvus projects` mở danh sách trong giao diện được chọn tại Control Center → Diện mạo → Kiểu ứng dụng → Giao diện ứng dụng → **ARGVUS Projects** (mặc định GTK). `--gui` và `--tui` chọn một giao diện cho một lần chạy. `argvus projects pick` theo cùng tùy chọn này.
+
+TUI mở trong cửa sổ nổi 1060×700. Gõ để lọc; ↑ và ↓ chọn; Tab và Shift+Tab chuyển giữa danh sách và các nút; ← và → di chuyển giữa các nút; Enter chạy nút đang chọn; Esc đóng. Nhấp chuột và cuộn cũng hoạt động. Bảng chi tiết hiển thị đường dẫn, nhánh Git và phím tắt. Các nút là **Mở** và **Sao chép đường dẫn**.
 
 ## Không gian làm việc của dự án và thanh tác vụ
 

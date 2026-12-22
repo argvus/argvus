@@ -8,9 +8,9 @@ description: argvusコマンド、そのサブコマンド、キー割り当て�
 
 ## 各コマンドが実行される場所
 
-- **In-process:** このコマンドはワークスペースのライブラリであり、`argvus` 内で実行されます。別個の実行可能ファイルは存在しません。これには `config`、`theme`、`i18n`、`keys`、`gpg`、`projects`、`terminal`、`system-monitor`、`network`、`bluetooth`、`focus status`、`widget-telemetry`、`tui-terminal`、`sensors`、`setup` が含まれます。
+- **In-process:** このコマンドはワークスペースのライブラリであり、`argvus` 内で実行されます。別個の実行可能ファイルは存在しません。これには `config`、`theme`、`i18n`、`keys`、`gpg`、`projects`、`ssh`、`terminal`、`system-monitor`、`network`、`bluetooth`、`focus status`、`widget-telemetry`、`tui-terminal`、`sensors`、`setup` が含まれます。
 - **ヘルパー:** `/usr/lib/argvus/commands/` 内の別個の実行可能ファイル。`argvus` パッケージによってインストールされます。これらは、`control-center` (ターミナル アプリケーション)、`argvus-du` (`argvus du` とともに起動)、および GTK 4 アプリケーション `taskbar-calendar`、`removable-devices`、`focus`、および `clock` です。
-- **プライベート実行可能ファイル:** 別のパッケージが `/usr/lib/argvus/commands/` にインストールする実行可能ファイル。 `argvus` のみが起動します。これらには、`session`、`start`、`tty`、`sessionctl`、`launcher`、`snippets`、`ssh`、`git`、 `app-profiles-yazi-keymap`、`notifications`、`displayctl`、`firewall`、`accounts`、`taskbar-actions`、および `greeter-*` エントリ ポイント。
+- **プライベート実行可能ファイル:** 別のパッケージが `/usr/lib/argvus/commands/` にインストールする実行可能ファイル。 `argvus` のみが起動します。これらには、`session`、`start`、`tty`、`sessionctl`、`launcher`、`snippets`、`git`、 `app-profiles-yazi-keymap`、`notifications`、`displayctl`、`firewall`、`accounts`、`taskbar-actions`、および `greeter-*` エントリ ポイント。
 - **スクリプト:** `/bin/sh` で実行されるパッケージ化されたシェル スクリプト。これらは、以下にリストされている Hyprland スクリプト コマンドです。
 
 `ARGVUS_COMMANDS_DIR` は、テストおよび `DESTDIR` チェックのためにコマンド ディレクトリを変更します。そこに見つからないプライベート実行可能ファイルは `PATH` で検索されます。
@@ -37,7 +37,8 @@ Hyprland の外ではウィンドウを見つけられないため、`$XDG_RUNTI
 | `argvus i18n ...` | 処理中 | 翻訳: `get DOMAIN KEY [name=value...]`、`locale`、`list`、`validate [LOCALE]`。 |
 | `argvus keys ...` | 処理中 | SSHキー管理。`gpg` はGPGサブコマンドのエイリアスです。 |
 | `argvus gpg ...` | 処理中 | GPGキー: `list`、`status`、`generate`、`export-public`、`export-private`、`import`、`import-private`、`delete`、`edit`、`keyserver`。 |
-| `argvus projects ...` | 進行中 | プロジェクトピッカー。 |
+| `argvus projects ...` | 進行中 | プロジェクトピッカー。ARGVUS Projects に選択したインターフェースで開きます（`--gui` または `--tui` で一回だけ選択）。 |
+| `argvus ssh ...` | 進行中 | SSH ホスト選択。ARGVUS SSH に選択したインターフェースで開きます: `[--gui\|--tui]`、`open HOST`、`list`。`list` 以外は SSH サービス（`sshd.service` または `sshd.socket`）の起動が必要です。 |
 | `argvus terminal ...` | 進行中 | ARGVUS端末プロファイル。 |
 | `argvus system-monitor ...` | 進行中 | btopシステムモニター；`--gpu`はGPUのみのボックスを選択し、`--panel [--cpu|--mem|--gpu]`はそれをARGVUS TUIシェルに埋め込みます。 |
 | `argvus du` | ヘルパー（端末アプリケーション） | 専用のKittyウィンドウでARGVUSディスク使用量アナライザーを開き、ncduを実行します。 |
@@ -60,7 +61,7 @@ Hyprland の外ではウィンドウを見つけられないため、`$XDG_RUNTI
 | `argvus session`, `start`, `tty`, `sessionctl` | プライベート実行ファイル | セッションのエントリーポイントおよびセッションコントローラー。 |
 | `argvus greeter`, `greeter-session`, `greeter-tui`, `greeter-setup` | プライベート実行ファイル | グリーターのエントリーポイント。 |
 | `argvus accounts`, `firewall` | プライベート実行ファイル | アカウントおよびファイアウォールツール。 |
-| `argvus launcher`、`snippets`、`ssh`、`git` | プライベート実行ファイル | ランチャーおよびピッカーツール。 |
+| `argvus launcher`、`snippets`、`git` | プライベート実行ファイル | ランチャーおよびピッカーツール。 |
 | `argvus tui-terminal` | プロセス内 | TUIアプリケーション用ターミナルラッパー。 |
 | `argvus sensors` | プロセス内 | `sensors -j`からのライブ温度概要。 |
 | `app-profiles-yazi-keymap` | プライベート実行ファイル | キーマップヘルパー。 |

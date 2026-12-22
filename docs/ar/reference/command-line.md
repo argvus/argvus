@@ -9,9 +9,9 @@ description: أمر argvus وأوامره الفرعية والأعلام الم
 
 ## مكان تشغيل كل أمر
 
-- **قيد التشغيل:** الأمر عبارة عن مكتبة لمساحة العمل ويتم تشغيله داخل `argvus`. لا يوجد ملف قابل للتنفيذ منفصل. هذه هي `config`، `theme`، `i18n`، `keys`، `gpg`، `projects`، `terminal`، `system-monitor`، `network`، `bluetooth`، `focus status`، `widget-telemetry`، `tui-terminal`، `sensors` و `setup`.
+- **قيد التشغيل:** الأمر عبارة عن مكتبة لمساحة العمل ويتم تشغيله داخل `argvus`. لا يوجد ملف قابل للتنفيذ منفصل. هذه هي `config`، `theme`، `i18n`، `keys`، `gpg`، `projects`، `ssh`، `terminal`، `system-monitor`، `network`، `bluetooth`، `focus status`، `widget-telemetry`، `tui-terminal`، `sensors` و `setup`.
 - **المساعد:** ملف قابل للتنفيذ منفصل في `/usr/lib/argvus/commands/`، تم تثبيته بواسطة الحزمة `argvus`. هذه هي `control-center` (تطبيق طرفي)، `argvus-du` (تم إطلاقه مع `argvus du`) وتطبيقات GTK 4 `taskbar-calendar`، `removable-devices`، `focus` و `clock`.
-- **خاص قابل للتنفيذ:** ملف قابل للتنفيذ تقوم بتثبيته حزمة أخرى في `/usr/lib/argvus/commands/`. `argvus` يبدأ تشغيله فقط. وتشمل هذه `session`، `start`، `tty`، `sessionctl`، `launcher`، `snippets`، `ssh`، `git`، `app-profiles-yazi-keymap`، `notifications`، `displayctl`، `firewall`، `accounts`، `taskbar-actions` و نقاط الدخول `greeter-*`.
+- **خاص قابل للتنفيذ:** ملف قابل للتنفيذ تقوم بتثبيته حزمة أخرى في `/usr/lib/argvus/commands/`. `argvus` يبدأ تشغيله فقط. وتشمل هذه `session`، `start`، `tty`، `sessionctl`، `launcher`، `snippets`، `git`، `app-profiles-yazi-keymap`، `notifications`، `displayctl`، `firewall`، `accounts`، `taskbar-actions` و نقاط الدخول `greeter-*`.
 - **البرنامج النصي:** برنامج نصي مُعبأ يعمل باستخدام `/bin/sh`. هذه هي أوامر البرنامج النصي Hyprland المدرجة أدناه.
 
 يقوم `ARGVUS_COMMANDS_DIR` بتغيير دليل الأوامر للاختبارات وعمليات التحقق من `DESTDIR`. يتم البحث عن الملف القابل للتنفيذ الخاص الذي لم يتم العثور عليه هناك على `PATH`.
@@ -38,7 +38,8 @@ description: أمر argvus وأوامره الفرعية والأعلام الم
 | `argvus i18n ...` | قيد المعالجة | الترجمات: `get DOMAIN KEY [name=value...]`، `locale`، `list`، `validate [LOCALE]`. |
 | `argvus keys ...` | قيد المعالجة | مدير مفاتيح SSH. `gpg` هو اسم مستعار لأوامر GPG الفرعية. |
 | `argvus gpg ...` | قيد المعالجة | مفاتيح GPG: `list`، `status`، `generate`، `export-public`، `export-private`، `import`، `import-private`، `delete`، `edit`، `keyserver`. |
-| `argvus projects ...` | قيد المعالجة | منتقي المشروع. |
+| `argvus projects ...` | قيد المعالجة | منتقي المشروع، في الواجهة المختارة لـ ARGVUS Projects (`--gui` أو `--tui` لتشغيل واحد). |
+| `argvus ssh ...` | قيد المعالجة | منتقي مضيف SSH، في الواجهة المختارة لـ ARGVUS SSH: `[--gui\|--tui]`، `open HOST`، `list`. باستثناء `list`، يحتاج إلى تشغيل خدمة SSH (`sshd.service` أو `sshd.socket`). |
 | `argvus terminal ...` | قيد المعالجة | ملف تعريف محطة ARGVUS. |
 | `argvus system-monitor ...` | قيد المعالجة | مراقب نظام btop؛ يحدد `--gpu` صناديق GPU فقط، ويقوم `--panel [--cpu|--mem|--gpu]` بتضمينها في غلاف ARGVUS TUI. |
 | `argvus du` | مساعد (تطبيق المحطة) | يفتح ARGVUS Disk Use Analyzer في نافذة Kitty مخصصة ويقوم بتشغيل ncdu. |
@@ -60,7 +61,7 @@ description: أمر argvus وأوامره الفرعية والأعلام الم
 | `argvus session`، `start`، `tty`، `sessionctl` | الملفات التنفيذية الخاصة | نقاط دخول الجلسة ووحدة التحكم بالجلسة. |
 | `argvus greeter`، `greeter-session`، `greeter-tui`، `greeter-setup` | الملفات التنفيذية الخاصة | نقاط الدخول تحية. |
 | `argvus accounts`, `firewall` | الملفات التنفيذية الخاصة | أدوات الحسابات وجدار الحماية. |
-| `argvus launcher`، `snippets`، `ssh`، `git` | الملفات التنفيذية الخاصة | أدوات الإطلاق والمنتقي. |
+| `argvus launcher`، `snippets`، `git` | الملفات التنفيذية الخاصة | أدوات الإطلاق والمنتقي. |
 | `argvus tui-terminal` | قيد المعالجة | المجمع الطرفي لتطبيقات TUI. |
 | `argvus sensors` | قيد المعالجة | نظرة عامة على درجة الحرارة الحية من `sensors -j`. |
 | `app-profiles-yazi-keymap` | خاص قابل للتنفيذ | مساعد خريطة المفاتيح. |

@@ -7,13 +7,19 @@ description: Le sélecteur de projet et la configuration des projets, via les pr
 ## Commandes
 
 ```text
-argvus projects                    pick a project (SUPER + O)
+argvus projects [--gui|--tui]      choisit un projet (SUPER + O), dans l'interface choisie
 argvus projects open SELECTOR      open a project by position, full path or unique name
 argvus projects add [--root] DIR   add a project, or a root holding projects
 argvus projects remove DIR         remove a project or root
 argvus projects list               print configured roots and paths
 argvus projects pick [PROMPT]      print the path picked from the list, for other tools
 ```
+## Interface
+
+`argvus projects` ouvre la liste dans l'interface choisie sous Control Center → Apparence → Style d'application → Interfaces des applications → **ARGVUS Projects** (GTK par défaut). `--gui` et `--tui` en choisissent une pour un seul lancement. `argvus projects pick` suit la même préférence.
+
+Le TUI s'ouvre dans une fenêtre flottante de 1060×700. Taper filtre ; ↑ et ↓ sélectionnent ; Tab et Shift+Tab passent de la liste aux boutons ; ← et → se déplacent entre les boutons ; Entrée lance le bouton actif ; Échap ferme. Le clic et la molette de la souris fonctionnent aussi. Le panneau de détails affiche le chemin, la branche Git et le raccourci. Les boutons sont **Ouvrir** et **Copier le chemin**.
+
 ## Qu'est-ce qu'un projet
 
 Un projet est un répertoire répertorié dans la configuration (`/projects/paths`), ou un sous-répertoire d'une racine répertoriée dans `/projects/roots`. Au maximum neuf projets sont listés : les numéros des raccourcis `SUPER + CTRL + N`. Ouvrir un projet concentre le workspace Hyprland correspondant. La première fois qu'un projet s'ouvre, ARGVUS démarre un terminal et l'éditeur défini dans `/projects/editor` à l'intérieur.

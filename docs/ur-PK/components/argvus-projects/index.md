@@ -9,13 +9,19 @@ description: آرگوس پروجیکٹس کے ذریعے پروجیکٹ چننے
 ## احکامات
 
 ```text
-argvus projects                    pick a project (SUPER + O)
+argvus projects [--gui|--tui]      ایک پروجیکٹ چنتا ہے (SUPER + O)، منتخب انٹرفیس میں
 argvus projects open SELECTOR      open a project by position, full path or unique name
 argvus projects add [--root] DIR   add a project, or a root holding projects
 argvus projects remove DIR         remove a project or root
 argvus projects list               print configured roots and paths
 argvus projects pick [PROMPT]      print the path picked from the list, for other tools
 ```
+
+## انٹرفیس
+
+`argvus projects` فہرست کو Control Center → غیر متصل → جگہ → ایپلی کیشن انٹرفیس → **ARGVUS Projects** میں منتخب انٹرفیس میں کھولتا ہے (ڈیفالٹ GTK)۔ `--gui` اور `--tui` ایک ہی رن کے لیے انٹرفیس چنتے ہیں۔ `argvus projects pick` بھی یہی ترجیح مانتا ہے۔
+
+TUI 1060×700 کی تیرتی ہوئی ونڈو میں کھلتا ہے۔ ٹائپ کرنے سے فہرست فلٹر ہوتی ہے؛ ↑ اور ↓ سے منتخب کریں؛ Tab اور Shift+Tab فہرست اور بٹنوں کے درمیان لے جاتے ہیں؛ ← اور → بٹنوں کے درمیان حرکت کرتے ہیں؛ Enter فوکس والا بٹن چلاتا ہے؛ Esc بند کرتا ہے۔ ماؤس کلک اور اسکرول بھی کام کرتے ہیں۔ تفصیلات والے پینل میں راستہ، Git برانچ اور شارٹ کٹ دکھائی دیتے ہیں۔ بٹن **کھولیں** اور **راستہ کاپی کریں** ہیں۔
 
 ## پروجیکٹ کیا ہے؟
 

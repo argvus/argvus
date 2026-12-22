@@ -7,13 +7,19 @@ description: 通过 argvus 项目，项目选择器和项目配置。
 ## 命令
 
 ```text
-argvus projects                    pick a project (SUPER + O)
+argvus projects [--gui|--tui]      选择项目 (SUPER + O)，使用所选界面
 argvus projects open SELECTOR      open a project by position, full path or unique name
 argvus projects add [--root] DIR   add a project, or a root holding projects
 argvus projects remove DIR         remove a project or root
 argvus projects list               print configured roots and paths
 argvus projects pick [PROMPT]      print the path picked from the list, for other tools
 ```
+## 界面
+
+`argvus projects` 会在 Control Center → 外观 → 应用风格 → 应用程序界面 → **ARGVUS Projects** 中所选的界面打开列表（默认为 GTK）。`--gui` 和 `--tui` 可为单次运行选择界面。`argvus projects pick` 也遵循同一设置。
+
+TUI 在 1060×700 的浮动窗口中打开。输入可筛选；↑ 和 ↓ 选择；Tab 和 Shift+Tab 在列表与按钮之间切换；← 和 → 在按钮间移动；Enter 运行焦点按钮；Esc 关闭。鼠标点击和滚轮同样可用。详情面板显示路径、Git 分支和快捷键。按钮为**打开**和**复制路径**。
+
 ## 什么是项目
 
 项目是配置（`/projects/paths`）中列出的目录，或`/projects/roots`中列出的根目录的子目录。最多列出九个项目：`SUPER + CTRL + N`快捷方式的数量。打开一个项目会聚焦其Hyprland工作区。第一次打开项目时，ARGVUS会启动一个终端，并在其中启动`/projects/editor`中设置的编辑器。

@@ -8,9 +8,9 @@ Führen Sie `argvus --help` aus, um die mit Ihrer Version installierten Unterbef
 
 ## Wo jeder Befehl ausgeführt wird
 
-- **Im Prozess:** der Befehl ist eine Bibliothek des Arbeitsbereichs und wird innerhalb von `argvus` ausgeführt. Es existiert keine separate ausführbare Datei. Diese sind `config`, `theme`, `i18n`, `keys`, `gpg`, `projects`, `terminal`, `system-monitor`, `network`, `bluetooth`, `focus status`, `widget-telemetry`, `tui-terminal`, `sensors` und `setup`.
+- **Im Prozess:** der Befehl ist eine Bibliothek des Arbeitsbereichs und wird innerhalb von `argvus` ausgeführt. Es existiert keine separate ausführbare Datei. Diese sind `config`, `theme`, `i18n`, `keys`, `gpg`, `projects`, `ssh`, `terminal`, `system-monitor`, `network`, `bluetooth`, `focus status`, `widget-telemetry`, `tui-terminal`, `sensors` und `setup`.
 - **Helfer:** eine separate ausführbare Datei in `/usr/lib/argvus/commands/`, installiert durch das `argvus`-Paket. Dies sind `control-center` (Terminalanwendung), `argvus-du` (gestartet mit `argvus du`) und die GTK 4-Anwendungen `taskbar-calendar`, `removable-devices`, `focus` und `clock`.
-- **Private ausführbare Datei:** eine ausführbare Datei, die ein anderes Paket in `/usr/lib/argvus/commands/` installiert. `argvus` startet es nur. Dazu gehören `session`, `start`, `tty`, `sessionctl`, `launcher`, `snippets`, `ssh`, `git`, `app-profiles-yazi-keymap`, `notifications`, `displayctl`, `firewall`, `accounts`, `taskbar-actions` und die `greeter-*`-Einstiegspunkte.
+- **Private ausführbare Datei:** eine ausführbare Datei, die ein anderes Paket in `/usr/lib/argvus/commands/` installiert. `argvus` startet es nur. Dazu gehören `session`, `start`, `tty`, `sessionctl`, `launcher`, `snippets`, `git`, `app-profiles-yazi-keymap`, `notifications`, `displayctl`, `firewall`, `accounts`, `taskbar-actions` und die `greeter-*`-Einstiegspunkte.
 - **Skript:** ein gepacktes Shell-Skript, das mit `/bin/sh` ausgeführt wird. Dies sind die unten aufgeführten Hyprland-Skriptbefehle.
 
 `ARGVUS_COMMANDS_DIR` ändert das Befehlsverzeichnis für Tests und `DESTDIR`-Prüfungen. Eine private ausführbare Datei, die dort nicht gefunden wird, wird unter `PATH` gesucht.
@@ -37,7 +37,8 @@ Ausnahmen: `argvus ferret` darf mehrere Fenster öffnen. `argvus terminal`, `arg
 | `argvus i18n ...` | In Bearbeitung | Übersetzungen: `get DOMAIN KEY [name=value...]`, `locale`, `list`, `validate [LOCALE]`. |
 | `argvus keys ...` | In Bearbeitung | SSH-Schlüsselmanager. `gpg` ist ein Alias für die GPG-Unterbefehle. |
 | `argvus gpg ...` | In Bearbeitung | GPG-Schlüssel: `list`, `status`, `generate`, `export-public`, `export-private`, `import`, `import-private`, `delete`, `edit`, `keyserver`. |
-| `argvus projects ...` | In Bearbeitung | Projektwähler. |
+| `argvus projects ...` | In Bearbeitung | Projektwähler, in der Oberfläche, die für ARGVUS Projects gewählt ist (`--gui` oder `--tui` für einen Aufruf). |
+| `argvus ssh ...` | In Bearbeitung | SSH-Host-Auswahl, in der Oberfläche, die für ARGVUS SSH gewählt ist: `[--gui\|--tui]`, `open HOST`, `list`. Außer bei `list` braucht sie den laufenden SSH-Dienst (`sshd.service` oder `sshd.socket`). |
 | `argvus terminal ...` | In Bearbeitung | Das ARGVUS-Terminalprofil. |
 | `argvus system-monitor ...` | In Bearbeitung | Der btop-Systemmonitor; `--gpu` wählt nur GPU-Boxen, und `--panel [--cpu|--mem|--gpu]` bettet ihn in die ARGVUS-TUI-Shell ein. |
 | `argvus du` | Helfer (Terminalanwendung) | Öffnet den ARGVUS-Disk-Usage-Analyzer in einem eigenen Kitty-Fenster und führt ncdu aus. |
@@ -60,7 +61,7 @@ Ausnahmen: `argvus ferret` darf mehrere Fenster öffnen. `argvus terminal`, `arg
 | `argvus session`, `start`, `tty`, `sessionctl` | Private ausführbare Dateien | Sitzungs-Einstiegspunkte und der Sitzungscontroller. |
 | `argvus greeter`, `greeter-session`, `greeter-tui`, `greeter-setup` | Private ausführbare Dateien | Greeter-Einstiegspunkte. |
 | `argvus accounts`, `firewall` | Private ausführbare Dateien | Konten- und Firewall-Tools. |
-| `argvus launcher`, `snippets`, `ssh`, `git` | Private ausführbare Dateien | Launch- und Auswahlwerkzeuge. |
+| `argvus launcher`, `snippets`, `git` | Private ausführbare Dateien | Launch- und Auswahlwerkzeuge. |
 | `argvus tui-terminal` | Im Prozess | Terminal-Wrapper für TUI-Anwendungen. |
 | `argvus sensors` | Im Prozess | Live-Temperaturübersicht von `sensors -j`. |
 | `app-profiles-yazi-keymap` | Private ausführbare Datei | Keymap-Helfer. |

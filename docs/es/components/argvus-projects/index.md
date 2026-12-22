@@ -7,13 +7,19 @@ description: El selector de proyectos y la configuración de proyectos, a travé
 ## Comandos
 
 ```text
-argvus projects                    pick a project (SUPER + O)
+argvus projects [--gui|--tui]      elige un proyecto (SUPER + O), en la interfaz elegida
 argvus projects open SELECTOR      open a project by position, full path or unique name
 argvus projects add [--root] DIR   add a project, or a root holding projects
 argvus projects remove DIR         remove a project or root
 argvus projects list               print configured roots and paths
 argvus projects pick [PROMPT]      print the path picked from the list, for other tools
 ```
+## Interfaz
+
+`argvus projects` abre la lista en la interfaz elegida en Control Center → Apariencia → Estilo de aplicación → Interfaces de aplicaciones → **ARGVUS Projects** (GTK por defecto). `--gui` y `--tui` eligen una interfaz para una sola ejecución. `argvus projects pick` sigue la misma preferencia.
+
+La TUI se abre en una ventana flotante de 1060×700. Escribir filtra; ↑ y ↓ seleccionan; Tab y Shift+Tab cambian entre la lista y los botones; ← y → se mueven entre botones; Enter ejecuta el botón enfocado; Esc cierra. El clic y la rueda del ratón también funcionan. El panel de detalles muestra la ruta, la rama de Git y el atajo. Los botones son **Abrir** y **Copiar ruta**.
+
 ## Qué es un proyecto
 
 Un proyecto es un directorio listado en la configuración (`/projects/paths`), o un subdirectorio de

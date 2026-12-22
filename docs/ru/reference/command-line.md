@@ -8,9 +8,9 @@ description: Команда argvus, её подкоманды, флаги, ис�
 
 ## Где выполняется каждая команда
 
-- **В процессе:** команда является библиотекой рабочего пространства и выполняется внутри `argvus`. Отдельного исполняемого файла не существует. Это `config`, `theme`, `i18n`, `keys`, `gpg`, `projects`, `terminal`, `system-monitor`, `network`, `bluetooth`, `focus status`, `widget-telemetry`, `tui-terminal`, `sensors` и `setup`.
+- **В процессе:** команда является библиотекой рабочего пространства и выполняется внутри `argvus`. Отдельного исполняемого файла не существует. Это `config`, `theme`, `i18n`, `keys`, `gpg`, `projects`, `ssh`, `terminal`, `system-monitor`, `network`, `bluetooth`, `focus status`, `widget-telemetry`, `tui-terminal`, `sensors` и `setup`.
 - **Помощник:** отдельный исполняемый файл в `/usr/lib/argvus/commands/`, устанавливаемый пакетом `argvus`. Это `control-center` (терминальное приложение), `argvus-du` (запущено с помощью `argvus du`) и приложения GTK 4 `taskbar-calendar`, `removable-devices`, `focus` и `clock`.
-- **Частный исполняемый файл:** исполняемый файл, который устанавливается другим пакетом в `/usr/lib/argvus/commands/`. `argvus` только запускает его. К ним относятся `session`, `start`, `tty`, `sessionctl`, `launcher`, `snippets`, `ssh`, `git`, `app-profiles-yazi-keymap`, `notifications`, `displayctl`, `firewall`, `accounts`, `taskbar-actions` и `greeter-*` точки входа.
+- **Частный исполняемый файл:** исполняемый файл, который устанавливается другим пакетом в `/usr/lib/argvus/commands/`. `argvus` только запускает его. К ним относятся `session`, `start`, `tty`, `sessionctl`, `launcher`, `snippets`, `git`, `app-profiles-yazi-keymap`, `notifications`, `displayctl`, `firewall`, `accounts`, `taskbar-actions` и `greeter-*` точки входа.
 - **Скрипт:** упакованный сценарий оболочки, запускаемый с помощью `/bin/sh`. Это команды сценария Hyprland, перечисленные ниже.
 
 `ARGVUS_COMMANDS_DIR` изменяет каталог команд для тестов и проверок `DESTDIR`. Частный исполняемый файл, которого там нет, ищется на `PATH`.
@@ -37,7 +37,8 @@ description: Команда argvus, её подкоманды, флаги, ис�
 | `argvus i18n ...` | В процессе | Переводы: `get DOMAIN KEY [name=value...]`, `locale`, `list`, `validate [LOCALE]`. |
 | `argvus keys ...` | В процессе | Менеджер SSH-ключей. `gpg` — это псевдоним для подкоманд GPG. |
 | `argvus gpg ...` | В процессе | GPG-ключи: `list`, `status`, `generate`, `export-public`, `export-private`, `import`, `import-private`, `delete`, `edit`, `keyserver`. |
-| `argvus projects ...` | В процессе | Выбор проекта. |
+| `argvus projects ...` | В процессе | Выбор проекта, в интерфейсе, выбранном для ARGVUS Projects (`--gui` или `--tui` для одного запуска). |
+| `argvus ssh ...` | В процессе | Выбор SSH-хоста, в интерфейсе, выбранном для ARGVUS SSH: `[--gui\|--tui]`, `open HOST`, `list`. Кроме `list`, требует запущенной службы SSH (`sshd.service` или `sshd.socket`). |
 | `argvus terminal ...` | В процессе | Профиль терминала ARGVUS. |
 | `argvus system-monitor ...` | В процессе | Системный монитор btop; `--gpu` выбирает только GPU-боксы, а `--panel [--cpu|--mem|--gpu]` внедряет его в оболочку ARGVUS TUI. |
 | `argvus du` | Помощник (терминальное приложение) | Открывает ARGVUS Disk Usage Analyzer в отдельном окне Kitty и запускает ncdu. |
@@ -60,7 +61,7 @@ description: Команда argvus, её подкоманды, флаги, ис�
 | `argvus session`, `start`, `tty`, `sessionctl` | Частные исполняемые файлы | Точки входа сессии и контроллер сессии. |
 | `argvus greeter`, `greeter-session`, `greeter-tui`, `greeter-setup` | Частные исполняемые файлы | Точки входа приветственного экрана. |
 | `argvus accounts`, `firewall` | Частные исполняемые файлы | Инструменты для управления учетными записями и файерволлом. |
-| `argvus launcher`, `snippets`, `ssh`, `git` | Приватные исполняемые файлы | Инструменты запуска и выбора. |
+| `argvus launcher`, `snippets`, `git` | Приватные исполняемые файлы | Инструменты запуска и выбора. |
 | `argvus tui-terminal` | В процессе | Терминальная оболочка для TUI-приложений. |
 | `argvus sensors` | В процессе | Обзор текущей температуры из `sensors -j`. |
 | `app-profiles-yazi-keymap` | Приватный исполняемый файл | Помощник по раскладке клавиш. |

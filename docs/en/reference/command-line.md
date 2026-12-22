@@ -9,9 +9,9 @@ Run `argvus --help` for the list installed with your version. The subcommands ar
 
 ## Where each command runs
 
-- **In-process:** the command is a library of the workspace and runs inside `argvus`. No separate executable exists. These are `config`, `theme`, `i18n`, `keys`, `gpg`, `projects`, `terminal`, `system-monitor`, `network`, `bluetooth`, `focus status`, `widget-telemetry`, `tui-terminal`, `sensors` and `setup`.
+- **In-process:** the command is a library of the workspace and runs inside `argvus`. No separate executable exists. These are `config`, `theme`, `i18n`, `keys`, `gpg`, `projects`, `ssh`, `terminal`, `system-monitor`, `network`, `bluetooth`, `focus status`, `widget-telemetry`, `tui-terminal`, `sensors` and `setup`.
 - **Helper:** a separate executable in `/usr/lib/argvus/commands/`, installed by the `argvus` package. These are `control-center` (terminal application), `argvus-du` (launched with `argvus du`) and the GTK 4 applications `taskbar-calendar`, `removable-devices`, `focus` and `clock`.
-- **Private executable:** an executable that another package installs in `/usr/lib/argvus/commands/`. `argvus` only starts it. These include `session`, `start`, `tty`, `sessionctl`, `launcher`, `snippets`, `ssh`, `git`, `app-profiles-yazi-keymap`, `notifications`, `displayctl`, `firewall`, `accounts`, `taskbar-actions` and the `greeter-*` entry points.
+- **Private executable:** an executable that another package installs in `/usr/lib/argvus/commands/`. `argvus` only starts it. These include `session`, `start`, `tty`, `sessionctl`, `launcher`, `snippets`, `git`, `app-profiles-yazi-keymap`, `notifications`, `displayctl`, `firewall`, `accounts`, `taskbar-actions` and the `greeter-*` entry points.
 - **Script:** a packaged shell script run with `/bin/sh`. These are the Hyprland script commands listed below.
 
 `ARGVUS_COMMANDS_DIR` changes the commands directory, for tests and `DESTDIR` checks. A private executable that is not found there is looked up on `PATH`.
@@ -38,7 +38,8 @@ Exceptions: `argvus ferret` may open several windows. `argvus terminal`, `argvus
 | `argvus i18n ...` | In-process | Translations: `get DOMAIN KEY [name=value...]`, `locale`, `list`, `validate [LOCALE]`. |
 | `argvus keys ...` | In-process | SSH key manager. `gpg` is an alias for the GPG subcommands. |
 | `argvus gpg ...` | In-process | GPG keys: `list`, `status`, `generate`, `export-public`, `export-private`, `import`, `import-private`, `delete`, `edit`, `keyserver`. |
-| `argvus projects ...` | In-process | Project picker. |
+| `argvus projects ...` | In-process | Project picker, in the interface chosen for ARGVUS Projects (`--gui` or `--tui` for one run). |
+| `argvus ssh ...` | In-process | SSH host picker, in the interface chosen for ARGVUS SSH: `[--gui\|--tui]`, `open HOST`, `list`. Except for `list`, it needs the SSH service (`sshd.service` or `sshd.socket`) running. |
 | `argvus terminal ...` | In-process | The ARGVUS terminal profile. |
 | `argvus system-monitor ...` | In-process | The btop system monitor; `--gpu` selects GPU-only boxes, and `--panel [--cpu|--mem|--gpu]` embeds it in the ARGVUS TUI shell. |
 | `argvus du` | Helper (terminal application) | Opens the ARGVUS Disk Usage Analyzer in a dedicated Kitty window and runs ncdu. |
@@ -61,7 +62,7 @@ Exceptions: `argvus ferret` may open several windows. `argvus terminal`, `argvus
 | `argvus session`, `start`, `tty`, `sessionctl` | Private executables | Session entry points and the session controller. |
 | `argvus greeter`, `greeter-session`, `greeter-tui`, `greeter-setup` | Private executables | Greeter entry points. |
 | `argvus accounts`, `firewall` | Private executables | Accounts and firewall tools. |
-| `argvus launcher`, `snippets`, `ssh`, `git` | Private executables | Launcher and picker tools. |
+| `argvus launcher`, `snippets`, `git` | Private executables | Launcher and picker tools. |
 | `argvus tui-terminal` | In-process | Terminal wrapper for TUI applications. |
 | `argvus sensors` | In-process | Live temperature overview from `sensors -j`. |
 | `app-profiles-yazi-keymap` | Private executable | Keymap helper. |

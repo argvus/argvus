@@ -675,6 +675,8 @@ Dock 設定の外観で **ARGVUS Dark** または **ARGVUS Light** を選びま�
 
 - Control Center → 外観 → 申請スタイル → アプリケーションのインターフェース → **AIエージェント** · GTK / TUI · `argvus control-center appearance ai-agents`
 - Control Center → 外観 → 申請スタイル → アプリケーションのインターフェース → **リムーバブルデバイス** · GTK / TUI · `argvus control-center appearance removable-devices`
+- Control Center → 外観 → 申請スタイル → アプリケーションのインターフェース → **ARGVUS Projects** · GTK / TUI · `argvus control-center appearance projects`
+- Control Center → 外観 → 申請スタイル → アプリケーションのインターフェース → **ARGVUS SSH** · GTK / TUI · `argvus control-center appearance ssh`
 - Control Center → 外観 → 申請スタイル → アプリケーションのインターフェース → **ARGVUS TODO** · GTK / TUI · `argvus control-center appearance todo` （独立パッケージ `argvus-todo` がインストールされている場合のみ表示されます）
 - Control Center → 外観 → 申請スタイル → アプリケーションのインターフェース → **ARGVUS Backup** · GTK / TUI · `argvus control-center appearance backup` （独立パッケージ `argvus-backup` がインストールされている場合のみ表示されます）
 - Control Center → 外観 → 申請スタイル → アプリケーションのインターフェース → **ARGVUS Connect** · GTK / TUI · `argvus control-center appearance connect` （独立パッケージ `argvus-connect` がインストールされている場合のみ表示されます）

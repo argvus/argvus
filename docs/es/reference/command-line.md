@@ -8,9 +8,9 @@ Ejecute `argvus --help` para la lista instalada con su versión. Los subcomandos
 
 ## Dónde se ejecuta cada comando
 
-- **En proceso:** el comando es una biblioteca del espacio de trabajo y se ejecuta dentro de `argvus`. No existe un ejecutable separado. Estos son `config`, `theme`, `i18n`, `keys`, `gpg`, `projects`, `terminal`, `system-monitor`, `network`, `bluetooth`, `focus status`, `widget-telemetry`, `tui-terminal`, `sensors` y `setup`.
+- **En proceso:** el comando es una biblioteca del espacio de trabajo y se ejecuta dentro de `argvus`. No existe un ejecutable separado. Estos son `config`, `theme`, `i18n`, `keys`, `gpg`, `projects`, `ssh`, `terminal`, `system-monitor`, `network`, `bluetooth`, `focus status`, `widget-telemetry`, `tui-terminal`, `sensors` y `setup`.
 - **Ayudante:** un ejecutable separado en `/usr/lib/argvus/commands/`, instalado por el paquete `argvus`. Estas son `control-center` (aplicación terminal), `argvus-du` (lanzada con `argvus du`) y las aplicaciones GTK 4 `taskbar-calendar`, `removable-devices`, `focus` y `clock`.
-- **Ejecutable privado:** un ejecutable que otro paquete instala en `/usr/lib/argvus/commands/`. `argvus` solo lo inicia. Estos incluyen `session`, `start`, `tty`, `sessionctl`, `launcher`, `snippets`, `ssh`, `git`, `app-profiles-yazi-keymap`, `notifications`, `displayctl`, `firewall`, `accounts`, `taskbar-actions` y los puntos de entrada `greeter-*`.
+- **Ejecutable privado:** un ejecutable que otro paquete instala en `/usr/lib/argvus/commands/`. `argvus` solo lo inicia. Estos incluyen `session`, `start`, `tty`, `sessionctl`, `launcher`, `snippets`, `git`, `app-profiles-yazi-keymap`, `notifications`, `displayctl`, `firewall`, `accounts`, `taskbar-actions` y los puntos de entrada `greeter-*`.
 - **Script:** un script de shell empaquetado que se ejecuta con `/bin/sh`. Estos son los comandos del script de Hyprland que se enumeran a continuación.
 
 `ARGVUS_COMMANDS_DIR` cambia el directorio de comandos, para pruebas y comprobaciones `DESTDIR`. Un ejecutable privado que no se encuentra allí se busca en `PATH`.
@@ -37,7 +37,8 @@ Excepciones: `argvus ferret` puede abrir varias ventanas. `argvus terminal`, `ar
 | `argvus i18n ...` | En proceso | Traducciones: `get DOMAIN KEY [name=value...]`, `locale`, `list`, `validate [LOCALE]`. |
 | `argvus keys ...` | En proceso | Administrador de claves SSH. `gpg` es un alias para los subcomandos de GPG. |
 | `argvus gpg ...` | En proceso | Claves GPG: `list`, `status`, `generate`, `export-public`, `export-private`, `import`, `import-private`, `delete`, `edit`, `keyserver`. |
-| `argvus projects ...` | En proceso | Selector de proyecto. |
+| `argvus projects ...` | En proceso | Selector de proyectos, en la interfaz elegida para ARGVUS Projects (`--gui` o `--tui` para una ejecución). |
+| `argvus ssh ...` | En proceso | Selector de hosts SSH, en la interfaz elegida para ARGVUS SSH: `[--gui\|--tui]`, `open HOST`, `list`. Salvo `list`, necesita el servicio SSH (`sshd.service` o `sshd.socket`) activo. |
 | `argvus terminal ...` | En proceso | El perfil de terminal ARGVUS. |
 | `argvus system-monitor ...` | En proceso | El monitor del sistema btop; `--gpu` selecciona solo cajas GPU, y `--panel [--cpu|--mem|--gpu]` lo integra en la shell TUI de ARGVUS. |
 | `argvus du` | Ayudante (aplicación de terminal) | Abre el Analizador de Uso de Disco de ARGVUS en una ventana Kitty dedicada y ejecuta ncdu. |
@@ -60,7 +61,7 @@ Excepciones: `argvus ferret` puede abrir varias ventanas. `argvus terminal`, `ar
 | `argvus session`, `start`, `tty`, `sessionctl` | Ejecutables privados | Puntos de entrada de sesión y el controlador de sesiones. |
 | `argvus greeter`, `greeter-session`, `greeter-tui`, `greeter-setup` | Ejecutables privados | Puntos de entrada del saludo (greeter). |
 | `argvus accounts`, `firewall` | Ejecutables privados | Herramientas de cuentas y firewall. |
-| `argvus launcher`, `snippets`, `ssh`, `git` | Ejecutables privados | Herramientas de lanzamiento y selección. |
+| `argvus launcher`, `snippets`, `git` | Ejecutables privados | Herramientas de lanzamiento y selección. |
 | `argvus tui-terminal` | En proceso | Envoltorio de terminal para aplicaciones TUI. |
 | `argvus sensors` | En proceso | Visión general de temperatura en vivo de `sensors -j`. |
 | `app-profiles-yazi-keymap` | Ejecutable privado | Asistente de mapa de teclas. |

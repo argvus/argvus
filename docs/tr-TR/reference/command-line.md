@@ -9,9 +9,9 @@ Sürümünüzle birlikte yüklenen liste için `argvus --help` komutunu çalış
 
 ## Her komutun çalıştığı yer
 
-- **İşlem içi:** komut, çalışma alanının bir kitaplığıdır ve `argvus` içinde çalışır. Ayrı bir yürütülebilir dosya mevcut değildir. Bunlar `config`, `theme`, `i18n`, `keys`, `gpg`, `projects`, `terminal`, `system-monitor`, `network`, `bluetooth`, `focus status`, `widget-telemetry`, `tui-terminal`, `sensors` ve `setup`.
+- **İşlem içi:** komut, çalışma alanının bir kitaplığıdır ve `argvus` içinde çalışır. Ayrı bir yürütülebilir dosya mevcut değildir. Bunlar `config`, `theme`, `i18n`, `keys`, `gpg`, `projects`, `ssh`, `terminal`, `system-monitor`, `network`, `bluetooth`, `focus status`, `widget-telemetry`, `tui-terminal`, `sensors` ve `setup`.
 - **Yardımcı:** `/usr/lib/argvus/commands/`'da `argvus` paketi tarafından yüklenen ayrı bir yürütülebilir dosya. Bunlar `control-center` (terminal uygulaması), `argvus-du` (`argvus du` ile piyasaya sürüldü) ve GTK 4 uygulamaları `taskbar-calendar`, `removable-devices`, `focus` ve GTK 4 uygulamalarıdır. `clock`.
-- **Özel yürütülebilir dosya:** `/usr/lib/argvus/commands/`'da başka bir paketin yüklediği yürütülebilir dosya. `argvus` yalnızca onu başlatır. Bunlar arasında `session`, `start`, `tty`, `sessionctl`, `launcher`, `snippets`, `ssh`, `git`, `app-profiles-yazi-keymap`, `notifications`, `displayctl`, `firewall`, `accounts`, `taskbar-actions` ve `greeter-*` giriş noktaları.
+- **Özel yürütülebilir dosya:** `/usr/lib/argvus/commands/`'da başka bir paketin yüklediği yürütülebilir dosya. `argvus` yalnızca onu başlatır. Bunlar arasında `session`, `start`, `tty`, `sessionctl`, `launcher`, `snippets`, `git`, `app-profiles-yazi-keymap`, `notifications`, `displayctl`, `firewall`, `accounts`, `taskbar-actions` ve `greeter-*` giriş noktaları.
 - **Komut Dosyası:** `/bin/sh` ile çalıştırılan paketlenmiş bir kabuk komut dosyası. Bunlar aşağıda listelenen Hyprland komut dosyası komutlarıdır.
 
 `ARGVUS_COMMANDS_DIR`, testler ve `DESTDIR` kontrolleri için komutlar dizinini değiştirir. Orada bulunmayan özel bir yürütülebilir dosya `PATH`'da aranır.
@@ -38,7 +38,8 @@ Hyprland dışında pencere bulunamaz; bu nedenle `$XDG_RUNTIME_DIR` içindeki `
 | `argvus i18n ...` | Süreçte | Çeviriler: `get DOMAIN KEY [name=value...]`, `locale`, `list`, `validate [LOCALE]`. |
 | `argvus keys ...` | Süreçte | SSH anahtar yöneticisi. `gpg`, GPG alt komutlarının takma adıdır. |
 | `argvus gpg ...` | Süreçte | GPG anahtarları: `list`, `status`, `generate`, `export-public`, `export-private`, `import`, `import-private`, `delete`, `edit`, `keyserver`. |
-| `argvus projects ...` | Süreçte | Proje seçici. |
+| `argvus projects ...` | Süreçte | Proje seçici; ARGVUS Projects için seçilen arayüzde (tek çalıştırma için `--gui` veya `--tui`). |
+| `argvus ssh ...` | Süreçte | SSH sunucu seçici; ARGVUS SSH için seçilen arayüzde: `[--gui\|--tui]`, `open HOST`, `list`. `list` dışında SSH hizmetinin (`sshd.service` veya `sshd.socket`) çalışmasını gerektirir. |
 | `argvus terminal ...` | Süreçte | ARGVUS terminal profili. |
 | `argvus system-monitor ...` | Süreçte | Btop sistem monitörü; `--gpu` yalnızca GPU kutularını seçer ve `--panel [--cpu|--mem|--gpu]` bunu ARGVUS TUI kabuğuna yerleştirir. |
 | `argvus du` | Yardımcı (terminal uygulaması) | ARGVUS Disk Kullanım Analizcisini özel bir Kitty penceresinde açar ve ncdu'yu çalıştırır. |
@@ -60,7 +61,7 @@ Hyprland dışında pencere bulunamaz; bu nedenle `$XDG_RUNTIME_DIR` içindeki `
 | `argvus session`, `start`, `tty`, `sessionctl` | Özel yürütülebilir dosyalar | Oturum giriş noktaları ve oturum denetleyicisi. |
 | `argvus greeter`, `greeter-session`, `greeter-tui`, `greeter-setup` | Özel yürütülebilir dosyalar | Karşılama giriş noktaları. |
 | `argvus accounts`, `firewall` | Özel yürütülebilir dosyalar | Hesaplar ve güvenlik duvarı araçları. |
-| `argvus launcher`, `snippets`, `ssh`, `git` | Özel yürütülebilir dosyalar | Başlatıcı ve seçici araçlar. |
+| `argvus launcher`, `snippets`, `git` | Özel yürütülebilir dosyalar | Başlatıcı ve seçici araçlar. |
 | `argvus tui-terminal` | Süreçte | TUI uygulamaları için terminal sarıcı. |
 | `argvus sensors` | Süreçte | `sensors -j`'dan canlı sıcaklığa genel bakış. |
 | `app-profiles-yazi-keymap` | Özel yürütülebilir dosya | Tuş haritası yardımcısı. |

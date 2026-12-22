@@ -7,8 +7,8 @@ description: আরগভাস কমান্ড, এর সাবকমান
 
 আপনার সংস্করণের সাথে ইনস্টল করা তালিকার জন্য `argvus --help ` চালান। সাবকমান্ডগুলি অগ্রণী `--` ছাড়াই লেখা হয়। `--` ফর্মগুলি শুধুমাত্র সেখানে রাখা হয় যেখানে একটি কীবাইন্ডিং বা একটি ডেস্কটপ এন্ট্রি তাদের ব্যবহার করে।
 
-## যেখানে প্রতিটি কমান্ড চলে- **In-process:** the command is a library of the workspace and runs inside `argvus `. No separate executable exists. These are ` config `, ` theme `, ` i18n `, ` keys `, ` gpg `, ` projects `, ` terminal `, ` system-monitor `, ` network `, ` bluetooth `, ` focus status `, ` widget-telemetry `,` tui-terminal `, ` sensors ` এবং ` setup `।- **সাহায্যকারী:** `/usr/lib/argvus/commands/`-তে একটি পৃথক এক্সিকিউটেবল, যা ` argvus ` প্যাকেজ দ্বারা ইনস্টল করা হয়। এগুলি হল ` control-center ` (টার্মিনাল অ্যাপ্লিকেশন), ` argvus-du ` (` argvus du ` দিয়ে চালু করা হয়) এবং GTK 4 অ্যাপ্লিকেশনগুলি ` taskbar-calendar `, ` removable-devices `, ` focus ` এবং ` clock`।
-- **ব্যক্তিগত কার্যকরযোগ্য ফাইল:** একটি কার্যকরযোগ্য ফাইল যা অন্য একটি প্যাকেজ `/usr/lib/argvus/commands/` তে ইনস্টল করে। ` argvus ` সেটি শুধুমাত্র চালু করে। এর মধ্যে রয়েছে ` session `, ` start `, ` tty `, ` sessionctl `, ` launcher `, ` snippets `, ` ssh `, ` git `, ` app-profiles-yazi-keymap `, ` notifications `, ` displayctl `, ` firewall `, ` accounts `, ` taskbar-actions ` এবং ` greeter-*` এন্ট্রি পয়েন্ট।
+## যেখানে প্রতিটি কমান্ড চলে- **In-process:** the command is a library of the workspace and runs inside `argvus `. No separate executable exists. These are ` config `, ` theme `, ` i18n `, ` keys `, ` gpg `, ` projects `, `ssh`, ` terminal `, ` system-monitor `, ` network `, ` bluetooth `, ` focus status `, ` widget-telemetry `,` tui-terminal `, ` sensors ` এবং ` setup `।- **সাহায্যকারী:** `/usr/lib/argvus/commands/`-তে একটি পৃথক এক্সিকিউটেবল, যা ` argvus ` প্যাকেজ দ্বারা ইনস্টল করা হয়। এগুলি হল ` control-center ` (টার্মিনাল অ্যাপ্লিকেশন), ` argvus-du ` (` argvus du ` দিয়ে চালু করা হয়) এবং GTK 4 অ্যাপ্লিকেশনগুলি ` taskbar-calendar `, ` removable-devices `, ` focus ` এবং ` clock`।
+- **ব্যক্তিগত কার্যকরযোগ্য ফাইল:** একটি কার্যকরযোগ্য ফাইল যা অন্য একটি প্যাকেজ `/usr/lib/argvus/commands/` তে ইনস্টল করে। ` argvus ` সেটি শুধুমাত্র চালু করে। এর মধ্যে রয়েছে ` session `, ` start `, ` tty `, ` sessionctl `, ` launcher `, ` snippets `, ` git `, ` app-profiles-yazi-keymap `, ` notifications `, ` displayctl `, ` firewall `, ` accounts `, ` taskbar-actions ` এবং ` greeter-*` এন্ট্রি পয়েন্ট।
 - **স্ক্রিপ্ট:** একটি প্যাকেজড শেল স্ক্রিপ্ট `/bin/sh` দিয়ে চালিত হয়। এইগুলি নীচে তালিকাভুক্ত হাইপ্রল্যান্ড স্ক্রিপ্ট কমান্ড।
 
 `ARGVUS_COMMANDS_DIR ` পরীক্ষা এবং ` DESTDIR ` চেকের জন্য কমান্ড ডিরেক্টরি পরিবর্তন করে। ` PATH`-এ খুঁজে পাওয়া যায় না এমন একটি ব্যক্তিগত এক্সিকিউটেবল।
@@ -34,7 +34,8 @@ Hyprland-এর বাইরে কোনো উইন্ডো খুঁজে 
 | `argvus theme ...` | প্রক্রিয়াধীন | ` apply ID ` হল থিম সুইচ (` theme-switch ` এর মতোই)। থিম তৈরি করে: ` list ` ইনস্টল করা থিম, ` check DIRECTORY ` ইনস্টল করা টেমপ্লেটগুলির বিরুদ্ধে একটি থিম, ` render ID [--variant sticky\|spaced] [--accent #RRGGBB] [--output DIRECTORY]`। দেখুন [আবির্ভাব এবং থিম](/docs/developer-guide/subsystems/appearance-and-themes/)। |
 | `argvus i18n ...` | প্রক্রিয়াধীন | অনুবাদ: ` get DOMAIN KEY [name=value...]`, ` locale `, ` list `, ` validate [LOCALE]`। || ` argvus keys ...` | প্রক্রিয়াধীন | SSH কী ম্যানেজার। ` gpg`GPG উপ-কমান্ডগুলির জন্য একটি ডাকনাম। |
 | `argvus gpg ...` | In-process | GPG keys: ` list `, ` status `, ` generate `, ` export-public `, ` export-private `, ` import `, ` import-private `, ` delete `, ` edit `, ` keyserver`. |
-| `argvus projects ...` | প্রক্রিয়াধীন | প্রজেক্ট পিকার। |
+| `argvus projects ...` | প্রক্রিয়াধীন | প্রজেক্ট পিকার, ARGVUS Projects-এর জন্য নির্বাচিত ইন্টারফেসে (একবারের জন্য `--gui` বা `--tui`)। |
+| `argvus ssh ...` | প্রক্রিয়াধীন | SSH হোস্ট পিকার, ARGVUS SSH-এর জন্য নির্বাচিত ইন্টারফেসে: `[--gui\|--tui]`, `open HOST`, `list`। `list` ছাড়া SSH সার্ভিস (`sshd.service` বা `sshd.socket`) চালু থাকতে হবে। |
 | `argvus terminal ...` | প্রক্রিয়াধীন | ARGVUS টার্মিনাল প্রোফাইল। |
 | `argvus system-monitor ...` | প্রক্রিয়াধীন | btop সিস্টেম মনিটর; `--gpu ` শুধুমাত্র GPU-র বাক্সগুলি নির্বাচন করে, এবং `--panel [--cpu|--mem|--gpu]` এটিকে ARGVUS TUI শেলে এম্বেড করে৷ |
 | `argvus du ` | হেল্পার (টার্মিনাল অ্যাপ্লিকেশন) | একটি ডেডিকেটেড কিটি উইন্ডোতে ARGVUS ডিস্ক ব্যবহার বিশ্লেষক খোলে এবং ncdu চালায়। || ` argvus network ...` | প্রক্রিয়াধীন | নেটওয়ার্ক ম্যানেজার স্থিতি এবং নিয়ন্ত্রণ (` networkctl ` একটি উপনাম হিসাবে রাখা হয়)। || ` argvus bluetooth ...` | প্রক্রিয়াধীন | ব্লুটুথ স্থিতি এবং নিয়ন্ত্রণ (` bluetoothctl ` একটি উপনাম হিসাবে রাখা হয়)। || ` argvus widget-telemetry block ...` | প্রক্রিয়াধীন | ওয়েবার টেলিমেট্রি ব্লক। এই বারের উত্তপ্ত পথ। || ` argvus widget-telemetry toggle ...` | প্রক্রিয়াধীন | টেলিমেট্রি ব্লকগুলি চালু এবং বন্ধ করে, এবং তাদের ক্রম। |
@@ -53,7 +54,7 @@ Hyprland-এর বাইরে কোনো উইন্ডো খুঁজে 
 |  `/usr/lib/argvus/loading-theme/splash ` ` argvus session `, ` start `, ` tty `, ` sessionctl` | প্রাইভেট এক্সিকিউটেবল | সেশন এন্ট্রি পয়েন্ট এবং সেশন কন্ট্রোলার। |
 | `argvus greeter `, ` greeter-session `, ` greeter-tui `, ` greeter-setup` | প্রাইভেট এক্সিকিউটেবল | গ্রিটার এন্ট্রি পয়েন্ট. |
 | `argvus accounts `, ` firewall` | প্রাইভেট এক্সিকিউটেবল | অ্যাকাউন্ট এবং ফায়ারওয়াল সরঞ্জাম। |
-| `argvus launcher `, ` snippets `, ` ssh `, ` git` | প্রাইভেট এক্সিকিউটেবল | লঞ্চার এবং পিকার টুল। |
+| `argvus launcher `, ` snippets `, ` git` | প্রাইভেট এক্সিকিউটেবল | লঞ্চার এবং পিকার টুল। |
 | `argvus tui-terminal` | প্রক্রিয়াধীন | TUI অ্যাপ্লিকেশনের জন্য টার্মিনাল মোড়ক। |
 | `argvus sensors ` | প্রক্রিয়াধীন | ` sensors -j` থেকে লাইভ তাপমাত্রা ওভারভিউ। |
 | `app-profiles-yazi-keymap` | প্রাইভেট এক্সিকিউটেবল | কীম্যাপ সাহায্যকারী। |

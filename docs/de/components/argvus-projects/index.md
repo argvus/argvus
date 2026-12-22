@@ -7,13 +7,19 @@ description: Der Projektwähler und die Projektkonfiguration über argvus Projek
 ## Befehle
 
 ```text
-argvus projects                    pick a project (SUPER + O)
+argvus projects [--gui|--tui]      wählt ein Projekt (SUPER + O), in der gewählten Oberfläche
 argvus projects open SELECTOR      open a project by position, full path or unique name
 argvus projects add [--root] DIR   add a project, or a root holding projects
 argvus projects remove DIR         remove a project or root
 argvus projects list               print configured roots and paths
 argvus projects pick [PROMPT]      print the path picked from the list, for other tools
 ```
+## Oberfläche
+
+`argvus projects` öffnet die Liste in der Oberfläche, die unter Control Center → Erscheinungsbild → Anwendungsstil → Anwendungsoberflächen → **ARGVUS Projects** gewählt ist (standardmäßig GTK). `--gui` und `--tui` wählen eine Oberfläche für einen einzelnen Aufruf. `argvus projects pick` folgt derselben Einstellung.
+
+Die TUI öffnet sich in einem schwebenden Fenster von 1060×700. Tippen filtert; ↑ und ↓ wählen aus; Tab und Shift+Tab wechseln zwischen Liste und Schaltflächen; ← und → bewegen sich zwischen den Schaltflächen; Enter führt die fokussierte Schaltfläche aus; Esc schließt. Mausklick und Scrollrad funktionieren ebenfalls. Der Detailbereich zeigt den Pfad, den Git-Branch und das Kürzel. Die Schaltflächen sind **Öffnen** und **Pfad kopieren**.
+
 ## Was ist ein Projekt
 
 Ein Projekt ist ein Verzeichnis, das in der Konfiguration (`/projects/paths`) aufgeführt ist, oder ein Unterverzeichnis eines in `/projects/roots` aufgeführten Root-Verzeichnisses. Es werden höchstens neun Projekte aufgeführt: die Nummern der `SUPER + CTRL + N`-Verknüpfungen. Das Öffnen eines Projekts fokussiert seinen Hyprland-Arbeitsbereich. Beim ersten Öffnen eines Projekts startet ARGVUS ein Terminal und den in `/projects/editor` festgelegten Editor darin.
