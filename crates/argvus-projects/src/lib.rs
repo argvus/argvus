@@ -3,6 +3,7 @@
 //!
 //! Usage:
 //!   argvus-projects                    pick a project (SUPER + O)
+//!   argvus-projects --tui              pick a project on the current terminal
 //!   argvus-projects add [--root] DIR   add a project, or a root holding projects
 //!   argvus-projects remove DIR         remove a project or root
 //!   argvus-projects list               print configured roots and paths
@@ -13,6 +14,7 @@ mod config;
 mod messages;
 mod picker;
 mod taskbar;
+mod tui;
 
 use argvus_projects_core::projects::{self, MAX_PROJECTS};
 use messages::{Stream, print_launcher, report_error};
@@ -29,6 +31,7 @@ pub fn run_command(arguments: Vec<String>) -> ExitCode {
 
 fn run(arguments: &[String]) -> ExitCode {
   match arguments.first().map(String::as_str) {
+    Some("--tui") => terminal_picker(&arguments[1..]),
     Some("open") => open(&arguments[1..]),
     Some("add") => add(&arguments[1..]),
     Some("remove") => remove(&arguments[1..]),
@@ -187,6 +190,39 @@ fn pick_command(arguments: &[String]) -> ExitCode {
     }
     Ok(None) => ExitCode::SUCCESS,
     Err(code) => code,
+  }
+}
+
+/// The terminal picker. `--result FILE [PROMPT]` writes the chosen path to the
+/// file instead of opening the project: `argvus projects pick` reads it there,
+/// because the picker runs in a window of its own.
+fn terminal_picker(arguments: &[String]) -> ExitCode {
+  let (result_file, prompt) = match arguments {
+    [] => (None, None),
+    [flag, file] if flag == "--result" => (Some(file), Some("")),
+    [flag, file, prompt] if flag == "--result" => (Some(file), Some(prompt.as_str())),
+    _ => {
+      print_launcher("error.usage", &[], Stream::Stderr);
+      return ExitCode::from(1);
+    }
+  };
+  let chosen = match tui::choose(&collect_projects(), prompt) {
+    Ok(chosen) => chosen,
+    Err(error) => {
+      report_error(&error.to_string());
+      return ExitCode::from(1);
+    }
+  };
+  match (chosen, result_file) {
+    (None, _) => ExitCode::SUCCESS,
+    (Some(path), None) => open_path(&path),
+    (Some(path), Some(file)) => match fs::write(file, path) {
+      Ok(()) => ExitCode::SUCCESS,
+      Err(error) => {
+        report_error(&error.to_string());
+        ExitCode::from(1)
+      }
+    },
   }
 }
 

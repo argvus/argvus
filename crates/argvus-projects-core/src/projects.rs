@@ -47,6 +47,26 @@ pub fn unique_in_order<I: IntoIterator<Item = String>>(entries: I) -> Vec<String
   seen
 }
 
+/// The checked out branch of a repository, read from its `HEAD` without running
+/// git. A detached `HEAD` gives the short commit; other directories give `None`.
+pub fn git_branch(project: &Path) -> Option<String> {
+  let git = project.join(".git");
+  let git = if git.is_dir() {
+    git
+  } else {
+    // Worktrees and submodules hold a file that points to the real directory.
+    let pointer = fs::read_to_string(&git).ok()?;
+    project.join(pointer.strip_prefix("gitdir:")?.trim())
+  };
+  let head = fs::read_to_string(git.join("HEAD")).ok()?;
+  let head = head.trim();
+  let name = head.strip_prefix("ref: refs/heads/").or_else(|| {
+    let is_commit = head.bytes().all(|byte| byte.is_ascii_hexdigit());
+    head.get(..7).filter(|_| is_commit)
+  })?;
+  Some(name.to_owned())
+}
+
 /// Readable prefix; identity is provided by the full-path hash in `workspace_name`.
 fn workspace_prefix(path: &str) -> String {
   let name = Path::new(path)
@@ -152,7 +172,7 @@ pub fn active_project_file(runtime_dir: Option<&str>) -> PathBuf {
 #[cfg(test)]
 mod tests {
   use super::{
-    active_project_file, expand_home, lua_string, picker_label, resolve, shell_quote,
+    active_project_file, expand_home, git_branch, lua_string, picker_label, resolve, shell_quote,
     unique_in_order, workspace_name, workspace_prefix,
   };
 
@@ -204,6 +224,26 @@ mod tests {
   #[test]
   fn picker_label_shows_position_name_and_path() {
     assert_eq!(picker_label(1, "/x/one"), "1  one  —  /x/one");
+  }
+
+  #[test]
+  fn branch_is_read_from_repositories_worktrees_and_detached_heads() {
+    let directory = tempfile::tempdir().unwrap();
+    let repository = directory.path().join("repository");
+    let head = repository.join(".git/HEAD");
+    std::fs::create_dir_all(repository.join(".git")).unwrap();
+    assert_eq!(git_branch(&repository), None);
+    std::fs::write(&head, "ref: refs/heads/feat/new\n").unwrap();
+    assert_eq!(git_branch(&repository).as_deref(), Some("feat/new"));
+
+    let worktree = directory.path().join("worktree");
+    std::fs::create_dir(&worktree).unwrap();
+    assert_eq!(git_branch(&worktree), None);
+    std::fs::write(worktree.join(".git"), "gitdir: ../repository/.git\n").unwrap();
+    assert_eq!(git_branch(&worktree).as_deref(), Some("feat/new"));
+
+    std::fs::write(&head, "0123456789abcdef0123456789abcdef01234567\n").unwrap();
+    assert_eq!(git_branch(&repository).as_deref(), Some("0123456"));
   }
 
   #[test]

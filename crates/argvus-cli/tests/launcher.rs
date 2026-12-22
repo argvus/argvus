@@ -359,7 +359,8 @@ fn universal_session_isolates_failed_providers_and_keeps_query_sequences() {
     "#!/bin/sh\nprintf '%s\\n' '[{\"id\":\"audio.input\",\"title\":\"Microfone\",\"route\":\"audio/input\",\"keywords\":[\"microfone\"]}]'\n",
   );
   // A provider failure must not prevent other sources from answering queries.
-  executable(&commands.join("ssh"), "#!/bin/sh\nexit 1\n");
+  // A directory in place of the SSH configuration cannot be read.
+  fs::create_dir_all(root.join(".ssh/config")).unwrap();
   executable(
     &commands.join("xdg-open"),
     "#!/bin/sh\nprintf '%s' \"$1\" > \"$HOME/opened\"\n",
@@ -372,6 +373,7 @@ fn universal_session_isolates_failed_providers_and_keeps_query_sequences() {
     .env("ARGVUS_CONFIG_HOME", &config)
     .env("XDG_CONFIG_HOME", &config)
     .env_remove("ARGVUS_CONFIG_BIN")
+    .env_remove("ARGVUS_SSH_CONFIG")
     .env("XDG_CACHE_HOME", root.join("cache"))
     .env("ARGVUS_SYSTEM_CONFIG", root.join("system"))
     .env("ARGVUS_COMMANDS_DIR", &commands)

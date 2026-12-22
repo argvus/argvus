@@ -80,7 +80,6 @@ private_commands! {
   Backup => "backup" => "backup",
   DiskUsageAnalyzer => "du" => "argvus-du",
   TaskbarActions => "taskbar-actions" => "taskbar-actions",
-  Ssh => "ssh" => "ssh",
   Git => "git" => "git",
   AppProfilesYaziKeymap => "app-profiles-yazi-keymap" => "app-profiles-yazi-keymap",
 }
@@ -134,7 +133,7 @@ pub fn commands_dir() -> PathBuf {
 
 /// Finds an executable for `name`. The commands directory wins. The PATH fallback
 /// only looks for the `argvus-<name>` file that older packages installed in
-/// `/usr/bin`: a bare name such as `git` or `ssh` must never run an unrelated
+/// `/usr/bin`: a bare name such as `git` must never run an unrelated
 /// program from PATH.
 pub fn resolve_executable(name: &str) -> Option<PathBuf> {
   let installed = commands_dir().join(name);

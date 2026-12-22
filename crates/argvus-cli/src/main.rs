@@ -32,6 +32,7 @@ mod script;
 mod setup;
 mod single;
 mod snippets_tui;
+mod ssh;
 mod update;
 mod usage;
 mod weather;

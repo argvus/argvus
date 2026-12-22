@@ -43,7 +43,9 @@ Commands:
   argvus backup [--gui|--tui|quick|presets|run|snapshots|restore|status]
   argvus taskbar-calendar | removable-devices | notifications | focus | clock | calculator | du | window-mode-menu
   argvus networkctl | bluetoothctl | displayctl | widget-telemetry-toggle
-  argvus launcher | projects | snippets | ssh | clipboard | keys | gpg | git
+  argvus launcher | snippets | clipboard | keys | gpg | git
+  argvus projects [--gui|--tui|open|add|remove|list|pick]
+  argvus ssh [--gui|--tui|open HOST|list]
   argvus tui-terminal | sensors | app-profiles-yazi-keymap | game-snake | terminal
 
   argvus idle-timeout [status|60|300|600|900|1800|0|--apply-static]

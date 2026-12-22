@@ -240,7 +240,8 @@ fn hyprctl_json(arguments: &[&str]) -> Option<Value> {
   serde_json::from_slice(&output.stdout).ok()
 }
 
-fn runtime_dir() -> PathBuf {
+/// The private directory of the session, for locks and short-lived results.
+pub fn runtime_dir() -> PathBuf {
   std::env::var_os("XDG_RUNTIME_DIR")
     .filter(|value| !value.is_empty())
     .map_or_else(|| PathBuf::from(DEFAULT_RUNTIME_DIR), PathBuf::from)

@@ -16,13 +16,6 @@ pub fn run(arguments: &[OsString]) -> Outcome {
   let lang = Lang::for_domain(&locale, "launcher");
   let t = |key| tr(lang, key);
   let (namespace, title, icon, prompt, empty) = match arguments {
-    [kind] if kind == "ssh" => (
-      "argvus-ssh",
-      "SSH",
-      "network-server-symbolic",
-      "search.ssh",
-      "error.no_ssh_hosts",
-    ),
     [kind] if kind == "snippets" => (
       "argvus-snippets",
       t("picker.snippets"),
@@ -30,7 +23,7 @@ pub fn run(arguments: &[OsString]) -> Outcome {
       "search.snippet",
       "error.no_snippets",
     ),
-    _ => return Err(Failure::new("usage: argvus launcher-picker ssh|snippets")),
+    _ => return Err(Failure::new("usage: argvus launcher-picker snippets")),
   };
 
   let names: Vec<String> = serde_json::from_reader(io::stdin().lock())

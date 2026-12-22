@@ -11,6 +11,9 @@ homepage.workspace = true
 
 [dependencies]
 
+[dev-dependencies]
+tempfile.workspace = true
+
 [lib]
 name = "argvus_projects_core"
 path = "src/lib.rs"

@@ -813,6 +813,7 @@ dependencies = [
  "argvus-i18n-core",
  "argvus-projects-core",
  "argvus-theme-selector",
+ "argvus-tui",
  "gtk4",
  "serde_json",
 ]
@@ -820,6 +821,9 @@ dependencies = [
 [[package]]
 name = "argvus-projects-core"
 version = "0.1.0"
+dependencies = [
+ "tempfile",
+]
 
 [[package]]
 name = "argvus-removable-devices"

@@ -163,7 +163,8 @@ pub fn run(arguments: &[OsString]) -> Outcome {
       owned_arguments(rest)?,
       crate::launcher_desktop::localize,
     )),
-    "projects" => Ok(argvus_projects::run_command(owned_arguments(rest)?)),
+    "projects" => projects(rest),
+    "ssh" => crate::ssh::run(rest),
     "widget-telemetry" => widget_telemetry(rest),
     "loading-theme" => exec_program(Path::new(LOADING_THEME_BINARY), rest),
     "network" | "networkctl" => Ok(argvus_network_commands::networkctl::run_command(
@@ -467,11 +468,57 @@ fn ai_agents(arguments: &[OsString]) -> Outcome {
   }
 }
 
+/// `argvus projects`: the list opens in the interface chosen for it. The other
+/// commands have none.
+fn projects(arguments: &[OsString]) -> Outcome {
+  match arguments {
+    [flag] if flag == "--gui" => Ok(argvus_projects::run_command(Vec::new())),
+    [flag, ..] if flag == "--tui" => picker_terminal("projects", arguments),
+    [] if prefers_terminal("projects")? => picker_terminal("projects", &[OsString::from("--tui")]),
+    [command, prompt @ ..] if command == "pick" && prefers_terminal("projects")? => {
+      pick_project_in_terminal(prompt.first())
+    }
+    _ => Ok(argvus_projects::run_command(owned_arguments(arguments)?)),
+  }
+}
+
+/// Prints the project chosen in the terminal interface, or nothing when it is
+/// closed. The interface runs in another window, so the path comes back in a
+/// private file.
+fn pick_project_in_terminal(prompt: Option<&OsString>) -> Outcome {
+  let result_file = tempfile::NamedTempFile::new_in(argvus_single_instance::runtime_dir())
+    .map_err(|error| Failure::new(format!("cannot create the project result: {error}")))?;
+  let mut arguments = vec![
+    OsString::from("--tui"),
+    OsString::from("--result"),
+    result_file.path().into(),
+  ];
+  arguments.extend(prompt.cloned());
+  let _ = picker_window("projects", &arguments, WindowWait::Closed)?;
+  let path = std::fs::read_to_string(result_file.path())
+    .map_err(|error| Failure::new(format!("cannot read the project result: {error}")))?;
+  if !path.is_empty() {
+    println!("{path}");
+  }
+  Ok(ExitCode::SUCCESS)
+}
+
+/// How long [`picker_window`] keeps the caller waiting.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum WindowWait {
+  /// Until Hyprland shows the window.
+  Shown,
+  /// Until the user closes it.
+  Closed,
+}
+
 pub(crate) fn picker_terminal(name: &str, args: &[OsString]) -> Outcome {
   let class = format!("argvus-{name}-tui");
   let from_terminal = io::stdin().is_terminal() && io::stdout().is_terminal();
-  if matches!(name, "launcher" | "clipboard" | "snippets" | "weather")
-    && std::env::var("ARGVUS_APP_WINDOW").as_deref() == Ok(class.as_str())
+  if matches!(
+    name,
+    "launcher" | "clipboard" | "snippets" | "weather" | "ssh" | "projects"
+  ) && std::env::var("ARGVUS_APP_WINDOW").as_deref() == Ok(class.as_str())
     && from_terminal
   {
     return match name {
@@ -483,10 +530,19 @@ pub(crate) fn picker_terminal(name: &str, args: &[OsString]) -> Outcome {
         .map_err(|error| Failure::new(error.to_string())),
       "clipboard" => crate::clipboard::run(args),
       "weather" => crate::weather::app(&[], true),
+      "ssh" => crate::ssh::pick_in_terminal(),
+      "projects" => Ok(argvus_projects::run_command(owned_arguments(args)?)),
       _ => Err(Failure::new("invalid application terminal route")),
     };
   }
 
+  picker_window(name, args, WindowWait::Shown)
+}
+
+/// Opens the terminal window of an application.
+fn picker_window(name: &str, args: &[OsString], wait: WindowWait) -> Outcome {
+  let class = format!("argvus-{name}-tui");
+  let from_terminal = io::stdin().is_terminal() && io::stdout().is_terminal();
   // One window per application: an open one is focused (Hyprland switches to its
   // workspace) and this launch ends.
   // The Launcher is a layer-shell surface named after its class; the other
@@ -527,6 +583,11 @@ pub(crate) fn picker_terminal(name: &str, args: &[OsString]) -> Outcome {
       argvus_i18n::Lang::for_domain(&locale, "launcher"),
       "picker.snippets",
     ),
+    "projects" => argvus_i18n::tr(
+      argvus_i18n::Lang::for_domain(&locale, "launcher"),
+      "project.picker_title",
+    ),
+    "ssh" => "SSH",
     _ => return Err(Failure::new("invalid application terminal route")),
   };
   let profile = if name == "launcher" {
@@ -569,15 +630,23 @@ pub(crate) fn picker_terminal(name: &str, args: &[OsString]) -> Outcome {
   {
     command.env("ARGVUS_SNIPPETS_TARGET", address);
   }
+  if wait == WindowWait::Closed {
+    // The caller prints a result for scripts; the terminal must not add to it.
+    command.stdout(std::process::Stdio::null());
+  }
   // Spawn instead of `exec`: the lock must outlive this process until the window
   // registers with Hyprland, or a second key press could open another one.
   let mut child = command.spawn().map_err(|error| {
     Failure::with_code(format!("cannot run {}: {error}", argvus.display()), 127)
   })?;
-  match guard
+  let wait_failure = |error| Failure::new(format!("cannot wait for the terminal: {error}"));
+  let mut exit_status = guard
     .wait_for_registration(&mut child)
-    .map_err(|error| Failure::new(format!("cannot wait for the terminal: {error}")))?
-  {
+    .map_err(wait_failure)?;
+  if wait == WindowWait::Closed && exit_status.is_none() {
+    exit_status = Some(child.wait().map_err(wait_failure)?);
+  }
+  match exit_status {
     Some(status) if !status.success() => Err(Failure::exit_status(
       crate::control_center::status_code(status),
     )),
