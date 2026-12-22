@@ -50,6 +50,16 @@
   "device.no_removable_devices": "Нет съёмных устройств",
   "device.refresh": "Обновить",
   "device.quit": "Выход",
+  "view.devices": "Устройства",
+  "view.details": "Сведения",
+  "view.actions": "Действия",
+  "view.device": "Устройство",
+  "view.capacity": "Объём",
+  "view.status": "Состояние",
+  "view.mount_point": "Точка монтирования",
+  "view.connected_one": "Подключено устройств: 1",
+  "view.connected_many": "Подключено устройств: {count}",
+  "view.switch_panel": "Сменить панель",
   "help.usage": "argvus removable-devices {VERSION} — Модуль съёмных накопителей для Taskbar (UDisks2)\n\nИспользование: argvus removable-devices [options] <command> [device]\n\nКоманды:\n  watch         выводить строку JSON для Taskbar при изменении устройств (по умолчанию)\n  once          вывести одну строку JSON и завершить работу\n  list          вывести список съёмных накопителей\n  devices       выбрать устройство и открыть его в файловом менеджере\n  menu          интерактивное контекстное меню (GTK 4)\n  open          открыть устройство, при необходимости сначала подключив его\n  mount         Подключить это устройство\n  unmount       Отключить это устройство\n  eject         Отключить и извлечь это устройство\n  poweroff      Безопасно выключить накопитель\n  lock          Заблокировать этот зашифрованный том\n  unlock        Разблокировать этот зашифрованный том\n  copy          Копировать путь подключения\n\n[device] выбирает блочный узел (/dev/sdb1), метку, имя или путь объекта; без указания используется первое устройство.\n\nПараметры:\n  --config <path>       использовать указанный файл конфигурации\n  --x <px>              задать позицию X меню (GUI)\n  --y <px>              задать позицию Y меню (GUI)\n  --bar-bottom <px>     нижний край поверхности Taskbar (GUI)\n  -h, --help            показать справку\n  -v, --version         показать версию",
   "device.unknown_command": "неизвестная команда '{command}'"
 }

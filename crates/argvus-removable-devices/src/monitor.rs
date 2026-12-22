@@ -1,6 +1,8 @@
 use std::collections::HashMap;
+use std::sync::Arc;
 use std::time::Duration;
 
+use tokio::sync::Notify;
 use zbus::MessageStream;
 
 use futures_lite::stream::StreamExt;
@@ -19,6 +21,8 @@ pub struct Monitor<'a> {
   next_insertion: u64,
   picker: bool,
   known_devices: Option<HashMap<String, String>>,
+  /// Asks for a new enumeration without waiting for a UDisks2 signal.
+  refresh_request: Arc<Notify>,
 }
 
 impl<'a> Monitor<'a> {
@@ -31,12 +35,14 @@ impl<'a> Monitor<'a> {
       next_insertion: 0,
       picker: false,
       known_devices: None,
+      refresh_request: Arc::default(),
     }
   }
 
-  pub fn for_picker(config: &'a Config) -> Self {
+  pub fn for_picker(config: &'a Config, refresh_request: Arc<Notify>) -> Self {
     Self {
       picker: true,
+      refresh_request,
       ..Self::new(config)
     }
   }
@@ -67,6 +73,7 @@ impl<'a> Monitor<'a> {
     let mut sigint = signal(SignalKind::interrupt()).map_err(|e| e.to_string())?;
     let mut sigterm = signal(SignalKind::terminate()).map_err(|e| e.to_string())?;
 
+    let refresh_request = Arc::clone(&self.refresh_request);
     self.refresh(&mut emit).await;
     let mut pending = false;
     loop {
@@ -88,6 +95,7 @@ impl<'a> Monitor<'a> {
         tokio::select! {
             _ = sigint.recv() => return Ok(()),
             _ = sigterm.recv() => return Ok(()),
+            _ = refresh_request.notified() => pending = true,
             msg = stream.next() => {
                 match msg {
                     Some(Ok(m)) if is_relevant_signal(&m) => pending = true,

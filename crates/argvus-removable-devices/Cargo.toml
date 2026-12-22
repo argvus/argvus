@@ -19,7 +19,7 @@ zbus = { version = "5", features = ["tokio"] }
 zvariant = "5"
 serde_json = "1"
 futures-lite = "2"
-tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "signal"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "signal", "sync"] }
 libc = "0.2"
 gtk = { package = "gtk4", version = "0.11", features = ["v4_12"] }
 gtk4-layer-shell = "0.8"
