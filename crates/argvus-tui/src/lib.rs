@@ -10,6 +10,7 @@ pub mod clipboard;
 pub mod components;
 pub mod confirm;
 pub mod filter_search;
+pub mod framed_picker;
 pub mod hints;
 pub mod icon_scale;
 pub mod icons;

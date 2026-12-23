@@ -1,7 +1,12 @@
 //! Layout and drawing of the searchable picker.
 use super::{Focus, State};
 use crate::{
-  chrome, filter_search, icons, picker,
+  chrome, filter_search,
+  framed_picker::{
+    BUTTON_GAP, ButtonLook, button_widths, draw_button, draw_footer, first_visible, hints_width,
+    outline, separator,
+  },
+  icons, picker,
   text::{display_width, ellipsize, pad_to_width, wrap_to_width},
 };
 use argvus_theme::Theme;
@@ -10,7 +15,7 @@ use ratatui::{
   layout::{Constraint, Layout, Margin, Position, Rect},
   style::Style,
   text::{Line, Span},
-  widgets::{Block, BorderType, Borders, Paragraph, Wrap},
+  widgets::{Block, Paragraph, Wrap},
 };
 
 /// Smallest terminal, in columns and rows, that shows the picker.
@@ -31,11 +36,8 @@ const FRAMED_BUTTON_ROWS: u16 = 8;
 const BUTTON_ROWS: u16 = 3;
 /// List rows from which the last one shows the position of the selection.
 const COUNTED_ROWS: u16 = 4;
-const BUTTON_GAP: u16 = 2;
 /// Columns between a detail label and its value.
 const DETAIL_GAP: usize = 2;
-/// Columns around a label: the frame and the marks of the focused button.
-const BUTTON_PADDING: usize = 6;
 
 /// What reacts to a click.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -152,24 +154,6 @@ pub(super) fn draw(frame: &mut Frame, theme: &Theme, state: &State) -> Regions {
   regions
 }
 
-/// Frame in the accent color whose corners follow the desktop rounding.
-fn outline(theme: &Theme) -> Block<'static> {
-  let corners = if theme.rounded_corners {
-    BorderType::Rounded
-  } else {
-    BorderType::Plain
-  };
-  Block::bordered()
-    .border_type(corners)
-    .border_style(Style::new().fg(theme.accent))
-}
-
-fn separator(theme: &Theme) -> Block<'static> {
-  Block::new()
-    .borders(Borders::TOP)
-    .border_style(Style::new().fg(theme.accent))
-}
-
 /// Draws a framed panel and returns its interior. The title sits above a line
 /// joined to the frame; short panels show it on the frame itself.
 fn titled_panel(frame: &mut Frame, area: Rect, theme: &Theme, title: &str) -> Rect {
@@ -281,14 +265,6 @@ fn draw_list(frame: &mut Frame, area: Rect, theme: &Theme, state: &State, region
   }
 }
 
-/// Moves the previous scroll position only as far as the selection requires,
-/// without leaving empty rows below the last result.
-fn first_visible(previous: usize, selected: usize, visible: usize, total: usize) -> usize {
-  previous
-    .clamp((selected + 1).saturating_sub(visible), selected)
-    .min(total.saturating_sub(visible))
-}
-
 fn draw_details(
   frame: &mut Frame,
   area: Rect,
@@ -343,26 +319,6 @@ fn detail_lines(details: &[(String, String)], width: usize, theme: &Theme) -> Ve
   lines
 }
 
-/// Widths of the buttons: roomy ones when they fit in `room` columns, then
-/// tight ones, and equal shares when a label has to be cut.
-fn button_widths(labels: &[String], room: u16) -> Vec<u16> {
-  let count = u16::try_from(labels.len()).unwrap_or(u16::MAX).max(1);
-  let room = room.saturating_sub(BUTTON_GAP * (count - 1));
-  for padding in [BUTTON_PADDING, 2] {
-    let widths: Vec<_> = labels
-      .iter()
-      .map(|label| display_width(label) + padding)
-      .collect();
-    if widths.iter().sum::<usize>() <= usize::from(room) {
-      return widths
-        .into_iter()
-        .map(|width| u16::try_from(width).unwrap_or(u16::MAX))
-        .collect();
-    }
-  }
-  vec![room / count; labels.len()]
-}
-
 fn draw_buttons(
   frame: &mut Frame,
   area: Rect,
@@ -381,53 +337,15 @@ fn draw_buttons(
   let mut left = area.x;
   for (action, (text, width)) in texts.iter().zip(widths).enumerate() {
     let button = Rect::new(left, area.y, width, area.height).intersection(area);
-    let is_focused = state.focus == Focus::Button(action);
-    let is_filled = state.enter_action() == action;
-    draw_button(frame, button, theme, text, (is_filled, is_focused));
+    let look = ButtonLook {
+      is_filled: state.enter_action() == action,
+      is_focused: state.focus == Focus::Button(action),
+      label_color: None,
+    };
+    draw_button(frame, button, theme, text, look);
     regions.targets.push((button, Target::Button(action)));
     left = left.saturating_add(width + BUTTON_GAP);
   }
-}
-
-/// The button that Enter runs is filled; marks show that it has the focus.
-fn draw_button(
-  frame: &mut Frame,
-  area: Rect,
-  theme: &Theme,
-  label: &str,
-  (is_filled, is_focused): (bool, bool),
-) {
-  let is_framed = area.height >= 3;
-  let style = if is_filled {
-    picker::selected(theme)
-  } else if is_framed {
-    Style::new().fg(theme.foreground)
-  } else {
-    Style::new().fg(theme.foreground).bg(theme.surface)
-  };
-  let mut row = Rect::new(area.x, area.y + area.height / 2, area.width, 1);
-  if is_framed && is_filled {
-    // Half rows give the filled button the height of the outlined ones.
-    let width = usize::from(area.width);
-    let edge = Style::new().fg(theme.selected_background);
-    let edges = vec![
-      Line::styled("▄".repeat(width), edge),
-      Line::default(),
-      Line::styled("▀".repeat(width), edge),
-    ];
-    frame.render_widget(Paragraph::new(edges), area);
-  } else if is_framed {
-    frame.render_widget(outline(theme), area);
-    row = row.inner(Margin::new(1, 0));
-  }
-  let room = usize::from(row.width);
-  let marked = format!("› {label} ‹");
-  let label = if is_focused && display_width(&marked) <= room {
-    marked
-  } else {
-    ellipsize(label, room)
-  };
-  frame.render_widget(Paragraph::new(label).centered().style(style), row);
 }
 
 fn key_hints(state: &State) -> Vec<(&str, &str)> {
@@ -441,21 +359,6 @@ fn key_hints(state: &State) -> Vec<(&str, &str)> {
   }
   hints.push(("Esc", labels.close.as_str()));
   hints
-}
-
-/// Columns `picker::footer` needs to show the hints on one row.
-fn hints_width(hints: &[(&str, &str)]) -> usize {
-  let widths = hints
-    .iter()
-    .map(|(key, label)| display_width(key) + 2 + 1 + display_width(label));
-  widths.sum::<usize>() + 2 * hints.len().saturating_sub(1)
-}
-
-fn draw_footer(frame: &mut Frame, area: Rect, theme: &Theme, hints: &[(&str, &str)]) {
-  let [line, hint_rows] =
-    Layout::vertical([Constraint::Length(1), Constraint::Fill(1)]).areas(area);
-  frame.render_widget(separator(theme), line);
-  picker::footer(frame, hint_rows.inner(Margin::new(1, 0)), theme, hints);
 }
 
 #[cfg(test)]
