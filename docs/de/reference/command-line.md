@@ -192,6 +192,8 @@ Die Ecken übernehmen die Rundung aus dem Control Center oder der Modusauswahl.
 
 **ARGVUS Zwischenablage** · `argvus clipboard` · `Super + H` · `↑` `↓` (Navigieren) · `/` (Suchen) · `Enter` (Kopieren) · `Delete` (Verlauf löschen) · `Esc` (Schließen)
 
+**ARGVUS Zwischenablage (TUI)** · `argvus clipboard --tui` · `↑` `↓` (Navigieren) · Tippen (Suchen) · `Enter` (Kopieren) · `Ctrl+D` (Verlauf löschen) · `Esc` (Schließen)
+
 **ARGVUS Sperrzeit** · `argvus idle-timeout` · `Super + Shift + L` · `↑` `↓` (Navigieren) · `Enter` (Auswählen) · `Esc` (Schließen)
 
 **ARGVUS Wetter** · `argvus weather` · `Super + Shift + W` · Jetzt · Nächste 24 Stunden · 7 Tage

@@ -192,6 +192,8 @@ Les coins du panneau suivent l’arrondi défini dans le centre de contrôle ou 
 
 **ARGVUS Presse-papiers** · `argvus clipboard` · `Super + H` · `↑` `↓` (Naviguer) · `/` (Rechercher) · `Enter` (Copier) · `Delete` (Effacer l’historique) · `Esc` (Fermer)
 
+**ARGVUS Presse-papiers (TUI)** · `argvus clipboard --tui` · `↑` `↓` (Naviguer) · Saisir (Rechercher) · `Enter` (Copier) · `Ctrl+D` (Effacer l’historique) · `Esc` (Fermer)
+
 **ARGVUS Délai de verrouillage** · `argvus idle-timeout` · `Super + Shift + L` · `↑` `↓` (Naviguer) · `Enter` (Sélectionner) · `Esc` (Fermer)
 
 **ARGVUS Météo** · `argvus weather` · `Super + Shift + W` · Actuel · Prochaines 24 heures · 7 jours

@@ -190,6 +190,8 @@ Las esquinas del panel siguen el redondeo configurado en el Centro de control o 
 
 **ARGVUS Portapapeles** · `argvus clipboard` · `Super + H` · `↑` `↓` (Navegar) · `/` (Buscar) · `Enter` (Copiar) · `Delete` (Borrar historial) · `Esc` (Cerrar)
 
+**ARGVUS Portapapeles (TUI)** · `argvus clipboard --tui` · `↑` `↓` (Navegar) · Escribir (Buscar) · `Enter` (Copiar) · `Ctrl+D` (Borrar historial) · `Esc` (Cerrar)
+
 **ARGVUS Tiempo de bloqueo** · `argvus idle-timeout` · `Super + Shift + L` · `↑` `↓` (Navegar) · `Enter` (Seleccionar) · `Esc` (Cerrar)
 
 **ARGVUS Clima** · `argvus weather` · `Super + Shift + W` · Ahora · Próximas 24 horas · 7 días

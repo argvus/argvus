@@ -190,6 +190,8 @@ ARGVUS Lifecycle использует действующий радиус скр
 
 **ARGVUS Буфер обмена** · `argvus clipboard` · `Super + H` · `↑` `↓` (Навигация) · `/` (Поиск) · `Enter` (Копировать) · `Delete` (Очистить историю) · `Esc` (Закрыть)
 
+**ARGVUS Буфер обмена (TUI)** · `argvus clipboard --tui` · `↑` `↓` (Навигация) · Ввод (Поиск) · `Enter` (Копировать) · `Ctrl+D` (Очистить историю) · `Esc` (Закрыть)
+
 **ARGVUS Время до блокировки** · `argvus idle-timeout` · `Super + Shift + L` · `↑` `↓` (Навигация) · `Enter` (Выбрать) · `Esc` (Закрыть)
 
 **ARGVUS Погода** · `argvus weather` · `Super + Shift + W` · Сейчас · Следующие 24 часа · 7 дней

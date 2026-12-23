@@ -190,6 +190,8 @@ Lifecycle を開いている間は、すべてのモニターでデスクトッ�
 
 **ARGVUS クリップボード** · `argvus clipboard` · `Super + H` · `↑` `↓` (移動) · `/` (検索) · `Enter` (コピー) · `Delete` (履歴を消去) · `Esc` (閉じる)
 
+**ARGVUS クリップボード (TUI)** · `argvus clipboard --tui` · `↑` `↓` (移動) · 入力 (検索) · `Enter` (コピー) · `Ctrl+D` (履歴を消去) · `Esc` (閉じる)
+
 **ARGVUS ロックまでの時間** · `argvus idle-timeout` · `Super + Shift + L` · `↑` `↓` (移動) · `Enter` (選択) · `Esc` (閉じる)
 
 **ARGVUS 天気** · `argvus weather` · `Super + Shift + W` · 現在 · 今後24時間 · 7日間

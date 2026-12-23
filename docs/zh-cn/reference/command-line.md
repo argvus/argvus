@@ -190,6 +190,8 @@ Lifecycle 打开时，会阻止所有显示器上的桌面点击和滚动，并�
 
 **ARGVUS 剪贴板** · `argvus clipboard` · `Super + H` · `↑` `↓` (导航) · `/` (搜索) · `Enter` (复制) · `Delete` (清除历史记录) · `Esc` (关闭)
 
+**ARGVUS 剪贴板 (TUI)** · `argvus clipboard --tui` · `↑` `↓` (导航) · 直接输入 (搜索) · `Enter` (复制) · `Ctrl+D` (清除历史记录) · `Esc` (关闭)
+
 **ARGVUS 锁屏等待时间** · `argvus idle-timeout` · `Super + Shift + L` · `↑` `↓` (导航) · `Enter` (选择) · `Esc` (关闭)
 
 **ARGVUS 天气** · `argvus weather` · `Super + Shift + W` · 当前 · 未来24小时 · 7天

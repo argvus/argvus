@@ -174,6 +174,8 @@ Lifecycle খোলা থাকলে সব মনিটরে ডেস্ক
 
 **ARGVUS ক্লিপবোর্ড** · `argvus clipboard` · `Super + H` · `↑` `↓` (নেভিগেট করুন) · `/` (খুঁজুন) · `Enter` (কপি করুন) · `Delete` (ইতিহাস মুছুন) · `Esc` (বন্ধ করুন)
 
+**ARGVUS ক্লিপবোর্ড (TUI)** · `argvus clipboard --tui` · `↑` `↓` (নেভিগেট করুন) · টাইপ করুন (খুঁজুন) · `Enter` (কপি করুন) · `Ctrl+D` (ইতিহাস মুছুন) · `Esc` (বন্ধ করুন)
+
 **ARGVUS লকের সময়সীমা** · `argvus idle-timeout` · `Super + Shift + L` · `↑` `↓` (নেভিগেট করুন) · `Enter` (নির্বাচন) · `Esc` (বন্ধ করুন)
 
 **ARGVUS আবহাওয়া** · `argvus weather` · `Super + Shift + W` · এখন · আগামী ২৪ ঘণ্টা · ৭ দিন

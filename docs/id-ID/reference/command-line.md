@@ -191,6 +191,8 @@ Sudut panel mengikuti pengaturan pembulatan di Pusat Kontrol atau pemilih mode.
 
 **ARGVUS Papan klip** · `argvus clipboard` · `Super + H` · `↑` `↓` (Navigasi) · `/` (Cari) · `Enter` (Salin) · `Delete` (Hapus riwayat) · `Esc` (Tutup)
 
+**ARGVUS Papan klip (TUI)** · `argvus clipboard --tui` · `↑` `↓` (Navigasi) · Ketik (Cari) · `Enter` (Salin) · `Ctrl+D` (Hapus riwayat) · `Esc` (Tutup)
+
 **ARGVUS Waktu tunggu penguncian** · `argvus idle-timeout` · `Super + Shift + L` · `↑` `↓` (Navigasi) · `Enter` (Pilih) · `Esc` (Tutup)
 
 **ARGVUS Cuaca** · `argvus weather` · `Super + Shift + W` · Sekarang · 24 jam berikutnya · 7 hari

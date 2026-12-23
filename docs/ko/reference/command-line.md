@@ -190,6 +190,8 @@ Lifecycle이 열려 있는 동안 모든 모니터에서 바탕 화면 클릭과
 
 **ARGVUS 클립보드** · `argvus clipboard` · `Super + H` · `↑` `↓` (이동) · `/` (검색) · `Enter` (복사) · `Delete` (기록 지우기) · `Esc` (닫기)
 
+**ARGVUS 클립보드 (TUI)** · `argvus clipboard --tui` · `↑` `↓` (이동) · 입력 (검색) · `Enter` (복사) · `Ctrl+D` (기록 지우기) · `Esc` (닫기)
+
 **ARGVUS 잠금 대기 시간** · `argvus idle-timeout` · `Super + Shift + L` · `↑` `↓` (이동) · `Enter` (선택) · `Esc` (닫기)
 
 **ARGVUS 날씨** · `argvus weather` · `Super + Shift + W` · 현재 · 앞으로 24시간 · 7일

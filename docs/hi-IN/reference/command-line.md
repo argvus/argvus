@@ -186,6 +186,8 @@ Lifecycle खुला रहने पर सभी मॉनिटर पर �
 
 **ARGVUS क्लिपबोर्ड** · `argvus clipboard` · `Super + H` · `↑` `↓` (नेविगेट करें) · `/` (खोजें) · `Enter` (कॉपी करें) · `Delete` (इतिहास मिटाएँ) · `Esc` (बंद करें)
 
+**ARGVUS क्लिपबोर्ड (TUI)** · `argvus clipboard --tui` · `↑` `↓` (नेविगेट करें) · लिखें (खोजें) · `Enter` (कॉपी करें) · `Ctrl+D` (इतिहास मिटाएँ) · `Esc` (बंद करें)
+
 **ARGVUS लॉक होने का समय** · `argvus idle-timeout` · `Super + Shift + L` · `↑` `↓` (नेविगेट करें) · `Enter` (चुनें) · `Esc` (बंद करें)
 
 **ARGVUS मौसम** · `argvus weather` · `Super + Shift + W` · अब · अगले 24 घंटे · 7 दिन

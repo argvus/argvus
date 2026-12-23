@@ -190,6 +190,8 @@ Gli angoli del pannello seguono l’arrotondamento impostato nel Centro di contr
 
 **ARGVUS Appunti** · `argvus clipboard` · `Super + H` · `↑` `↓` (Naviga) · `/` (Cerca) · `Enter` (Copia) · `Delete` (Cancella cronologia) · `Esc` (Chiudi)
 
+**ARGVUS Appunti (TUI)** · `argvus clipboard --tui` · `↑` `↓` (Naviga) · Digita (Cerca) · `Enter` (Copia) · `Ctrl+D` (Cancella cronologia) · `Esc` (Chiudi)
+
 **ARGVUS Tempo di blocco** · `argvus idle-timeout` · `Super + Shift + L` · `↑` `↓` (Naviga) · `Enter` (Seleziona) · `Esc` (Chiudi)
 
 **ARGVUS Tempo atmosferico** · `argvus weather` · `Super + Shift + W` · Ora · Prossime 24 ore · 7 giorni

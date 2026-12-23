@@ -193,6 +193,8 @@ Panel köşeleri, Denetim Merkezi veya mod seçicide ayarlanan yuvarlaklığı k
 
 **ARGVUS Pano** · `argvus clipboard` · `Super + H` · `↑` `↓` (Gezin) · `/` (Ara) · `Enter` (Kopyala) · `Delete` (Geçmişi temizle) · `Esc` (Kapat)
 
+**ARGVUS Pano (TUI)** · `argvus clipboard --tui` · `↑` `↓` (Gezin) · Yazın (Ara) · `Enter` (Kopyala) · `Ctrl+D` (Geçmişi temizle) · `Esc` (Kapat)
+
 **ARGVUS Kilit zaman aşımı** · `argvus idle-timeout` · `Super + Shift + L` · `↑` `↓` (Gezin) · `Enter` (Seç) · `Esc` (Kapat)
 
 **ARGVUS Hava** · `argvus weather` · `Super + Shift + W` · Şimdi · Sonraki 24 saat · 7 gün

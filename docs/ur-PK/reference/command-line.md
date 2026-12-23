@@ -176,6 +176,8 @@ Lifecycle کھلا ہو تو تمام مانیٹروں پر ڈیسک ٹاپ کے
 
 **ARGVUS کلپ بورڈ** · `argvus clipboard` · `Super + H` · `↑` `↓` (نیویگیٹ کریں) · `/` (تلاش کریں) · `Enter` (کاپی کریں) · `Delete` (تاریخ صاف کریں) · `Esc` (بند کریں)
 
+**ARGVUS کلپ بورڈ (TUI)** · `argvus clipboard --tui` · `↑` `↓` (نیویگیٹ کریں) · لکھیں (تلاش کریں) · `Enter` (کاپی کریں) · `Ctrl+D` (تاریخ صاف کریں) · `Esc` (بند کریں)
+
 **ARGVUS لاک کی مہلت** · `argvus idle-timeout` · `Super + Shift + L` · `↑` `↓` (نیویگیٹ کریں) · `Enter` (منتخب کریں) · `Esc` (بند کریں)
 
 **ARGVUS موسم** · `argvus weather` · `Super + Shift + W` · ابھی · اگلے 24 گھنٹے · 7 دن

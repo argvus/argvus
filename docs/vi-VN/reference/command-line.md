@@ -191,6 +191,8 @@ Các góc của bảng dùng độ bo góc được đặt trong Trung tâm đi�
 
 **ARGVUS Bảng tạm** · `argvus clipboard` · `Super + H` · `↑` `↓` (Điều hướng) · `/` (Tìm kiếm) · `Enter` (Sao chép) · `Delete` (Xóa lịch sử) · `Esc` (Đóng)
 
+**ARGVUS Bảng tạm (TUI)** · `argvus clipboard --tui` · `↑` `↓` (Điều hướng) · Gõ (Tìm kiếm) · `Enter` (Sao chép) · `Ctrl+D` (Xóa lịch sử) · `Esc` (Đóng)
+
 **ARGVUS Thời gian chờ khóa** · `argvus idle-timeout` · `Super + Shift + L` · `↑` `↓` (Điều hướng) · `Enter` (Chọn) · `Esc` (Đóng)
 
 **ARGVUS Comment** · `argvus weather` · `Super + Shift + W` · Bây giờ · 24 giờ tới · 7 ngày

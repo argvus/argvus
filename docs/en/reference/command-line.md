@@ -193,9 +193,11 @@ The panel corners follow the border rounding set in Control Center or the mode s
 
 ## ARGVUS Clipboard
 
-Use **Clear history** or press **Delete** in the list, then confirm. Clearing the history preserves the current clipboard selection.
+In the graphical window (`--gui`), use **Clear history** or press **Delete** in the list, then confirm. In the terminal window (`--tui`), press **Ctrl+D** or select **Clear history** in the preview, then confirm. Clicking a row selects it, the mouse wheel moves the selection and clicking a button runs it. Clearing the history preserves the current clipboard selection.
 
 **ARGVUS Clipboard** · `argvus clipboard` · `Super + H` · `↑` `↓` (Navigate) · `/` (Search) · `Enter` (Copy) · `Delete` (Clear history) · `Esc` (Close)
+
+**ARGVUS Clipboard (TUI)** · `argvus clipboard --tui` · `↑` `↓` (Navigate) · typing (Search) · `Enter` (Copy) · `Ctrl+D` (Clear history) · `Esc` (Close)
 
 **ARGVUS Lock Timeout** · `argvus idle-timeout` · `Super + Shift + L` · `↑` `↓` (Navigate) · `Enter` (Select) · `Esc` (Close)
 

@@ -191,6 +191,8 @@ argvus setup --copy <app> --dry-run
 
 **ARGVUS الحافظة** · `argvus clipboard` · `Super + H` · `↑` `↓` (التنقل) · `/` (بحث) · `Enter` (نسخ) · `Delete` (مسح السجل) · `Esc` (إغلاق)
 
+**ARGVUS الحافظة (TUI)** · `argvus clipboard --tui` · `↑` `↓` (التنقل) · الكتابة (بحث) · `Enter` (نسخ) · `Ctrl+D` (مسح السجل) · `Esc` (إغلاق)
+
 **ARGVUS مهلة القفل** · `argvus idle-timeout` · `Super + Shift + L` · `↑` `↓` (التنقل) · `Enter` (اختيار) · `Esc` (إغلاق)
 
 **ARGVUS الطقس** · `argvus weather` · `Super + Shift + W` · الآن · الساعات الـ24 القادمة · 7 أيام

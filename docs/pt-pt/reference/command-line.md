@@ -193,9 +193,11 @@ Os cantos do painel seguem o arredondamento definido no Centro de Controlo ou no
 
 ## ARGVUS Clipboard
 
-Use **Limpar histórico** ou pressione **Delete** na lista e confirme. A limpeza preserva a seleção atual da área de transferência.
+No modo gráfico (`--gui`), use **Limpar histórico** ou pressione **Delete** na lista e confirme. No modo terminal (`--tui`), prima **Ctrl+D** ou selecione **Limpar histórico** na pré-visualização e confirme. Clicar numa linha seleciona-a, a roda do rato move a seleção e clicar num botão executa-o. A limpeza preserva a seleção atual da área de transferência.
 
 **ARGVUS Área de transferência** · `argvus clipboard` · `Super + H` · `↑` `↓` (Navegar) · `/` (Pesquisar) · `Enter` (Copiar) · `Delete` (Limpar histórico) · `Esc` (Fechar)
+
+**ARGVUS Área de transferência (TUI)** · `argvus clipboard --tui` · `↑` `↓` (Navegar) · Escrever (Pesquisar) · `Enter` (Copiar) · `Ctrl+D` (Limpar histórico) · `Esc` (Fechar)
 
 **ARGVUS Tempo de bloqueio** · `argvus idle-timeout` · `Super + Shift + L` · `↑` `↓` (Navegar) · `Enter` (Selecionar) · `Esc` (Fechar)
 
