@@ -72,13 +72,16 @@ pub struct ButtonLook {
   pub is_focused: bool,
   /// Label color of a button that is not filled; the foreground by default.
   pub label_color: Option<Color>,
+  /// Fills a focused button with the selection colors, for when the `› ‹`
+  /// marks do not fit the label.
+  pub is_emphasized: bool,
 }
 
 /// Draws a button, framed when `area` has at least three rows.
 pub fn draw_button(frame: &mut Frame, area: Rect, theme: &Theme, label: &str, look: ButtonLook) {
   let is_framed = area.height >= 3;
   let label_style = Style::new().fg(look.label_color.unwrap_or(theme.foreground));
-  let style = if look.is_filled {
+  let style = if look.is_filled || (look.is_focused && look.is_emphasized) {
     picker::selected(theme)
   } else if is_framed {
     label_style

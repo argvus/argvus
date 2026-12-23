@@ -341,6 +341,7 @@ fn draw_buttons(
       is_filled: state.enter_action() == action,
       is_focused: state.focus == Focus::Button(action),
       label_color: None,
+      is_emphasized: false,
     };
     draw_button(frame, button, theme, text, look);
     regions.targets.push((button, Target::Button(action)));
