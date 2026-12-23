@@ -2,6 +2,7 @@
   "title": "Clipboard",
   "disabled": "O Clipboard está desativado nas configurações da barra de tarefas.",
   "search": "Buscar no histórico…",
+  "history": "Histórico do Clipboard",
   "loading": "Carregando histórico…",
   "empty": "O histórico da área de transferência está vazio.",
   "no_matches": "Nenhum registro encontrado.",

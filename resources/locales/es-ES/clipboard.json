@@ -2,6 +2,7 @@
   "title": "Portapapeles",
   "disabled": "El portapapeles está desactivado en los ajustes de la barra de tareas.",
   "search": "Buscar en el historial…",
+  "history": "Historial del portapapeles",
   "loading": "Cargando historial…",
   "empty": "El historial del portapapeles está vacío.",
   "no_matches": "No hay registros coincidentes.",

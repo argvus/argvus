@@ -2,6 +2,7 @@
   "title": "Zwischenablage",
   "disabled": "Die Zwischenablage ist in den Einstellungen der Taskleiste deaktiviert.",
   "search": "Verlauf durchsuchen…",
+  "history": "Zwischenablageverlauf",
   "loading": "Verlauf wird geladen…",
   "empty": "Die Zwischenablage ist leer.",
   "no_matches": "Keine passenden Einträge.",
