@@ -1,4 +1,5 @@
 use super::*;
+use crossterm::event::MouseButton;
 use ratatui::layout::Rect;
 
 fn records(lines: &[&str]) -> Vec<Record> {
@@ -153,4 +154,78 @@ fn escape_closes_and_a_finished_copy_ends_the_picker() {
   assert!(state.finish(Ok(JobOutcome::Copied)));
   assert!(!state.finish(Err("error.copy")));
   assert_eq!(state.status, Status::Failed("error.copy"));
+}
+
+#[test]
+fn tab_goes_around_the_list_and_the_enabled_buttons() {
+  let mut state = sample();
+  let mut seen = Vec::new();
+  for code in [KeyCode::Tab, KeyCode::Tab, KeyCode::Tab, KeyCode::BackTab] {
+    press(&mut state, code);
+    seen.push(state.focus);
+  }
+  assert_eq!(seen, [Focus::Copy, Focus::Clear, Focus::List, Focus::Clear]);
+}
+
+#[test]
+fn tab_skips_buttons_that_are_unavailable() {
+  let mut empty = state("en-US", &[]);
+  press(&mut empty, KeyCode::Tab);
+  assert_eq!(empty.focus, Focus::List);
+
+  let mut busy = sample();
+  busy.job = Some(idle_job());
+  press(&mut busy, KeyCode::Tab);
+  assert_eq!(busy.focus, Focus::List);
+  busy.settle_focus();
+  assert_eq!(busy.focus, Focus::List);
+}
+
+#[test]
+fn arrows_move_between_the_buttons_only_when_one_has_the_focus() {
+  let mut state = sample();
+  press(&mut state, KeyCode::Right);
+  assert_eq!(state.focus, Focus::List);
+  press(&mut state, KeyCode::Tab);
+  press(&mut state, KeyCode::Right);
+  assert_eq!(state.focus, Focus::Clear);
+  press(&mut state, KeyCode::Right);
+  assert_eq!(state.focus, Focus::Clear);
+  press(&mut state, KeyCode::Left);
+  assert_eq!(state.focus, Focus::Copy);
+}
+
+#[test]
+fn enter_runs_the_focused_button() {
+  let mut state = sample();
+  press(&mut state, KeyCode::Tab);
+  press(&mut state, KeyCode::Tab);
+  press(&mut state, KeyCode::Enter);
+  assert!(state.confirmation.is_some());
+  assert!(state.job.is_none());
+  assert_eq!(state.records.len(), 4);
+
+  // The fresh confirmation focuses Cancel, so Enter does not clear.
+  press(&mut state, KeyCode::Enter);
+  assert!(state.confirmation.is_none() && state.job.is_none());
+}
+
+#[test]
+fn typing_returns_the_focus_to_the_list() {
+  let mut state = sample();
+  press(&mut state, KeyCode::Tab);
+  press(&mut state, KeyCode::Char('a'));
+  assert_eq!(state.focus, Focus::List);
+}
+
+#[test]
+fn clicking_a_button_focuses_it() {
+  let mut state = sample();
+  let regions = Regions::with_target(Rect::new(0, 0, 5, 1), Target::Clear);
+  state.point(
+    pointer(MouseEventKind::Down(MouseButton::Left), 1, 0),
+    &regions,
+  );
+  assert_eq!(state.focus, Focus::Clear);
+  assert!(state.confirmation.is_some());
 }

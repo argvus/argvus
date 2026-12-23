@@ -1,5 +1,5 @@
 //! Layout and drawing of the Clipboard picker.
-use super::{State, Status};
+use super::{Focus, State, Status};
 use crate::clipboard::{Kind, Record};
 use argvus_i18n::{Lang, tr};
 use argvus_theme::Theme;
@@ -17,7 +17,7 @@ use argvus_tui::{
 use ratatui::{
   Frame,
   layout::{Constraint, Layout, Margin, Position, Rect},
-  style::Style,
+  style::{Modifier, Style},
   text::{Line, Span},
   widgets::{Block, Paragraph, Wrap},
 };
@@ -30,6 +30,9 @@ const MARGIN_ROWS: u16 = 19;
 const SPACED_ROWS: u16 = 22;
 /// Content rows from which the search field gets a frame.
 const FRAMED_SEARCH_ROWS: u16 = 16;
+/// Panel height from which the search hint is a caption above the field. The
+/// caption costs a row that the preview needs for its buttons.
+const CAPTIONED_SEARCH_ROWS: u16 = 20;
 /// Body width from which the preview sits beside the list.
 const SIDE_BY_SIDE_WIDTH: u16 = 76;
 /// Panel height from which the title gets a row of its own.
@@ -65,6 +68,15 @@ pub(super) struct Regions {
 }
 
 impl Regions {
+  /// Regions with one clickable area, for the picker tests.
+  #[cfg(test)]
+  pub(super) fn with_target(area: Rect, target: Target) -> Self {
+    Self {
+      targets: vec![(area, target)],
+      ..Self::default()
+    }
+  }
+
   pub(super) fn target(&self, position: Position) -> Option<Target> {
     self
       .targets
@@ -78,6 +90,7 @@ impl Regions {
 #[derive(Clone, Copy)]
 pub(super) struct Labels {
   clipboard: Lang,
+  launcher: Lang,
   settings: Lang,
 }
 
@@ -85,6 +98,7 @@ impl Labels {
   pub(super) fn new(clipboard: Lang) -> Self {
     Self {
       clipboard,
+      launcher: Lang::for_domain(&clipboard.locale(), "launcher"),
       settings: Lang::for_domain(&clipboard.locale(), "control-center"),
     }
   }
@@ -103,7 +117,9 @@ struct Sections {
 fn sections(area: Rect, hints_width: usize) -> Sections {
   let area = area.inner(Margin::new(1, u16::from(area.height >= MARGIN_ROWS)));
   let gap = u16::from(area.height >= SPACED_ROWS);
-  let search_rows = if area.height >= FRAMED_SEARCH_ROWS {
+  let search_rows = if area.height >= CAPTIONED_SEARCH_ROWS {
+    4
+  } else if area.height >= FRAMED_SEARCH_ROWS {
     3
   } else {
     1
@@ -185,8 +201,22 @@ fn draw_header(frame: &mut Frame, area: Rect, theme: &Theme, labels: Labels) {
   frame.render_widget(separator(theme), line);
 }
 
+/// Search field. Where there is room, its hint is a small caption above the
+/// frame; otherwise the hint is the placeholder inside the field.
 fn draw_search(frame: &mut Frame, area: Rect, theme: &Theme, state: &State, labels: Labels) {
-  let field = if area.height >= 3 {
+  let hint = tr(labels.clipboard, "search");
+  let is_captioned = area.height >= 4;
+  let field = if is_captioned {
+    let [caption, framed] =
+      Layout::vertical([Constraint::Length(1), Constraint::Length(3)]).areas(area);
+    // Terminal cells have no smaller font, so the caption is dimmed instead.
+    let caption_style = Style::new().fg(theme.muted).add_modifier(Modifier::DIM);
+    frame.render_widget(Line::styled(format!(" {hint}"), caption_style), caption);
+    let block = outline(theme);
+    let interior = block.inner(framed);
+    frame.render_widget(block, framed);
+    interior
+  } else if area.height >= 3 {
     let block = outline(theme);
     let interior = block.inner(area);
     frame.render_widget(block, area);
@@ -194,9 +224,10 @@ fn draw_search(frame: &mut Frame, area: Rect, theme: &Theme, state: &State, labe
   } else {
     area
   };
-  let text = if state.query.is_empty() {
-    let hint = tr(labels.clipboard, "search");
+  let text = if state.query.is_empty() && !is_captioned {
     Span::styled(hint, Style::new().fg(theme.muted))
+  } else if state.query.is_empty() {
+    Span::raw("")
   } else {
     Span::styled(
       state.query.as_str(),
@@ -444,16 +475,29 @@ fn draw_buttons(
     button_widths(&texts, area.width)
   };
   let buttons = [
-    (Target::Copy, state.can_copy(), theme.foreground),
-    (Target::Clear, state.can_clear(), theme.warning),
+    (
+      Target::Copy,
+      Focus::Copy,
+      state.can_copy(),
+      theme.foreground,
+    ),
+    (
+      Target::Clear,
+      Focus::Clear,
+      state.can_clear(),
+      theme.warning,
+    ),
   ];
   let mut left = area.x;
-  for (((target, is_enabled, color), text), width) in buttons.into_iter().zip(&texts).zip(widths) {
+  for (((target, focus, is_enabled, color), text), width) in
+    buttons.into_iter().zip(&texts).zip(widths)
+  {
     let button = Rect::new(left, area.y, width, area.height).intersection(area);
     let look = ButtonLook {
       is_filled: is_enabled && target == Target::Copy,
-      is_focused: false,
+      is_focused: is_enabled && state.focus == focus,
       label_color: Some(if is_enabled { color } else { theme.muted }),
+      is_emphasized: true,
     };
     draw_button(frame, button, theme, text, look);
     if is_enabled {
@@ -472,9 +516,16 @@ fn key_hints(state: &State, labels: Labels) -> Vec<(&'static str, &'static str)>
       ("Esc", tr(labels.clipboard, "cancel")),
     ];
   }
+  // Enter runs the focused button; from the list it copies.
+  let enter_label = if state.focus == Focus::Clear {
+    tr(labels.clipboard, "clear")
+  } else {
+    tr(labels.clipboard, "copy")
+  };
   vec![
     navigate,
-    ("Enter", tr(labels.clipboard, "copy")),
+    ("Tab", tr(labels.launcher, "universal.buttons")),
+    ("Enter", enter_label),
     ("Ctrl+D", tr(labels.clipboard, "clear")),
     ("Esc", tr(labels.clipboard, "close")),
   ]

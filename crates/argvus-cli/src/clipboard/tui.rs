@@ -34,6 +34,14 @@ enum JobOutcome {
 /// Failures carry the catalog key of their message.
 type Job = JoinHandle<Result<JobOutcome, &'static str>>;
 
+/// Where the keyboard focus is: the list, or one of the buttons of the preview.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Focus {
+  List,
+  Copy,
+  Clear,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Status {
   Idle,
@@ -58,6 +66,7 @@ struct State {
   /// Loading, copying or clearing; they run one at a time.
   job: Option<Job>,
   confirmation: Option<ConfirmState>,
+  focus: Focus,
 }
 
 impl State {
@@ -73,6 +82,7 @@ impl State {
       status: Status::Idle,
       job: None,
       confirmation: None,
+      focus: Focus::List,
     }
   }
 
@@ -118,7 +128,64 @@ impl State {
   fn edit_query(&mut self, edit: impl FnOnce(&mut String)) {
     let selected_id = self.selected().map(|record| record.id);
     edit(&mut self.query);
+    self.focus = Focus::List;
     self.refresh_results(selected_id);
+  }
+
+  /// The places the focus can be: the list, and each button that is enabled.
+  fn focus_stops(&self) -> Vec<Focus> {
+    let mut stops = vec![Focus::List];
+    if self.can_copy() {
+      stops.push(Focus::Copy);
+    }
+    if self.can_clear() {
+      stops.push(Focus::Clear);
+    }
+    stops
+  }
+
+  /// Moves the focus to the next or previous place, wrapping around.
+  fn cycle_focus(&mut self, is_backwards: bool) {
+    let stops = self.focus_stops();
+    let current = stops
+      .iter()
+      .position(|stop| *stop == self.focus)
+      .unwrap_or(0);
+    let next = if is_backwards {
+      (current + stops.len() - 1) % stops.len()
+    } else {
+      (current + 1) % stops.len()
+    };
+    self.focus = stops[next];
+  }
+
+  /// Moves between the buttons with the arrows once one of them has the focus.
+  fn step_button(&mut self, step: isize) {
+    let buttons: Vec<Focus> = self
+      .focus_stops()
+      .into_iter()
+      .filter(|stop| *stop != Focus::List)
+      .collect();
+    if let Some(current) = buttons.iter().position(|stop| *stop == self.focus) {
+      let last = buttons.len() - 1;
+      self.focus = buttons[current.saturating_add_signed(step).min(last)];
+    }
+  }
+
+  /// Runs what Enter means on the focused place.
+  fn activate_focus(&mut self) {
+    match self.focus {
+      Focus::Clear => self.ask_to_clear(),
+      Focus::List | Focus::Copy => self.copy_selected(),
+    }
+  }
+
+  /// Returns the focus to the list when the focused button became unavailable,
+  /// for example while a job runs.
+  fn settle_focus(&mut self) {
+    if !self.focus_stops().contains(&self.focus) {
+      self.focus = Focus::List;
+    }
   }
 
   fn paste(&mut self, text: &str) {
@@ -209,8 +276,12 @@ impl State {
       (KeyCode::Esc, _) => return true,
       (KeyCode::Up, _) => self.move_selection(-1),
       (KeyCode::Down, _) => self.move_selection(1),
+      (KeyCode::BackTab, _) => self.cycle_focus(true),
+      (KeyCode::Tab, modifiers) => self.cycle_focus(modifiers.contains(KeyModifiers::SHIFT)),
+      (KeyCode::Left, _) => self.step_button(-1),
+      (KeyCode::Right, _) => self.step_button(1),
       (KeyCode::Char('d'), KeyModifiers::CONTROL) => self.ask_to_clear(),
-      (KeyCode::Enter, _) => self.copy_selected(),
+      (KeyCode::Enter, _) => self.activate_focus(),
       (KeyCode::Backspace, _) => self.edit_query(|query| {
         query.pop();
       }),
@@ -237,9 +308,18 @@ impl State {
         self.move_selection(WHEEL_STEP);
       }
       MouseEventKind::Down(MouseButton::Left) => match regions.target(position) {
-        Some(Target::Row(index)) => self.select(index),
-        Some(Target::Copy) => self.copy_selected(),
-        Some(Target::Clear) => self.ask_to_clear(),
+        Some(Target::Row(index)) => {
+          self.focus = Focus::List;
+          self.select(index);
+        }
+        Some(Target::Copy) => {
+          self.focus = Focus::Copy;
+          self.copy_selected();
+        }
+        Some(Target::Clear) => {
+          self.focus = Focus::Clear;
+          self.ask_to_clear();
+        }
         None => {}
       },
       _ => {}
@@ -270,6 +350,7 @@ pub(super) fn run(lang: Lang) -> io::Result<()> {
       }
       is_dirty = true;
     }
+    state.settle_focus();
     if is_dirty {
       terminal
         .terminal_mut()

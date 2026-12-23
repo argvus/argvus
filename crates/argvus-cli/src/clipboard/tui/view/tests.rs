@@ -1,3 +1,4 @@
+use super::super::Focus;
 use super::super::tests::state;
 use super::*;
 use ratatui::{Terminal, backend::TestBackend, buffer::Buffer, style::Color};
@@ -55,7 +56,8 @@ fn default_window_shows_every_section() {
   let screen = screen(&state("en-US", &HISTORY), WINDOW);
   for expected in [
     " ARGVUS   Clipboard",
-    "Search clipboard history…▌",
+    "Search clipboard history…",
+    "▌",
     "│ Clipboard history",
     "│ Preview",
     "Type",
@@ -194,6 +196,9 @@ fn every_locale_and_size_shows_the_selected_entry() {
       WINDOW,
       (160, 50),
     ] {
+      // The picker keeps the scroll position that the last frame reported.
+      let (_, first_frame) = render(&theme, &state, size);
+      state.scroll = first_frame.scroll;
       let (buffer, regions) = render(&theme, &state, size);
       let row = area_of(&regions, Target::Row(3));
       assert!(row.is_some(), "{locale} {size:?}");
@@ -240,4 +245,27 @@ fn clear_confirmation_shows_both_choices_with_focus_on_cancel() {
     .unwrap_or_else(|| panic!("Cancel is not focused:\n{screen}"));
   let above = screen.lines().nth(cancel - 1).unwrap();
   assert!(above.contains("Clear history"), "{screen}");
+}
+
+#[test]
+fn focused_button_is_marked_and_named_by_enter() {
+  let mut state = state("en-US", &HISTORY);
+  press_tab(&mut state, 2);
+  let (buffer, regions) = render(&theme("argvus-dark"), &state, WINDOW);
+  let clear = area_of(&regions, Target::Clear).unwrap();
+  let middle = (clear.x + clear.width / 2, clear.y + 1);
+  assert_eq!(buffer[middle].bg, theme("argvus-dark").selected_background);
+  let screen = screen(&state, WINDOW);
+  assert!(screen.contains(" Tab  Buttons"), "{screen}");
+  assert!(screen.contains(" Enter  Clear history"), "{screen}");
+}
+
+fn press_tab(state: &mut State, times: usize) {
+  for _ in 0..times {
+    state.focus = match state.focus {
+      Focus::List => Focus::Copy,
+      Focus::Copy => Focus::Clear,
+      Focus::Clear => Focus::List,
+    };
+  }
 }
