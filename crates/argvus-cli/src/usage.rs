@@ -36,7 +36,8 @@ pub const TEXT: &str = r#"Usage:
 Commands:
   argvus sessionctl | session | start | tty
   argvus greeter | greeter-session | greeter-tui | greeter-setup
-  argvus config | theme | i18n | accounts | firewall
+  argvus config | theme | i18n | accounts
+  argvus firewall [--gui|--tui|on|off|status|rules|apply FILE|export]
   argvus ferret [--workspace DIRECTORY]
   argvus connect [--gui|--tui|status|login|logout|mount|unmount|sync]
   argvus todo [--gui|--tui|quick-add|backup|backups|verify|restore|export-json|import-json]
