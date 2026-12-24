@@ -2,20 +2,19 @@
 //! presentation socket for the lifetime of this UI, including handover to GTK.
 
 use std::cell::{Cell, RefCell};
-use std::collections::HashSet;
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::mpsc;
 use std::time::Duration;
 
 use argvus_taskbar_popup::morphing::Server;
-use chrono::{Datelike, Days, Local, NaiveDate};
+use chrono::{Datelike, Days, Local, NaiveDate, TimeZone};
 use gtk::{gio, glib, prelude::FileExt};
 use serde::{Deserialize, de::DeserializeOwned};
 use serde_json::{Value, json};
 
 use crate::calendar::{
-  CalendarEvent, first_of_month, next_month, previous_month, shift_year_clamped, today,
+  CalendarEvent, day_bounds, first_of_month, next_month, previous_month, shift_year_clamped, today,
 };
 use crate::config::{self, Paths, Settings};
 use crate::error::{ArgvusError, Result};
@@ -31,6 +30,9 @@ mod file_picker;
 pub use file_picker::FilePicker;
 
 const COMMAND: &str = "taskbar-calendar";
+const UPCOMING_DAYS: u64 = 7;
+/// The panel lists the nearest events only.
+const MAX_UPCOMING: usize = 4;
 
 pub fn run(paths: Paths, settings: Settings) -> Result<()> {
   let listener = match ipc::listen(&paths) {
@@ -143,7 +145,9 @@ struct Session {
   selected: NaiveDate,
   month: NaiveDate,
   events: Vec<CalendarEvent>,
-  event_days: HashSet<NaiveDate>,
+  event_days: render::EventDays,
+  /// Events that start in the days after the selected one.
+  upcoming: Vec<CalendarEvent>,
   errors: Vec<Text>,
   last_read: Option<(NaiveDate, NaiveDate)>,
   draft: Option<EditorDraft>,
@@ -172,7 +176,8 @@ impl Session {
       selected,
       month: first_of_month(selected),
       events: Vec::new(),
-      event_days: HashSet::new(),
+      event_days: render::EventDays::new(),
+      upcoming: Vec::new(),
       errors: Vec::new(),
       last_read: None,
       draft: None,
@@ -194,6 +199,7 @@ impl Session {
       self.last_read = None;
       self.events.clear();
       self.event_days.clear();
+      self.upcoming.clear();
       self.errors.clear();
       return;
     }
@@ -209,6 +215,25 @@ impl Session {
       same_month,
     );
     self.last_read = Some((self.selected, self.month));
+    // The daily and monthly reads above already report a broken database.
+    self.upcoming = Database::open(&self.paths.database)
+      .and_then(|database| upcoming_events(&database, &Local, self.selected))
+      .unwrap_or_else(|error| {
+        log::warn!("cannot read the upcoming events: {error}");
+        Vec::new()
+      });
+  }
+
+  fn event_time(&self, event: &CalendarEvent) -> String {
+    if event.all_day {
+      self.i18n.text(Text::AllDay).to_owned()
+    } else {
+      event
+        .start
+        .with_timezone(&Local)
+        .format("%H:%M")
+        .to_string()
+    }
   }
 
   fn request(&mut self, action: &str, args: Value) -> std::result::Result<Value, String> {
@@ -391,24 +416,30 @@ impl Session {
     let days: Vec<_> = day_cells(self.month, self.settings.week_start()).into_iter().map(|(date, in_month)| {
       json!({
         "date": date, "day": date.day(), "selected": date == self.selected, "current": date == today(),
-        "has_event": self.event_days.contains(&date), "in_month": in_month,
+        "has_event": self.event_days.contains_key(&date), "in_month": in_month,
+        "event_count": self.event_days.get(&date).copied().unwrap_or(0),
         "label": self.i18n.agenda_date(date),
       })
     }).collect();
+    let upcoming: Vec<_> = self
+      .upcoming
+      .iter()
+      .map(|event| {
+        let date = event.start.with_timezone(&Local).date_naive();
+        json!({
+          "date": date, "day": self.i18n.agenda_date(date),
+          "title": event.title, "time": self.event_time(event),
+        })
+      })
+      .collect();
     let events: Vec<_> = self
       .events
       .iter()
       .map(|event| {
-        let time = if event.all_day {
-          self.i18n.text(Text::AllDay).to_owned()
-        } else {
-          event
-            .start
-            .with_timezone(&Local)
-            .format("%H:%M")
-            .to_string()
-        };
-        json!({ "id": event.id.map(|id| id.to_string()), "title": event.title, "time": time })
+        json!({
+          "id": event.id.map(|id| id.to_string()),
+          "title": event.title, "time": self.event_time(event),
+        })
       })
       .collect();
     let errors: Vec<_> = self
@@ -426,7 +457,7 @@ impl Session {
       "title": self.i18n.month_title(self.month),
       "agenda": self.i18n.agenda_date(self.selected),
       "weekdays": weekday_labels(self.i18n.weekday_headers(), self.settings.week_start()),
-      "days": days, "events": events, "events_enabled": self.enabled,
+      "days": days, "events": events, "upcoming": upcoming, "events_enabled": self.enabled,
       "event_count": self.events.len(), "reminder_count": reminder_count,
       "errors": errors, "daily_error": self.errors.iter().any(|error| *error != Text::MonthlyReadFailed),
       "can_add": self.enabled && drafts::can_create_event(self.selected),
@@ -438,6 +469,26 @@ impl Session {
       "sunday": self.i18n.weekday_headers()[6],
     })
   }
+}
+
+/// The first events that start in the [`UPCOMING_DAYS`] days after `selected`,
+/// a calendar day in `zone`.
+fn upcoming_events<Tz: TimeZone>(
+  database: &Database,
+  zone: &Tz,
+  selected: NaiveDate,
+) -> Result<Vec<CalendarEvent>> {
+  let (_, start) = day_bounds(zone, selected);
+  let last_day = selected
+    .checked_add_days(Days::new(UPCOMING_DAYS))
+    .unwrap_or(selected);
+  let (_, end) = day_bounds(zone, last_day);
+  let mut events = database.events_between(start, end)?;
+  // An event already under way belongs to the selected day's agenda.
+  events.retain(|event| event.start >= start);
+  events.sort_by_key(|event| event.start);
+  events.truncate(MAX_UPCOMING);
+  Ok(events)
 }
 
 fn parse<T: DeserializeOwned>(args: Value) -> Result<T> {
@@ -532,6 +583,9 @@ fn labels(i18n: I18n) -> Value {
     ("Sync", i18n.extra("morphing.sync")),
     ("Status", i18n.extra("morphing.status")),
     ("Automatic", i18n.extra("morphing.automatic")),
+    ("Upcoming", i18n.extra("morphing.upcoming")),
+    ("Reminders", i18n.extra("morphing.reminders")),
+    ("DeleteConfirm", i18n.extra("morphing.delete_confirm")),
   ];
   Value::Object(
     labels
@@ -539,4 +593,48 @@ fn labels(i18n: I18n) -> Value {
       .map(|(key, value)| (key.into(), value.into()))
       .collect(),
   )
+}
+
+#[cfg(test)]
+mod tests {
+  use chrono::{FixedOffset, Utc};
+
+  use super::*;
+
+  #[test]
+  fn upcoming_events_start_in_the_week_after_the_selected_day() {
+    let test_dir =
+      std::env::temp_dir().join(format!("argvus-calendar-upcoming-{}", uuid::Uuid::new_v4()));
+    std::fs::create_dir_all(&test_dir).unwrap();
+    let mut database = Database::open(&test_dir.join("calendar.db")).unwrap();
+    let zone = FixedOffset::west_opt(3 * 3600).unwrap();
+    let local = |day, hour| {
+      zone
+        .with_ymd_and_hms(2026, 10, day, hour, 0, 0)
+        .unwrap()
+        .with_timezone(&Utc)
+    };
+    for (title, start, end) in [
+      ("Selected day", local(13, 10), local(13, 11)),
+      ("Overnight", local(13, 23), local(14, 2)),
+      ("Last day", local(20, 23), local(21, 1)),
+      ("First day", local(14, 0), local(14, 1)),
+      ("Too late", local(21, 0), local(21, 1)),
+    ] {
+      let mut event = CalendarEvent::new_local(1, title, start);
+      event.end = end;
+      database.upsert_event(&mut event).unwrap();
+    }
+
+    let selected = NaiveDate::from_ymd_opt(2026, 10, 13).unwrap();
+    let titles: Vec<_> = upcoming_events(&database, &zone, selected)
+      .unwrap()
+      .into_iter()
+      .map(|event| event.title)
+      .collect();
+    assert_eq!(titles, ["First day", "Last day"]);
+
+    drop(database);
+    std::fs::remove_dir_all(test_dir).unwrap();
+  }
 }

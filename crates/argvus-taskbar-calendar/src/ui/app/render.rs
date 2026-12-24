@@ -1,5 +1,10 @@
 //! Projects the model into the widgets: calendar grid, agenda, editor and settings pages.
 
+use std::collections::HashMap;
+use std::ops::RangeInclusive;
+
+use chrono::TimeZone;
+
 use super::drafts::can_create_event;
 use super::*;
 
@@ -17,7 +22,7 @@ pub(super) fn render_model(
     .iter()
     .zip(day_cells(model.month, model.settings.week_start()))
   {
-    let has_event = show_events && model.event_days.contains(&date);
+    let has_event = show_events && model.event_days.contains_key(&date);
     let label = if has_event {
       format!("{:02}•", date.day())
     } else {
@@ -123,16 +128,33 @@ pub(super) fn render_model(
   }
 }
 
+/// How many events take place on each day; days without events are absent.
+pub(crate) type EventDays = HashMap<NaiveDate, u32>;
+
 /// Independent results keep a failed monthly query from hiding valid daily events.
 pub(crate) struct CalendarRead {
   pub events: Result<Vec<CalendarEvent>, Text>,
-  pub event_days: Result<HashSet<NaiveDate>, Text>,
+  pub event_days: Result<EventDays, Text>,
+}
+
+fn count_event_days<Tz: TimeZone>(
+  events: &[CalendarEvent],
+  zone: &Tz,
+  days: RangeInclusive<NaiveDate>,
+) -> EventDays {
+  let mut counts = EventDays::new();
+  for day in events.iter().flat_map(|event| event.local_days(zone)) {
+    if days.contains(&day) {
+      *counts.entry(day).or_default() += 1;
+    }
+  }
+  counts
 }
 
 fn read_queries<Reader>(
   open: impl FnOnce() -> Result<Reader, Text>,
   daily: impl FnOnce(&Reader) -> Result<Vec<CalendarEvent>, Text>,
-  monthly: impl FnOnce(&Reader) -> Result<HashSet<NaiveDate>, Text>,
+  monthly: impl FnOnce(&Reader) -> Result<EventDays, Text>,
 ) -> CalendarRead {
   match open() {
     Ok(db) => CalendarRead {
@@ -178,13 +200,7 @@ pub(crate) fn load_calendar(
       let (start, _) = day_bounds(&Local, first);
       let (_, end) = day_bounds(&Local, last);
       db.events_between(start, end)
-        .map(|events| {
-          events
-            .iter()
-            .flat_map(|event| event.local_days(&Local))
-            .filter(|day| (first..=last).contains(day))
-            .collect()
-        })
+        .map(|events| count_event_days(&events, &Local, first..=last))
         .map_err(|_| Text::MonthlyReadFailed)
     },
   )
@@ -194,7 +210,7 @@ pub(crate) fn load_calendar(
 pub(crate) fn apply_read(
   loaded: CalendarRead,
   events: &mut Vec<CalendarEvent>,
-  event_days: &mut HashSet<NaiveDate>,
+  event_days: &mut EventDays,
   same_day: bool,
   same_month: bool,
 ) -> Vec<Text> {
@@ -256,10 +272,10 @@ mod tests {
     let result = read_queries(
       || Ok(()),
       |_| Err(Text::DailyReadFailed),
-      |_| Ok(HashSet::from([day])),
+      |_| Ok(EventDays::from([(day, 1)])),
     );
     assert_eq!(result.events.unwrap_err(), Text::DailyReadFailed);
-    assert!(result.event_days.unwrap().contains(&day));
+    assert!(result.event_days.unwrap().contains_key(&day));
     let event = CalendarEvent::new_local(1, "Synthetic", chrono::Utc::now());
     let result = read_queries(
       || Ok(()),
@@ -271,10 +287,21 @@ mod tests {
   }
 
   #[test]
+  fn event_days_count_every_event_of_the_month() {
+    let day = |day| NaiveDate::from_ymd_opt(2030, 1, day).unwrap();
+    let start = chrono::Utc.with_ymd_and_hms(2030, 1, 30, 22, 0, 0).unwrap();
+    let mut long_event = CalendarEvent::new_local(1, "Synthetic", start);
+    long_event.end = start + chrono::Duration::days(3);
+    let short_event = CalendarEvent::new_local(1, "Synthetic", start);
+    let counts = count_event_days(&[long_event, short_event], &chrono::Utc, day(1)..=day(31));
+    assert_eq!(counts, EventDays::from([(day(30), 2), (day(31), 1)]));
+  }
+
+  #[test]
   fn genuine_empty_success_and_retry_clear_errors() {
     let mut events = vec![CalendarEvent::new_local(1, "Synthetic", chrono::Utc::now())];
     let day = NaiveDate::from_ymd_opt(2030, 1, 1).unwrap();
-    let mut days = HashSet::from([day]);
+    let mut days = EventDays::from([(day, 1)]);
     let errors = apply_read(
       CalendarRead {
         events: Err(Text::DailyReadFailed),
@@ -287,8 +314,8 @@ mod tests {
     );
     assert_eq!(errors.len(), 2);
     assert_eq!(events.len(), 1);
-    assert!(days.contains(&day));
-    let loaded = read_queries(|| Ok(()), |_| Ok(Vec::new()), |_| Ok(HashSet::new()));
+    assert!(days.contains_key(&day));
+    let loaded = read_queries(|| Ok(()), |_| Ok(Vec::new()), |_| Ok(EventDays::new()));
     assert!(apply_read(loaded, &mut events, &mut days, true, true).is_empty());
     assert!(events.is_empty());
     assert!(days.is_empty());
@@ -297,7 +324,7 @@ mod tests {
   #[test]
   fn failure_after_navigation_does_not_show_previous_dates_data() {
     let mut events = vec![CalendarEvent::new_local(1, "Synthetic", chrono::Utc::now())];
-    let mut days = HashSet::from([NaiveDate::from_ymd_opt(2030, 1, 1).unwrap()]);
+    let mut days = EventDays::from([(NaiveDate::from_ymd_opt(2030, 1, 1).unwrap(), 1)]);
     apply_read(
       CalendarRead {
         events: Err(Text::DatabaseReadFailed),

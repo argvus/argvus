@@ -1,6 +1,5 @@
 //! Relm4 component of the calendar popup: model, messages and their handling.
 
-use std::collections::HashSet;
 use std::process::Command;
 use std::time::{Duration, UNIX_EPOCH};
 use std::{
@@ -55,7 +54,7 @@ use form_widgets::{
   settings_label, settings_number_spin, settings_section_label,
 };
 use popup::{apply_layer_shell, hide_popup, present_popup};
-use render::{load_day_and_month, render_model};
+use render::{EventDays, load_day_and_month, render_model};
 use styling::{load_css, theme_fingerprint};
 
 const POPUP_WIDTH: i32 = 398;
@@ -228,7 +227,7 @@ pub struct AppModel {
   month: NaiveDate,
   selected: NaiveDate,
   events: Vec<CalendarEvent>,
-  event_days: HashSet<NaiveDate>,
+  event_days: EventDays,
   read_errors: Vec<Text>,
   loaded_day: NaiveDate,
   loaded_month: NaiveDate,
@@ -291,7 +290,7 @@ impl SimpleComponent for AppModel {
     let selected = today();
     let month = first_of_month(selected);
     let mut events = Vec::new();
-    let mut event_days = HashSet::new();
+    let mut event_days = EventDays::new();
     let read_errors = render::apply_read(
       load_day_and_month(&init.paths, selected, month),
       &mut events,
