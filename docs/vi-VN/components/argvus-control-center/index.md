@@ -762,7 +762,7 @@ Control Center → Diện mạo → Kiểu ứng dụng → **Giao diện ứng 
 argvus control-center appearance application-interfaces
 ```
 
-GTK mở cửa sổ đồ họa. TUI mở giao diện trong thiết bị đầu cuối. Tùy chọn được lưu riêng cho từng ứng dụng và áp dụng từ lần mở sau.
+TUI là mặc định cho mọi ứng dụng. GTK mở cửa sổ đồ họa. TUI mở giao diện trong thiết bị đầu cuối. Tùy chọn được lưu riêng cho từng ứng dụng và áp dụng từ lần mở sau.
 
 - ARGVUS Comment · GTK / TUI · `argvus weather`
 

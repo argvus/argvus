@@ -16,7 +16,7 @@ argvus projects pick [PROMPT]      print the path picked from the list, for othe
 ```
 ## Interfaz
 
-`argvus projects` abre la lista en la interfaz elegida en Control Center → Apariencia → Estilo de aplicación → Interfaces de aplicaciones → **ARGVUS Projects** (GTK por defecto). `--gui` y `--tui` eligen una interfaz para una sola ejecución. `argvus projects pick` sigue la misma preferencia.
+`argvus projects` abre la lista en la interfaz elegida en Control Center → Apariencia → Estilo de aplicación → Interfaces de aplicaciones → **ARGVUS Projects** (TUI por defecto). `--gui` y `--tui` eligen una interfaz para una sola ejecución. `argvus projects pick` sigue la misma preferencia.
 
 La TUI se abre en una ventana flotante de 1060×700. Escribir filtra; ↑ y ↓ seleccionan; Tab y Shift+Tab cambian entre la lista y los botones; ← y → se mueven entre botones; Enter ejecuta el botón enfocado; Esc cierra. El clic y la rueda del ratón también funcionan. El panel de detalles muestra la ruta, la rama de Git y el atajo. Los botones son **Abrir** y **Copiar ruta**.
 
@@ -48,4 +48,4 @@ Abrir un proyecto regenera `$XDG_RUNTIME_DIR/argvus/project-workspaces.json` de 
 
 El lanzador principal usa Quickshell/QML con un motor local en Rust. Busca aplicaciones, ventanas, ajustes, acciones, proyectos, hosts SSH, archivos y atajos. La indexación empieza desactivada y requiere carpetas elegidas explícitamente. Solo indexa nombres y rutas, nunca el contenido. Los archivos recientes dependen del registro XDG. Excluye archivos ocultos por defecto y no sigue enlaces simbólicos de directorios.
 
-`Super + O` abre el selector GTK 4. **Buscar por nombre o ruta**. `↑` / `↓` · `Enter` · `Esc`
+`Super + O` abre el selector en la interfaz elegida (TUI por defecto). **Buscar por nombre o ruta**. `↑` / `↓` · `Enter` · `Esc`

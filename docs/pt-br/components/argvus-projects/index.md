@@ -19,7 +19,7 @@ argvus projects pick [PROMPT]      mostra o caminho escolhido na lista, para out
 
 ## Interface
 
-`argvus projects` abre a lista na interface escolhida em Control Center → Aparência → Estilo dos aplicativos → Interfaces dos aplicativos → **ARGVUS Projects** (GTK por padrão). `--gui` e `--tui` escolhem uma interface para uma única execução. `argvus projects pick` segue a mesma preferência.
+`argvus projects` abre a lista na interface escolhida em Control Center → Aparência → Estilo dos aplicativos → Interfaces dos aplicativos → **ARGVUS Projects** (TUI por padrão). `--gui` e `--tui` escolhem uma interface para uma única execução. `argvus projects pick` segue a mesma preferência.
 
 A TUI abre em uma janela flutuante de 1060×700. Digitar filtra; ↑ e ↓ selecionam; Tab e Shift+Tab alternam entre a lista e os botões; ← e → movem entre os botões; Enter executa o botão em foco; Esc fecha. Clique e rolagem do mouse também funcionam. O painel de detalhes mostra o caminho, o branch Git e o atalho. Os botões são **Abrir** e **Copiar caminho**.
 
@@ -52,4 +52,4 @@ Abrir um projeto regenera atomicamente `$XDG_RUNTIME_DIR/argvus/project-workspac
 
 O launcher principal usa Quickshell/QML com um motor local de busca em Rust. Pesquisa aplicativos, janelas abertas, configurações, ações, projetos, hosts SSH, arquivos e atalhos. Com a fonte arquivos habilitada, a busca de arquivos varre automaticamente a HOME do usuário e ignora pastas do sistema como .config e .cache. O índice fica em cache e é atualizado sob demanda (ou após 15 minutos), com limites de 10.000 arquivos e 4.000 diretórios, para que um lançador ocioso não varra a HOME nem aumente o uso de memória. Somente nomes e caminhos são indexados, nunca o conteúdo dos documentos. Arquivos recentes dependem do registro XDG. Arquivos ocultos são excluídos por padrão e links simbólicos de diretórios não são seguidos.
 
-`Super + O` abre o seletor GTK 4. **Buscar por nome ou caminho**. `↑` / `↓` · `Enter` · `Esc`
+`Super + O` abre o seletor na interface escolhida (TUI por padrão). **Buscar por nome ou caminho**. `↑` / `↓` · `Enter` · `Esc`

@@ -16,7 +16,7 @@ argvus projects pick [PROMPT]      print the path picked from the list, for othe
 ```
 ## 인터페이스
 
-`argvus projects`는 Control Center → 모양 → 신청 스타일 → 애플리케이션 인터페이스 → **ARGVUS Projects**에서 선택한 인터페이스로 목록을 엽니다(기본값은 GTK). `--gui`와 `--tui`는 한 번 실행할 때 인터페이스를 고릅니다. `argvus projects pick`도 같은 설정을 따릅니다.
+`argvus projects`는 Control Center → 모양 → 신청 스타일 → 애플리케이션 인터페이스 → **ARGVUS Projects**에서 선택한 인터페이스로 목록을 엽니다(기본값은 TUI). `--gui`와 `--tui`는 한 번 실행할 때 인터페이스를 고릅니다. `argvus projects pick`도 같은 설정을 따릅니다.
 
 TUI는 1060×700 크기의 떠 있는 창으로 열립니다. 입력하면 필터링되고, ↑와 ↓로 선택하며, Tab과 Shift+Tab으로 목록과 버튼 사이를 이동하고, ←와 →로 버튼을 옮기고, Enter로 포커스된 버튼을 실행하며, Esc로 닫습니다. 마우스 클릭과 휠도 작동합니다. 세부 정보 패널에는 경로, Git 브랜치, 단축키가 표시됩니다. 버튼은 **열기**와 **경로 복사**입니다.
 
@@ -44,4 +44,4 @@ Open project workspaces appear in the workspace row. The active project shows it
 
 기본 실행기는 Quickshell/QML과 로컬 Rust 검색 엔진으로 앱, 창, 설정, 작업, 프로젝트, SSH 호스트, 파일, 단축키를 검색합니다. 색인은 기본적으로 꺼져 있으며 폴더를 명시적으로 선택해야 합니다. 이름과 경로만 색인하고 문서 내용은 읽지 않습니다. 최근 파일은 XDG 기록에 따릅니다. 숨김 파일은 기본적으로 제외하며 디렉터리 심볼릭 링크를 따라가지 않습니다.
 
-`Super + O`  키로 GTK 4 선택기를 엽니다. **이름 또는 경로로 검색**. `↑` / `↓` · `Enter` · `Esc`
+`Super + O`  키로 선택한 인터페이스(기본값은 TUI)로 선택기를 엽니다. **이름 또는 경로로 검색**. `↑` / `↓` · `Enter` · `Esc`

@@ -19,7 +19,7 @@ argvus projects pick [PROMPT]      print the path picked from the list, for othe
 
 ## Antarmuka
 
-`argvus projects` membuka daftar dalam antarmuka yang dipilih di Control Center → Penampilan → Gaya Aplikasi → Antarmuka aplikasi → **ARGVUS Projects** (GTK secara default). `--gui` dan `--tui` memilih satu antarmuka untuk satu kali jalan. `argvus projects pick` mengikuti preferensi yang sama.
+`argvus projects` membuka daftar dalam antarmuka yang dipilih di Control Center → Penampilan → Gaya Aplikasi → Antarmuka aplikasi → **ARGVUS Projects** (TUI secara default). `--gui` dan `--tui` memilih satu antarmuka untuk satu kali jalan. `argvus projects pick` mengikuti preferensi yang sama.
 
 TUI terbuka dalam jendela mengambang 1060×700. Mengetik untuk memfilter; ↑ dan ↓ memilih; Tab dan Shift+Tab berpindah antara daftar dan tombol; ← dan → berpindah antartombol; Enter menjalankan tombol yang difokus; Esc menutup. Klik dan roda mouse juga berfungsi. Panel detail menampilkan jalur, cabang Git, dan pintasan. Tombolnya **Buka** dan **Salin jalur**.
 
@@ -51,4 +51,4 @@ Membuka proyek akan membuat ulang `$XDG_RUNTIME_DIR/argvus/project-workspaces.js
 
 Peluncur utama memakai Quickshell/QML dan mesin Rust lokal untuk aplikasi, jendela, pengaturan, tindakan, proyek, host SSH, berkas, dan pintasan. Pengindeksan awalnya nonaktif; pilih folder secara eksplisit. Hanya nama dan jalur yang diindeks, bukan isi dokumen. Berkas terbaru bergantung pada catatan XDG. Berkas tersembunyi dikecualikan secara bawaan dan symlink direktori tidak diikuti.
 
-`Super + O` membuka pemilih GTK 4. **Cari berdasarkan nama atau jalur**. `↑` / `↓` · `Enter` · `Esc`
+`Super + O` membuka pemilih di antarmuka yang dipilih (TUI secara default). **Cari berdasarkan nama atau jalur**. `↑` / `↓` · `Enter` · `Esc`

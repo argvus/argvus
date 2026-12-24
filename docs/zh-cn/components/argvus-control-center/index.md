@@ -683,7 +683,7 @@ Control Center → 外观 → 应用风格 → **应用程序界面**
 argvus control-center appearance application-interfaces
 ```
 
-GTK 打开图形窗口，TUI 打开终端界面。每个应用可单独选择，下次打开时生效。
+所有应用默认为 TUI。GTK 打开图形窗口，TUI 打开终端界面。每个应用可单独选择，下次打开时生效。
 
 - ARGVUS 天气 · GTK / TUI · `argvus weather`
 

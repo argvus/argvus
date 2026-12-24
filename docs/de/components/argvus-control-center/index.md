@@ -700,7 +700,7 @@ Control Center → Erscheinungsbild → Anwendungsstil → **Anwendungsoberfläc
 argvus control-center appearance application-interfaces
 ```
 
-GTK öffnet ein grafisches Fenster. TUI öffnet eine Terminaloberfläche. Die Einstellung gilt pro Anwendung ab dem nächsten Start.
+TUI ist für alle Anwendungen der Standard. GTK öffnet ein grafisches Fenster. TUI öffnet eine Terminaloberfläche. Die Einstellung gilt pro Anwendung ab dem nächsten Start.
 
 - ARGVUS Wetter · GTK / TUI · `argvus weather`
 

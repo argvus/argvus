@@ -16,7 +16,7 @@ argvus projects pick [PROMPT]      print the path picked from the list, for othe
 ```
 ## インターフェース
 
-`argvus projects` は、Control Center → 外観 → 申請スタイル → アプリケーションのインターフェース → **ARGVUS Projects** で選択したインターフェースで一覧を開きます（既定は GTK）。`--gui` と `--tui` は、一回の実行だけ選択します。`argvus projects pick` も同じ設定に従います。
+`argvus projects` は、Control Center → 外観 → 申請スタイル → アプリケーションのインターフェース → **ARGVUS Projects** で選択したインターフェースで一覧を開きます（既定は TUI）。`--gui` と `--tui` は、一回の実行だけ選択します。`argvus projects pick` も同じ設定に従います。
 
 TUI は 1060×700 のフローティングウィンドウで開きます。入力で絞り込み、↑ と ↓ で選択、Tab と Shift+Tab で一覧とボタンを切り替え、← と → でボタンを移動、Enter で選択中のボタンを実行、Esc で閉じます。マウスのクリックとホイールも使えます。詳細パネルにはパス、Git のブランチ、ショートカットが表示されます。ボタンは **開く** と **パスをコピー** です。
 
@@ -44,4 +44,4 @@ Open project workspaces appear in the workspace row. The active project shows it
 
 メインランチャーは Quickshell/QML とローカルの Rust 検索エンジンを使用し、アプリ、ウィンドウ、設定、操作、プロジェクト、SSH ホスト、ファイル、ショートカットを検索します。索引化は初期状態で無効で、対象フォルダーの明示的な選択が必要です。名前とパスのみを索引化し、文書の内容は読み取りません。最近のファイルは XDG の履歴に依存します。隠しファイルは標準で除外し、ディレクトリーのシンボリックリンクはたどりません。
 
-`Super + O` で GTK 4 の選択画面を開きます。 **名前またはパスで検索**. `↑` / `↓` · `Enter` · `Esc`
+`Super + O` で選択中のインターフェース（既定は TUI）の選択画面を開きます。 **名前またはパスで検索**. `↑` / `↓` · `Enter` · `Esc`

@@ -19,7 +19,7 @@ argvus projects pick [PROMPT]      mostra o caminho escolhido na lista, para out
 
 ## Interface
 
-`argvus projects` abre a lista na interface escolhida em Control Center → Aparência → Estilo de Aplicação → Interfaces das aplicações → **ARGVUS Projects** (GTK por predefinição). `--gui` e `--tui` escolhem uma interface para uma única execução. `argvus projects pick` segue a mesma preferência.
+`argvus projects` abre a lista na interface escolhida em Control Center → Aparência → Estilo de Aplicação → Interfaces das aplicações → **ARGVUS Projects** (TUI por predefinição). `--gui` e `--tui` escolhem uma interface para uma única execução. `argvus projects pick` segue a mesma preferência.
 
 A TUI abre numa janela flutuante de 1060×700. Escrever filtra; ↑ e ↓ selecionam; Tab e Shift+Tab alternam entre a lista e os botões; ← e → deslocam-se entre os botões; Enter executa o botão em foco; Esc fecha. O clique e a roda do rato também funcionam. O painel de detalhes mostra o caminho, o ramo Git e o atalho. Os botões são **Abrir** e **Copiar caminho**.
 
@@ -52,4 +52,4 @@ Abrir um projeto regenera atomicamente `$XDG_RUNTIME_DIR/argvus/project-workspac
 
 O launcher principal usa Quickshell/QML com um motor local de pesquisa em Rust. Pesquisa aplicações, janelas abertas, definições, ações, projetos, hosts SSH, ficheiros e atalhos. Com a fonte ficheiros ativada, a pesquisa de ficheiros analisa automaticamente a HOME do utilizador e ignora pastas do sistema como .config e .cache. O índice fica em cache e é atualizado a pedido (ou após 15 minutos), com limites de 10.000 ficheiros e 4.000 diretórios, para que um lançador inativo não analise a HOME nem aumente a memória. Apenas nomes e caminhos são indexados, nunca o conteúdo dos documentos. Ficheiros recentes dependem do registo XDG. Ficheiros ocultos são excluídos por predefinição e ligações simbólicas de diretórios não são seguidas.
 
-`Super + O` abre o seletor GTK 4. **Pesquisar por nome ou caminho**. `↑` / `↓` · `Enter` · `Esc`
+`Super + O` abre o seletor na interface escolhida (TUI por predefinição). **Pesquisar por nome ou caminho**. `↑` / `↓` · `Enter` · `Esc`

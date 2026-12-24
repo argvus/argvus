@@ -1,7 +1,7 @@
 # ARGVUS Web Apps
 
 Open a site in a desktop window using an installed browser. Open **ARGVUS Web
-Apps** from the Launcher or run `argvus web-apps --gtk`. Use
+Apps** from the Launcher or run `argvus web-apps --gui`. Use
 `argvus web-apps --tui` for the terminal interface.
 
 Choose GTK or TUI in **Control Center → Appearance → Application Style →

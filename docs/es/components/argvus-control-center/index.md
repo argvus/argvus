@@ -686,7 +686,7 @@ Control Center → Apariencia → Estilo de aplicación → **Interfaces de apli
 argvus control-center appearance application-interfaces
 ```
 
-GTK abre una ventana gráfica. TUI abre una interfaz de terminal. La preferencia se guarda para cada aplicación y se aplica al abrirla de nuevo.
+TUI es el valor predeterminado para todas las aplicaciones. GTK abre una ventana gráfica. TUI abre una interfaz de terminal. La preferencia se guarda para cada aplicación y se aplica al abrirla de nuevo.
 
 - ARGVUS Clima · GTK / TUI · `argvus weather`
 

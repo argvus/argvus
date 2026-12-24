@@ -682,7 +682,7 @@ Control Center → 모양 → 신청 스타일 → **애플리케이션 인터�
 argvus control-center appearance application-interfaces
 ```
 
-GTK는 그래픽 창을 엽니다. TUI는 터미널 인터페이스를 엽니다. 앱마다 설정할 수 있으며 다음 실행부터 적용됩니다.
+모든 앱의 기본값은 TUI입니다. GTK는 그래픽 창을 엽니다. TUI는 터미널 인터페이스를 엽니다. 앱마다 설정할 수 있으며 다음 실행부터 적용됩니다.
 
 - ARGVUS 날씨 · GTK / TUI · `argvus weather`
 

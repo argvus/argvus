@@ -29,7 +29,7 @@ shell xem danh sách tương tự.
 
 ## Giao diện
 
-`argvus projects` mở danh sách trong giao diện được chọn tại Control Center → Diện mạo → Kiểu ứng dụng → Giao diện ứng dụng → **ARGVUS Projects** (mặc định GTK). `--gui` và `--tui` chọn một giao diện cho một lần chạy. `argvus projects pick` theo cùng tùy chọn này.
+`argvus projects` mở danh sách trong giao diện được chọn tại Control Center → Diện mạo → Kiểu ứng dụng → Giao diện ứng dụng → **ARGVUS Projects** (mặc định TUI). `--gui` và `--tui` chọn một giao diện cho một lần chạy. `argvus projects pick` theo cùng tùy chọn này.
 
 TUI mở trong cửa sổ nổi 1060×700. Gõ để lọc; ↑ và ↓ chọn; Tab và Shift+Tab chuyển giữa danh sách và các nút; ← và → di chuyển giữa các nút; Enter chạy nút đang chọn; Esc đóng. Nhấp chuột và cuộn cũng hoạt động. Bảng chi tiết hiển thị đường dẫn, nhánh Git và phím tắt. Các nút là **Mở** và **Sao chép đường dẫn**.
 
@@ -51,4 +51,4 @@ Việc mở một dự án sẽ tái tạo nguyên tử `$XDG_RUNTIME_DIR/argvus
 
 Trình khởi chạy chính dùng Quickshell/QML và công cụ Rust cục bộ để tìm ứng dụng, cửa sổ, cài đặt, thao tác, dự án, máy chủ SSH, tệp và phím tắt. Lập chỉ mục ban đầu bị tắt; cần chọn thư mục rõ ràng. Chỉ tên và đường dẫn được lập chỉ mục, không đọc nội dung tài liệu. Tệp gần đây dựa vào bản ghi XDG. Tệp ẩn bị loại trừ mặc định và không đi theo liên kết tượng trưng của thư mục.
 
-`Super + O` mở bộ chọn GTK 4. **Tìm theo tên hoặc đường dẫn**. `↑` / `↓` · `Enter` · `Esc`
+`Super + O` mở bộ chọn trong giao diện đã chọn (mặc định TUI). **Tìm theo tên hoặc đường dẫn**. `↑` / `↓` · `Enter` · `Esc`

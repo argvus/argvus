@@ -6,7 +6,7 @@ Pilih GTK atau TUI untuk Web Apps di Pusat Kontrol dengan perintah berikut.
 
 ```sh
 argvus control-center appearance web-apps
-argvus web-apps --gtk
+argvus web-apps --gui
 argvus web-apps --tui
 argvus web-apps list
 argvus web-apps create --name Example --url https://example.org

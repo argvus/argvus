@@ -2001,7 +2001,7 @@ retained Kitty's close confirmation. No active-session installation was made.
 
 ### AI Agents and Removable Devices interfaces
 
-Both preferences are under **Appearance → Application Style → Application Interfaces** and reachable from global search or the CLI appearance selectors. Each page loads its own effective preference and writes only its application field. GTK is the default.
+Both preferences are under **Appearance → Application Style → Application Interfaces** and reachable from global search or the CLI appearance selectors. Each page loads its own effective preference and writes only its application field. TUI is the default for every application.
 
 ### Application Interfaces
 

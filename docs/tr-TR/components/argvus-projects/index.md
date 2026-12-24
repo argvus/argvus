@@ -19,7 +19,7 @@ argvus projects pick [PROMPT]      print the path picked from the list, for othe
 
 ## Arayüz
 
-`argvus projects`, listeyi Control Center → Görünüm görünümü → Uygulama Style → Uygulama arayüzleri → **ARGVUS Projects** altında seçilen arayüzde açar (varsayılan GTK). `--gui` ve `--tui`, tek bir çalıştırma için arayüz seçer. `argvus projects pick` de aynı tercihi izler.
+`argvus projects`, listeyi Control Center → Görünüm görünümü → Uygulama Style → Uygulama arayüzleri → **ARGVUS Projects** altında seçilen arayüzde açar (varsayılan TUI). `--gui` ve `--tui`, tek bir çalıştırma için arayüz seçer. `argvus projects pick` de aynı tercihi izler.
 
 TUI, 1060×700 boyutunda yüzen bir pencerede açılır. Yazmak listeyi süzer; ↑ ve ↓ seçer; Tab ve Shift+Tab liste ile düğmeler arasında geçer; ← ve → düğmeler arasında hareket eder; Enter odaktaki düğmeyi çalıştırır; Esc kapatır. Fare tıklaması ve tekerleği de çalışır. Ayrıntı paneli yolu, Git dalını ve kısayolu gösterir. Düğmeler **Aç** ve **Yolu kopyala**dır.
 
@@ -51,4 +51,4 @@ Bir projenin açılması, `$XDG_RUNTIME_DIR/argvus/project-workspaces.json`'yu y
 
 Ana başlatıcı Quickshell/QML ve yerel Rust arama motoruyla uygulama, pencere, ayar, eylem, proje, SSH sunucusu, dosya ve kısayol arar. Dizinleme başlangıçta kapalıdır; klasörleri açıkça seçin. Yalnızca adlar ve yollar dizinlenir, belge içerikleri okunmaz. Son dosyalar XDG kaydına bağlıdır. Gizli dosyalar varsayılan olarak dışlanır ve dizin sembolik bağlantıları izlenmez.
 
-`Super + O` GTK 4 seçiciyi açar. **Ada veya yola göre ara**. `↑` / `↓` · `Enter` · `Esc`
+`Super + O` seçiciyi seçilen arayüzde açar (varsayılan TUI). **Ada veya yola göre ara**. `↑` / `↓` · `Enter` · `Esc`

@@ -16,7 +16,7 @@ argvus projects pick [PROMPT]      print the path picked from the list, for othe
 ```
 ## Oberfläche
 
-`argvus projects` öffnet die Liste in der Oberfläche, die unter Control Center → Erscheinungsbild → Anwendungsstil → Anwendungsoberflächen → **ARGVUS Projects** gewählt ist (standardmäßig GTK). `--gui` und `--tui` wählen eine Oberfläche für einen einzelnen Aufruf. `argvus projects pick` folgt derselben Einstellung.
+`argvus projects` öffnet die Liste in der Oberfläche, die unter Control Center → Erscheinungsbild → Anwendungsstil → Anwendungsoberflächen → **ARGVUS Projects** gewählt ist (standardmäßig TUI). `--gui` und `--tui` wählen eine Oberfläche für einen einzelnen Aufruf. `argvus projects pick` folgt derselben Einstellung.
 
 Die TUI öffnet sich in einem schwebenden Fenster von 1060×700. Tippen filtert; ↑ und ↓ wählen aus; Tab und Shift+Tab wechseln zwischen Liste und Schaltflächen; ← und → bewegen sich zwischen den Schaltflächen; Enter führt die fokussierte Schaltfläche aus; Esc schließt. Mausklick und Scrollrad funktionieren ebenfalls. Der Detailbereich zeigt den Pfad, den Git-Branch und das Kürzel. Die Schaltflächen sind **Öffnen** und **Pfad kopieren**.
 
@@ -44,4 +44,4 @@ Das Öffnen eines Projekts erzeugt `$XDG_RUNTIME_DIR/argvus/project-workspaces.j
 
 Der Hauptstarter verwendet Quickshell/QML mit einer lokalen Rust-Suche für Apps, Fenster, Einstellungen, Aktionen, Projekte, SSH-Ziele, Dateien und Tastenkürzel. Die Indizierung ist zunächst deaktiviert; Ordner müssen ausdrücklich ausgewählt werden. Nur Namen und Pfade werden indiziert, keine Dokumentinhalte. Zuletzt verwendete Dateien stammen aus dem XDG-Verzeichnis. Versteckte Dateien sind standardmäßig ausgeschlossen; Verzeichnis-Symlinks werden nicht verfolgt.
 
-`Super + O` öffnet die GTK-4-Auswahl. **Nach Name oder Pfad suchen**. `↑` / `↓` · `Enter` · `Esc`
+`Super + O` öffnet die Auswahl in der gewählten Oberfläche (standardmäßig TUI). **Nach Name oder Pfad suchen**. `↑` / `↓` · `Enter` · `Esc`

@@ -1,7 +1,7 @@
 # ARGVUS Web Apps
 
 Abra sites em janelas de aplicativo usando um navegador instalado. Abra
-**ARGVUS Web Apps** pelo Launcher ou execute `argvus web-apps --gtk`. Para a
+**ARGVUS Web Apps** pelo Launcher ou execute `argvus web-apps --gui`. Para a
 interface de terminal, execute `argvus web-apps --tui`.
 
 Selecione **Novo**, informe um nome e uma URL HTTP ou HTTPS e salve. Pesquise por

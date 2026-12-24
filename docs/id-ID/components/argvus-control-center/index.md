@@ -762,7 +762,7 @@ Control Center → Penampilan → Gaya Aplikasi → **Antarmuka aplikasi**
 argvus control-center appearance application-interfaces
 ```
 
-GTK membuka jendela grafis. TUI membuka antarmuka terminal. Preferensi disimpan per aplikasi dan berlaku saat aplikasi dibuka lagi.
+TUI adalah default untuk semua aplikasi. GTK membuka jendela grafis. TUI membuka antarmuka terminal. Preferensi disimpan per aplikasi dan berlaku saat aplikasi dibuka lagi.
 
 - ARGVUS Cuaca · GTK / TUI · `argvus weather`
 

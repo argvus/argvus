@@ -19,7 +19,7 @@ argvus projects pick [PROMPT]      print the path picked from the list, for othe
 
 ## Interface
 
-`argvus projects` opens the list in the interface chosen in **Control Center → Appearance → Application Style → Application Interfaces → ARGVUS Projects** (GTK by default). `--gui` and `--tui` choose one for a single run. `argvus projects pick` follows the same preference.
+`argvus projects` opens the list in the interface chosen in **Control Center → Appearance → Application Style → Application Interfaces → ARGVUS Projects** (TUI by default). `--gui` and `--tui` choose one for a single run. `argvus projects pick` follows the same preference.
 
 The TUI floats in a 1060×700 window. Type to filter, Up and Down select a project, Tab and Shift+Tab move between the list and the buttons, Left and Right move between buttons, and Enter runs the focused button. Esc closes it. Mouse click and wheel work too. The details panel shows the path, the Git branch when the project is a repository, and the shortcut (`Super + Ctrl + N`). The buttons are **Open** and **Copy path**.
 
@@ -49,4 +49,4 @@ Opening a project regenerates `$XDG_RUNTIME_DIR/argvus/project-workspaces.json` 
 
 The main launcher uses Quickshell/QML with a local Rust search engine. It searches applications, open windows, settings, actions, projects, SSH hosts, files and shortcuts. With the files source enabled, file search scans the user's HOME folder automatically and excludes system folders such as .config and .cache. The index is cached and refreshed on demand (or when older than 15 minutes), with bounds of 10,000 files and 4,000 directories, so an idle launcher does not scan HOME or grow memory. Only names and paths are indexed, never document contents. Recent files depend on the XDG recent-file registry. Hidden files are excluded by default, and directory symlinks are not followed.
 
-`Super + O` opens the GTK 4 picker. **Search by name or path**. `↑` / `↓` · `Enter` · `Esc`
+`Super + O` opens the picker in the chosen interface (TUI by default). **Search by name or path**. `↑` / `↓` · `Enter` · `Esc`

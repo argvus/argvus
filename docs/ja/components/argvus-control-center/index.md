@@ -691,7 +691,7 @@ Control Center → 外観 → 申請スタイル → **アプリケーション�
 argvus control-center appearance application-interfaces
 ```
 
-GTK はグラフィカルなウィンドウを開きます。TUI はターミナルで表示します。アプリごとに設定でき、次回の起動に適用されます。
+すべてのアプリの既定は TUI です。GTK はグラフィカルなウィンドウを開きます。TUI はターミナルで表示します。アプリごとに設定でき、次回の起動に適用されます。
 
 - ARGVUS 天気 · GTK / TUI · `argvus weather`
 

@@ -757,7 +757,7 @@ Control Center → Görünüm görünümü → Uygulama Style → **Uygulama ara
 argvus control-center appearance application-interfaces
 ```
 
-GTK grafik pencere açar. TUI terminal arayüzü açar. Tercih her uygulama için ayrı kaydedilir ve sonraki açılışta uygulanır.
+Tüm uygulamalar için varsayılan TUI’dir. GTK grafik pencere açar. TUI terminal arayüzü açar. Tercih her uygulama için ayrı kaydedilir ve sonraki açılışta uygulanır.
 
 - ARGVUS Hava · GTK / TUI · `argvus weather`
 

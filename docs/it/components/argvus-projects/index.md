@@ -16,7 +16,7 @@ argvus projects pick [PROMPT]      print the path picked from the list, for othe
 ```
 ## Interfaccia
 
-`argvus projects` apre l'elenco nell'interfaccia scelta in Control Center → Aspetto → Stile dell'applicazione → Interfacce delle applicazioni → **ARGVUS Projects** (GTK di default). `--gui` e `--tui` ne scelgono una per una singola esecuzione. `argvus projects pick` segue la stessa preferenza.
+`argvus projects` apre l'elenco nell'interfaccia scelta in Control Center → Aspetto → Stile dell'applicazione → Interfacce delle applicazioni → **ARGVUS Projects** (TUI di default). `--gui` e `--tui` ne scelgono una per una singola esecuzione. `argvus projects pick` segue la stessa preferenza.
 
 La TUI si apre in una finestra fluttuante di 1060×700. Digitare filtra; ↑ e ↓ selezionano; Tab e Shift+Tab passano tra elenco e pulsanti; ← e → si spostano tra i pulsanti; Invio esegue il pulsante attivo; Esc chiude. Anche clic e rotellina del mouse funzionano. Il pannello dei dettagli mostra il percorso, il branch Git e la scorciatoia. I pulsanti sono **Apri** e **Copia percorso**.
 
@@ -44,4 +44,4 @@ Aprire un progetto rigenera `$XDG_RUNTIME_DIR/argvus/project-workspaces.json` in
 
 Il lanciatore principale usa Quickshell/QML con un motore locale Rust per applicazioni, finestre, impostazioni, azioni, progetti, host SSH, file e scorciatoie. L’indicizzazione è inizialmente disattivata e richiede cartelle scelte esplicitamente. Indicizza solo nomi e percorsi, mai il contenuto. I file recenti dipendono dal registro XDG. I file nascosti sono esclusi per impostazione predefinita e i collegamenti simbolici alle cartelle non vengono seguiti.
 
-`Super + O` apre il selettore GTK 4. **Cerca per nome o percorso**. `↑` / `↓` · `Enter` · `Esc`
+`Super + O` apre il selettore nell’interfaccia scelta (TUI di default). **Cerca per nome o percorso**. `↑` / `↓` · `Enter` · `Esc`

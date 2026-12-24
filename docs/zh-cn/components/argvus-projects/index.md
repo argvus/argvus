@@ -16,7 +16,7 @@ argvus projects pick [PROMPT]      print the path picked from the list, for othe
 ```
 ## 界面
 
-`argvus projects` 会在 Control Center → 外观 → 应用风格 → 应用程序界面 → **ARGVUS Projects** 中所选的界面打开列表（默认为 GTK）。`--gui` 和 `--tui` 可为单次运行选择界面。`argvus projects pick` 也遵循同一设置。
+`argvus projects` 会在 Control Center → 外观 → 应用风格 → 应用程序界面 → **ARGVUS Projects** 中所选的界面打开列表（默认为 TUI）。`--gui` 和 `--tui` 可为单次运行选择界面。`argvus projects pick` 也遵循同一设置。
 
 TUI 在 1060×700 的浮动窗口中打开。输入可筛选；↑ 和 ↓ 选择；Tab 和 Shift+Tab 在列表与按钮之间切换；← 和 → 在按钮间移动；Enter 运行焦点按钮；Esc 关闭。鼠标点击和滚轮同样可用。详情面板显示路径、Git 分支和快捷键。按钮为**打开**和**复制路径**。
 
@@ -44,4 +44,4 @@ Open project workspaces appear in the workspace row. The active project shows it
 
 主启动器采用 Quickshell/QML 和本地 Rust 搜索引擎，可查找应用、窗口、设置、操作、项目、SSH 主机、文件和快捷键。文件索引默认关闭，需明确选择文件夹。仅索引名称和路径，不读取文档内容。最近文件来自 XDG 记录。默认排除隐藏文件，不跟随目录符号链接。
 
-`Super + O` 打开 GTK 4 选择器。 **按名称或路径搜索**. `↑` / `↓` · `Enter` · `Esc`
+`Super + O` 在所选界面（默认为 TUI）中打开选择器。 **按名称或路径搜索**. `↑` / `↓` · `Enter` · `Esc`
