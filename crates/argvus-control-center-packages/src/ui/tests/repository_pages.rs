@@ -116,12 +116,15 @@ fn text_fields_open_an_editor_that_saves_and_pastes() {
   app.page = PackagesPage::RepositoryAdd;
   press(&mut app, Item::RepoField(DraftField::ConfUrl));
   assert!(app.captures_text(), "q and ? are text in the editor");
-  for character in "https://argvus.github.io/x.conf".chars() {
+  for character in "https://argvus.orbitbits.com/x.conf".chars() {
     app.handle(KeyCode::Char(character));
   }
   app.handle(KeyCode::Enter);
   assert!(app.editor.is_none());
-  assert_eq!(app.repo_draft.conf_url, "https://argvus.github.io/x.conf");
+  assert_eq!(
+    app.repo_draft.conf_url,
+    "https://argvus.orbitbits.com/x.conf"
+  );
   assert!(row(&app.action_rows(), Item::RepoReview).is_selectable());
   app.handle(KeyCode::Tab);
   assert_eq!(app.actions.cursor(), Some(0), "Tab reaches Review and add");

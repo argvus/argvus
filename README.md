@@ -15,7 +15,7 @@
 [![Pull requests](https://img.shields.io/github/issues-pr/argvus/argvus)](https://github.com/argvus/argvus/pulls)
 [![Issues](https://img.shields.io/github/issues/argvus/argvus)](https://github.com/argvus/argvus/issues)
 [![Last commit](https://img.shields.io/github/last-commit/argvus/argvus)](https://github.com/argvus/argvus/commits/main)
-[![Docs](https://img.shields.io/badge/docs-argvus.github.io-blue)](https://argvus.github.io/docs/intro/)
+[![Docs](https://img.shields.io/badge/docs-argvus.orbitbits.com-blue)](https://argvus.orbitbits.com/docs/intro/)
 
 </div>
 
@@ -216,9 +216,9 @@ the configuration model and translations, lives in this repository (`crates/`).
 
 ## Donate to the development of ARGVUS
 
-If [ARGVUS](https://argvus.github.io) is useful to you, please consider supporting the project's development. Your contribution helps maintain the infrastructure and supports the project's ongoing maintenance and evolution—including the costs of eventually acquiring and maintaining a dedicated domain for ARGVUS.
+If [ARGVUS](https://argvus.orbitbits.com) is useful to you, please consider supporting the project's development. Your contribution helps maintain the infrastructure, including the ARGVUS domain, and supports the project's ongoing maintenance and evolution.
 
-[CLICK HERE TO DONATE](https://argvus.github.io/#support)
+[CLICK HERE TO DONATE](https://argvus.orbitbits.com/#support)
 
 <!-- | Contribution | Support |
 |:---:|:---:|

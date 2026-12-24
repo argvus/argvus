@@ -35,7 +35,7 @@ Server = https://persistent.oaistatic.com/codex-app-prod/linux/arch/$arch
 
 const ARGVUS_CONF: &str = "# argvus-key: 0123456789ABCDEF0123456789ABCDEF01234567
 [argvus]
-Server = https://argvus.github.io/packages/arch/$arch
+Server = https://argvus.orbitbits.com/packages/arch/$arch
 ";
 
 fn read_sample(path: &Path) -> Option<String> {

@@ -13,9 +13,9 @@ pub mod credits;
 pub mod donate;
 pub mod system;
 
-pub const DONATE_URL: &str = "https://argvus.github.io/#support";
-pub const ARGVUS_URL: &str = "https://argvus.github.io";
-pub const WILLIAM_CANIN_URL: &str = "https://williamcanin.github.io";
+pub const DONATE_URL: &str = "https://argvus.orbitbits.com/#support";
+pub const ARGVUS_URL: &str = "https://argvus.orbitbits.com";
+pub const WILLIAM_CANIN_URL: &str = "https://williamcanin.orbitbits.com";
 
 pub fn doc_for(app: &App, width: usize, selected: usize) -> Doc<'static> {
   match app.active_tab {
@@ -294,19 +294,19 @@ mod tests {
       Row::Spacer,
       Row::Link {
         label: "site".into(),
-        url: "https://argvus.github.io".into(),
+        url: "https://argvus.orbitbits.com".into(),
       },
       Row::Para("body".into()),
       Row::Link {
         label: "donate".into(),
-        url: "https://argvus.github.io/#support".into(),
+        url: "https://argvus.orbitbits.com/#support".into(),
       },
     ];
     let doc = simple_doc(&rows, &Theme::load(), 80, 1);
     assert_eq!(doc.actions.len(), 2);
     assert_eq!(doc.actions[0].line, 1);
     assert_eq!(doc.actions[1].line, 3);
-    assert_eq!(doc.actions[1].url, "https://argvus.github.io/#support");
+    assert_eq!(doc.actions[1].url, "https://argvus.orbitbits.com/#support");
   }
 
   #[test]
