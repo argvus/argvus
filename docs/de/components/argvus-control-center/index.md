@@ -308,6 +308,8 @@ Gruppen haben ihre eigenen Listen- und Bearbeitungsseiten, einschließlich Mitgl
 
 **Über ARGVUS** befindet sich in **Tools & Diagnostics → Über ARGVUS** (suche `about`, `hardware` oder `firmware`, oder führe `argvus control-center about` aus). Es hat fünf Registerkarten, die mit `Tab`/`Shift+Tab`, `←`/`→` oder `h`/`l` gewechselt werden: **System & Hardware**, **Über**, **Spenden**, **Credits** und **Copyright**. Die Kopfzeile zeigt den vollständigen Pfad, zum Beispiel `Tools & Diagnostics > About ARGVUS > System & Hardware`.
 
+Der Reiter **Um** listet drei Gruppen auf: **ARGVUS-Anwendungen** (mit ihren vollständigen Namen, einschließlich des optionalen ARGVUS Snake), **Terminalbefehle** (`argvus <command>`) und **Systemkomponenten**, jeweils mit einer kurzen Beschreibung, gefolgt von den Projekt- und Support-Links.
+
 **System & Hardware** ist schreibgeschützt und gruppiert die Fakten dieser Maschine in drei Abschnitte, wobei die Werte in einer Spalte ausgerichtet sind:
 
 | Abschnitt | Felder |

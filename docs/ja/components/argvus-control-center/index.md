@@ -310,6 +310,8 @@ Keys ›           the keyring, on its own page, with the search at the top
 
 **ARGVUSについて** は **ツール & 診断 → ARGVUSについて** にあります（`about`、`hardware`、`firmware` を検索するか、`argvus control-center about` を実行してください）。タブは 5 つあり、`Tab`/`Shift+Tab`、`←`/`→`、`h`/`l` で切り替えます: **システム & ハードウェア**、**概要**、**寄付**、**クレジット**、**著作権**。ヘッダーにはフルパスが表示されます（例: `Tools & Diagnostics > About ARGVUS > System & Hardware`）。
 
+**について** タブには 3 つのグループがあります: **ARGVUS アプリケーション**（正式名称で、任意の ARGVUS Snake を含む）、**ターミナルコマンド**（`argvus <command>`）、**システムコンポーネント**。それぞれに簡単な説明があり、続いてプロジェクトとサポートのリンクがあります。
+
 **システム & ハードウェア** は読み取り専用で、このマシンの情報を 3 つのセクションにまとめ、値は 1 列に揃えられています:
 
 | セクション | フィールド |

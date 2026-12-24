@@ -308,6 +308,8 @@ Les groupes ont leur propre liste et pages d'édition, y compris la gestion des 
 
 **À propos d'ARGVUS** se trouve dans **Outils & Diagnostics → À propos d'ARGVUS** (recherchez `about`, `hardware` ou `firmware`, ou exécutez `argvus control-center about`). Il possède cinq onglets, basculés avec `Tab`/`Shift+Tab`, `←`/`→` ou `h`/`l` : **Système & Matériel**, **À propos**, **Faire un don**, **Crédits** et **Droits d'auteur**. L'en-tête montre le chemin complet, par exemple `Tools & Diagnostics > About ARGVUS > System & Hardware`.
 
+L'onglet **À propos** liste trois groupes : **Applications ARGVUS** (sous leurs noms complets, y compris l'ARGVUS Snake optionnel), **Commandes de terminal** (`argvus <command>`) et **Composants du système**, chacun avec une courte description, suivis des liens du projet et de support.
+
 **Système & Matériel** est en lecture seule et regroupe les informations de cette machine en trois sections, avec les valeurs alignées dans une colonne :
 
 | Section | Champs |

@@ -308,6 +308,8 @@ I gruppi hanno le proprie pagine di elenco e di modifica, inclusa la gestione de
 
 **Informazioni su ARGVUS** si trovano in **Strumenti & Diagnostica → Informazioni su ARGVUS** (cerca `about`, `hardware` o `firmware`, oppure esegui `argvus control-center about`). Ha cinque schede, che si possono cambiare con `Tab`/`Shift+Tab`, `←`/`→` o `h`/`l`: **Sistema & Hardware**, **Informazioni**, **Dona**, **Crediti** e **Copyright**. L'intestazione mostra il percorso completo, ad esempio `Tools & Diagnostics > About ARGVUS > System & Hardware`.
 
+La scheda **Di** elenca tre gruppi: **Applicazioni ARGVUS** (con i nomi completi, incluso ARGVUS Snake, opzionale), **Comandi da terminale** (`argvus <command>`) e **Componenti di sistema**, ciascuno con una breve descrizione, seguiti dai link del progetto e di supporto.
+
 **Sistema & Hardware** è in sola lettura e raggruppa i dettagli di questa macchina in tre sezioni, con i valori allineati in una colonna:
 
 | Sezione | Campi |
