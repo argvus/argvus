@@ -695,8 +695,8 @@ Quickshell: `launcher/Theme.qml`
 
 ## এজেন্টরা / অপসারণযোগ্য ডিভাইস
 
-- Control Center → চেহারা → অ্যাপ্লিকেশনের বিন্যাস → অ্যাপ্লিকেশনের ইন্টারফেস → **এজেন্টরা** · GTK / TUI · `argvus control-center appearance ai-agents`
-- Control Center → চেহারা → অ্যাপ্লিকেশনের বিন্যাস → অ্যাপ্লিকেশনের ইন্টারফেস → **অপসারণযোগ্য ডিভাইস** · GTK / TUI · `argvus control-center appearance removable-devices`
+- Control Center → চেহারা → অ্যাপ্লিকেশনের বিন্যাস → অ্যাপ্লিকেশনের ইন্টারফেস → **ARGVUS AI Agents** · GTK / TUI · `argvus control-center appearance ai-agents`
+- Control Center → চেহারা → অ্যাপ্লিকেশনের বিন্যাস → অ্যাপ্লিকেশনের ইন্টারফেস → **ARGVUS Removable Devices** · GTK / TUI · `argvus control-center appearance removable-devices`
 - Control Center → চেহারা → অ্যাপ্লিকেশনের বিন্যাস → অ্যাপ্লিকেশনের ইন্টারফেস → **ARGVUS Projects** · GTK / TUI · `argvus control-center appearance projects`
 - Control Center → চেহারা → অ্যাপ্লিকেশনের বিন্যাস → অ্যাপ্লিকেশনের ইন্টারফেস → **ARGVUS SSH** · GTK / TUI · `argvus control-center appearance ssh`
 - Control Center → চেহারা → অ্যাপ্লিকেশনের বিন্যাস → অ্যাপ্লিকেশনের ইন্টারফেস → **ARGVUS TODO** · GTK / TUI · `argvus control-center appearance todo` (স্বতন্ত্র `argvus-todo` প্যাকেজ ইনস্টল করা থাকলেই এটি তালিকায় দেখা যায়)
@@ -713,7 +713,7 @@ argvus control-center appearance application-interfaces
 
 সব অ্যাপের ডিফল্ট TUI। GTK গ্রাফিক্যাল উইন্ডো খোলে। TUI টার্মিনালে ইন্টারফেস খোলে। পছন্দটি প্রতিটি অ্যাপের জন্য আলাদা এবং পরের বার খোলার সময় প্রয়োগ হয়।
 
-- ARGVUS আবহাওয়া · GTK / TUI · `argvus weather`
+- ARGVUS Weather · GTK / TUI · `argvus weather`
 
 থিম বা লেআউট বদলালেও সংরক্ষিত ইন্টারফেস পছন্দ অক্ষুণ্ণ থাকে।.
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`

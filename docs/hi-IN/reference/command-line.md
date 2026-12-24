@@ -203,7 +203,7 @@ Lifecycle खुला रहने पर सभी मॉनिटर पर �
 
 **ARGVUS पासवर्ड जनरेटर** · `argvus password-generator` · `Super + Shift + P` · लॉन्चर → **ARGVUS Password Generator**
 
-Control Center → दिखावट → आवेदन शैली → ऐप्लिकेशन इंटरफ़ेस → पासवर्ड जनरेटर · TUI (डिफ़ॉल्ट) / GTK
+Control Center → दिखावट → आवेदन शैली → ऐप्लिकेशन इंटरफ़ेस → ARGVUS Password Generator · TUI (डिफ़ॉल्ट) / GTK
 
 - **यादृच्छिक** · 8–100 वर्ण · अंक · चिह्न
 - **शब्द** · 3–20 भाग · बड़े अक्षर से शुरू करें · पूरे शब्द इस्तेमाल करें

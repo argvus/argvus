@@ -755,8 +755,8 @@ Quickshell: `launcher/Theme.qml`
 
 ## AIالعميلات / أجهزة نقل
 
-- Control Center → الإفادات → نموذج التطبيق → واجهات التطبيقات → **AIالعميلات** · GTK / TUI · `argvus control-center appearance ai-agents`
-- Control Center → الإفادات → نموذج التطبيق → واجهات التطبيقات → **أجهزة نقل** · GTK / TUI · `argvus control-center appearance removable-devices`
+- Control Center → الإفادات → نموذج التطبيق → واجهات التطبيقات → **ARGVUS AI Agents** · GTK / TUI · `argvus control-center appearance ai-agents`
+- Control Center → الإفادات → نموذج التطبيق → واجهات التطبيقات → **ARGVUS Removable Devices** · GTK / TUI · `argvus control-center appearance removable-devices`
 - Control Center → الإفادات → نموذج التطبيق → واجهات التطبيقات → **ARGVUS Projects** · GTK / TUI · `argvus control-center appearance projects`
 - Control Center → الإفادات → نموذج التطبيق → واجهات التطبيقات → **ARGVUS SSH** · GTK / TUI · `argvus control-center appearance ssh`
 - Control Center → الإفادات → نموذج التطبيق → واجهات التطبيقات → **ARGVUS TODO** · GTK / TUI · `argvus control-center appearance todo` (تظهر فقط عند تثبيت الحزمة المستقلة `argvus-todo`)
@@ -773,7 +773,7 @@ argvus control-center appearance application-interfaces
 
 الافتراضي لكل التطبيقات هو TUI. يفتح GTK نافذة رسومية، ويفتح TUI واجهة في الطرفية. يُحفظ التفضيل لكل تطبيق على حدة ويُطبّق عند فتحه مجددًا.
 
-- ARGVUS الطقس · GTK / TUI · `argvus weather`
+- ARGVUS Weather · GTK / TUI · `argvus weather`
 
 يحتفظ تغيير السمة أو التخطيط بتفضيلات الواجهة المحفوظة.
 

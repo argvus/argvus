@@ -209,7 +209,7 @@ Lieu · `argvus weather-location`
 
 **ARGVUS Générateur de mots de passe** · `argvus password-generator` · `Super + Shift + P` · Lanceur → **ARGVUS Password Generator**
 
-Control Center → Apparence → Style d'application → Interfaces des applications → Générateur de mots de passe · TUI (Par défaut) / GTK
+Control Center → Apparence → Style d'application → Interfaces des applications → ARGVUS Password Generator · TUI (Par défaut) / GTK
 
 - **Aléatoire** · 8–100 caractères · Chiffres · Symboles
 - **Mots** · 3–20 parties · Commencer par une majuscule · Utiliser des mots entiers

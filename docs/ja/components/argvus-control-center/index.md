@@ -675,8 +675,8 @@ Dock 設定の外観で **ARGVUS Dark** または **ARGVUS Light** を選びま�
 
 ## AIエージェント / リムーバブルデバイス
 
-- Control Center → 外観 → 申請スタイル → アプリケーションのインターフェース → **AIエージェント** · GTK / TUI · `argvus control-center appearance ai-agents`
-- Control Center → 外観 → 申請スタイル → アプリケーションのインターフェース → **リムーバブルデバイス** · GTK / TUI · `argvus control-center appearance removable-devices`
+- Control Center → 外観 → 申請スタイル → アプリケーションのインターフェース → **ARGVUS AI Agents** · GTK / TUI · `argvus control-center appearance ai-agents`
+- Control Center → 外観 → 申請スタイル → アプリケーションのインターフェース → **ARGVUS Removable Devices** · GTK / TUI · `argvus control-center appearance removable-devices`
 - Control Center → 外観 → 申請スタイル → アプリケーションのインターフェース → **ARGVUS Projects** · GTK / TUI · `argvus control-center appearance projects`
 - Control Center → 外観 → 申請スタイル → アプリケーションのインターフェース → **ARGVUS SSH** · GTK / TUI · `argvus control-center appearance ssh`
 - Control Center → 外観 → 申請スタイル → アプリケーションのインターフェース → **ARGVUS TODO** · GTK / TUI · `argvus control-center appearance todo` （独立パッケージ `argvus-todo` がインストールされている場合のみ表示されます）
@@ -693,7 +693,7 @@ argvus control-center appearance application-interfaces
 
 すべてのアプリの既定は TUI です。GTK はグラフィカルなウィンドウを開きます。TUI はターミナルで表示します。アプリごとに設定でき、次回の起動に適用されます。
 
-- ARGVUS 天気 · GTK / TUI · `argvus weather`
+- ARGVUS Weather · GTK / TUI · `argvus weather`
 
 テーマやレイアウトを変更しても、保存済みのインターフェース設定は保持されます。
 

@@ -778,14 +778,14 @@ Escolha **ARGVUS Dark** ou **ARGVUS Light** em Definições da Dock → Aparênc
 
 - Control Center → & Entrada na área de trabalho → Atalhos do Teclado → Todos os Atalhos
 - Control Center → Aparência → Barra de tarefas → Ícones → Módulos opcionais → Gerador de Palavras-passe · `/taskbar/icons/password_generator_enabled` = `true`
-- Control Center → Aparência → Estilo de Aplicação → Interfaces das aplicações → Gerador de Palavras-passe · TUI (Padrão) / GTK
+- Control Center → Aparência → Estilo de Aplicação → Interfaces das aplicações → ARGVUS Password Generator · TUI (Padrão) / GTK
 
 Alterne entre GTK e TUI diretamente na lista.
 
 ## Agentes AI / Dispositivos removíveis
 
-- Control Center → Aparência → Estilo de Aplicação → Interfaces das aplicações → **Agentes AI** · GTK / TUI · `argvus control-center appearance ai-agents`
-- Control Center → Aparência → Estilo de Aplicação → Interfaces das aplicações → **Dispositivos removíveis** · GTK / TUI · `argvus control-center appearance removable-devices`
+- Control Center → Aparência → Estilo de Aplicação → Interfaces das aplicações → **ARGVUS AI Agents** · GTK / TUI · `argvus control-center appearance ai-agents`
+- Control Center → Aparência → Estilo de Aplicação → Interfaces das aplicações → **ARGVUS Removable Devices** · GTK / TUI · `argvus control-center appearance removable-devices`
 - Control Center → Aparência → Estilo de Aplicação → Interfaces das aplicações → **ARGVUS Projects** · GTK / TUI · `argvus control-center appearance projects`
 - Control Center → Aparência → Estilo de Aplicação → Interfaces das aplicações → **ARGVUS SSH** · GTK / TUI · `argvus control-center appearance ssh`
 - Control Center → Aparência → Estilo de Aplicação → Interfaces das aplicações → **ARGVUS TODO** · GTK / TUI · `argvus control-center appearance todo` (listado apenas quando o pacote independente `argvus-todo` está instalado)
@@ -802,7 +802,7 @@ argvus control-center appearance application-interfaces
 
 TUI é a predefinição para todas as aplicações. GTK abre uma janela gráfica. TUI abre uma interface no terminal. A preferência é individual e aplica-se na próxima abertura da aplicação.
 
-- ARGVUS Tempo · GTK / TUI · `argvus weather`
+- ARGVUS Weather · GTK / TUI · `argvus weather`
 
 Alterar o tema ou a disposição mantém as preferências de interface guardadas. Em.
 

@@ -741,8 +741,8 @@ GTK ile TUI arasında doğrudan listeden geçiş yapın.
 
 ## AI Agents / Yeniden taşınma cihazları
 
-- Control Center → Görünüm görünümü → Uygulama Style → Uygulama arayüzleri → **AI Agents** · GTK / TUI · `argvus control-center appearance ai-agents`
-- Control Center → Görünüm görünümü → Uygulama Style → Uygulama arayüzleri → **Yeniden taşınma cihazları** · GTK / TUI · `argvus control-center appearance removable-devices`
+- Control Center → Görünüm görünümü → Uygulama Style → Uygulama arayüzleri → **ARGVUS AI Agents** · GTK / TUI · `argvus control-center appearance ai-agents`
+- Control Center → Görünüm görünümü → Uygulama Style → Uygulama arayüzleri → **ARGVUS Removable Devices** · GTK / TUI · `argvus control-center appearance removable-devices`
 - Control Center → Görünüm görünümü → Uygulama Style → Uygulama arayüzleri → **ARGVUS Projects** · GTK / TUI · `argvus control-center appearance projects`
 - Control Center → Görünüm görünümü → Uygulama Style → Uygulama arayüzleri → **ARGVUS SSH** · GTK / TUI · `argvus control-center appearance ssh`
 - Control Center → Görünüm görünümü → Uygulama Style → Uygulama arayüzleri → **ARGVUS TODO** · GTK / TUI · `argvus control-center appearance todo` (yalnızca bağımsız `argvus-todo` paketi kuruluysa listelenir)
@@ -759,7 +759,7 @@ argvus control-center appearance application-interfaces
 
 Tüm uygulamalar için varsayılan TUI’dir. GTK grafik pencere açar. TUI terminal arayüzü açar. Tercih her uygulama için ayrı kaydedilir ve sonraki açılışta uygulanır.
 
-- ARGVUS Hava · GTK / TUI · `argvus weather`
+- ARGVUS Weather · GTK / TUI · `argvus weather`
 
 Tema veya düzen değişiklikleri kayıtlı arayüz tercihlerini korur.
 

@@ -666,8 +666,8 @@ Quickshell: `launcher/Theme.qml`
 
 ## AI 에이전트 / 이동식 장치
 
-- Control Center → 모양 → 신청 스타일 → 애플리케이션 인터페이스 → **AI 에이전트** · GTK / TUI · `argvus control-center appearance ai-agents`
-- Control Center → 모양 → 신청 스타일 → 애플리케이션 인터페이스 → **이동식 장치** · GTK / TUI · `argvus control-center appearance removable-devices`
+- Control Center → 모양 → 신청 스타일 → 애플리케이션 인터페이스 → **ARGVUS AI Agents** · GTK / TUI · `argvus control-center appearance ai-agents`
+- Control Center → 모양 → 신청 스타일 → 애플리케이션 인터페이스 → **ARGVUS Removable Devices** · GTK / TUI · `argvus control-center appearance removable-devices`
 - Control Center → 모양 → 신청 스타일 → 애플리케이션 인터페이스 → **ARGVUS Projects** · GTK / TUI · `argvus control-center appearance projects`
 - Control Center → 모양 → 신청 스타일 → 애플리케이션 인터페이스 → **ARGVUS SSH** · GTK / TUI · `argvus control-center appearance ssh`
 - Control Center → 모양 → 신청 스타일 → 애플리케이션 인터페이스 → **ARGVUS TODO** · GTK / TUI · `argvus control-center appearance todo` (독립 패키지 `argvus-todo`가 설치된 경우에만 표시됩니다)
@@ -684,7 +684,7 @@ argvus control-center appearance application-interfaces
 
 모든 앱의 기본값은 TUI입니다. GTK는 그래픽 창을 엽니다. TUI는 터미널 인터페이스를 엽니다. 앱마다 설정할 수 있으며 다음 실행부터 적용됩니다.
 
-- ARGVUS 날씨 · GTK / TUI · `argvus weather`
+- ARGVUS Weather · GTK / TUI · `argvus weather`
 
 테마나 레이아웃을 변경해도 저장된 인터페이스 설정은 유지됩니다.
 

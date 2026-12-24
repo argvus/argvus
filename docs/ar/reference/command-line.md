@@ -208,7 +208,7 @@ argvus setup --copy <app> --dry-run
 
 **ARGVUS مولّد كلمات المرور** · `argvus password-generator` · `Super + Shift + P` · قاذفة → **ARGVUS Password Generator**
 
-Control Center → الإفادات → نموذج التطبيق → واجهات التطبيقات → مولّد كلمات المرور · TUI (التقصير) / GTK
+Control Center → الإفادات → نموذج التطبيق → واجهات التطبيقات → ARGVUS Password Generator · TUI (التقصير) / GTK
 
 - **عشوائي** · 8–100 المحارف · الأرقام · الرموز
 - **كلمات** · 3–20 المقاطع · البدء بحرف كبير · استخدام كلمات كاملة

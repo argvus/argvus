@@ -208,7 +208,7 @@ Lokasi · `argvus weather-location`
 
 **ARGVUS Pembuat Kata Sandi** · `argvus password-generator` · `Super + Shift + P` · Peluncur → **ARGVUS Password Generator**
 
-Control Center → Penampilan → Gaya Aplikasi → Antarmuka aplikasi → Pembuat Kata Sandi · TUI (Baku) / GTK
+Control Center → Penampilan → Gaya Aplikasi → Antarmuka aplikasi → ARGVUS Password Generator · TUI (Baku) / GTK
 
 - **Acak** · 8–100 karakter · Angka · Simbol
 - **Kata** · 3–20 bagian · Mulai dengan huruf kapital · Gunakan kata lengkap

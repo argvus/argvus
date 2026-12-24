@@ -210,7 +210,7 @@ Konum Location · `argvus weather-location`
 
 **ARGVUS Parola Üretici** · `argvus password-generator` · `Super + Shift + P` · Launcher → **ARGVUS Password Generator**
 
-Control Center → Görünüm görünümü → Uygulama Style → Uygulama arayüzleri → Parola Üretici · TUI (Varsayılan olarak) / GTK
+Control Center → Görünüm görünümü → Uygulama Style → Uygulama arayüzleri → ARGVUS Password Generator · TUI (Varsayılan olarak) / GTK
 
 - **Rastgele** · 8–100 karakterler · Sayılar · Simgeler
 - **Kelimeler** · 3–20 parçalar · Büyük harfle başla · Tam kelimeler kullan

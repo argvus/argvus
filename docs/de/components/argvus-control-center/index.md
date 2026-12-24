@@ -684,8 +684,8 @@ Wechseln Sie direkt in der Liste zwischen GTK und TUI.
 
 ## KI-Agenten / Wechselbare Geräte
 
-- Control Center → Erscheinungsbild → Anwendungsstil → Anwendungsoberflächen → **KI-Agenten** · GTK / TUI · `argvus control-center appearance ai-agents`
-- Control Center → Erscheinungsbild → Anwendungsstil → Anwendungsoberflächen → **Wechselbare Geräte** · GTK / TUI · `argvus control-center appearance removable-devices`
+- Control Center → Erscheinungsbild → Anwendungsstil → Anwendungsoberflächen → **ARGVUS AI Agents** · GTK / TUI · `argvus control-center appearance ai-agents`
+- Control Center → Erscheinungsbild → Anwendungsstil → Anwendungsoberflächen → **ARGVUS Removable Devices** · GTK / TUI · `argvus control-center appearance removable-devices`
 - Control Center → Erscheinungsbild → Anwendungsstil → Anwendungsoberflächen → **ARGVUS Projects** · GTK / TUI · `argvus control-center appearance projects`
 - Control Center → Erscheinungsbild → Anwendungsstil → Anwendungsoberflächen → **ARGVUS SSH** · GTK / TUI · `argvus control-center appearance ssh`
 - Control Center → Erscheinungsbild → Anwendungsstil → Anwendungsoberflächen → **ARGVUS TODO** · GTK / TUI · `argvus control-center appearance todo` (nur sichtbar, wenn das eigenständige Paket `argvus-todo` installiert ist)
@@ -702,7 +702,7 @@ argvus control-center appearance application-interfaces
 
 TUI ist für alle Anwendungen der Standard. GTK öffnet ein grafisches Fenster. TUI öffnet eine Terminaloberfläche. Die Einstellung gilt pro Anwendung ab dem nächsten Start.
 
-- ARGVUS Wetter · GTK / TUI · `argvus weather`
+- ARGVUS Weather · GTK / TUI · `argvus weather`
 
 Ein Wechsel des Themas oder Layouts erhält die gespeicherten Oberflächeneinstellungen.
 

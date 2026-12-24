@@ -667,8 +667,8 @@ Quickshell: `launcher/Theme.qml`
 
 ## ИИ-агенты / Съемные устройства
 
-- Control Center → Внешний вид → Стиль приложения → Интерфейсы приложений → **ИИ-агенты** · GTK / TUI · `argvus control-center appearance ai-agents`
-- Control Center → Внешний вид → Стиль приложения → Интерфейсы приложений → **Съемные устройства** · GTK / TUI · `argvus control-center appearance removable-devices`
+- Control Center → Внешний вид → Стиль приложения → Интерфейсы приложений → **ARGVUS AI Agents** · GTK / TUI · `argvus control-center appearance ai-agents`
+- Control Center → Внешний вид → Стиль приложения → Интерфейсы приложений → **ARGVUS Removable Devices** · GTK / TUI · `argvus control-center appearance removable-devices`
 - Control Center → Внешний вид → Стиль приложения → Интерфейсы приложений → **ARGVUS Projects** · GTK / TUI · `argvus control-center appearance projects`
 - Control Center → Внешний вид → Стиль приложения → Интерфейсы приложений → **ARGVUS SSH** · GTK / TUI · `argvus control-center appearance ssh`
 - Control Center → Внешний вид → Стиль приложения → Интерфейсы приложений → **ARGVUS TODO** · GTK / TUI · `argvus control-center appearance todo` (показывается только при установленном независимом пакете `argvus-todo`)
@@ -685,7 +685,7 @@ argvus control-center appearance application-interfaces
 
 По умолчанию для всех приложений выбран TUI. GTK открывает графическое окно. TUI открывает интерфейс в терминале. Настройка сохраняется для каждого приложения и действует при следующем запуске.
 
-- ARGVUS Погода · GTK / TUI · `argvus weather`
+- ARGVUS Weather · GTK / TUI · `argvus weather`
 
 Смена темы или раскладки сохраняет настройки интерфейса.
 

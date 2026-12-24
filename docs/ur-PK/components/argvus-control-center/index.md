@@ -690,8 +690,8 @@ Quickshell: `launcher/Theme.qml`
 
 ## %000 جینز ایجنٹ / محفوظ ڈیوائس
 
-- Control Center → غیر متصل → جگہ → ایپلی کیشن انٹرفیس → **%000 جینز ایجنٹ** · GTK / TUI · `argvus control-center appearance ai-agents`
-- Control Center → غیر متصل → جگہ → ایپلی کیشن انٹرفیس → **محفوظ ڈیوائس** · GTK / TUI · `argvus control-center appearance removable-devices`
+- Control Center → غیر متصل → جگہ → ایپلی کیشن انٹرفیس → **ARGVUS AI Agents** · GTK / TUI · `argvus control-center appearance ai-agents`
+- Control Center → غیر متصل → جگہ → ایپلی کیشن انٹرفیس → **ARGVUS Removable Devices** · GTK / TUI · `argvus control-center appearance removable-devices`
 - Control Center → غیر متصل → جگہ → ایپلی کیشن انٹرفیس → **ARGVUS Projects** · GTK / TUI · `argvus control-center appearance projects`
 - Control Center → غیر متصل → جگہ → ایپلی کیشن انٹرفیس → **ARGVUS SSH** · GTK / TUI · `argvus control-center appearance ssh`
 - Control Center → غیر متصل → جگہ → ایپلی کیشن انٹرفیس → **ARGVUS TODO** · GTK / TUI · `argvus control-center appearance todo` (صرف اس وقت درج ہوتا ہے جب آزاد پیکج `argvus-todo` انسٹال ہو)
@@ -708,7 +708,7 @@ argvus control-center appearance application-interfaces
 
 تمام ایپس کے لیے ڈیفالٹ TUI ہے۔ GTK گرافیکل ونڈو کھولتا ہے۔ TUI ٹرمینل انٹرفیس کھولتا ہے۔ ہر ایپ کی ترجیح الگ محفوظ ہوتی ہے اور اگلی بار کھولنے پر لاگو ہوتی ہے۔
 
-- ARGVUS موسم · GTK / TUI · `argvus weather`
+- ARGVUS Weather · GTK / TUI · `argvus weather`
 
 تھیم یا لے آؤٹ بدلنے سے محفوظ انٹرفیس ترجیحات برقرار رہتی ہیں۔.
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`

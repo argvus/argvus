@@ -207,7 +207,7 @@ Ubicación · `argvus weather-location`
 
 **ARGVUS Generador de contraseñas** · `argvus password-generator` · `Super + Shift + P` · Lanzacohetes → **ARGVUS Password Generator**
 
-Control Center → Apariencia → Estilo de aplicación → Interfaces de aplicaciones → Generador de contraseñas · TUI (Predeterminado) / GTK
+Control Center → Apariencia → Estilo de aplicación → Interfaces de aplicaciones → ARGVUS Password Generator · TUI (Predeterminado) / GTK
 
 - **Aleatoria** · 8–100 caracteres · Números · Símbolos
 - **Palabras** · 3–20 partes · Empezar con mayúscula · Usar palabras completas

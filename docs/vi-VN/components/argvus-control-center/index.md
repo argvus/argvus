@@ -746,8 +746,8 @@ Chuyển giữa GTK và TUI ngay trong danh sách.
 
 ## Đặc vụ / Thiết bị gỡ bỏ được
 
-- Control Center → Diện mạo → Kiểu ứng dụng → Giao diện ứng dụng → **Đặc vụ** · GTK / TUI · `argvus control-center appearance ai-agents`
-- Control Center → Diện mạo → Kiểu ứng dụng → Giao diện ứng dụng → **Thiết bị gỡ bỏ được** · GTK / TUI · `argvus control-center appearance removable-devices`
+- Control Center → Diện mạo → Kiểu ứng dụng → Giao diện ứng dụng → **ARGVUS AI Agents** · GTK / TUI · `argvus control-center appearance ai-agents`
+- Control Center → Diện mạo → Kiểu ứng dụng → Giao diện ứng dụng → **ARGVUS Removable Devices** · GTK / TUI · `argvus control-center appearance removable-devices`
 - Control Center → Diện mạo → Kiểu ứng dụng → Giao diện ứng dụng → **ARGVUS Projects** · GTK / TUI · `argvus control-center appearance projects`
 - Control Center → Diện mạo → Kiểu ứng dụng → Giao diện ứng dụng → **ARGVUS SSH** · GTK / TUI · `argvus control-center appearance ssh`
 - Control Center → Diện mạo → Kiểu ứng dụng → Giao diện ứng dụng → **ARGVUS TODO** · GTK / TUI · `argvus control-center appearance todo` (chỉ hiển thị khi gói độc lập `argvus-todo` đã được cài đặt)
@@ -764,7 +764,7 @@ argvus control-center appearance application-interfaces
 
 TUI là mặc định cho mọi ứng dụng. GTK mở cửa sổ đồ họa. TUI mở giao diện trong thiết bị đầu cuối. Tùy chọn được lưu riêng cho từng ứng dụng và áp dụng từ lần mở sau.
 
-- ARGVUS Comment · GTK / TUI · `argvus weather`
+- ARGVUS Weather · GTK / TUI · `argvus weather`
 
 Đổi chủ đề hoặc bố cục vẫn giữ tùy chọn giao diện đã lưu. Trong.
 

@@ -214,7 +214,7 @@ Local · `argvus weather-location`
 
 **ARGVUS Gerador de Senhas** · `argvus password-generator` · `Super + Shift + P` · Lançador → **ARGVUS Password Generator**
 
-Control Center → Aparência → Estilo dos aplicativos → Interfaces dos aplicativos → Gerador de Senhas · TUI (Padrão) / GTK
+Control Center → Aparência → Estilo dos aplicativos → Interfaces dos aplicativos → ARGVUS Password Generator · TUI (Padrão) / GTK
 
 - **Aleatória** · 8–100 caracteres · Números · Símbolos
 - **Palavras** · 3–20 partes · Iniciar com maiúscula · Usar palavras completas

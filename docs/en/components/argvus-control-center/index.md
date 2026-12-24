@@ -771,14 +771,14 @@ Choose **ARGVUS Dark** or **ARGVUS Light** under Dock Settings → Appearance. B
 
 - Control Center → Desktop & Input → Keyboard Shortcuts → All Shortcuts
 - Control Center → Appearance → Taskbar → Icons → Optional modules → Password Generator · `/taskbar/icons/password_generator_enabled` = `true`
-- Control Center → Appearance → Application Style → Application Interfaces → Password Generator · TUI (Default) / GTK
+- Control Center → Appearance → Application Style → Application Interfaces → ARGVUS Password Generator · TUI (Default) / GTK
 
 Switch between GTK and TUI directly in the list.
 
 ## AI Agents / Removable devices
 
-- Control Center → Appearance → Application Style → Application Interfaces → **AI Agents** · GTK / TUI · `argvus control-center appearance ai-agents`
-- Control Center → Appearance → Application Style → Application Interfaces → **Removable devices** · GTK / TUI · `argvus control-center appearance removable-devices`
+- Control Center → Appearance → Application Style → Application Interfaces → **ARGVUS AI Agents** · GTK / TUI · `argvus control-center appearance ai-agents`
+- Control Center → Appearance → Application Style → Application Interfaces → **ARGVUS Removable Devices** · GTK / TUI · `argvus control-center appearance removable-devices`
 - Control Center → Appearance → Application Style → Application Interfaces → **ARGVUS Projects** · GTK / TUI · `argvus control-center appearance projects`
 - Control Center → Appearance → Application Style → Application Interfaces → **ARGVUS SSH** · GTK / TUI · `argvus control-center appearance ssh`
 - Control Center → Appearance → Application Style → Application Interfaces → **ARGVUS TODO** · GTK / TUI · `argvus control-center appearance todo` (listed only when the independent `argvus-todo` package is installed)

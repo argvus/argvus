@@ -214,7 +214,7 @@ Location · `argvus weather-location`
 
 **ARGVUS Password Generator** · `argvus password-generator` · `Super + Shift + P` · Launcher → **ARGVUS Password Generator**
 
-Control Center → Appearance → Application Style → Application Interfaces → Password Generator · TUI (Default) / GTK
+Control Center → Appearance → Application Style → Application Interfaces → ARGVUS Password Generator · TUI (Default) / GTK
 
 - **Random** · 8–100 characters · Numbers · Symbols
 - **Words** · 3–20 parts · Start with a capital letter · Use full words

@@ -209,7 +209,7 @@ Ort · `argvus weather-location`
 
 **ARGVUS Passwortgenerator** · `argvus password-generator` · `Super + Shift + P` · Launcher → **ARGVUS Password Generator**
 
-Control Center → Erscheinungsbild → Anwendungsstil → Anwendungsoberflächen → Passwortgenerator · TUI (Standard) / GTK
+Control Center → Erscheinungsbild → Anwendungsstil → Anwendungsoberflächen → ARGVUS Password Generator · TUI (Standard) / GTK
 
 - **Zufällig** · 8–100 zeichen · Ziffern · Sonderzeichen
 - **Wörter** · 3–20 teile · Mit einem Großbuchstaben beginnen · Ganze Wörter verwenden

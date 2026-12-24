@@ -667,8 +667,8 @@ Quickshell: `launcher/Theme.qml`
 
 ## AI 代理 / 可移动设备
 
-- Control Center → 外观 → 应用风格 → 应用程序界面 → **AI 代理** · GTK / TUI · `argvus control-center appearance ai-agents`
-- Control Center → 外观 → 应用风格 → 应用程序界面 → **可移动设备** · GTK / TUI · `argvus control-center appearance removable-devices`
+- Control Center → 外观 → 应用风格 → 应用程序界面 → **ARGVUS AI Agents** · GTK / TUI · `argvus control-center appearance ai-agents`
+- Control Center → 外观 → 应用风格 → 应用程序界面 → **ARGVUS Removable Devices** · GTK / TUI · `argvus control-center appearance removable-devices`
 - Control Center → 外观 → 应用风格 → 应用程序界面 → **ARGVUS Projects** · GTK / TUI · `argvus control-center appearance projects`
 - Control Center → 外观 → 应用风格 → 应用程序界面 → **ARGVUS SSH** · GTK / TUI · `argvus control-center appearance ssh`
 - Control Center → 外观 → 应用风格 → 应用程序界面 → **ARGVUS TODO** · GTK / TUI · `argvus control-center appearance todo` （仅在安装了独立包 `argvus-todo` 时显示）
@@ -685,7 +685,7 @@ argvus control-center appearance application-interfaces
 
 所有应用默认为 TUI。GTK 打开图形窗口，TUI 打开终端界面。每个应用可单独选择，下次打开时生效。
 
-- ARGVUS 天气 · GTK / TUI · `argvus weather`
+- ARGVUS Weather · GTK / TUI · `argvus weather`
 
 切换主题或布局会保留已保存的界面偏好。使用.
 

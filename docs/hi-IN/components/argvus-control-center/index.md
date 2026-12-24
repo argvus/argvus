@@ -741,8 +741,8 @@ Quickshell: `launcher/Theme.qml`
 
 ## AI एजेंट / हटाने योग्य उपकरण
 
-- Control Center → दिखावट → आवेदन शैली → ऐप्लिकेशन इंटरफ़ेस → **AI एजेंट** · GTK / TUI · `argvus control-center appearance ai-agents`
-- Control Center → दिखावट → आवेदन शैली → ऐप्लिकेशन इंटरफ़ेस → **हटाने योग्य उपकरण** · GTK / TUI · `argvus control-center appearance removable-devices`
+- Control Center → दिखावट → आवेदन शैली → ऐप्लिकेशन इंटरफ़ेस → **ARGVUS AI Agents** · GTK / TUI · `argvus control-center appearance ai-agents`
+- Control Center → दिखावट → आवेदन शैली → ऐप्लिकेशन इंटरफ़ेस → **ARGVUS Removable Devices** · GTK / TUI · `argvus control-center appearance removable-devices`
 - Control Center → दिखावट → आवेदन शैली → ऐप्लिकेशन इंटरफ़ेस → **ARGVUS Projects** · GTK / TUI · `argvus control-center appearance projects`
 - Control Center → दिखावट → आवेदन शैली → ऐप्लिकेशन इंटरफ़ेस → **ARGVUS SSH** · GTK / TUI · `argvus control-center appearance ssh`
 - Control Center → दिखावट → आवेदन शैली → ऐप्लिकेशन इंटरफ़ेस → **ARGVUS TODO** · GTK / TUI · `argvus control-center appearance todo` (केवल तभी सूचीबद्ध होता है जब स्वतंत्र `argvus-todo` पैकेज इंस्टॉल हो)
@@ -759,7 +759,7 @@ argvus control-center appearance application-interfaces
 
 सभी ऐप्स के लिए डिफ़ॉल्ट TUI है। GTK ग्राफ़िकल विंडो खोलता है। TUI टर्मिनल इंटरफ़ेस खोलता है। हर ऐप की पसंद अलग सहेजी जाती है और अगली बार खोलने पर लागू होती है।
 
-- ARGVUS मौसम · GTK / TUI · `argvus weather`
+- ARGVUS Weather · GTK / TUI · `argvus weather`
 
 थीम या लेआउट बदलने पर सहेजी गई इंटरफ़ेस प्राथमिकताएँ बनी रहती हैं।.
 - ARGVUS Snippets · GTK / TUI · `argvus snippets --tui` / `argvus snippets --gui`

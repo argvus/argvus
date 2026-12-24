@@ -746,8 +746,8 @@ Beralih antara GTK dan TUI langsung dari daftar.
 
 ## Agen / Perangkat yang dapat dilepas
 
-- Control Center → Penampilan → Gaya Aplikasi → Antarmuka aplikasi → **Agen** · GTK / TUI · `argvus control-center appearance ai-agents`
-- Control Center → Penampilan → Gaya Aplikasi → Antarmuka aplikasi → **Perangkat yang dapat dilepas** · GTK / TUI · `argvus control-center appearance removable-devices`
+- Control Center → Penampilan → Gaya Aplikasi → Antarmuka aplikasi → **ARGVUS AI Agents** · GTK / TUI · `argvus control-center appearance ai-agents`
+- Control Center → Penampilan → Gaya Aplikasi → Antarmuka aplikasi → **ARGVUS Removable Devices** · GTK / TUI · `argvus control-center appearance removable-devices`
 - Control Center → Penampilan → Gaya Aplikasi → Antarmuka aplikasi → **ARGVUS Projects** · GTK / TUI · `argvus control-center appearance projects`
 - Control Center → Penampilan → Gaya Aplikasi → Antarmuka aplikasi → **ARGVUS SSH** · GTK / TUI · `argvus control-center appearance ssh`
 - Control Center → Penampilan → Gaya Aplikasi → Antarmuka aplikasi → **ARGVUS TODO** · GTK / TUI · `argvus control-center appearance todo` (hanya tercantum saat paket mandiri `argvus-todo` terpasang)
@@ -764,7 +764,7 @@ argvus control-center appearance application-interfaces
 
 TUI adalah default untuk semua aplikasi. GTK membuka jendela grafis. TUI membuka antarmuka terminal. Preferensi disimpan per aplikasi dan berlaku saat aplikasi dibuka lagi.
 
-- ARGVUS Cuaca · GTK / TUI · `argvus weather`
+- ARGVUS Weather · GTK / TUI · `argvus weather`
 
 Mengganti tema atau tata letak mempertahankan preferensi antarmuka. Dalam.
 
