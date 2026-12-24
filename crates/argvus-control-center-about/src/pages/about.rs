@@ -1,4 +1,4 @@
-//! About ARGVUS page: the desktop modules grouped by area.
+//! About ARGVUS page: applications, terminal commands and system components.
 use crate::app::App;
 use crate::i18n::tr;
 
@@ -73,11 +73,193 @@ fn kv_row(lang: crate::i18n::Lang, key: &str, value: String) -> Row {
   }
 }
 
-pub fn groups() -> [Group; 4] {
+pub fn groups() -> [Group; 3] {
   [
     Group {
-      key: "control_center.about_core",
+      key: "control_center.about_apps",
       modules: &[
+        Module {
+          name: "ARGVUS Control Center",
+          key: "control_center.about_app_control_center",
+        },
+        Module {
+          name: "ARGVUS AI Agents",
+          key: "control_center.about_app_ai_agents",
+        },
+        Module {
+          name: "ARGVUS Password Generator",
+          key: "control_center.about_app_password_generator",
+        },
+        Module {
+          name: "ARGVUS Emoji",
+          key: "control_center.about_app_emoji",
+        },
+        Module {
+          name: "ARGVUS Removable Devices",
+          key: "control_center.about_app_removable_devices",
+        },
+        Module {
+          name: "ARGVUS Weather",
+          key: "control_center.about_app_weather",
+        },
+        Module {
+          name: "ARGVUS TODO",
+          key: "control_center.about_app_todo",
+        },
+        Module {
+          name: "ARGVUS Disk Usage Analyzer",
+          key: "control_center.about_app_disk_usage",
+        },
+        Module {
+          name: "ARGVUS Launcher",
+          key: "control_center.launcher_search",
+        },
+        Module {
+          name: "ARGVUS Web Apps",
+          key: "control_center.about_app_web_apps",
+        },
+        Module {
+          name: "ARGVUS Calculator",
+          key: "control_center.about_app_calculator",
+        },
+        Module {
+          name: "ARGVUS Backup",
+          key: "control_center.about_app_backup",
+        },
+        Module {
+          name: "ARGVUS Clipboard",
+          key: "control_center.about_app_clipboard",
+        },
+        Module {
+          name: "ARGVUS Ferret",
+          key: "control_center.about_app_ferret",
+        },
+        Module {
+          name: "ARGVUS Clock",
+          key: "control_center.about_app_clock",
+        },
+        Module {
+          name: "ARGVUS Connect",
+          key: "control_center.about_app_connect",
+        },
+        Module {
+          name: "ARGVUS Focus",
+          key: "control_center.about_app_focus",
+        },
+        Module {
+          name: "ARGVUS Layout Mode",
+          key: "control_center.about_app_layout_mode",
+        },
+        Module {
+          name: "ARGVUS Wallpapers",
+          key: "control_center.about_app_wallpapers",
+        },
+        Module {
+          name: "ARGVUS Theme Selector",
+          key: "control_center.about_app_theme_selector",
+        },
+        Module {
+          name: "ARGVUS System Monitor",
+          key: "control_center.about_app_system_monitor",
+        },
+        Module {
+          name: "ARGVUS Snake",
+          key: "control_center.about_app_snake",
+        },
+      ],
+    },
+    Group {
+      key: "control_center.about_terminal_commands",
+      modules: &[
+        Module {
+          name: "argvus update",
+          key: "control_center.about_cli_update",
+        },
+        Module {
+          name: "argvus welcome",
+          key: "control_center.about_cli_welcome",
+        },
+        Module {
+          name: "argvus config",
+          key: "control_center.about_cli_config",
+        },
+        Module {
+          name: "argvus theme",
+          key: "control_center.about_cli_theme",
+        },
+        Module {
+          name: "argvus terminal",
+          key: "control_center.about_cli_terminal",
+        },
+        Module {
+          name: "argvus projects",
+          key: "control_center.about_cli_projects",
+        },
+        Module {
+          name: "argvus ssh",
+          key: "control_center.about_cli_ssh",
+        },
+        Module {
+          name: "argvus keys",
+          key: "control_center.about_cli_keys",
+        },
+        Module {
+          name: "argvus gpg",
+          key: "control_center.about_cli_gpg",
+        },
+        Module {
+          name: "argvus git",
+          key: "control_center.about_cli_git",
+        },
+        Module {
+          name: "argvus snippets",
+          key: "control_center.about_cli_snippets",
+        },
+        Module {
+          name: "argvus firewall",
+          key: "control_center.about_cli_firewall",
+        },
+        Module {
+          name: "argvus sensors",
+          key: "control_center.about_cli_sensors",
+        },
+        Module {
+          name: "argvus networkctl",
+          key: "control_center.about_cli_networkctl",
+        },
+        Module {
+          name: "argvus bluetoothctl",
+          key: "control_center.about_cli_bluetoothctl",
+        },
+        Module {
+          name: "argvus displayctl",
+          key: "control_center.about_cli_displayctl",
+        },
+        Module {
+          name: "argvus ocr",
+          key: "control_center.about_cli_ocr",
+        },
+        Module {
+          name: "argvus dictation",
+          key: "control_center.about_cli_dictation",
+        },
+        Module {
+          name: "argvus screen-reader",
+          key: "control_center.about_cli_screen_reader",
+        },
+        Module {
+          name: "argvus accessibility",
+          key: "control_center.about_cli_accessibility",
+        },
+      ],
+    },
+    Group {
+      key: "control_center.about_system_components",
+      modules: &[
+        Module {
+          name: "argvus",
+          key: "control_center.about_master_package_command_and_shared_runtime",
+        },
         Module {
           name: "argvus-session",
           key: "control_center.about_session_lifecycle_targets_and_hyprland_integration",
@@ -91,33 +273,12 @@ pub fn groups() -> [Group; 4] {
           key: "control_center.about_wayland_portals_dbus_and_integration_preferences",
         },
         Module {
-          name: "argvus",
-          key: "control_center.about_master_package_command_and_shared_runtime",
-        },
-      ],
-    },
-    Group {
-      key: "control_center.about_shell_and_desktop",
-      modules: &[
-        Module {
-          name: "argvus-launcher",
-          key: "control_center.launcher_search",
-        },
-        Module {
-          name: "argvus-control-panel",
-          key: "control_center.about_quickshell_sidebar_control_panel_and_its_themes",
+          name: "argvus-shell",
+          key: "control_center.about_component_shell",
         },
         Module {
           name: "argvus-appearance",
           key: "control_center.about_themes_fonts_wallpapers_and_visual_integration",
-        },
-        Module {
-          name: "argvus taskbar-calendar",
-          key: "control_center.about_calendar_and_taskbar_popup_integration",
-        },
-        Module {
-          name: "argvus removable-devices",
-          key: "control_center.about_removable_device_and_storage_module",
         },
         Module {
           name: "argvus greeter",
@@ -127,35 +288,25 @@ pub fn groups() -> [Group; 4] {
           name: "argvus-lock",
           key: "control_center.about_screen_locking_and_lock_screen_themes",
         },
-      ],
-    },
-    Group {
-      key: "control_center.about_configuration",
-      modules: &[
         Module {
-          name: "argvus control-center",
-          key: "control_center.about_argvus_control_center_including_fonts_and_default_applications",
+          name: "argvus-display",
+          key: "control_center.about_monitor_and_layout_management",
+        },
+        Module {
+          name: "argvus-power",
+          key: "control_center.about_power_menu_idle_and_session_actions",
+        },
+        Module {
+          name: "argvus network",
+          key: "control_center.about_networkmanager_wi_fi_and_bluetooth",
         },
         Module {
           name: "argvus accounts",
           key: "control_center.about_account_and_user_settings",
         },
         Module {
-          name: "argvus-display",
-          key: "control_center.about_monitor_and_layout_management",
-        },
-      ],
-    },
-    Group {
-      key: "control_center.about_services_and_power",
-      modules: &[
-        Module {
-          name: "argvus network",
-          key: "control_center.about_networkmanager_wi_fi_and_bluetooth",
-        },
-        Module {
-          name: "argvus-power",
-          key: "control_center.about_power_menu_idle_and_session_actions",
+          name: "argvus-notifications",
+          key: "control_center.about_component_notifications",
         },
       ],
     },
@@ -177,6 +328,8 @@ mod tests {
     let text = doc.lines.iter().map(|l| l.to_string()).collect::<String>();
     assert!(text.contains("argvus-session"));
     assert!(text.contains("argvus-portal"));
+    assert!(text.contains("ARGVUS Disk Usage Analyzer"));
+    assert!(text.contains("argvus screen-reader"));
   }
 
   #[test]
@@ -213,15 +366,26 @@ mod tests {
       .flat_map(|group| group.modules.iter())
       .map(|module| module.name)
       .collect::<Vec<_>>();
-    assert_eq!(names.len(), 16);
+    assert_eq!(names.len(), 55);
     assert!(names.contains(&"argvus"));
-    assert!(names.contains(&"argvus removable-devices"));
+    assert!(names.contains(&"argvus-shell"));
+    assert!(names.contains(&"ARGVUS Removable Devices"));
     assert!(
       !names
         .iter()
-        .any(|name| name.contains("argvus-taskbar-calendar")
-          || name.contains("argvus-removable-devices")
-          || name.contains("argvus-about"))
+        .any(|name| name.contains("control-panel") || name.contains("taskbar-calendar"))
     );
+  }
+
+  #[test]
+  fn every_module_description_is_translated() {
+    use crate::i18n::Lang;
+    let lang = Lang::for_locale("en-US");
+    for group in groups() {
+      assert_ne!(tr(lang, group.key), group.key);
+      for module in group.modules {
+        assert_ne!(tr(lang, module.key), module.key, "{}", module.name);
+      }
+    }
   }
 }
