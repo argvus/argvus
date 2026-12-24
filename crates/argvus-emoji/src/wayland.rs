@@ -2,7 +2,7 @@
 use argvus_config_core::hyprland_ipc;
 use serde_json::Value;
 use std::{
-  env, fs, io,
+  env, fs,
   path::PathBuf,
   process::Command,
   thread,
@@ -141,7 +141,7 @@ impl PasteShortcut {
 
 pub fn deliver(sequence: &str, insert: bool, target: Option<&str>) -> Result<(), &'static str> {
   if !insert {
-    return run("wl-copy", sequence).map_err(|_| "copy_error");
+    return argvus_tui::clipboard::copy(sequence).map_err(|_| "copy_error");
   }
   let target = target
     .filter(|address| valid_address(address))
@@ -211,15 +211,6 @@ fn send_with_wtype(shortcut: PasteShortcut) -> Result<(), &'static str> {
     }
   }
   if sent { Ok(()) } else { Err("insert_error") }
-}
-
-fn run(program: &str, sequence: &str) -> io::Result<()> {
-  let status = Command::new(program).args(["--", sequence]).status()?;
-  if status.success() {
-    Ok(())
-  } else {
-    Err(io::Error::other(status.to_string()))
-  }
 }
 
 fn suppression_stamp() -> Option<(PathBuf, String)> {
