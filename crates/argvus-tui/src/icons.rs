@@ -419,6 +419,20 @@ pub const HELP: &str = "\u{f0625}";
 pub const WINDOW: &str = "\u{f0614}";
 /// Nerd Fonts: nf-md-desktop-tower-monitor
 pub const VIRTUAL_MACHINE: &str = "\u{f0aab}";
+/// Nerd Fonts: nf-md-paw
+pub const PAW: &str = "\u{f03e9}";
+/// Nerd Fonts: nf-md-hexagon-outline
+pub const HEXAGON: &str = "\u{f02d9}";
+/// Nerd Fonts: nf-md-creation
+pub const SPARKLE: &str = "\u{f0674}";
+/// Nerd Fonts: nf-md-asterisk
+pub const ASTERISK: &str = "\u{f06c4}";
+/// Nerd Fonts: nf-md-feather
+pub const FEATHER: &str = "\u{f06d3}";
+/// Nerd Fonts: nf-md-cursor-default
+pub const POINTER: &str = "\u{f01c0}";
+/// Nerd Fonts: nf-md-alpha-q-circle-outline
+pub const LETTER_Q: &str = "\u{f0c1d}";
 
 #[cfg(test)]
 mod tests {
@@ -624,6 +638,13 @@ mod tests {
     HELP,
     WINDOW,
     VIRTUAL_MACHINE,
+    PAW,
+    HEXAGON,
+    SPARKLE,
+    ASTERISK,
+    FEATHER,
+    POINTER,
+    LETTER_Q,
   ];
 
   #[test]

@@ -1,6 +1,6 @@
-//! Frames, buttons and footer shared by the full-window pickers.
+//! Frames, header, search field, buttons and footer shared by the full-window pickers.
 use crate::{
-  picker,
+  chrome, filter_search, icons, picker,
   text::{display_width, ellipsize},
 };
 use argvus_theme::Theme;
@@ -8,7 +8,7 @@ use ratatui::{
   Frame,
   layout::{Constraint, Layout, Margin, Rect},
   style::{Color, Style},
-  text::Line,
+  text::{Line, Span},
   widgets::{Block, BorderType, Borders, Paragraph},
 };
 
@@ -16,6 +16,10 @@ use ratatui::{
 pub const BUTTON_GAP: u16 = 2;
 /// Columns around a label: the frame and the marks of the focused button.
 const BUTTON_PADDING: usize = 6;
+/// Panel height from which the title gets a row of its own.
+const TITLED_ROWS: u16 = 9;
+/// Rows of the search field with its caption and frame.
+const CAPTIONED_SEARCH_ROWS: u16 = 4;
 
 /// Frame in the accent color whose corners follow the desktop rounding.
 pub fn outline(theme: &Theme) -> Block<'static> {
@@ -34,6 +38,73 @@ pub fn separator(theme: &Theme) -> Block<'static> {
   Block::new()
     .borders(Borders::TOP)
     .border_style(Style::new().fg(theme.accent))
+}
+
+/// Draws the application title above a line in the accent color.
+pub fn draw_header(frame: &mut Frame, area: Rect, theme: &Theme, title: &str) {
+  chrome::draw_live_header(frame, area, theme, title, None);
+  let line = Rect::new(area.x, area.bottom() - 1, area.width, 1);
+  frame.render_widget(separator(theme), line);
+}
+
+/// Search field. Where there is room, its hint is a caption above the frame;
+/// otherwise the hint is the placeholder inside the field.
+pub fn draw_search(frame: &mut Frame, area: Rect, theme: &Theme, hint: &str, query: &str) {
+  let muted = Style::new().fg(theme.muted);
+  let is_captioned = area.height >= CAPTIONED_SEARCH_ROWS;
+  let field = if is_captioned {
+    let [caption, framed] =
+      Layout::vertical([Constraint::Length(1), Constraint::Length(3)]).areas(area);
+    frame.render_widget(Line::styled(format!(" {hint}"), muted), caption);
+    let block = outline(theme);
+    let interior = block.inner(framed);
+    frame.render_widget(block, framed);
+    interior
+  } else {
+    area
+  };
+  let text = if query.is_empty() && !is_captioned {
+    Span::styled(hint, muted)
+  } else {
+    Span::styled(query, Style::new().fg(theme.foreground).bold())
+  };
+  let line = Line::from(vec![
+    Span::raw(format!(" {}  ", icons::SEARCH)),
+    text,
+    Span::styled(filter_search::cursor(), picker::accent(theme)),
+  ]);
+  // The end of a long query stays visible, because that is where text is typed.
+  let hidden = line.width().saturating_sub(usize::from(field.width));
+  let hidden = u16::try_from(hidden).unwrap_or(u16::MAX);
+  frame.render_widget(Paragraph::new(line).scroll((0, hidden)), field);
+}
+
+/// Draws a framed panel and returns its interior. The title sits above a line
+/// joined to the frame; short panels show it on the frame itself.
+pub fn titled_panel(
+  frame: &mut Frame,
+  area: Rect,
+  theme: &Theme,
+  title: &str,
+  title_style: Style,
+) -> Rect {
+  let block = outline(theme);
+  let title = Line::styled(format!(" {title} "), title_style);
+  let mut interior = block.inner(area);
+  if area.height < TITLED_ROWS {
+    frame.render_widget(block.title(title), area);
+    return interior;
+  }
+  frame.render_widget(block, area);
+  frame.render_widget(title, Rect::new(interior.x, interior.y, interior.width, 1));
+  let line = format!("├{}┤", "─".repeat(usize::from(interior.width)));
+  frame.render_widget(
+    Line::styled(line, Style::new().fg(theme.accent)),
+    Rect::new(area.x, interior.y + 1, area.width, 1),
+  );
+  interior.y += 2;
+  interior.height -= 2;
+  interior
 }
 
 /// Moves the previous scroll position only as far as the selection requires,

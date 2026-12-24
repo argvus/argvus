@@ -1,12 +1,11 @@
 //! Layout and drawing of the searchable picker.
 use super::{Focus, State};
 use crate::{
-  chrome, filter_search,
   framed_picker::{
-    BUTTON_GAP, ButtonLook, button_widths, draw_button, draw_footer, first_visible, hints_width,
-    outline, separator,
+    BUTTON_GAP, ButtonLook, button_widths, draw_button, draw_footer, draw_header, draw_search,
+    first_visible, hints_width, titled_panel,
   },
-  icons, picker,
+  picker,
   text::{display_width, ellipsize, pad_to_width, wrap_to_width},
 };
 use argvus_theme::Theme;
@@ -28,8 +27,6 @@ const SPACED_ROWS: u16 = 22;
 const FRAMED_SEARCH_ROWS: u16 = 16;
 /// Body width from which the details sit beside the list.
 const SIDE_BY_SIDE_WIDTH: u16 = 76;
-/// Panel height from which the title gets a row of its own.
-const TITLED_ROWS: u16 = 9;
 /// Details rows from which the buttons get a frame.
 const FRAMED_BUTTON_ROWS: u16 = 8;
 /// Details rows from which the buttons fit below the content.
@@ -146,84 +143,23 @@ pub(super) fn draw(frame: &mut Frame, theme: &Theme, state: &State) -> Regions {
 
   let hints = key_hints(state);
   let sections = sections(area, hints_width(&hints));
-  draw_header(frame, sections.header, theme, &state.picker.labels.title);
-  draw_search(frame, sections.search, theme, state);
+  let labels = &state.picker.labels;
+  draw_header(frame, sections.header, theme, &labels.title);
+  draw_search(frame, sections.search, theme, &labels.search, &state.query);
   draw_list(frame, sections.list, theme, state, &mut regions);
   draw_details(frame, sections.details, theme, state, &mut regions);
   draw_footer(frame, sections.footer, theme, &hints);
   regions
 }
 
-/// Draws a framed panel and returns its interior. The title sits above a line
-/// joined to the frame; short panels show it on the frame itself.
-fn titled_panel(frame: &mut Frame, area: Rect, theme: &Theme, title: &str) -> Rect {
-  let block = outline(theme);
-  let title = Line::styled(
-    format!(" {title} "),
-    Style::new().fg(theme.foreground).bold(),
-  );
-  let mut interior = block.inner(area);
-  if area.height < TITLED_ROWS {
-    frame.render_widget(block.title(title), area);
-    return interior;
-  }
-  frame.render_widget(block, area);
-  frame.render_widget(title, Rect::new(interior.x, interior.y, interior.width, 1));
-  let line = format!("├{}┤", "─".repeat(usize::from(interior.width)));
-  frame.render_widget(
-    Line::styled(line, Style::new().fg(theme.accent)),
-    Rect::new(area.x, interior.y + 1, area.width, 1),
-  );
-  interior.y += 2;
-  interior.height -= 2;
-  interior
-}
-
-fn draw_header(frame: &mut Frame, area: Rect, theme: &Theme, title: &str) {
-  chrome::draw_live_header(frame, area, theme, title, None);
-  let line = Rect::new(area.x, area.bottom() - 1, area.width, 1);
-  frame.render_widget(separator(theme), line);
-}
-
-/// Search field. Where there is room, its hint is a caption above the frame;
-/// otherwise the hint is the placeholder inside the field.
-fn draw_search(frame: &mut Frame, area: Rect, theme: &Theme, state: &State) {
-  let hint = state.picker.labels.search.as_str();
-  let muted = Style::new().fg(theme.muted);
-  let is_captioned = area.height >= 4;
-  let field = if is_captioned {
-    let [caption, framed] =
-      Layout::vertical([Constraint::Length(1), Constraint::Length(3)]).areas(area);
-    frame.render_widget(Line::styled(format!(" {hint}"), muted), caption);
-    let block = outline(theme);
-    let interior = block.inner(framed);
-    frame.render_widget(block, framed);
-    interior
-  } else {
-    area
-  };
-  let text = if state.query.is_empty() && !is_captioned {
-    Span::styled(hint, muted)
-  } else {
-    Span::styled(
-      state.query.as_str(),
-      Style::new().fg(theme.foreground).bold(),
-    )
-  };
-  let line = Line::from(vec![
-    Span::raw(format!(" {}  ", icons::SEARCH)),
-    text,
-    Span::styled(filter_search::cursor(), picker::accent(theme)),
-  ]);
-  // The end of a long query stays visible, because that is where text is typed.
-  let hidden = line.width().saturating_sub(usize::from(field.width));
-  let hidden = u16::try_from(hidden).unwrap_or(u16::MAX);
-  frame.render_widget(Paragraph::new(line).scroll((0, hidden)), field);
+fn heading(theme: &Theme) -> Style {
+  Style::new().fg(theme.foreground).bold()
 }
 
 fn draw_list(frame: &mut Frame, area: Rect, theme: &Theme, state: &State, regions: &mut Regions) {
   let labels = &state.picker.labels;
-  let mut rows = titled_panel(frame, area, theme, &labels.title).inner(Margin::new(1, 0));
+  let mut rows =
+    titled_panel(frame, area, theme, &labels.title, heading(theme)).inner(Margin::new(1, 0));
   if state.results.is_empty() {
     let message = if state.picker.entries.is_empty() {
       &labels.empty
@@ -273,7 +209,8 @@ fn draw_details(
   regions: &mut Regions,
 ) {
   let title = &state.picker.labels.details;
-  let mut content = titled_panel(frame, area, theme, title).inner(Margin::new(1, 0));
+  let mut content =
+    titled_panel(frame, area, theme, title, heading(theme)).inner(Margin::new(1, 0));
   let Some(entry) = state.selected() else {
     return;
   };
