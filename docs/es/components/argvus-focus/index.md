@@ -63,4 +63,10 @@ Los textos siguen Applications Font en Control Center → Appearance → Desktop
 
 ## Vista previa en la barra de tareas
 
-Focus y Clock se integran en la barra de tareas de forma predeterminada. Pasa el puntero sobre la hora para abrir Clock. Para probar Calendar integrado, inicia Quickshell con `ARGVUS_MORPHING_PREVIEW=1`. Los paneles usan el tema de la barra y las preferencias de la aplicación. Los comandos sin coordenadas usan el monitor activo. Si falla la conexión, se abre la ventana GTK.
+Focus, Clock y Calendar se integran en la barra de tareas de forma predeterminada. Pasa el puntero sobre la hora para abrir Clock. Los paneles usan el tema de la barra y las preferencias de la aplicación. Los comandos sin coordenadas usan el monitor activo. Si falla la conexión, se abre la ventana GTK. La ventana GTK no tiene las funciones descritas abajo.
+
+El panel de Focus integrado también tiene:
+
+- **+5 min** amplía la fase en curso o en pausa en 5 minutos. Una fase no puede superar la duración máxima.
+- La tarjeta **Últimos 7 días** muestra los minutos de concentración de cada día, el progreso del objetivo diario y la racha. La racha es el número de días seguidos con al menos una sesión. Hoy, sin sesión todavía, no rompe la racha.
+- El objetivo diario se configura en la página de Ajustes del panel: de 0 a 12 sesiones, por defecto 4. Con 0 se desactiva. Se guarda como `daily_goal` en `settings.json`.

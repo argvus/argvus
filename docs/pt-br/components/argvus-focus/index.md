@@ -65,4 +65,10 @@ Os textos dos aplicativos seguem Applications Font em Control Center → Appeara
 
 ## Prévia na Taskbar
 
-Focus e Clock são integrados à Taskbar por padrão. Passe o mouse sobre a hora para abrir o Clock. Para experimentar o Calendar integrado, inicie o Quickshell da Taskbar com `ARGVUS_MORPHING_PREVIEW=1`. Os painéis seguem o tema da barra e as preferências do aplicativo. Comandos sem coordenadas usam o monitor em foco. Se a conexão falhar, a janela GTK é usada.
+Focus, Clock e Calendar são integrados à Taskbar por padrão. Passe o mouse sobre a hora para abrir o Clock. Os painéis seguem o tema da barra e as preferências do aplicativo. Comandos sem coordenadas usam o monitor em foco. Se a conexão falhar, a janela GTK é usada. A janela GTK não tem as funções descritas abaixo.
+
+O painel de Focus integrado também tem:
+
+- **+5 min** estende a fase em andamento ou pausada em 5 minutos. Uma fase não pode passar da duração máxima.
+- O cartão **Últimos 7 dias** mostra os minutos de foco de cada dia, o progresso da meta diária e a sequência. A sequência é o número de dias seguidos com pelo menos uma sessão. Hoje, sem sessão ainda, não quebra a sequência.
+- A meta diária é definida na página de Configurações do painel: de 0 a 12 sessões, padrão 4. Com 0, ela fica desligada. É salva como `daily_goal` em `settings.json`.

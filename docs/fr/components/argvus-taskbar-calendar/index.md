@@ -79,4 +79,10 @@ Le texte suit Applications Font dans Control Center → Appearance → Desktop S
 
 ## Aperçu dans la barre des tâches
 
-Focus et Clock sont intégrés à la barre des tâches par défaut. Survolez l’heure pour ouvrir Clock. Pour essayer Calendar intégré, lancez Quickshell avec `ARGVUS_MORPHING_PREVIEW=1`. Les panneaux suivent le thème de la barre et les préférences de l’application. Les commandes sans coordonnées ciblent l’écran actif. En cas d’échec de la connexion, la fenêtre GTK prend le relais. En mode aperçu, le survol de la date ouvre le panneau Calendar Morphing ; un clic sur la date l’ouvre ou le ferme. Le panneau se ferme cinq secondes après que le pointeur a quitté le bouton et le panneau. En mode Sticky, ses éléments ont des angles droits, sauf si le réglage global d’arrondi du Control Center active l’arrondi.
+Focus, Clock et Calendar sont intégrés à la barre des tâches par défaut. Survolez l’heure pour ouvrir Clock. Les panneaux suivent le thème de la barre et les préférences de l’application. Les commandes sans coordonnées ciblent l’écran actif. En cas d’échec de la connexion, la fenêtre GTK prend le relais. La fenêtre GTK n’a pas les fonctions décrites ci-dessous.
+
+- Jusqu’à trois points sous un jour indiquent le nombre d’événements de ce jour.
+- La carte **7 prochains jours** liste les événements postérieurs au jour sélectionné. Cliquez sur un événement pour aller à son jour.
+- La suppression d’un événement demande une confirmation. **Annuler** a d’abord le focus, et **Échap** annule.
+
+Survoler la date ouvre le calendrier intégré ; un clic sur la date l’affiche ou le masque. Le panneau se ferme cinq secondes après que le pointeur a quitté le bouton et le panneau. En mode Sticky, ses éléments ont des angles droits, sauf si le réglage global d’arrondi du Control Center active l’arrondi.

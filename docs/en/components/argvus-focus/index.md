@@ -65,4 +65,10 @@ Application text follows Applications Font in Control Center → Appearance → 
 
 ## Taskbar preview
 
-Focus and Clock are embedded in the Taskbar by default. Hover over the time to open Clock. To try the embedded Calendar, start the Taskbar’s Quickshell process with `ARGVUS_MORPHING_PREVIEW=1`. Embedded panels use the Taskbar theme and app preferences. Commands without coordinates use the focused monitor. GTK remains available when an embedded panel cannot connect.
+Focus, Clock and the taskbar calendar are embedded in the Taskbar by default. Hover over the time to open Clock. Embedded panels use the Taskbar theme and app preferences. Commands without coordinates use the focused monitor. GTK remains available when an embedded panel cannot connect. The GTK window does not have the functions below.
+
+The embedded Focus panel also has:
+
+- **+5 min** adds 5 minutes to the running or paused phase. A phase cannot go beyond the maximum phase length.
+- A **Last 7 days** card shows the focus minutes for each day, the daily goal progress and the streak. The streak is the number of days in a row with at least one session. Today does not break the streak while it has no session yet.
+- The daily goal is set on the Settings page of the panel: 0 to 12 sessions, default 4. 0 turns the goal off. It is stored as `daily_goal` in `settings.json`.

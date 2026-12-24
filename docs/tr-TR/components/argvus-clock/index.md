@@ -76,4 +76,10 @@ Uygulama metni Control Center → Appearance → Desktop Style → Fonts içinde
 
 ## Görev çubuğu önizlemesi
 
-Focus ve Clock varsayılan olarak görev çubuğuna yerleşiktir. Clock’u açmak için işaretçiyi saatin üzerine getirin. Yerleşik Calendar’ı denemek için görev çubuğunun Quickshell sürecini `ARGVUS_MORPHING_PREVIEW=1` ile başlatın. Paneller görev çubuğu temasını ve uygulama tercihlerini kullanır. Koordinat verilmeyen komutlar etkin monitörü kullanır. Bağlantı başarısız olursa GTK penceresi açılır.
+Focus, Clock ve Calendar varsayılan olarak görev çubuğuna yerleşiktir. Clock’u açmak için işaretçiyi saatin üzerine getirin. Paneller görev çubuğu temasını ve uygulama tercihlerini kullanır. Koordinat verilmeyen komutlar etkin monitörü kullanır. Bağlantı başarısız olursa GTK penceresi açılır. GTK penceresinde aşağıda anlatılan işlevler yoktur.
+
+Yerleşik Clock panelinde ayrıca şunlar vardır:
+
+- **+1 min** etkin bir zamanlayıcıyı 1 dakika uzatır (çalışıyor veya duraklatılmış).
+- Timer sayfası kalan süre için bir ilerleme halkası gösterir.
+- Clock sayfasındaki kartlar zamanlayıcıyı ve kronometreyi doğrudan başlatır ve duraklatır.

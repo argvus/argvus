@@ -97,4 +97,10 @@ Teks aplikasi mengikuti Applications Font di Control Center → Appearance → D
 
 ## Pratinjau bilah tugas
 
-Focus dan Clock terintegrasi ke bilah tugas secara bawaan. Arahkan penunjuk ke waktu untuk membuka Clock. Untuk mencoba Calendar terintegrasi, jalankan Quickshell bilah tugas dengan `ARGVUS_MORPHING_PREVIEW=1`. Panel mengikuti tema bilah tugas dan preferensi aplikasi. Perintah tanpa koordinat menggunakan monitor aktif. Jika koneksi gagal, jendela GTK akan terbuka. Dalam mode pratinjau, arahkan penunjuk ke tanggal untuk membuka panel Calendar Morphing; klik tanggal untuk menampilkan atau menyembunyikannya. Panel tertutup lima detik setelah penunjuk meninggalkan tombol dan panel. Sudut elemen berbentuk siku pada mode Sticky, kecuali pengaturan sudut global Control Center mengaktifkan pembulatan.
+Focus, Clock, dan Calendar terintegrasi ke bilah tugas secara bawaan. Arahkan penunjuk ke waktu untuk membuka Clock. Panel mengikuti tema bilah tugas dan preferensi aplikasi. Perintah tanpa koordinat menggunakan monitor aktif. Jika koneksi gagal, jendela GTK akan terbuka. Jendela GTK tidak memiliki fungsi yang dijelaskan di bawah.
+
+- Hingga tiga titik di bawah satu hari menunjukkan berapa acara yang dimilikinya.
+- Kartu **7 hari ke depan** menampilkan acara setelah hari yang dipilih. Klik salah satu untuk pergi ke harinya.
+- Menghapus acara meminta konfirmasi. **Batal** mendapat fokus lebih dulu, dan **Esc** membatalkan.
+
+Mengarahkan penunjuk ke tanggal membuka kalender terintegrasi; klik tanggal untuk menampilkan atau menyembunyikannya. Panel tertutup lima detik setelah penunjuk meninggalkan tombol dan panel. Sudut elemen berbentuk siku pada mode Sticky, kecuali pengaturan sudut global Control Center mengaktifkan pembulatan.

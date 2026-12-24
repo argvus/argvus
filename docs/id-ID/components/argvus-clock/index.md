@@ -76,4 +76,10 @@ Teks aplikasi mengikuti Applications Font di Control Center → Appearance → D
 
 ## Pratinjau bilah tugas
 
-Focus dan Clock terintegrasi ke bilah tugas secara bawaan. Arahkan penunjuk ke waktu untuk membuka Clock. Untuk mencoba Calendar terintegrasi, jalankan Quickshell bilah tugas dengan `ARGVUS_MORPHING_PREVIEW=1`. Panel mengikuti tema bilah tugas dan preferensi aplikasi. Perintah tanpa koordinat menggunakan monitor aktif. Jika koneksi gagal, jendela GTK akan terbuka.
+Focus, Clock, dan Calendar terintegrasi ke bilah tugas secara bawaan. Arahkan penunjuk ke waktu untuk membuka Clock. Panel mengikuti tema bilah tugas dan preferensi aplikasi. Perintah tanpa koordinat menggunakan monitor aktif. Jika koneksi gagal, jendela GTK akan terbuka. Jendela GTK tidak memiliki fungsi yang dijelaskan di bawah.
+
+Panel Clock terintegrasi juga memiliki:
+
+- **+1 min** menambah 1 menit ke penghitung waktu aktif (berjalan atau dijeda).
+- Halaman Penghitung menampilkan cincin kemajuan untuk waktu yang tersisa.
+- Kartu di halaman Clock langsung memulai dan menjeda penghitung waktu dan stopwatch.

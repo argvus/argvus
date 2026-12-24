@@ -97,4 +97,10 @@ Văn bản ứng dụng theo Applications Font trong Control Center → Appearan
 
 ## Xem trước trên thanh tác vụ
 
-Focus và Clock được tích hợp sẵn vào thanh tác vụ. Di chuột qua giờ để mở Clock. Để thử Calendar tích hợp, hãy khởi chạy Quickshell của thanh tác vụ với `ARGVUS_MORPHING_PREVIEW=1`. Các bảng dùng chủ đề của thanh tác vụ và tùy chọn ứng dụng. Lệnh không có tọa độ dùng màn hình đang hoạt động. Nếu kết nối thất bại, cửa sổ GTK sẽ mở. Trong chế độ xem trước, di con trỏ lên ngày sẽ mở bảng Calendar Morphing; nhấp vào ngày sẽ bật hoặc tắt bảng. Bảng đóng sau năm giây kể từ khi con trỏ rời cả nút lẫn bảng. Ở chế độ Sticky, các phần tử có góc vuông, trừ khi thiết lập bo góc toàn cục của Control Center bật góc tròn.
+Focus, Clock và Calendar được tích hợp sẵn vào thanh tác vụ. Di chuột qua giờ để mở Clock. Các bảng dùng chủ đề của thanh tác vụ và tùy chọn ứng dụng. Lệnh không có tọa độ dùng màn hình đang hoạt động. Nếu kết nối thất bại, cửa sổ GTK sẽ mở. Cửa sổ GTK không có các chức năng được mô tả bên dưới.
+
+- Tối đa ba chấm dưới một ngày cho biết ngày đó có bao nhiêu sự kiện.
+- Thẻ **7 ngày tới** liệt kê các sự kiện sau ngày đã chọn. Nhấp vào một sự kiện để đi tới ngày của nó.
+- Xóa một sự kiện yêu cầu xác nhận. **Cancel** được chọn trước, và **Esc** hủy.
+
+Di chuột qua ngày sẽ mở lịch tích hợp; nhấp vào ngày sẽ bật hoặc tắt lịch. Bảng đóng sau năm giây kể từ khi con trỏ rời cả nút lẫn bảng. Ở chế độ Sticky, các phần tử có góc vuông, trừ khi thiết lập bo góc toàn cục của Control Center bật góc tròn.

@@ -82,4 +82,10 @@ Anwendungstexte folgen Applications Font unter Control Center → Appearance →
 
 ## Taskbar-Vorschau
 
-Focus und Clock sind standardmäßig in die Taskbar integriert. Bewege den Mauszeiger über die Uhrzeit, um Clock zu öffnen. Für den integrierten Calendar starte Quickshell für die Taskbar mit `ARGVUS_MORPHING_PREVIEW=1`. Die integrierten Ansichten übernehmen das Theme und die Anwendungseinstellungen. Befehle ohne Koordinaten verwenden den fokussierten Monitor. Schlägt die Verbindung fehl, öffnet sich das GTK-Fenster. In der Vorschau öffnet ein Mauszeiger über dem Datum das Calendar-Morphing-Panel; ein Klick auf das Datum schaltet es um. Es schließt fünf Sekunden, nachdem der Zeiger sowohl die Schaltfläche als auch das Panel verlassen hat. Im Sticky-Modus sind die Ecken der Elemente gerade, außer wenn die globale Eckenrundung im Control Center Rundungen vorgibt.
+Focus, Clock und Calendar sind standardmäßig in die Taskbar integriert. Bewege den Mauszeiger über die Uhrzeit, um Clock zu öffnen. Die integrierten Ansichten übernehmen das Theme und die Anwendungseinstellungen. Befehle ohne Koordinaten verwenden den fokussierten Monitor. Schlägt die Verbindung fehl, öffnet sich das GTK-Fenster. Das GTK-Fenster hat die unten beschriebenen Funktionen nicht.
+
+- Bis zu drei Punkte unter einem Tag zeigen, wie viele Termine er hat.
+- Die Karte **Nächste 7 Tage** listet die Termine nach dem gewählten Tag auf. Ein Klick auf einen Termin führt zu seinem Tag.
+- Vor dem Löschen eines Termins wird nachgefragt. **Abbrechen** hat zuerst den Fokus, **Esc** bricht ab.
+
+Über dem Datum öffnet sich der eingebettete Kalender; ein Klick auf das Datum schaltet ihn um. Es schließt fünf Sekunden, nachdem der Zeiger sowohl die Schaltfläche als auch das Panel verlassen hat. Im Sticky-Modus sind die Ecken der Elemente gerade, außer wenn die globale Eckenrundung im Control Center Rundungen vorgibt.

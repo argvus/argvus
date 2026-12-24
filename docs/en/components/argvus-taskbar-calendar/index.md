@@ -100,4 +100,10 @@ Application text follows Applications Font in Control Center → Appearance → 
 
 ## Taskbar preview
 
-Focus and Clock are embedded in the Taskbar by default. Hover over the time to open Clock. To try the embedded Calendar, start the Taskbar’s Quickshell process with `ARGVUS_MORPHING_PREVIEW=1`. Embedded panels use the Taskbar theme and app preferences. Commands without coordinates use the focused monitor. GTK remains available when an embedded panel cannot connect. In preview mode, hovering over the date opens the Calendar Morphing panel; clicking the date toggles it. The panel closes five seconds after the pointer leaves both the button and panel. Its elements have square corners in Sticky mode unless the Control Center global corner setting enables rounding.
+Focus, Clock and the taskbar calendar are embedded in the Taskbar by default. Hover over the time to open Clock. Embedded panels use the Taskbar theme and app preferences. Commands without coordinates use the focused monitor. GTK remains available when an embedded panel cannot connect. The GTK window does not have the functions below.
+
+- Up to three dots under a day show how many events it has.
+- The **Next 7 days** card lists the events after the selected day. Click one to go to its day.
+- Deleting an event asks for confirmation. **Cancel** has the focus first, and **Esc** cancels.
+
+Hovering over the date opens the embedded calendar; clicking the date toggles it. The panel closes five seconds after the pointer leaves both the button and panel. Its elements have square corners in Sticky mode unless the Control Center global corner setting enables rounding.

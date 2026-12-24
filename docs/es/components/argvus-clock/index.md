@@ -75,4 +75,10 @@ Los textos siguen Applications Font en Control Center → Appearance → Desktop
 
 ## Vista previa en la barra de tareas
 
-Focus y Clock se integran en la barra de tareas de forma predeterminada. Pasa el puntero sobre la hora para abrir Clock. Para probar Calendar integrado, inicia Quickshell con `ARGVUS_MORPHING_PREVIEW=1`. Los paneles usan el tema de la barra y las preferencias de la aplicación. Los comandos sin coordenadas usan el monitor activo. Si falla la conexión, se abre la ventana GTK.
+Focus, Clock y Calendar se integran en la barra de tareas de forma predeterminada. Pasa el puntero sobre la hora para abrir Clock. Los paneles usan el tema de la barra y las preferencias de la aplicación. Los comandos sin coordenadas usan el monitor activo. Si falla la conexión, se abre la ventana GTK. La ventana GTK no tiene las funciones descritas abajo.
+
+El panel de Clock integrado también tiene:
+
+- **+1 min** amplía un temporizador activo en 1 minuto (en marcha o en pausa).
+- La página Minutero muestra un anillo de progreso para el tiempo restante.
+- Las tarjetas de la página Clock inician y pausan el temporizador y el cronómetro directamente.

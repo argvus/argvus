@@ -78,4 +78,10 @@ Los textos siguen Applications Font en Control Center → Appearance → Desktop
 
 ## Vista previa en la barra de tareas
 
-Focus y Clock se integran en la barra de tareas de forma predeterminada. Pasa el puntero sobre la hora para abrir Clock. Para probar Calendar integrado, inicia Quickshell con `ARGVUS_MORPHING_PREVIEW=1`. Los paneles usan el tema de la barra y las preferencias de la aplicación. Los comandos sin coordenadas usan el monitor activo. Si falla la conexión, se abre la ventana GTK. En el modo de vista previa, al pasar el puntero sobre la fecha se abre el panel Calendar Morphing; al hacer clic en la fecha se alterna su estado. El panel se cierra cinco segundos después de que el puntero salga tanto del botón como del panel. Sus elementos tienen esquinas rectas en el modo Sticky, salvo que el ajuste global de redondeo del Control Center indique lo contrario.
+Focus, Clock y Calendar se integran en la barra de tareas de forma predeterminada. Pasa el puntero sobre la hora para abrir Clock. Los paneles usan el tema de la barra y las preferencias de la aplicación. Los comandos sin coordenadas usan el monitor activo. Si falla la conexión, se abre la ventana GTK. La ventana GTK no tiene las funciones descritas abajo.
+
+- Hasta tres puntos bajo un día indican cuántos eventos tiene.
+- La tarjeta **Próximos 7 días** muestra los eventos posteriores al día seleccionado. Haz clic en uno para ir a su día.
+- Eliminar un evento pide confirmación. **Cancelar** tiene el foco primero, y **Esc** cancela.
+
+Al pasar el puntero sobre la fecha se abre el calendario integrado; al hacer clic en la fecha se muestra u oculta. El panel se cierra cinco segundos después de que el puntero salga tanto del botón como del panel. Sus elementos tienen esquinas rectas en el modo Sticky, salvo que el ajuste global de redondeo del Control Center indique lo contrario.

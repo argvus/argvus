@@ -75,4 +75,10 @@ Il testo segue Applications Font in Control Center → Appearance → Desktop St
 
 ## Anteprima nella barra delle applicazioni
 
-Focus e Clock sono integrati nella barra delle applicazioni per impostazione predefinita. Passa il puntatore sull’ora per aprire Clock. Per provare Calendar integrato, avvia Quickshell con `ARGVUS_MORPHING_PREVIEW=1`. I pannelli usano il tema della barra e le preferenze dell’applicazione. I comandi senza coordinate usano il monitor attivo. Se la connessione fallisce, si apre la finestra GTK.
+Focus, Clock e Calendar sono integrati nella barra delle applicazioni per impostazione predefinita. Passa il puntatore sull’ora per aprire Clock. I pannelli usano il tema della barra e le preferenze dell’applicazione. I comandi senza coordinate usano il monitor attivo. Se la connessione fallisce, si apre la finestra GTK. La finestra GTK non ha le funzioni descritte di seguito.
+
+Il pannello Clock integrato ha inoltre:
+
+- **+1 min** estende di 1 minuto un timer attivo (in corso o in pausa).
+- La pagina Timer mostra un anello di avanzamento per il tempo rimasto.
+- Le schede della pagina Clock avviano e mettono in pausa il timer e il cronometro direttamente.

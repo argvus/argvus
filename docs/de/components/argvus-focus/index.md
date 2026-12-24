@@ -63,4 +63,10 @@ Anwendungstexte folgen Applications Font unter Control Center → Appearance →
 
 ## Taskbar-Vorschau
 
-Focus und Clock sind standardmäßig in die Taskbar integriert. Bewege den Mauszeiger über die Uhrzeit, um Clock zu öffnen. Für den integrierten Calendar starte Quickshell für die Taskbar mit `ARGVUS_MORPHING_PREVIEW=1`. Die integrierten Ansichten übernehmen das Theme und die Anwendungseinstellungen. Befehle ohne Koordinaten verwenden den fokussierten Monitor. Schlägt die Verbindung fehl, öffnet sich das GTK-Fenster.
+Focus, Clock und Calendar sind standardmäßig in die Taskbar integriert. Bewege den Mauszeiger über die Uhrzeit, um Clock zu öffnen. Die integrierten Ansichten übernehmen das Theme und die Anwendungseinstellungen. Befehle ohne Koordinaten verwenden den fokussierten Monitor. Schlägt die Verbindung fehl, öffnet sich das GTK-Fenster. Das GTK-Fenster hat die unten beschriebenen Funktionen nicht.
+
+Das eingebettete Focus-Panel hat außerdem:
+
+- **+5 min** verlängert die laufende oder pausierte Phase um 5 Minuten. Eine Phase kann die maximale Phasenlänge nicht überschreiten.
+- Die Karte **Letzte 7 Tage** zeigt die Fokusminuten pro Tag, den Fortschritt des Tagesziels und die Serie. Die Serie ist die Anzahl aufeinanderfolgender Tage mit mindestens einer Sitzung. Heute ohne Sitzung unterbricht die Serie noch nicht.
+- Das Tagesziel wird auf der Einstellungsseite des Panels festgelegt: 0 bis 12 Sitzungen, Standard 4. Mit 0 ist es ausgeschaltet. Es wird als `daily_goal` in `settings.json` gespeichert.

@@ -95,4 +95,10 @@ Os textos dos aplicativos seguem Applications Font em Control Center → Appeara
 
 ## Prévia na Taskbar
 
-Focus e Clock são integrados à Taskbar por padrão. Passe o mouse sobre a hora para abrir o Clock. Para experimentar o Calendar integrado, inicie o Quickshell da Taskbar com `ARGVUS_MORPHING_PREVIEW=1`. Os painéis seguem o tema da barra e as preferências do aplicativo. Comandos sem coordenadas usam o monitor em foco. Se a conexão falhar, a janela GTK é usada. Na prévia, passar o ponteiro sobre a data abre o painel Calendar Morphing; clicar na data alterna sua exibição. O painel fecha cinco segundos depois que o ponteiro sai do botão e do painel. No modo Sticky, os elementos têm cantos retos, a menos que a configuração global de arredondamento do Control Center habilite cantos arredondados.
+Focus, Clock e Calendar são integrados à Taskbar por padrão. Passe o mouse sobre a hora para abrir o Clock. Os painéis seguem o tema da barra e as preferências do aplicativo. Comandos sem coordenadas usam o monitor em foco. Se a conexão falhar, a janela GTK é usada. A janela GTK não tem as funções descritas abaixo.
+
+- Até três pontos sob um dia mostram quantos eventos ele tem.
+- O cartão **Próximos 7 dias** lista os eventos após o dia selecionado. Clique em um para ir ao dia dele.
+- Excluir um evento pede confirmação. **Cancelar** recebe o foco primeiro, e **Esc** cancela.
+
+Passar o ponteiro sobre a data abre o calendário integrado; clicar na data alterna a exibição. O painel fecha cinco segundos depois que o ponteiro sai do botão e do painel. No modo Sticky, os elementos têm cantos retos, a menos que a configuração global de arredondamento do Control Center habilite cantos arredondados.

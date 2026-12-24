@@ -77,4 +77,8 @@ Application text follows Applications Font in Control Center → Appearance → 
 
 ## Taskbar preview
 
-Focus and Clock are embedded in the Taskbar by default. Hover over the time to open Clock. To try the embedded Calendar, start the Taskbar’s Quickshell process with `ARGVUS_MORPHING_PREVIEW=1`. Embedded panels use the Taskbar theme and app preferences. Commands without coordinates use the focused monitor. GTK remains available when an embedded panel cannot connect.
+Focus, Clock and the taskbar calendar are embedded in the Taskbar by default. Hover over the time to open Clock. Embedded panels use the Taskbar theme and app preferences. Commands without coordinates use the focused monitor. GTK remains available when an embedded panel cannot connect. The GTK window does not have the functions below.
+
+- **+1 min** adds 1 minute to an active timer (running or paused).
+- The Timer page shows a progress ring for the remaining time.
+- The cards on the Clock page start and pause the timer and the stopwatch directly.

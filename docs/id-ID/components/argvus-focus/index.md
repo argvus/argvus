@@ -63,4 +63,10 @@ Teks aplikasi mengikuti Applications Font di Control Center → Appearance → D
 
 ## Pratinjau bilah tugas
 
-Focus dan Clock terintegrasi ke bilah tugas secara bawaan. Arahkan penunjuk ke waktu untuk membuka Clock. Untuk mencoba Calendar terintegrasi, jalankan Quickshell bilah tugas dengan `ARGVUS_MORPHING_PREVIEW=1`. Panel mengikuti tema bilah tugas dan preferensi aplikasi. Perintah tanpa koordinat menggunakan monitor aktif. Jika koneksi gagal, jendela GTK akan terbuka.
+Focus, Clock, dan Calendar terintegrasi ke bilah tugas secara bawaan. Arahkan penunjuk ke waktu untuk membuka Clock. Panel mengikuti tema bilah tugas dan preferensi aplikasi. Perintah tanpa koordinat menggunakan monitor aktif. Jika koneksi gagal, jendela GTK akan terbuka. Jendela GTK tidak memiliki fungsi yang dijelaskan di bawah.
+
+Panel Focus terintegrasi juga memiliki:
+
+- **+5 min** menambah 5 menit ke fase yang berjalan atau dijeda. Fase tidak dapat melewati panjang fase maksimum.
+- Kartu **7 hari terakhir** menampilkan menit fokus per hari, kemajuan target harian, dan beruntun. Beruntun adalah jumlah hari berturut-turut yang memiliki minimal satu sesi. Hari ini yang belum memiliki sesi tidak memutus beruntun.
+- Target harian diatur di halaman Pengaturan panel: 0 sampai 12 sesi, bawaan 4. Nilai 0 mematikannya. Disimpan sebagai `daily_goal` di `settings.json`.

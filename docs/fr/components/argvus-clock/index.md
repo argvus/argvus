@@ -75,4 +75,10 @@ Le texte suit Applications Font dans Control Center → Appearance → Desktop S
 
 ## Aperçu dans la barre des tâches
 
-Focus et Clock sont intégrés à la barre des tâches par défaut. Survolez l’heure pour ouvrir Clock. Pour essayer Calendar intégré, lancez Quickshell avec `ARGVUS_MORPHING_PREVIEW=1`. Les panneaux suivent le thème de la barre et les préférences de l’application. Les commandes sans coordonnées ciblent l’écran actif. En cas d’échec de la connexion, la fenêtre GTK prend le relais.
+Focus, Clock et Calendar sont intégrés à la barre des tâches par défaut. Survolez l’heure pour ouvrir Clock. Les panneaux suivent le thème de la barre et les préférences de l’application. Les commandes sans coordonnées ciblent l’écran actif. En cas d’échec de la connexion, la fenêtre GTK prend le relais. La fenêtre GTK n’a pas les fonctions décrites ci-dessous.
+
+Le panneau Clock intégré propose aussi :
+
+- **+1 min** prolonge un minuteur actif d’une minute (en cours ou en pause).
+- La page Minuteur affiche un anneau de progression pour le temps restant.
+- Les cartes de la page Clock démarrent et mettent en pause le minuteur et le chronomètre directement.

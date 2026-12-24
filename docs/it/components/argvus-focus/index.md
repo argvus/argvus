@@ -63,4 +63,10 @@ Il testo segue Applications Font in Control Center → Appearance → Desktop St
 
 ## Anteprima nella barra delle applicazioni
 
-Focus e Clock sono integrati nella barra delle applicazioni per impostazione predefinita. Passa il puntatore sull’ora per aprire Clock. Per provare Calendar integrato, avvia Quickshell con `ARGVUS_MORPHING_PREVIEW=1`. I pannelli usano il tema della barra e le preferenze dell’applicazione. I comandi senza coordinate usano il monitor attivo. Se la connessione fallisce, si apre la finestra GTK.
+Focus, Clock e Calendar sono integrati nella barra delle applicazioni per impostazione predefinita. Passa il puntatore sull’ora per aprire Clock. I pannelli usano il tema della barra e le preferenze dell’applicazione. I comandi senza coordinate usano il monitor attivo. Se la connessione fallisce, si apre la finestra GTK. La finestra GTK non ha le funzioni descritte di seguito.
+
+Il pannello Focus integrato ha inoltre:
+
+- **+5 min** estende la fase in corso o in pausa di 5 minuti. Una fase non può superare la durata massima.
+- La scheda **Ultimi 7 giorni** mostra i minuti di concentrazione per giorno, l’avanzamento dell’obiettivo giornaliero e la serie. La serie è il numero di giorni consecutivi con almeno una sessione. Oggi, senza ancora una sessione, non interrompe la serie.
+- L’obiettivo giornaliero si imposta nella pagina Impostazioni del pannello: da 0 a 12 sessioni, predefinito 4. Con 0 è disattivato. Viene salvato come `daily_goal` in `settings.json`.

@@ -77,4 +77,10 @@ Os textos das aplicações seguem Applications Font em Control Center → Appear
 
 ## Pré-visualização na barra de tarefas
 
-Focus e Clock estão integrados na Taskbar por predefinição. Passe o ponteiro sobre a hora para abrir o Clock. Para experimentar o Calendar integrado, inicie o Quickshell da Taskbar com `ARGVUS_MORPHING_PREVIEW=1`. Os painéis seguem o tema da barra e as preferências da aplicação. Os comandos sem coordenadas usam o monitor ativo. Se a ligação falhar, é utilizada a janela GTK.
+Focus, Clock e Calendar estão integrados na Taskbar por predefinição. Passe o ponteiro sobre a hora para abrir o Clock. Os painéis seguem o tema da barra e as preferências da aplicação. Os comandos sem coordenadas usam o monitor ativo. Se a ligação falhar, é utilizada a janela GTK. A janela GTK não tem as funções descritas abaixo.
+
+O painel de Clock integrado tem também:
+
+- **+1 min** prolonga um temporizador ativo em 1 minuto (em curso ou em pausa).
+- A página Temporizador mostra um anel de progresso para o tempo restante.
+- Os cartões da página Clock iniciam e pausam o temporizador e o cronómetro diretamente.

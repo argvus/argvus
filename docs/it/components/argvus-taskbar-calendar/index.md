@@ -78,4 +78,10 @@ Il testo segue Applications Font in Control Center → Appearance → Desktop St
 
 ## Anteprima nella barra delle applicazioni
 
-Focus e Clock sono integrati nella barra delle applicazioni per impostazione predefinita. Passa il puntatore sull’ora per aprire Clock. Per provare Calendar integrato, avvia Quickshell con `ARGVUS_MORPHING_PREVIEW=1`. I pannelli usano il tema della barra e le preferenze dell’applicazione. I comandi senza coordinate usano il monitor attivo. Se la connessione fallisce, si apre la finestra GTK. In modalità anteprima, passando il puntatore sulla data si apre il pannello Calendar Morphing; facendo clic sulla data lo si attiva o disattiva. Il pannello si chiude cinque secondi dopo che il puntatore ha lasciato sia il pulsante sia il pannello. In modalità Sticky gli elementi hanno angoli squadrati, a meno che l’impostazione globale di arrotondamento del Control Center non li renda arrotondati.
+Focus, Clock e Calendar sono integrati nella barra delle applicazioni per impostazione predefinita. Passa il puntatore sull’ora per aprire Clock. I pannelli usano il tema della barra e le preferenze dell’applicazione. I comandi senza coordinate usano il monitor attivo. Se la connessione fallisce, si apre la finestra GTK. La finestra GTK non ha le funzioni descritte di seguito.
+
+- Fino a tre punti sotto un giorno indicano quanti eventi ha.
+- La scheda **Prossimi 7 giorni** elenca gli eventi successivi al giorno selezionato. Fai clic su uno per andare al suo giorno.
+- L’eliminazione di un evento chiede una conferma. **Annulla** ha prima il focus, e **Esc** annulla.
+
+Passando il puntatore sulla data si apre il calendario integrato; facendo clic sulla data lo si attiva o disattiva. Il pannello si chiude cinque secondi dopo che il puntatore ha lasciato sia il pulsante sia il pannello. In modalità Sticky gli elementi hanno angoli squadrati, a meno che l’impostazione globale di arrotondamento del Control Center non li renda arrotondati.

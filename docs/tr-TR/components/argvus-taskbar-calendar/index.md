@@ -97,4 +97,10 @@ Uygulama metni Control Center → Appearance → Desktop Style → Fonts içinde
 
 ## Görev çubuğu önizlemesi
 
-Focus ve Clock varsayılan olarak görev çubuğuna yerleşiktir. Clock’u açmak için işaretçiyi saatin üzerine getirin. Yerleşik Calendar’ı denemek için görev çubuğunun Quickshell sürecini `ARGVUS_MORPHING_PREVIEW=1` ile başlatın. Paneller görev çubuğu temasını ve uygulama tercihlerini kullanır. Koordinat verilmeyen komutlar etkin monitörü kullanır. Bağlantı başarısız olursa GTK penceresi açılır. Önizleme modunda tarihin üzerine gelmek Calendar Morphing panelini açar; tarihe tıklamak paneli açıp kapatır. İşaretçi hem düğmeden hem panelden ayrıldıktan beş saniye sonra panel kapanır. Sticky modunda, Control Center genel köşe yuvarlama ayarı etkin değilse öğelerin köşeleri diktir.
+Focus, Clock ve Calendar varsayılan olarak görev çubuğuna yerleşiktir. Clock’u açmak için işaretçiyi saatin üzerine getirin. Paneller görev çubuğu temasını ve uygulama tercihlerini kullanır. Koordinat verilmeyen komutlar etkin monitörü kullanır. Bağlantı başarısız olursa GTK penceresi açılır. GTK penceresinde aşağıda anlatılan işlevler yoktur.
+
+- Bir günün altındaki en fazla üç nokta, o günde kaç etkinlik olduğunu gösterir.
+- **Sonraki 7 gün** kartı, seçili günden sonraki etkinlikleri listeler. Birine tıklamak o güne götürür.
+- Bir etkinliği silmek onay ister. Önce **Cancel** odaklanır, **Esc** iptal eder.
+
+Tarihin üzerine gelmek yerleşik takvimi açar; tarihe tıklamak onu açıp kapatır. İşaretçi hem düğmeden hem panelden ayrıldıktan beş saniye sonra panel kapanır. Sticky modunda, Control Center genel köşe yuvarlama ayarı etkin değilse öğelerin köşeleri diktir.

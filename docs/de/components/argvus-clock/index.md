@@ -72,4 +72,10 @@ Anwendungstexte folgen Applications Font unter Control Center → Appearance →
 
 ## Taskbar-Vorschau
 
-Focus und Clock sind standardmäßig in die Taskbar integriert. Bewege den Mauszeiger über die Uhrzeit, um Clock zu öffnen. Für den integrierten Calendar starte Quickshell für die Taskbar mit `ARGVUS_MORPHING_PREVIEW=1`. Die integrierten Ansichten übernehmen das Theme und die Anwendungseinstellungen. Befehle ohne Koordinaten verwenden den fokussierten Monitor. Schlägt die Verbindung fehl, öffnet sich das GTK-Fenster.
+Focus, Clock und Calendar sind standardmäßig in die Taskbar integriert. Bewege den Mauszeiger über die Uhrzeit, um Clock zu öffnen. Die integrierten Ansichten übernehmen das Theme und die Anwendungseinstellungen. Befehle ohne Koordinaten verwenden den fokussierten Monitor. Schlägt die Verbindung fehl, öffnet sich das GTK-Fenster. Das GTK-Fenster hat die unten beschriebenen Funktionen nicht.
+
+Das eingebettete Clock-Panel hat außerdem:
+
+- **+1 min** verlängert einen laufenden oder pausierten Timer um 1 Minute.
+- Die Seite Timer zeigt einen Fortschrittsring für die übrige Zeit.
+- Die Karten auf der Seite Clock starten und pausieren Timer und Stoppuhr direkt.

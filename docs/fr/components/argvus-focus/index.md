@@ -63,4 +63,10 @@ Le texte suit Applications Font dans Control Center → Appearance → Desktop S
 
 ## Aperçu dans la barre des tâches
 
-Focus et Clock sont intégrés à la barre des tâches par défaut. Survolez l’heure pour ouvrir Clock. Pour essayer Calendar intégré, lancez Quickshell avec `ARGVUS_MORPHING_PREVIEW=1`. Les panneaux suivent le thème de la barre et les préférences de l’application. Les commandes sans coordonnées ciblent l’écran actif. En cas d’échec de la connexion, la fenêtre GTK prend le relais.
+Focus, Clock et Calendar sont intégrés à la barre des tâches par défaut. Survolez l’heure pour ouvrir Clock. Les panneaux suivent le thème de la barre et les préférences de l’application. Les commandes sans coordonnées ciblent l’écran actif. En cas d’échec de la connexion, la fenêtre GTK prend le relais. La fenêtre GTK n’a pas les fonctions décrites ci-dessous.
+
+Le panneau Focus intégré propose aussi :
+
+- **+5 min** prolonge la phase en cours ou en pause de 5 minutes. Une phase ne peut pas dépasser la durée maximale.
+- La carte **7 derniers jours** affiche les minutes de concentration par jour, la progression de l’objectif quotidien et la série. La série est le nombre de jours consécutifs ayant au moins une séance. Aujourd’hui, sans séance encore, ne rompt pas la série.
+- L’objectif quotidien se règle dans la page Paramètres du panneau : de 0 à 12 séances, 4 par défaut. 0 le désactive. Il est enregistré sous `daily_goal` dans `settings.json`.

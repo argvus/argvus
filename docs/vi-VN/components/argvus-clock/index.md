@@ -76,4 +76,10 @@ Văn bản ứng dụng theo Applications Font trong Control Center → Appearan
 
 ## Xem trước trên thanh tác vụ
 
-Focus và Clock được tích hợp sẵn vào thanh tác vụ. Di chuột qua giờ để mở Clock. Để thử Calendar tích hợp, hãy khởi chạy Quickshell của thanh tác vụ với `ARGVUS_MORPHING_PREVIEW=1`. Các bảng dùng chủ đề của thanh tác vụ và tùy chọn ứng dụng. Lệnh không có tọa độ dùng màn hình đang hoạt động. Nếu kết nối thất bại, cửa sổ GTK sẽ mở.
+Focus, Clock và Calendar được tích hợp sẵn vào thanh tác vụ. Di chuột qua giờ để mở Clock. Các bảng dùng chủ đề của thanh tác vụ và tùy chọn ứng dụng. Lệnh không có tọa độ dùng màn hình đang hoạt động. Nếu kết nối thất bại, cửa sổ GTK sẽ mở. Cửa sổ GTK không có các chức năng được mô tả bên dưới.
+
+Bảng Clock tích hợp còn có:
+
+- **+1 min** kéo dài bộ hẹn giờ đang hoạt động thêm 1 phút (đang chạy hoặc tạm dừng).
+- Trang Đồng hồ hẹn giờ hiển thị vòng tiến độ cho thời gian còn lại.
+- Các thẻ trên trang Clock bắt đầu và tạm dừng bộ hẹn giờ và đồng hồ bấm giờ trực tiếp.
