@@ -28,3 +28,13 @@ The TUI selector starts `argvus-ai launch ID` in a separate process session.
 Once the launcher starts, the selector restores its terminal and exits.
 The agent window has its own lifetime. Confirmed uninstalls wait for
 `argvus-ai uninstall ID` to finish.
+
+The TUI selector is built from `src/tui.rs` (state, input and background job)
+and `src/tui/view.rs` (layout). Its frame, search field, panels and buttons come
+from `argvus_tui::framed_picker`, shared with the Clipboard, SSH and Projects
+pickers. The list shows alternating rows and a counter from the `selector.agents`
+plural keys, with a fallback to `selector.count` for older `argvus-ai` catalogs.
+Each agent has a monochrome glyph (`glyph` in `src/main.rs`), not its brand mark.
+A removal is confirmed in the Details panel, where Cancel takes the place of the
+main button, so a double click on that button cannot uninstall. Mouse support
+covers clicks and the wheel; pasted text goes into the query.

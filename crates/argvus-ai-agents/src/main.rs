@@ -5,6 +5,7 @@ mod view;
 mod style;
 
 use argvus_i18n::I18n;
+use argvus_tui::icons;
 use glib::Unichar;
 use gtk::{gdk::Key as KeyCode, glib};
 use std::{
@@ -27,12 +28,31 @@ const CATALOG: [(&str, &str, &str); 12] = [
   ("kimi", "Kimi Code", "kimi.svg"),
 ];
 
+/// Monochrome glyph of an agent in the terminal selector. The icon font has no
+/// brand marks for them, so each glyph only resembles its agent.
+fn glyph(id: &str) -> &'static str {
+  match id {
+    "ferret" | "mind" | "prompt" => icons::PAW,
+    "opencode" => icons::CODE,
+    "codex" => icons::HEXAGON,
+    "agy" => icons::LAUNCHER,
+    "qwen" => icons::LETTER_Q,
+    "gemini" => icons::SPARKLE,
+    "claude" => icons::ASTERISK,
+    "hermes" => icons::FEATHER,
+    "cursor" => icons::POINTER,
+    "kimi" => icons::WEATHER_NIGHT,
+    _ => icons::ROBOT,
+  }
+}
+
 struct Agent {
   id: &'static str,
   name: &'static str,
   description: String,
   searchable: String,
   icon: PathBuf,
+  glyph: &'static str,
 }
 
 fn search_key(text: &str) -> String {
@@ -132,6 +152,7 @@ fn main() -> ExitCode {
         description,
         searchable,
         icon: root.join(icon),
+        glyph: glyph(id),
       }
     })
     .collect();
@@ -228,6 +249,7 @@ mod tests {
       description: String::new(),
       searchable: search_key("Codex automação código"),
       icon: PathBuf::new(),
+      glyph: icons::HEXAGON,
     };
     assert_eq!(matching(&[agent], "CÓDEX automacao"), [0]);
     assert!(matching(&[], "codex").is_empty());
