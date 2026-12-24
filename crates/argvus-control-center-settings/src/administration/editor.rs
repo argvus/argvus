@@ -1,4 +1,4 @@
-//! Inline text editor used for names, passwords, firewall values and rules.
+//! Inline text editor used for names, passwords and other single values.
 
 use super::*;
 use argvus_tui::text::{
@@ -7,11 +7,9 @@ use argvus_tui::text::{
 
 #[derive(Debug, PartialEq, Clone)]
 pub(crate) enum EditTarget {
-  Config(String),
   CustomShortcutField(crate::item::Item),
   User(String),
   Password(usize),
-  Rules,
   Group,
   Avatar,
   DateTime,

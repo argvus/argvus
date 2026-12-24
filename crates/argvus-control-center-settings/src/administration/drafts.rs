@@ -1,4 +1,4 @@
-//! Unsaved edits of users, groups and the firewall: what changed, discarding them and when leaving a page drops them.
+//! Unsaved edits of users and groups: what changed, discarding them and when leaving a page drops them.
 
 use super::*;
 
@@ -112,16 +112,6 @@ impl Administration {
     !text(&self.group, "name").is_empty()
   }
 
-  /// Whether the firewall configuration differs from the saved one.
-  pub(crate) fn firewall_draft_changed(&self) -> bool {
-    !self.firewall.is_null()
-      && (self.config != self.firewall["config"]
-        || self
-          .rules_draft
-          .as_deref()
-          .is_some_and(|rules| self.firewall["rules"].as_str() != Some(rules)))
-  }
-
   /// Drops the unsaved changes of `page`, back to the loaded state.
   pub(crate) fn discard_draft(&mut self, page: Page) {
     match page {
@@ -136,10 +126,6 @@ impl Administration {
           self.group = loaded;
           self.group["original"] = original;
         }
-      }
-      Page::Firewall => {
-        self.config = self.firewall["config"].clone();
-        self.rules_draft = None;
       }
       Page::CreateGroup => self.group = json!({"name":""}),
       Page::CreateUser => {
@@ -169,7 +155,6 @@ impl Administration {
       Page::UserPassword => self.passwords_changed() || self.security_changed(),
       Page::Group => self.group_draft_changed(),
       Page::CreateGroup => self.create_group_changed(),
-      Page::Firewall => self.firewall_draft_changed(),
       _ => false,
     }
   }

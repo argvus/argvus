@@ -32,16 +32,16 @@ fn destructive_actions_default_to_cancel_and_never_run_on_selection() {
 
 #[test]
 fn multiline_editor_moves_between_lines_and_accepts_paste() {
-  let mut app = app(Page::Firewall);
+  let mut app = app(Page::User);
   app.admin.editor = Some(Editor::new(
-    "Rules".into(),
+    "Text".into(),
     "abc\nxy".into(),
-    EditTarget::Rules,
+    EditTarget::Group,
     true,
   ));
   app.admin_input(KeyEvent::new(KeyCode::Up, KeyModifiers::NONE));
   assert_eq!(app.admin.editor.as_ref().unwrap().cursor, 2);
-  app.admin_paste("q?\niptables -A INPUT -j ACCEPT");
+  app.admin_paste("q?\nsecond line");
   assert!(
     app
       .admin
@@ -51,7 +51,7 @@ fn multiline_editor_moves_between_lines_and_accepts_paste() {
       .value
       .iter()
       .collect::<String>()
-      .contains("q?\niptables")
+      .contains("q?\nsecond")
   );
   app.admin_input(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
   assert!(app.admin.editor.is_none());
@@ -147,4 +147,51 @@ fn confirmation_renders_vertical_rows_without_button_labels() {
   for answer in ["control_center.yes", "control_center.no"] {
     assert!(!rendered.contains(&format!("[ {} ]", tr(app.lang, answer))));
   }
+}
+
+#[test]
+fn group_create_and_password_drafts_ask_before_leaving() {
+  let mut group = app(Page::GroupList);
+  group.admin_activate(Item::GroupEntry(0));
+  group.admin_activate(Item::Members);
+  group.admin_activate(Item::Member(0));
+  press(&mut group, KeyCode::Esc);
+  assert_eq!(group.page(), Page::Group, "members share the group draft");
+  assert!(group.confirm.is_none());
+  press(&mut group, KeyCode::Esc);
+  assert!(matches!(group.confirm, Some(PendingAction::DiscardDraft)));
+
+  let mut create = app(Page::Users);
+  create.admin_activate(Item::CreateUser);
+  let create_row = |app: &App| {
+    app
+      .rows()
+      .into_iter()
+      .find(|row| row.id() == Some(&Item::CreateAccount))
+      .unwrap()
+      .is_selectable()
+  };
+  assert!(
+    create_row(&create),
+    "Create is always reachable; an empty name is refused"
+  );
+  press(&mut create, KeyCode::Esc);
+  assert_eq!(create.page(), Page::Users);
+  create.admin_activate(Item::CreateUser);
+  create.admin.user["user"] = json!("bob");
+  assert!(create_row(&create));
+  press(&mut create, KeyCode::Esc);
+  assert!(matches!(create.confirm, Some(PendingAction::DiscardDraft)));
+
+  let mut password = app(Page::User);
+  password.admin_activate(Item::ChangePassword);
+  password.admin.passwords[1] = "secret".into();
+  press(&mut password, KeyCode::Esc);
+  assert!(matches!(
+    password.confirm,
+    Some(PendingAction::DiscardDraft)
+  ));
+  press(&mut password, KeyCode::Char('y'));
+  assert_eq!(password.page(), Page::User);
+  assert!(!password.admin.passwords_changed());
 }

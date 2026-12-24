@@ -309,10 +309,6 @@ pub enum Item {
   LoadFirewall,
   FirewallService,
   FirewallBoot,
-  /// Index into the firewall configuration fields.
-  FirewallField(usize),
-  SaveFirewall,
-  DiscardFirewall,
-  AddRules,
-  ApplyRules,
+  /// Opens the ARGVUS Firewall application, where the rules are edited.
+  OpenFirewall,
 }

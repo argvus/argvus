@@ -1,4 +1,4 @@
-//! Running a row of the Users & Groups or Firewall pages: toggles, edits, confirmations and the requests they send.
+//! Running a row of the Users & Groups pages: toggles, edits, confirmations and the requests they send.
 
 use super::editor::{EditTarget, Editor};
 use super::*;
@@ -34,14 +34,9 @@ impl App {
       return;
     }
     match item {
-      Item::LoadFirewall
-      | Item::DiscardFirewall
-      | Item::FirewallService
-      | Item::FirewallBoot
-      | Item::FirewallField(_)
-      | Item::SaveFirewall
-      | Item::AddRules
-      | Item::ApplyRules => self.activate_firewall_row(item),
+      Item::LoadFirewall | Item::FirewallService | Item::FirewallBoot | Item::OpenFirewall => {
+        self.activate_firewall_row(item)
+      }
       Item::CreateUser
       | Item::UserList
       | Item::SystemUsers
@@ -84,86 +79,6 @@ impl App {
       | Item::SubmitGroup
       | Item::SaveGroup
       | Item::DeleteGroup => self.activate_group_row(item),
-      _ => {}
-    }
-  }
-
-  /// Rows of the Firewall page: service and boot toggles, configuration fields and rules.
-  fn activate_firewall_row(&mut self, item: Item) {
-    let lang = self.lang;
-    match item {
-      Item::LoadFirewall => self.admin.load(true),
-      Item::DiscardFirewall => self.admin.discard_draft(Page::Firewall),
-      Item::FirewallService | Item::FirewallBoot => {
-        let value = if item == Item::FirewallService {
-          json!({"action": if self.admin.firewall["active"] == true { "stop" } else { "start" }})
-        } else {
-          json!({"action": if self.admin.firewall["enabled"] == true { "disable" } else { "enable" }})
-        };
-        self.admin_confirm(
-          true,
-          value,
-          tr(
-            lang,
-            "control_center.change_the_firewall_network_connectivity_may_be_interrupted_saving_doe",
-          )
-          .into(),
-        );
-      }
-      Item::FirewallField(index) => {
-        let Some((key, field_label)) = FIREWALL_FIELDS.get(index) else {
-          return;
-        };
-        let value = text(&self.admin.config, key);
-        if matches!(value.as_str(), "y" | "n") {
-          self.admin.config[*key] = json!(if value == "y" { "n" } else { "y" });
-        } else if *key == "PROTECTION_LEVEL" {
-          self.cycle_protection_level(1);
-        } else {
-          self.admin.editor = Some(Editor::new(
-            tr(lang, field_label).into(),
-            value,
-            EditTarget::Config((*key).into()),
-            false,
-          ));
-        }
-      }
-      Item::SaveFirewall => {
-        let value = json!({"action":"save-and-restart", "original":self.admin.firewall["config_text"], "config":self.admin.config, "original_rules":self.admin.firewall["rules"], "rules":self.admin.rules_draft});
-        self.admin_confirm(
-          true,
-          value,
-          tr(
-            lang,
-            "control_center.save_rules_fw_this_script_will_run_as_root_when_applying_the_firewall",
-          )
-          .into(),
-        );
-      }
-      Item::AddRules => {
-        self.admin.editor = Some(Editor::new(
-          tr(lang, "control_center.add_iptables_rules").into(),
-          self
-            .admin
-            .rules_draft
-            .clone()
-            .unwrap_or_else(|| text(&self.admin.firewall, "rules")),
-          EditTarget::Rules,
-          true,
-        ));
-      }
-      Item::ApplyRules => {
-        self.admin_confirm(
-          true,
-          json!({"action":"restart"}),
-          format!(
-            "{}?\n{}",
-            tr(lang, "control_center.restart"),
-            tr(lang, "control_center.apply_saved_rules_description")
-          ),
-        );
-      }
-      // `admin_activate` routes only this page's rows here.
       _ => {}
     }
   }
@@ -471,29 +386,6 @@ impl App {
       // `admin_activate` routes only this page's rows here.
       _ => {}
     }
-  }
-
-  /// `←/→` on a Value row with a step of an account or firewall page.
-  pub(crate) fn admin_adjust(&mut self, item: Item, delta: i32) {
-    if self.admin.busy() {
-      return;
-    }
-    if let Item::FirewallField(index) = item
-      && FIREWALL_FIELDS
-        .get(index)
-        .is_some_and(|(key, _)| *key == "PROTECTION_LEVEL")
-    {
-      self.cycle_protection_level(delta);
-    }
-  }
-
-  /// Moves the firewall protection level by `delta` steps, wrapping around.
-  pub(super) fn cycle_protection_level(&mut self, delta: i32) {
-    let levels = ["low", "medium", "high", "paranoid"];
-    let value = text(&self.admin.config, "PROTECTION_LEVEL");
-    let index = levels.iter().position(|level| *level == value).unwrap_or(0) as i32;
-    let next = (index + delta.signum()).rem_euclid(levels.len() as i32) as usize;
-    self.admin.config["PROTECTION_LEVEL"] = json!(levels[next]);
   }
 
   /// Rejects an empty or unconfirmed new password before any confirmation.

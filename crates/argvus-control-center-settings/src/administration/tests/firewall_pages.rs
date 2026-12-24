@@ -1,207 +1,151 @@
-//! Firewall page: fields, toggles, protection level and the actions that confirm before running.
+//! Firewall page: the summary, the switches that confirm before running and the way into the app.
 
 use super::*;
 
-#[test]
-fn every_firewall_field_is_editable_without_writing() {
+fn snapshot() -> Value {
+  json!({
+    "active": true, "running": "on", "enabled": false,
+    "backend": "nftables", "profile": "public", "incoming": "block",
+    "rules": { "enabled": 5, "total": 6 },
+    "warnings": []
+  })
+}
+
+fn firewall_app(firewall: Value) -> App {
   let mut app = app(Page::Firewall);
-  app.admin.firewall = json!({"active":false,"enabled":false});
-  app.admin.config = json!({});
-  for (index, (key, _)) in FIREWALL_FIELDS.iter().enumerate() {
-    app.admin.config[*key] = json!(if *key == "PROTECTION_LEVEL" {
-      "high"
-    } else {
-      ""
-    });
-    app.admin_activate(Item::FirewallField(index));
-    if *key == "PROTECTION_LEVEL" {
-      assert_eq!(app.admin.config[*key], "paranoid");
-    } else {
-      assert!(app.admin.editor.take().is_some());
-    }
-  }
-  app.admin.config["ALLOW_SSH"] = json!("n");
-  let ssh = FIREWALL_FIELDS
-    .iter()
-    .position(|(key, _)| *key == "ALLOW_SSH")
-    .unwrap();
-  app.admin_activate(Item::FirewallField(ssh));
-  assert_eq!(app.admin.config["ALLOW_SSH"], "y");
-  assert!(!app.admin.busy());
+  app.admin.firewall = firewall;
+  app
 }
 
 #[test]
-fn firewall_rows_are_toggles_values_and_a_protection_level_step() {
-  let mut app = app(Page::Firewall);
-  app.admin.firewall = json!({"active":true,"enabled":true});
-  app.admin.config = json!({"ALLOW_SSH":"y","PROTECTION_LEVEL":"low","SSH_PORT":"22"});
+fn summary_shows_what_the_application_reports() {
+  let app = firewall_app(snapshot());
   let rows = app.rows();
-  let kind = |key: &str| {
-    let index = FIREWALL_FIELDS.iter().position(|(k, _)| *k == key).unwrap();
+  let detail = |key: &str| {
     rows
       .iter()
-      .find(|row| row.id() == Some(&Item::FirewallField(index)))
-      .map(|row| row.kind())
-      .unwrap()
+      .find(|row| row.label() == tr(app.lang, key))
+      .and_then(Row::detail_text)
+      .map(str::to_owned)
   };
-  assert_eq!(kind("ALLOW_SSH"), RowKind::Toggle { on: true });
-  assert_eq!(kind("PROTECTION_LEVEL"), RowKind::Value { step: Some(1) });
-  assert_eq!(kind("SSH_PORT"), RowKind::Value { step: None });
-  let level = FIREWALL_FIELDS
-    .iter()
-    .position(|(key, _)| *key == "PROTECTION_LEVEL")
-    .unwrap();
-  select(&mut app, Item::FirewallField(level));
-  press(&mut app, KeyCode::Left);
   assert_eq!(
-    app.admin.config["PROTECTION_LEVEL"], "paranoid",
-    "wraps around"
+    detail("control_center.firewall_backend").as_deref(),
+    Some("nftables")
   );
-  press(&mut app, KeyCode::Right);
-  assert_eq!(app.admin.config["PROTECTION_LEVEL"], "low");
   assert_eq!(
-    app.page(),
-    Page::Firewall,
-    "← adjusts instead of going back"
+    detail("control_center.firewall_profile").as_deref(),
+    Some("Public network")
   );
-}
-
-#[test]
-fn firewall_actions_are_in_the_bottom_bar() {
-  let mut app = app(Page::Firewall);
-  app.admin.firewall = json!({"active":false,"enabled":false});
-  app.admin.config = json!({});
-  let rows = app
-    .admin
-    .rows(Page::Firewall, Lang::for_locale("pt-BR"), "");
-  let position = |item: Item| rows.iter().position(|row| row.id() == Some(&item)).unwrap();
-  assert!(position(Item::FirewallField(FIREWALL_FIELDS.len() - 1)) < position(Item::AddRules));
-  for item in [Item::SaveFirewall, Item::DiscardFirewall, Item::ApplyRules] {
-    assert!(!rows.iter().any(|row| row.id() == Some(&item)));
-  }
   assert_eq!(
-    app
-      .action_rows()
+    detail("control_center.firewall_incoming").as_deref(),
+    Some("Block")
+  );
+  assert_eq!(
+    detail("control_center.firewall_rules").as_deref(),
+    Some("5 / 6")
+  );
+  let kind = |item: Item| {
+    rows
       .iter()
-      .filter_map(|row| row.id().copied())
-      .collect::<Vec<_>>(),
-    [Item::SaveFirewall, Item::DiscardFirewall, Item::ApplyRules],
-  );
-  assert_eq!(
-    rows[position(Item::FirewallBoot)].kind(),
-    RowKind::Toggle { on: false }
-  );
-  assert!(rows.iter().all(|row| !row.label().contains("[ ")));
-}
-
-#[test]
-fn firewall_rows_route_to_confirm_editor_reload_and_cancel_like_before() {
-  let mut app = app(Page::Firewall);
-  app.admin.firewall = json!({
-    "active":false,
-    "enabled":false,
-    "config_text":"",
-    "rules":"iptables -A INPUT -j DROP"
-  });
-  app.admin.config = json!({"ALLOW_SSH":"n"});
-  app.admin_activate(Item::SaveFirewall);
-  assert!(app.admin.pending.is_some());
-  app.cancel_modal();
-  app.admin_activate(Item::AddRules);
-  assert_eq!(app.admin.editor.as_ref().unwrap().target, EditTarget::Rules);
-  app.admin_input(KeyEvent::new(KeyCode::Char('s'), KeyModifiers::CONTROL));
-  assert!(app.admin.rules_draft.is_some());
-  assert!(app.admin.pending.is_none());
-  app.admin_activate(Item::ApplyRules);
-  assert!(app.admin.pending.is_some());
-  let Some(PendingAction::Administration { message, .. }) = app.confirm.clone() else {
-    panic!("Apply saved rules must ask first");
-  };
-  assert!(
-    message.contains(tr(app.lang, "control_center.apply_saved_rules_description")),
-    "the confirmation warns that the firewall restarts: {message}"
-  );
-  app.cancel_modal();
-  app.admin_activate(Item::FirewallService);
-  assert!(
-    app.admin.pending.is_some(),
-    "service state change is confirmed"
-  );
-  app.cancel_modal();
-  app.admin_activate(Item::DiscardFirewall);
-  assert_eq!(app.admin.config, app.admin.firewall["config"]);
-  assert!(app.admin.rules_draft.is_none());
-}
-
-#[test]
-fn group_firewall_create_and_password_drafts_ask_before_leaving() {
-  let mut group = app(Page::GroupList);
-  group.admin_activate(Item::GroupEntry(0));
-  group.admin_activate(Item::Members);
-  group.admin_activate(Item::Member(0));
-  press(&mut group, KeyCode::Esc);
-  assert_eq!(group.page(), Page::Group, "members share the group draft");
-  assert!(group.confirm.is_none());
-  press(&mut group, KeyCode::Esc);
-  assert!(matches!(group.confirm, Some(PendingAction::DiscardDraft)));
-
-  let mut firewall = app(Page::Firewall);
-  firewall.admin.firewall = json!({"active":true,"enabled":true,"config":{"ALLOW_SSH":"y"}});
-  firewall.admin.config = json!({"ALLOW_SSH":"y"});
-  let save = |app: &App| {
-    app
-      .action_rows()
-      .into_iter()
-      .find(|row| row.id() == Some(&Item::SaveFirewall))
+      .find(|row| row.id() == Some(&item))
       .unwrap()
-      .is_selectable()
+      .kind()
   };
-  assert!(!save(&firewall));
-  let ssh = FIREWALL_FIELDS
+  assert_eq!(kind(Item::FirewallService), RowKind::Toggle { on: true });
+  assert_eq!(kind(Item::FirewallBoot), RowKind::Toggle { on: false });
+}
+
+#[test]
+fn long_warnings_fit_the_narrowest_terminal() {
+  let mut firewall = snapshot();
+  let warning = "Another program changed the firewall rules. Turn it off and on again.";
+  firewall["warnings"] = json!([warning]);
+  let app = firewall_app(firewall);
+  let rows = app.rows();
+  let title = tr(app.lang, "control_center.warning");
+  let lines: Vec<&str> = rows
     .iter()
-    .position(|(key, _)| *key == "ALLOW_SSH")
-    .unwrap();
-  firewall.admin_activate(Item::FirewallField(ssh));
-  assert!(save(&firewall));
-  press(&mut firewall, KeyCode::Esc);
-  assert!(matches!(
-    firewall.confirm,
-    Some(PendingAction::DiscardDraft)
-  ));
-  press(&mut firewall, KeyCode::Char('y'));
-  assert_eq!(firewall.admin.config["ALLOW_SSH"], "y", "discard restores");
-
-  let mut create = app(Page::Users);
-  create.admin_activate(Item::CreateUser);
-  let create_row = |app: &App| {
-    app
-      .rows()
-      .into_iter()
-      .find(|row| row.id() == Some(&Item::CreateAccount))
-      .unwrap()
-      .is_selectable()
-  };
+    .skip_while(|row| row.label() != title)
+    .skip(1)
+    .map(Row::label)
+    .take_while(|label| *label != tr(app.lang, "control_center.reload"))
+    .collect();
+  assert_eq!(lines.join(" "), warning);
   assert!(
-    create_row(&create),
-    "Create is always reachable; an empty name is refused"
+    lines.len() > 1,
+    "one line would be cut in a 60-column terminal"
   );
-  press(&mut create, KeyCode::Esc);
-  assert_eq!(create.page(), Page::Users);
-  create.admin_activate(Item::CreateUser);
-  create.admin.user["user"] = json!("bob");
-  assert!(create_row(&create));
-  press(&mut create, KeyCode::Esc);
-  assert!(matches!(create.confirm, Some(PendingAction::DiscardDraft)));
+  assert!(
+    !firewall_app(snapshot())
+      .rows()
+      .iter()
+      .any(|row| row.label() == title)
+  );
+}
 
-  let mut password = app(Page::User);
-  password.admin_activate(Item::ChangePassword);
-  password.admin.passwords[1] = "secret".into();
-  press(&mut password, KeyCode::Esc);
-  assert!(matches!(
-    password.confirm,
-    Some(PendingAction::DiscardDraft)
-  ));
-  press(&mut password, KeyCode::Char('y'));
-  assert_eq!(password.page(), Page::User);
-  assert!(!password.admin.passwords_changed());
+#[test]
+fn switches_ask_with_the_text_of_what_they_do() {
+  for (item, state, action, question) in [
+    (
+      Item::FirewallService,
+      true,
+      "stop",
+      "control_center.firewall_turn_off",
+    ),
+    (
+      Item::FirewallService,
+      false,
+      "start",
+      "control_center.firewall_turn_on",
+    ),
+    (
+      Item::FirewallBoot,
+      true,
+      "disable",
+      "control_center.firewall_boot_off",
+    ),
+    (
+      Item::FirewallBoot,
+      false,
+      "enable",
+      "control_center.firewall_boot_on",
+    ),
+  ] {
+    let mut firewall = snapshot();
+    firewall["active"] = json!(state);
+    firewall["enabled"] = json!(state);
+    let mut app = firewall_app(firewall);
+    app.admin_activate(item);
+    assert_eq!(app.admin.pending, Some((true, json!({ "action": action }))));
+    let Some(PendingAction::Administration { message, danger }) = app.confirm.clone() else {
+      panic!("{item:?} must ask first");
+    };
+    assert_eq!(message, tr(app.lang, question));
+    assert!(!danger);
+    assert!(!app.admin.busy(), "nothing runs before the answer");
+    app.cancel_modal();
+    assert!(app.admin.pending.is_none());
+  }
+}
+
+#[test]
+fn application_can_be_opened_even_when_the_state_is_not_available() {
+  let mut app = firewall_app(Value::Null);
+  assert!(app.admin.firewall.is_null());
+  select(&mut app, Item::OpenFirewall);
+  assert_eq!(items(&app).first(), Some(&Some(Item::OpenFirewall)));
+}
+
+#[test]
+fn reload_is_the_only_page_action_and_leaving_never_asks() {
+  let mut app = firewall_app(snapshot());
+  let actions: Vec<_> = app
+    .action_rows()
+    .iter()
+    .filter_map(|row| row.id().copied())
+    .collect();
+  assert_eq!(actions, [Item::LoadFirewall]);
+  press(&mut app, KeyCode::Esc);
+  assert_ne!(app.page(), Page::Firewall);
+  assert!(app.confirm.is_none());
 }

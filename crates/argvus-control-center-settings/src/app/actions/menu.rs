@@ -394,7 +394,6 @@ impl App {
   /// `←/→` on a Value row with a step.
   pub(super) fn adjust(&mut self, item: Item, delta: i32) {
     if crate::administration::is_page(self.page()) {
-      self.admin_adjust(item, delta);
       return;
     }
     match item {
@@ -513,23 +512,6 @@ impl App {
   /// The action bar of the current page; empty for pages without one.
   pub(crate) fn action_rows(&self) -> Vec<Row<Item>> {
     match self.page() {
-      Page::Firewall if self.admin.has_loaded_data(Page::Firewall) => {
-        let ready = !self.admin.busy();
-        vec![
-          Row::action(Item::SaveFirewall, tr(self.lang, "control_center.save"))
-            .icon("✓")
-            .enabled(ready && self.admin.firewall_draft_changed()),
-          Row::action(
-            Item::DiscardFirewall,
-            tr(self.lang, "control_center.cancel"),
-          )
-          .icon("×")
-          .enabled(ready && self.admin.firewall_draft_changed()),
-          Row::action(Item::ApplyRules, tr(self.lang, "control_center.restart"))
-            .icon("↻")
-            .enabled(ready),
-        ]
-      }
       Page::CustomShortcut => self.custom_shortcut_action_rows(),
       Page::DefaultApps => self.default_apps_action_rows(),
       Page::KeyboardLayout => self.keyboard_action_rows(),

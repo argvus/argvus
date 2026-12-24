@@ -128,10 +128,8 @@ impl App {
     if save {
       let value: String = editor.value.iter().collect();
       match editor.target {
-        EditTarget::Config(key) => self.admin.config[&key] = json!(value),
         EditTarget::User(key) => self.admin.user[&key] = json!(value),
         EditTarget::Password(index) => self.admin.passwords[index] = value,
-        EditTarget::Rules => self.admin.rules_draft = Some(value),
         EditTarget::Group => self.admin.group["name"] = json!(value),
         EditTarget::FontSize => match value.trim().parse::<u16>() {
           Ok(size) if (8..=32).contains(&size) => self.apply_font_size(size),

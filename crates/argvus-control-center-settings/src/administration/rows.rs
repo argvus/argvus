@@ -1,4 +1,4 @@
-//! Rows of the Users & Groups and Firewall pages, built from the loaded data and the drafts.
+//! Rows of the Users & Groups pages, built from the loaded data and the drafts.
 
 use super::*;
 
@@ -381,51 +381,6 @@ impl Administration {
 
   /// Service state, the configuration draft with its Save and Cancel rows,
   /// and the rule actions.
-  pub(super) fn firewall_rows(&self, lang: Lang) -> Vec<Row<Item>> {
-    let label = |key: &str| tr(lang, key);
-    if self.firewall.is_null() {
-      return vec![
-        Row::action(Item::LoadFirewall, label("control_center.reload")).icon(icons::REFRESH),
-      ];
-    }
-    let mut rows = vec![
-      Row::section(label("control_center.service")),
-      // Paired Start/Stop: one status row whose Enter switches the state.
-      Row::action(Item::FirewallService, label("control_center.service"))
-        .icon(icons::SHIELD)
-        .detail(if self.firewall["active"] == true {
-          label("control_center.active_095d39")
-        } else {
-          label("control_center.stopped_c2dfd3")
-        }),
-      Row::toggle(
-        Item::FirewallBoot,
-        label("control_center.start_at_boot"),
-        self.firewall["enabled"] == true,
-      )
-      .icon(icons::AUTOSTART),
-      Row::section(label("control_center.configuration")),
-    ];
-    rows.extend(
-      FIREWALL_FIELDS
-        .iter()
-        .enumerate()
-        .map(|(index, (key, field_label))| {
-          let value = text(&self.config, key);
-          let item = Item::FirewallField(index);
-          match value.as_str() {
-            "y" | "n" => Row::toggle(item, label(field_label), value == "y"),
-            _ if *key == "PROTECTION_LEVEL" => Row::value(item, label(field_label), value, Some(1)),
-            _ => Row::value(item, label(field_label), value, None),
-          }
-        }),
-    );
-    rows.push(
-      Row::action(Item::AddRules, label("control_center.add_iptables_rules")).icon(icons::SCRIPT),
-    );
-    rows
-  }
-
   /// A masked password field: 0 = current, 1 = new, 2 = confirmation.
   pub(super) fn password_row(&self, lang: Lang, index: usize) -> Row<Item> {
     let key = match index {

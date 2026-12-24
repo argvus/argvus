@@ -27,36 +27,12 @@ use crate::{
 mod activation;
 mod drafts;
 mod editor;
+mod firewall;
 mod input;
 mod rows;
 
 pub(crate) use editor::EditTarget;
 pub use editor::Editor;
-
-const FIREWALL_FIELDS: [(&str, &str); 16] = [
-  ("INTERFACE_WAN", "control_center.wan_interface"),
-  ("INTERFACE_LAN", "control_center.lan_interface"),
-  ("MASQUERADE_ENABLE", "control_center.nat_masquerading"),
-  ("PROTECTION_LEVEL", "control_center.protection_level"),
-  ("ALLOW_SSH", "control_center.allow_ssh"),
-  ("SSH_CLIENTS_IP", "control_center.ssh_ipv4_networks"),
-  ("SSH_PORT", "control_center.ssh_port"),
-  ("ALLOW_SAMBA", "control_center.allow_samba"),
-  ("SAMBA_CLIENTS_IP", "control_center.samba_ipv4_networks"),
-  ("ALLOW_ICMP", "control_center.allow_icmp"),
-  ("OPEN_PORTS_UDP", "control_center.udp_ports"),
-  ("OPEN_PORTS_TCP", "control_center.tcp_ports"),
-  (
-    "SYN_FLOOD_PROTECTION",
-    "control_center.syn_flood_protection",
-  ),
-  ("DDOS_PROTECTION", "control_center.ddos_protection"),
-  (
-    "PORT_SCAN_PROTECTION",
-    "control_center.port_scan_protection",
-  ),
-  ("ANTI_SPOOFING", "control_center.anti_spoofing"),
-];
 
 /// Pages drawn with the two-block layout (User Data and Actions): the user
 /// page and the create form.
@@ -121,12 +97,17 @@ fn matches_search(query: &str, values: &[&str]) -> bool {
   crate::app::search_matches(query.trim(), values)
 }
 
-fn request(firewall: bool, value: Value, privileged: bool) -> Result<Value, String> {
+/// Sends one request to the backend of the page and returns its answer.
+///
+/// The accounts backend runs as root for a write. ARGVUS Firewall never does:
+/// it asks for the authorization itself, only for its small helper.
+fn request(firewall: bool, value: Value, write: bool) -> Result<Value, String> {
   let binary = if firewall {
     "/usr/lib/argvus/commands/firewall"
   } else {
     "/usr/lib/argvus/commands/accounts"
   };
+  let privileged = write && !firewall;
   let mut command = argvus_control_center_core::process::command(if privileged {
     "/usr/bin/pkexec"
   } else {
@@ -185,8 +166,6 @@ fn request(firewall: bool, value: Value, privileged: bool) -> Result<Value, Stri
 pub struct Administration {
   firewall: Value,
   pub(crate) accounts: Value,
-  config: Value,
-  rules_draft: Option<String>,
   pub(crate) user: Value,
   group: Value,
   passwords: [String; 3],
@@ -218,8 +197,6 @@ impl Administration {
     let mut state = Self {
       firewall: Value::Null,
       accounts: Value::Null,
-      config: Value::Null,
-      rules_draft: None,
       user: Value::Null,
       group: Value::Null,
       passwords: Default::default(),
@@ -262,8 +239,9 @@ impl Administration {
   /// Loads the snapshot of an administration page when it is opened and its
   /// data is still missing. Pages opened after the settings app was built
   /// (from Home, search or the CLI) would otherwise show only their Reload row.
+  /// The firewall is read every time: ARGVUS Firewall may have changed it.
   pub fn ensure_loaded(&mut self, page: Page) {
-    if is_page(page) && !self.busy() && !self.has_loaded_data(page) {
+    if is_page(page) && !self.busy() && (page == Page::Firewall || !self.has_loaded_data(page)) {
       self.load(page == Page::Firewall);
     }
   }
@@ -275,14 +253,14 @@ impl Administration {
     self.start(firewall, json!({"action":"snapshot"}), false);
   }
 
-  fn start(&mut self, firewall: bool, value: Value, privileged: bool) {
+  fn start(&mut self, firewall: bool, value: Value, write: bool) {
     self.operation = text(&value, "action");
     let (sender, receiver) = mpsc::channel();
     self.worker = Some(receiver);
     std::thread::spawn(move || {
-      let result = request(firewall, value, privileged)
+      let result = request(firewall, value, write)
         .and_then(|value| {
-          if privileged {
+          if write {
             request(firewall, json!({"action":"snapshot"}), false)
           } else {
             Ok(value)
@@ -305,13 +283,6 @@ impl Administration {
     let done = result.map(|(firewall, value)| {
       self.completed = Some(self.operation.clone());
       if firewall {
-        if matches!(
-          self.operation.as_str(),
-          "snapshot" | "save-config" | "save-and-restart"
-        ) {
-          self.config = value["config"].clone();
-          self.rules_draft = None;
-        }
         self.firewall = value;
       } else {
         // A reload never replaces a draft with unsaved changes (D15); a
