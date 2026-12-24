@@ -8,6 +8,7 @@
   "page.settings": "Configurações",
   "page.alarm_editor": "Alarme",
   "page.add_city": "Adicionar cidade",
+  "a11y.extend": "Adicionar {minutes} min",
   "a11y.tabs": "Ferramentas do relógio",
   "action.back": "Voltar",
   "action.cancel": "Cancelar",

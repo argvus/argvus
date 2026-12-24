@@ -81,6 +81,13 @@ impl Timer {
     }
   }
 
+  /// Adds `extra` to a timer under way (capped at [`MAX_TIMER`]).
+  pub fn extend(&mut self, extra: Duration, now: Duration) {
+    if let Some(countdown) = &mut self.countdown {
+      countdown.extend(extra, MAX_TIMER, now);
+    }
+  }
+
   pub fn cancel(&mut self) {
     self.countdown = None;
   }
@@ -213,6 +220,19 @@ mod tests {
   fn long_timers_are_capped() {
     let mut timer = Timer::default();
     timer.start(at(100 * 3_600), at(0));
+    assert_eq!(timer.countdown().unwrap().total(), MAX_TIMER);
+  }
+
+  #[test]
+  fn extended_timer_rings_later_and_stays_capped() {
+    let mut timer = Timer::default();
+    timer.extend(at(60), at(0));
+    assert_eq!(timer.state(at(0)), CountdownState::Idle);
+    timer.start(at(60), at(0));
+    timer.extend(at(60), at(30));
+    assert_eq!(timer.take_finished(at(60)), None);
+    assert_eq!(timer.countdown().unwrap().remaining(at(60)), at(60));
+    timer.extend(MAX_TIMER, at(60));
     assert_eq!(timer.countdown().unwrap().total(), MAX_TIMER);
   }
 

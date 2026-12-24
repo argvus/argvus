@@ -8,6 +8,7 @@
   "page.settings": "Settings",
   "page.alarm_editor": "Alarm",
   "page.add_city": "Add a city",
+  "a11y.extend": "Add {minutes} min",
   "a11y.tabs": "Clock tools",
   "action.back": "Back",
   "action.cancel": "Cancel",

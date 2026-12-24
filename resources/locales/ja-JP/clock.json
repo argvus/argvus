@@ -8,6 +8,7 @@
   "page.settings": "設定",
   "page.alarm_editor": "アラーム",
   "page.add_city": "都市を追加",
+  "a11y.extend": "{minutes}分追加",
   "a11y.tabs": "時計ツール",
   "action.back": "戻る",
   "action.cancel": "キャンセル",

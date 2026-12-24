@@ -8,6 +8,7 @@
   "page.settings": "Pengaturan",
   "page.alarm_editor": "Alarm",
   "page.add_city": "Tambah sebuah kota",
+  "a11y.extend": "Tambah {minutes} menit",
   "a11y.tabs": "Alat jam",
   "action.back": "Mundur",
   "action.cancel": "Batal",

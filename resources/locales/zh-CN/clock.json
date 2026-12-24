@@ -8,6 +8,7 @@
   "page.settings": "设置",
   "page.alarm_editor": "警报",
   "page.add_city": "添加城市",
+  "a11y.extend": "增加 {minutes} 分钟",
   "a11y.tabs": "时钟工具",
   "action.back": "返回",
   "action.cancel": "取消",

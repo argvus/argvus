@@ -8,6 +8,7 @@
   "page.settings": "বৈশিষ্ট্য",
   "page.alarm_editor": "সতর্কধ্বনি",
   "page.add_city": "একটি শহর যোগ করুন",
+  "a11y.extend": "{minutes} মিনিট যোগ করুন",
   "a11y.tabs": "ঘড়ি টুল",
   "action.back": "পূর্ববর্তী",
   "action.cancel": "বাতিল",

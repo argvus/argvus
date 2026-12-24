@@ -8,6 +8,7 @@
   "page.settings": "Ayarlar",
   "page.alarm_editor": "Alarm alarmı",
   "page.add_city": "Bir şehir ekleyin",
+  "a11y.extend": "{minutes} dk ekle",
   "a11y.tabs": "Saat araçları",
   "action.back": "Geri dön",
   "action.cancel": "Cancel",

@@ -8,6 +8,7 @@
   "page.settings": "الترتيبات",
   "page.alarm_editor": "السلاح",
   "page.add_city": "أضف مدينة",
+  "a11y.extend": "إضافة {minutes} دقيقة",
   "a11y.tabs": "أدوات القفل",
   "action.back": "العودة",
   "action.cancel": "إلغاء",

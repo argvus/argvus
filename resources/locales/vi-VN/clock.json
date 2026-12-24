@@ -8,6 +8,7 @@
   "page.settings": "Thiết lập",
   "page.alarm_editor": "Báo động",
   "page.add_city": "Thêm một thành phố",
+  "a11y.extend": "Thêm {minutes} phút",
   "a11y.tabs": "Công cụ đồng hồ",
   "action.back": "Lùi",
   "action.cancel": "Thôi",

@@ -13,6 +13,9 @@ use serde_json::{Value, json};
 use super::*;
 
 const STARTUP_GRACE: Duration = Duration::from_secs(5);
+const TIMER_EXTENSION_MINUTES: u64 = 1;
+/// What one press of the "add time" button gives a timer under way.
+const TIMER_EXTENSION: Duration = Duration::from_secs(TIMER_EXTENSION_MINUTES * 60);
 const LABELS: &[&str] = &[
   "action.back",
   "action.cancel",
@@ -201,6 +204,7 @@ impl ClockApp {
         CountdownState::Paused => timer.resume(now),
         _ => {}
       }),
+      "timer_extend" => self.change_timer(|timer, now| timer.extend(TIMER_EXTENSION, now)),
       "timer_restart" => self.change_timer(Timer::restart),
       "timer_cancel" => self.change_timer(|timer, _| timer.cancel()),
       "stopwatch_toggle" => self.change_stopwatch(|watch, now| {
@@ -414,6 +418,7 @@ impl ClockApp {
     let wall = Utc::now();
     let local = wall.with_timezone(&Local);
     let boot = Ticks::now().boottime;
+    let extension = [("minutes", TIMER_EXTENSION_MINUTES.to_string())];
     let labels: serde_json::Map<_, _> = LABELS
       .iter()
       .map(|key| ((*key).into(), self.texts.tr(key).into()))
@@ -545,6 +550,10 @@ impl ClockApp {
         "status": timer_status,
         "remaining": timer.countdown().map(|clock| format_remaining(clock.remaining(boot))),
         "progress": timer.countdown().map(|clock| clock.progress(boot)),
+        "extend": {
+          "label": format!("+{}", self.texts.tr_args("timer.preset", extension.clone())),
+          "description": self.texts.tr_args("a11y.extend", extension),
+        },
       },
       "stopwatch": {
         "running": stopwatch.is_running(), "started": stopwatch.has_started(boot),

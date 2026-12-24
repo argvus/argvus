@@ -8,6 +8,7 @@
   "page.settings": "सेटिंग्स",
   "page.alarm_editor": "अलार्म",
   "page.add_city": "शहर जोड़ें",
+  "a11y.extend": "{minutes} मिनट जोड़ें",
   "a11y.tabs": "घड़ी उपकरण",
   "action.back": "वापस",
   "action.cancel": "रद्द करना",
