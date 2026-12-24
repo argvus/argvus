@@ -147,10 +147,11 @@ pub enum Application {
   Connect,
   /// ARGVUS Backup, an independent package: listed only when it is installed.
   Backup,
+  Firewall,
 }
 
 impl Application {
-  pub(crate) const ALL: [Self; 17] = [
+  pub(crate) const ALL: [Self; 18] = [
     Self::Launcher,
     Self::Clipboard,
     Self::Emoji,
@@ -168,6 +169,7 @@ impl Application {
     Self::Todo,
     Self::Connect,
     Self::Backup,
+    Self::Firewall,
   ];
 
   /// Whether the application is installed, so that its choice is offered.
@@ -212,6 +214,7 @@ impl Application {
       Self::Todo => "/appearance/application_interfaces/todo",
       Self::Connect => "/appearance/application_interfaces/connect",
       Self::Backup => "/appearance/application_interfaces/backup",
+      Self::Firewall => "/appearance/application_interfaces/firewall",
     }
   }
 
@@ -238,6 +241,7 @@ impl Application {
       Self::Todo => "ARGVUS TODO",
       Self::Connect => "ARGVUS Connect",
       Self::Backup => "ARGVUS Backup",
+      Self::Firewall => "ARGVUS Firewall",
       Self::SpeechRecognition => "ARGVUS Speech Recognition",
     }
   }

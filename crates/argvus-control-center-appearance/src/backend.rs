@@ -535,6 +535,25 @@ mod tests {
   }
 
   #[test]
+  fn firewall_interface_is_validated_and_stored_under_its_own_key() {
+    let directory = tempfile::tempdir().unwrap();
+    let store = store_without_choices(directory.path());
+    let firewall = Application::Firewall;
+    set_application_interface(&store, firewall, Interface::Gtk).unwrap();
+    let document = store.load_effective().unwrap();
+    assert_eq!(
+      document
+        .get("/appearance/application_interfaces/firewall")
+        .and_then(serde_json::Value::as_str),
+      Some("gui")
+    );
+    assert_eq!(
+      read_application_interfaces(&store)[firewall as usize],
+      Interface::Gtk
+    );
+  }
+
+  #[test]
   fn effect_settings_carry_only_what_changed_in_one_call() {
     let values = Some(vec!["size=6".to_string()]);
     assert_eq!(

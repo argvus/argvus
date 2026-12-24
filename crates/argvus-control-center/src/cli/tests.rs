@@ -282,6 +282,12 @@ fn parses_appearance_pages() {
     }),
     Application::Backup.is_available()
   );
+  assert_eq!(
+    parse(&args(&["appearance", "firewall"])).unwrap(),
+    Some(InitialRoute::Appearance(
+      AppearancePage::ApplicationInterface(Application::Firewall)
+    ))
+  );
 
   assert_eq!(
     parse(&args(&["appearance"])).unwrap(),

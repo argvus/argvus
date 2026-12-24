@@ -79,7 +79,8 @@
             "speech_recognition": { "enum": ["gui", "tui"] },
             "prompt": { "enum": ["gui", "tui"] },
             "todo": { "enum": ["gui", "tui"] },
-            "connect": { "enum": ["gui", "tui"] }
+            "connect": { "enum": ["gui", "tui"] },
+            "firewall": { "enum": ["gui", "tui"] }
           },
           "additionalProperties": { "enum": ["gui", "tui"] }
         },

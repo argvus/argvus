@@ -614,6 +614,7 @@ fn direct_application_interface_pages_return_to_the_interfaces_hub() {
     (Application::Ssh, "ARGVUS SSH"),
     (Application::Connect, "ARGVUS Connect"),
     (Application::Backup, "ARGVUS Backup"),
+    (Application::Firewall, "ARGVUS Firewall"),
   ] {
     let mut app = app(AppearancePage::ApplicationStyle);
     app.open(AppearancePage::ApplicationInterface(application));

@@ -217,6 +217,7 @@ fn parse_appearance(args: &[String]) -> Result<AppearancePage, String> {
     Some("backup") if Application::Backup.is_available() => {
       AppearancePage::ApplicationInterface(Application::Backup)
     }
+    Some("firewall") => AppearancePage::ApplicationInterface(Application::Firewall),
     Some("application-interfaces") => AppearancePage::ApplicationInterfaces,
     Some("password-generator") => {
       AppearancePage::ApplicationInterface(Application::PasswordGenerator)
