@@ -26,6 +26,10 @@ impl History {
   }
 
   pub fn save(&self) -> io::Result<()> {
+    // Tests run the picker actions and must not replace the user's history.
+    if cfg!(test) {
+      return Ok(());
+    }
     let path = path()?;
     fs::create_dir_all(path.with_file_name(""))?;
     let staging = path.with_extension("json.tmp");

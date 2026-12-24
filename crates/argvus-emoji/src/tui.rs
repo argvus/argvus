@@ -26,12 +26,28 @@ struct Delivery {
   job: thread::JoinHandle<Result<(), &'static str>>,
 }
 
-/// Panel the arrows act on: the list changes the category, the details change
-/// the skin tone.
+/// Where the keyboard focus is: the list, or one of the buttons of the details.
+/// The arrows change the category from the list and the skin tone from a button.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Focus {
   List,
-  Details,
+  Insert,
+  Copy,
+  Favorite,
+}
+
+impl Focus {
+  /// Order in which Tab goes around.
+  const STOPS: [Self; 4] = [Self::List, Self::Insert, Self::Copy, Self::Favorite];
+
+  /// The button that Enter runs; from the list it inserts.
+  fn enter_target(self) -> Target {
+    match self {
+      Self::List | Self::Insert => Target::Insert,
+      Self::Copy => Target::Copy,
+      Self::Favorite => Target::Favorite,
+    }
+  }
 }
 
 struct State {
@@ -85,6 +101,10 @@ impl State {
     let position = self.results.iter().position(|id| Some(*id) == selected);
     self.index = position.unwrap_or(0);
     self.find_variants();
+    // The buttons are only shown for a selected emoji.
+    if self.results.is_empty() {
+      self.focus = Focus::List;
+    }
   }
 
   fn find_variants(&mut self) {
@@ -130,15 +150,32 @@ impl State {
     self.refresh();
   }
 
-  fn toggle_focus(&mut self) {
-    self.focus = match self.focus {
-      Focus::List => Focus::Details,
-      Focus::Details => Focus::List,
-    };
+  /// Moves the focus to the next or previous stop, wrapping around. Without a
+  /// selected emoji there are no buttons, so it stays on the list.
+  fn cycle_focus(&mut self, is_backwards: bool) {
+    if self.choice().is_none() {
+      return;
+    }
+    let stops = Focus::STOPS;
+    let current = stops
+      .iter()
+      .position(|stop| *stop == self.focus)
+      .unwrap_or(0);
+    let step = if is_backwards { stops.len() - 1 } else { 1 };
+    self.focus = stops[(current + step) % stops.len()];
+  }
+
+  /// Runs the button that Enter means on the focused stop.
+  fn activate_focus(&mut self, target: Option<&str>) {
+    match self.focus {
+      Focus::List | Focus::Insert => self.deliver(true, target),
+      Focus::Copy => self.deliver(false, target),
+      Focus::Favorite => self.toggle_favorite(),
+    }
   }
 
   /// Left and right go around the categories from the list, and pick the skin
-  /// tone from the details.
+  /// tone from the buttons.
   fn step(&mut self, direction: isize) {
     match self.focus {
       Focus::List => {
@@ -146,7 +183,7 @@ impl State {
         let category = (self.category as isize + direction).rem_euclid(count);
         self.open_category(category as usize);
       }
-      Focus::Details => {
+      Focus::Insert | Focus::Copy | Focus::Favorite => {
         let last = self.variants.len().saturating_sub(1);
         self.variant = self.variant.saturating_add_signed(direction).min(last);
       }
@@ -155,6 +192,7 @@ impl State {
 
   fn edit_query(&mut self, edit: impl FnOnce(&mut String)) {
     edit(&mut self.query);
+    self.focus = Focus::List;
     self.variant = 0;
     self.refresh();
   }
@@ -224,12 +262,13 @@ impl State {
     match (key.code, key.modifiers) {
       (KeyCode::Up, _) => self.move_selection(-1),
       (KeyCode::Down, _) => self.move_selection(1),
-      (KeyCode::Tab | KeyCode::BackTab, _) => self.toggle_focus(),
+      (KeyCode::BackTab, _) => self.cycle_focus(true),
+      (KeyCode::Tab, modifiers) => self.cycle_focus(modifiers.contains(KeyModifiers::SHIFT)),
       (KeyCode::Left, _) => self.step(-1),
       (KeyCode::Right, _) => self.step(1),
       (KeyCode::Char('d'), KeyModifiers::CONTROL) => self.toggle_favorite(),
       (KeyCode::Char('c'), KeyModifiers::CONTROL) => self.deliver(false, target),
-      (KeyCode::Enter, _) => self.deliver(true, target),
+      (KeyCode::Enter, _) => self.activate_focus(target),
       (KeyCode::Backspace, _) => self.edit_query(|query| {
         query.pop();
       }),
@@ -272,10 +311,15 @@ impl State {
         self.select_clicked(index);
         self.toggle_favorite();
       }
-      Target::Insert => self.deliver(true, target),
-      Target::Copy => self.deliver(false, target),
-      Target::Favorite => self.toggle_favorite(),
+      Target::Insert => self.click_button(Focus::Insert, target),
+      Target::Copy => self.click_button(Focus::Copy, target),
+      Target::Favorite => self.click_button(Focus::Favorite, target),
     }
+  }
+
+  fn click_button(&mut self, button: Focus, target: Option<&str>) {
+    self.focus = button;
+    self.activate_focus(target);
   }
 
   /// A click on the selected row keeps the chosen skin tone.
@@ -296,6 +340,7 @@ pub(crate) fn run(target: Option<&str>) -> Result<(), Box<dyn std::error::Error>
   let labels = view::Labels {
     emoji: Lang::for_domain(locale, "emoji"),
     hints: Lang::for_domain(locale, "clipboard"),
+    launcher: Lang::for_domain(locale, "launcher"),
     settings: Lang::for_domain(locale, "control-center"),
   };
   let mut state = State::new(catalog::load(locale)?, History::load());
@@ -405,24 +450,79 @@ mod tests {
   }
 
   #[test]
-  fn tab_moves_the_focus_between_the_list_and_the_details() {
+  fn tab_goes_around_the_list_and_the_buttons() {
     let mut state = state();
     assert_eq!(state.focus, Focus::List);
+    for (code, expected) in [
+      (
+        KeyCode::Tab,
+        [Focus::Insert, Focus::Copy, Focus::Favorite, Focus::List],
+      ),
+      (
+        KeyCode::BackTab,
+        [Focus::Favorite, Focus::Copy, Focus::Insert, Focus::List],
+      ),
+    ] {
+      let seen = [(); 4].map(|()| {
+        press(&mut state, code);
+        state.focus
+      });
+      assert_eq!(seen, expected);
+    }
+  }
+
+  #[test]
+  fn tab_stays_on_the_list_without_a_selected_emoji() {
+    let mut state = state();
+    state.edit_query(|query| query.push_str("zzzzzz"));
     press(&mut state, KeyCode::Tab);
-    assert_eq!(state.focus, Focus::Details);
-    press(&mut state, KeyCode::BackTab);
     assert_eq!(state.focus, Focus::List);
   }
 
   #[test]
-  fn arrows_pick_the_skin_tone_only_in_the_details() {
+  fn typing_returns_the_focus_to_the_list() {
+    let mut state = state();
+    press(&mut state, KeyCode::Tab);
+    press(&mut state, KeyCode::Char('a'));
+    assert_eq!(state.focus, Focus::List);
+  }
+
+  #[test]
+  fn enter_on_favorite_changes_the_favorites_without_inserting() {
+    let mut state = state();
+    let sequence = choice(&state).to_owned();
+    press(&mut state, KeyCode::BackTab);
+    press(&mut state, KeyCode::Enter);
+    assert_eq!(state.history.favorites, [sequence]);
+    assert_eq!(state.focus, Focus::Favorite);
+    press(&mut state, KeyCode::Enter);
+    assert!(state.history.favorites.is_empty());
+    assert!(state.delivery.is_none());
+  }
+
+  #[test]
+  fn removing_the_last_favorite_returns_the_focus_to_the_list() {
+    let mut state = state();
+    state.click(Target::Favorite, None);
+    assert_eq!(state.focus, Focus::Favorite);
+    state.open_category(1);
+    assert_eq!(state.focus, Focus::Favorite);
+    press(&mut state, KeyCode::Enter);
+    assert!(state.choice().is_none());
+    assert_eq!(state.focus, Focus::List);
+  }
+
+  #[test]
+  fn arrows_pick_the_skin_tone_only_from_the_buttons() {
     let mut state = state();
     state.query = "thumbs up".into();
     state.refresh();
-    press(&mut state, KeyCode::Tab);
     let category = state.category;
-    press(&mut state, KeyCode::Right);
-    assert_eq!((state.variant, state.category), (1, category));
+    for variant in 1..=3 {
+      press(&mut state, KeyCode::Tab);
+      press(&mut state, KeyCode::Right);
+      assert_eq!((state.variant, state.category), (variant, category));
+    }
     press(&mut state, KeyCode::Tab);
     press(&mut state, KeyCode::Right);
     assert_eq!(state.category, (category + 1) % CATEGORIES.len());

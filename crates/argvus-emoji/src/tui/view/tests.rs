@@ -23,12 +23,40 @@ fn theme(name: &str) -> Theme {
 }
 
 fn labels(locale: &str) -> Labels {
-  let [emoji, hints, settings] =
-    ["emoji", "clipboard", "control-center"].map(|domain| Lang::for_domain(locale, domain));
+  let [emoji, hints, launcher, settings] = ["emoji", "clipboard", "launcher", "control-center"]
+    .map(|domain| Lang::for_domain(locale, domain));
   Labels {
     emoji,
     hints,
+    launcher,
     settings,
+  }
+}
+
+#[test]
+fn only_the_button_that_enter_runs_is_filled_and_named() {
+  let theme = theme("argvus-dark");
+  let mut state = state_in("en-US");
+  for (focus, filled, hint) in [
+    (Focus::List, Target::Insert, " Enter  Insert"),
+    (Focus::Insert, Target::Insert, " Enter  Insert"),
+    (Focus::Copy, Target::Copy, " Enter  Copy"),
+    (Focus::Favorite, Target::Favorite, " Enter  Favorite"),
+  ] {
+    state.focus = focus;
+    let (buffer, regions) = render(&theme, &state, "en-US", (110, 28));
+    for target in [Target::Insert, Target::Copy, Target::Favorite] {
+      let area = target_area(&regions, target);
+      let middle = Position::new(area.x + area.width / 2, area.y + 1);
+      assert_eq!(
+        buffer[middle].bg == theme.selected_background,
+        target == filled,
+        "{focus:?} {target:?}"
+      );
+    }
+    let screen = text(&buffer);
+    assert!(screen.contains(hint), "{screen}");
+    assert!(screen.contains(" Tab  Buttons"), "{screen}");
   }
 }
 

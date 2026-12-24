@@ -39,7 +39,7 @@ pub(super) fn draw(
   regions: &mut Regions,
 ) {
   let interior = if area.height >= 3 {
-    let color = focus_color(theme, state.focus == Focus::Details);
+    let color = focus_color(theme, state.focus != Focus::List);
     titled_panel(frame, area, theme, tr(lang, "details"), color)
   } else {
     area
@@ -209,16 +209,25 @@ fn draw_buttons(
   let mut left = area.x;
   for ((button, label), width) in buttons.iter().zip(labels).zip(widths) {
     let button_area = Rect::new(left, area.y, width, area.height).intersection(area);
-    draw_button(frame, button_area, theme, &label, button.target);
+    let filled = button.target == state.focus.enter_target();
+    let focused = filled && state.focus != Focus::List;
+    draw_button(frame, button_area, theme, &label, filled, focused);
     regions.targets.push((button_area, button.target));
     left = left.saturating_add(width + BUTTON_GAP);
   }
 }
 
-/// Insert is filled, because Enter always runs it; the others are outlined.
-fn draw_button(frame: &mut Frame, area: Rect, theme: &Theme, label: &str, target: Target) {
+/// The button that Enter runs is `filled`; the others are outlined. The focused
+/// one also gets the `› ‹` marks where they fit.
+fn draw_button(
+  frame: &mut Frame,
+  area: Rect,
+  theme: &Theme,
+  label: &str,
+  filled: bool,
+  focused: bool,
+) {
   let framed = area.height >= 3;
-  let filled = target == Target::Insert;
   let style = if filled {
     picker::selected(theme)
   } else if framed {
@@ -243,7 +252,13 @@ fn draw_button(frame: &mut Frame, area: Rect, theme: &Theme, label: &str, target
   if framed && !filled {
     row = row.inner(Margin::new(1, 0));
   }
-  let label = ellipsize(label, usize::from(row.width));
+  let room = usize::from(row.width);
+  let marked = format!("› {label} ‹");
+  let label = if focused && display_width(&marked) <= room {
+    marked
+  } else {
+    ellipsize(label, room)
+  };
   frame.render_widget(Paragraph::new(label).centered().style(style), row);
 }
 

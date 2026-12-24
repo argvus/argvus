@@ -68,6 +68,7 @@ impl Regions {
 pub(super) struct Labels {
   pub emoji: Lang,
   pub hints: Lang,
+  pub launcher: Lang,
   pub settings: Lang,
 }
 
@@ -148,7 +149,7 @@ pub(super) fn draw(frame: &mut Frame, theme: &Theme, state: &State, labels: Labe
   };
   frame.render_widget(Block::new().style(background), area);
 
-  let hints = key_hints(labels);
+  let hints = key_hints(state, labels);
   let sections = sections(area, hints_width(&hints));
   chrome::draw_live_header(frame, sections.header, theme, "Emoji", None);
   let header_line = Rect::new(
@@ -340,14 +341,19 @@ fn draw_tabs(
 
 type KeyHint = (&'static str, &'static str);
 
-fn key_hints(labels: Labels) -> [KeyHint; 7] {
+fn key_hints(state: &State, labels: Labels) -> [KeyHint; 7] {
+  let enter_label = match state.focus {
+    Focus::List | Focus::Insert => "insert",
+    Focus::Copy => "copy",
+    Focus::Favorite => "favorite",
+  };
   [
     ("↑↓", tr(labels.hints, "navigate")),
     ("←→", tr(labels.emoji, "category")),
-    ("Tab", tr(labels.emoji, "details")),
+    ("Tab", tr(labels.launcher, "universal.buttons")),
     ("Ctrl+C", tr(labels.emoji, "copy")),
     ("Ctrl+D", tr(labels.emoji, "favorite")),
-    ("Enter", tr(labels.emoji, "insert")),
+    ("Enter", tr(labels.emoji, enter_label)),
     ("Esc", tr(labels.hints, "close")),
   ]
 }
