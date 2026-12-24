@@ -138,11 +138,11 @@ pub(super) fn accent_runtime_css(paths: &Paths) -> String {
     "#FFFFFF"
   };
   format!(
-    ".today-button, .add-event, .weekday, .day-current, .editor-label, .editor-save, .events-toggle:checked {{ color: {value}; }}\n\
+    ".today-button, .add-event, .weekday, .day-current, .editor-label, .events-toggle:checked {{ color: {value}; }}\n\
      .nav-button:hover, .add-event:hover, .day:hover, .event-button:hover, .editor-action:hover, .agenda row:hover, .event-row:hover {{ background-color: rgba({red}, {green}, {blue}, 0.16); border-color: {value}; }}\n\
      .nav-button:focus, .add-event:focus, .day:focus, .event-button:focus, .editor-action:focus, .editor-entry:focus, .event-editor entry:focus, .day-selected {{ border-color: {value}; }}\n\
      .day-current.day-selected {{ background-color: rgba({red}, {green}, {blue}, 0.22); }}\n\
      .event-divider {{ color: rgba({red}, {green}, {blue}, 0.54); }}\n\
-     .day-selected, .editor-save {{ color: {text}; }}"
+     .editor-save, .editor-save:hover {{ background-color: {value}; border-color: {value}; color: {text}; }}"
   )
 }

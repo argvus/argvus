@@ -9,6 +9,7 @@
 @define-color argvus_accent_alpha {{ @calendar_accent_alpha | rgba }};
 @define-color argvus_border {{ @calendar_border | rgba }};
 @define-color argvus_focus {{ @calendar_focus | rgba }};
+@define-color argvus_danger {{ @calendar_color | hex }};
 
 .argvus-calendar {
   background: @argvus_bg_effective;
@@ -39,20 +40,21 @@
 .weekday,
 .day-current,
 .editor-label,
-.editor-save,
 .events-toggle:checked {
   color: @argvus_accent;
 }
 
-.editor-delete {
-  color: {{ @calendar_color | hex }};
+.editor-save {
+  background: @argvus_accent;
+  color: @argvus_bg;
+  border-color: @argvus_accent;
 }
 
-.nav-button:hover,
-.add-event:hover,
-.day:hover,
-.event-button:hover,
-.editor-action:hover,
+.editor-delete {
+  color: @argvus_danger;
+  border-color: @argvus_danger;
+}
+
 .agenda row:hover,
 .event-row:hover,
 .editor-entry,
@@ -89,12 +91,11 @@
   border-radius: 4px;
 }
 
-.day-selected,
-.nav-button:hover,
-.add-event:hover,
-.day:hover,
-.event-button:hover,
-.editor-action:hover,
+.day,
+.nav-button,
+.add-event,
+.event-button,
+.editor-action,
 .editor-entry,
 .event-editor entry {
   border-radius: 4px;

@@ -9,6 +9,7 @@
 @define-color argvus_accent_alpha rgba(53, 144, 189, 0.45);
 @define-color argvus_border rgba(53, 144, 189, 0.28);
 @define-color argvus_focus rgba(53, 144, 189, 0.75);
+@define-color argvus_danger #d05f5f;
 
 window.argvus-calendar-window,
 .argvus-calendar-window {
@@ -49,10 +50,10 @@ window.argvus-calendar-window,
 .day,
 .event-button,
 .editor-action {
-  background: transparent;
+  background: alpha(@argvus_fg, 0.07);
   background-image: none;
   color: @argvus_fg;
-  border: 1px solid transparent;
+  border: 1px solid alpha(@argvus_fg, 0.3);
   border-radius: 0;
   box-shadow: none;
   text-shadow: none;
@@ -85,9 +86,25 @@ window.argvus-calendar-window,
 .day:hover,
 .event-button:hover,
 .editor-action:hover {
-  background: @argvus_surface;
-  border-color: @argvus_border;
+  background: alpha(@argvus_fg, 0.15);
+  border-color: alpha(@argvus_fg, 0.58);
   color: @argvus_fg;
+}
+
+.nav-button:active,
+.add-event:active,
+.day:active,
+.event-button:active,
+.editor-action:active {
+  background: alpha(@argvus_accent, 0.36);
+}
+
+.nav-button:disabled,
+.add-event:disabled,
+.day:disabled,
+.event-button:disabled,
+.editor-action:disabled {
+  opacity: 0.45;
 }
 
 .nav-button:focus,
@@ -132,7 +149,7 @@ window.argvus-calendar-window,
 }
 
 .day-current.day-selected {
-  background: rgba(53, 144, 189, 0.16);
+  background: alpha(@argvus_accent, 0.24);
 }
 
 .day-has-event {
@@ -325,11 +342,19 @@ window.argvus-calendar-window,
 }
 
 .editor-save {
-  color: @argvus_accent;
+  background: @argvus_accent;
+  color: @argvus_bg;
+  border-color: @argvus_accent;
+}
+
+.editor-save:hover {
+  background: mix(@argvus_accent, @argvus_bg, 0.14);
+  color: @argvus_bg;
 }
 
 .editor-delete {
-  color: #d05f5f;
+  color: @argvus_danger;
+  border-color: @argvus_danger;
 }
 
 .editor-section {

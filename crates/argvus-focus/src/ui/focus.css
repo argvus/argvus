@@ -4,11 +4,6 @@ window.argvus-focus .mode-switch button {
   padding: 4px 14px;
 }
 
-window.argvus-focus .mode-switch button:checked {
-  background-color: @time_surface_strong;
-  color: @time_accent;
-}
-
 window.argvus-focus .phase-pill {
   font-weight: 700;
   font-size: 0.8em;

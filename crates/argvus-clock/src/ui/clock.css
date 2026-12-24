@@ -5,11 +5,6 @@ window.argvus-clock .tabs button {
   font-size: 12px;
 }
 
-window.argvus-clock .tabs button:checked {
-  background-color: @time_surface_strong;
-  color: @time_accent;
-}
-
 window.argvus-clock .period {
   font-size: 1.4em;
   color: @time_muted;
@@ -65,11 +60,6 @@ window.argvus-clock .timer-progress trough {
 window.argvus-clock .weekdays button {
   padding: 3px 2px;
   min-width: 0;
-}
-
-window.argvus-clock .weekdays button:checked {
-  background-color: @time_accent;
-  color: @time_on_accent;
 }
 
 window.argvus-clock .heading {

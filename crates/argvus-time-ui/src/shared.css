@@ -53,8 +53,46 @@ window.argvus-time .display-large {
   font-weight: 200;
 }
 
+/* Every button has a one pixel border whose width never changes, so no state
+   moves the layout. The taskbar panels follow the same rules. */
 window.argvus-time button {
+  background-image: none;
+  background-color: alpha(@time_fg, 0.07);
+  color: @time_fg;
+  border: 1px solid alpha(@time_fg, 0.3);
   border-radius: 10px;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+window.argvus-time button:hover {
+  background-color: alpha(@time_fg, 0.15);
+  border-color: alpha(@time_fg, 0.58);
+}
+
+window.argvus-time button:checked {
+  background-color: alpha(@time_accent, 0.24);
+  border-color: @time_accent;
+}
+
+window.argvus-time button:active {
+  background-color: alpha(@time_accent, 0.36);
+}
+
+window.argvus-time button:disabled {
+  opacity: 0.45;
+}
+
+/* These belong to a control that already has its own border. */
+window.argvus-time spinbutton button,
+window.argvus-time windowcontrols button {
+  background-color: transparent;
+  border-color: transparent;
+}
+
+window.argvus-time spinbutton button:hover,
+window.argvus-time windowcontrols button:hover {
+  background-color: alpha(@time_fg, 0.15);
 }
 
 window.argvus-time button.suggested-action,
@@ -65,10 +103,20 @@ window.argvus-time button.primary {
   border-color: @time_accent;
 }
 
-window.argvus-time button.destructive-action {
-  background-image: none;
-  background-color: alpha(@time_danger, 0.18);
+window.argvus-time button.suggested-action:hover,
+window.argvus-time button.primary:hover {
+  background-color: mix(@time_accent, @time_on_accent, 0.14);
+}
+
+window.argvus-time button.suggested-action:active,
+window.argvus-time button.primary:active {
+  background-color: mix(@time_accent, @time_on_accent, 0.28);
+}
+
+window.argvus-time button.destructive-action,
+window.argvus-time button.destructive-action:hover {
   color: @time_danger;
+  border-color: @time_danger;
 }
 
 window.argvus-time button.round {
@@ -77,14 +125,10 @@ window.argvus-time button.round {
   min-height: 52px;
 }
 
-window.argvus-time *:focus-visible {
+/* GTK also marks the parents of the focused widget as focus-visible. */
+window.argvus-time *:focus:focus-visible {
   outline: 2px solid @time_focus;
   outline-offset: 2px;
-}
-
-window.argvus-time stackswitcher button:checked {
-  background-color: @time_surface_strong;
-  color: @time_accent;
 }
 
 window.argvus-time list,
@@ -119,8 +163,36 @@ window.argvus-time .empty-state {
   padding: 24px;
 }
 
+/* Fields take the theme colours too, so they stay readable when the system
+   colour scheme differs from the ARGVUS theme. */
+window.argvus-time entry,
+window.argvus-time spinbutton {
+  background-color: alpha(@time_fg, 0.07);
+  color: @time_fg;
+  border: 1px solid alpha(@time_fg, 0.3);
+  box-shadow: none;
+}
+
+window.argvus-time spinbutton text {
+  background-color: transparent;
+  color: @time_fg;
+}
+
+window.argvus-time switch {
+  background-color: @time_track;
+}
+
+window.argvus-time switch slider {
+  background-image: none;
+  background-color: @time_muted;
+}
+
 window.argvus-time switch:checked {
   background-color: @time_accent;
+}
+
+window.argvus-time switch:checked slider {
+  background-color: @time_on_accent;
 }
 
 window.argvus-time scale highlight {
@@ -167,10 +239,6 @@ window.argvus-popup .popup-brand {
 }
 
 window.argvus-popup .popup-header button.flat {
-  background: transparent;
-  background-image: none;
-  box-shadow: none;
-  border-color: transparent;
   color: @time_muted;
   min-width: 0;
   min-height: 0;
