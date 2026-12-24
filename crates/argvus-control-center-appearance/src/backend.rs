@@ -114,11 +114,11 @@ fn read_application_interfaces(store: &ConfigStore) -> [Interface; Application::
       .as_ref()
       .and_then(|config| config.get(application.pointer()))
       .and_then(serde_json::Value::as_str)
-      == Some("tui")
+      == Some("gui")
     {
-      Interface::Tui
-    } else {
       Interface::Gtk
+    } else {
+      Interface::Tui
     }
   })
 }
@@ -342,10 +342,40 @@ mod tests {
   use super::wallpapers::classify_wallpaper;
   use super::*;
 
+  /// A store without any interface choice. A new store takes the packaged
+  /// defaults of the machine running the tests, so they are cleared.
+  fn store_without_choices(root: &std::path::Path) -> ConfigStore {
+    let store = ConfigStore::at(root);
+    store
+      .update("/appearance/application_interfaces", serde_json::json!({}))
+      .unwrap();
+    store
+  }
+
+  #[test]
+  fn packaged_defaults_open_every_application_in_the_terminal() {
+    for source in [
+      include_str!("../../argvus-config/src/usr/share/argvus/config/appearance.json"),
+      include_str!("../../../packaging/archlinux/src/usr/share/argvus/config/appearance.json"),
+    ] {
+      let defaults: serde_json::Value = serde_json::from_str(source).unwrap();
+      for application in Application::ALL {
+        let pointer = application.pointer().strip_prefix("/appearance").unwrap();
+        assert_eq!(
+          defaults
+            .pointer(pointer)
+            .and_then(serde_json::Value::as_str),
+          Some("tui"),
+          "{pointer}"
+        );
+      }
+    }
+  }
+
   #[test]
   fn password_generator_uses_its_existing_preference() {
     let directory = tempfile::tempdir().unwrap();
-    let store = ConfigStore::at(directory.path());
+    let store = store_without_choices(directory.path());
     let generator = Application::PasswordGenerator;
     assert_eq!(
       read_application_interfaces(&store)[generator as usize],
@@ -366,7 +396,7 @@ mod tests {
       );
       assert_eq!(
         read_application_interfaces(&store)[Application::AiAgents as usize],
-        Interface::Gtk
+        Interface::Tui
       );
     }
   }
@@ -374,29 +404,14 @@ mod tests {
   #[test]
   fn application_interface_preferences_are_stored_independently() {
     let directory = tempfile::tempdir().unwrap();
-    let store = ConfigStore::at(directory.path());
+    let store = store_without_choices(directory.path());
     let ai = Application::AiAgents;
     let storage = Application::RemovableDevices;
     let web_apps = Application::WebApps;
     assert_eq!(
       read_application_interfaces(&store)[ai as usize],
-      Interface::Gtk
-    );
-    set_application_interface(&store, ai, Interface::Tui).unwrap();
-    assert_eq!(
-      read_application_interfaces(&store)[ai as usize],
       Interface::Tui
     );
-    assert_eq!(
-      read_application_interfaces(&store)[storage as usize],
-      Interface::Gtk
-    );
-    set_application_interface(&store, storage, Interface::Tui).unwrap();
-    assert_eq!(
-      read_application_interfaces(&store)[web_apps as usize],
-      Interface::Gtk
-    );
-    set_application_interface(&store, web_apps, Interface::Tui).unwrap();
     set_application_interface(&store, ai, Interface::Gtk).unwrap();
     assert_eq!(
       read_application_interfaces(&store)[ai as usize],
@@ -406,31 +421,46 @@ mod tests {
       read_application_interfaces(&store)[storage as usize],
       Interface::Tui
     );
+    set_application_interface(&store, storage, Interface::Gtk).unwrap();
     assert_eq!(
       read_application_interfaces(&store)[web_apps as usize],
       Interface::Tui
+    );
+    set_application_interface(&store, web_apps, Interface::Gtk).unwrap();
+    set_application_interface(&store, ai, Interface::Tui).unwrap();
+    assert_eq!(
+      read_application_interfaces(&store)[ai as usize],
+      Interface::Tui
+    );
+    assert_eq!(
+      read_application_interfaces(&store)[storage as usize],
+      Interface::Gtk
+    );
+    assert_eq!(
+      read_application_interfaces(&store)[web_apps as usize],
+      Interface::Gtk
     );
   }
 
   #[test]
   fn projects_and_ssh_interfaces_use_the_keys_the_dispatcher_reads() {
     let directory = tempfile::tempdir().unwrap();
-    let store = ConfigStore::at(directory.path());
+    let store = store_without_choices(directory.path());
     for (application, key) in [
       (Application::Projects, "projects"),
       (Application::Ssh, "ssh"),
     ] {
       assert_eq!(
         read_application_interfaces(&store)[application as usize],
-        Interface::Gtk
+        Interface::Tui
       );
-      set_application_interface(&store, application, Interface::Tui).unwrap();
+      set_application_interface(&store, application, Interface::Gtk).unwrap();
       let document = store.load_effective().unwrap();
       let value = document.get(&format!("/appearance/application_interfaces/{key}"));
-      assert_eq!(value.and_then(serde_json::Value::as_str), Some("tui"));
+      assert_eq!(value.and_then(serde_json::Value::as_str), Some("gui"));
       assert_eq!(
         read_application_interfaces(&store)[application as usize],
-        Interface::Tui
+        Interface::Gtk
       );
     }
   }
@@ -438,81 +468,69 @@ mod tests {
   #[test]
   fn todo_interface_is_validated_and_stored_under_its_own_key() {
     let directory = tempfile::tempdir().unwrap();
-    let store = ConfigStore::at(directory.path());
+    let store = store_without_choices(directory.path());
     let todo = Application::Todo;
-    assert_eq!(
-      read_application_interfaces(&store)[todo as usize],
-      Interface::Gtk
-    );
-    set_application_interface(&store, todo, Interface::Tui).unwrap();
+    set_application_interface(&store, todo, Interface::Gtk).unwrap();
     let document = store.load_effective().unwrap();
     assert_eq!(
       document
         .get("/appearance/application_interfaces/todo")
         .and_then(serde_json::Value::as_str),
-      Some("tui")
+      Some("gui")
     );
     assert_eq!(
       read_application_interfaces(&store)[todo as usize],
-      Interface::Tui
+      Interface::Gtk
     );
     assert_eq!(
       read_application_interfaces(&store)[Application::Launcher as usize],
-      Interface::Gtk
+      Interface::Tui
     );
   }
 
   #[test]
   fn connect_interface_is_validated_and_stored_under_its_own_key() {
     let directory = tempfile::tempdir().unwrap();
-    let store = ConfigStore::at(directory.path());
+    let store = store_without_choices(directory.path());
     let connect = Application::Connect;
-    assert_eq!(
-      read_application_interfaces(&store)[connect as usize],
-      Interface::Gtk
-    );
-    set_application_interface(&store, connect, Interface::Tui).unwrap();
+    set_application_interface(&store, connect, Interface::Gtk).unwrap();
     let document = store.load_effective().unwrap();
     assert_eq!(
       document
         .get("/appearance/application_interfaces/connect")
         .and_then(serde_json::Value::as_str),
-      Some("tui")
+      Some("gui")
     );
     assert_eq!(
       read_application_interfaces(&store)[connect as usize],
-      Interface::Tui
+      Interface::Gtk
     );
     assert_eq!(
       read_application_interfaces(&store)[Application::Todo as usize],
-      Interface::Gtk
+      Interface::Tui
     );
   }
 
   #[test]
   fn backup_interface_is_validated_and_stored_under_its_own_key() {
     let directory = tempfile::tempdir().unwrap();
-    let store = ConfigStore::at(directory.path());
+    let store = store_without_choices(directory.path());
     let backup = Application::Backup;
-    assert_eq!(
-      read_application_interfaces(&store)[backup as usize],
-      Interface::Gtk
-    );
-    set_application_interface(&store, backup, Interface::Tui).unwrap();
+    set_application_interface(&store, backup, Interface::Gtk).unwrap();
     let document = store.load_effective().unwrap();
     assert_eq!(
       document
         .get("/appearance/application_interfaces/backup")
         .and_then(serde_json::Value::as_str),
-      Some("tui")
+      Some("gui")
     );
     assert_eq!(
       read_application_interfaces(&store)[backup as usize],
-      Interface::Tui
+      Interface::Gtk
     );
     assert_eq!(
       read_application_interfaces(&store)[Application::Connect as usize],
-      Interface::Gtk
+      Interface::Tui
     );
   }
 

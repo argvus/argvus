@@ -244,12 +244,12 @@ async fn main() {
     && mode != Some("--gui")
     && argvus_config_core::ConfigStore::from_environment()
       .and_then(|store| store.load_effective())
-      .map_or(mode == Some("--tui"), |config| {
+      .map_or(true, |config| {
         mode == Some("--tui")
           || config
             .get("/appearance/application_interfaces/removable_devices")
             .and_then(serde_json::Value::as_str)
-            == Some("tui")
+            != Some("gui")
       });
   const TUI_CLASS: &str = "argvus-removable-devices-tui";
   if terminal && !argvus_tui_terminal::in_application_window(TUI_CLASS) {

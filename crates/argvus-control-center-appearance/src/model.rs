@@ -190,11 +190,7 @@ impl Application {
   }
 
   pub(crate) fn default_interface(self) -> argvus_config_core::password_generator::Interface {
-    use argvus_config_core::password_generator::Interface;
-    match self {
-      Self::PasswordGenerator => Interface::default(),
-      _ => Interface::Gtk,
-    }
+    argvus_config_core::password_generator::Interface::Tui
   }
 
   pub(crate) fn pointer(self) -> &'static str {

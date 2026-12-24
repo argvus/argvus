@@ -660,13 +660,14 @@ fn application_config() -> Result<argvus_config_core::ConfigDocument, Failure> {
     .map_err(Failure::new)
 }
 
+/// Whether `app` opens in the terminal, the default unless `gui` was chosen.
 pub(crate) fn prefers_terminal(app: &str) -> Result<bool, Failure> {
   let config = application_config()?;
   Ok(
     config
       .get(&format!("/appearance/application_interfaces/{app}"))
       .and_then(serde_json::Value::as_str)
-      == Some("tui"),
+      != Some("gui"),
   )
 }
 

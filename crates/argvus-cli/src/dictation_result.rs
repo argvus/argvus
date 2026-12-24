@@ -19,7 +19,7 @@ pub(crate) fn title(lang: Lang) -> &'static str {
 }
 
 pub(crate) fn show(text: &str, lang: Lang) -> Result<(), Failure> {
-  if crate::dispatch::prefers_terminal("speech_recognition").unwrap_or(false) {
+  if crate::dispatch::prefers_terminal("speech_recognition").unwrap_or(true) {
     let executable = std::env::current_exe().map_err(Failure::new)?;
     let result = Command::new(&executable)
       .args([
