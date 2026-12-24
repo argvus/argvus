@@ -218,32 +218,27 @@ impl Application {
   pub(crate) fn label(self, lang: argvus_i18n::Lang) -> &'static str {
     use argvus_i18n::{Lang, tr};
     match self {
-      Self::PasswordGenerator => tr(lang, "control_center.password_generator"),
-      Self::Launcher => tr(lang, "control_center.launcher"),
-      Self::Clipboard => tr(lang, "control_center.taskbar_clipboard"),
+      // Application names are product names, the same in every language.
+      Self::PasswordGenerator => "ARGVUS Password Generator",
+      Self::Launcher => "ARGVUS Launcher",
+      Self::Clipboard => "ARGVUS Clipboard",
       Self::Emoji => tr(
         Lang::for_domain(&lang.locale(), "keybindings"),
         "keybindings.action.emoji_picker",
       ),
-      Self::AiAgents => tr(lang, "control_center.taskbar_ai_agents"),
+      Self::AiAgents => "ARGVUS AI Agents",
       Self::Calculator => tr(Lang::for_domain(&lang.locale(), "calculator"), "app.name"),
-      Self::RemovableDevices => tr(lang, "control_center.taskbar_removable_devices"),
-      Self::Weather => tr(
-        Lang::for_domain(&lang.locale(), "control-panel"),
-        "weather.notification.title",
-      ),
+      Self::RemovableDevices => "ARGVUS Removable Devices",
+      Self::Weather => "ARGVUS Weather",
       Self::WebApps => tr(Lang::for_domain(&lang.locale(), "web-apps"), "title"),
-      Self::Snippets => tr(lang, "control_center.snippets"),
+      Self::Snippets => "ARGVUS Snippets",
       Self::Ocr => "ARGVUS OCR",
       Self::Projects => "ARGVUS Projects",
       Self::Ssh => "ARGVUS SSH",
       Self::Todo => "ARGVUS TODO",
       Self::Connect => "ARGVUS Connect",
       Self::Backup => "ARGVUS Backup",
-      Self::SpeechRecognition => tr(
-        Lang::for_domain(&lang.locale(), "dictation"),
-        "window_title",
-      ),
+      Self::SpeechRecognition => "ARGVUS Speech Recognition",
     }
   }
 }

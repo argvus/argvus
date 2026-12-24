@@ -605,11 +605,11 @@ fn direct_application_interface_pages_return_to_the_interfaces_hub() {
   use crate::model::Application;
 
   for (application, title) in [
-    (Application::AiAgents, "AI Agents"),
+    (Application::AiAgents, "ARGVUS AI Agents"),
     (Application::Ocr, "ARGVUS OCR"),
-    (Application::RemovableDevices, "Removable devices"),
+    (Application::RemovableDevices, "ARGVUS Removable Devices"),
     (Application::WebApps, "ARGVUS Web Apps"),
-    (Application::PasswordGenerator, "Password Generator"),
+    (Application::PasswordGenerator, "ARGVUS Password Generator"),
     (Application::Projects, "ARGVUS Projects"),
     (Application::Ssh, "ARGVUS SSH"),
     (Application::Connect, "ARGVUS Connect"),
