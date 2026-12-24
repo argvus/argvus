@@ -114,7 +114,7 @@ A script in the user's configuration overrides the packaged one. Lookup order: t
 
 `argvus emoji-picker` (`Super + .`). ←↑↓→  Tab   / Search by name or keyword   Enter Insert   Ctrl+C Copy   Ctrl+D Favorites   Esc.
 
-All is selected on open. The left and right arrows change the category. Tab moves the focus to the details, where the left and right arrows choose the skin tone; Tab returns to the list. The up and down arrows move through the emoji list.
+All is selected on open. The left and right arrows change the category. In the terminal version (`--tui`), Tab moves the focus around the list, Insert, Copy and Favorite; Shift+Tab goes backwards. Enter runs the focused button; from the list, it inserts the emoji. With a button focused, the left and right arrows choose the skin tone. The up and down arrows move through the emoji list.
 
 ## Examples
 

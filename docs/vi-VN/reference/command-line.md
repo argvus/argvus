@@ -112,7 +112,7 @@ Một tập lệnh trong cấu hình của người dùng sẽ ghi đè tập l�
 
 `argvus emoji-picker` (`Super + .`). ←↑↓→  Tab   / Tìm theo tên hoặc từ khóa   Enter Chèn   Ctrl+C Sao chép   Ctrl+D Yêu thích   Esc.
 
-Trình chọn mở ở mục Tất cả. Phím mũi tên trái và phải đổi danh mục. Tab chuyển tiêu điểm sang phần chi tiết, nơi phím mũi tên trái và phải chọn tông màu da; Tab lần nữa quay về danh sách. Phím mũi tên lên và xuống di chuyển trong danh sách emoji.
+Trình chọn mở ở mục Tất cả. Phím mũi tên trái và phải đổi danh mục. Trong phiên bản terminal (`--tui`), Tab chuyển tiêu điểm lần lượt qua danh sách, Chèn, Sao chép và Yêu thích; Shift+Tab đi ngược lại. Enter chạy nút đang có tiêu điểm; từ danh sách, Enter chèn emoji. Khi một nút đang có tiêu điểm, phím mũi tên trái và phải chọn tông màu da. Phím mũi tên lên và xuống di chuyển trong danh sách emoji.
 
 ## Ví dụ
 

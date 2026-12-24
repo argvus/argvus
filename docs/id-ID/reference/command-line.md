@@ -112,7 +112,7 @@ Skrip dalam konfigurasi pengguna akan menggantikan skrip yang dipaketkan. Urutan
 
 `argvus emoji-picker` (`Super + .`). ←↑↓→  Tab   / Cari berdasarkan nama atau kata kunci   Enter Sisipkan   Ctrl+C Salin   Ctrl+D Favorit   Esc.
 
-Pemilih dibuka pada tab Semua. Tombol panah kiri dan kanan berpindah kategori. Tab memindahkan fokus ke detail, tempat tombol panah kiri dan kanan memilih nada kulit; Tab lagi kembali ke daftar. Tombol panah atas dan bawah menavigasi daftar emoji.
+Pemilih dibuka pada tab Semua. Tombol panah kiri dan kanan berpindah kategori. Di versi terminal (`--tui`), Tab memutar fokus di antara daftar, Sisipkan, Salin, dan Favorit; Shift+Tab berjalan mundur. Enter menjalankan tombol yang difokuskan; dari daftar, Enter menyisipkan emoji. Saat sebuah tombol difokuskan, tombol panah kiri dan kanan memilih nada kulit. Tombol panah atas dan bawah menavigasi daftar emoji.
 
 ## Contoh
 

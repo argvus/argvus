@@ -114,7 +114,7 @@ Um script na configuração do utilizador substitui o empacotado. Ordem de pesqu
 
 `argvus emoji-picker` (`Super + .`). ←↑↓→  Tab   / Pesquise por nome ou palavra-chave   Enter Inserir   Ctrl+C Copiar   Ctrl+D Favoritos   Esc.
 
-O seletor abre no separador Todos. As setas esquerda e direita mudam de categoria. Tab passa o foco para os detalhes, onde as setas esquerda e direita escolhem o tom de pele; Tab volta à lista. As setas para cima e para baixo percorrem a lista de emojis.
+O seletor abre no separador Todos. As setas esquerda e direita mudam de categoria. Na versão de terminal (`--tui`), Tab percorre o foco pela lista, Inserir, Copiar e Favorito; Shift+Tab percorre no sentido inverso. Enter executa o botão em foco; na lista, insere o emoji. Com um botão em foco, as setas esquerda e direita escolhem o tom de pele. As setas para cima e para baixo percorrem a lista de emojis.
 
 ## Exemplos
 

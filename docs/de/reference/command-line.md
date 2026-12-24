@@ -113,7 +113,7 @@ Ein Skript in der Benutzerkonfiguration überschreibt das verpackte Skript. Such
 
 `argvus emoji-picker` (`Super + .`). ←↑↓→  Tab   / Nach Name oder Stichwort suchen   Enter Einfügen   Ctrl+C Kopieren   Ctrl+D Favoriten   Esc.
 
-Beim Öffnen ist „Alle“ ausgewählt. Die Pfeiltasten links und rechts wechseln die Kategorie. Tab wechselt den Fokus zu den Details, wo die Pfeiltasten links und rechts den Hautton wählen; erneut Tab führt zurück zur Liste. Die Pfeiltasten nach oben und unten bewegen die Auswahl in der Liste.
+Beim Öffnen ist „Alle“ ausgewählt. Die Pfeiltasten links und rechts wechseln die Kategorie. Im Terminal-Modus (`--tui`) wechselt Tab den Fokus zwischen Liste, Einfügen, Kopieren und Favorit; Shift+Tab geht rückwärts. Enter führt die fokussierte Schaltfläche aus; aus der Liste fügt es das Emoji ein. Ist eine Schaltfläche fokussiert, wählen die Pfeiltasten links und rechts den Hautton. Die Pfeiltasten nach oben und unten bewegen die Auswahl in der Liste.
 
 ## Beispiele
 

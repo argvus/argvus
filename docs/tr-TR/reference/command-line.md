@@ -112,7 +112,7 @@ Kullanıcının yapılandırmasındaki bir komut dosyası, paketlenmiş olanı g
 
 `argvus emoji-picker` (`Super + .`). ←↑↓→  Tab   / Ada veya anahtar sözcüğe göre ara   Enter Ekle   Ctrl+C Kopyala   Ctrl+D Favoriler   Esc.
 
-Seçici Tümü sekmesinde açılır. Sol ve sağ ok tuşları kategoriyi değiştirir. Tab odağı ayrıntılara taşır; orada sol ve sağ ok tuşları ten rengini seçer. Tekrar Tab listeye döner. Yukarı ve aşağı ok tuşları emoji listesinde gezinir.
+Seçici Tümü sekmesinde açılır. Sol ve sağ ok tuşları kategoriyi değiştirir. Terminal sürümünde (`--tui`) Tab odağı liste, Ekle, Kopyala ve Favori arasında döndürür; Shift+Tab ters yönde gider. Enter odaktaki düğmeyi çalıştırır; listedeyken emojiyi ekler. Bir düğme odaktayken sol ve sağ ok tuşları ten rengini seçer. Yukarı ve aşağı ok tuşları emoji listesinde gezinir.
 
 ## Örnekler
 
