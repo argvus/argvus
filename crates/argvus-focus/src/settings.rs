@@ -9,6 +9,8 @@ use serde::{Deserialize, Serialize};
 const VERSION: u32 = 1;
 pub const FILE_NAME: &str = "settings.json";
 pub const DEFAULT_VOLUME: u8 = 70;
+const DEFAULT_DAILY_GOAL: u32 = 4;
+pub const MAX_DAILY_GOAL: u32 = 12;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -22,6 +24,8 @@ pub struct Settings {
   pub sounds: bool,
   /// Bell volume, 0 to 100.
   pub volume: u8,
+  /// Focus sessions to complete each day; 0 turns the goal off.
+  pub daily_goal: u32,
 }
 
 impl Default for Settings {
@@ -32,6 +36,7 @@ impl Default for Settings {
       notifications: true,
       sounds: true,
       volume: DEFAULT_VOLUME,
+      daily_goal: DEFAULT_DAILY_GOAL,
     }
   }
 }
@@ -41,6 +46,7 @@ impl Settings {
     Self {
       pomodoro: self.pomodoro.normalized(),
       volume: self.volume.min(100),
+      daily_goal: self.daily_goal.min(MAX_DAILY_GOAL),
       ..self
     }
   }
@@ -71,6 +77,7 @@ mod tests {
     let mut settings = Settings::default();
     settings.pomodoro.focus_minutes = 0;
     settings.volume = 250;
+    settings.daily_goal = 99;
     settings.mode = Mode::Single;
     settings.save(&path).unwrap();
 
@@ -78,6 +85,14 @@ mod tests {
     assert_eq!(loaded.mode, Mode::Single);
     assert_eq!(loaded.pomodoro.focus_minutes, 1);
     assert_eq!(loaded.volume, 100);
+    assert_eq!(loaded.daily_goal, MAX_DAILY_GOAL);
+  }
+
+  #[test]
+  fn settings_saved_before_the_daily_goal_use_its_default() {
+    let settings: Settings = serde_json::from_str(r#"{ "volume": 40 }"#).unwrap();
+    assert_eq!(settings.volume, 40);
+    assert_eq!(settings.daily_goal, DEFAULT_DAILY_GOAL);
   }
 
   #[test]

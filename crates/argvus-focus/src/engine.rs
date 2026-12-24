@@ -17,7 +17,7 @@ use std::time::Duration;
 
 use argvus_time_core::elapsed::{Countdown, CountdownSnapshot, CountdownState};
 use argvus_time_core::focus_status::{FocusStatus, State};
-use argvus_time_core::pomodoro::{Mode, Phase, Pomodoro, PomodoroConfig};
+use argvus_time_core::pomodoro::{MAX_PHASE_MINUTES, Mode, Phase, Pomodoro, PomodoroConfig};
 use argvus_time_core::store::{self, StoreError};
 use argvus_time_core::ticks::{Ticks, was_suspended};
 use chrono::{DateTime, TimeDelta, Utc};
@@ -27,6 +27,7 @@ use crate::history::SessionRecord;
 
 const SNAPSHOT_VERSION: u32 = 1;
 pub const SNAPSHOT_FILE_NAME: &str = "session.json";
+const MAX_PHASE: Duration = Duration::from_secs(MAX_PHASE_MINUTES as u64 * 60);
 
 /// Why a phase is paused.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -163,6 +164,12 @@ impl Engine {
       self.countdown.pause(now);
       self.status = Status::Paused(PauseReason::User);
     }
+  }
+
+  /// Gives the phase under way more time, up to the longest phase allowed.
+  /// The configured lengths do not change.
+  pub fn extend(&mut self, extra: Duration, now: Duration) -> bool {
+    self.countdown.extend(extra, MAX_PHASE, now)
   }
 
   /// Abandons the current phase. Nothing is recorded; the cycle position is
@@ -405,6 +412,27 @@ mod tests {
         wall(i64::try_from(end).unwrap()),
       )
       .expect("phase finished")
+  }
+
+  #[test]
+  fn extended_focus_is_recorded_with_its_new_length() {
+    let mut engine = Engine::new(config(), Mode::Pomodoro);
+    assert!(!engine.extend(5 * MINUTE, Duration::ZERO), "not started");
+    engine.start(Duration::ZERO, wall(0));
+    assert!(engine.extend(5 * MINUTE, MINUTE));
+    let Event::PhaseFinished {
+      record: Some(record),
+      ..
+    } = run_to_end(&mut engine, 0)
+    else {
+      panic!("a finished focus session is recorded");
+    };
+    assert_eq!(record.planned_seconds, 30 * 60);
+    assert_eq!(record.focused_seconds, 30 * 60);
+    assert_eq!(
+      engine.config.focus_minutes, 25,
+      "the setting is not changed"
+    );
   }
 
   #[test]

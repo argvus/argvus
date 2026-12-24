@@ -327,6 +327,17 @@ impl FocusApp {
     self.after_change();
   }
 
+  /// Adds time to the phase under way.
+  pub fn extend(self: &Rc<Self>, extra: Duration) {
+    if self
+      .engine
+      .borrow_mut()
+      .extend(extra, Ticks::now().boottime)
+    {
+      self.after_change();
+    }
+  }
+
   pub fn cancel(self: &Rc<Self>) {
     self.engine.borrow_mut().cancel();
     self.dismiss_session_notice();

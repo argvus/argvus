@@ -2,14 +2,16 @@ use argvus_taskbar_popup::morphing::Server;
 use argvus_time_core::duration::format_remaining;
 use argvus_time_core::pomodoro::{MAX_PHASE_MINUTES, MAX_SESSIONS_BEFORE_LONG_BREAK, PRESETS};
 use argvus_time_ui::text::HourCycle;
-use chrono::Local;
+use chrono::{Datelike, Local};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
 use super::*;
+use crate::settings::MAX_DAILY_GOAL;
 
 const STARTUP_GRACE: Duration = Duration::from_secs(5);
 const LABELS: &[&str] = &[
+  "action.back",
   "action.cancel",
   "action.clear_history",
   "action.complete",
@@ -22,11 +24,14 @@ const LABELS: &[&str] = &[
   "action.start_break",
   "action.start_focus",
   "action.test_sound",
+  "a11y.mode",
   "a11y.ring",
   "history.clear.confirm",
   "history.clear.detail",
+  "history.early",
   "history.empty",
   "history.recent_title",
+  "history.title",
   "mode.pomodoro",
   "mode.single",
   "phase.focus",
@@ -38,6 +43,7 @@ const LABELS: &[&str] = &[
   "preset.extended",
   "settings.auto_start_breaks",
   "settings.auto_start_focus",
+  "settings.daily_goal",
   "settings.focus_minutes",
   "settings.long_break_minutes",
   "settings.notifications",
@@ -50,11 +56,17 @@ const LABELS: &[&str] = &[
   "settings.single_minutes",
   "settings.sounds",
   "settings.volume",
+  "stats.goal",
+  "stats.streak",
+  "stats.week",
   "status.paused",
   "status.ready",
   "status.running",
   "status.up_next",
 ];
+const EXTENSION_MINUTES: u64 = 5;
+/// What one press of the "add time" button gives the phase under way.
+const EXTENSION: Duration = Duration::from_secs(EXTENSION_MINUTES * 60);
 
 #[derive(Deserialize)]
 #[serde(
@@ -75,6 +87,7 @@ enum Preference {
   Notifications(bool),
   Sounds(bool),
   Volume(u8),
+  DailyGoal(u32),
 }
 
 impl Preference {
@@ -87,6 +100,7 @@ impl Preference {
       | Self::SingleSessionMinutes(value) => (1..=MAX_PHASE_MINUTES).contains(value),
       Self::SessionsBeforeLongBreak(value) => (1..=MAX_SESSIONS_BEFORE_LONG_BREAK).contains(value),
       Self::Volume(value) => *value <= 100,
+      Self::DailyGoal(value) => *value <= MAX_DAILY_GOAL,
       _ => true,
     }
   }
@@ -109,6 +123,7 @@ impl Preference {
       Self::Notifications(value) => settings.notifications = value,
       Self::Sounds(value) => settings.sounds = value,
       Self::Volume(value) => settings.volume = value,
+      Self::DailyGoal(value) => settings.daily_goal = value,
     }
   }
 }
@@ -170,6 +185,7 @@ impl FocusApp {
       "state" => return Ok(self.morphing_state()),
       "toggle" => self.toggle_session(),
       "complete" => self.complete(),
+      "extend" => self.extend(EXTENSION),
       "cancel" => self.cancel(),
       "skip_break" => self.skip_break(),
       "dismiss_notice" => self.dismiss_notice(),
@@ -201,8 +217,23 @@ impl FocusApp {
     let view = self.view();
     let settings = self.settings();
     let today = self.today();
+    let today_sessions = today.sessions;
     let history = self.history();
     let texts = &self.texts;
+    let now = Utc::now();
+    let week: Vec<_> = history
+      .last_week(now, &Local)
+      .into_iter()
+      .map(|(day, summary)| {
+        json!({
+          "day": self.calendar.weekday_short(day.weekday()),
+          "minutes": rounded_minutes(summary.focused),
+          "sessions": summary.sessions,
+        })
+      })
+      .collect();
+    let streak = history.streak(now, &Local);
+    let extension = [("minutes", EXTENSION_MINUTES.to_string())];
     let labels: serde_json::Map<_, _> = LABELS
       .iter()
       .map(|key| ((*key).into(), texts.tr(key).into()))
@@ -285,6 +316,13 @@ impl FocusApp {
       "today": today,
       "total": total,
       "recent": recent,
+      "week": week,
+      "today_sessions": today_sessions,
+      "streak": texts.tr_plural("stats.streak_days", i64::from(streak)),
+      "extend": {
+        "label": format!("+{}", texts.tr_args("history.minutes", extension.clone())),
+        "description": texts.tr_args("a11y.extend", extension),
+      },
       "notice": self.notice_text(),
     })
   }

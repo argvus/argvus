@@ -149,6 +149,23 @@ impl Countdown {
     self.clock.pause_at(at);
   }
 
+  /// Adds `extra` to a running or paused countdown, up to `limit` in total.
+  /// The elapsed time is kept. Returns whether the length changed.
+  pub fn extend(&mut self, extra: Duration, limit: Duration, now: Duration) -> bool {
+    if !matches!(
+      self.state(now),
+      CountdownState::Running | CountdownState::Paused
+    ) {
+      return false;
+    }
+    let extended = self.total.saturating_add(extra).min(limit);
+    if extended <= self.total {
+      return false;
+    }
+    self.total = extended;
+    true
+  }
+
   pub fn reset(&mut self) {
     self.clock.reset();
   }
@@ -355,6 +372,25 @@ mod tests {
     countdown.pause_at(at(600));
     assert_eq!(countdown.state(at(4_200)), CountdownState::Paused);
     assert_eq!(countdown.remaining(at(4_200)), at(900));
+  }
+
+  #[test]
+  fn extend_adds_time_only_to_a_countdown_under_way() {
+    let limit = at(120);
+    let mut countdown = Countdown::new(at(60));
+    assert!(!countdown.extend(at(30), limit, at(0)), "not started");
+    countdown.start(at(0));
+    assert!(countdown.extend(at(30), limit, at(20)));
+    assert_eq!(countdown.remaining(at(20)), at(70));
+    countdown.pause(at(20));
+    assert!(countdown.extend(at(60), limit, at(500)));
+    assert_eq!(countdown.total(), limit, "the length is capped");
+    assert!(
+      !countdown.extend(at(1), limit, at(500)),
+      "already at the cap"
+    );
+    countdown.start(at(500));
+    assert!(!countdown.extend(at(30), at(900), at(600)), "finished");
   }
 
   #[test]
