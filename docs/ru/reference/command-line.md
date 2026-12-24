@@ -50,6 +50,7 @@ description: Команда argvus, её подкоманды, флаги, ис�
 | `argvus connect` | Частное исполняемое | ARGVUS Connect, Google Диск как папка с правами чтения и записи, из независимого пакета `argvus-connect`, опциональный пакет. Если он не установлен, команда останавливается и показывает, как его установить (`sudo pacman -S argvus-connect`). Формы: `argvus connect [--gui\|--tui\|status\|login\|logout\|mount\|unmount\|sync]`. |
 | `argvus todo` | Частное исполняемое | ARGVUS TODO, локальный менеджер задач (проекты, разделы и задачи) с окном GTK и TUI, из независимого пакета `argvus-todo`, опциональный пакет. Если он не установлен, команда останавливается и показывает, как его установить (`sudo pacman -S argvus-todo`). Формы: `argvus todo [--gui\|--tui\|quick-add\|backup\|backups\|verify\|restore\|export-json\|import-json]`. Все аргументы передаются без изменений. |
 | `argvus backup` | Частное исполняемое | ARGVUS Backup, инструмент резервного копирования на основе restic с окном GTK и TUI, из независимого пакета `argvus-backup`, опциональный пакет. Если он не установлен, команда останавливается и показывает, как его установить (`sudo pacman -S argvus-backup`). Формы: `argvus backup [--gui\|--tui\|quick\|presets\|run\|snapshots\|restore\|status]`. Все аргументы передаются без изменений. |
+| `argvus firewall` | Частное исполняемое | ARGVUS Firewall, брандмауэр этого компьютера, с окном GTK и TUI, из пакета `argvus-firewall`. Без команды открывает интерфейс, выбранный для ARGVUS Firewall. Формы: `argvus firewall [--gui\|--tui]`, `on [--yes]`, `off`, `status [--json]`, `rules`, `apply FILE [--yes]`, `export`. |
 | `argvus control-center [page]` | Помощник (терминальное приложение) | Открывает Центр управления или фокусирует окно, которое уже открыто. |
 | `argvus welcome [--if-needed]` | Диспетчер → Центр управления | Открывает встроенную страницу приветствия в Центре управления. `--if-needed` открывается один раз, если записи о прогрессе пользователя не показывают, что страница приветствия уже была показана, завершена или пропущена. |
 | `argvus taskbar-calendar [args]` | Приложение GTK 4 | По умолчанию `toggle`. |
@@ -60,7 +61,7 @@ description: Команда argvus, её подкоманды, флаги, ис�
 | `argvus loading-theme ...` | Упакованный `splash` в `/usr/lib/argvus/loading-theme/splash` | Наложение прямых перезагрузок сессии; смена темы его не использует. |
 | `argvus session`, `start`, `tty`, `sessionctl` | Частные исполняемые файлы | Точки входа сессии и контроллер сессии. |
 | `argvus greeter`, `greeter-session`, `greeter-tui`, `greeter-setup` | Частные исполняемые файлы | Точки входа приветственного экрана. |
-| `argvus accounts`, `firewall` | Частные исполняемые файлы | Инструменты для управления учетными записями и файерволлом. |
+| `argvus accounts` | Частные исполняемые файлы | Инструменты для управления учетными записями. |
 | `argvus launcher`, `snippets`, `git` | Приватные исполняемые файлы | Инструменты запуска и выбора. |
 | `argvus tui-terminal` | В процессе | Терминальная оболочка для TUI-приложений. |
 | `argvus sensors` | В процессе | Обзор текущей температуры из `sensors -j`. |

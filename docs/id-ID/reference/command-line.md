@@ -50,6 +50,7 @@ Pengecualian: `argvus ferret` boleh membuka beberapa jendela. `argvus terminal`,
 | `argvus connect` | Eksekusi pribadi | ARGVUS Connect, Google Drive sebagai folder dengan akses baca dan tulis, dari paket independen `argvus-connect`, merupakan paket opsional. Jika belum terpasang, perintah berhenti dan menampilkan cara pemasangannya (`sudo pacman -S argvus-connect`). Bentuk: `argvus connect [--gui\|--tui\|status\|login\|logout\|mount\|unmount\|sync]`. |
 | `argvus todo` | Eksekusi pribadi | ARGVUS TODO, pengelola tugas lokal (proyek, bagian, dan tugas) dengan jendela GTK dan TUI, dari paket independen `argvus-todo`, merupakan paket opsional. Jika belum terpasang, perintah berhenti dan menampilkan cara pemasangannya (`sudo pacman -S argvus-todo`). Bentuk: `argvus todo [--gui\|--tui\|quick-add\|backup\|backups\|verify\|restore\|export-json\|import-json]`. Semua argumen diteruskan tanpa perubahan. |
 | `argvus backup` | Eksekusi pribadi | ARGVUS Backup, alat cadangan berbasis restic dengan jendela GTK dan TUI, dari paket independen `argvus-backup`, merupakan paket opsional. Jika belum terpasang, perintah berhenti dan menampilkan cara pemasangannya (`sudo pacman -S argvus-backup`). Bentuk: `argvus backup [--gui\|--tui\|quick\|presets\|run\|snapshots\|restore\|status]`. Semua argumen diteruskan tanpa perubahan. |
+| `argvus firewall` | Eksekusi pribadi | ARGVUS Firewall, firewall komputer ini, dengan jendela GTK dan TUI, dari paket `argvus-firewall`. Tanpa perintah, aplikasi membuka antarmuka yang dipilih untuk ARGVUS Firewall. Bentuk: `argvus firewall [--gui\|--tui]`, `on [--yes]`, `off`, `status [--json]`, `rules`, `apply FILE [--yes]`, `export`. |
 | `argvus control-center [page]` | Pembantu (aplikasi terminal) | Membuka Pusat Kontrol, atau memfokuskan jendela yang sudah terbuka. |
 | `argvus welcome [--if-needed]` | Operator → Pusat Kontrol | Membuka halaman Selamat Datang yang terintegrasi di Pusat Kontrol. `--if-needed` dibuka satu kali kecuali kemajuan per pengguna mencatat bahwa Selamat Datang telah ditampilkan, diselesaikan, atau ditutup. |
 | `argvus taskbar-calendar [args]` | Aplikasi GTK 4 | Defaultnya adalah `toggle`. |
@@ -60,7 +61,7 @@ Pengecualian: `argvus ferret` boleh membuka beberapa jendela. `argvus terminal`,
 | `argvus loading-theme ...` | Dikemas `splash` di `/usr/lib/argvus/loading-theme/splash` | Hamparan isi ulang sesi langsung; saklar tema tidak menggunakannya. |
 | `argvus session`, `start`, `tty`, `sessionctl` | Eksekusi pribadi | Titik masuk sesi dan pengontrol sesi. |
 | `argvus greeter`, `greeter-session`, `greeter-tui`, `greeter-setup` | Eksekusi pribadi | Titik masuk yang lebih ramah. |
-| `argvus accounts`, `firewall` | Eksekusi pribadi | Akun dan alat firewall. |
+| `argvus accounts` | Eksekusi pribadi | Alat akun. |
 | `argvus launcher`, `snippets`, `git` | Eksekusi pribadi | Alat peluncur dan pemetik. |
 | `argvus tui-terminal` | Dalam proses | Pembungkus terminal untuk aplikasi TUI. |
 | `argvus sensors` | Dalam proses | Ikhtisar suhu langsung dari `sensors -j`. |

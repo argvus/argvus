@@ -636,7 +636,7 @@ Quickshell: `launcher/Theme.qml`
 
 El Portapapeles está activado por defecto y se abre desde el grupo de utilidades de la barra de tareas. Para dejar de registrar texto e imágenes, desmarca la opción en Control Center → Appearance → Taskbar → Icons → Optional modules y selecciona Apply. El icono se oculta y el historial queda bloqueado hasta reactivar la opción. Se conservan las entradas guardadas.
 
-En **Firewall**, los ajustes y las reglas se editan en un borrador. Guardar aplica ambos cambios y reinicia el servicio. Cancelar descarta el borrador. Reiniciar aplica los archivos guardados.
+En **Cortafuegos** se muestra un resumen: los interruptores **Cortafuegos** y **Comenzar en el arranque**, el backend, el perfil de protección, las demás conexiones entrantes, el número de reglas activas y las advertencias. Cada interruptor pide primero confirmación y después la contraseña de administrador. **Abrir ARGVUS Firewall** abre la aplicación donde se editan las reglas y las opciones (igual que `argvus firewall`). La barra de acciones solo tiene **Recargar**; use `Tab` para enfocarla.
 
 **Estilo de escritorio > Dock**
 
@@ -677,6 +677,7 @@ Cambia entre GTK y TUI directamente en la lista.
 - Control Center → Apariencia → Estilo de aplicación → Interfaces de aplicaciones → **ARGVUS TODO** · GTK / TUI · `argvus control-center appearance todo` (solo aparece si está instalado el paquete independiente `argvus-todo`)
 - Control Center → Apariencia → Estilo de aplicación → Interfaces de aplicaciones → **ARGVUS Backup** · GTK / TUI · `argvus control-center appearance backup` (solo aparece si está instalado el paquete independiente `argvus-backup`)
 - Control Center → Apariencia → Estilo de aplicación → Interfaces de aplicaciones → **ARGVUS Connect** · GTK / TUI · `argvus control-center appearance connect` (solo aparece si está instalado el paquete independiente `argvus-connect`)
+- Control Center → Apariencia → Estilo de aplicación → Interfaces de aplicaciones → **ARGVUS Firewall** · GTK / TUI · `argvus control-center appearance firewall`
 
 ## Interfaces de aplicaciones
 

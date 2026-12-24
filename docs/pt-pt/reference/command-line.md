@@ -51,6 +51,7 @@ Exceções: `argvus ferret` pode abrir várias janelas. `argvus terminal`, `argv
 | `argvus connect` | Executável privado | O ARGVUS Connect, Google Drive como pasta de leitura e escrita, do pacote independente `argvus-connect`, um pacote opcional. Quando não está instalado, o comando termina e mostra como instalá-lo (`sudo pacman -S argvus-connect`). Formas: `argvus connect [--gui\|--tui\|status\|login\|logout\|mount\|unmount\|sync]`. |
 | `argvus todo` | Executável privado | O ARGVUS TODO, gestor de tarefas local (projetos, secções e tarefas) com janela GTK e TUI, do pacote independente `argvus-todo`, um pacote opcional. Quando não está instalado, o comando termina e mostra como instalá-lo (`sudo pacman -S argvus-todo`). Formas: `argvus todo [--gui\|--tui\|quick-add\|backup\|backups\|verify\|restore\|export-json\|import-json]`. Todos os argumentos são transmitidos sem alteração. |
 | `argvus backup` | Executável privado | O ARGVUS Backup, ferramenta de cópias de segurança baseada em restic com janela GTK e TUI, do pacote independente `argvus-backup`, um pacote opcional. Quando não está instalado, o comando termina e mostra como instalá-lo (`sudo pacman -S argvus-backup`). Formas: `argvus backup [--gui\|--tui\|quick\|presets\|run\|snapshots\|restore\|status]`. Todos os argumentos são transmitidos sem alteração. |
+| `argvus firewall` | Executável privado | ARGVUS Firewall, a firewall deste computador, com janela GTK e TUI, do pacote `argvus-firewall`. Sem comando, abre a interface escolhida para o ARGVUS Firewall. Formas: `argvus firewall [--gui\|--tui]`, `on [--yes]`, `off`, `status [--json]`, `rules`, `apply FILE [--yes]`, `export`. |
 | `argvus control-center [página]` | Auxiliar (aplicação de terminal) | Abre o Centro de Controle, ou foca a janela que já está aberta. |
 | `argvus welcome [--if-needed]` | Dispatcher → Central de Controle | Abre a página integrada de Boas-vindas na Central de Controle. `--if-needed` abre uma vez, salvo quando o progresso do utilizador registra abertura anterior, conclusão ou dispensa. |
 | `argvus taskbar-calendar [args]` | Auxiliar GTK 4 | O padrão é `toggle`. |
@@ -61,7 +62,7 @@ Exceções: `argvus ferret` pode abrir várias janelas. `argvus terminal`, `argv
 | `argvus loading-theme ...` | `splash` empacotado em `/usr/lib/argvus/loading-theme/splash` | O overlay dos reloads diretos da sessão; a troca de tema não o usa. |
 | `argvus session`, `start`, `tty`, `sessionctl` | Executáveis privados | Pontos de entrada da sessão e o controlador da sessão. |
 | `argvus greeter`, `greeter-session`, `greeter-tui`, `greeter-setup` | Executáveis privados | Pontos de entrada do greeter. |
-| `argvus accounts`, `firewall` | Executáveis privados | Ferramentas de contas e de firewall. |
+| `argvus accounts` | Executáveis privados | Ferramentas de contas. |
 | `argvus launcher`, `snippets`, `git` | Executáveis privados | Ferramentas de lançador e seletor. |
 | `argvus tui-terminal` | Em processo | Wrapper de terminal para aplicações TUI. |
 | `argvus sensors` | Em processo | Painel ao vivo de temperaturas usando `sensors -j`. |

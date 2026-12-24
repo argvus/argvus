@@ -43,6 +43,7 @@ Hyprland کے باہر کوئی ونڈو نہیں ملتی، اس لیے `$XDG_R
 | `argvus connect` | پرائیویٹ ایگزیکیوٹیبل | ARGVUS Connect، پڑھنے اور لکھنے کی اجازت والے فولڈر کے طور پر Google Drive، آزاد `argvus-connect` پیکیج سے، ایک اختیاری پیکیج۔ انسٹال نہ ہونے پر کمانڈ رک جاتی ہے اور انسٹال کرنے کا طریقہ دکھاتی ہے (`sudo pacman -S argvus-connect`)۔ شکلیں: `argvus connect [--gui\|--tui\|status\|login\|logout\|mount\|unmount\|sync]`۔ |
 | `argvus todo` | پرائیویٹ ایگزیکیوٹیبل | ARGVUS TODO، مقامی طور پر چلنے والا ٹاسک مینیجر (پروجیکٹس، سیکشنز اور ٹاسکس) جس میں GTK ونڈو اور TUI ہے، آزاد `argvus-todo` پیکیج سے، ایک اختیاری پیکیج۔ انسٹال نہ ہونے پر کمانڈ رک جاتی ہے اور انسٹال کرنے کا طریقہ دکھاتی ہے (`sudo pacman -S argvus-todo`)۔ شکلیں: `argvus todo [--gui\|--tui\|quick-add\|backup\|backups\|verify\|restore\|export-json\|import-json]`۔ تمام آرگومنٹس بغیر تبدیلی کے آگے بھیجے جاتے ہیں۔ |
 | `argvus backup` | پرائیویٹ ایگزیکیوٹیبل | ARGVUS Backup، restic پر مبنی بیک اپ ٹول جس میں GTK ونڈو اور TUI ہے، آزاد `argvus-backup` پیکیج سے، ایک اختیاری پیکیج۔ انسٹال نہ ہونے پر کمانڈ رک جاتی ہے اور انسٹال کرنے کا طریقہ دکھاتی ہے (`sudo pacman -S argvus-backup`)۔ شکلیں: `argvus backup [--gui\|--tui\|quick\|presets\|run\|snapshots\|restore\|status]`۔ تمام آرگومنٹس بغیر تبدیلی کے آگے بھیجے جاتے ہیں۔ |
+| `argvus firewall` | پرائیویٹ ایگزیکیوٹیبل | ARGVUS Firewall، اس کمپیوٹر کا فائر وال، GTK ونڈو اور TUI کے ساتھ، `argvus-firewall` پیکج سے۔ کمانڈ کے بغیر یہ ARGVUS Firewall کے لیے منتخب انٹرفیس کھولتا ہے۔ شکلیں: `argvus firewall [--gui\|--tui]`، `on [--yes]`، `off`، `status [--json]`، `rules`، `apply FILE [--yes]`، `export`۔ |
 | `argvus control-center [page]` | مددگار (ٹرمینل ایپلی کیشن) | کنٹرول سینٹر کھولتا ہے، یا پہلے سے کھلی ہوئی ونڈو کو فوکس کرتا ہے۔ |
 | `argvus welcome [--if-needed]` | ڈسپیچر → کنٹرول سینٹر | کنٹرول سینٹر میں انٹیگریٹڈ ویلکم پیج کھولتا ہے۔ `--if-needed` ایک بار کھلتا ہے جب تک کہ فی صارف پیش رفت ریکارڈ نہ کرے کہ ویلکم پہلے سے ظاہر، مکمل یا برخاست کر دیا گیا ہے۔ |
 | `argvus taskbar-calendar [args]` | GTK 4 ایپلیکیشن | ` toggle` پر ڈیفالٹس۔ |
@@ -53,7 +54,7 @@ Hyprland کے باہر کوئی ونڈو نہیں ملتی، اس لیے `$XDG_R
 | `argvus loading-theme ...` | پیک شدہ ` splash ` `/usr/lib/argvus/loading-theme/splash` پر | براہ راست سیشن دوبارہ لوڈ ہونے کا اوورلے؛ ایک تھیم سوئچ اسے استعمال نہیں کرتا ہے۔ |
 | `argvus session `, ` start `, ` tty `, ` sessionctl` | پرائیویٹ ایگزیکیوٹیبلز | سیشن انٹری پوائنٹس اور سیشن کنٹرولر۔ |
 | `argvus greeter `, ` greeter-session `, ` greeter-tui `, ` greeter-setup` | پرائیویٹ ایگزیکیوٹیبلز | گریٹر انٹری پوائنٹس۔ |
-| `argvus accounts `, ` firewall` | پرائیویٹ ایگزیکیوٹیبلز | اکاؤنٹس اور فائر وال ٹولز۔ |
+| `argvus accounts` | پرائیویٹ ایگزیکیوٹیبلز | اکاؤنٹس کے ٹولز۔ |
 | `argvus launcher `, ` snippets `, ` git` | پرائیویٹ ایگزیکیوٹیبلز | لانچر اور چننے والے ٹولز۔ |
 | `argvus tui-terminal` | عمل میں | TUI ایپلی کیشنز کے لیے ٹرمینل ریپر۔ |
 | `argvus sensors ` | عمل میں | ` sensors -j` سے براہ راست درجہ حرارت کا جائزہ۔ |

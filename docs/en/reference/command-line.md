@@ -51,6 +51,7 @@ Exceptions: `argvus ferret` may open several windows. `argvus terminal`, `argvus
 | `argvus connect` | Private executable | ARGVUS Connect, Google Drive as a folder with read and write access, from the independent `argvus-connect` package, an optional package. When it is not installed, the command stops and shows how to install it (`sudo pacman -S argvus-connect`). Forms: `argvus connect [--gui\|--tui\|status\|login\|logout\|mount\|unmount\|sync]`. |
 | `argvus todo` | Private executable | ARGVUS TODO, a local-first task manager (projects, sections and tasks) with a GTK window and a TUI, from the independent `argvus-todo` package. When it is not installed, the command stops and shows how to install it (`sudo pacman -S argvus-todo`). Forms: `argvus todo [--gui\|--tui\|quick-add\|backup\|backups\|verify\|restore\|export-json\|import-json]`. All arguments are forwarded unchanged. |
 | `argvus backup` | Private executable | ARGVUS Backup, a restic-based backup tool with a GTK window and a TUI, from the independent `argvus-backup` package, an optional package. When it is not installed, the command stops and shows how to install it (`sudo pacman -S argvus-backup`). Forms: `argvus backup [--gui\|--tui\|quick\|presets\|run\|snapshots\|restore\|status]`. All arguments are forwarded unchanged. |
+| `argvus firewall` | Private executable | ARGVUS Firewall, the firewall of this computer, with a GTK window and a TUI, from the `argvus-firewall` package. With no command it opens the interface chosen for ARGVUS Firewall in Application Interfaces. Forms: `argvus firewall [--gui\|--tui]`, `on [--yes]`, `off`, `status [--json]`, `rules`, `apply FILE [--yes]`, `export`. |
 | `argvus control-center [page]` | Helper (terminal application) | Opens the Control Center, or focuses the window that is already open. |
 | `argvus welcome [--if-needed]` | Dispatcher → Control Center | Opens the integrated Welcome page in the Control Center. `--if-needed` opens once unless per-user progress records that Welcome was already displayed, completed or dismissed. |
 | `argvus taskbar-calendar [args]` | GTK 4 application | Defaults to `toggle`. |
@@ -61,7 +62,7 @@ Exceptions: `argvus ferret` may open several windows. `argvus terminal`, `argvus
 | `argvus loading-theme ...` | Packaged `splash` at `/usr/lib/argvus/loading-theme/splash` | The overlay of direct session reloads; a theme switch does not use it. |
 | `argvus session`, `start`, `tty`, `sessionctl` | Private executables | Session entry points and the session controller. |
 | `argvus greeter`, `greeter-session`, `greeter-tui`, `greeter-setup` | Private executables | Greeter entry points. |
-| `argvus accounts`, `firewall` | Private executables | Accounts and firewall tools. |
+| `argvus accounts` | Private executables | Accounts tools. |
 | `argvus launcher`, `snippets`, `git` | Private executables | Launcher and picker tools. |
 | `argvus tui-terminal` | In-process | Terminal wrapper for TUI applications. |
 | `argvus sensors` | In-process | Live temperature overview from `sensors -j`. |

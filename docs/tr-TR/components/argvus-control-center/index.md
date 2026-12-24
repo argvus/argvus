@@ -708,7 +708,7 @@ Quickshell: `launcher/Theme.qml`
 
 Pano varsayılan olarak etkindir ve görev çubuğunun yardımcı araçlar grubundan açılır. Metin ve görüntü kaydını durdurmak için Control Center → Appearance → Taskbar → Icons → Optional modules bölümündeki seçeneğin işaretini kaldırıp Apply seçin. Simge gizlenir ve seçenek yeniden açılana kadar geçmişe erişilemez. Kayıtlı öğeler korunur.
 
-Güvenlik duvarı ayarları ve kuralları taslakta tutulur. Kaydet ikisini de yazar ve hizmeti yeniden başlatır. İptal taslağı atar. Yeniden başlat kayıtlı dosyaları uygular.
+Güvenlik Duvarı sayfası bir özet gösterir: **Güvenlik Duvarı** ve **Sistemle birlikte başlat** anahtarları, arka uç, koruma profili, diğer gelen bağlantılar, etkin kural sayısı ve uyarılar. Her anahtar önce onay, sonra yönetici parolası ister. **ARGVUS Firewall'u aç** kuralların ve seçeneklerin düzenlendiği uygulamayı açar (`argvus firewall` ile aynı). Eylem çubuğunda yalnızca **Yeniden yükle** bulunur; odaklamak için `Tab` kullanın.
 
 **Masaüstü Style Style > Dock**
 
@@ -748,6 +748,7 @@ GTK ile TUI arasında doğrudan listeden geçiş yapın.
 - Control Center → Görünüm görünümü → Uygulama Style → Uygulama arayüzleri → **ARGVUS TODO** · GTK / TUI · `argvus control-center appearance todo` (yalnızca bağımsız `argvus-todo` paketi kuruluysa listelenir)
 - Control Center → Görünüm görünümü → Uygulama Style → Uygulama arayüzleri → **ARGVUS Backup** · GTK / TUI · `argvus control-center appearance backup` (yalnızca bağımsız `argvus-backup` paketi kuruluysa listelenir)
 - Control Center → Görünüm görünümü → Uygulama Style → Uygulama arayüzleri → **ARGVUS Connect** · GTK / TUI · `argvus control-center appearance connect` (yalnızca bağımsız `argvus-connect` paketi kuruluysa listelenir)
+- Control Center → Görünüm görünümü → Uygulama Style → Uygulama arayüzleri → **ARGVUS Firewall** · GTK / TUI · `argvus control-center appearance firewall`
 
 ## Uygulama arayüzleri
 

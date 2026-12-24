@@ -43,6 +43,7 @@ Hyprland-এর বাইরে কোনো উইন্ডো খুঁজে 
 | `argvus connect` | প্রাইভেট এক্সিকিউটেবল | ARGVUS Connect, Google Drive পড়া ও লেখার ফোল্ডার হিসেবে, স্বাধীন `argvus-connect` প্যাকেজ থেকে, একটি ঐচ্ছিক প্যাকেজ। এটি ইনস্টল না থাকলে কমান্ডটি থেমে যায় এবং কীভাবে ইনস্টল করতে হয় তা দেখায় (`sudo pacman -S argvus-connect`)। রূপ: `argvus connect [--gui\|--tui\|status\|login\|logout\|mount\|unmount\|sync]`। |
 | `argvus todo` | প্রাইভেট এক্সিকিউটেবল | ARGVUS TODO, একটি স্থানীয়-প্রথম টাস্ক ম্যানেজার (প্রজেক্ট, সেকশন ও টাস্ক) যার GTK উইন্ডো ও TUI রয়েছে, স্বাধীন `argvus-todo` প্যাকেজ থেকে, একটি ঐচ্ছিক প্যাকেজ। এটি ইনস্টল না থাকলে কমান্ডটি থেমে যায় এবং কীভাবে ইনস্টল করতে হয় তা দেখায় (`sudo pacman -S argvus-todo`)। রূপ: `argvus todo [--gui\|--tui\|quick-add\|backup\|backups\|verify\|restore\|export-json\|import-json]`। সব আর্গুমেন্ট অপরিবর্তিতভাবে পাঠানো হয়। |
 | `argvus backup` | প্রাইভেট এক্সিকিউটেবল | ARGVUS Backup, restic-ভিত্তিক একটি ব্যাকআপ টুল যার GTK উইন্ডো ও TUI রয়েছে, স্বাধীন `argvus-backup` প্যাকেজ থেকে, একটি ঐচ্ছিক প্যাকেজ। এটি ইনস্টল না থাকলে কমান্ডটি থেমে যায় এবং কীভাবে ইনস্টল করতে হয় তা দেখায় (`sudo pacman -S argvus-backup`)। রূপ: `argvus backup [--gui\|--tui\|quick\|presets\|run\|snapshots\|restore\|status]`। সব আর্গুমেন্ট অপরিবর্তিতভাবে পাঠানো হয়। |
+| `argvus firewall` | প্রাইভেট এক্সিকিউটেবল | ARGVUS Firewall, এই কম্পিউটারের ফায়ারওয়াল; GTK উইন্ডো ও TUI রয়েছে, `argvus-firewall` প্যাকেজ থেকে। কোনো কমান্ড ছাড়া এটি Application Interfaces-এ নির্বাচিত ইন্টারফেস খোলে। ফর্ম: `argvus firewall [--gui\|--tui]`, `on [--yes]`, `off`, `status [--json]`, `rules`, `apply FILE [--yes]`, `export`। |
 | `argvus control-center [page]` | হেল্পার (টার্মিনাল অ্যাপ্লিকেশন) | কন্ট্রোল সেন্টার খোলে বা ইতিমধ্যে খোলা উইন্ডোটিকে ফোকাস করে। |
 | `argvus welcome [--if-needed]` | প্রেরণকারী → নিয়ন্ত্রণ কেন্দ্র | কন্ট্রোল সেন্টারে ইন্টিগ্রেটেড ওয়েলকাম পেজ খোলে। `--if-needed` একবার খোলে যদি না প্রতি-ব্যবহারকারী অগ্রগতি রেকর্ড করে যে স্বাগতম ইতিমধ্যেই প্রদর্শিত, সম্পূর্ণ বা খারিজ করা হয়েছে। |
 | `argvus taskbar-calendar [args]` | GTK 4 আবেদন | ` toggle` এ ডিফল্ট। |
@@ -53,7 +54,7 @@ Hyprland-এর বাইরে কোনো উইন্ডো খুঁজে 
 | `argvus loading-theme ...` | /usr/lib/argvus/loading-theme/splash এ প্যাকেজ করা ` splash` | সরাসরি সেশন রিলোডের ওভারলে; একটি থিম সুইচ এটি ব্যবহার করে না। |
 |  `/usr/lib/argvus/loading-theme/splash ` ` argvus session `, ` start `, ` tty `, ` sessionctl` | প্রাইভেট এক্সিকিউটেবল | সেশন এন্ট্রি পয়েন্ট এবং সেশন কন্ট্রোলার। |
 | `argvus greeter `, ` greeter-session `, ` greeter-tui `, ` greeter-setup` | প্রাইভেট এক্সিকিউটেবল | গ্রিটার এন্ট্রি পয়েন্ট. |
-| `argvus accounts `, ` firewall` | প্রাইভেট এক্সিকিউটেবল | অ্যাকাউন্ট এবং ফায়ারওয়াল সরঞ্জাম। |
+| `argvus accounts` | প্রাইভেট এক্সিকিউটেবল | অ্যাকাউন্ট সরঞ্জাম। |
 | `argvus launcher `, ` snippets `, ` git` | প্রাইভেট এক্সিকিউটেবল | লঞ্চার এবং পিকার টুল। |
 | `argvus tui-terminal` | প্রক্রিয়াধীন | TUI অ্যাপ্লিকেশনের জন্য টার্মিনাল মোড়ক। |
 | `argvus sensors ` | প্রক্রিয়াধীন | ` sensors -j` থেকে লাইভ তাপমাত্রা ওভারভিউ। |

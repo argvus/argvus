@@ -50,6 +50,7 @@ description: argvus 命令、它的子命令、为键绑定保留的标志，以
 | `argvus connect` | 私有可执行文件 | ARGVUS Connect，以可读写文件夹形式提供的 Google 云端硬盘，来自独立的 `argvus-connect` 软件包，可选安装。未安装时，命令会停止并显示安装方法（`sudo pacman -S argvus-connect`）。形式：`argvus connect [--gui\|--tui\|status\|login\|logout\|mount\|unmount\|sync]`。 |
 | `argvus todo` | 私有可执行文件 | ARGVUS TODO，本地优先的任务管理器（项目、分区和任务），提供 GTK 窗口和 TUI，来自独立的 `argvus-todo` 软件包，可选安装。未安装时，命令会停止并显示安装方法（`sudo pacman -S argvus-todo`）。形式：`argvus todo [--gui\|--tui\|quick-add\|backup\|backups\|verify\|restore\|export-json\|import-json]`。所有参数都会原样转发。 |
 | `argvus backup` | 私有可执行文件 | ARGVUS Backup，基于 restic 的备份工具，提供 GTK 窗口和 TUI，来自独立的 `argvus-backup` 软件包，可选安装。未安装时，命令会停止并显示安装方法（`sudo pacman -S argvus-backup`）。形式：`argvus backup [--gui\|--tui\|quick\|presets\|run\|snapshots\|restore\|status]`。所有参数都会原样转发。 |
+| `argvus firewall` | 私有可执行文件 | ARGVUS Firewall，本机的防火墙，提供 GTK 窗口和 TUI，来自 `argvus-firewall` 软件包。不带命令时，会打开为 ARGVUS Firewall 选定的界面。形式：`argvus firewall [--gui\|--tui]`、`on [--yes]`、`off`、`status [--json]`、`rules`、`apply FILE [--yes]`、`export`。 |
 | `argvus control-center [page]` | 辅助程序（终端应用） | 打开控制中心，或聚焦已打开的窗口。 |
 | `argvus welcome [--if-needed]` | 调度器 → 控制中心 | 打开控制中心的集成欢迎页面。`--if-needed` 只会打开一次，除非每个用户的记录显示欢迎页面已显示、已完成或已关闭。 |
 | `argvus taskbar-calendar [args]` | GTK 4 应用 | 默认使用 `toggle`。 |
@@ -60,7 +61,7 @@ description: argvus 命令、它的子命令、为键绑定保留的标志，以
 | `argvus loading-theme ...` | 打包的 `splash` 在 `/usr/lib/argvus/loading-theme/splash` | 直接会话重载的覆盖；主题切换不使用它。 |
 | `argvus session`, `start`, `tty`, `sessionctl` | 私有可执行文件 | 会话入口点和会话控制器。 |
 | `argvus greeter`, `greeter-session`, `greeter-tui`, `greeter-setup` | 私有可执行文件 | 欢迎界面入口点。 |
-| `argvus accounts`, `firewall` | 私有可执行文件 | 帐户和防火墙工具。 |
+| `argvus accounts` | 私有可执行文件 | 帐户工具。 |
 | `argvus launcher`, `snippets`, `git` | 私有可执行文件 | 启动器和选择器工具。|
 | `argvus tui-terminal` | 进程内 | TUI 应用程序的终端包装器。|
 | `argvus sensors` | 进程内 | 来自 `sensors -j` 的实时温度概览。|

@@ -45,6 +45,7 @@ Hyprland के बाहर कोई विंडो नहीं मिल �
 | `argvus connect` | निजी निष्पादन योग्य | ARGVUS Connect, पढ़ने और लिखने की पहुँच वाले फ़ोल्डर के रूप में Google Drive, स्वतंत्र `argvus-connect` पैकेज से, एक वैकल्पिक पैकेज। यह इंस्टॉल न होने पर कमांड रुककर बताती है कि इसे कैसे इंस्टॉल करें (`sudo pacman -S argvus-connect`)। रूप: `argvus connect [--gui\|--tui\|status\|login\|logout\|mount\|unmount\|sync]`। |
 | `argvus todo` | निजी निष्पादन योग्य | ARGVUS TODO, एक स्थानीय-प्रथम कार्य प्रबंधक (परियोजनाएँ, अनुभाग और कार्य) जिसमें GTK विंडो और TUI है, स्वतंत्र `argvus-todo` पैकेज से, एक वैकल्पिक पैकेज। इंस्टॉल न होने पर कमांड रुककर बताती है कि इसे कैसे इंस्टॉल करें (`sudo pacman -S argvus-todo`)। रूप: `argvus todo [--gui\|--tui\|quick-add\|backup\|backups\|verify\|restore\|export-json\|import-json]`। सभी तर्क बिना बदलाव के आगे भेजे जाते हैं। |
 | `argvus backup` | निजी निष्पादन योग्य | ARGVUS Backup, restic पर आधारित एक बैकअप उपकरण जिसमें GTK विंडो और TUI है, स्वतंत्र `argvus-backup` पैकेज से, एक वैकल्पिक पैकेज। इंस्टॉल न होने पर कमांड रुककर बताती है कि इसे कैसे इंस्टॉल करें (`sudo pacman -S argvus-backup`)। रूप: `argvus backup [--gui\|--tui\|quick\|presets\|run\|snapshots\|restore\|status]`। सभी तर्क बिना बदलाव के आगे भेजे जाते हैं। |
+| `argvus firewall` | निजी निष्पादन योग्य | ARGVUS Firewall, इस कंप्यूटर का फ़ायरवॉल, GTK विंडो और TUI के साथ, `argvus-firewall` पैकेज से। बिना कमांड के यह ARGVUS Firewall के लिए चुना गया इंटरफ़ेस खोलता है। रूप: `argvus firewall [--gui\|--tui]`, `on [--yes]`, `off`, `status [--json]`, `rules`, `apply FILE [--yes]`, `export`। |
 | `argvus control-center [page]` | हेल्पर (टर्मिनल एप्लिकेशन) | नियंत्रण केंद्र खोलता है, या पहले से खुली हुई विंडो पर फ़ोकस करता है। |
 | `argvus welcome [--if-needed]` | डिस्पैचर → नियंत्रण केंद्र | नियंत्रण केंद्र में एकीकृत स्वागत पृष्ठ खोलता है। `--if-needed` एक बार खुलता है जब तक कि प्रति-उपयोगकर्ता प्रगति रिकॉर्ड नहीं करता कि वेलकम पहले ही प्रदर्शित, पूर्ण या खारिज कर दिया गया था। |
 | `argvus taskbar-calendar [args]` | जीटीके 4 एप्लीकेशन | डिफ़ॉल्ट रूप से `toggle` है। |
@@ -55,7 +56,7 @@ Hyprland के बाहर कोई विंडो नहीं मिल �
 | `argvus loading-theme ...` | /usr/lib/argvus/loading-theme/splash पर पैक किया गया `splash` | प्रत्यक्ष सत्र पुनः लोड का ओवरले; थीम स्विच इसका उपयोग नहीं करता है. |
 |  `/usr/lib/argvus/loading-theme/splash` `argvus session`, `start`, `tty`, `sessionctl` | निजी निष्पादनयोग्य | सत्र प्रवेश बिंदु और सत्र नियंत्रक। |
 | `argvus greeter`, `greeter-session`, `greeter-tui`, `greeter-setup` | निजी निष्पादनयोग्य | स्वागतकर्ता प्रवेश बिंदु. |
-| `argvus accounts`, `firewall` | निजी निष्पादनयोग्य | खाते और फ़ायरवॉल उपकरण. |
+| `argvus accounts` | निजी निष्पादनयोग्य | खाता उपकरण। |
 | `argvus launcher`, `snippets`, `git` | निजी निष्पादनयोग्य | लांचर और पिकर उपकरण. |
 | `argvus tui-terminal` | प्रक्रिया में | टीयूआई अनुप्रयोगों के लिए टर्मिनल रैपर। |
 | `argvus sensors` | प्रक्रिया में | `sensors -j` से लाइव तापमान अवलोकन। |

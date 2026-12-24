@@ -50,6 +50,7 @@ description: أمر argvus وأوامره الفرعية والأعلام الم
 | `argvus connect` | خاص قابل للتنفيذ | ARGVUS Connect، وهو Google Drive كمجلد بصلاحية القراءة والكتابة، من الحزمة المستقلة `argvus-connect`، وهي حزمة اختيارية. إذا لم تكن مثبتة، يتوقف الأمر ويعرض طريقة تثبيتها (`sudo pacman -S argvus-connect`). الصيغ: `argvus connect [--gui\|--tui\|status\|login\|logout\|mount\|unmount\|sync]`. |
 | `argvus todo` | خاص قابل للتنفيذ | ARGVUS TODO، مدير مهام محلي (مشاريع وأقسام ومهام) مع نافذة GTK وواجهة TUI، من الحزمة المستقلة `argvus-todo`، وهي حزمة اختيارية. إذا لم تكن مثبتة، يتوقف الأمر ويعرض طريقة تثبيتها (`sudo pacman -S argvus-todo`). الصيغ: `argvus todo [--gui\|--tui\|quick-add\|backup\|backups\|verify\|restore\|export-json\|import-json]`. تُمرَّر جميع الوسائط دون تغيير. |
 | `argvus backup` | خاص قابل للتنفيذ | ARGVUS Backup، أداة نسخ احتياطي مبنية على restic مع نافذة GTK وواجهة TUI، من الحزمة المستقلة `argvus-backup`، وهي حزمة اختيارية. إذا لم تكن مثبتة، يتوقف الأمر ويعرض طريقة تثبيتها (`sudo pacman -S argvus-backup`). الصيغ: `argvus backup [--gui\|--tui\|quick\|presets\|run\|snapshots\|restore\|status]`. تُمرَّر جميع الوسائط دون تغيير. |
+| `argvus firewall` | خاص قابل للتنفيذ | ARGVUS Firewall، جدار الحماية لهذا الجهاز، بنافذة GTK وواجهة TUI، من حزمة `argvus-firewall`. بدون أمر يفتح الواجهة المختارة لـ ARGVUS Firewall. الصيغ: `argvus firewall [--gui\|--tui]`، و`on [--yes]`، و`off`، و`status [--json]`، و`rules`، و`apply FILE [--yes]`، و`export`. |
 | `argvus control-center [page]` | مساعد (تطبيق المحطة) | يفتح مركز التحكم، أو يركز على النافذة المفتوحة بالفعل. |
 | `argvus welcome [--if-needed]` | المرسل → مركز التحكم | يفتح صفحة الترحيب المدمجة في مركز التحكم. يتم فتح `--if-needed` مرة واحدة ما لم يتم تسجيل التقدم لكل مستخدم والذي تم بالفعل عرض الترحيب أو إكماله أو رفضه. |
 | `argvus taskbar-calendar [args]` | تطبيق GTK 4 | الإعدادات الافتراضية هي `toggle`. |
@@ -60,7 +61,7 @@ description: أمر argvus وأوامره الفرعية والأعلام الم
 | `argvus loading-theme ...` | معبأة `splash` في `/usr/lib/argvus/loading-theme/splash` | تراكب عمليات إعادة التحميل المباشرة للجلسة؛ لا يستخدمه مفتاح السمة. |
 | `argvus session`، `start`، `tty`، `sessionctl` | الملفات التنفيذية الخاصة | نقاط دخول الجلسة ووحدة التحكم بالجلسة. |
 | `argvus greeter`، `greeter-session`، `greeter-tui`، `greeter-setup` | الملفات التنفيذية الخاصة | نقاط الدخول تحية. |
-| `argvus accounts`, `firewall` | الملفات التنفيذية الخاصة | أدوات الحسابات وجدار الحماية. |
+| `argvus accounts` | الملفات التنفيذية الخاصة | أدوات الحسابات. |
 | `argvus launcher`، `snippets`، `git` | الملفات التنفيذية الخاصة | أدوات الإطلاق والمنتقي. |
 | `argvus tui-terminal` | قيد المعالجة | المجمع الطرفي لتطبيقات TUI. |
 | `argvus sensors` | قيد المعالجة | نظرة عامة على درجة الحرارة الحية من `sensors -j`. |

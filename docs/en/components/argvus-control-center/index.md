@@ -749,7 +749,7 @@ Quickshell: `launcher/Theme.qml`
 
 Clipboard is enabled by default. Open it from the taskbar utility group. To stop recording text and images, clear the Clipboard option under Control Center → Appearance → Taskbar → Icons → Optional modules and select Apply. This also hides the icon and blocks opening history. Re-enable the option to access previously saved entries.
 
-**Firewall** keeps settings and rule edits in a draft. **Save** writes both and restarts the service. **Cancel** discards the draft. **Restart** applies the saved files. Use `Tab` to focus the action bar.
+**Firewall** shows a summary: the **Firewall** and **Start at boot** switches, the backend, the protection profile, other incoming connections, the number of active rules and any warnings. Each switch asks for confirmation, then for the administrator password. **Open ARGVUS Firewall** opens the application where rules and options are edited (the same as `argvus firewall`). The action bar has only **Reload**; use `Tab` to focus it.
 
 **Desktop Style > Dock** controls position, visibility, icon size, magnification, running indicators and monitor selection. Its first option, **Show in Tile Windows** (`/dock/tile_mode`, off by default), also presents the Dock in Tile Windows; the same preference is set with `argvus config set /dock/tile_mode true`. Floating Windows always presents the Dock and ignores this preference. Changes apply while the Shell is running. Reset Defaults preserves pinned applications and turns Show in Tile Windows off.
 
@@ -784,6 +784,7 @@ Switch between GTK and TUI directly in the list.
 - Control Center → Appearance → Application Style → Application Interfaces → **ARGVUS TODO** · GTK / TUI · `argvus control-center appearance todo` (listed only when the independent `argvus-todo` package is installed)
 - Control Center → Appearance → Application Style → Application Interfaces → **ARGVUS Backup** · GTK / TUI · `argvus control-center appearance backup` (listed only when the independent `argvus-backup` package is installed)
 - Control Center → Appearance → Application Style → Application Interfaces → **ARGVUS Connect** · GTK / TUI · `argvus control-center appearance connect` (listed only when the independent `argvus-connect` package is installed)
+- Control Center → Appearance → Application Style → Application Interfaces → **ARGVUS Firewall** · GTK / TUI · `argvus control-center appearance firewall`
 
 ## Application Interfaces
 

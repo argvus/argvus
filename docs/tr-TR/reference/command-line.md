@@ -50,6 +50,7 @@ Hyprland dışında pencere bulunamaz; bu nedenle `$XDG_RUNTIME_DIR` içindeki `
 | `argvus connect` | Özel yürütülebilir dosya | ARGVUS Connect, okuma ve yazma erişimli bir klasör olarak Google Drive; bağımsız `argvus-connect` paketinden, isteğe bağlı bir paket. Kurulu değilse komut durur ve nasıl kurulacağını gösterir (`sudo pacman -S argvus-connect`). Biçimler: `argvus connect [--gui\|--tui\|status\|login\|logout\|mount\|unmount\|sync]`. |
 | `argvus todo` | Özel yürütülebilir dosya | ARGVUS TODO, yerel öncelikli bir görev yöneticisi (projeler, bölümler ve görevler); GTK penceresi ve TUI ile, bağımsız `argvus-todo` paketinden, isteğe bağlı bir paket. Kurulu değilse komut durur ve nasıl kurulacağını gösterir (`sudo pacman -S argvus-todo`). Biçimler: `argvus todo [--gui\|--tui\|quick-add\|backup\|backups\|verify\|restore\|export-json\|import-json]`. Tüm bağımsız değişkenler değiştirilmeden iletilir. |
 | `argvus backup` | Özel yürütülebilir dosya | ARGVUS Backup, restic tabanlı bir yedekleme aracı; GTK penceresi ve TUI ile, bağımsız `argvus-backup` paketinden, isteğe bağlı bir paket. Kurulu değilse komut durur ve nasıl kurulacağını gösterir (`sudo pacman -S argvus-backup`). Biçimler: `argvus backup [--gui\|--tui\|quick\|presets\|run\|snapshots\|restore\|status]`. Tüm bağımsız değişkenler değiştirilmeden iletilir. |
+| `argvus firewall` | Özel yürütülebilir dosya | ARGVUS Firewall, bu bilgisayarın güvenlik duvarı; GTK penceresi ve TUI ile `argvus-firewall` paketinden gelir. Komut verilmezse ARGVUS Firewall için seçilen arayüzü açar. Biçimler: `argvus firewall [--gui\|--tui]`, `on [--yes]`, `off`, `status [--json]`, `rules`, `apply FILE [--yes]`, `export`. |
 | `argvus control-center [page]` | Yardımcı (terminal uygulaması) | Kontrol Merkezini açar veya zaten açık olan pencereye odaklanır. |
 | `argvus welcome [--if-needed]` | Sevk Görevlisi → Kontrol Merkezi | Kontrol Merkezinde entegre Hoş Geldiniz sayfasını açar. `--if-needed`, Hoş Geldiniz'in zaten görüntülendiğini, tamamlandığını veya kapatıldığını kullanıcı başına ilerleme kaydetmediği sürece bir kez açılır. |
 | `argvus taskbar-calendar [args]` | GTK 4 uygulaması | Varsayılan olarak `toggle` şeklindedir. |
@@ -60,7 +61,7 @@ Hyprland dışında pencere bulunamaz; bu nedenle `$XDG_RUNTIME_DIR` içindeki `
 | `argvus loading-theme ...` | Paketlenmiş `splash`, `/usr/lib/argvus/loading-theme/splash`'da | Doğrudan oturum yeniden yüklemelerinin yer paylaşımı; bir tema anahtarı onu kullanmaz. |
 | `argvus session`, `start`, `tty`, `sessionctl` | Özel yürütülebilir dosyalar | Oturum giriş noktaları ve oturum denetleyicisi. |
 | `argvus greeter`, `greeter-session`, `greeter-tui`, `greeter-setup` | Özel yürütülebilir dosyalar | Karşılama giriş noktaları. |
-| `argvus accounts`, `firewall` | Özel yürütülebilir dosyalar | Hesaplar ve güvenlik duvarı araçları. |
+| `argvus accounts` | Özel yürütülebilir dosyalar | Hesap araçları. |
 | `argvus launcher`, `snippets`, `git` | Özel yürütülebilir dosyalar | Başlatıcı ve seçici araçlar. |
 | `argvus tui-terminal` | Süreçte | TUI uygulamaları için terminal sarıcı. |
 | `argvus sensors` | Süreçte | `sensors -j`'dan canlı sıcaklığa genel bakış. |
