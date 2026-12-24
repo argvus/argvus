@@ -353,7 +353,7 @@ mod tests {
   }
 
   #[test]
-  fn packaged_defaults_open_every_application_in_the_terminal() {
+  fn packaged_defaults_open_applications_in_the_terminal_except_the_firewall() {
     for source in [
       include_str!("../../argvus-config/src/usr/share/argvus/config/appearance.json"),
       include_str!("../../../packaging/archlinux/src/usr/share/argvus/config/appearance.json"),
@@ -361,11 +361,17 @@ mod tests {
       let defaults: serde_json::Value = serde_json::from_str(source).unwrap();
       for application in Application::ALL {
         let pointer = application.pointer().strip_prefix("/appearance").unwrap();
+        // The firewall opens its window by default; the others stay in the terminal.
+        let expected = if application == Application::Firewall {
+          "gui"
+        } else {
+          "tui"
+        };
         assert_eq!(
           defaults
             .pointer(pointer)
             .and_then(serde_json::Value::as_str),
-          Some("tui"),
+          Some(expected),
           "{pointer}"
         );
       }

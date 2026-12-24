@@ -3,7 +3,7 @@
   "accent_custom": false,
   "gtk_mode": "dark",
   "icon_theme": "",
-  "application_interfaces": { "emoji_picker": "tui", "clipboard": "tui", "launcher": "tui", "ai_agents": "tui", "removable_devices": "tui", "calculator": "tui", "snippets": "tui", "web_apps": "tui", "weather": "tui", "speech_recognition": "tui", "ocr": "tui", "projects": "tui", "ssh": "tui", "todo": "tui", "connect": "tui", "backup": "tui", "firewall": "tui" },
+  "application_interfaces": { "emoji_picker": "tui", "clipboard": "tui", "launcher": "tui", "ai_agents": "tui", "removable_devices": "tui", "calculator": "tui", "snippets": "tui", "web_apps": "tui", "weather": "tui", "speech_recognition": "tui", "ocr": "tui", "projects": "tui", "ssh": "tui", "todo": "tui", "connect": "tui", "backup": "tui", "firewall": "gui" },
   "password_generator_interface": "tui",
   "theme": "argvus-dark",
   "wallpaper": "/usr/share/backgrounds/argvus/argvus-dark.jxl",
