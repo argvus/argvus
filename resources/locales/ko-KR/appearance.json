@@ -91,6 +91,7 @@
   "layout_mode.selection": "선택이 변경되었습니다. 적용을 눌러 레이아웃을 저장하고 활성화하세요.",
   "wallpapers.title": "배경화면",
   "wallpapers.choose": "선택",
+  "wallpapers.choose_file": "파일 선택",
   "wallpapers.default": "기본값",
   "wallpapers.search": "배경화면 검색",
   "wallpapers.empty": "배경화면을 찾을 수 없습니다.",

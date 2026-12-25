@@ -253,6 +253,7 @@ fn parses_appearance_pages() {
     ("web-apps", Application::WebApps),
     ("projects", Application::Projects),
     ("ssh", Application::Ssh),
+    ("wallpapers-app", Application::Wallpapers),
     ("password-generator", Application::PasswordGenerator),
   ] {
     assert_eq!(

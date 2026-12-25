@@ -91,6 +91,7 @@
   "layout_mode.selection": "Selection changed. Apply to save and activate the layout.",
   "wallpapers.title": "Wallpapers",
   "wallpapers.choose": "Choose",
+  "wallpapers.choose_file": "Choose file",
   "wallpapers.default": "Default",
   "wallpapers.search": "Search wallpapers",
   "wallpapers.empty": "No wallpapers found.",

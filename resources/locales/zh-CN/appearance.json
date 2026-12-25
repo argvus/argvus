@@ -91,6 +91,7 @@
   "layout_mode.selection": "选择已更改。按“应用”保存并启用布局。",
   "wallpapers.title": "壁纸",
   "wallpapers.choose": "选择",
+  "wallpapers.choose_file": "选择文件",
   "wallpapers.default": "默认",
   "wallpapers.search": "搜索壁纸",
   "wallpapers.empty": "未找到壁纸。",

@@ -612,6 +612,7 @@ fn direct_application_interface_pages_return_to_the_interfaces_hub() {
     (Application::PasswordGenerator, "ARGVUS Password Generator"),
     (Application::Projects, "ARGVUS Projects"),
     (Application::Ssh, "ARGVUS SSH"),
+    (Application::Wallpapers, "ARGVUS Wallpapers"),
     (Application::Connect, "ARGVUS Connect"),
     (Application::Backup, "ARGVUS Backup"),
     (Application::Firewall, "ARGVUS Firewall"),

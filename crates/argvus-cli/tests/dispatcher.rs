@@ -602,6 +602,31 @@ fn wallpapers_routes_to_the_private_binary() {
   let output = sandbox.run(&sandbox.tools_path(), &["wallpapers", "--help"], "");
   assert!(output.status.success());
   assert_eq!(text(&output.stdout), "[--help]\nstdin=");
+  // The shared file picker depends on this form, whatever the interface.
+  let output = sandbox.run(&sandbox.tools_path(), &["wallpapers", "--pick-file"], "");
+  assert!(output.status.success());
+  assert_eq!(text(&output.stdout), "[--pick-file]\nstdin=");
+}
+
+#[test]
+fn wallpapers_open_the_window_when_it_is_selected() {
+  let sandbox = Sandbox::new("wallpapers-gui");
+  sandbox.fake(&sandbox.commands(), "wallpapers");
+  let config_home = sandbox.root.join("config");
+  let config = config_home.join("argvus/config");
+  fs::create_dir_all(&config).unwrap();
+  fs::write(
+    config.join("appearance.json"),
+    r#"{"application_interfaces":{"wallpapers":"gui"}}"#,
+  )
+  .unwrap();
+  for arguments in [&["wallpapers"][..], &["wallpapers", "--gui"]] {
+    let mut command = sandbox.command(&sandbox.tools_path(), arguments);
+    command.env("ARGVUS_CONFIG_HOME", &config_home);
+    let output = finish(command, "");
+    assert!(output.status.success(), "{output:?}");
+    assert_eq!(text(&output.stdout), "stdin=");
+  }
 }
 
 #[test]

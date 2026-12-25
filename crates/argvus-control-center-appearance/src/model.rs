@@ -135,6 +135,7 @@ pub enum Application {
   RemovableDevices,
   Snippets,
   WebApps,
+  Wallpapers,
   Weather,
   SpeechRecognition,
   Ocr,
@@ -151,7 +152,7 @@ pub enum Application {
 }
 
 impl Application {
-  pub(crate) const ALL: [Self; 18] = [
+  pub(crate) const ALL: [Self; 19] = [
     Self::Launcher,
     Self::Clipboard,
     Self::Emoji,
@@ -160,6 +161,7 @@ impl Application {
     Self::RemovableDevices,
     Self::Snippets,
     Self::WebApps,
+    Self::Wallpapers,
     Self::Weather,
     Self::SpeechRecognition,
     Self::Ocr,
@@ -203,6 +205,7 @@ impl Application {
       Self::Emoji => "/appearance/application_interfaces/emoji_picker",
       Self::AiAgents => "/appearance/application_interfaces/ai_agents",
       Self::Calculator => "/appearance/application_interfaces/calculator",
+      Self::Wallpapers => "/appearance/application_interfaces/wallpapers",
       Self::Weather => "/appearance/application_interfaces/weather",
       Self::Ocr => "/appearance/application_interfaces/ocr",
       Self::SpeechRecognition => "/appearance/application_interfaces/speech_recognition",
@@ -232,6 +235,7 @@ impl Application {
       Self::AiAgents => "ARGVUS AI Agents",
       Self::Calculator => tr(Lang::for_domain(&lang.locale(), "calculator"), "app.name"),
       Self::RemovableDevices => "ARGVUS Removable Devices",
+      Self::Wallpapers => "ARGVUS Wallpapers",
       Self::Weather => "ARGVUS Weather",
       Self::WebApps => tr(Lang::for_domain(&lang.locale(), "web-apps"), "title"),
       Self::Snippets => "ARGVUS Snippets",

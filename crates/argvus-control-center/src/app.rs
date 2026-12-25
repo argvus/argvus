@@ -1012,6 +1012,7 @@ mod tests {
       ("web-apps", Application::WebApps),
       ("projects", Application::Projects),
       ("ssh", Application::Ssh),
+      ("wallpapers-app", Application::Wallpapers),
       ("password-generator", Application::PasswordGenerator),
     ] {
       let id = format!("appearance.{name}");

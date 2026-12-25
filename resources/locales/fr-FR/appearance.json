@@ -91,6 +91,7 @@
   "layout_mode.selection": "Sélection modifiée. Appuyez sur Appliquer pour enregistrer et activer la disposition.",
   "wallpapers.title": "Fonds d’écran",
   "wallpapers.choose": "Choisir",
+  "wallpapers.choose_file": "Choisir un fichier",
   "wallpapers.default": "Par défaut",
   "wallpapers.search": "Rechercher des fonds d’écran",
   "wallpapers.empty": "Aucun fond d’écran trouvé.",

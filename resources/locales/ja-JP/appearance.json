@@ -91,6 +91,7 @@
   "layout_mode.selection": "選択を変更しました。適用を押してレイアウトを保存し有効にします。",
   "wallpapers.title": "壁紙",
   "wallpapers.choose": "選択",
+  "wallpapers.choose_file": "ファイルを選択",
   "wallpapers.default": "既定",
   "wallpapers.search": "壁紙を検索",
   "wallpapers.empty": "壁紙が見つかりません。",

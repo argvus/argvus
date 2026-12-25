@@ -73,6 +73,7 @@
             "ai_agents": { "enum": ["gui", "tui"] },
             "removable_devices": { "enum": ["gui", "tui"] },
             "calculator": { "enum": ["gui", "tui"] },
+            "wallpapers": { "enum": ["gui", "tui"] },
             "snippets": { "enum": ["gui", "tui"] },
             "speech_recognition": { "enum": ["gui", "tui"] },
             "todo": { "enum": ["gui", "tui"] },

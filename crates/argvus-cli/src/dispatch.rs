@@ -118,6 +118,15 @@ pub fn run(arguments: &[OsString]) -> Outcome {
       )),
       _ => exec_private(PrivateCommand::Calculator, rest),
     },
+    "wallpapers" => match rest {
+      [flag] if flag == "--tui" => picker_terminal("wallpapers", rest),
+      [flag] if flag == "--gui" => exec_private(PrivateCommand::Wallpapers, &[]),
+      [] if prefers_terminal("wallpapers")? => {
+        picker_terminal("wallpapers", &[OsString::from("--tui")])
+      }
+      // `--pick-file` prints the choice of the native file chooser.
+      _ => exec_private(PrivateCommand::Wallpapers, rest),
+    },
     "ai-agents" => ai_agents(rest),
     "ferret" | "mind" | "prompt" => {
       optional_command(PrivateCommand::Ferret, "ferret_requires_ai", rest)
@@ -575,6 +584,10 @@ fn picker_window(name: &str, args: &[OsString], wait: WindowWait) -> Outcome {
       argvus_i18n::Lang::for_domain(&locale, "calculator"),
       "app.name",
     ),
+    "wallpapers" => argvus_i18n::tr(
+      argvus_i18n::Lang::for_domain(&locale, "appearance"),
+      "wallpapers.title",
+    ),
     "weather" => argvus_i18n::tr(
       argvus_i18n::Lang::for_domain(&locale, "control-panel"),
       "weather.notification.title",
@@ -609,6 +622,7 @@ fn picker_window(name: &str, args: &[OsString], wait: WindowWait) -> Outcome {
   let private = match name {
     "calculator" => Some(PrivateCommand::Calculator),
     "ai-agents" => Some(PrivateCommand::AiAgents),
+    "wallpapers" => Some(PrivateCommand::Wallpapers),
     _ => None,
   };
   if let Some(private) = private {

@@ -10,6 +10,13 @@ argvus-config.workspace = true
 argvus-i18n.workspace = true
 argvus-control-center-core = { path = "../argvus-control-center-core" }
 argvus-control-center-appearance = { path = "../argvus-control-center-appearance" }
+argvus-theme.workspace = true
+argvus-tui.workspace = true
+argvus-tui-terminal.workspace = true
 argvus-theme-selector = { path = "../argvus-theme-selector" }
+crossterm.workspace = true
 gtk.workspace = true
+image.workspace = true
+ratatui.workspace = true
+ratatui-image.workspace = true
 serde_json.workspace = true

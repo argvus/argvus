@@ -22,9 +22,24 @@ pub fn wallpaper_png(path: &Path) -> Option<Vec<u8>> {
 
 /// Skips queued thumbnail work after its requesting view has been removed.
 pub fn wallpaper_png_if(path: &Path, still_needed: impl FnOnce() -> bool) -> Option<Vec<u8>> {
+  // The GTK grid takes its number of columns from this natural size.
+  cached_wallpaper(path, (320, 180), still_needed)
+}
+
+/// Like [`wallpaper_png`], in twice the size. The cards of the terminal gallery
+/// are wider than the smaller thumbnail.
+pub fn large_wallpaper_png(path: &Path) -> Option<Vec<u8>> {
+  cached_wallpaper(path, (640, 360), || true)
+}
+
+fn cached_wallpaper(
+  path: &Path,
+  size: (u32, u32),
+  still_needed: impl FnOnce() -> bool,
+) -> Option<Vec<u8>> {
   static DECODER: std::sync::Mutex<()> = std::sync::Mutex::new(());
   let _decoder = DECODER.lock().ok()?;
-  still_needed().then(|| read_image_at_size(path, &cache_root()?, (320, 180)))?
+  still_needed().then(|| read_image_at_size(path, &cache_root()?, size))?
 }
 
 pub fn image(theme: &ThemeManifest) -> Option<Image> {

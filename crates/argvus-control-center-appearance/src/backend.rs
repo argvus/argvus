@@ -449,12 +449,13 @@ mod tests {
   }
 
   #[test]
-  fn projects_and_ssh_interfaces_use_the_keys_the_dispatcher_reads() {
+  fn interfaces_use_the_keys_the_dispatcher_reads() {
     let directory = tempfile::tempdir().unwrap();
     let store = store_without_choices(directory.path());
     for (application, key) in [
       (Application::Projects, "projects"),
       (Application::Ssh, "ssh"),
+      (Application::Wallpapers, "wallpapers"),
     ] {
       assert_eq!(
         read_application_interfaces(&store)[application as usize],

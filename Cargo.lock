@@ -1088,8 +1088,15 @@ dependencies = [
  "argvus-control-center-appearance",
  "argvus-control-center-core",
  "argvus-i18n-core",
+ "argvus-theme",
  "argvus-theme-selector",
+ "argvus-tui",
+ "argvus-tui-terminal",
+ "crossterm",
  "gtk4",
+ "image",
+ "ratatui",
+ "ratatui-image",
  "serde_json",
 ]
 

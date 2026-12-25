@@ -71,12 +71,13 @@ pub fn persist_wallpaper_canonical(wallpaper: &Path) -> Result<(), String> {
     "/appearance/wallpaper_custom": true,
   });
   let patch = serde_json::to_string(&patch).map_err(|error| error.to_string())?;
-  let status = argvus_control_center_core::process::command("argvus")
+  // Captured, because a terminal interface may be drawing on this output.
+  let output = argvus_control_center_core::process::command("argvus")
     .arg("config")
     .args(["patch", &patch])
-    .status()
+    .output()
     .map_err(|error| format!("failed to persist wallpaper settings: {error}"))?;
-  if !status.success() {
+  if !output.status.success() {
     return Err("argvus config rejected the wallpaper settings".into());
   }
   reload_argvus_config_service()
