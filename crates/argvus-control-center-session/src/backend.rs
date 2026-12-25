@@ -15,65 +15,69 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 pub fn list_components(lang: Lang) -> Vec<Component> {
+  let mut components = manifest(lang);
+  let units: Vec<String> = components
+    .iter()
+    .filter_map(|component| component.unit.clone())
+    .collect();
+  let states = unit_states(&units);
   let running = running_processes(Path::new("/proc"));
-  manifest(lang)
-    .into_iter()
-    .map(|mut component| {
-      let (unit_status, unit_pid) = match &component.unit {
-        Some(unit) => unit_state(unit),
-        None => (None, None),
-      };
-      let (process_status, process_pid) = process_state(&component.process, &running);
-      let status = unit_status
-        .or(process_status)
-        .unwrap_or(ComponentStatus::Stopped);
-      let pid = process_pid.or(unit_pid);
-      component.status = status;
-      component.pid = pid;
-      component
-    })
-    .collect()
+  for component in &mut components {
+    let (unit_status, unit_pid) = component
+      .unit
+      .as_ref()
+      .and_then(|unit| states.get(unit).copied())
+      .unwrap_or_default();
+    let (process_status, process_pid) = process_state(&component.process, &running);
+    component.status = unit_status
+      .or(process_status)
+      .unwrap_or(ComponentStatus::Stopped);
+    component.pid = unit_pid.or(process_pid);
+  }
+  components
 }
 
-fn unit_state(unit: &str) -> (Option<ComponentStatus>, Option<u32>) {
-  let out = SystemProcessRunner.run(
-    &ProcessRequest::new("systemctl")
+type UnitState = (Option<ComponentStatus>, Option<u32>);
+
+/// Asks systemd for all the units in one call.
+fn unit_states(units: &[String]) -> HashMap<String, UnitState> {
+  let request = units.iter().fold(
+    ProcessRequest::new("systemctl")
       .arg("--user")
-      .arg("is-active")
-      .arg(unit),
+      .arg("show")
+      .arg("--property=ActiveState,MainPID"),
+    |request, unit| request.arg(unit.as_str()),
   );
-  let Ok(out) = out else {
-    return (None, None);
+  let Ok(out) = SystemProcessRunner.run(&request) else {
+    return HashMap::new();
   };
-  let stdout = String::from_utf8_lossy(&out.stdout).trim().to_string();
-  let status = match stdout.as_str() {
-    "active" => Some(ComponentStatus::Running),
-    "failed" | "error" => Some(ComponentStatus::Failed),
-    _ => None,
-  };
-  let pid = if status.is_some() {
-    SystemProcessRunner
-      .run(
-        &ProcessRequest::new("systemctl")
-          .arg("--user")
-          .arg("show")
-          .arg(unit)
-          .arg("-p")
-          .arg("MainPID")
-          .arg("--value"),
-      )
-      .ok()
-      .and_then(|out| {
-        String::from_utf8_lossy(&out.stdout)
-          .trim()
-          .parse::<u32>()
-          .ok()
-          .filter(|&pid| pid != 0)
-      })
-  } else {
-    None
-  };
-  (status, pid)
+  let states = parse_unit_states(&String::from_utf8_lossy(&out.stdout));
+  units.iter().cloned().zip(states).collect()
+}
+
+/// One state for each block of the answer, which follows the order asked.
+fn parse_unit_states(output: &str) -> Vec<UnitState> {
+  output
+    .trim()
+    .split("\n\n")
+    .map(|block| {
+      let value = |name: &str| {
+        block
+          .lines()
+          .filter_map(|line| line.split_once('='))
+          .find_map(|(key, value)| (key == name).then_some(value.trim()))
+      };
+      let status = match value("ActiveState") {
+        Some("active") => Some(ComponentStatus::Running),
+        Some("failed") => Some(ComponentStatus::Failed),
+        _ => None,
+      };
+      let pid = value("MainPID")
+        .and_then(|pid| pid.parse().ok())
+        .filter(|&pid| pid != 0);
+      (status, pid)
+    })
+    .collect()
 }
 
 /// Lowest PID of each running program, by the name of its executable.
@@ -426,39 +430,42 @@ fn user_manager_entry(state: &str, lang: Lang) -> DiagnosticsEntry {
 }
 
 /// Restarts a component through ARGVUS's session manager, falling back to the
-/// systemd user unit when `argvus-sessionctl` is unavailable or errors.
+/// systemd user unit when `argvus sessionctl` is unavailable or errors.
 pub fn restart_component(id: &str) -> Result<(), String> {
   if !Component::valid_id(id) {
     return Err("invalid component id".into());
   }
-  if let Some(component) = manifest(Lang::detect())
-    .into_iter()
+  let commands = manifest(Lang::detect())
+    .iter()
     .find(|component| component.id == id)
+    .map(restart_commands)
+    .unwrap_or_default();
+  if commands
+    .iter()
+    .any(|command| run_user_command(command).is_ok())
   {
-    for command in [
-      Some(vec![
-        "argvus".to_string(),
-        "sessionctl".into(),
-        "restart".into(),
-        id.into(),
-      ]),
-      component
-        .unit
-        .map(|unit| vec!["systemctl".into(), "--user".into(), "restart".into(), unit]),
-    ]
-    .into_iter()
-    .flatten()
-    {
-      if run_user_command(&command).is_ok() {
-        return Ok(());
-      }
-    }
+    return Ok(());
   }
   Err(argvus_control_center_core::i18n::label_with(
     "control_center.session_restart_failed",
     "name",
     id,
   ))
+}
+
+/// Commands that restart a component, in the order to try them.
+fn restart_commands(component: &Component) -> Vec<Vec<String>> {
+  let Some(name) = component.restart_name() else {
+    return Vec::new();
+  };
+  let mut commands = vec![vec!["argvus", "sessionctl", "restart", name]];
+  if let Some(unit) = &component.unit {
+    commands.push(vec!["systemctl", "--user", "restart", unit]);
+  }
+  commands
+    .into_iter()
+    .map(|command| command.into_iter().map(String::from).collect())
+    .collect()
 }
 
 fn run_user_command(command: &[String]) -> Result<(), String> {
@@ -524,6 +531,40 @@ mod tests {
     for state in ["", "offline", "unknown"] {
       assert_eq!(kind(state), (bad.ok, bad.warn), "{state}");
     }
+  }
+
+  #[test]
+  fn unit_states_follow_the_order_asked() {
+    let output = "MainPID=42\nActiveState=active\n\nActiveState=active\n\n\
+      MainPID=0\nActiveState=inactive\n\nMainPID=0\nActiveState=failed\n";
+    assert_eq!(
+      parse_unit_states(output),
+      [
+        (Some(ComponentStatus::Running), Some(42)),
+        (Some(ComponentStatus::Running), None),
+        (None, None),
+        (Some(ComponentStatus::Failed), None),
+      ]
+    );
+  }
+
+  #[test]
+  fn a_restart_uses_the_names_of_the_session_manager() {
+    let commands = |id: &str| {
+      let components = manifest(Lang::for_locale("en-US"));
+      let component = components.iter().find(|component| component.id == id);
+      restart_commands(component.unwrap())
+    };
+    assert_eq!(
+      commands("notification"),
+      [
+        vec!["argvus", "sessionctl", "restart", "dunst"],
+        vec!["systemctl", "--user", "restart", "argvus-dunst.service"],
+      ]
+    );
+    assert_eq!(commands("hyprpaper").len(), 1);
+    // Restarting the session would close the window that asked for it.
+    assert!(commands("argvus-session").is_empty());
   }
 
   #[test]

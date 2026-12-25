@@ -37,6 +37,20 @@ pub struct Component {
 }
 
 impl Component {
+  /// Name that `argvus sessionctl restart` gives to this component. The session
+  /// itself has none, since restarting it would close this window, and nothing
+  /// in ARGVUS starts the network agent.
+  pub fn restart_name(&self) -> Option<&str> {
+    match self.id.as_str() {
+      "argvus-session" | "network-agent" => None,
+      "polkit-agent" => Some("polkit"),
+      "notification" => Some("dunst"),
+      "bluetooth-agent" => Some("bluetooth"),
+      "hyprpaper" => Some("wallpaper"),
+      id => Some(id),
+    }
+  }
+
   pub fn valid_id(id: &str) -> bool {
     !id.is_empty()
       && id.len() <= 64
@@ -97,18 +111,26 @@ impl DiagnosticsEntry {
 }
 
 /// The list of components ARGVUS starts through `argvus-sessionctl`. The
-/// process names keep status detection working even when a unit has no PID.
+/// process names give the PID of a unit that has none, and find the programs
+/// that were started without their unit.
 pub fn manifest(lang: Lang) -> Vec<Component> {
   vec![
     component(
       lang,
       "argvus-session",
       tr(lang, "control_center.session_argvus"),
-      vec!["session"],
-      None,
+      vec![],
+      Some("argvus-session.target"),
       true,
     ),
-    component(lang, "shell", "Shell", vec!["quickshell"], None, true),
+    component(
+      lang,
+      "shell",
+      "Shell",
+      vec![],
+      Some("argvus-shell.service"),
+      true,
+    ),
     component(
       lang,
       "taskbar",
@@ -130,15 +152,15 @@ pub fn manifest(lang: Lang) -> Vec<Component> {
       "keyboard-layout",
       tr(lang, "control_center.keyboard_layout"),
       vec![],
-      Some("keyboard-layout.service"),
+      Some("argvus-keyboard-layout.service"),
       true,
     ),
     component(
       lang,
       "polkit-agent",
       tr(lang, "control_center.session_component_polkit_agent"),
-      vec!["polkit-kde-authentication-agent", "xdg-polkit-agent"],
-      None,
+      vec!["hyprpolkitagent", "polkit-kde-authentication-agent-1"],
+      Some("hyprpolkitagent.service"),
       true,
     ),
     component(
@@ -153,8 +175,8 @@ pub fn manifest(lang: Lang) -> Vec<Component> {
       lang,
       "clipboard",
       tr(lang, "control_center.dock_clipboard"),
-      vec!["cliphist", "copyq"],
-      None,
+      vec!["copyq"],
+      Some("argvus-clipboard-text.service"),
       false,
     ),
     component(
@@ -162,14 +184,14 @@ pub fn manifest(lang: Lang) -> Vec<Component> {
       "notification",
       tr(lang, "control_center.notifications"),
       vec!["swaync", "dunst", "mako"],
-      None,
+      Some("argvus-dunst.service"),
       false,
     ),
     component(
       lang,
       "network-agent",
       tr(lang, "control_center.session_component_network_agent"),
-      vec!["nm-applet", "networkmanager"],
+      vec!["nm-applet"],
       None,
       false,
     ),
@@ -178,10 +200,17 @@ pub fn manifest(lang: Lang) -> Vec<Component> {
       "bluetooth-agent",
       tr(lang, "control_center.session_component_bluetooth_agent"),
       vec!["blueman-applet"],
-      None,
+      Some("argvus-blueman-applet.service"),
       false,
     ),
-    component(lang, "hypridle", "Hypridle", vec!["hypridle"], None, false),
+    component(
+      lang,
+      "hypridle",
+      "Hypridle",
+      vec!["hypridle"],
+      Some("argvus-hypridle.service"),
+      false,
+    ),
     component(
       lang,
       "hyprpaper",
@@ -231,6 +260,28 @@ mod tests {
     assert!(components.iter().any(|c| {
       c.id == "secret-service" && c.unit.as_deref() == Some("argvus-secret-service.service")
     }));
+  }
+
+  /// The names and units come from the session itself, so a renamed unit fails
+  /// here instead of showing a running component as stopped.
+  #[test]
+  fn components_match_the_units_of_the_session() {
+    for component in manifest(Lang::for_locale("en-US")) {
+      let Some(name) = component.restart_name() else {
+        continue;
+      };
+      let units = argvus_config_core::session_units::units_for(&[name], || false)
+        .unwrap_or_else(|error| panic!("{error:?}"));
+      // Two units only start a program that has its own name: check that one.
+      let started_by_another = ["polkit-agent", "hyprpaper"].contains(&component.id.as_str());
+      if !started_by_another {
+        assert!(
+          units.contains(&component.unit.as_deref().unwrap()),
+          "{}: {units:?}",
+          component.id
+        );
+      }
+    }
   }
 
   #[test]

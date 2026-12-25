@@ -16,6 +16,7 @@ crossterm.workspace = true
 serde_json = { workspace = true, features = ["preserve_order"] }
 
 [dev-dependencies]
+argvus-config.workspace = true
 tempfile.workspace = true
 # Test builds never start external programs (see the core `testing` feature).
 argvus-control-center-core = { workspace = true, features = ["testing"] }
