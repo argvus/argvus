@@ -539,6 +539,7 @@ dependencies = [
  "ratatui",
  "rayon",
  "serde_json",
+ "tempfile",
 ]
 
 [[package]]

@@ -10,19 +10,20 @@ use argvus_control_center_core::{
   sanitize::terminal_text,
 };
 use argvus_i18n::{Lang, tr};
+use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
 pub fn list_components(lang: Lang) -> Vec<Component> {
-  let components = manifest(lang);
-  components
+  let running = running_processes(Path::new("/proc"));
+  manifest(lang)
     .into_iter()
     .map(|mut component| {
       let (unit_status, unit_pid) = match &component.unit {
         Some(unit) => unit_state(unit),
         None => (None, None),
       };
-      let (process_status, process_pid) = process_state(&component.process);
+      let (process_status, process_pid) = process_state(&component.process, &running);
       let status = unit_status
         .or(process_status)
         .unwrap_or(ComponentStatus::Stopped);
@@ -75,49 +76,54 @@ fn unit_state(unit: &str) -> (Option<ComponentStatus>, Option<u32>) {
   (status, pid)
 }
 
-fn process_state(aliases: &[String]) -> (Option<ComponentStatus>, Option<u32>) {
-  for alias in aliases {
-    if let Some(pid) = find_process(alias) {
-      return (Some(ComponentStatus::Running), Some(pid));
+/// Lowest PID of each running program, by the name of its executable.
+type ProcessNames = HashMap<String, u32>;
+
+/// Reads `/proc` once for all components.
+fn running_processes(proc: &Path) -> ProcessNames {
+  let mut names = ProcessNames::new();
+  let entries = fs::read_dir(proc).into_iter().flatten().flatten();
+  for entry in entries {
+    let file_name = entry.file_name();
+    let Some(pid) = file_name
+      .to_str()
+      .and_then(|value| value.parse::<u32>().ok())
+    else {
+      continue;
+    };
+    let Ok(comm) = fs::read_to_string(entry.path().join("comm")) else {
+      continue;
+    };
+    // The kernel cuts `comm` at 15 characters; the command line is complete.
+    let cmdline = fs::read_to_string(entry.path().join("cmdline")).unwrap_or_default();
+    let program = cmdline.split('\0').next().unwrap_or_default();
+    for name in [executable_name(comm.trim()), executable_name(program)] {
+      if !name.is_empty() {
+        names
+          .entry(name)
+          .and_modify(|current| *current = pid.min(*current))
+          .or_insert(pid);
+      }
     }
   }
-  (None, None)
+  names
 }
 
-fn find_process(alias: &str) -> Option<u32> {
-  let mut best: Option<u32> = None;
-  let entries = fs::read_dir("/proc").ok()?;
-  for entry in entries.flatten() {
-    let name = entry.file_name();
-    let Some(digits) = name.to_str().and_then(|value| value.parse::<u32>().ok()) else {
-      continue;
-    };
-    let comm = match fs::read_to_string(entry.path().join("comm")) {
-      Ok(value) => value.trim().to_string(),
-      Err(_) => continue,
-    };
-    if matches_process(&comm, alias) {
-      best = Some(best.map_or(digits, |current| current.min(digits)));
-      continue;
-    }
-    let Ok(cmdline) = fs::read_to_string(entry.path().join("cmdline")) else {
-      continue;
-    };
-    if let Some(token) = cmdline.split('\0').next()
-      && matches_process(token, alias)
-    {
-      best = Some(best.map_or(digits, |current| current.min(digits)));
-    }
+fn process_state(
+  aliases: &[String],
+  running: &ProcessNames,
+) -> (Option<ComponentStatus>, Option<u32>) {
+  match aliases.iter().find_map(|alias| running.get(alias)) {
+    Some(pid) => (Some(ComponentStatus::Running), Some(*pid)),
+    None => (None, None),
   }
-  best
 }
 
-fn matches_process(value: &str, alias: &str) -> bool {
-  let base = Path::new(value)
+fn executable_name(value: &str) -> String {
+  Path::new(value)
     .file_name()
-    .map(|name| name.to_string_lossy())
-    .unwrap_or_default();
-  base == alias
+    .map(|name| name.to_string_lossy().into_owned())
+    .unwrap_or_default()
 }
 
 const AUTOSTART_SYSTEM_CANDIDATES: [&str; 2] = ["/etc/xdg/autostart", "/usr/share/autostart"];
@@ -521,10 +527,35 @@ mod tests {
   }
 
   #[test]
-  fn matches_process_names_basename_only() {
-    assert!(matches_process("/usr/bin/taskbar", "taskbar"));
-    assert!(matches_process("taskbar", "taskbar"));
-    assert!(!matches_process("/usr/bin/taskbar-cmd", "taskbar"));
+  fn processes_are_found_by_executable_name_with_the_lowest_pid() {
+    let proc = tempfile::tempdir().unwrap();
+    for (pid, comm, cmdline) in [
+      ("30", "dunst\n", "/usr/bin/dunst\0-conf\0"),
+      ("12", "dunst\n", "dunst\0"),
+      (
+        "40",
+        "polkit-kde-auth\n",
+        "/usr/lib/polkit-kde-authentication-agent\0",
+      ),
+      ("50", "taskbar-cmd\n", "/usr/bin/taskbar-cmd\0"),
+      ("60", "kthreadd\n", ""),
+      ("self", "dunst\n", "dunst\0"),
+    ] {
+      let directory = proc.path().join(pid);
+      fs::create_dir(&directory).unwrap();
+      fs::write(directory.join("comm"), comm).unwrap();
+      fs::write(directory.join("cmdline"), cmdline).unwrap();
+    }
+    let running = running_processes(proc.path());
+    let pid = |aliases: &[&str]| {
+      let aliases: Vec<String> = aliases.iter().map(|alias| alias.to_string()).collect();
+      process_state(&aliases, &running).1
+    };
+    assert_eq!(pid(&["dunst"]), Some(12));
+    assert_eq!(pid(&["mako", "dunst"]), Some(12));
+    assert_eq!(pid(&["polkit-kde-authentication-agent"]), Some(40));
+    assert_eq!(pid(&["taskbar"]), None);
+    assert_eq!(pid(&[]), None);
   }
 
   #[test]
