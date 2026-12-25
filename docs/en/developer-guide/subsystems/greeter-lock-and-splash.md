@@ -9,6 +9,8 @@ The greeter compositor is started by `greeter-session` with `HYPRLAND_NO_SD_VARS
 
 Each login attempt has an `AttemptId`, which its commands and events carry; stale ones are discarded. `AttemptControl` (`crates/argvus-greeter/src/greetd/control.rs`) cancels an attempt by closing its greetd socket, which wakes the blocked worker. The worker then sends `CancelSession` over a new connection, because greetd keeps a session configured after its client disconnects. Tests use a scripted greetd in `crates/argvus-greeter/src/greetd/fake.rs`.
 
+`crates/argvus-greeter/src/keyboard.rs` talks to the compositor control socket. It applies the settings with an `/eval hl.config(...)` request, after checking that each value contains only XKB name characters, because the value becomes Lua code. It reads the layout and Caps Lock state from `j/devices` every 400 ms, because the terminal reports neither. It is done at runtime, not in the packaged file, because pacman keeps an existing `/etc/argvus` copy on upgrade.
+
 Theme state is handed across the greeter and session transition, but these packages have different lifecycles and installed payloads.
 
 The greeter runs before the user's authenticated session and uses greetd's IPC/PAM boundary. The session-loading overlay starts when the new Wayland socket becomes available and ends once `argvus sessionctl ready` has started the desktop components, so it covers the whole session startup. The Plymouth theme belongs to the boot path and is not the login screen. The lock component is used after login and does not replace either greeter.

@@ -33,4 +33,8 @@ Esc xóa văn bản đã nhập. Khi chưa nhập gì, Esc hủy lần đăng nh
 
 Ctrl+U xóa trường xác thực; các tổ hợp Ctrl, Alt và Super khác không nhập ký tự nào. Thông báo từ PAM, chẳng hạn tài khoản bị khóa và số phút còn lại để mở khóa, vẫn hiển thị cùng kết quả của lần đăng nhập. Các lỗi PAM thường gặp (tài khoản bị khóa hoặc hết hạn, mật khẩu hết hạn, quá nhiều lần thử và không được phép đăng nhập) được dịch.
 
+Khi khởi động, màn hình đăng nhập áp dụng bàn phím đã cấu hình trên hệ thống cho compositor của nó. Các thiết lập bàn phím lấy trước hết từ giá trị `XKB*` trong `/etc/vconsole.conf`, sau đó từ `/etc/X11/xorg.conf.d/00-keyboard.conf`, cuối cùng từ `KEYMAP` trong `/etc/vconsole.conf` được chuyển đổi bằng `/usr/share/systemd/kbd-model-map`. Việc này chỉ diễn ra khi `/etc/argvus/hyprland-argvus-greeter.lua` vẫn đặt `kb_layout = "us"` và không có biến thể. Bố cục khác hoặc biến thể được đặt ở đó sẽ được giữ nguyên. Nếu hệ thống không cấu hình gì hoặc việc áp dụng thất bại, bố cục giữ nguyên và đăng nhập vẫn tiếp tục. Để đổi bàn phím đăng nhập, chạy ví dụ `localectl set-x11-keymap br abnt2`; bàn phím mới được dùng lần khởi động màn hình đăng nhập tiếp theo.
+
+Ô mật khẩu hiển thị tên bố cục đang dùng ở góc dưới bên phải, ví dụ `Portuguese (Brazil)`. Khi Caps Lock bật, cảnh báo "Caps Lock đang bật" thay thế tên bố cục. Thông tin này cập nhật trong khoảng nửa giây. Nếu compositor không báo có bàn phím nào, sẽ không hiển thị gì.
+
 Danh sách tài khoản cuộn để hiển thị tài khoản đã chọn khi bạn điều hướng hoặc thay đổi kích thước thiết bị đầu cuối.

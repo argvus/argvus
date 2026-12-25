@@ -154,6 +154,10 @@ entries that cannot be read are skipped and logged. X11 sessions are offered onl
 `startx` and `Xorg` are both installed; they start through `startx`. Missing translation
 catalogs fall back to the built-in English texts.
 
+### Keyboard layout
+
+At startup the greeter applies the system keyboard to its compositor. The keyboard comes from the `XKB*` values in `/etc/vconsole.conf`, then from `/etc/X11/xorg.conf.d/00-keyboard.conf`, then from the `KEYMAP` of `/etc/vconsole.conf` converted with `/usr/share/systemd/kbd-model-map`. This happens only while `/etc/argvus/hyprland-argvus-greeter.lua` still sets `kb_layout = "us"` with no variant; another layout or a variant set there is kept. To change the login keyboard, run `localectl set-x11-keymap br abnt2` (for example); it takes effect the next time the login screen starts. The password field shows the active layout name in its lower right corner, and "Caps Lock is on" replaces it while Caps Lock is active.
+
 ## User Avatars
 
 The greeter shows the avatar of the account selected on the login screen. The

@@ -33,4 +33,8 @@ Esc yazılan metni siler. Hiçbir metin yazılmadıysa Esc, PAM hâlâ çalış�
 
 Ctrl+U kimlik doğrulama alanını temizler; Ctrl, Alt ve Super ile yapılan diğer kombinasyonlar hiçbir karakter yazmaz. Kilitli hesap ve kilidin açılmasına kalan dakika gibi PAM iletileri, denemenin sonucuyla birlikte görünür kalır. Yaygın PAM hataları (kilitli veya süresi dolmuş hesap, süresi dolmuş parola, çok fazla deneme ve oturum açmaya izin verilmemesi) çevrilir.
 
+Başlangıçta oturum açma ekranı, sistemde ayarlanmış klavyeyi kendi birleştiricisine uygular. Klavye ayarları önce `/etc/vconsole.conf` içindeki `XKB*` değerlerinden, sonra `/etc/X11/xorg.conf.d/00-keyboard.conf` dosyasından, en son ise `/etc/vconsole.conf` içindeki `KEYMAP` değerinden alınır; `KEYMAP` değeri `/usr/share/systemd/kbd-model-map` ile dönüştürülür. Bu yalnızca `/etc/argvus/hyprland-argvus-greeter.lua` hâlâ varyantsız `kb_layout = "us"` içeriyorsa yapılır. Orada başka bir düzen ya da bir varyant ayarlanmışsa korunur. Sistemde hiçbir şey yapılandırılmamışsa ya da uygulama başarısız olursa düzen olduğu gibi kalır ve oturum açma devam eder. Oturum açma klavyesini değiştirmek için, örneğin, `localectl set-x11-keymap br abnt2` komutunu çalıştırın; yeni klavye, oturum açma ekranı bir sonraki başlatılışta kullanılır.
+
+Parola alanının sağ alt köşesinde etkin düzenin adı gösterilir, örneğin `Portuguese (Brazil)`. Caps Lock açıkken «Caps Lock açık» uyarısı düzen adının yerini alır. Bu gösterge yaklaşık yarım saniye içinde güncellenir. Birleştirici bir klavye bildirmezse hiçbir şey gösterilmez.
+
 Hesap listesi, siz terminalde gezinirken veya terminali yeniden boyutlandırırken seçilen hesabı görünür tutmak için kaydırılır.

@@ -8,6 +8,8 @@ greeter 合成器由 `greeter-session` 以 `HYPRLAND_NO_SD_VARS=1` 和 `HYPRLAND
 
 每次登录尝试都有一个 `AttemptId`，命令和事件都携带它，过期的会被丢弃。`AttemptControl`（`crates/argvus-greeter/src/greetd/control.rs`）通过关闭某次尝试的 greetd 套接字来取消该尝试，从而唤醒被阻塞的工作线程。随后工作线程通过新连接发送 `CancelSession`，因为即使客户端断开，greetd 也会保留已配置的会话。测试使用 `crates/argvus-greeter/src/greetd/fake.rs` 中的脚本化 greetd。
 
+`crates/argvus-greeter/src/keyboard.rs` 与合成器的控制套接字通信。它会先检查每个值只包含 XKB 名称字符，然后通过 `/eval hl.config(...)` 请求应用设置，因为该值会成为 Lua 代码。布局和大写锁定状态每 400 毫秒从 `j/devices` 读取一次，因为终端不会报告这两者。这一过程在运行时完成，而不是在打包文件中完成，因为升级时 pacman 会保留已存在的 `/etc/argvus` 副本。
+
 主题状态在迎宾界面和会话切换之间传递，但这些软件包具有不同的生命周期和已安装的负载。
 
 欢迎程序在用户认证会话之前运行，并使用 greetd 的 IPC/PAM 边界。当新的 Wayland 套接字可用时，会加载会话启动覆盖层，并在 `argvus sessionctl ready` 启动桌面组件后结束，因此它覆盖整个会话启动过程。Plymouth 主题属于启动路径，而不是登录屏幕。锁屏组件在登录后使用，并不替代任何一个欢迎程序。

@@ -33,4 +33,8 @@ Esc clears the typed text. With nothing typed, Esc cancels the login attempt in 
 
 Ctrl+U clears the authentication field. Other Ctrl, Alt and Super combinations type nothing. Messages from PAM, such as a locked account and the minutes left to unlock, stay visible together with the result of the attempt. Common PAM errors (locked or expired account, expired password, too many attempts, login not allowed) are translated.
 
+At startup, the login screen applies the system keyboard to its compositor. The keyboard settings come from the `XKB*` values in `/etc/vconsole.conf`, then from `/etc/X11/xorg.conf.d/00-keyboard.conf`, then from the `KEYMAP` of `/etc/vconsole.conf` converted with `/usr/share/systemd/kbd-model-map`. This happens only while `/etc/argvus/hyprland-argvus-greeter.lua` still sets `kb_layout = "us"` with no variant. Another layout, or a variant set there, is kept. If nothing is configured on the system, or applying fails, the layout stays as it is and the login continues. To change the login keyboard, run `localectl set-x11-keymap br abnt2` (for example); the new keyboard is used the next time the login screen starts.
+
+The password field shows the active layout name in its lower right corner, for example `Portuguese (Brazil)`. While Caps Lock is on, the warning "Caps Lock is on" replaces the layout name. The hint updates within about half a second. Nothing is shown if the compositor reports no keyboard.
+
 The account list scrolls to keep the selected account visible as you navigate or resize the terminal.

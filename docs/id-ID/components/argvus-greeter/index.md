@@ -33,4 +33,8 @@ Tekan Esc untuk menghapus teks yang diketik. Jika tidak ada yang diketik, Esc me
 
 Ctrl+U menghapus bidang otentikasi; kombinasi Ctrl, Alt, dan Super lainnya tidak mengetikkan karakter apa pun. Pesan dari PAM, misalnya akun terkunci dan sisa menit untuk membuka kunci, tetap terlihat bersama hasil percobaan. Galat PAM umum (akun terkunci atau kedaluwarsa, kata sandi kedaluwarsa, terlalu banyak percobaan, dan login tidak diizinkan) diterjemahkan.
 
+Saat mulai, layar login menerapkan keyboard sistem ke compositor-nya. Pengaturan keyboard diambil pertama dari nilai `XKB*` di `/etc/vconsole.conf`, lalu dari `/etc/X11/xorg.conf.d/00-keyboard.conf`, lalu dari `KEYMAP` di `/etc/vconsole.conf` yang dikonversi dengan `/usr/share/systemd/kbd-model-map`. Ini hanya terjadi selama `/etc/argvus/hyprland-argvus-greeter.lua` masih mengatur `kb_layout = "us"` tanpa varian. Tata letak lain, atau varian yang diatur di sana, tetap dipertahankan. Jika tidak ada yang dikonfigurasi di sistem, atau penerapan gagal, tata letak tetap seperti semula dan login berlanjut. Untuk mengubah keyboard login, jalankan misalnya `localectl set-x11-keymap br abnt2`; keyboard baru dipakai saat layar login berikutnya dimulai.
+
+Kolom kata sandi menampilkan nama tata letak yang aktif di sudut kanan bawahnya, misalnya `Portuguese (Brazil)`. Saat Caps Lock aktif, peringatan "Caps Lock aktif" menggantikan nama tata letak. Petunjuk ini diperbarui dalam sekitar setengah detik. Jika compositor tidak melaporkan keyboard, tidak ada yang ditampilkan.
+
 Daftar akun bergulir agar akun yang dipilih tetap terlihat saat Anda menavigasi atau mengubah ukuran terminal.

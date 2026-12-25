@@ -8,6 +8,8 @@ greeter 컴포지터는 `greeter-session`이 `HYPRLAND_NO_SD_VARS=1`과 `HYPRLAN
 
 각 로그인 시도에는 `AttemptId`가 있으며, 명령과 이벤트가 이를 전달합니다. 오래된 것은 버려집니다. `AttemptControl`(`crates/argvus-greeter/src/greetd/control.rs`)은 시도의 greetd 소켓을 닫아 시도를 취소하고, 막혀 있던 워커를 깨웁니다. 이후 워커는 새 연결로 `CancelSession`을 보냅니다. greetd는 클라이언트가 연결을 끊은 뒤에도 세션을 구성된 상태로 유지하기 때문입니다. 테스트는 `crates/argvus-greeter/src/greetd/fake.rs`의 스크립트 greetd를 사용합니다.
 
+`crates/argvus-greeter/src/keyboard.rs`는 컴포지터 제어 소켓과 통신합니다. 각 값이 XKB 이름 문자만 포함하는지 확인한 뒤 `/eval hl.config(...)` 요청으로 설정을 적용합니다. 값이 Lua 코드가 되기 때문입니다. 레이아웃과 Caps Lock 상태는 400 ms마다 `j/devices`에서 읽습니다. 터미널이 둘 다 보고하지 않기 때문입니다. 이는 패키지된 파일이 아니라 런타임에 수행되며, 업그레이드 시 pacman이 기존 `/etc/argvus` 복사본을 유지하기 때문입니다.
+
 테마 상태는 greeter와 세션 전환 사이에 전달되지만, 이 패키지들은 서로 다른 수명 주기와 설치된 페이로드를 가지고 있습니다.
 
 그리터는 사용자의 인증된 세션 이전에 실행되며 greetd의 IPC/PAM 경계를 사용합니다. 세션 로딩 오버레이는 새로운 Wayland 소켓이 사용 가능해지면 시작되고 `argvus sessionctl ready`가 데스크탑 구성 요소를 시작하면 종료되므로 전체 세션 시작을 포함합니다. Plymouth 테마는 부팅 경로에 속하며 로그인 화면이 아닙니다. 잠금 구성 요소는 로그인 후에 사용되며 어떤 그리터도 대체하지 않습니다.

@@ -8,6 +8,8 @@ greeter コンポジターは `greeter-session` により `HYPRLAND_NO_SD_VARS=1
 
 各ログイン試行には `AttemptId` があり、コマンドとイベントがそれを持ち運びます。古いものは破棄されます。`AttemptControl`（`crates/argvus-greeter/src/greetd/control.rs`）は、試行の greetd ソケットを閉じることで試行を取り消し、待機中のワーカーを起こします。その後ワーカーは新しい接続で `CancelSession` を送信します。greetd はクライアントが切断した後もセッションを設定済みのまま保持するためです。テストでは `crates/argvus-greeter/src/greetd/fake.rs` のスクリプト化された greetd を使用します。
 
+`crates/argvus-greeter/src/keyboard.rs` はコンポジタの制御ソケットと通信します。各値が XKB 名の文字だけを含むことを確認したうえで、`/eval hl.config(...)` リクエストで設定を適用します。値は Lua コードになるためです。レイアウトと Caps Lock の状態は 400 ms ごとに `j/devices` から読み取ります。ターミナルはどちらも報告しないためです。これはパッケージ済みのファイルではなく実行時に行われます。アップグレード時に pacman が既存の `/etc/argvus` のコピーを保持するためです。
+
 テーマの状態は、グリーターとセッションの移行の間で引き継がれますが、これらのパッケージはライフサイクルやインストールされるペイロードが異なります。
 
 グリータはユーザーの認証セッションの前に実行され、greetdのIPC/PAM境界を使用します。セッション読み込みオーバーレイは、新しいWaylandソケットが利用可能になると開始され、`argvus sessionctl ready`がデスクトップコンポーネントを起動すると終了するため、セッションの起動全体をカバーします。Plymouthテーマは起動パスに属しており、ログイン画面ではありません。ロックコンポーネントはログイン後に使用され、どちらのグリータも置き換えません。
