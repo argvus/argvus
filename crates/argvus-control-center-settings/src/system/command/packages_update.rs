@@ -269,25 +269,75 @@ pub(super) fn apply(lang: Lang) -> Result<(), String> {
     .arg("-Syu")
     .status()
     .map_err(|error| error.to_string())?;
-  note(&format!("Pacman result: {status}"))?;
+  let recorded = note(&format!("Pacman result: {status}"));
   if !status.success() {
     return Err(format!(
       "Pacman failed. Inspect {} and the pacman log.",
       path.display()
     ));
   }
-  output("/usr/bin/pacman", &["-Dk"])?;
-  if before == output("/usr/bin/pacman", &["-Q"])? {
-    note("No installed package changes observed")?;
-    println!("{}", lang.tr("update.no_changes"));
-    return Ok(());
+  // The update is done: from here on a problem is a warning, not a failure.
+  let outcome = review_update(
+    &before,
+    output("/usr/bin/pacman", &["-Dk"]),
+    output("/usr/bin/pacman", &["-Q"]),
+  );
+  let mut warnings: Vec<String> = recorded.err().into_iter().collect();
+  warnings.extend(note(outcome.summary).err());
+  for warning in &outcome.warnings {
+    warnings.extend(note(&format!("Warning: {warning}")).err());
   }
-  let version = output("/usr/bin/pacman", &["-Q", "argvus"])?;
-  note(&format!(
-    "Packages changed; database check passed: {}",
-    version.trim()
-  ))?;
+  warnings.extend(outcome.warnings);
+  if outcome.unchanged {
+    println!("{}", lang.tr("update.no_changes"));
+  }
+  if !warnings.is_empty() {
+    println!("{}", warnings.join("\n"));
+    println!("{} {}", lang.tr("update.check_warning"), path.display());
+  }
   Ok(())
+}
+
+struct UpdateReview {
+  summary: &'static str,
+  unchanged: bool,
+  warnings: Vec<String>,
+}
+
+/// Reads the checks made after a successful `pacman -Syu`.
+fn review_update(
+  before: &str,
+  database: Result<String, String>,
+  after: Result<String, String>,
+) -> UpdateReview {
+  let mut warnings: Vec<String> = database.err().into_iter().collect();
+  let (summary, unchanged) = match after {
+    Ok(after) if after == before => ("No installed package changes observed", true),
+    Ok(_) => ("Packages changed", false),
+    Err(error) => {
+      warnings.push(error);
+      ("Installed packages could not be listed", false)
+    }
+  };
+  UpdateReview {
+    summary,
+    unchanged,
+    warnings,
+  }
+}
+
+#[cfg(test)]
+mod review_tests {
+  use super::review_update;
+
+  #[test]
+  fn a_failed_database_check_is_a_warning_of_a_finished_update() {
+    let review = review_update("a 1", Err("missing dependency".into()), Ok("a 2".into()));
+    assert_eq!(review.summary, "Packages changed");
+    assert_eq!(review.warnings, ["missing dependency"]);
+    let review = review_update("a 1", Ok(String::new()), Ok("a 1".into()));
+    assert!(review.unchanged && review.warnings.is_empty());
+  }
 }
 
 #[cfg(test)]
