@@ -27,8 +27,12 @@ use std::{
 /// tell. Only the proportion matters then.
 const DEFAULT_CELL: (u16, u16) = (10, 20);
 
-/// The picker of a terminal that draws real images.
+/// The picker of a terminal that draws real images. Tests always draw blocks:
+/// their result must not depend on the terminal that runs them.
 fn image_picker() -> Option<&'static Picker> {
+  if cfg!(test) {
+    return None;
+  }
   graphics_picker().filter(|picker| {
     matches!(
       picker.protocol_type(),
