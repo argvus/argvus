@@ -35,7 +35,7 @@ impl StorageCache {
   /// Reuses a recent snapshot; explicit refreshes collect a new one unless another
   /// refresh completed after this request started.
   pub fn collect(&self, cap: &Capabilities, force: bool) -> Result<StorageSnapshot, StorageError> {
-    self.collect_with(force, || collect(cap))
+    self.collect_with(force, || collect(cap, force))
   }
 
   fn collect_with(
@@ -65,7 +65,9 @@ impl StorageCache {
   }
 }
 
-pub fn collect(cap: &Capabilities) -> Result<StorageSnapshot, StorageError> {
+/// Reads the disks. A disk in standby is woken only when `wake_disks` is set,
+/// which is the refresh the user asks for; otherwise its health is left out.
+pub fn collect(cap: &Capabilities, wake_disks: bool) -> Result<StorageSnapshot, StorageError> {
   let devices = if executable(cap, "lsblk") {
     let output = run(
       "lsblk",
@@ -113,7 +115,7 @@ pub fn collect(cap: &Capabilities) -> Result<StorageSnapshot, StorageError> {
         continue;
       }
       let path = format!("/dev/{}", device.name);
-      if let Ok(output) = run("smartctl", &["--json", "--health", "--attributes", &path])
+      if let Ok(output) = run("smartctl", &smart_args(&path, wake_disks))
         && let Ok(status) = parse_smart(&path, &output)
       {
         smart.push(status);
@@ -364,6 +366,15 @@ fn is_block_device(path: &str) -> bool {
     false
   }
 }
+fn smart_args(path: &str, wake_disks: bool) -> Vec<&str> {
+  let mut args = vec!["--json", "--health", "--attributes"];
+  if !wake_disks {
+    args.push("--nocheck=standby");
+  }
+  args.push(path);
+  args
+}
+
 fn executable(cap: &Capabilities, name: &str) -> bool {
   matches!(name, "lsblk" if cap.has_lsblk)
     || matches!(name, "findmnt" if cap.has_findmnt)
@@ -421,6 +432,13 @@ mod tests {
     );
     cache.collect_with(false, collect).unwrap();
     assert_eq!(calls.load(Ordering::SeqCst), 3);
+  }
+
+  #[test]
+  fn only_a_requested_refresh_wakes_a_sleeping_disk() {
+    let standby = "--nocheck=standby";
+    assert!(smart_args("/dev/sda", false).contains(&standby));
+    assert!(!smart_args("/dev/sda", true).contains(&standby));
   }
 
   #[test]
