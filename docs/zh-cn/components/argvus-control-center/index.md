@@ -290,7 +290,7 @@ Keys ›           the keyring, on its own page, with the search at the top
 
 升级预览会读取现有的同步数据库（`pacman -Su --print`），不会更改它们，也不需要 root 权限。确认后，完整升级运行 `argvus update apply`，它通过特权助手（`pkexec`）运行 `pacman -Syu`；数据库只作为该升级的一部分同步，同步可以显示额外的更新。软件包安装、卸载、缓存清理、降级、仓库/密钥更改以及镜像写入也使用该特权助手。AUR 助手仍然以你的用户身份进行构建。
 
-**官方存储库 → 存储库** 添加和管理非官方 pacman 存储库。 **Add** 是一个草稿：选择配置的 **Source**（`.conf` 文件的 **URL**，在多行编辑器中键入或粘贴的 **Text**，或在 Arch Wiki 布局中编写的带有 **Name**、**Server** 和 **SigLevel** 的 **Form**），以及在 **Signing key** 下，来自 **URL** 或 **Text** 的 **Key**（或 **None**）。选择随 `←`/`→` 或 `Enter` 移动；文本字段打开一个编辑器，其中 `Enter` 保存单行，`Ctrl+S` 保存多行，粘贴工作，`Esc` 取消。下载仅接受 `https://` 地址。 **审查和添加** 以您的用户身份下载并检查所有内容，然后要求确认，以四组为一组列出存储库、服务器和 SigLevel 以及密钥的用户 ID 和指纹，以与存储库发布的进行比较。确认导入密钥并在本地对其进行签名（`pacman-key --add`、`--lsign-key`），写道 `/etc/pacman.d/<name>.conf`（以其第一个部分命名）并添加 `Include = /etc/pacman.d/<name>.conf` 到 `/etc/pacman.conf`（同一文件的现有注释行被启用）。之后，控制中心提供完整升级（`argvus update apply`，运行 `pacman -Syu`），因此新的数据库在没有部分升级的情况下同步。将 **Add** 保持为草稿状态会在放弃之前进行询问。**List** 显示每个非官方仓库，无论是直接写在 `pacman.conf` 中还是从 `/etc/pacman.d/` 包含的，启用或禁用状态；官方部分永远不会列出。仓库页面显示其文件、SigLevel、服务器和记录的密钥，一个 **Enabled** 切换按钮，在 **Danger zone** 区域有 **Remove**。禁用会注释 `Include` 行，或在内联部分的每一行前加上 `#argvus-off ` 前缀；移除会删除该行或整段及被包含的文件。同一包含文件的仓库会一起启用、禁用或移除。当控制中心 导入了密钥，**移除** 还提供从 pacman 的密钥环中移除它（`pacman-key --delete`）。对 `/etc/pacman.conf` 的每次更改都会在旁边保留一个备份（`pacman.conf.argvus-backup-…`），已安装的软件包永远不会被删除。
+**官方存储库 → 存储库** 添加和管理非官方 pacman 存储库。 **Add** 是一个草稿：选择配置的 **Source**（`.conf` 文件的 **URL**，在多行编辑器中键入或粘贴的 **Text**，或在 Arch Wiki 布局中编写的带有 **Name**、**Server** 和 **SigLevel** 的 **Form**），以及在 **Signing key** 下，来自 **URL** 或 **Text** 的 **Key**（或 **None**）。选择随 `←`/`→` 或 `Enter` 移动；文本字段打开一个编辑器，其中 `Enter` 保存单行，`Ctrl+S` 保存多行，粘贴工作，`Esc` 取消。下载仅接受 `https://` 地址。 **审查和添加** 以您的用户身份下载并检查所有内容，然后要求确认，以四组为一组列出存储库、服务器和 SigLevel 以及密钥的用户 ID 和指纹，以与存储库发布的进行比较。确认导入密钥并在本地对其进行签名（`pacman-key --add`、`--lsign-key`），写道 `/etc/pacman.d/<name>.conf`（以其第一个部分命名）并添加 `Include = /etc/pacman.d/<name>.conf` 到 `/etc/pacman.conf`（同一文件的现有注释行被启用）。之后，控制中心提供完整升级（`argvus update apply`，运行 `pacman -Syu`），因此新的数据库在没有部分升级的情况下同步。将 **Add** 保持为草稿状态会在放弃之前进行询问。**List** 显示每个非官方仓库，无论是直接写在 `pacman.conf` 中还是从 `/etc/pacman.d/` 包含的，启用或禁用状态；官方部分永远不会列出。仓库页面显示其文件、SigLevel、服务器和记录的密钥，一个 **Enabled** 切换按钮，在 **Danger zone** 区域有 **Remove**。禁用会注释 `Include` 行，或在内联部分的每一行前加上 `#argvus-off ` 前缀；移除会删除该行或整段及被包含的文件。同一包含文件的仓库会一起启用、禁用或移除。当控制中心 导入了密钥，**移除** 还提供从 pacman 的密钥环中移除它（`pacman-key --delete`）。对 `/etc/pacman.conf` 的每次更改都会在旁边保留一个备份（`pacman.conf.argvus-backup-…`），已安装的软件包永远不会被删除。 控制中心在修改引导加载程序文件（`/etc/default/grub` 或 `loader.conf`）、镜像列表或 logind 配置片段之前，会在该文件旁边写入同类型的副本。每个文件只保留最近的五份副本，写入新副本时会删除更旧的副本，且副本会保留原文件的权限。
 
 ### 用户和组
 
@@ -516,7 +516,7 @@ ARGVUS 包操作与选择性恢复共享排他锁。在持有该锁期间，安�
 
 当后台操作正在应用更改时，`q` 和 `Ctrl+C` 不会立即关闭控制中心，而是询问是否仍要退出。这同样适用于在发起操作的页面导航离开之后。提问默认停留在取消上，这是更安全的选择：等待结果，然后再次请求退出。**仍然退出**用于卡住的操作；它可能在后台继续运行或中途停止，且其结果不会显示。在包事务或显示更改仍在等待确认期间，只会显示等待通知。普通的只读刷新不会阻止退出。
 
-Wi-Fi 密码、手动 DNS 和网络搜索字段支持带括号的粘贴。粘贴的控件和换行符会被省略。不支持仅 Ctrl 或仅 Alt 的字符快捷键，这些快捷键不会插入字母。编辑器接受以 Ctrl+Alt 编码的可打印 AltGr 事件；Ctrl+S 仅在未按下 Alt 时保存。共享文本编辑器保持垂直列的导航，并对宽字符对齐水平滚动。
+Wi-Fi 密码、手动 DNS 和网络搜索字段支持带括号的粘贴。粘贴的控件和换行符会被省略。不支持仅 Ctrl 或仅 Alt 的字符快捷键，这些快捷键不会插入字母。编辑器接受以 Ctrl+Alt 编码的可打印 AltGr 事件；Ctrl+S 仅在未按下 Alt 时保存。共享文本编辑器保持垂直列的导航，并对宽字符对齐水平滚动。 控制中心的其他所有文本字段也都接受粘贴，包括设置页面的列表搜索、主机名、服务搜索、音频音量、启动字段、显示器数值以及蓝牙 PIN；每个字段只保留其可接受的字符。
 
 麦克风和非默认输出的音量和静音更改不再覆盖已保存的默认输出偏好。只有在后端能够将所选节点识别为当前默认输出时，才会保留这些偏好。页面显示由 PipeWire 报告的超过 100% 的放大音量；明确的音量编辑仍然限制在 0–100% 范围内。
 
@@ -736,7 +736,7 @@ Orca 运行时，新打开的 ARGVUS 终端应用会使用无障碍 VTE 终端�
 
 `argvus update apply` · `argvus update check` · `argvus update resume` · `argvus update verify`
 
-根快照涵盖根子卷。请单独备份个人文件。 通过 TTY 或 Arch 安装介质恢复。请参阅 `/usr/share/argvus/update-recovery.txt`. · `argvus-assistive-tools`
+根快照涵盖根子卷。请单独备份个人文件。 通过 TTY 或 Arch 安装介质恢复。请参阅 `/usr/share/argvus/update-recovery.txt`. 如果在成功升级后 `pacman -Dk` 报告问题，该问题会以警告形式显示，并写入 `/var/log/argvus-update` 中的更新记录；更新不会被报告为失败。 · `argvus-assistive-tools`
 
 ## 麦克风测试
 
