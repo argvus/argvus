@@ -142,6 +142,11 @@ enum Item {
 }
 
 pub struct DisplaysApp {
+  /// Whether the state has been read or is being read.
+  requested: bool,
+  /// Whether these pages are on screen. The monitors are checked again and
+  /// again only while they are.
+  pub visible: bool,
   pub page: DisplayPage,
   pub lang: Lang,
   pub theme: Theme,
@@ -185,7 +190,7 @@ impl DisplaysApp {
   }
 
   pub fn new(lang: Lang, theme: Theme) -> Self {
-    let mut app = Self {
+    Self {
       page: DisplayPage::Home,
       lang,
       theme,
@@ -213,9 +218,9 @@ impl DisplaysApp {
       night_light: Default::default(),
       night_error: None,
       manager: JobManager::default(),
-    };
-    app.refresh();
-    app
+      requested: false,
+      visible: false,
+    }
   }
 }
 

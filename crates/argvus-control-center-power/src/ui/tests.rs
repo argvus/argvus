@@ -31,8 +31,10 @@ fn desktop_state() -> PowerState {
 }
 
 #[test]
-fn energy_app_loads_in_the_background() {
-  let app = PowerApp::new(Lang::for_locale("en-US"), Theme::load());
+fn energy_app_loads_in_the_background_when_first_opened() {
+  let mut app = PowerApp::new(Lang::for_locale("en-US"), Theme::load());
+  assert!(app.job.is_none(), "starting the program reads nothing");
+  app.ensure_loaded();
   assert!(app.job.is_some());
   assert!(app.status.is_some());
 }

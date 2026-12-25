@@ -24,6 +24,8 @@ mod rows;
 use rows::{bool_label, smart_health_label};
 
 pub struct StorageApp {
+  /// Whether the state has been read or is being read.
+  requested: bool,
   pub page: StoragePage,
   pub snapshot: StorageSnapshot,
   selection: Selection,
@@ -51,7 +53,7 @@ impl StorageApp {
     cap: Capabilities,
     cache: backend::StorageCache,
   ) -> Self {
-    let mut s = Self {
+    Self {
       page: StoragePage::Home,
       snapshot: Default::default(),
       selection: Selection::default(),
@@ -62,9 +64,8 @@ impl StorageApp {
       lang,
       theme,
       status: None,
-    };
-    s.refresh();
-    s
+      requested: false,
+    }
   }
   fn len(&self) -> usize {
     match self.page {

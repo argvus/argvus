@@ -52,6 +52,8 @@ enum ActionButton {
 }
 
 pub struct HardwareApp {
+  /// Whether the state has been read or is being read.
+  requested: bool,
   pub page: HardwarePage,
   selected: Selection,
   on_buttons: bool,
@@ -81,7 +83,7 @@ impl HardwareApp {
   }
 
   pub fn new(lang: Lang, theme: Theme, cap: Capabilities) -> Self {
-    let mut app = Self {
+    Self {
       page: HardwarePage::Home,
       selected: Selection::default(),
       on_buttons: false,
@@ -97,9 +99,8 @@ impl HardwareApp {
       lang,
       theme,
       status: None,
-    };
-    app.refresh();
-    app
+      requested: false,
+    }
   }
 
   fn normalize(&mut self) {

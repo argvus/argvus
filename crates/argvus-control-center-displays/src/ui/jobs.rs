@@ -11,10 +11,18 @@ impl DisplaysApp {
     self.refresh();
   }
 
+  /// Reads the state unless a page has already asked for it.
+  pub fn ensure_loaded(&mut self) {
+    if !self.requested {
+      self.refresh();
+    }
+  }
+
   pub(super) fn refresh(&mut self) {
     if self.job.is_some() {
       return;
     }
+    self.requested = true;
     let lang = self.lang;
     self.job = Some(self.manager.spawn(move |_| {
       let version = backend::hyprctl_version();
@@ -67,6 +75,10 @@ impl DisplaysApp {
           self.night_light = night_light;
           self.status = match monitors {
             Ok(monitors) => {
+              // The first read adds rows above the ones already listed.
+              if !self.monitors_read && self.page == DisplayPage::Home {
+                self.menu = MenuState::default();
+              }
               self.monitors = monitors;
               self.monitors_read = true;
               self.unreadable_state_warning()
@@ -166,7 +178,8 @@ impl DisplaysApp {
       }
       self.last_hotplug = Instant::now();
     }
-    if self.job.is_none()
+    if self.visible
+      && self.job.is_none()
       && self.action.is_none()
       && self.hotplug.is_none()
       && self.revert.is_none()

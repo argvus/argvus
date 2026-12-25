@@ -15,10 +15,18 @@ impl StorageApp {
     self.start_refresh(true);
   }
 
+  /// Reads the state unless a page has already asked for it.
+  pub fn ensure_loaded(&mut self) {
+    if !self.requested {
+      self.refresh();
+    }
+  }
+
   fn start_refresh(&mut self, force: bool) {
     if self.job.is_some() {
       return;
     }
+    self.requested = true;
     let cap = self.cap.clone();
     let cache = self.cache.clone();
     self.job = Some(

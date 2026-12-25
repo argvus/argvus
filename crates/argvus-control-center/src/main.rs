@@ -96,6 +96,7 @@ fn main() -> Result<()> {
     dirty |= app.poll_welcome_request();
     dirty |= app.launcher.poll();
     dirty |= app.poll_launcher_request();
+    app.load_open_page();
     #[cfg(feature = "audio")]
     if app.route != argvus_control_center::app::Route::Audio {
       app.audio.cancel_microphone_test();
@@ -120,6 +121,7 @@ fn main() -> Result<()> {
       dirty = true;
     }
     if app.settings.poll() {
+      app.refresh_active_search();
       dirty = true;
     }
     if app.config.poll() {
@@ -180,6 +182,7 @@ fn main() -> Result<()> {
         }
       }
       if domain_dirty {
+        app.refresh_active_search();
         dirty = true;
       }
     }

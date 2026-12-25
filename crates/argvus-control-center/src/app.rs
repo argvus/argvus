@@ -562,6 +562,25 @@ impl App {
     app
   }
 
+  /// Reads the state of the page on screen the first time it is shown.
+  pub fn load_open_page(&mut self) {
+    #[cfg(feature = "displays")]
+    {
+      self.displays.visible = self.route == Route::Displays;
+    }
+    match self.route {
+      #[cfg(feature = "hardware")]
+      Route::Hardware => self.hardware.ensure_loaded(),
+      #[cfg(feature = "storage")]
+      Route::Storage => self.storage.ensure_loaded(),
+      #[cfg(feature = "power")]
+      Route::Power => self.power.ensure_loaded(),
+      #[cfg(feature = "displays")]
+      Route::Displays => self.displays.ensure_loaded(),
+      _ => {}
+    }
+  }
+
   pub fn poll_assistive(&mut self) -> bool {
     let installed = argvus_config_core::keybindings::assistive_tools_available();
     let listed = self
@@ -911,6 +930,45 @@ impl App {
 #[cfg(test)]
 mod tests {
   use super::*;
+
+  #[cfg(all(
+    feature = "hardware",
+    feature = "storage",
+    feature = "power",
+    feature = "displays"
+  ))]
+  #[test]
+  fn hardware_pages_are_read_when_first_shown() {
+    let mut app = App::new(InitialRoute::Home);
+    app.load_open_page();
+    assert!(!app.hardware.busy() && !app.storage.busy());
+    assert!(!app.displays.visible);
+
+    app.route = Route::Hardware;
+    app.load_open_page();
+    assert!(app.hardware.busy() && !app.storage.busy());
+
+    app.route = Route::Displays;
+    app.load_open_page();
+    assert!(app.displays.visible);
+    app.route = Route::Home;
+    app.load_open_page();
+    assert!(!app.displays.visible, "leaving stops the monitor checks");
+  }
+
+  #[cfg(feature = "storage")]
+  #[test]
+  fn data_that_arrives_during_a_search_keeps_the_text_and_the_selection() {
+    let mut app = App::new(InitialRoute::Home);
+    app.begin_global_search();
+    assert!(app.storage.busy(), "the search reads the pages it lists");
+    app.update_global_search("a".into());
+    app.move_global_search(3);
+    let selected = app.search_result_ids[app.search_selected].clone();
+    app.refresh_active_search();
+    assert_eq!(app.search_query, "a");
+    assert_eq!(app.search_result_ids[app.search_selected], selected);
+  }
 
   #[cfg(feature = "appearance")]
   #[test]

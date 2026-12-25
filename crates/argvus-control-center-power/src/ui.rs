@@ -88,6 +88,8 @@ enum JobData {
 }
 
 pub struct PowerApp {
+  /// Whether the state has been read or is being read.
+  requested: bool,
   pub page: PowerPage,
   selected: usize,
   actions: ActionFocus,
@@ -115,7 +117,7 @@ impl PowerApp {
   }
 
   pub fn new(lang: Lang, theme: Theme) -> Self {
-    let mut app = Self {
+    Self {
       page: PowerPage::Home,
       selected: 0,
       actions: ActionFocus::default(),
@@ -129,9 +131,8 @@ impl PowerApp {
       lang,
       theme,
       status: None,
-    };
-    app.refresh();
-    app
+      requested: false,
+    }
   }
 
   fn open_row_picker(&mut self) {

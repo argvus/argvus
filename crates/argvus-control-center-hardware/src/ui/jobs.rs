@@ -3,10 +3,18 @@
 use super::*;
 
 impl HardwareApp {
+  /// Reads the state unless a page has already asked for it.
+  pub fn ensure_loaded(&mut self) {
+    if !self.requested {
+      self.refresh();
+    }
+  }
+
   pub fn refresh(&mut self) {
     if self.job.is_some() || self.action.is_some() {
       return;
     }
+    self.requested = true;
     let cap = self.cap.clone();
     self.job = Some(self.manager.spawn(move |_| Ok(backend::collect(&cap))));
     self.status = Some(StatusMessage {

@@ -7,10 +7,18 @@ impl PowerApp {
     self.refresh();
   }
 
+  /// Reads the state unless a page has already asked for it.
+  pub fn ensure_loaded(&mut self) {
+    if !self.requested {
+      self.refresh();
+    }
+  }
+
   pub(super) fn refresh(&mut self) {
     if self.job.is_some() {
       return;
     }
+    self.requested = true;
     self.job = Some(
       self
         .manager

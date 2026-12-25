@@ -57,6 +57,16 @@ impl App {
 
   pub fn begin_global_search(&mut self) {
     self.search_notice = None;
+    // The search also finds what these pages list, opened or not.
+    self.settings.load_all_pages();
+    #[cfg(feature = "hardware")]
+    self.hardware.ensure_loaded();
+    #[cfg(feature = "storage")]
+    self.storage.ensure_loaded();
+    #[cfg(feature = "power")]
+    self.power.ensure_loaded();
+    #[cfg(feature = "displays")]
+    self.displays.ensure_loaded();
     self.refresh_search_catalog();
     #[cfg(feature = "system")]
     self.search_accounts.load(false);
@@ -66,6 +76,28 @@ impl App {
     self.search_query.clear();
     self.search_selected = 0;
     self.search_result_ids.clear();
+  }
+
+  /// Indexes again after a page finished loading during a search, keeping the
+  /// text and the selected result.
+  pub fn refresh_active_search(&mut self) {
+    if !self.search_active {
+      return;
+    }
+    let selected = self.search_result_ids.get(self.search_selected).cloned();
+    #[cfg(feature = "system")]
+    let pending = self.pending_search_account.take();
+    let notice = self.search_notice.take();
+    self.refresh_search_catalog();
+    self.update_global_search(self.search_query.clone());
+    self.search_notice = notice;
+    #[cfg(feature = "system")]
+    {
+      self.pending_search_account = pending;
+    }
+    self.search_selected = selected
+      .and_then(|id| self.search_result_ids.iter().position(|other| *other == id))
+      .unwrap_or_default();
   }
 
   fn index_page(&mut self, route: &str, (path, words): (String, Vec<String>)) {

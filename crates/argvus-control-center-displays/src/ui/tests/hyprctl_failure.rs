@@ -81,6 +81,7 @@ fn an_unreadable_profiles_file_is_announced() {
 fn a_failed_hotplug_check_changes_nothing() {
   let mut app = app_with(false);
   app.page = DisplayPage::Detail(0);
+  app.visible = true;
   app.last_hotplug = Instant::now().checked_sub(HOTPLUG_INTERVAL * 2).unwrap();
   app.poll();
   assert!(app.hotplug.is_some(), "the check started");
@@ -88,4 +89,33 @@ fn a_failed_hotplug_check_changes_nothing() {
   assert_eq!(app.monitors, vec![monitor("eDP-1")]);
   assert_eq!(app.page, DisplayPage::Detail(0));
   assert!(app.status.is_none(), "no false hotplug message");
+}
+
+#[test]
+fn the_monitors_are_not_checked_while_the_pages_are_closed() {
+  let mut app = app_with(false);
+  app.last_hotplug = Instant::now().checked_sub(HOTPLUG_INTERVAL * 2).unwrap();
+  app.poll();
+  assert!(app.hotplug.is_none());
+}
+
+#[test]
+fn the_first_read_starts_the_cursor_on_the_first_monitor() {
+  let mut app = app_with(false);
+  app.monitors.clear();
+  app.monitors_read = false;
+  let rows = app.rows();
+  app.menu.normalize(&rows);
+  assert_eq!(selected(&app), Some(Item::NightLight));
+  app.job = Some(app.manager.spawn(|_| {
+    Ok(JobData::Snapshot {
+      monitors: Ok(vec![monitor("eDP-1")]),
+      config: PersistedConfig::default(),
+      state: Default::default(),
+      version: (0, 57),
+      night_light: Default::default(),
+    })
+  }));
+  settle(&mut app);
+  assert_eq!(selected(&app), Some(Item::Monitor(0)));
 }
