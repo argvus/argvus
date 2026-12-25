@@ -201,7 +201,7 @@ fn boot_transaction_window_scrolls_and_closes() {
   app.handle(KeyCode::End);
   assert_eq!(
     app.transaction_scroll as usize,
-    transaction_bottom_offset(&live.output()) as usize
+    transaction_bottom_offset(&live) as usize
   );
   app.handle(KeyCode::Esc);
   assert!(!app.transaction_open);

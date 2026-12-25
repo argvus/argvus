@@ -39,13 +39,16 @@ impl BootApp {
     }
     if let Some(live) = &self.transaction_live
       && self.transaction_open
-      && self.transaction_follow
+      && live.line_count() != self.transaction_seen
       && self
         .action
         .as_ref()
         .is_some_and(|job| matches!(job.try_state(), JobState::Running))
     {
-      self.transaction_scroll = transaction_bottom_offset(&live.output());
+      self.transaction_seen = live.line_count();
+      if self.transaction_follow {
+        self.transaction_scroll = transaction_bottom_offset(live);
+      }
       changed = true;
     }
     if let Some(job) = &self.action
@@ -84,6 +87,7 @@ impl BootApp {
     self.transaction_open = true;
     self.transaction_scroll = 0;
     self.transaction_follow = true;
+    self.transaction_seen = 0;
     self.action = Some(self.jobs.spawn(move |_| run_action(action, live)));
   }
 }

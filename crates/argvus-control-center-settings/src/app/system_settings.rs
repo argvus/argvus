@@ -171,6 +171,7 @@ impl App {
     self.task_open = true;
     self.task_scroll = 0;
     self.task_follow = true;
+    self.task_seen = 0;
     live.push_line("$ locale-gen");
     let applied = tr(self.lang, "control_center.applied").to_string();
     let operation = SystemSettingsOperation::new(SystemProcessRunner, executable);

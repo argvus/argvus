@@ -415,11 +415,13 @@ impl App {
       match job.try_state() {
         JobState::Running => {
           self.task_job = Some(job);
-          if self.task_open {
-            if self.task_follow
-              && let Some(live) = &self.task_live
-            {
-              self.task_scroll = task_bottom_offset(&live.output());
+          if self.task_open
+            && let Some(live) = &self.task_live
+            && live.line_count() != self.task_seen
+          {
+            self.task_seen = live.line_count();
+            if self.task_follow {
+              self.task_scroll = task_bottom_offset(live);
             }
             changed = true;
           }

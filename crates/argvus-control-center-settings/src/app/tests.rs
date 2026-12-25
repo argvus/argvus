@@ -177,7 +177,7 @@ fn task_bottom_offset_is_zero_for_short_output() {
   app.task_open = true;
   press(&mut app, KeyCode::End);
   assert_eq!(app.task_scroll, 0);
-  assert_eq!(task_bottom_offset("done."), 0);
+  assert_eq!(task_bottom_offset(app.task_live.as_ref().unwrap()), 0);
 }
 
 #[test]
@@ -426,4 +426,28 @@ fn window_rules_does_not_offer_global_window_mode_choices() {
     row.id(),
     Some(Item::WindowModeTile | Item::WindowModeFloating)
   )));
+}
+
+#[test]
+fn a_running_task_is_drawn_again_only_with_new_lines() {
+  use argvus_control_center_core::jobs::JobManager;
+  let (release, wait) = std::sync::mpsc::channel::<()>();
+  let mut app = app(Page::Main);
+  let live = LiveProcess::new();
+  app.task_live = Some(live.clone());
+  app.task_open = true;
+  app.task_follow = true;
+  app.task_job = Some(JobManager::default().spawn(move |_| {
+    let _ = wait.recv();
+    Ok(Ok(String::new()))
+  }));
+  live.push_line("first");
+  assert!(app.poll());
+  assert!(!app.poll(), "nothing new to draw");
+  for _ in 0..40 {
+    live.push_line("line");
+  }
+  assert!(app.poll());
+  assert_eq!(app.task_scroll as usize, 41 - TASK_CONTENT_HEIGHT);
+  drop(release);
 }

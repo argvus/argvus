@@ -45,7 +45,7 @@ fn handle_key(app: &mut App, key: KeyEvent) {
       }
       KeyCode::End => {
         if let Some(live) = &app.task_live {
-          app.task_scroll = crate::app::task_bottom_offset(&live.output());
+          app.task_scroll = crate::app::task_bottom_offset(live);
         }
       }
       _ => {}

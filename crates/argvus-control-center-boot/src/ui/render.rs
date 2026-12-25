@@ -155,19 +155,23 @@ impl BootApp {
       );
     }
     if self.transaction_open
-      && let Some(output) = self.transaction_live.as_ref().map(|live| live.output())
+      && let Some(live) = &self.transaction_live
     {
       let popup = chrome::centered(
         frame.area(),
         TRANSACTION_POPUP_WIDTH,
         TRANSACTION_POPUP_HEIGHT,
       );
-      let total = transaction_wrapped_lines(&output);
-      let shown_total = total.max(1);
+      let window = live.window(
+        transaction_line_rows,
+        self.transaction_scroll.into(),
+        popup.height.into(),
+      );
+      let shown_total = window.total.max(1);
       let current = (self.transaction_scroll as usize + 1).min(shown_total);
       frame.render_widget(Clear, popup);
       frame.render_widget(
-        Paragraph::new(output.as_str())
+        Paragraph::new(window.text)
           .block(
             Block::new()
               .borders(Borders::ALL)
@@ -189,7 +193,7 @@ impl BootApp {
                 "control_center.scroll_pgup_pgdn_home_end_esc_close",
               ))),
           )
-          .scroll((self.transaction_scroll, 0))
+          .scroll((window.skip, 0))
           .wrap(Wrap { trim: false }),
         popup,
       );
@@ -210,13 +214,16 @@ impl BootApp {
   }
 }
 
-pub(super) fn transaction_wrapped_lines(output: &str) -> usize {
-  output
-    .lines()
-    .map(|line| (text::display_width(line).div_ceil(TRANSACTION_CONTENT_WIDTH)).max(1))
-    .sum()
+/// Rows that a line of the transaction window takes.
+fn transaction_line_rows(line: &str) -> usize {
+  text::display_width(line)
+    .div_ceil(TRANSACTION_CONTENT_WIDTH)
+    .max(1)
 }
 
-pub(super) fn transaction_bottom_offset(output: &str) -> u16 {
-  transaction_wrapped_lines(output).saturating_sub(TRANSACTION_CONTENT_HEIGHT) as u16
+pub(super) fn transaction_bottom_offset(live: &LiveProcess) -> u16 {
+  let offset = live
+    .rows(transaction_line_rows)
+    .saturating_sub(TRANSACTION_CONTENT_HEIGHT);
+  u16::try_from(offset).unwrap_or(u16::MAX)
 }

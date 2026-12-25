@@ -146,6 +146,8 @@ pub struct BootApp {
   transaction_open: bool,
   transaction_scroll: u16,
   transaction_follow: bool,
+  /// Lines of the transaction output already drawn.
+  transaction_seen: usize,
   jobs: JobManager,
   lang: Lang,
   theme: Theme,
@@ -181,6 +183,7 @@ impl BootApp {
       transaction_open: false,
       transaction_scroll: 0,
       transaction_follow: false,
+      transaction_seen: 0,
       jobs: JobManager::default(),
       lang,
       theme,

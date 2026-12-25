@@ -246,6 +246,8 @@ pub struct App {
   pub task_open: bool,
   pub task_scroll: u16,
   pub task_follow: bool,
+  /// Lines of the task output already drawn.
+  pub(crate) task_seen: usize,
 }
 
 impl App {
@@ -402,6 +404,7 @@ impl App {
       task_open: false,
       task_scroll: 0,
       task_follow: false,
+      task_seen: 0,
     };
     app.load_open_page();
     if initial == Page::CustomShortcut {
@@ -519,22 +522,18 @@ pub(crate) const TASK_POPUP_HEIGHT: u16 = 20;
 pub(crate) const TASK_CONTENT_WIDTH: usize = TASK_POPUP_WIDTH as usize - 2;
 pub(crate) const TASK_CONTENT_HEIGHT: usize = TASK_POPUP_HEIGHT as usize - 2;
 
-pub(crate) fn task_wrapped_lines(output: &str) -> usize {
-  output
-    .lines()
-    .map(|line| {
-      let width = argvus_tui::text::display_width(line);
-      if width == 0 {
-        1
-      } else {
-        width.div_ceil(TASK_CONTENT_WIDTH)
-      }
-    })
-    .sum()
+/// Rows that a line of the task window takes.
+pub(crate) fn task_line_rows(line: &str) -> usize {
+  argvus_tui::text::display_width(line)
+    .div_ceil(TASK_CONTENT_WIDTH)
+    .max(1)
 }
 
-pub(crate) fn task_bottom_offset(output: &str) -> u16 {
-  task_wrapped_lines(output).saturating_sub(TASK_CONTENT_HEIGHT) as u16
+pub(crate) fn task_bottom_offset(live: &LiveProcess) -> u16 {
+  let offset = live
+    .rows(task_line_rows)
+    .saturating_sub(TASK_CONTENT_HEIGHT);
+  u16::try_from(offset).unwrap_or(u16::MAX)
 }
 
 impl App {

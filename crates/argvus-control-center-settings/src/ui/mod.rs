@@ -146,7 +146,7 @@ fn draw_task_window(app: &App, frame: &mut Frame, area: Rect) {
   if !app.task_open {
     return;
   }
-  let Some(output) = app.task_live.as_ref().map(|live| live.output()) else {
+  let Some(live) = &app.task_live else {
     return;
   };
   let popup = layout::centered(
@@ -154,12 +154,16 @@ fn draw_task_window(app: &App, frame: &mut Frame, area: Rect) {
     crate::app::TASK_POPUP_WIDTH,
     crate::app::TASK_POPUP_HEIGHT,
   );
-  let total = crate::app::task_wrapped_lines(&output);
-  let shown_total = total.max(1);
+  let window = live.window(
+    crate::app::task_line_rows,
+    app.task_scroll.into(),
+    popup.height.into(),
+  );
+  let shown_total = window.total.max(1);
   let current = (app.task_scroll as usize + 1).min(shown_total);
   frame.render_widget(Clear, popup);
   frame.render_widget(
-    Paragraph::new(output.as_str())
+    Paragraph::new(window.text)
       .block(
         Block::new()
           .borders(Borders::ALL)
@@ -185,7 +189,7 @@ fn draw_task_window(app: &App, frame: &mut Frame, area: Rect) {
             "control_center.scroll_pgup_pgdn_home_end_esc_close",
           ))),
       )
-      .scroll((app.task_scroll, 0))
+      .scroll((window.skip, 0))
       .wrap(Wrap { trim: false }),
     popup,
   );
