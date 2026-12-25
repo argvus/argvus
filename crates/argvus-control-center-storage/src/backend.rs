@@ -9,8 +9,9 @@ use serde_json::Value;
 #[cfg(unix)]
 use std::os::unix::fs::FileTypeExt;
 use std::{
+  collections::{BTreeSet, HashMap},
   fs,
-  sync::{Arc, Mutex},
+  sync::{Arc, Mutex, PoisonError, mpsc},
   time::{Duration, Instant},
 };
 use thiserror::Error;
@@ -97,11 +98,20 @@ pub fn collect(cap: &Capabilities, wake_disks: bool) -> Result<StorageSnapshot, 
     Vec::new()
   };
   let mut filesystems = filesystems_from_mounts(&mounts);
+  let mountpoints = filesystems
+    .iter()
+    .filter_map(|filesystem| filesystem.mountpoint.clone())
+    .collect();
+  let usages = filesystem_usages(mountpoints, USAGE_TIMEOUT, filesystem_usage);
   for filesystem in &mut filesystems {
-    if let Ok(usage) = filesystem_usage(&filesystem.mountpoint.clone().unwrap_or_default()) {
-      filesystem.total_bytes = Some(usage.0);
-      filesystem.used_bytes = Some(usage.1);
-      filesystem.available_bytes = Some(usage.2);
+    let usage = filesystem
+      .mountpoint
+      .as_ref()
+      .and_then(|mountpoint| usages.get(mountpoint));
+    if let Some((total, used, available)) = usage {
+      filesystem.total_bytes = Some(*total);
+      filesystem.used_bytes = Some(*used);
+      filesystem.available_bytes = Some(*available);
     }
   }
   let mut smart = Vec::new();
@@ -254,25 +264,56 @@ fn filesystems_from_mounts(mounts: &[Mount]) -> Vec<Filesystem> {
     .collect()
 }
 
-fn filesystem_usage(path: &str) -> Result<(u64, u64, u64), StorageError> {
-  if path.is_empty() {
-    return Err(StorageError::Command("missing mountpoint".into()));
+/// Time given to the file systems to answer.
+const USAGE_TIMEOUT: Duration = Duration::from_secs(5);
+
+/// Total, used and available bytes, as `df` shows them.
+type Usage = (u64, u64, u64);
+
+fn filesystem_usage(path: &str) -> Option<Usage> {
+  let stat = rustix::fs::statvfs(path).ok()?;
+  let bytes = |blocks: u64| blocks.saturating_mul(stat.f_frsize);
+  Some((
+    bytes(stat.f_blocks),
+    bytes(stat.f_blocks.saturating_sub(stat.f_bfree)),
+    bytes(stat.f_bavail),
+  ))
+}
+
+/// Mountpoints whose last query has not answered yet.
+static WAITING: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
+
+/// Queries every mountpoint at the same time. The file system of a server that
+/// does not answer blocks its query, so each one has its own thread, and no new
+/// one starts for a mountpoint that is still waiting.
+fn filesystem_usages(
+  mountpoints: Vec<String>,
+  timeout: Duration,
+  query: fn(&str) -> Option<Usage>,
+) -> HashMap<String, Usage> {
+  let waiting = || WAITING.lock().unwrap_or_else(PoisonError::into_inner);
+  let (sender, receiver) = mpsc::channel();
+  for mountpoint in mountpoints {
+    if !waiting().insert(mountpoint.clone()) {
+      continue;
+    }
+    let sender = sender.clone();
+    std::thread::spawn(move || {
+      let usage = query(&mountpoint);
+      waiting().remove(&mountpoint);
+      let _ = sender.send((mountpoint, usage));
+    });
   }
-  let output = run("df", &["-P", "-k", "--", path])?;
-  output
-    .lines()
-    .skip(1)
-    .find_map(|line| {
-      let fields = line.split_whitespace().collect::<Vec<_>>();
-      (fields.len() >= 5).then_some(()).and_then(|_| {
-        Some((
-          fields[1].parse::<u64>().ok()? * 1024,
-          fields[2].parse::<u64>().ok()? * 1024,
-          fields[3].parse::<u64>().ok()? * 1024,
-        ))
-      })
-    })
-    .ok_or(StorageError::MalformedOutput)
+  drop(sender);
+  let deadline = Instant::now() + timeout;
+  let mut usages = HashMap::new();
+  // Ends when all the threads have answered or the time is over.
+  while let Ok((mountpoint, usage)) =
+    receiver.recv_timeout(deadline.saturating_duration_since(Instant::now()))
+  {
+    usages.extend(usage.map(|usage| (mountpoint, usage)));
+  }
+  usages
 }
 
 pub fn parse_swaps(input: &str) -> Vec<SwapDevice> {
@@ -411,6 +452,36 @@ fn usable_status(program: &str, status: Option<i32>) -> bool {
 #[cfg(test)]
 mod tests {
   use super::*;
+
+  #[test]
+  fn a_stuck_file_system_does_not_hide_the_others() {
+    fn query(path: &str) -> Option<Usage> {
+      if path == "/test/stuck" {
+        std::thread::sleep(Duration::from_secs(20));
+      }
+      (path != "/test/gone").then_some((3, 2, 1))
+    }
+    let mountpoints = || {
+      ["/test/stuck", "/test/fast", "/test/gone"]
+        .map(String::from)
+        .to_vec()
+    };
+    let started = Instant::now();
+    let usages = filesystem_usages(mountpoints(), Duration::from_millis(500), query);
+    assert_eq!(usages.len(), 1);
+    assert_eq!(usages["/test/fast"], (3, 2, 1));
+    // The stuck one is not asked again, so there is nothing to wait for.
+    let usages = filesystem_usages(mountpoints(), Duration::from_secs(10), query);
+    assert_eq!(usages.len(), 1);
+    assert!(started.elapsed() < Duration::from_secs(5));
+  }
+
+  #[test]
+  fn usage_of_a_real_directory_is_consistent() {
+    let (total, used, available) = filesystem_usage("/").unwrap();
+    assert!(total > 0 && used <= total && available <= total);
+    assert_eq!(filesystem_usage("/nonexistent/argvus"), None);
+  }
   #[test]
   fn shared_cache_reuses_snapshot_and_forced_refresh_replaces_it() {
     use std::sync::atomic::{AtomicUsize, Ordering};
