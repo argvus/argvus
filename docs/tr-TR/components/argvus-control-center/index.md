@@ -513,6 +513,8 @@ Zaman Dilimi, TZ'yi yetkilendirme olmadan `$XDG_CONFIG_HOME/environment.d/20-tim
 
 Görüntü profilleri ve çalışma alanı atamaları, oluşturulan Lua yapılandırması ve Hyprland yeniden yüklemesi yoluyla uygulanır. Monitör gücü, Hyprland 0.56.2 tarafından desteklenen Lua DPMS dağıtıcısını kullanır.
 
+`display/config.toml` dosyası var ancak okunamıyorsa, örneğin bir sözdizimi hatası nedeniyle, Görüntü sayfası bir uyarı gösterir ve hiçbir profil listelemez. Dosya `$XDG_CONFIG_HOME/argvus/data/display/config.toml` konumundadır. Sayfa durumunu bir sonraki kaydettiğinde, bozuk dosya aynı klasörde `config.toml.invalid` olarak yeniden adlandırılır (ardından `config.toml.invalid-2`, `-3` ve benzeri; böylece önceki bir kopya asla değiştirilmez) ve yeni bir `config.toml` yazılır. Profilleri kurtarmak için Control Center'ı kapatın, yeniden adlandırılmış kopyanın sözdizimini düzeltin ve dosyayı yeniden `config.toml` olarak adlandırın. `hyprctl` başarısız olursa sayfa son monitör listesini korur ve monitörleri bağlantısı kesilmiş olarak bildirmez; başarısız bir yenileme bir hata gösterir ve `r` yeniden dener.
+
 Gölge oluşturma gücü, Hyprland 0.57 uyumluluğu için 1-4 (varsayılan 4) ile sınırlıdır. 4'ün üzerindeki daha eski saklanan değerler, konfigürasyon yüklenirken sabitlenir.
 
 ## Pencere sallanıyor

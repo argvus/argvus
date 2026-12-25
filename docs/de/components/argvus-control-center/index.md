@@ -470,6 +470,8 @@ Die Zeitzone speichert TZ unter `$XDG_CONFIG_HOME/environment.d/20-timezone.conf
 
 Anzeigeprofile und Arbeitsbereichszuweisungen werden über die generierte Lua-Konfiguration und einen Hyprland-Neuladevorgang angewendet. Die Monitorkraft wird über den Lua-DPMS-Dispatcher verwendet, der von Hyprland 0.56.2 unterstützt wird.
 
+Ist `display/config.toml` vorhanden, lässt sich aber nicht lesen, etwa wegen eines Syntaxfehlers, zeigt die Seite Anzeige eine Warnung und listet keine Profile auf. Die Datei liegt unter `$XDG_CONFIG_HOME/argvus/data/display/config.toml`. Beim nächsten Speichern des Zustands der Seite wird die beschädigte Datei im selben Ordner in `config.toml.invalid` umbenannt (dann `config.toml.invalid-2`, `-3` usw., sodass eine frühere Kopie nie ersetzt wird), und eine neue `config.toml` wird geschrieben. Zur Wiederherstellung der Profile beenden Sie das Control Center, korrigieren die Syntax der umbenannten Kopie und benennen sie wieder in `config.toml` um. Schlägt `hyprctl` fehl, behält die Seite die letzte Monitorliste bei und meldet Monitore nicht als getrennt; ein fehlgeschlagenes Aktualisieren zeigt einen Fehler, und `r` versucht es erneut.
+
 Die Schatten-Renderleistung ist auf 1–4 (Standard 4) für die Kompatibilität mit Hyprland 0.57 begrenzt. Ältere gespeicherte Werte über 4 werden beim Laden der Konfiguration begrenzt.
 
 ## Fensterwackeln

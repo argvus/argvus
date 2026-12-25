@@ -457,6 +457,8 @@ Il Fuso Orario salva TZ sotto `$XDG_CONFIG_HOME/environment.d/20-timezone.conf` 
 
 I profili display e le assegnazioni degli spazi di lavoro vengono applicati tramite la configurazione Lua generata e un reload di Hyprland. L'alimentazione del monitor utilizza il dispatcher Lua DPMS supportato da Hyprland 0.56.2.
 
+Se `display/config.toml` esiste ma non può essere letto, ad esempio per un errore di sintassi, la pagina dei display mostra un avviso e non elenca alcun profilo. Il file si trova in `$XDG_CONFIG_HOME/argvus/data/display/config.toml`. La prossima volta che la pagina salva il proprio stato, il file danneggiato viene rinominato nella stessa cartella in `config.toml.invalid` (poi `config.toml.invalid-2`, `-3` e così via, così una copia precedente non viene mai sostituita) e viene scritto un nuovo `config.toml`. Per recuperare i profili, chiudi il Control Center, correggi la sintassi della copia rinominata e rinominala di nuovo in `config.toml`. Se `hyprctl` fallisce, la pagina mantiene l'ultimo elenco di monitor e non segnala i monitor come disconnessi; un aggiornamento non riuscito mostra un errore e `r` riprova.
+
 La potenza di rendering delle ombre è limitata a 1–4 (predefinito 4) per la compatibilità con Hyprland 0.57. I valori memorizzati più vecchi superiori a 4 vengono limitati durante il caricamento della configurazione.
 
 ## Vibrazione della finestra

@@ -517,6 +517,8 @@ Ngôn ngữ và bố cục bàn phím phiên là tùy chọn cá nhân và khôn
 Múi giờ lưu TZ theo `$XDG_CONFIG_HOME/environment.d/20-timezone.conf` mà không được phép. Đăng xuất và đăng nhập lại để các ứng dụng kế thừa nó. Ngày & Giờ tiếp tục hiển thị và chỉnh sửa đồng hồ hệ thống theo múi giờ hệ thống, với ủy quyền quản trị; NTP không thay đổi
 
 Cấu hình hiển thị và phân công không gian làm việc được áp dụng thông qua cấu hình Lua được tạo và tải lại Hyprland. Nguồn giám sát sử dụng bộ điều phối Lua DPMS được Hyprland 0.56.2 hỗ trợ.
+Nếu `display/config.toml` tồn tại nhưng không đọc được, ví dụ do lỗi cú pháp, trang Hiển thị sẽ hiển thị cảnh báo và không liệt kê hồ sơ nào. Tệp nằm tại `$XDG_CONFIG_HOME/argvus/data/display/config.toml`. Lần tới khi trang lưu trạng thái, tệp bị hỏng sẽ được đổi tên trong cùng thư mục thành `config.toml.invalid` (sau đó là `config.toml.invalid-2`, `-3`, v.v., để bản sao cũ hơn không bao giờ bị thay thế), và một `config.toml` mới được ghi. Để khôi phục hồ sơ, hãy đóng Control Center, sửa cú pháp của bản sao đã đổi tên, rồi đổi tên lại thành `config.toml`. Nếu `hyprctl` lỗi, trang giữ nguyên danh sách màn hình gần nhất và không báo màn hình là đã ngắt kết nối; khi làm mới thất bại, một lỗi được hiển thị, và `r` thử lại.
+
 
 Khả năng kết xuất bóng được giới hạn ở mức 1–4 (mặc định 4) để tương thích với Hyprland 0,57. Các giá trị được lưu trữ cũ hơn 4 sẽ được kẹp khi tải cấu hình.
 

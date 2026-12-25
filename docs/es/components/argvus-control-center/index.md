@@ -457,6 +457,8 @@ La Zona Horaria guarda TZ bajo `$XDG_CONFIG_HOME/environment.d/20-timezone.conf`
 
 Los perfiles de pantalla y las asignaciones de espacios de trabajo se aplican a través de la configuración Lua generada y una recarga de Hyprland. La energía del monitor utiliza el despachador Lua DPMS soportado por Hyprland 0.56.2.
 
+Si `display/config.toml` existe pero no se puede leer, por ejemplo por un error de sintaxis, la página de pantallas muestra una advertencia y no lista perfiles. El archivo está en `$XDG_CONFIG_HOME/argvus/data/display/config.toml`. La próxima vez que la página guarde su estado, el archivo dañado se renombra en la misma carpeta a `config.toml.invalid` (luego `config.toml.invalid-2`, `-3` y así sucesivamente, para que una copia anterior nunca se reemplace), y se escribe un nuevo `config.toml`. Para recuperar los perfiles, cierre el Control Center, corrija la sintaxis de la copia renombrada y devuélvale el nombre `config.toml`. Si `hyprctl` falla, la página conserva la última lista de monitores y no informa de monitores desconectados; una actualización fallida muestra un error y `r` vuelve a intentarlo.
+
 La potencia de renderizado de sombras está limitada de 1 a 4 (valor por defecto 4) para la compatibilidad con Hyprland 0.57. Los valores antiguos almacenados por encima de 4 se ajustan al cargar la configuración.
 
 ## Oscilación de ventana

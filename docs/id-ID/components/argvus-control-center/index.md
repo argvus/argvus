@@ -517,6 +517,8 @@ Untuk keyboard sesi Brasil, pilih `br`, terapkan tata letak, lalu pilih `abnt2` 
 Zona Waktu menyimpan TZ di bawah `$XDG_CONFIG_HOME/environment.d/20-timezone.conf` tanpa izin. Keluar dan masuk kembali agar aplikasi mewarisinya. Tanggal & Waktu terus menampilkan dan mengedit jam sistem di zona waktu sistem, dengan otorisasi administratif; NTP tidak berubah.
 
 Profil tampilan dan penetapan ruang kerja diterapkan melalui konfigurasi Lua yang dihasilkan dan pemuatan ulang Hyprland. Kekuatan monitor menggunakan operator Lua DPMS yang didukung oleh Hyprland 0.56.2.
+Jika `display/config.toml` ada tetapi tidak dapat dibaca, misalnya karena kesalahan sintaks, halaman tampilan menampilkan peringatan dan tidak mencantumkan profil. Berkas tersebut berada di `$XDG_CONFIG_HOME/argvus/data/display/config.toml`. Saat halaman menyimpan statusnya berikutnya kali, berkas yang rusak diganti namanya di folder yang sama menjadi `config.toml.invalid` (lalu `config.toml.invalid-2`, `-3`, dan seterusnya, sehingga salinan sebelumnya tidak pernah diganti), dan `config.toml` baru ditulis. Untuk memulihkan profil, tutup Control Center, perbaiki sintaks salinan yang diganti namanya, lalu ganti namanya kembali menjadi `config.toml`. Jika `hyprctl` gagal, halaman mempertahankan daftar monitor terakhir dan tidak melaporkan monitor sebagai terputus; kegagalan penyegaran menampilkan galat, dan `r` mencoba lagi.
+
 
 Kekuatan render bayangan dibatasi hingga 1–4 (default 4) untuk kompatibilitas Hyprland 0.57. Nilai tersimpan lama di atas 4 dijepit saat memuat konfigurasi.
 

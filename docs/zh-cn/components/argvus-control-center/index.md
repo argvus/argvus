@@ -460,6 +460,8 @@ argvus control-center keybindings
 
 显示配置文件和工作区分配通过生成的 Lua 配置和 Hyprland 重载应用。显示器电源使用 Hyprland 0.56.2 支持的 Lua DPMS 调度器。
 
+如果 `display/config.toml` 存在但无法读取（例如语法错误），显示页面会显示警告，且不列出任何配置文件。该文件位于 `$XDG_CONFIG_HOME/argvus/data/display/config.toml`。页面下次保存状态时，损坏的文件会在同一文件夹中被重命名为 `config.toml.invalid`（之后依次为 `config.toml.invalid-2`、`-3` 等，因此较早的副本永远不会被替换），然后写入新的 `config.toml`。要恢复配置，请关闭 Control Center，修正重命名后副本的语法，并将其改回 `config.toml`。如果 `hyprctl` 失败，页面会保留上一次的显示器列表，且不会将显示器报告为已断开；刷新失败会显示错误，按 `r` 可重试。
+
 阴影渲染强度限制为 1–4（默认 4），以兼容 Hyprland 0.57。加载配置时，高于 4 的旧存储值会被限制。
 
 ## 窗口抖动

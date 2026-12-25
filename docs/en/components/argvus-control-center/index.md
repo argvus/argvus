@@ -538,6 +538,8 @@ Time Zone saves TZ under `$XDG_CONFIG_HOME/environment.d/20-timezone.conf` witho
 
 Display profiles and workspace assignments are applied through the generated Lua configuration and a Hyprland reload. Monitor power uses the Lua DPMS dispatcher supported by Hyprland 0.56.2.
 
+If `display/config.toml` exists but cannot be read, for example because of a syntax error, the Displays page shows a warning and lists no profiles. The file is `$XDG_CONFIG_HOME/argvus/data/display/config.toml`. The next time the page saves its state, the damaged file is renamed in the same folder to `config.toml.invalid` (or `config.toml.invalid-2`, `-3` and so on, so an earlier copy is never replaced), and a new `config.toml` is written. To recover the profiles, close the Control Center, fix the syntax of the renamed copy and rename it back to `config.toml`. If `hyprctl` fails, the page keeps the last list of monitors and does not report monitors as disconnected; a failed refresh shows an error, and `r` tries again.
+
 Shadow render power is limited to 1–4 (default 4) for Hyprland 0.57 compatibility. Older stored values above 4 are clamped when loading the configuration.
 
 ## Window wobble

@@ -544,6 +544,8 @@ Para teclado brasileiro na sessão, selecione `br`, aplique o layout e escolha `
 Fuso horário salva TZ em `$XDG_CONFIG_HOME/environment.d/20-timezone.conf` sem autorização. Saia e entre novamente para as aplicações herdarem a preferência. Data e hora continua mostrando e editando o relógio global no fuso do sistema, com autorização administrativa; NTP permanece igual.
 
 Perfis de monitores e associações de workspaces são aplicados pela configuração Lua gerada e um reload do Hyprland. A energia dos monitores usa o dispatcher Lua DPMS suportado pelo Hyprland 0.56.2.
+Se `display/config.toml` existir mas não puder ser lido, por exemplo devido a um erro de sintaxe, a página de monitores mostra um aviso e não lista perfis. O ficheiro está em `$XDG_CONFIG_HOME/argvus/data/display/config.toml`. Na próxima vez que a página guardar o estado, o ficheiro danificado é renomeado na mesma pasta para `config.toml.invalid` (depois `config.toml.invalid-2`, `-3` e assim por diante, para que uma cópia anterior nunca seja substituída), e é escrito um novo `config.toml`. Para recuperar os perfis, feche o Control Center, corrija a sintaxe da cópia renomeada e renomeie-a de volta para `config.toml`. Se o `hyprctl` falhar, a página mantém a última lista de monitores e não indica monitores como desligados; uma atualização falhada mostra um erro, e `r` tenta novamente.
+
 
 A potência de renderização da sombra é limitada a 1–4 (padrão 4) para compatibilidade com Hyprland 0.57. Valores antigos acima de 4 são limitados ao carregar a configuração.
 
