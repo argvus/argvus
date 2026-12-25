@@ -29,7 +29,6 @@ use ratatui::{
 };
 use std::{
   fs,
-  os::unix::fs::MetadataExt,
   path::{Path, PathBuf},
   sync::{
     Arc,
@@ -308,6 +307,41 @@ mod tests {
         accent: None,
       }
     );
+    fs::remove_dir_all(directory).unwrap();
+  }
+
+  /// BUG-018: another local user can put anything in the projection directory.
+  /// A FIFO without a writer would block the login screen if it were waited for.
+  #[test]
+  fn public_projection_ignores_links_fifos_and_oversized_files() {
+    let directory = temporary_projection_directory();
+    let uid = current_uid();
+    let projection = directory.join(uid.to_string());
+    let expect_default = |case: &str| {
+      assert_eq!(
+        load_public_theme_projection(&directory, uid).name,
+        DEFAULT_THEME,
+        "{case}"
+      );
+      fs::remove_file(&projection).unwrap();
+    };
+
+    let target = directory.join("target");
+    fs::write(&target, "argvus-light\n").unwrap();
+    std::os::unix::fs::symlink(&target, &projection).unwrap();
+    expect_default("link");
+
+    let created = std::process::Command::new("mkfifo")
+      .arg(&projection)
+      .status()
+      .unwrap();
+    assert!(created.success());
+    expect_default("FIFO");
+
+    // Trimmed, this text is a valid theme: only its size refuses it.
+    fs::write(&projection, format!("argvus-light{}", " ".repeat(4096))).unwrap();
+    expect_default("oversized file");
+
     fs::remove_dir_all(directory).unwrap();
   }
 

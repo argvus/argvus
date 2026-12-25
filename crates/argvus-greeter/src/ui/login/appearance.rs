@@ -1,6 +1,10 @@
 //! Per-user avatar and the public theme projection the greeter reads before login.
 
 use super::*;
+use std::{
+  io::Read,
+  os::unix::fs::{MetadataExt, OpenOptionsExt},
+};
 
 pub(super) fn valid_public_accent(value: &str) -> Option<String> {
   let value = value.trim();
@@ -18,9 +22,31 @@ pub(super) struct PublicThemeProjection {
   pub(super) accent: Option<String>,
 }
 
-pub(super) fn read_owned_regular_file(path: &Path, uid: u32) -> Option<String> {
-  let metadata = fs::symlink_metadata(path).ok()?;
-  (metadata.is_file() && metadata.uid() == uid).then(|| fs::read_to_string(path).ok())?
+/// The largest projection file the greeter reads: one theme ID or one color.
+const MAX_PROJECTION_BYTES: u64 = 256;
+
+/// Reads a short file of the world-writable projection directory, when it is a
+/// regular file that `uid` owns.
+///
+/// Any local user can swap a file there at any time. The checks therefore run
+/// on the open descriptor, the open neither follows a link nor waits for the
+/// writer of a FIFO, and the size of the read is bounded.
+fn read_owned_regular_file(path: &Path, uid: u32) -> Option<String> {
+  let file = fs::OpenOptions::new()
+    .read(true)
+    .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK)
+    .open(path)
+    .ok()?;
+  let metadata = file.metadata().ok()?;
+  if !metadata.is_file() || metadata.uid() != uid {
+    return None;
+  }
+  let mut text = String::new();
+  let read = file
+    .take(MAX_PROJECTION_BYTES + 1)
+    .read_to_string(&mut text)
+    .ok()?;
+  (read as u64 <= MAX_PROJECTION_BYTES).then_some(text)
 }
 
 pub(super) fn load_public_theme_projection(directory: &Path, uid: u32) -> PublicThemeProjection {

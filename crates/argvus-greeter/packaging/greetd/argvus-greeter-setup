@@ -86,7 +86,7 @@ is_supported_theme() {
       esac
       # Drop-in themes are supported when their installed manifest exists. The
       # manifest belongs to the family, so a Spaced variant uses the same one.
-      [ -r "${ARGVUS_SYSTEM_CONFIG:-/usr/share/argvus}/appearance/themes.d/${1%-spaced}/theme.toml" ] && return 0
+      [ -r "${ARGVUS_SYSTEM_CONFIG:-/usr/share/argvus}/themes/${1%-spaced}/theme.toml" ] && return 0
       return 1
       ;;
   esac
