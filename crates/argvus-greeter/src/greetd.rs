@@ -12,7 +12,7 @@ pub(crate) mod fake;
 pub use control::{AttemptControl, AttemptId};
 
 use crate::{
-  handoff::{self, DrmHandoff, WaylandSplash},
+  handoff::{self, DrmHandoff, StartingSplash, WaylandSplash},
   session::Session,
 };
 use argvus_system::monotonic_ns;
@@ -393,16 +393,8 @@ fn start_authenticated_session(
   // are still alive. A Wayland client cannot survive their later DRM
   // handover, but it eliminates the pre-handover empty screen. It only
   // hides the switch, so an authenticated user still logs in without it.
-  let splash = match WaylandSplash::start(theme, accent) {
-    Ok(splash) => {
-      handoff::mark("greeter.splash-ready");
-      Some(splash)
-    }
-    Err(error) => {
-      error!(%error, "could not start the greeter handoff splash; continuing without it");
-      None
-    }
-  };
+  // Its first frame is awaited below, while the DRM surface also starts.
+  let starting_splash = WaylandSplash::spawn(theme, accent);
   // The DRM surface must be listening before the greeter compositor exits,
   // because it waits for that compositor to release DRM master. A session that
   // never asks for the display back starts without it: the output goes dark
@@ -421,6 +413,16 @@ fn start_authenticated_session(
   } else {
     handoff::mark("greeter.handoff-skipped");
     None
+  };
+  let splash = match starting_splash.and_then(StartingSplash::wait_for_frame) {
+    Ok(splash) => {
+      handoff::mark("greeter.splash-ready");
+      Some(splash)
+    }
+    Err(error) => {
+      error!(%error, "could not start the greeter handoff splash; continuing without it");
+      None
+    }
   };
   events.send(Event::SessionStarting);
   Request::StartSession {

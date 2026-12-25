@@ -11,14 +11,16 @@ use anyhow::{Context, bail};
 use std::{
   fs::OpenOptions,
   io::{self, BufRead, BufReader, Read, Write},
-  os::fd::RawFd,
+  os::fd::{AsRawFd, RawFd},
   os::unix::{net::UnixStream, process::CommandExt},
   process::{Child, Command, Stdio},
   time::{Duration, Instant},
 };
 
 const READY_FD: RawFd = 3;
-const READY_TIMEOUT: Duration = Duration::from_secs(8);
+/// How long the login waits for the splash. It normally takes milliseconds and
+/// is only a visual effect, so a stuck one must not hold the login for long.
+const READY_TIMEOUT: Duration = Duration::from_secs(2);
 const DRM_HANDOFF: &str = "/usr/lib/argvus/greeter/handoff";
 const DRM_HANDOFF_SOCKET: &str = "/run/argvus-greeter/handoff.sock";
 const DRM_HANDOFF_SOCKET_TIMEOUT: Duration = Duration::from_secs(2);
@@ -403,21 +405,31 @@ pub struct WaylandSplash {
   child: Child,
 }
 
+/// A splash that has been started and has not shown its first frame yet.
+/// Dropping it stops the process.
+pub struct StartingSplash {
+  splash: WaylandSplash,
+  ready: io::PipeReader,
+}
+
+impl StartingSplash {
+  /// Waits for the first rendered frame.
+  pub fn wait_for_frame(self) -> anyhow::Result<WaylandSplash> {
+    let pid = self.splash.child.id();
+    wait_for_ready(self.ready, pid)?;
+    tracing::info!(pid, "T3 splash-first-frame and splash-ready");
+    Ok(self.splash)
+  }
+}
+
 impl WaylandSplash {
-  /// Starts the session splash and waits for its first rendered frame.
-  pub fn start(theme: &str, accent: Option<&str>) -> anyhow::Result<Self> {
+  /// Starts the session splash without waiting for it, so the DRM handoff
+  /// surface can start at the same time.
+  pub fn spawn(theme: &str, accent: Option<&str>) -> anyhow::Result<StartingSplash> {
     if !std::path::Path::new(DRM_HANDOFF).is_file() {
       bail!("session splash is not installed at {DRM_HANDOFF}");
     }
 
-    let mut pipe = [0; 2];
-    if unsafe { libc::pipe(pipe.as_mut_ptr()) } != 0 {
-      return Err(io::Error::last_os_error()).context("creating splash readiness pipe");
-    }
-    set_close_on_exec(pipe[0])?;
-    set_close_on_exec(pipe[1])?;
-
-    let write_fd = pipe[1];
     tracing::info!("T1 splash-spawn");
     let mut command = Command::new(DRM_HANDOFF);
     command.args([
@@ -434,32 +446,38 @@ impl WaylandSplash {
       .stdin(Stdio::null())
       .stdout(Stdio::null())
       .stderr(Stdio::null());
-    // SAFETY: pre_exec runs between fork and exec. It only duplicates the
-    // already-created readiness descriptor and closes the inherited copies.
+    Self::spawn_command(command)
+  }
+
+  /// Runs `command` with the readiness pipe on `READY_FD`.
+  fn spawn_command(mut command: Command) -> anyhow::Result<StartingSplash> {
+    // Both ends close on exec; the child gets a copy of the writer.
+    let (ready, writer) = io::pipe().context("creating splash readiness pipe")?;
+    let write_fd = writer.as_raw_fd();
+    // SAFETY: pre_exec runs between fork and exec. It only makes the
+    // already-created readiness descriptor available as READY_FD, with
+    // async-signal-safe calls.
     unsafe {
       command.pre_exec(move || {
-        if libc::dup2(write_fd, READY_FD) < 0 {
+        // dup2 clears close-on-exec on the copy, but does nothing at all when
+        // the pipe already got that number.
+        let result = if write_fd == READY_FD {
+          libc::fcntl(READY_FD, libc::F_SETFD, 0)
+        } else {
+          libc::dup2(write_fd, READY_FD)
+        };
+        if result < 0 {
           return Err(io::Error::last_os_error());
-        }
-        if write_fd != READY_FD {
-          libc::close(write_fd);
         }
         Ok(())
       });
     }
     let child = command.spawn().context("starting the session splash")?;
-    unsafe {
-      libc::close(pipe[1]);
-    }
-
-    if let Err(error) = wait_for_ready(pipe[0], child.id()) {
-      let mut child = child;
-      let _ = child.kill();
-      let _ = child.wait();
-      return Err(error);
-    }
-    tracing::info!(pid = child.id(), "T3 splash-first-frame and splash-ready");
-    Ok(Self { child })
+    // `writer` closes here, so the pipe ends when the child does.
+    Ok(StartingSplash {
+      splash: Self { child },
+      ready,
+    })
   }
 
   /// Disarms child cleanup after the greeter has handed the compositor off.
@@ -572,46 +590,26 @@ impl Drop for DrmHandoff {
   }
 }
 
-fn set_close_on_exec(fd: RawFd) -> io::Result<()> {
-  let flags = unsafe { libc::fcntl(fd, libc::F_GETFD) };
-  if flags < 0 {
-    return Err(io::Error::last_os_error());
-  }
-  if unsafe { libc::fcntl(fd, libc::F_SETFD, flags | libc::FD_CLOEXEC) } < 0 {
-    return Err(io::Error::last_os_error());
-  }
-  Ok(())
-}
-
-fn wait_for_ready(fd: RawFd, pid: u32) -> anyhow::Result<()> {
+fn wait_for_ready(mut pipe: io::PipeReader, pid: u32) -> anyhow::Result<()> {
   let mut pollfd = libc::pollfd {
-    fd,
+    fd: pipe.as_raw_fd(),
     events: libc::POLLIN,
     revents: 0,
   };
   let timeout = READY_TIMEOUT.as_millis().min(i32::MAX as u128) as i32;
   let result = unsafe { libc::poll(&mut pollfd, 1, timeout) };
   if result <= 0 || pollfd.revents & libc::POLLIN == 0 {
-    unsafe { libc::close(fd) };
     bail!("session splash did not report a rendered frame (pid {pid})");
   }
-  let mut file = unsafe { std::fs::File::from_raw_fd(fd) };
-  let mut ready = Vec::with_capacity(6);
-  while ready.len() < 6 {
-    let mut byte = [0_u8; 1];
-    let bytes = file.read(&mut byte).context("reading splash readiness")?;
-    if bytes == 0 {
-      break;
-    }
-    ready.push(byte[0]);
-  }
-  if ready.as_slice() != b"READY\n" {
+  let mut ready = [0; 6];
+  pipe
+    .read_exact(&mut ready)
+    .context("reading splash readiness")?;
+  if &ready != b"READY\n" {
     bail!("session splash returned an invalid readiness marker");
   }
   Ok(())
 }
-
-use std::os::fd::FromRawFd;
 
 #[cfg(test)]
 mod tests {
@@ -643,6 +641,38 @@ mod tests {
       Some(libc::ECHILD)
     );
     std::fs::remove_dir_all(directory).unwrap();
+  }
+
+  #[test]
+  fn only_the_readiness_marker_counts_as_a_first_frame() {
+    let ready = |sent: &[u8]| {
+      let (reader, mut writer) = io::pipe().unwrap();
+      writer.write_all(sent).unwrap();
+      drop(writer);
+      wait_for_ready(reader, 0)
+    };
+    assert!(ready(b"READY\n").is_ok());
+    assert!(ready(b"NOPE!\n").is_err());
+    // The splash ended before its first frame.
+    assert!(ready(b"").is_err());
+    assert!(ready(b"READ").is_err());
+  }
+
+  #[test]
+  fn perf_003_the_splash_starts_before_its_first_frame_is_awaited() {
+    let run = |script: &str| {
+      let mut command = Command::new("/bin/sh");
+      command.args(["-c", script]);
+      WaylandSplash::spawn_command(command).unwrap()
+    };
+    let started = Instant::now();
+    let splash = run("sleep 0.5; printf 'READY\\n' >&3; exec sleep 60");
+    assert!(started.elapsed() < Duration::from_millis(400));
+    assert!(splash.wait_for_frame().is_ok());
+    // A splash that ends early fails at once instead of using the timeout.
+    let started = Instant::now();
+    assert!(run("exit 1").wait_for_frame().is_err());
+    assert!(started.elapsed() < READY_TIMEOUT);
   }
 
   #[test]
