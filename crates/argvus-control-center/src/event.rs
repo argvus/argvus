@@ -5,6 +5,25 @@ use crossterm::event::{
 
 use crate::app::{App, Route};
 
+/// Events that only move the cursor or the pointer, so that several of them
+/// can be handled before the next drawing.
+pub fn is_movement(event: &Event) -> bool {
+  match event {
+    Event::Key(key) => {
+      key.modifiers.is_empty()
+        && matches!(
+          key.code,
+          KeyCode::Up | KeyCode::Down | KeyCode::PageUp | KeyCode::PageDown
+        )
+    }
+    Event::Mouse(mouse) => matches!(
+      mouse.kind,
+      MouseEventKind::ScrollUp | MouseEventKind::ScrollDown | MouseEventKind::Moved
+    ),
+    _ => false,
+  }
+}
+
 pub fn handle(app: &mut App, event: Event) {
   if app.quit_confirm.is_some() && handle_quit_confirm(app, &event) {
     return;

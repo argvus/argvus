@@ -1,10 +1,16 @@
 //! Executable entry point and terminal lifecycle.
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use anyhow::Result;
 use argvus_control_center::app::App;
 use argvus_control_center::{cli, event, ui};
 use argvus_tui::terminal::{TerminalGuard, install_panic_hook};
+
+/// Time between two checks of a request made by another window.
+const LAUNCHER_CHECK: Duration = Duration::from_millis(250);
+
+/// Most movements handled before a drawing.
+const MAX_MOVEMENTS: usize = 64;
 
 /// Polls one domain when its feature is compiled in and folds its change flag
 /// into `$dirty`. The `cfg` is evaluated where the macro is expanded.
@@ -92,10 +98,15 @@ fn main() -> Result<()> {
   }
   let mut terminal = TerminalGuard::new()?;
   let mut dirty = true;
+  let mut launcher_checked = Instant::now();
+  let mut next_event = None;
   while !app.quit {
     dirty |= app.poll_welcome_request();
     dirty |= app.launcher.poll();
-    dirty |= app.poll_launcher_request();
+    if launcher_checked.elapsed() >= LAUNCHER_CHECK {
+      launcher_checked = Instant::now();
+      dirty |= app.poll_launcher_request();
+    }
     app.load_open_page();
     #[cfg(feature = "audio")]
     if app.route != argvus_control_center::app::Route::Audio {
@@ -109,9 +120,30 @@ fn main() -> Result<()> {
       argvus_tui::announcements::finish();
       dirty = false;
     }
-    if crossterm::event::poll(Duration::from_millis(100))? {
-      event::handle(&mut app, crossterm::event::read()?);
+    if next_event.is_none() && crossterm::event::poll(Duration::from_millis(100))? {
+      next_event = Some(crossterm::event::read()?);
+    }
+    if let Some(first) = next_event.take() {
+      let mut repeats = event::is_movement(&first);
+      event::handle(&mut app, first);
       dirty = true;
+      // Fast scrolling queues many events: handle them before drawing. Any
+      // other event waits for the drawing, since it may depend on it.
+      let mut handled = 1;
+      while repeats
+        && handled < MAX_MOVEMENTS
+        && !app.quit
+        && crossterm::event::poll(Duration::ZERO)?
+      {
+        let event = crossterm::event::read()?;
+        repeats = event::is_movement(&event);
+        if repeats {
+          event::handle(&mut app, event);
+          handled += 1;
+        } else {
+          next_event = Some(event);
+        }
+      }
     }
     #[cfg(feature = "system")]
     if app.poll_search_accounts() {

@@ -333,6 +333,7 @@ pub struct App {
   /// The palette identity `theme` was loaded from, and when it was last read.
   theme_stamp: argvus_theme::loader::ThemeStamp,
   theme_checked: Instant,
+  assistive_checked: Instant,
 }
 
 impl App {
@@ -537,6 +538,7 @@ impl App {
       search_cursor_last_blink: Instant::now(),
       theme_stamp: Theme::active_stamp(),
       theme_checked: Instant::now(),
+      assistive_checked: Instant::now(),
       jobs: JobManager::default(),
     };
     match initial {
@@ -582,6 +584,10 @@ impl App {
   }
 
   pub fn poll_assistive(&mut self) -> bool {
+    if self.assistive_checked.elapsed() < Duration::from_secs(1) {
+      return self.assistive.poll(self.lang);
+    }
+    self.assistive_checked = Instant::now();
     let installed = argvus_config_core::keybindings::assistive_tools_available();
     let listed = self
       .search_registry

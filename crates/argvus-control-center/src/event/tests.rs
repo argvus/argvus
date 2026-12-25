@@ -797,3 +797,20 @@ fn shortcuts_filter_survives_global_search_by_mouse() {
   assert!(!app.search_active);
   assert_eq!(app.settings.search, "/");
 }
+
+#[test]
+fn only_movements_are_handled_before_a_drawing() {
+  for code in [
+    KeyCode::Up,
+    KeyCode::Down,
+    KeyCode::PageUp,
+    KeyCode::PageDown,
+  ] {
+    assert!(is_movement(&press(code)));
+  }
+  for code in [KeyCode::Enter, KeyCode::Esc, KeyCode::Char('j')] {
+    assert!(!is_movement(&press(code)));
+  }
+  assert!(!is_movement(&Event::Paste("text".into())));
+  assert!(!is_movement(&Event::Resize(80, 24)));
+}
