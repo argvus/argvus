@@ -3,7 +3,7 @@ use crate::model::*;
 use argvus_control_center_core::{
   capabilities::{Capabilities, resolve_executable},
   pacman_conf::{self, KeyInfo, PACMAN_CONF, Repository},
-  process::{ProcessError, ProcessRequest, ProcessRunner},
+  process::{ProcessError, ProcessOutput, ProcessRequest, ProcessRunner},
   sanitize::terminal_text,
 };
 use std::{
@@ -80,9 +80,26 @@ impl<R: ProcessRunner> PackageBackend<R> {
     }
   }
   fn run(&self, args: &[&str]) -> Result<String, PackageError> {
-    self.run_with_limit(args, None)
+    Self::successful_text(&self.pacman_output(args, None)?)
   }
-  fn run_with_limit(&self, args: &[&str], limit: Option<usize>) -> Result<String, PackageError> {
+  /// Runs a query whose matches may be none (`-Qu`, `-Qm`, `-Qdtq`, `-Ss`).
+  /// pacman then exits with 1 and prints nothing, which is an empty list
+  /// rather than a failure.
+  fn run_query(&self, args: &[&str], limit: Option<usize>) -> Result<String, PackageError> {
+    let output = self.pacman_output(args, limit)?;
+    if output.status == Some(1)
+      && output.stdout.trim_ascii().is_empty()
+      && output.stderr.trim_ascii().is_empty()
+    {
+      return Ok(String::new());
+    }
+    Self::successful_text(&output)
+  }
+  fn pacman_output(
+    &self,
+    args: &[&str],
+    limit: Option<usize>,
+  ) -> Result<ProcessOutput, PackageError> {
     if !self.capabilities.has_pacman {
       return Err(PackageError::BackendUnavailable);
     }
@@ -95,16 +112,20 @@ impl<R: ProcessRunner> PackageBackend<R> {
     } else {
       req
     };
-    let o = self.runner.run(&req)?;
-    if o.timed_out {
+    let output = self.runner.run(&req)?;
+    if output.timed_out {
       return Err(PackageError::Command("timeout".into()));
     }
-    if o.status != Some(0) {
+    Ok(output)
+  }
+  /// The printed text of `output`, or its error message when it failed.
+  fn successful_text(output: &ProcessOutput) -> Result<String, PackageError> {
+    if output.status != Some(0) {
       return Err(PackageError::Command(terminal_text(
-        &String::from_utf8_lossy(&o.stderr),
+        &String::from_utf8_lossy(&output.stderr),
       )));
     }
-    Ok(terminal_text(&String::from_utf8_lossy(&o.stdout)))
+    Ok(terminal_text(&String::from_utf8_lossy(&output.stdout)))
   }
   /// Runs a `--print` transaction plan. pacman answers in English
   /// (`LC_ALL=C`) so its failures can be classified, as
@@ -235,13 +256,9 @@ impl<R: ProcessRunner> PackageBackend<R> {
     Ok(packages)
   }
   /// Installed packages that no sync repository provides (`pacman -Qm`),
-  /// usually built from the AUR. pacman exits with 1 and prints nothing when
-  /// there is none, which is an empty list rather than a failure.
+  /// usually built from the AUR.
   pub fn foreign(&self) -> Result<Vec<Package>, PackageError> {
-    let text = match self.run(&["-Qm"]) {
-      Err(PackageError::Command(message)) if message.trim().is_empty() => String::new(),
-      result => result?,
-    };
+    let text = self.run_query(&["-Qm"], None)?;
     let mut packages = parse_installed(&text);
     for package in &mut packages {
       package.foreign = true;
@@ -270,7 +287,7 @@ impl<R: ProcessRunner> PackageBackend<R> {
     }
   }
   pub fn updates(&self) -> Result<Vec<Update>, PackageError> {
-    let text = self.run_with_limit(&["-Qu"], Some(1024 * 1024))?;
+    let text = self.run_query(&["-Qu"], Some(1024 * 1024))?;
     Ok(parse_updates(&text))
   }
   /// Checks official updates against a separate sync database, like the
@@ -316,7 +333,7 @@ impl<R: ProcessRunner> PackageBackend<R> {
   }
   pub fn search(&self, query: &str) -> Result<Vec<Package>, PackageError> {
     validate_search(query)?;
-    let text = self.run(&["-Ss", query])?;
+    let text = self.run_query(&["-Ss", query], None)?;
     Ok(parse_search(&text))
   }
   pub fn details(&self, name: &str) -> Result<PackageDetails, PackageError> {
@@ -328,7 +345,7 @@ impl<R: ProcessRunner> PackageBackend<R> {
       .ok_or_else(|| PackageError::Command("package metadata was incomplete".into()))
   }
   pub fn orphans(&self) -> Result<Vec<Package>, PackageError> {
-    let text = self.run(&["-Qdtq"])?;
+    let text = self.run_query(&["-Qdtq"], None)?;
     Ok(
       text
         .lines()

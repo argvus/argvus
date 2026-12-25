@@ -1,5 +1,5 @@
 use super::*;
-use argvus_control_center_core::process::{ProcessOutput, ProcessRequest};
+use argvus_control_center_core::process::ProcessRequest;
 use std::sync::Mutex;
 
 #[derive(Default)]
@@ -211,6 +211,39 @@ fn foreign_lists_the_packages_outside_the_repositories() {
   assert_eq!(backend.runner.requests.lock().unwrap()[0].args, ["-Qm"]);
   let none = PackageBackend::new(ScriptedRunner::new("", 1), pacman_capabilities());
   assert!(none.foreign().unwrap().is_empty());
+}
+
+#[test]
+fn queries_without_matches_are_empty_lists_instead_of_errors() {
+  let none = || PackageBackend::new(ScriptedRunner::new("", 1), pacman_capabilities());
+  assert!(none().updates().unwrap().is_empty());
+  assert!(none().search("no-such-package").unwrap().is_empty());
+  assert!(none().orphans().unwrap().is_empty());
+}
+
+#[test]
+fn queries_that_really_fail_are_still_reported() {
+  fn assert_reported<T: std::fmt::Debug>(result: Result<T, PackageError>) {
+    let message = result.unwrap_err().to_string();
+    assert!(message.contains("could not open database"), "{message}");
+  }
+  let broken = || {
+    PackageBackend::new(
+      ScriptedRunner::failing("error: could not open database\n", ""),
+      pacman_capabilities(),
+    )
+  };
+  assert_reported(broken().updates());
+  assert_reported(broken().search("zsh"));
+  assert_reported(broken().orphans());
+  assert_reported(broken().foreign());
+
+  // Only status 1 means "no match": any other silent failure is an error.
+  let crashed = || PackageBackend::new(ScriptedRunner::new("", 255), pacman_capabilities());
+  assert!(crashed().updates().is_err());
+  assert!(crashed().search("zsh").is_err());
+  assert!(crashed().orphans().is_err());
+  assert!(crashed().foreign().is_err());
 }
 
 /// pacman's stderr when a removal would break installed packages.
