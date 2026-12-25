@@ -6,6 +6,9 @@ use crossterm::event::{
 use crate::app::{App, Route};
 
 pub fn handle(app: &mut App, event: Event) {
+  if app.quit_confirm.is_some() && handle_quit_confirm(app, &event) {
+    return;
+  }
   // Terminal input takes precedence over global quit/help and onboarding keys.
   #[cfg(feature = "packages")]
   if app.route == Route::Packages
@@ -101,6 +104,30 @@ pub fn handle(app: &mut App, event: Event) {
   if app.welcome.active && app.route == Route::Home {
     app.route = Route::Welcome;
   }
+}
+
+/// Events while the application asks about a running operation. Returns whether
+/// the event was used.
+fn handle_quit_confirm(app: &mut App, event: &Event) -> bool {
+  if !app.has_pending_action() {
+    // The operation has just finished: a key meant for the question must not
+    // reach the page behind it, but another exit request leaves now.
+    app.quit_confirm = None;
+    return matches!(event, Event::Key(key) if !is_quit_key(key));
+  }
+  match event {
+    Event::Resize(..) => false,
+    Event::Key(key) if key.kind == KeyEventKind::Press && !is_quit_key(key) => {
+      app.quit_confirm_key(key.code)
+    }
+    _ => true,
+  }
+}
+
+fn is_quit_key(key: &KeyEvent) -> bool {
+  key.code == KeyCode::Char('q')
+    || (key.code == KeyCode::Char('c')
+      && key.modifiers.difference(KeyModifiers::SHIFT) == KeyModifiers::CONTROL)
 }
 
 fn handle_inner(app: &mut App, event: Event) {

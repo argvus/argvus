@@ -272,6 +272,8 @@ pub struct App {
   pub quit: bool,
   /// An exit request was refused while an operation still needed its result.
   pub quit_blocked: bool,
+  /// The open question about leaving while an operation is still running.
+  pub quit_confirm: Option<argvus_tui::confirm::ConfirmState>,
   /// Current dimensions used by responsive layouts.
   pub search_area: ratatui::layout::Rect,
   pub width: u16,
@@ -483,6 +485,7 @@ impl App {
       help: false,
       quit: false,
       quit_blocked: false,
+      quit_confirm: None,
       welcome: crate::welcome::Welcome::with_bluetooth(capabilities.has_bluetooth),
       search_area: Default::default(),
       width: 80,
@@ -698,6 +701,42 @@ impl App {
   pub fn request_quit(&mut self) {
     self.quit_blocked = self.has_pending_action();
     self.quit = !self.quit_blocked;
+    if self.quit_blocked && self.can_leave_pending_action() {
+      self.quit_confirm.get_or_insert_default();
+    }
+  }
+
+  /// Whether a stuck operation may be abandoned. Not a package transaction,
+  /// which ends with the window that shows it and has its own Ctrl+C, nor a
+  /// display change, which undoes itself in seconds if it is not confirmed.
+  fn can_leave_pending_action(&self) -> bool {
+    #[cfg(feature = "packages")]
+    if self.packages.has_pending_action() {
+      return false;
+    }
+    #[cfg(feature = "displays")]
+    if self.displays.has_pending_action() {
+      return false;
+    }
+    true
+  }
+
+  /// A key while the application asks whether to leave a running operation.
+  /// Returns whether the key was used.
+  pub fn quit_confirm_key(&mut self, key: crossterm::event::KeyCode) -> bool {
+    use argvus_tui::confirm::ConfirmOutcome;
+    let Some(state) = &mut self.quit_confirm else {
+      return false;
+    };
+    match state.handle(key) {
+      ConfirmOutcome::Confirmed => self.quit = true,
+      ConfirmOutcome::Cancelled => {
+        self.quit_confirm = None;
+        self.quit_blocked = false;
+      }
+      ConfirmOutcome::Pending => {}
+    }
+    true
   }
 
   /// Whether the active page is typing into a text field, a search or a list

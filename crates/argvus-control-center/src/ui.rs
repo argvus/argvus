@@ -3,6 +3,7 @@ use argvus_control_center_core::config::AppConfig;
 use argvus_control_center_core::navigation::HomeCardId;
 use argvus_i18n::tr;
 use argvus_tui::chrome::{draw_help, draw_too_small};
+use argvus_tui::confirm::{ConfirmDialog, draw_confirm};
 use argvus_tui::screen::{self, Screen};
 use argvus_tui::scroll::thumb_position;
 use argvus_tui::text::ellipsize;
@@ -68,7 +69,19 @@ fn draw_content(app: &mut App, frame: &mut Frame) {
       &app.help_lines(),
     );
   }
-  if app.quit_blocked && app.has_pending_action() {
+  if let Some(state) = &app.quit_confirm
+    && app.has_pending_action()
+  {
+    let dialog = ConfirmDialog {
+      title: tr(app.lang, "control_center.quit_force_title"),
+      message: tr(app.lang, "control_center.quit_force_message"),
+      confirm: tr(app.lang, "control_center.quit_force_confirm"),
+      cancel: tr(app.lang, "control_center.cancel"),
+      danger: true,
+      deadline: None,
+    };
+    draw_confirm(frame, area, &app.theme, dialog, state);
+  } else if app.quit_blocked && app.has_pending_action() {
     frame.render_widget(
       Paragraph::new(tr(app.lang, "control_center.quit_operation_pending")).style(
         Style::default()

@@ -535,6 +535,31 @@ fn quit_waits_for_an_action_even_after_leaving_its_page() {
   }
 }
 
+#[cfg(feature = "bluetooth")]
+#[test]
+fn a_stuck_operation_can_be_left_only_after_confirming() {
+  let blocked = || {
+    let mut app = App::new(InitialRoute::Home);
+    app.bluetooth.page = argvus_control_center_bluetooth::BluetoothPage::State;
+    app.bluetooth.handle(KeyCode::Tab);
+    app.bluetooth.handle(KeyCode::Enter);
+    handle(&mut app, press(KeyCode::Char('q')));
+    assert!(!app.quit && app.quit_confirm.is_some());
+    app
+  };
+  // The page is never polled, so the operation stays pending.
+  let mut app = blocked();
+  handle(&mut app, press(KeyCode::Char('q')));
+  assert!(!app.quit, "asking again does not confirm");
+  handle(&mut app, press(KeyCode::Enter));
+  assert!(!app.quit, "the question starts on Cancel");
+  assert!(app.quit_confirm.is_none());
+
+  let mut app = blocked();
+  handle(&mut app, press(KeyCode::Char('y')));
+  assert!(app.quit);
+}
+
 #[cfg(feature = "network")]
 #[test]
 fn read_only_refresh_does_not_prevent_exit() {
@@ -546,7 +571,7 @@ fn read_only_refresh_does_not_prevent_exit() {
 
 #[cfg(feature = "bluetooth")]
 #[test]
-fn blocked_exit_renders_a_translated_notice_in_both_languages() {
+fn blocked_exit_renders_a_translated_question_in_both_languages() {
   use argvus_i18n::{Lang, tr};
   use ratatui::{Terminal, backend::TestBackend};
   for lang in [Lang::for_locale("en-US"), Lang::for_locale("pt-BR")] {
@@ -567,9 +592,11 @@ fn blocked_exit_renders_a_translated_notice_in_both_languages() {
       .iter()
       .map(|cell| cell.symbol())
       .collect();
-    let notice = tr(lang, "control_center.quit_operation_pending");
-    assert!(!notice.starts_with("control_center."));
-    assert!(text.contains(notice), "{text}");
+    for key in ["quit_force_title", "quit_force_confirm", "cancel"] {
+      let label = tr(lang, &format!("control_center.{key}"));
+      assert!(!label.starts_with("control_center."));
+      assert!(text.contains(label), "{label}: {text}");
+    }
   }
 }
 
