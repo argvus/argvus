@@ -397,6 +397,53 @@ fn sending_without_a_running_surface_succeeds() {
 }
 
 #[test]
+fn bug_002_the_surface_gives_the_display_up_when_no_session_asks_for_it() {
+  let directory = test_directory("release-timeout");
+  let listener = prepare_socket(&directory.join("handoff.sock")).unwrap();
+  let mut palette = Palette::new("argvus-dark", None);
+  let mut frames = 0;
+  let started = Instant::now();
+  let result = wait_for_release(
+    &listener,
+    &mut palette,
+    ClientPolicy::current(None),
+    Duration::from_millis(100),
+    |_, _| frames += 1,
+  );
+  assert_eq!(result.unwrap_err().kind(), io::ErrorKind::TimedOut);
+  assert!(started.elapsed() >= Duration::from_millis(100));
+  assert!(frames > 1, "the spinner stopped while waiting");
+  let _ = fs::remove_dir_all(&directory);
+}
+
+#[test]
+fn the_release_connection_is_returned_after_other_commands() {
+  let directory = test_directory("release-wait");
+  let socket = directory.join("handoff.sock");
+  let listener = prepare_socket(&socket).unwrap();
+  let client = thread::spawn(move || {
+    send_command(&socket, "theme=tokyo-night").unwrap();
+    send_command(&socket, "release")
+  });
+  let mut palette = Palette::new("argvus-dark", None);
+  let mut theme_changes = 0;
+  let mut stream = wait_for_release(
+    &listener,
+    &mut palette,
+    ClientPolicy::current(None),
+    Duration::from_secs(5),
+    |_, changed| theme_changes += usize::from(changed),
+  )
+  .unwrap();
+  // The caller answers only after it dropped DRM master.
+  stream.write_all(b"released\n").unwrap();
+  assert!(client.join().unwrap().is_ok());
+  assert_eq!(palette.background, 0x1a1b26);
+  assert!(theme_changes <= 1);
+  let _ = fs::remove_dir_all(&directory);
+}
+
+#[test]
 fn release_is_acknowledged_by_the_surface() {
   let directory = test_directory("release");
   let (socket, server) = serve_once(&directory, "argvus-dark");

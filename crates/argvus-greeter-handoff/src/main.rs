@@ -46,6 +46,9 @@ const TIMING_LOG: &str = "/run/argvus-greeter/timing.log";
 const DEFAULT_THEME: &str = "argvus-dark";
 /// How often the surface redraws the spinner and checks for commands.
 const POLL_DELAY: Duration = Duration::from_millis(10);
+/// How long the surface owns the display without a `release`. A session that
+/// fails before asking for it must not keep every other compositor out.
+const RELEASE_TIMEOUT: Duration = Duration::from_secs(15);
 /// How long the last frame stays on screen after a release while the user
 /// compositor takes over the output.
 const REPLACEMENT_TIMEOUT: Duration = Duration::from_secs(10);
@@ -292,27 +295,54 @@ fn run_surface(
   // The greeter compositor's cursor stays on its plane until that compositor
   // exits; the surface shows no cursor.
   unsafe { drmModeSetCursor(fd, crtc_id, 0, 0, 0) };
-  loop {
-    while let Ok((stream, _)) = listener.accept() {
-      let previous = *palette;
-      match handle_command(stream, palette, policy) {
-        Ok(Some(stream)) => {
-          mark("handoff.release-received");
-          return Ok(Released {
-            stream,
-            buffer,
-            crtc_id,
-          });
-        }
-        Ok(None) => {}
-        // A client that disconnects early or sends garbage must not end the surface.
-        Err(_) => {}
-      }
-      if *palette != previous {
+  let stream = wait_for_release(
+    listener,
+    palette,
+    policy,
+    RELEASE_TIMEOUT,
+    |palette, theme_changed| {
+      if theme_changed {
         draw_background(&mut buffer, palette);
       }
+      draw_spinner(&mut buffer, palette, &spinner::frame(monotonic_millis()));
+    },
+  )?;
+  Ok(Released {
+    stream,
+    buffer,
+    crtc_id,
+  })
+}
+
+/// Serves clients until one asks for the display and returns its connection,
+/// still to be answered. Fails with `TimedOut` when nobody asks in `timeout`.
+///
+/// `draw` runs once per poll with the palette and whether a client changed it.
+fn wait_for_release(
+  listener: &UnixListener,
+  palette: &mut Palette,
+  policy: ClientPolicy,
+  timeout: Duration,
+  mut draw: impl FnMut(&Palette, bool),
+) -> io::Result<UnixStream> {
+  let deadline = Instant::now() + timeout;
+  loop {
+    let previous = *palette;
+    while let Ok((stream, _)) = listener.accept() {
+      // A client that disconnects early or sends garbage must not end the surface.
+      if let Ok(Some(stream)) = handle_command(stream, palette, policy) {
+        mark("handoff.release-received");
+        return Ok(stream);
+      }
     }
-    draw_spinner(&mut buffer, palette, &spinner::frame(monotonic_millis()));
+    if Instant::now() >= deadline {
+      mark("handoff.release-timeout");
+      return Err(io::Error::new(
+        io::ErrorKind::TimedOut,
+        "no session asked for the display",
+      ));
+    }
+    draw(palette, *palette != previous);
     thread::sleep(POLL_DELAY);
   }
 }
