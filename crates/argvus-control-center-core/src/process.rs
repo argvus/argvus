@@ -195,6 +195,16 @@ struct LiveBuffer {
   text: String,
 }
 
+/// Part of a [`LiveProcess`] output that is on the screen.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct LiveWindow {
+  pub text: String,
+  /// Rows of the first line of `text` that are above the screen.
+  pub skip: u16,
+  /// Rows of the whole output.
+  pub total: usize,
+}
+
 impl LiveProcess {
   pub fn new() -> Self {
     Self::default()
@@ -240,6 +250,54 @@ impl LiveProcess {
       .lock()
       .map(|buffer| buffer.text.clone())
       .unwrap_or_default()
+  }
+
+  /// Number of lines received. It only grows, so an unchanged value means that
+  /// there is nothing new to draw.
+  pub fn line_count(&self) -> usize {
+    self
+      .inner
+      .lines
+      .lock()
+      .map(|buffer| buffer.lines.len())
+      .unwrap_or_default()
+  }
+
+  /// Screen rows of the whole output; `rows_of` gives those of one line.
+  pub fn rows(&self, rows_of: impl Fn(&str) -> usize) -> usize {
+    self
+      .inner
+      .lines
+      .lock()
+      .map(|buffer| buffer.lines.iter().map(|line| rows_of(line)).sum())
+      .unwrap_or_default()
+  }
+
+  /// Copies only the lines that fill `height` rows after the first `scroll`.
+  pub fn window(
+    &self,
+    rows_of: impl Fn(&str) -> usize,
+    scroll: usize,
+    height: usize,
+  ) -> LiveWindow {
+    let mut window = LiveWindow::default();
+    let Ok(buffer) = self.inner.lines.lock() else {
+      return window;
+    };
+    for line in &buffer.lines {
+      let start = window.total;
+      window.total += rows_of(line);
+      if window.total <= scroll || start >= scroll.saturating_add(height) {
+        continue;
+      }
+      if window.text.is_empty() {
+        window.skip = u16::try_from(scroll.saturating_sub(start)).unwrap_or(u16::MAX);
+      } else {
+        window.text.push('\n');
+      }
+      window.text.push_str(line);
+    }
+    window
   }
 
   /// Copies only complete lines appended after the caller's cursor.
@@ -294,36 +352,9 @@ pub struct SystemProcessRunner;
 
 impl ProcessRunner for SystemProcessRunner {
   fn run(&self, request: &ProcessRequest) -> Result<ProcessOutput, ProcessError> {
-    let _measurement = ProcessMeasurement::new(request);
-    if request.program.trim().is_empty() {
-      return Err(ProcessError::EmptyProgram);
-    }
-    let mut child = command(&request.program)
-      .process_group(0)
-      .args(&request.args)
-      .envs(request.env.iter().map(|(name, value)| (name, value)))
-      .stdin(stdin_mode(request))
-      .stdout(Stdio::piped())
-      .stderr(Stdio::piped())
-      .spawn()
-      .map_err(ProcessError::Io)?;
-    feed_stdin(&mut child, request);
-    let stdout = child
-      .stdout
-      .take()
-      .ok_or_else(|| ProcessError::Io(io::Error::other("stdout was not captured")))?;
-    let stderr = child
-      .stderr
-      .take()
-      .ok_or_else(|| ProcessError::Io(io::Error::other("stderr was not captured")))?;
-    // Drain both pipes on dedicated threads so commands with large output
-    // (e.g. `pacman -Sl`, which emits hundreds of KB) do not fill the pipe
-    // buffer while the parent polls `try_wait`, which would block the child
-    // until the timeout kills it.
     let limit = request.output_limit;
-    let stdout_reader = std::thread::spawn(move || read_pipe(stdout, limit));
-    let stderr_reader = std::thread::spawn(move || read_pipe(stderr, limit));
-    supervise(child, stdout_reader, stderr_reader, request.timeout)
+    let reader = move |pipe: Pipe| read_pipe(pipe, limit);
+    run_with_readers(request, reader, reader)
   }
 
   fn run_live(
@@ -331,41 +362,55 @@ impl ProcessRunner for SystemProcessRunner {
     request: &ProcessRequest,
     live: &LiveProcess,
   ) -> Result<ProcessOutput, ProcessError> {
-    let _measurement = ProcessMeasurement::new(request);
-    if request.program.trim().is_empty() {
-      return Err(ProcessError::EmptyProgram);
-    }
-    let mut child = command(&request.program)
-      .process_group(0)
-      .args(&request.args)
-      .envs(request.env.iter().map(|(name, value)| (name, value)))
-      .stdin(stdin_mode(request))
-      .stdout(Stdio::piped())
-      .stderr(Stdio::piped())
-      .spawn()
-      .map_err(ProcessError::Io)?;
-    feed_stdin(&mut child, request);
-    let stdout = child
-      .stdout
-      .take()
-      .ok_or_else(|| ProcessError::Io(io::Error::other("stdout was not captured")))?;
-    let stderr = child
-      .stderr
-      .take()
-      .ok_or_else(|| ProcessError::Io(io::Error::other("stderr was not captured")))?;
     let limit = request.output_limit.unwrap_or(LIVE_CAPTURE_BYTES);
-    let live_stdout = live.clone();
-    let stdout_reader = std::thread::spawn(move || {
-      read_pipe_live_limited(BufReader::new(stdout), &live_stdout, limit)
-    });
-    let live_stderr = live.clone();
-    let stderr_reader = std::thread::spawn(move || {
-      read_pipe_live_limited(BufReader::new(stderr), &live_stderr, limit)
-    });
-    let output = supervise(child, stdout_reader, stderr_reader, request.timeout);
+    let reader = |live: LiveProcess| {
+      move |pipe: Pipe| read_pipe_live_limited(BufReader::new(pipe), &live, limit)
+    };
+    let output = run_with_readers(request, reader(live.clone()), reader(live.clone()));
+    // Also when the program could not start: nothing else will arrive.
     live.finish();
     output
   }
+}
+
+type Pipe = Box<dyn io::Read + Send>;
+
+/// Starts the program and reads each pipe with the function given for it.
+fn run_with_readers(
+  request: &ProcessRequest,
+  read_stdout: impl FnOnce(Pipe) -> (Vec<u8>, bool) + Send + 'static,
+  read_stderr: impl FnOnce(Pipe) -> (Vec<u8>, bool) + Send + 'static,
+) -> Result<ProcessOutput, ProcessError> {
+  let _measurement = ProcessMeasurement::new(request);
+  if request.program.trim().is_empty() {
+    return Err(ProcessError::EmptyProgram);
+  }
+  let mut child = command(&request.program)
+    .process_group(0)
+    .args(&request.args)
+    .envs(request.env.iter().map(|(name, value)| (name, value)))
+    .stdin(stdin_mode(request))
+    .stdout(Stdio::piped())
+    .stderr(Stdio::piped())
+    .spawn()
+    .map_err(ProcessError::Io)?;
+  feed_stdin(&mut child, request);
+  let missing = |name: &str| ProcessError::Io(io::Error::other(format!("{name} was not captured")));
+  let stdout = child.stdout.take().ok_or_else(|| missing("stdout"))?;
+  let stderr = child.stderr.take().ok_or_else(|| missing("stderr"))?;
+  // Drain both pipes on dedicated threads so commands with large output
+  // (e.g. `pacman -Sl`, which emits hundreds of KB) do not fill the pipe
+  // buffer while the parent polls `try_wait`, which would block the child
+  // until the timeout kills it.
+  let stdout_reader = thread::spawn(move || read_stdout(Box::new(stdout)));
+  let stderr_reader = thread::spawn(move || read_stderr(Box::new(stderr)));
+  supervise(child, stdout_reader, stderr_reader, request.timeout)
+}
+
+/// Pause between two checks of a process. Most queries answer in a few
+/// milliseconds, and pages make several in a row.
+fn check_pause(elapsed: Duration) -> Duration {
+  Duration::from_millis(if elapsed.as_millis() < 50 { 1 } else { 10 })
 }
 
 /// A thread that drains one pipe: the bytes kept and whether some were dropped.
@@ -379,7 +424,8 @@ fn supervise(
   timeout: Option<Duration>,
 ) -> Result<ProcessOutput, ProcessError> {
   // An absolute deadline prevents polling delays from accumulating on each iteration.
-  let deadline = timeout.map(|timeout| Instant::now() + timeout);
+  let started = Instant::now();
+  let deadline = timeout.map(|timeout| started + timeout);
   loop {
     if let Some(status) = child.try_wait().map_err(ProcessError::Io)? {
       // Managed commands own their process group. Once the parent exits,
@@ -392,7 +438,7 @@ fn supervise(
     if cancelled || deadline.is_some_and(|value| Instant::now() >= value) {
       return stop(child, stdout, stderr, cancelled);
     }
-    thread::sleep(Duration::from_millis(10));
+    thread::sleep(check_pause(started.elapsed()));
   }
 }
 
@@ -514,9 +560,7 @@ fn run_bounded(command: &mut Command, timeout: Duration) -> io::Result<Output> {
         format!("no answer after {} s", elapsed.as_secs()),
       ));
     }
-    // Most queries answer in a few milliseconds, and pages make several in a row.
-    let pause = if elapsed.as_millis() < 50 { 1 } else { 10 };
-    thread::sleep(Duration::from_millis(pause));
+    thread::sleep(check_pause(elapsed));
   }
 }
 
@@ -1067,5 +1111,31 @@ mod tests {
     assert!(live.output().is_empty());
     assert!(!live.is_finished());
     assert_eq!(runner.0.lock().unwrap().clone().unwrap().args, ["hello"]);
+  }
+
+  #[test]
+  fn a_live_program_that_cannot_start_is_finished() {
+    for program in ["", "/nonexistent/argvus-program"] {
+      let live = LiveProcess::new();
+      let result = SystemProcessRunner.run_live(&ProcessRequest::new(program), &live);
+      assert!(result.is_err() && live.is_finished(), "{program}");
+    }
+  }
+
+  #[test]
+  fn a_window_copies_only_the_visible_lines() {
+    let live = LiveProcess::new();
+    for line in ["aa", "bbbbbb", "cc", "dd"] {
+      live.push_line(line);
+    }
+    let rows_of = |line: &str| line.len().div_ceil(2).max(1);
+    assert_eq!((live.line_count(), live.rows(rows_of)), (4, 6));
+    let window = |scroll, height| live.window(rows_of, scroll, height);
+    assert_eq!(window(0, 1).text, "aa");
+    let middle = window(2, 3);
+    assert_eq!((middle.text.as_str(), middle.skip), ("bbbbbb\ncc", 1));
+    assert_eq!(middle.total, 6);
+    assert_eq!(window(4, 9).text, "cc\ndd");
+    assert_eq!(window(6, 9).text, "");
   }
 }
