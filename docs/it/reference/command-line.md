@@ -19,7 +19,7 @@ Esegui `argvus --help` per l'elenco installato con la tua versione. I sottocoman
 
 La maggior parte delle applicazioni ARGVUS mantiene una sola finestra. Avviarla di nuovo non apre una seconda finestra. Se la finestra è già aperta, Hyprland la mette a fuoco (passando al suo workspace se si trova su un altro) e il nuovo comando termina senza aprire nulla. Questo vale per:
 
-- i selettori in terminale avviati con `argvus launcher`, `clipboard`, `snippets`, `calculator`, `ai-agents` e `weather --tui`;
+- i selettori in terminale avviati con `argvus launcher`, `clipboard`, `snippets`, `calculator`, `wallpapers`, `ai-agents` e `weather --tui`;
 - gli overlay GTK `argvus clipboard --gui` e `argvus weather --gui`. Sono overlay layer-shell senza un workspace proprio, quindi una seconda chiamata non fa nulla: non apre una copia e non chiude la prima. `argvus weather-location` ha un proprio lock;
 - `argvus control-center` e `argvus game-snake`;
 - i pacchetti indipendenti `argvus-connect`, `argvus-todo` e `argvus-backup`, che applicano la stessa regola nei propri repository.
@@ -50,6 +50,7 @@ Eccezioni: `argvus ferret` può aprire più finestre. `argvus terminal`, `argvus
 | `argvus connect` | Eseguibile privato | ARGVUS Connect, Google Drive come cartella in lettura e scrittura, dal pacchetto indipendente `argvus-connect`, un pacchetto opzionale. Se non è installato, il comando si interrompe e mostra come installarlo (`sudo pacman -S argvus-connect`). Forme: `argvus connect [--gui\|--tui\|status\|login\|logout\|mount\|unmount\|sync]`. |
 | `argvus todo` | Eseguibile privato | ARGVUS TODO, gestore di attività locale (progetti, sezioni e attività) con finestra GTK e TUI, dal pacchetto indipendente `argvus-todo`, un pacchetto opzionale. Se non è installato, il comando si interrompe e mostra come installarlo (`sudo pacman -S argvus-todo`). Forme: `argvus todo [--gui\|--tui\|quick-add\|backup\|backups\|verify\|restore\|export-json\|import-json]`. Tutti gli argomenti vengono inoltrati senza modifiche. |
 | `argvus backup` | Eseguibile privato | ARGVUS Backup, strumento di backup basato su restic con finestra GTK e TUI, dal pacchetto indipendente `argvus-backup`, un pacchetto opzionale. Se non è installato, il comando si interrompe e mostra come installarlo (`sudo pacman -S argvus-backup`). Forme: `argvus backup [--gui\|--tui\|quick\|presets\|run\|snapshots\|restore\|status]`. Tutti gli argomenti vengono inoltrati senza modifiche. |
+| `argvus wallpapers [--gui\|--tui]` | Dispatcher → finestra GTK o galleria del terminale | ARGVUS Wallpapers, la galleria degli sfondi. Senza opzioni apre l’interfaccia scelta per ARGVUS Wallpapers in Interfacce delle applicazioni (per impostazione predefinita la galleria del terminale); `--tui` apre la galleria del terminale e `--gui` la finestra GTK, per una sola esecuzione. |
 | `argvus firewall` | Eseguibile privato | ARGVUS Firewall, il firewall di questo computer, con finestra GTK e TUI, dal pacchetto `argvus-firewall`. Senza comando apre l'interfaccia scelta per ARGVUS Firewall. Forme: `argvus firewall [--gui\|--tui]`, `on [--yes]`, `off`, `status [--json]`, `rules`, `apply FILE [--yes]`, `export`. |
 | `argvus control-center [page]` | Helper (applicazione da terminale) | Apre il Centro di Controllo o mette a fuoco la finestra già aperta. |
 | `argvus welcome [--if-needed]` | Dispatcher → Centro di Controllo | Apre la pagina di Benvenuto integrata nel Centro di Controllo. `--if-needed` si apre una volta sola a meno che i record di progresso per utente non indichino che la Benvenuto sia già stata mostrata, completata o chiusa. |
@@ -261,6 +262,15 @@ argvus calculator --gui
 argvus snippets --tui
 argvus snippets --gui
 ```
+
+### ARGVUS Wallpapers (TUI)
+
+```sh
+argvus wallpapers --tui
+argvus wallpapers --gui
+```
+
+Le frecce spostano la selezione; `/` o la digitazione cerca; `Invio` seleziona; `Tab` passa tra ricerca e griglia; `Esc` cancella la ricerca, torna indietro e poi chiude.
 
 ### ARGVUS TUI
 

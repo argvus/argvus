@@ -19,7 +19,7 @@ Führen Sie `argvus --help` aus, um die mit Ihrer Version installierten Unterbef
 
 Die meisten ARGVUS-Anwendungen behalten ein Fenster. Ein erneuter Start öffnet kein zweites Fenster. Ist das Fenster bereits offen, fokussiert Hyprland es (und wechselt auf seinen Arbeitsbereich, wenn es auf einem anderen liegt), und der neue Befehl endet, ohne etwas zu öffnen. Das gilt für:
 
-- die Terminal-Auswahlen, die mit `argvus launcher`, `clipboard`, `snippets`, `calculator`, `ai-agents` und `weather --tui` gestartet werden;
+- die Terminal-Auswahlen, die mit `argvus launcher`, `clipboard`, `snippets`, `calculator`, `wallpapers`, `ai-agents` und `weather --tui` gestartet werden;
 - die GTK-Overlays `argvus clipboard --gui` und `argvus weather --gui`. Sie sind Layer-Shell-Overlays ohne eigenen Arbeitsbereich, daher bewirkt ein zweiter Aufruf nichts: Er öffnet keine Kopie und schließt auch nicht das erste Fenster. `argvus weather-location` hat eine eigene Sperre;
 - `argvus control-center` und `argvus game-snake`;
 - die unabhängigen Pakete `argvus-connect`, `argvus-todo` und `argvus-backup`, die dieselbe Regel in ihren eigenen Repositories verwenden.
@@ -50,6 +50,7 @@ Ausnahmen: `argvus ferret` darf mehrere Fenster öffnen. `argvus terminal`, `arg
 | `argvus connect` | Private ausführbare Datei | ARGVUS Connect, Google Drive als Ordner mit Lese- und Schreibzugriff, aus dem unabhängigen Paket `argvus-connect`, ein optionales Paket. Ist es nicht installiert, stoppt der Befehl und zeigt, wie es installiert wird (`sudo pacman -S argvus-connect`). Formen: `argvus connect [--gui\|--tui\|status\|login\|logout\|mount\|unmount\|sync]`. |
 | `argvus todo` | Private ausführbare Datei | ARGVUS TODO, ein lokal arbeitender Aufgabenmanager (Projekte, Abschnitte und Aufgaben) mit GTK-Fenster und TUI, aus dem unabhängigen Paket `argvus-todo`, ein optionales Paket. Ist es nicht installiert, stoppt der Befehl und zeigt, wie es installiert wird (`sudo pacman -S argvus-todo`). Formen: `argvus todo [--gui\|--tui\|quick-add\|backup\|backups\|verify\|restore\|export-json\|import-json]`. Alle Argumente werden unverändert weitergeleitet. |
 | `argvus backup` | Private ausführbare Datei | ARGVUS Backup, ein restic-basiertes Sicherungswerkzeug mit GTK-Fenster und TUI, aus dem unabhängigen Paket `argvus-backup`, ein optionales Paket. Ist es nicht installiert, stoppt der Befehl und zeigt, wie es installiert wird (`sudo pacman -S argvus-backup`). Formen: `argvus backup [--gui\|--tui\|quick\|presets\|run\|snapshots\|restore\|status]`. Alle Argumente werden unverändert weitergeleitet. |
+| `argvus wallpapers [--gui\|--tui]` | Dispatcher → GTK-Fenster oder Terminal-Galerie | ARGVUS Wallpapers, die Hintergrundbild-Galerie. Ohne Option öffnet sie die für ARGVUS Wallpapers in den Anwendungsoberflächen gewählte Oberfläche (standardmäßig die Terminal-Galerie); `--tui` öffnet die Terminal-Galerie und `--gui` das GTK-Fenster, jeweils nur für einen Aufruf. |
 | `argvus firewall` | Private ausführbare Datei | ARGVUS Firewall, die Firewall dieses Computers, mit GTK-Fenster und TUI, aus dem Paket `argvus-firewall`. Ohne Befehl öffnet sie die für ARGVUS Firewall gewählte Oberfläche. Formen: `argvus firewall [--gui\|--tui]`, `on [--yes]`, `off`, `status [--json]`, `rules`, `apply FILE [--yes]`, `export`. |
 | `argvus control-center [page]` | Helfer (Terminalanwendung) | Öffnet das Kontrollzentrum oder fokussiert das Fenster, das bereits geöffnet ist. |
 | `argvus welcome [--if-needed]` | Dispatcher → Kontrollzentrum | Öffnet die integrierte Willkommensseite im Kontrollzentrum. `--if-needed` öffnet sich einmal, es sei denn, die pro-Benutzer-Fortschrittsaufzeichnungen zeigen, dass die Willkommensseite bereits angezeigt, abgeschlossen oder geschlossen wurde. |
@@ -263,6 +264,15 @@ argvus calculator --gui
 argvus snippets --tui
 argvus snippets --gui
 ```
+
+### ARGVUS Wallpapers (TUI)
+
+```sh
+argvus wallpapers --tui
+argvus wallpapers --gui
+```
+
+Die Pfeiltasten bewegen die Auswahl; `/` oder Tippen startet die Suche; `Enter` wählt aus; `Tab` wechselt zwischen Suche und Raster; `Esc` leert die Suche, geht zurück und schließt dann.
 
 ### ARGVUS TUI
 

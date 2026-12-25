@@ -20,7 +20,7 @@ Jalankan `argvus --help` untuk daftar yang diinstal dengan versi Anda. Sub-perin
 
 Sebagian besar aplikasi ARGVUS hanya memiliki satu jendela. Menjalankannya lagi tidak membuka jendela kedua. Jika jendela sudah terbuka, Hyprland memfokuskannya (berpindah ke workspace-nya jika berada di workspace lain) dan perintah baru berakhir tanpa membuka apa pun. Ini berlaku untuk:
 
-- pemilih terminal yang dimulai dengan `argvus launcher`, `clipboard`, `snippets`, `calculator`, `ai-agents`, dan `weather --tui`;
+- pemilih terminal yang dimulai dengan `argvus launcher`, `clipboard`, `snippets`, `calculator`, `wallpapers`, `ai-agents`, dan `weather --tui`;
 - overlay GTK `argvus clipboard --gui` dan `argvus weather --gui`. Keduanya adalah overlay layer-shell tanpa workspace sendiri, jadi panggilan kedua tidak melakukan apa-apa: tidak membuka salinan dan tidak menutup yang pertama. `argvus weather-location` memiliki kunci sendiri;
 - `argvus control-center` dan `argvus game-snake`;
 - paket mandiri `argvus-connect`, `argvus-todo`, dan `argvus-backup`, yang menerapkan aturan yang sama di repositori masing-masing.
@@ -50,6 +50,7 @@ Pengecualian: `argvus ferret` boleh membuka beberapa jendela. `argvus terminal`,
 | `argvus connect` | Eksekusi pribadi | ARGVUS Connect, Google Drive sebagai folder dengan akses baca dan tulis, dari paket independen `argvus-connect`, merupakan paket opsional. Jika belum terpasang, perintah berhenti dan menampilkan cara pemasangannya (`sudo pacman -S argvus-connect`). Bentuk: `argvus connect [--gui\|--tui\|status\|login\|logout\|mount\|unmount\|sync]`. |
 | `argvus todo` | Eksekusi pribadi | ARGVUS TODO, pengelola tugas lokal (proyek, bagian, dan tugas) dengan jendela GTK dan TUI, dari paket independen `argvus-todo`, merupakan paket opsional. Jika belum terpasang, perintah berhenti dan menampilkan cara pemasangannya (`sudo pacman -S argvus-todo`). Bentuk: `argvus todo [--gui\|--tui\|quick-add\|backup\|backups\|verify\|restore\|export-json\|import-json]`. Semua argumen diteruskan tanpa perubahan. |
 | `argvus backup` | Eksekusi pribadi | ARGVUS Backup, alat cadangan berbasis restic dengan jendela GTK dan TUI, dari paket independen `argvus-backup`, merupakan paket opsional. Jika belum terpasang, perintah berhenti dan menampilkan cara pemasangannya (`sudo pacman -S argvus-backup`). Bentuk: `argvus backup [--gui\|--tui\|quick\|presets\|run\|snapshots\|restore\|status]`. Semua argumen diteruskan tanpa perubahan. |
+| `argvus wallpapers [--gui\|--tui]` | Dispatcher → jendela GTK atau galeri terminal | ARGVUS Wallpapers, galeri wallpaper. Tanpa flag, perintah ini membuka antarmuka yang dipilih untuk ARGVUS Wallpapers di Antarmuka aplikasi (secara default galeri terminal); `--tui` membuka galeri terminal dan `--gui` jendela GTK, untuk satu kali jalan. |
 | `argvus firewall` | Eksekusi pribadi | ARGVUS Firewall, firewall komputer ini, dengan jendela GTK dan TUI, dari paket `argvus-firewall`. Tanpa perintah, aplikasi membuka antarmuka yang dipilih untuk ARGVUS Firewall. Bentuk: `argvus firewall [--gui\|--tui]`, `on [--yes]`, `off`, `status [--json]`, `rules`, `apply FILE [--yes]`, `export`. |
 | `argvus control-center [page]` | Pembantu (aplikasi terminal) | Membuka Pusat Kontrol, atau memfokuskan jendela yang sudah terbuka. |
 | `argvus welcome [--if-needed]` | Operator → Pusat Kontrol | Membuka halaman Selamat Datang yang terintegrasi di Pusat Kontrol. `--if-needed` dibuka satu kali kecuali kemajuan per pengguna mencatat bahwa Selamat Datang telah ditampilkan, diselesaikan, atau ditutup. |
@@ -262,6 +263,15 @@ argvus calculator --gui
 argvus snippets --tui
 argvus snippets --gui
 ```
+
+### ARGVUS Wallpapers (TUI)
+
+```sh
+argvus wallpapers --tui
+argvus wallpapers --gui
+```
+
+Tombol panah menggerakkan pilihan; `/` atau mengetik memulai pencarian; `Enter` memilih; `Tab` berpindah antara pencarian dan kisi; `Esc` menghapus pencarian, kembali, lalu menutup.
 
 ### ARGVUS TUI
 

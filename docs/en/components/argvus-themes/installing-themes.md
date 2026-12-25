@@ -194,7 +194,7 @@ when deleting through the Control Center. Official packages remain managed by pa
 argvus wallpapers
 ```
 
-Type to search as soon as the selector opens. Press `Esc` to focus the selected card, then use the arrow keys to browse.
+Type to search as soon as the selector opens. Press `Tab` to switch between the search field and the grid, then use the arrow keys to browse. `Esc` clears the search, goes back, then closes.
 
 ```toml
 wallpaper = "wallpapers/default.jxl"

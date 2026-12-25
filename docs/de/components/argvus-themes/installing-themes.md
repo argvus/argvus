@@ -164,7 +164,7 @@ Genau ein Schema-2-Design unter `src/usr/share/argvus/themes/<id>/` mit passende
 argvus wallpapers
 ```
 
-Tippen Sie direkt nach dem Öffnen, um zu suchen. Drücken Sie `Esc`, um die ausgewählte Karte zu fokussieren, und navigieren Sie mit den Pfeiltasten.
+Tippen Sie direkt nach dem Öffnen, um zu suchen. Mit `Tab` wechseln Sie zwischen Suchfeld und Raster, dann navigieren Sie mit den Pfeiltasten. `Esc` leert zuerst die Suche, geht dann zurück und schließt danach.
 
 ```toml
 wallpaper = "wallpapers/default.jxl"

@@ -19,7 +19,7 @@ description: argvus 命令、它的子命令、为键绑定保留的标志，以
 
 大多数 ARGVUS 应用只保留一个窗口。再次启动不会打开第二个窗口。如果窗口已经打开，Hyprland 会将焦点切换到它（如果它位于其他工作区，则切换到该工作区），新命令不打开任何内容即结束。适用于：
 
-- 通过 `argvus launcher`、`clipboard`、`snippets`、`calculator`、`ai-agents` 和 `weather --tui` 启动的终端选择器；
+- 通过 `argvus launcher`、`clipboard`、`snippets`、`calculator`、`wallpapers`, `ai-agents` 和 `weather --tui` 启动的终端选择器；
 - GTK 覆盖层 `argvus clipboard --gui` 和 `argvus weather --gui`。它们是没有自有工作区的 layer-shell 覆盖层，因此第二次调用不会做任何事：既不打开副本，也不关闭第一个窗口。`argvus weather-location` 有自己的锁；
 - `argvus control-center` 和 `argvus game-snake`；
 - 独立软件包 `argvus-connect`、`argvus-todo` 和 `argvus-backup`，它们在各自的仓库中采用相同规则。
@@ -50,6 +50,7 @@ description: argvus 命令、它的子命令、为键绑定保留的标志，以
 | `argvus connect` | 私有可执行文件 | ARGVUS Connect，以可读写文件夹形式提供的 Google 云端硬盘，来自独立的 `argvus-connect` 软件包，可选安装。未安装时，命令会停止并显示安装方法（`sudo pacman -S argvus-connect`）。形式：`argvus connect [--gui\|--tui\|status\|login\|logout\|mount\|unmount\|sync]`。 |
 | `argvus todo` | 私有可执行文件 | ARGVUS TODO，本地优先的任务管理器（项目、分区和任务），提供 GTK 窗口和 TUI，来自独立的 `argvus-todo` 软件包，可选安装。未安装时，命令会停止并显示安装方法（`sudo pacman -S argvus-todo`）。形式：`argvus todo [--gui\|--tui\|quick-add\|backup\|backups\|verify\|restore\|export-json\|import-json]`。所有参数都会原样转发。 |
 | `argvus backup` | 私有可执行文件 | ARGVUS Backup，基于 restic 的备份工具，提供 GTK 窗口和 TUI，来自独立的 `argvus-backup` 软件包，可选安装。未安装时，命令会停止并显示安装方法（`sudo pacman -S argvus-backup`）。形式：`argvus backup [--gui\|--tui\|quick\|presets\|run\|snapshots\|restore\|status]`。所有参数都会原样转发。 |
+| `argvus wallpapers [--gui\|--tui]` | 调度器 → GTK 窗口或终端图库 | ARGVUS Wallpapers，壁纸图库。不带参数时打开在应用程序界面中为 ARGVUS Wallpapers 选择的界面（默认为终端图库）；`--tui` 打开终端图库，`--gui` 打开 GTK 窗口，仅本次运行生效。 |
 | `argvus firewall` | 私有可执行文件 | ARGVUS Firewall，本机的防火墙，提供 GTK 窗口和 TUI，来自 `argvus-firewall` 软件包。不带命令时，会打开为 ARGVUS Firewall 选定的界面。形式：`argvus firewall [--gui\|--tui]`、`on [--yes]`、`off`、`status [--json]`、`rules`、`apply FILE [--yes]`、`export`。 |
 | `argvus control-center [page]` | 辅助程序（终端应用） | 打开控制中心，或聚焦已打开的窗口。 |
 | `argvus welcome [--if-needed]` | 调度器 → 控制中心 | 打开控制中心的集成欢迎页面。`--if-needed` 只会打开一次，除非每个用户的记录显示欢迎页面已显示、已完成或已关闭。 |
@@ -261,6 +262,15 @@ argvus calculator --gui
 argvus snippets --tui
 argvus snippets --gui
 ```
+
+### ARGVUS Wallpapers (TUI)
+
+```sh
+argvus wallpapers --tui
+argvus wallpapers --gui
+```
+
+方向键移动选择；`/` 或直接输入开始搜索；`Enter` 选择；`Tab` 在搜索和网格之间切换；`Esc` 先清除搜索，再返回，最后关闭。
 
 ### ARGVUS TUI
 

@@ -163,7 +163,7 @@ Serve un solo tema schema 2 in `src/usr/share/argvus/themes/<id>/`, con ID corri
 argvus wallpapers
 ```
 
-Digita per cercare appena si apre il selettore. Premi `Esc` per attivare la scheda selezionata, poi usa le frecce.
+Digita per cercare appena si apre il selettore. Premi `Tab` per passare dal campo di ricerca alla griglia, poi usa le frecce per sfogliare. `Esc` cancella prima la ricerca, torna indietro e poi chiude.
 
 ```toml
 wallpaper = "wallpapers/default.jxl"

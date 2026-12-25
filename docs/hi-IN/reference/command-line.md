@@ -16,7 +16,7 @@ description: argvus कमांड, इसके उपकमांड, की�
 
 अधिकांश ARGVUS एप्लिकेशन एक ही विंडो रखते हैं। उसे दोबारा शुरू करने पर दूसरी विंडो नहीं खुलती। विंडो पहले से खुली हो तो Hyprland उसे फ़ोकस में लाता है (अगर वह किसी दूसरे वर्कस्पेस पर है तो वहीं चला जाता है) और नया कमांड बिना कुछ खोले समाप्त हो जाता है। यह इन पर लागू होता है:
 
-- `argvus launcher`, `clipboard`, `snippets`, `calculator`, `ai-agents` और `weather --tui` से शुरू होने वाले टर्मिनल पिकर;
+- `argvus launcher`, `clipboard`, `snippets`, `calculator`, `wallpapers`, `ai-agents` और `weather --tui` से शुरू होने वाले टर्मिनल पिकर;
 - GTK ओवरले `argvus clipboard --gui` और `argvus weather --gui`। इनका अपना वर्कस्पेस नहीं है, इसलिए दूसरा कॉल कुछ नहीं करता: न प्रति खोलता है, न पहली विंडो बंद करता है। `argvus weather-location` का अपना लॉक है;
 - `argvus control-center` और `argvus game-snake`;
 - स्वतंत्र पैकेज `argvus-connect`, `argvus-todo` और `argvus-backup`, जो अपने रिपॉज़िटरी में वही नियम लागू करते हैं।
@@ -45,6 +45,7 @@ Hyprland के बाहर कोई विंडो नहीं मिल �
 | `argvus connect` | निजी निष्पादन योग्य | ARGVUS Connect, पढ़ने और लिखने की पहुँच वाले फ़ोल्डर के रूप में Google Drive, स्वतंत्र `argvus-connect` पैकेज से, एक वैकल्पिक पैकेज। यह इंस्टॉल न होने पर कमांड रुककर बताती है कि इसे कैसे इंस्टॉल करें (`sudo pacman -S argvus-connect`)। रूप: `argvus connect [--gui\|--tui\|status\|login\|logout\|mount\|unmount\|sync]`। |
 | `argvus todo` | निजी निष्पादन योग्य | ARGVUS TODO, एक स्थानीय-प्रथम कार्य प्रबंधक (परियोजनाएँ, अनुभाग और कार्य) जिसमें GTK विंडो और TUI है, स्वतंत्र `argvus-todo` पैकेज से, एक वैकल्पिक पैकेज। इंस्टॉल न होने पर कमांड रुककर बताती है कि इसे कैसे इंस्टॉल करें (`sudo pacman -S argvus-todo`)। रूप: `argvus todo [--gui\|--tui\|quick-add\|backup\|backups\|verify\|restore\|export-json\|import-json]`। सभी तर्क बिना बदलाव के आगे भेजे जाते हैं। |
 | `argvus backup` | निजी निष्पादन योग्य | ARGVUS Backup, restic पर आधारित एक बैकअप उपकरण जिसमें GTK विंडो और TUI है, स्वतंत्र `argvus-backup` पैकेज से, एक वैकल्पिक पैकेज। इंस्टॉल न होने पर कमांड रुककर बताती है कि इसे कैसे इंस्टॉल करें (`sudo pacman -S argvus-backup`)। रूप: `argvus backup [--gui\|--tui\|quick\|presets\|run\|snapshots\|restore\|status]`। सभी तर्क बिना बदलाव के आगे भेजे जाते हैं। |
+| `argvus wallpapers [--gui\|--tui]` | डिस्पैचर → GTK विंडो या टर्मिनल गैलरी | ARGVUS Wallpapers, वॉलपेपर गैलरी। बिना फ़्लैग के यह ऐप्लिकेशन इंटरफ़ेस में ARGVUS Wallpapers के लिए चुना गया इंटरफ़ेस खोलता है (डिफ़ॉल्ट रूप से टर्मिनल गैलरी); `--tui` टर्मिनल गैलरी और `--gui` GTK विंडो खोलता है, केवल एक बार के लिए। |
 | `argvus firewall` | निजी निष्पादन योग्य | ARGVUS Firewall, इस कंप्यूटर का फ़ायरवॉल, GTK विंडो और TUI के साथ, `argvus-firewall` पैकेज से। बिना कमांड के यह ARGVUS Firewall के लिए चुना गया इंटरफ़ेस खोलता है। रूप: `argvus firewall [--gui\|--tui]`, `on [--yes]`, `off`, `status [--json]`, `rules`, `apply FILE [--yes]`, `export`। |
 | `argvus control-center [page]` | हेल्पर (टर्मिनल एप्लिकेशन) | नियंत्रण केंद्र खोलता है, या पहले से खुली हुई विंडो पर फ़ोकस करता है। |
 | `argvus welcome [--if-needed]` | डिस्पैचर → नियंत्रण केंद्र | नियंत्रण केंद्र में एकीकृत स्वागत पृष्ठ खोलता है। `--if-needed` एक बार खुलता है जब तक कि प्रति-उपयोगकर्ता प्रगति रिकॉर्ड नहीं करता कि वेलकम पहले ही प्रदर्शित, पूर्ण या खारिज कर दिया गया था। |
@@ -257,6 +258,15 @@ argvus calculator --gui
 argvus snippets --tui
 argvus snippets --gui
 ```
+
+### ARGVUS Wallpapers (TUI)
+
+```sh
+argvus wallpapers --tui
+argvus wallpapers --gui
+```
+
+तीर कुंजियों से चयन हिलता है; `/` या टाइप करने पर खोज होती है; `Enter` चुनता है; `Tab` खोज और ग्रिड के बीच बदलता है; `Esc` पहले खोज साफ़ करता है, फिर वापस जाता है, फिर बंद करता है।
 
 ### ARGVUS TUI
 

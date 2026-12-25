@@ -20,7 +20,7 @@ description: أمر argvus وأوامره الفرعية والأعلام الم
 
 تحتفظ معظم تطبيقات ARGVUS بنافذة واحدة. عند تشغيل تطبيق مفتوح بالفعل، لا تُفتح نافذة ثانية: يركز Hyprland النافذة الموجودة (ويبدّل إلى مساحة عملها إذا كانت في مساحة أخرى) وينتهي الأمر الجديد دون فتح أي شيء. ينطبق ذلك على:
 
-- أدوات الاختيار النصية التي تبدأ بـ `argvus launcher` و`clipboard` و`snippets` و`calculator` و`ai-agents` و`weather --tui`؛
+- أدوات الاختيار النصية التي تبدأ بـ `argvus launcher` و`clipboard` و`snippets` و`calculator` و`wallpapers`, `ai-agents` و`weather --tui`؛
 - طبقات GTK `argvus clipboard --gui` و`argvus weather --gui`. هذه طبقات layer-shell بلا مساحة عمل خاصة، لذا لا يفعل الاستدعاء الثاني شيئاً: لا يفتح نسخة ولا يغلق الأولى. يملك `argvus weather-location` قفله الخاص؛
 - `argvus control-center` و`argvus game-snake`؛
 - الحزم المستقلة `argvus-connect` و`argvus-todo` و`argvus-backup`، التي تطبق القاعدة نفسها في مستودعاتها.
@@ -50,6 +50,7 @@ description: أمر argvus وأوامره الفرعية والأعلام الم
 | `argvus connect` | خاص قابل للتنفيذ | ARGVUS Connect، وهو Google Drive كمجلد بصلاحية القراءة والكتابة، من الحزمة المستقلة `argvus-connect`، وهي حزمة اختيارية. إذا لم تكن مثبتة، يتوقف الأمر ويعرض طريقة تثبيتها (`sudo pacman -S argvus-connect`). الصيغ: `argvus connect [--gui\|--tui\|status\|login\|logout\|mount\|unmount\|sync]`. |
 | `argvus todo` | خاص قابل للتنفيذ | ARGVUS TODO، مدير مهام محلي (مشاريع وأقسام ومهام) مع نافذة GTK وواجهة TUI، من الحزمة المستقلة `argvus-todo`، وهي حزمة اختيارية. إذا لم تكن مثبتة، يتوقف الأمر ويعرض طريقة تثبيتها (`sudo pacman -S argvus-todo`). الصيغ: `argvus todo [--gui\|--tui\|quick-add\|backup\|backups\|verify\|restore\|export-json\|import-json]`. تُمرَّر جميع الوسائط دون تغيير. |
 | `argvus backup` | خاص قابل للتنفيذ | ARGVUS Backup، أداة نسخ احتياطي مبنية على restic مع نافذة GTK وواجهة TUI، من الحزمة المستقلة `argvus-backup`، وهي حزمة اختيارية. إذا لم تكن مثبتة، يتوقف الأمر ويعرض طريقة تثبيتها (`sudo pacman -S argvus-backup`). الصيغ: `argvus backup [--gui\|--tui\|quick\|presets\|run\|snapshots\|restore\|status]`. تُمرَّر جميع الوسائط دون تغيير. |
+| `argvus wallpapers [--gui\|--tui]` | موزِّع → نافذة GTK أو معرض الطرفية | ARGVUS Wallpapers، معرض الخلفيات. بدون علامة يفتح الواجهة المختارة لـ ARGVUS Wallpapers في واجهات التطبيقات (معرض الطرفية افتراضيًا)؛ يفتح `--tui` معرض الطرفية و`--gui` نافذة GTK، لتشغيل واحد فقط. |
 | `argvus firewall` | خاص قابل للتنفيذ | ARGVUS Firewall، جدار الحماية لهذا الجهاز، بنافذة GTK وواجهة TUI، من حزمة `argvus-firewall`. بدون أمر يفتح الواجهة المختارة لـ ARGVUS Firewall. الصيغ: `argvus firewall [--gui\|--tui]`، و`on [--yes]`، و`off`، و`status [--json]`، و`rules`، و`apply FILE [--yes]`، و`export`. |
 | `argvus control-center [page]` | مساعد (تطبيق المحطة) | يفتح مركز التحكم، أو يركز على النافذة المفتوحة بالفعل. |
 | `argvus welcome [--if-needed]` | المرسل → مركز التحكم | يفتح صفحة الترحيب المدمجة في مركز التحكم. يتم فتح `--if-needed` مرة واحدة ما لم يتم تسجيل التقدم لكل مستخدم والذي تم بالفعل عرض الترحيب أو إكماله أو رفضه. |
@@ -262,6 +263,15 @@ argvus calculator --gui
 argvus snippets --tui
 argvus snippets --gui
 ```
+
+### ARGVUS Wallpapers (TUI)
+
+```sh
+argvus wallpapers --tui
+argvus wallpapers --gui
+```
+
+تحرّك الأسهم التحديد؛ و`/` أو الكتابة تبدأ البحث؛ و`Enter` يختار؛ و`Tab` يتنقل بين البحث والشبكة؛ و`Esc` يمسح البحث، ثم يعود، ثم يغلق.
 
 ### ARGVUS TUI
 

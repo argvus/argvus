@@ -163,7 +163,7 @@ Un seul thème schema 2 est requis dans `src/usr/share/argvus/themes/<id>/`, ave
 argvus wallpapers
 ```
 
-Saisissez votre recherche dès l’ouverture du sélecteur. Appuyez sur `Esc` pour placer le focus sur la carte sélectionnée, puis utilisez les flèches.
+Saisissez votre recherche dès l’ouverture du sélecteur. Appuyez sur `Tab` pour passer du champ de recherche à la grille, puis utilisez les flèches. `Esc` efface d’abord la recherche, revient ensuite en arrière, puis ferme.
 
 ```toml
 wallpaper = "wallpapers/default.jxl"

@@ -19,7 +19,7 @@ description: argvusコマンド、そのサブコマンド、キー割り当て�
 
 ほとんどの ARGVUS アプリケーションは 1 つのウィンドウのみを保持します。再度起動しても 2 つ目のウィンドウは開きません。ウィンドウが既に開いている場合、Hyprland がそれにフォーカスし(別のワークスペースにあればそのワークスペースに切り替えます)、新しいコマンドは何も開かずに終了します。これは次に適用されます:
 
-- `argvus launcher`、`clipboard`、`snippets`、`calculator`、`ai-agents`、`weather --tui` で起動するターミナルピッカー;
+- `argvus launcher`、`clipboard`、`snippets`、`calculator`、`wallpapers`, `ai-agents`、`weather --tui` で起動するターミナルピッカー;
 - GTK オーバーレイ `argvus clipboard --gui` と `argvus weather --gui`。これらは独自のワークスペースを持たないレイヤーシェルのオーバーレイなので、2 回目の呼び出しは何もしません。コピーを開くことも、最初のウィンドウを閉じることもありません。`argvus weather-location` には独自のロックがあります;
 - `argvus control-center` と `argvus game-snake`;
 - 独立パッケージ `argvus-connect`、`argvus-todo`、`argvus-backup`。それぞれのリポジトリで同じ規則を使います。
@@ -50,6 +50,7 @@ Hyprland の外ではウィンドウを見つけられないため、`$XDG_RUNTI
 | `argvus connect` | プライベート実行可能ファイル | ARGVUS Connect（読み取りと書き込みができるフォルダーとしての Google ドライブ）。独立したオプションパッケージ`argvus-connect`に含まれます。インストールされていない場合、コマンドは停止し、インストール方法を表示します（`sudo pacman -S argvus-connect`）。形式: `argvus connect [--gui\|--tui\|status\|login\|logout\|mount\|unmount\|sync]`。 |
 | `argvus todo` | プライベート実行可能ファイル | ARGVUS TODO（ローカル優先のタスク管理。プロジェクト、セクション、タスク）。GTK ウィンドウと TUI を備え、独立したオプションパッケージ`argvus-todo`に含まれます。インストールされていない場合、コマンドは停止し、インストール方法を表示します（`sudo pacman -S argvus-todo`）。形式: `argvus todo [--gui\|--tui\|quick-add\|backup\|backups\|verify\|restore\|export-json\|import-json]`。すべての引数は変更されずに渡されます。 |
 | `argvus backup` | プライベート実行可能ファイル | ARGVUS Backup（restic を利用したバックアップツール。GTK ウィンドウと TUI を備え、独立したオプションパッケージ`argvus-backup`に含まれます）。インストールされていない場合、コマンドは停止し、インストール方法を表示します（`sudo pacman -S argvus-backup`）。形式: `argvus backup [--gui\|--tui\|quick\|presets\|run\|snapshots\|restore\|status]`。すべての引数は変更されずに渡されます。 |
+| `argvus wallpapers [--gui\|--tui]` | ディスパッチャー → GTK ウィンドウまたはターミナルギャラリー | ARGVUS Wallpapers、壁紙ギャラリー。フラグなしでは、アプリケーションのインターフェースで ARGVUS Wallpapers に選ばれたインターフェースを開きます（既定はターミナルギャラリー）。`--tui` はターミナルギャラリー、`--gui` は GTK ウィンドウを、その回のみ開きます。 |
 | `argvus firewall` | プライベート実行可能ファイル | ARGVUS Firewall。このコンピューターのファイアウォールで、GTK ウィンドウと TUI を備え、`argvus-firewall` パッケージから提供されます。コマンドを省略すると、ARGVUS Firewall に選択されたインターフェースを開きます。形式：`argvus firewall [--gui\|--tui]`、`on [--yes]`、`off`、`status [--json]`、`rules`、`apply FILE [--yes]`、`export`。 |
 | `argvus control-center [page]` | ヘルパー（ターミナルアプリケーション） | コントロールセンターを開くか、すでに開いているウィンドウにフォーカスします。 |
 | `argvus welcome [--if-needed]` | ディスパッチャ → コントロールセンター | コントロールセンター内の統合ウェルカムページを開きます。`--if-needed`は、ウェルカムがすでに表示、完了、または閉じられたユーザーの進行状況がない場合に一度だけ開きます。 |
@@ -261,6 +262,15 @@ argvus calculator --gui
 argvus snippets --tui
 argvus snippets --gui
 ```
+
+### ARGVUS Wallpapers (TUI)
+
+```sh
+argvus wallpapers --tui
+argvus wallpapers --gui
+```
+
+矢印キーで選択を移動し、`/` または入力で検索、`Enter` で選択、`Tab` で検索とグリッドを切り替え、`Esc` で検索を消去してから戻り、最後に閉じます。
 
 ### ARGVUS TUI
 

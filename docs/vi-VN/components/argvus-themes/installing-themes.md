@@ -182,7 +182,7 @@ Cần đúng một giao diện schema 2 trong `src/usr/share/argvus/themes/<id>/
 argvus wallpapers
 ```
 
-Gõ để tìm kiếm ngay khi bộ chọn mở. Nhấn `Esc` để chuyển tiêu điểm sang thẻ đang chọn, rồi dùng các phím mũi tên.
+Gõ để tìm kiếm ngay khi bộ chọn mở. Nhấn `Tab` để chuyển giữa ô tìm kiếm và lưới, rồi dùng các phím mũi tên để duyệt. `Esc` xóa tìm kiếm trước, quay lại, rồi đóng.
 
 ```toml
 wallpaper = "wallpapers/default.jxl"

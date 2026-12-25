@@ -182,7 +182,7 @@ Harus ada satu tema schema 2 di `src/usr/share/argvus/themes/<id>/` dengan ID se
 argvus wallpapers
 ```
 
-Ketik untuk mencari saat pemilih terbuka. Tekan `Esc` untuk memfokuskan kartu terpilih, lalu gunakan tombol panah.
+Ketik untuk mencari saat pemilih terbuka. Tekan `Tab` untuk berpindah antara kolom pencarian dan kisi, lalu gunakan tombol panah untuk menjelajah. `Esc` menghapus pencarian dulu, kembali, lalu menutup.
 
 ```toml
 wallpaper = "wallpapers/default.jxl"

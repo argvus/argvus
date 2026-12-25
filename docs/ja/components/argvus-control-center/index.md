@@ -685,6 +685,7 @@ Dock 設定の外観で **ARGVUS Dark** または **ARGVUS Light** を選びま�
 - Control Center → 外観 → 申請スタイル → アプリケーションのインターフェース → **ARGVUS Backup** · GTK / TUI · `argvus control-center appearance backup` （独立パッケージ `argvus-backup` がインストールされている場合のみ表示されます）
 - Control Center → 外観 → 申請スタイル → アプリケーションのインターフェース → **ARGVUS Connect** · GTK / TUI · `argvus control-center appearance connect` （独立パッケージ `argvus-connect` がインストールされている場合のみ表示されます）
 - Control Center → 外観 → 申請スタイル → アプリケーションのインターフェース → **ARGVUS Firewall** · GTK / TUI · `argvus control-center appearance firewall`
+- Control Center → 外観 → 申請スタイル → アプリケーションのインターフェース → **ARGVUS Wallpapers** · TUI（既定） / GTK · `argvus control-center appearance wallpapers-app`
 
 ## アプリケーションのインターフェース
 

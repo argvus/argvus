@@ -184,7 +184,7 @@ O repositório deve conter exatamente um tema schema 2 em `src/usr/share/argvus/
 argvus wallpapers
 ```
 
-Digite para buscar assim que o seletor abrir. Pressione `Esc` para focar o card selecionado e navegue com as setas.
+Digite para buscar assim que o seletor abrir. Pressione `Tab` para alternar entre o campo de busca e a grade e navegue com as setas. `Esc` limpa primeiro a busca, volta e depois fecha.
 
 ```toml
 wallpaper = "wallpapers/default.jxl"

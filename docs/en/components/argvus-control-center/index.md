@@ -787,6 +787,7 @@ Switch between GTK and TUI directly in the list.
 - Control Center → Appearance → Application Style → Application Interfaces → **ARGVUS Backup** · GTK / TUI · `argvus control-center appearance backup` (listed only when the independent `argvus-backup` package is installed)
 - Control Center → Appearance → Application Style → Application Interfaces → **ARGVUS Connect** · GTK / TUI · `argvus control-center appearance connect` (listed only when the independent `argvus-connect` package is installed)
 - Control Center → Appearance → Application Style → Application Interfaces → **ARGVUS Firewall** · GTK / TUI · `argvus control-center appearance firewall`
+- Control Center → Appearance → Application Style → Application Interfaces → **ARGVUS Wallpapers** · TUI (Default) / GTK · `argvus control-center appearance wallpapers-app`
 
 ## Application Interfaces
 

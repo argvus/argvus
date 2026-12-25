@@ -19,7 +19,7 @@ description: Команда argvus, её подкоманды, флаги, ис�
 
 Большинство приложений ARGVUS держит одно окно. Повторный запуск не открывает второе окно. Если окно уже открыто, Hyprland переводит на него фокус (и переключается на его рабочее пространство, если оно на другом) и новая команда завершается, ничего не открывая. Это относится к:
 
-- терминальным выборщикам, запускаемым командами `argvus launcher`, `clipboard`, `snippets`, `calculator`, `ai-agents` и `weather --tui`;
+- терминальным выборщикам, запускаемым командами `argvus launcher`, `clipboard`, `snippets`, `calculator`, `wallpapers`, `ai-agents` и `weather --tui`;
 - GTK-оверлеям `argvus clipboard --gui` и `argvus weather --gui`. Это layer-shell оверлеи без собственного рабочего пространства, поэтому повторный вызов ничего не делает: он не открывает копию и не закрывает первое окно. У `argvus weather-location` собственная блокировка;
 - `argvus control-center` и `argvus game-snake`;
 - независимые пакеты `argvus-connect`, `argvus-todo` и `argvus-backup`, которые применяют то же правило в своих репозиториях.
@@ -50,6 +50,7 @@ description: Команда argvus, её подкоманды, флаги, ис�
 | `argvus connect` | Частное исполняемое | ARGVUS Connect, Google Диск как папка с правами чтения и записи, из независимого пакета `argvus-connect`, опциональный пакет. Если он не установлен, команда останавливается и показывает, как его установить (`sudo pacman -S argvus-connect`). Формы: `argvus connect [--gui\|--tui\|status\|login\|logout\|mount\|unmount\|sync]`. |
 | `argvus todo` | Частное исполняемое | ARGVUS TODO, локальный менеджер задач (проекты, разделы и задачи) с окном GTK и TUI, из независимого пакета `argvus-todo`, опциональный пакет. Если он не установлен, команда останавливается и показывает, как его установить (`sudo pacman -S argvus-todo`). Формы: `argvus todo [--gui\|--tui\|quick-add\|backup\|backups\|verify\|restore\|export-json\|import-json]`. Все аргументы передаются без изменений. |
 | `argvus backup` | Частное исполняемое | ARGVUS Backup, инструмент резервного копирования на основе restic с окном GTK и TUI, из независимого пакета `argvus-backup`, опциональный пакет. Если он не установлен, команда останавливается и показывает, как его установить (`sudo pacman -S argvus-backup`). Формы: `argvus backup [--gui\|--tui\|quick\|presets\|run\|snapshots\|restore\|status]`. Все аргументы передаются без изменений. |
+| `argvus wallpapers [--gui\|--tui]` | Диспетчер → окно GTK или галерея терминала | ARGVUS Wallpapers, галерея обоев. Без флага открывает интерфейс, выбранный для ARGVUS Wallpapers в интерфейсах приложений (по умолчанию галерея терминала); `--tui` открывает галерею терминала, а `--gui` — окно GTK, только для одного запуска. |
 | `argvus firewall` | Частное исполняемое | ARGVUS Firewall, брандмауэр этого компьютера, с окном GTK и TUI, из пакета `argvus-firewall`. Без команды открывает интерфейс, выбранный для ARGVUS Firewall. Формы: `argvus firewall [--gui\|--tui]`, `on [--yes]`, `off`, `status [--json]`, `rules`, `apply FILE [--yes]`, `export`. |
 | `argvus control-center [page]` | Помощник (терминальное приложение) | Открывает Центр управления или фокусирует окно, которое уже открыто. |
 | `argvus welcome [--if-needed]` | Диспетчер → Центр управления | Открывает встроенную страницу приветствия в Центре управления. `--if-needed` открывается один раз, если записи о прогрессе пользователя не показывают, что страница приветствия уже была показана, завершена или пропущена. |
@@ -261,6 +262,15 @@ argvus calculator --gui
 argvus snippets --tui
 argvus snippets --gui
 ```
+
+### ARGVUS Wallpapers (TUI)
+
+```sh
+argvus wallpapers --tui
+argvus wallpapers --gui
+```
+
+Стрелки перемещают выбор; `/` или ввод текста запускают поиск; `Enter` выбирает; `Tab` переключает между поиском и сеткой; `Esc` очищает поиск, возвращается назад и затем закрывает.
 
 ### ARGVUS TUI
 

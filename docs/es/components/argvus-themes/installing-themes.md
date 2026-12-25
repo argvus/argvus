@@ -163,7 +163,7 @@ Debe existir un único tema schema 2 en `src/usr/share/argvus/themes/<id>/`, con
 argvus wallpapers
 ```
 
-Escribe para buscar al abrir el selector. Pulsa `Esc` para enfocar la tarjeta seleccionada y navega con las flechas.
+Escribe para buscar al abrir el selector. Pulsa `Tab` para alternar entre el campo de búsqueda y la cuadrícula, y navega con las flechas. `Esc` borra primero la búsqueda, vuelve atrás y luego cierra.
 
 ```toml
 wallpaper = "wallpapers/default.jxl"

@@ -110,7 +110,7 @@ argvus --setup --copy <app>   # copy packaged defaults for explicit customizatio
 
 ## Themes
 
-`argvus wallpapers` opens the installed theme wallpaper catalog. Open a theme to browse its wallpapers, or use **Choose** to select a local image. Applying a wallpaper preserves the active theme.
+`argvus wallpapers` opens ARGVUS Wallpapers, in the interface chosen under Control Center → Appearance → Application Style → Application Interfaces (the terminal gallery by default). `--tui` and `--gui` pick one interface for a single run. The terminal gallery shows the installed theme wallpapers as thumbnails in three columns; press Enter on a theme with one wallpaper to apply it at once, or open a theme with several to browse its collection. The first card, **Choose file**, selects a local image. Applying a wallpaper keeps the active theme.
 
 `argvus theme-selector` (also `SUPER + Shift + T` or `argvus theme-switch` without an ID) opens **ARGVUS Theme Selector** with the search field focused. Press `/` to focus or unfocus search; typing filters themes while the search field is focused. The search field supports accents from the active keyboard layout. Left and Right browse the filtered results while search has focus. Filters include all themes, system Dark/Light themes and user-installed Custom themes. Sticky uses square corners and Spaced uses rounded corners. Browsing does not apply a theme; Enter or **Apply theme** confirms.
 

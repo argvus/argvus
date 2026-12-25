@@ -19,7 +19,7 @@ Exécutez `argvus --help` pour la liste installée avec votre version. Les sous-
 
 La plupart des applications ARGVUS gardent une seule fenêtre. Relancer une application n'en ouvre pas une deuxième. Si la fenêtre est déjà ouverte, Hyprland lui donne le focus (et bascule sur son espace de travail si elle se trouve sur un autre) et la nouvelle commande se termine sans rien ouvrir. Cela s'applique à :
 
-- les sélecteurs en terminal lancés avec `argvus launcher`, `clipboard`, `snippets`, `calculator`, `ai-agents` et `weather --tui` ;
+- les sélecteurs en terminal lancés avec `argvus launcher`, `clipboard`, `snippets`, `calculator`, `wallpapers`, `ai-agents` et `weather --tui` ;
 - les overlays GTK `argvus clipboard --gui` et `argvus weather --gui`. Ce sont des overlays layer-shell sans espace de travail propre : un second appel ne fait rien, il n'ouvre pas de copie et ne ferme pas la première. `argvus weather-location` a son propre verrou ;
 - `argvus control-center` et `argvus game-snake` ;
 - les paquets indépendants `argvus-connect`, `argvus-todo` et `argvus-backup`, qui appliquent la même règle dans leurs propres dépôts.
@@ -50,6 +50,7 @@ Exceptions : `argvus ferret` peut ouvrir plusieurs fenêtres. `argvus terminal`,
 | `argvus connect` | Exécutable privé | ARGVUS Connect, Google Drive en dossier en lecture et écriture, du paquet indépendant `argvus-connect`, un paquet optionnel. Lorsqu’il n’est pas installé, la commande s’arrête et indique comment l’installer (`sudo pacman -S argvus-connect`). Formes : `argvus connect [--gui\|--tui\|status\|login\|logout\|mount\|unmount\|sync]`. |
 | `argvus todo` | Exécutable privé | ARGVUS TODO, gestionnaire de tâches local (projets, sections et tâches) avec fenêtre GTK et TUI, du paquet indépendant `argvus-todo`, un paquet optionnel. Lorsqu’il n’est pas installé, la commande s’arrête et indique comment l’installer (`sudo pacman -S argvus-todo`). Formes : `argvus todo [--gui\|--tui\|quick-add\|backup\|backups\|verify\|restore\|export-json\|import-json]`. Tous les arguments sont transmis sans modification. |
 | `argvus backup` | Exécutable privé | ARGVUS Backup, outil de sauvegarde basé sur restic avec fenêtre GTK et TUI, du paquet indépendant `argvus-backup`, un paquet optionnel. Lorsqu’il n’est pas installé, la commande s’arrête et indique comment l’installer (`sudo pacman -S argvus-backup`). Formes : `argvus backup [--gui\|--tui\|quick\|presets\|run\|snapshots\|restore\|status]`. Tous les arguments sont transmis sans modification. |
+| `argvus wallpapers [--gui\|--tui]` | Répartiteur → fenêtre GTK ou galerie du terminal | ARGVUS Wallpapers, la galerie de fonds d’écran. Sans option, il ouvre l’interface choisie pour ARGVUS Wallpapers dans Interfaces des applications (par défaut, la galerie du terminal) ; `--tui` ouvre la galerie du terminal et `--gui` la fenêtre GTK, pour une seule exécution. |
 | `argvus firewall` | Exécutable privé | ARGVUS Firewall, le pare-feu de cet ordinateur, avec une fenêtre GTK et une TUI, du paquet `argvus-firewall`. Sans commande, il ouvre l'interface choisie pour ARGVUS Firewall. Formes : `argvus firewall [--gui\|--tui]`, `on [--yes]`, `off`, `status [--json]`, `rules`, `apply FILE [--yes]`, `export`. |
 | `argvus control-center [page]` | Assistant (application terminal) | Ouvre le Centre de Contrôle, ou met le focus sur la fenêtre déjà ouverte. |
 | `argvus welcome [--if-needed]` | Dispatcheur → Centre de Contrôle | Ouvre la page d'accueil intégrée dans le Centre de Contrôle. `--if-needed` s'ouvre une fois, sauf si les enregistrements de progression par utilisateur indiquent que l'accueil a déjà été affiché, complété ou rejeté. |
@@ -263,6 +264,15 @@ argvus calculator --gui
 argvus snippets --tui
 argvus snippets --gui
 ```
+
+### ARGVUS Wallpapers (TUI)
+
+```sh
+argvus wallpapers --tui
+argvus wallpapers --gui
+```
+
+Les flèches déplacent la sélection ; `/` ou la saisie lance la recherche ; `Entrée` sélectionne ; `Tab` alterne entre la recherche et la grille ; `Échap` efface la recherche, revient en arrière, puis ferme.
 
 ### ARGVUS TUI
 

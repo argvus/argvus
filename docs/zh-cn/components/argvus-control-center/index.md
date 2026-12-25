@@ -677,6 +677,7 @@ Quickshell: `launcher/Theme.qml`
 - Control Center → 外观 → 应用风格 → 应用程序界面 → **ARGVUS Backup** · GTK / TUI · `argvus control-center appearance backup` （仅在安装了独立包 `argvus-backup` 时显示）
 - Control Center → 外观 → 应用风格 → 应用程序界面 → **ARGVUS Connect** · GTK / TUI · `argvus control-center appearance connect` （仅在安装了独立包 `argvus-connect` 时显示）
 - Control Center → 外观 → 应用风格 → 应用程序界面 → **ARGVUS Firewall** · GTK / TUI · `argvus control-center appearance firewall`
+- Control Center → 外观 → 应用风格 → 应用程序界面 → **ARGVUS Wallpapers** · TUI（默认） / GTK · `argvus control-center appearance wallpapers-app`
 
 ## 应用程序界面
 

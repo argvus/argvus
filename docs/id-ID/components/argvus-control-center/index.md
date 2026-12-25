@@ -755,6 +755,7 @@ Beralih antara GTK dan TUI langsung dari daftar.
 - Control Center → Penampilan → Gaya Aplikasi → Antarmuka aplikasi → **ARGVUS Backup** · GTK / TUI · `argvus control-center appearance backup` (hanya tercantum saat paket mandiri `argvus-backup` terpasang)
 - Control Center → Penampilan → Gaya Aplikasi → Antarmuka aplikasi → **ARGVUS Connect** · GTK / TUI · `argvus control-center appearance connect` (hanya tercantum saat paket mandiri `argvus-connect` terpasang)
 - Control Center → Penampilan → Gaya Aplikasi → Antarmuka aplikasi → **ARGVUS Firewall** · GTK / TUI · `argvus control-center appearance firewall`
+- Control Center → Penampilan → Gaya Aplikasi → Antarmuka aplikasi → **ARGVUS Wallpapers** · TUI (Default) / GTK · `argvus control-center appearance wallpapers-app`
 
 ## Antarmuka aplikasi
 

@@ -182,7 +182,7 @@ Tema **Custom themes** içinde görünür; `r` yeniler. CLI veya Control Center 
 argvus wallpapers
 ```
 
-Seçici açılır açılmaz yazarak arayın. Seçili karta odaklanmak için `Esc` tuşuna basın, ardından ok tuşlarıyla gezinin.
+Seçici açılır açılmaz yazarak arayın. Arama alanı ile ızgara arasında geçiş yapmak için `Tab` tuşuna basın, ardından ok tuşlarıyla gezinin. `Esc` önce aramayı temizler, sonra geri döner, en sonunda kapatır.
 
 ```toml
 wallpaper = "wallpapers/default.jxl"

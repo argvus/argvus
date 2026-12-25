@@ -165,7 +165,7 @@ argvus theme uninstall NAME
 argvus wallpapers
 ```
 
-선택기가 열리면 바로 입력하여 검색할 수 있습니다. `Esc`로 선택된 카드에 초점을 옮긴 뒤 방향키로 이동합니다.
+선택기가 열리면 바로 입력하여 검색할 수 있습니다. `Tab`으로 검색창과 그리드를 전환한 뒤 방향키로 이동합니다. `Esc`는 먼저 검색을 지우고, 그다음 이전으로 돌아가며, 마지막으로 닫습니다.
 
 ```toml
 wallpaper = "wallpapers/default.jxl"

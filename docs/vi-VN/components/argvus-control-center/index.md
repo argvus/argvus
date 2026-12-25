@@ -755,6 +755,7 @@ Chuyển giữa GTK và TUI ngay trong danh sách.
 - Control Center → Diện mạo → Kiểu ứng dụng → Giao diện ứng dụng → **ARGVUS Backup** · GTK / TUI · `argvus control-center appearance backup` (chỉ hiển thị khi gói độc lập `argvus-backup` đã được cài đặt)
 - Control Center → Diện mạo → Kiểu ứng dụng → Giao diện ứng dụng → **ARGVUS Connect** · GTK / TUI · `argvus control-center appearance connect` (chỉ hiển thị khi gói độc lập `argvus-connect` đã được cài đặt)
 - Control Center → Diện mạo → Kiểu ứng dụng → Giao diện ứng dụng → **ARGVUS Firewall** · GTK / TUI · `argvus control-center appearance firewall`
+- Control Center → Diện mạo → Kiểu ứng dụng → Giao diện ứng dụng → **ARGVUS Wallpapers** · TUI (Mặc định) / GTK · `argvus control-center appearance wallpapers-app`
 
 ## Giao diện ứng dụng
 

@@ -184,7 +184,7 @@ O tema aparece em **Custom themes**; `r` atualiza a página aberta. Aplique outr
 argvus wallpapers
 ```
 
-Escreva para pesquisar assim que o seletor abrir. Prima `Esc` para focar o cartão selecionado e navegue com as setas.
+Escreva para pesquisar assim que o seletor abrir. Prima `Tab` para alternar entre o campo de pesquisa e a grelha e navegue com as setas. `Esc` limpa primeiro a pesquisa, volta atrás e depois fecha.
 
 ```toml
 wallpaper = "wallpapers/default.jxl"
