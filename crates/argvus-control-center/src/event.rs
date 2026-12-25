@@ -130,6 +130,36 @@ fn is_quit_key(key: &KeyEvent) -> bool {
       && key.modifiers.difference(KeyModifiers::SHIFT) == KeyModifiers::CONTROL)
 }
 
+/// Pages whose text fields only take keys receive the pasted text as if it had
+/// been typed, so each field keeps its own rules for what it accepts.
+fn paste_as_keys(app: &mut App, text: &str) {
+  /// Longer than any of these fields needs.
+  const MAX_CHARS: usize = 4096;
+  for character in text
+    .chars()
+    .filter(|character| !character.is_control())
+    .take(MAX_CHARS)
+  {
+    if !app.captures_text() {
+      return;
+    }
+    let key = KeyCode::Char(character);
+    let _ = match app.route {
+      #[cfg(feature = "services")]
+      Route::Services => app.services.handle(key),
+      #[cfg(feature = "audio")]
+      Route::Audio => app.audio.handle(key),
+      #[cfg(feature = "boot")]
+      Route::Boot => app.boot.handle(key),
+      #[cfg(feature = "displays")]
+      Route::Displays => app.displays.handle(key),
+      #[cfg(feature = "bluetooth")]
+      Route::Bluetooth => app.bluetooth.handle(key),
+      _ => return,
+    };
+  }
+}
+
 fn handle_inner(app: &mut App, event: Event) {
   if let Event::Paste(text) = event {
     if app.search_active {
@@ -144,7 +174,7 @@ fn handle_inner(app: &mut App, event: Event) {
       app.snapshot.paste(&text);
     }
     if app.route == Route::Settings {
-      app.settings.admin_paste(&text);
+      app.settings.paste(&text);
     }
     #[cfg(feature = "appearance")]
     if app.route == Route::Appearance {
@@ -158,6 +188,7 @@ fn handle_inner(app: &mut App, event: Event) {
     if app.route == Route::Network {
       app.network.paste(&text);
     }
+    paste_as_keys(app, &text);
     return;
   }
   if let Event::Resize(width, height) = event {

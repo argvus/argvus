@@ -786,9 +786,11 @@ impl App {
       Route::Boot => self.boot.captures_text(),
       #[cfg(feature = "displays")]
       Route::Displays => self.displays.captures_text(),
+      #[cfg(feature = "bluetooth")]
+      Route::Bluetooth => self.bluetooth.captures_text(),
       #[cfg(feature = "appearance")]
       Route::Appearance => self.appearance.captures_text(),
-      // The remaining pages (Config, About, Hardware, Bluetooth, Storage,
+      // The remaining pages (Config, About, Hardware, Storage,
       // Diagnostics, Power, Session) have no text fields; listing them would
       // need one cfg arm per optional feature.
       #[allow(unreachable_patterns)]

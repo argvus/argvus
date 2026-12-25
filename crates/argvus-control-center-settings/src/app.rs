@@ -476,6 +476,24 @@ impl App {
     self.width < MIN_WIDTH || self.height < MIN_HEIGHT
   }
 
+  /// Pasted text goes to the open text field. A shortcut being captured is not
+  /// text, so it ignores a paste.
+  pub fn paste(&mut self, text: &str) {
+    if self.admin.editor.is_some() {
+      self.admin_paste(text);
+      return;
+    }
+    for character in text.chars().filter(|character| !character.is_control()) {
+      if !self.captures_text() || self.keybinding_capturing {
+        return;
+      }
+      crate::event::handle(
+        self,
+        crossterm::event::Event::Key(crossterm::event::KeyCode::Char(character).into()),
+      );
+    }
+  }
+
   /// Whether a text field (or the shortcut capture) currently receives every
   /// typed character, so the Control Center must not treat `q`/`?` as the
   /// global quit/help keys. Mirrors the precedence of `event::handle_key`:

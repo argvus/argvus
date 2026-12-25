@@ -678,6 +678,54 @@ fn package_search_shortcut_and_paste_edit_the_top_bar() {
   assert!(!app.help);
 }
 
+#[test]
+fn a_paste_reaches_the_text_fields_of_every_page() {
+  let lang = argvus_i18n::Lang::for_locale("en-US");
+  let mut app = App::with_lang(
+    InitialRoute::Settings(argvus_control_center_settings::Page::KeyboardLayout),
+    lang,
+  );
+  handle(&mut app, Event::Paste("ignored".into()));
+  assert_eq!(app.settings.search, "", "no field is open");
+  app.settings.searching = true;
+  handle(&mut app, Event::Paste("us\n intl".into()));
+  assert_eq!(app.settings.search, "us intl");
+
+  let mut app = App::with_lang(
+    InitialRoute::Settings(argvus_control_center_settings::Page::Hostname),
+    lang,
+  );
+  app.settings.hostname_editing = true;
+  app.settings.hostname_input.clear();
+  handle(&mut app, Event::Paste("argvus-pc\n".into()));
+  assert_eq!(app.settings.hostname_input, "argvus-pc");
+  assert!(
+    app.settings.hostname_editing,
+    "the line break does not apply"
+  );
+
+  #[cfg(feature = "services")]
+  {
+    use argvus_control_center_services::ServicePage;
+    let mut app = App::with_lang(InitialRoute::Home, lang);
+    app.route = Route::Services;
+    app.services.page = ServicePage::System;
+    handle(
+      &mut app,
+      Event::Key(KeyEvent::new(KeyCode::Char('f'), KeyModifiers::CONTROL)),
+    );
+    handle(&mut app, Event::Paste("query ssh".into()));
+    assert!(app.services.captures_text() && !app.quit);
+    let mut terminal = ratatui::Terminal::new(ratatui::backend::TestBackend::new(100, 30)).unwrap();
+    terminal
+      .draw(|frame| app.services.draw_in(frame, frame.area()))
+      .unwrap();
+    let cells = &terminal.backend().buffer().content;
+    let text: String = cells.iter().map(|cell| cell.symbol()).collect();
+    assert!(text.contains("query ssh"), "{text}");
+  }
+}
+
 #[cfg(feature = "appearance")]
 #[test]
 fn global_search_from_an_inner_page_opens_both_styles_and_cancels_in_place() {
