@@ -650,13 +650,18 @@ fn gsettings_set(schema: &str, key: &str, value: &str) -> Result<(), String> {
   }
 }
 
+/// Starts a command without waiting for it. A thread collects its exit status,
+/// so it does not stay as a zombie while the application is open.
 fn spawn_if_available(command: &str, args: &[&str]) {
-  let _ = argvus_control_center_core::process::command(command)
+  let child = argvus_control_center_core::process::command(command)
     .args(args)
     .stdin(Stdio::null())
     .stdout(Stdio::null())
     .stderr(Stdio::null())
     .spawn();
+  if let Ok(mut child) = child {
+    std::thread::spawn(move || child.wait());
+  }
 }
 
 fn replace_ini_setting(path: &Path, key: &str, value: &str) -> Result<(), String> {
