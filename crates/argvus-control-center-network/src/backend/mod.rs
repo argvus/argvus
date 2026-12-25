@@ -427,45 +427,6 @@ impl<R: ProcessRunner> NetworkBackend<R> {
       )
       .map(|_| ())
   }
-  pub fn set_dns(
-    &self,
-    connection: &str,
-    servers: &[String],
-    automatic: bool,
-  ) -> Result<(), NetworkError> {
-    validate_name(connection)?;
-    let value = if automatic { "no" } else { "yes" };
-    let ipv4 = servers
-      .iter()
-      .filter(|v| valid_ipv4(v))
-      .cloned()
-      .collect::<Vec<_>>()
-      .join(",");
-    let ipv6 = servers
-      .iter()
-      .filter(|v| valid_ipv6(v))
-      .cloned()
-      .collect::<Vec<_>>()
-      .join(",");
-    let args = [
-      "connection",
-      "modify",
-      "id",
-      connection,
-      "ipv4.ignore-auto-dns",
-      value,
-      "ipv6.ignore-auto-dns",
-      value,
-      "ipv4.dns",
-      &ipv4,
-      "ipv6.dns",
-      &ipv6,
-    ];
-    self
-      .run("nmcli", &args, Duration::from_secs(10))
-      .map(|_| ())?;
-    self.connection_action(connection, "up")
-  }
   fn radio_wifi(&self) -> Option<bool> {
     self
       .run("nmcli", &["radio", "wifi"], Duration::from_secs(5))

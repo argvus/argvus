@@ -1,4 +1,3 @@
-use super::dns::{resolv_conf_contents, valid_ipv4, valid_ipv6};
 use super::power::{lid_key, update_logind_drop_in_at};
 use super::*;
 use std::sync::Mutex;
@@ -62,42 +61,6 @@ fn validates_dependent_aware_removal_names_without_options() {
     assert!(validate_package(action, &["-dd".into(), "glibc".into()]).is_err());
     assert!(validate_package(action, &["foo;reboot".into()]).is_err());
   }
-}
-
-#[test]
-fn validates_network_dns_modes_and_servers() {
-  assert!(validate_network("dns", &["eth0".into(), "automatic".into(), "".into()]).is_ok());
-  assert!(
-    validate_network(
-      "dns",
-      &["eth0".into(), "manual".into(), "1.1.1.1,8.8.8.8".into()]
-    )
-    .is_ok()
-  );
-  assert!(
-    validate_network(
-      "dns",
-      &[
-        "eth0".into(),
-        "manual".into(),
-        "2001:4860:4860::8888".into()
-      ]
-    )
-    .is_ok()
-  );
-  assert!(
-    validate_network(
-      "dns",
-      &[
-        "eth0".into(),
-        "manual".into(),
-        "1.1.1.1,not-a-server".into()
-      ]
-    )
-    .is_err()
-  );
-  assert!(validate_network("dns", &["".into(), "manual".into(), "1.1.1.1".into()],).is_err());
-  assert!(validate_network("dns", &["eth'0".into(), "manual".into(), "1.1.1.1".into()],).is_err());
 }
 
 #[test]
@@ -206,18 +169,6 @@ fn validates_and_applies_appearance_icons() {
     std::env::remove_var("ARGVUS_CONFIG_PATH");
   }
   let _ = std::fs::remove_dir_all(&dir);
-}
-
-#[test]
-fn resolv_conf_content_marks_manual_servers() {
-  assert_eq!(
-    resolv_conf_contents(&["1.1.1.1", "8.8.8.8"]),
-    format!("{RESOLV_MARKER}\nnameserver 1.1.1.1\nnameserver 8.8.8.8\n")
-  );
-  assert!(valid_ipv4("192.168.0.1"));
-  assert!(!valid_ipv4("999.1.1.1"));
-  assert!(valid_ipv6("2001:db8::1"));
-  assert!(!valid_ipv6("not-an-ip"));
 }
 
 #[cfg(feature = "snapshot")]

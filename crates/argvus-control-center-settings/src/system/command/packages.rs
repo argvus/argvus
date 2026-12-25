@@ -338,8 +338,6 @@ mod audit_h1_operand_tests {
       assert!(!crate::system::time::is_valid_timezone_name(value));
       assert!(!crate::system::keyboard::is_xkb_name(value));
       assert!(!crate::system::keyboard::is_keymap_name(value));
-      assert!(super::super::dns::set_resolv_conf_manual(value, "1.1.1.1").is_err());
-      assert!(super::super::dns::restore_resolv_conf(value).is_err());
       for area in ["timezone", "keyboard"] {
         let action = if area == "timezone" { "set" } else { "layout" };
         assert!(super::super::run(&[area.into(), action.into(), value.into()]).is_err());
