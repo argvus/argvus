@@ -181,6 +181,21 @@ impl I18n {
     Self::from_locale(root, &locale, domain)
   }
 
+  /// Builds the `en-US` catalog from JSON compiled into the program, for the few
+  /// programs that must run even when the installed catalogs are missing.
+  pub fn from_embedded(domain: &str, catalog: &str) -> Result<Self, I18nError> {
+    let fallback = serde_json::from_str(catalog)
+      .map_err(|error| I18nError::Json(format!("embedded {domain} catalog: {error}")))?;
+    Ok(Self {
+      locale: FALLBACK_LOCALE.to_owned(),
+      direction: TextDirection::LeftToRight,
+      root: catalog_root(),
+      domain: domain.to_owned(),
+      translations: HashMap::new(),
+      fallback,
+    })
+  }
+
   pub fn from_locale(root: &Path, locale: &str, domain: &str) -> Result<Self, I18nError> {
     let normalized = normalize_locale(locale);
     let locale = resolve_locale(root, &normalized).unwrap_or(normalized);
