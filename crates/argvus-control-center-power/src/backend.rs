@@ -10,10 +10,11 @@ use argvus_control_center_core::{
   sanitize::terminal_text,
 };
 use serde_json::Value;
-use std::fs;
+use std::{fs, time::Duration};
 
 const LOGIND_MAIN: &str = "/etc/systemd/logind.conf";
 const LOGIND_DROP_IN: &str = "/etc/systemd/logind.conf.d/argvus.conf";
+const LOGIND_MANAGER: &str = "org.freedesktop.login1.Manager";
 
 pub fn load() -> PowerState {
   let lid_battery = canonical_value("/power/lid_battery")
@@ -43,8 +44,8 @@ pub fn load() -> PowerState {
     .or_else(hypridle::lock_minutes);
   let lock_supported = lock_minutes.is_some();
   let keep_awake = keep_awake_status();
-  let can_suspend = systemctl_can("can-suspend");
-  let can_hibernate = systemctl_can("can-hibernate");
+  let can_suspend = logind_can("CanSuspend", &SystemProcessRunner);
+  let can_hibernate = logind_can("CanHibernate", &SystemProcessRunner);
   let is_laptop = detect_is_laptop();
   PowerState {
     lid: [lid_battery, lid_ac],
@@ -106,11 +107,37 @@ fn parse_logind_key(content: &str, key: &str) -> Option<String> {
   })
 }
 
-fn systemctl_can(command: &str) -> bool {
-  let output = SystemProcessRunner.run(&ProcessRequest::new("systemctl").arg(command));
-  output
-    .ok()
-    .is_some_and(|out| matches!(String::from_utf8_lossy(&out.stdout).trim(), "yes"))
+/// Asks logind whether the sleep operation of `method` (`CanSuspend`,
+/// `CanHibernate`) is available. `systemctl` has no verb for this.
+///
+/// An operation that needs authorization still counts, since the action runs
+/// through `pkexec`, and so does one an inhibitor holds back for now. Only
+/// `na` (unsupported) and `no` (not allowed) make it unavailable.
+fn logind_can(method: &str, runner: &impl ProcessRunner) -> bool {
+  let request = [
+    "--system",
+    "call",
+    "org.freedesktop.login1",
+    "/org/freedesktop/login1",
+    LOGIND_MANAGER,
+    method,
+  ]
+  .into_iter()
+  .fold(ProcessRequest::new("busctl"), ProcessRequest::arg)
+  .timeout(Duration::from_secs(5));
+  let Ok(output) = runner.run(&request) else {
+    return false;
+  };
+  if output.status != Some(0) || output.timed_out {
+    return false;
+  }
+  // The reply is the D-Bus signature and the value: `s "yes"`.
+  let reply = String::from_utf8_lossy(&output.stdout);
+  let answer = reply.trim().trim_start_matches("s ").trim_matches('"');
+  matches!(
+    answer,
+    "yes" | "challenge" | "inhibited" | "inhibitor-blocked" | "challenge-inhibitor-blocked"
+  )
 }
 
 pub fn set_lid(context: LidContext, behavior: PowerBehavior) -> Result<(), String> {
@@ -421,5 +448,55 @@ HandlePowerKey=poweroff
     }
     assert!(set_keep_awake_using(true, &Runner(false)).is_err());
     set_keep_awake_using(true, &Runner(true)).unwrap();
+  }
+
+  /// Answers like the real tools: logind replies over D-Bus with `answer`, and
+  /// `systemctl` has no verb that reports what the system can do.
+  struct Logind {
+    answer: &'static str,
+    status: i32,
+  }
+  impl ProcessRunner for Logind {
+    fn run(
+      &self,
+      request: &ProcessRequest,
+    ) -> Result<ProcessOutput, argvus_control_center_core::process::ProcessError> {
+      let asks_logind = request.program == "busctl"
+        && request.args.iter().any(|arg| arg == LOGIND_MANAGER)
+        && request.args.last().is_some_and(|arg| arg == "CanSuspend");
+      Ok(ProcessOutput {
+        stdout: if asks_logind {
+          format!("s \"{}\"\n", self.answer).into_bytes()
+        } else {
+          vec![]
+        },
+        stderr: vec![],
+        status: Some(if asks_logind { self.status } else { 1 }),
+        timed_out: false,
+        cancelled: false,
+      })
+    }
+  }
+
+  #[test]
+  fn sleep_actions_follow_the_logind_answer() {
+    for (answer, available) in [
+      ("yes", true),
+      ("challenge", true),
+      ("inhibited", true),
+      ("inhibitor-blocked", true),
+      ("challenge-inhibitor-blocked", true),
+      ("no", false),
+      ("na", false),
+      ("", false),
+    ] {
+      let logind = Logind { answer, status: 0 };
+      assert_eq!(logind_can("CanSuspend", &logind), available, "{answer}");
+    }
+    let unreachable = Logind {
+      answer: "yes",
+      status: 1,
+    };
+    assert!(!logind_can("CanSuspend", &unreachable));
   }
 }
