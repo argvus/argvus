@@ -27,6 +27,6 @@ Ctrl+U 会清空认证字段；其他 Ctrl、Alt 或 Super 组合键不会输入
 
 启动时，登录界面会把系统中配置的键盘应用到其合成器上。键盘设置依次取自 `/etc/vconsole.conf` 中的 `XKB*` 值、`/etc/X11/xorg.conf.d/00-keyboard.conf`，最后取自 `/etc/vconsole.conf` 中的 `KEYMAP`（通过 `/usr/share/systemd/kbd-model-map` 转换）。仅当 `/etc/argvus/hyprland-argvus-greeter.lua` 中仍为 `kb_layout = "us"` 且没有变体时才会这样做。该文件中若设置了其他布局或变体，则保持不变。若系统中没有任何配置，或应用失败，布局保持原样，登录照常进行。要更改登录键盘，可运行例如 `localectl set-x11-keymap br abnt2`；新设置会在下次启动登录界面时生效。
 
-密码输入框右下角会显示当前布局的名称，例如 `Portuguese (Brazil)`。开启大写锁定时，提示"大写锁定已开启"会取代布局名称。提示大约在半秒内更新。如果合成器未报告任何键盘，则不显示任何内容。
+密码输入框右下角会显示键盘图标和当前布局的名称，例如 `Portuguese (Brazil)`。开启大写锁定时，提示"大写锁定已开启"会取代图标旁的布局名称。提示大约在半秒内更新。如果合成器未报告任何键盘，则不显示任何内容。
 
 账户列表会在你导航或调整终端大小时滚动，以保持所选账户可见。

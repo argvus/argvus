@@ -156,7 +156,7 @@ catalogs fall back to the built-in English texts.
 
 ### Keyboard layout
 
-At startup the greeter applies the system keyboard to its compositor. The keyboard comes from the `XKB*` values in `/etc/vconsole.conf`, then from `/etc/X11/xorg.conf.d/00-keyboard.conf`, then from the `KEYMAP` of `/etc/vconsole.conf` converted with `/usr/share/systemd/kbd-model-map`. This happens only while `/etc/argvus/hyprland-argvus-greeter.lua` still sets `kb_layout = "us"` with no variant; another layout or a variant set there is kept. To change the login keyboard, run `localectl set-x11-keymap br abnt2` (for example); it takes effect the next time the login screen starts. The password field shows the active layout name in its lower right corner, and "Caps Lock is on" replaces it while Caps Lock is active.
+At startup the greeter applies the system keyboard to its compositor. The keyboard comes from the `XKB*` values in `/etc/vconsole.conf`, then from `/etc/X11/xorg.conf.d/00-keyboard.conf`, then from the `KEYMAP` of `/etc/vconsole.conf` converted with `/usr/share/systemd/kbd-model-map`. This happens only while `/etc/argvus/hyprland-argvus-greeter.lua` still sets `kb_layout = "us"` with no variant; another layout or a variant set there is kept. To change the login keyboard, run `localectl set-x11-keymap br abnt2` (for example); it takes effect the next time the login screen starts. The password field shows a keyboard icon and the active layout name, and "Caps Lock is on" replaces the name while Caps Lock is active.
 
 ## User Avatars
 

@@ -35,6 +35,6 @@ Ctrl+U xóa trường xác thực; các tổ hợp Ctrl, Alt và Super khác kh�
 
 Khi khởi động, màn hình đăng nhập áp dụng bàn phím đã cấu hình trên hệ thống cho compositor của nó. Các thiết lập bàn phím lấy trước hết từ giá trị `XKB*` trong `/etc/vconsole.conf`, sau đó từ `/etc/X11/xorg.conf.d/00-keyboard.conf`, cuối cùng từ `KEYMAP` trong `/etc/vconsole.conf` được chuyển đổi bằng `/usr/share/systemd/kbd-model-map`. Việc này chỉ diễn ra khi `/etc/argvus/hyprland-argvus-greeter.lua` vẫn đặt `kb_layout = "us"` và không có biến thể. Bố cục khác hoặc biến thể được đặt ở đó sẽ được giữ nguyên. Nếu hệ thống không cấu hình gì hoặc việc áp dụng thất bại, bố cục giữ nguyên và đăng nhập vẫn tiếp tục. Để đổi bàn phím đăng nhập, chạy ví dụ `localectl set-x11-keymap br abnt2`; bàn phím mới được dùng lần khởi động màn hình đăng nhập tiếp theo.
 
-Ô mật khẩu hiển thị tên bố cục đang dùng ở góc dưới bên phải, ví dụ `Portuguese (Brazil)`. Khi Caps Lock bật, cảnh báo "Caps Lock đang bật" thay thế tên bố cục. Thông tin này cập nhật trong khoảng nửa giây. Nếu compositor không báo có bàn phím nào, sẽ không hiển thị gì.
+Ô mật khẩu hiển thị biểu tượng bàn phím và tên bố cục đang dùng ở góc dưới bên phải, ví dụ `Portuguese (Brazil)`. Khi Caps Lock bật, cảnh báo "Caps Lock đang bật" thay thế tên bố cục bên cạnh biểu tượng. Thông tin này cập nhật trong khoảng nửa giây. Nếu compositor không báo có bàn phím nào, sẽ không hiển thị gì.
 
 Danh sách tài khoản cuộn để hiển thị tài khoản đã chọn khi bạn điều hướng hoặc thay đổi kích thước thiết bị đầu cuối.
