@@ -25,7 +25,7 @@ The `default` value in the `[session]` section of `greeter.toml` selects exactly
 
 An invalid or unreadable `greeter.toml` does not prevent the login: the greeter uses the defaults and shows a warning on the status line. Missing translation catalogs fall back to the built-in English texts. If the login screen closes unexpectedly, it is reopened. After five failures in a row, the greeter compositor ends and greetd starts the greeter again; a login screen that ran for at least 60 seconds starts the count over.
 
-The login handoff socket authorizes each client with kernel peer credentials. Only root, the helper owner and the account authenticated by greetd may send control commands. Other local accounts are refused even though the socket permits connections across users. A prepared DRM frame stays tied to its original descriptor; the helper waits for that descriptor before taking over the display.
+The login handoff socket authorizes each client with kernel peer credentials. Only root, the helper owner and the account authenticated by greetd may send control commands. Other local accounts are refused even though the socket permits connections across users. A prepared DRM frame is shared with the descriptor that acquires master, and the helper waits for that descriptor before taking over the display. The spinner shows on all active monitors.
 
 When the authentication field is focused, printable characters (including `j` and `k`) enter the response. Tab and Shift-Tab move focus; Backspace removes the last character. This applies to secret and non-secret prompts.
 

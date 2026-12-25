@@ -25,7 +25,7 @@ Nilai `default` di bagian `[session]` pada `greeter.toml` memilih tepat satu ses
 
 `greeter.toml` yang tidak valid atau tidak dapat dibaca tidak menghalangi login: penyambut memakai nilai default dan menampilkan peringatan di baris status. Katalog terjemahan yang hilang kembali ke teks bahasa Inggris bawaan. Jika layar login tertutup tanpa diduga, layar itu dibuka kembali. Setelah lima kegagalan berturut-turut, kompositor penyambut dihentikan dan greetd memulai penyambut lagi; layar login yang berjalan minimal 60 detik memulai hitungan dari awal.
 
-Soket handoff login mengotorisasi setiap klien dengan kredensial rekan kernel. Hanya root, pemilik helper dan akun yang diautentikasi dengan salam yang dapat mengirimkan perintah kontrol. Akun lokal lainnya ditolak meskipun soket mengizinkan koneksi antar pengguna. Kerangka DRM yang telah disiapkan tetap terikat pada deskriptor aslinya; pembantu menunggu deskriptor itu sebelum mengambil alih tampilan.
+Soket handoff login mengotorisasi setiap klien dengan kredensial rekan kernel. Hanya root, pemilik helper dan akun yang diautentikasi dengan salam yang dapat mengirimkan perintah kontrol. Akun lokal lainnya ditolak meskipun soket mengizinkan koneksi antar pengguna. Kerangka DRM yang telah disiapkan dibagikan dengan deskriptor yang memperoleh master; pembantu menunggu deskriptor itu sebelum mengambil alih tampilan. Spinner ditampilkan di semua monitor aktif.
 
 Ketika bidang otentikasi difokuskan, karakter yang dapat dicetak (termasuk `j` dan `k`) memasukkan respons. Tab dan Shift-Tab memindahkan fokus; Backspace menghapus karakter terakhir. Ini berlaku untuk perintah rahasia dan non-rahasia.
 

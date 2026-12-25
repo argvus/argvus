@@ -25,7 +25,7 @@ Giá trị `default` trong mục `[session]` của `greeter.toml` chọn đúng 
 
 Tệp `greeter.toml` không hợp lệ hoặc không đọc được không ngăn việc đăng nhập: trình chào dùng giá trị mặc định và hiển thị cảnh báo trên dòng trạng thái. Danh mục bản dịch bị thiếu sẽ dùng văn bản tiếng Anh tích hợp. Nếu màn hình đăng nhập đóng bất ngờ, nó được mở lại. Sau năm lần thất bại liên tiếp, bộ tổng hợp của trình chào kết thúc và greetd khởi động lại trình chào; màn hình đăng nhập đã chạy ít nhất 60 giây sẽ đặt lại bộ đếm.
 
-Ổ cắm chuyển giao đăng nhập cấp phép cho mỗi khách hàng bằng thông tin xác thực ngang hàng của kernel. Chỉ root, chủ sở hữu trợ giúp và tài khoản được xác thực bằng lời chào mới có thể gửi lệnh điều khiển. Các tài khoản cục bộ khác bị từ chối mặc dù ổ cắm cho phép kết nối giữa những người dùng. Khung DRM đã chuẩn bị vẫn được gắn với bộ mô tả ban đầu của nó; người trợ giúp đợi bộ mô tả đó trước khi tiếp quản màn hình.
+Ổ cắm chuyển giao đăng nhập cấp phép cho mỗi khách hàng bằng thông tin xác thực ngang hàng của kernel. Chỉ root, chủ sở hữu trợ giúp và tài khoản được xác thực bằng lời chào mới có thể gửi lệnh điều khiển. Các tài khoản cục bộ khác bị từ chối mặc dù ổ cắm cho phép kết nối giữa những người dùng. Khung DRM đã chuẩn bị được chia sẻ với bộ mô tả nhận master; người trợ giúp đợi bộ mô tả đó trước khi tiếp quản màn hình. Spinner được hiển thị trên tất cả màn hình đang hoạt động.
 
 Khi trường xác thực được tập trung, các ký tự có thể in được (bao gồm `j` và `k`) sẽ nhập phản hồi. Tiêu điểm di chuyển Tab và Shift-Tab; Backspace xóa ký tự cuối cùng. Điều này áp dụng cho các lời nhắc bí mật và không bí mật.
 

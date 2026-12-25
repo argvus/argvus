@@ -25,7 +25,7 @@ O valor `default` na secção `[session]` de `greeter.toml` seleciona exatamente
 
 Um `greeter.toml` inválido ou ilegível não impede o início de sessão: o greeter usa os valores predefinidos e mostra um aviso na linha de estado. Os catálogos de tradução em falta recorrem ao inglês incorporado. Se o ecrã de início de sessão fechar inesperadamente, é reaberto. Após cinco falhas consecutivas, o compositor do greeter termina e o greetd volta a iniciar o greeter; um ecrã de início de sessão que esteve ativo pelo menos 60 segundos reinicia a contagem.
 
-O socket de handoff do login autoriza cada cliente pelas credenciais fornecidas pelo kernel. Apenas root, o dono do helper e a conta autenticada pelo greetd podem enviar comandos de controle. Outras contas locais são recusadas, embora o socket permita conexões entre utilizadores. Um quadro DRM preparado permanece vinculado ao descritor original; o helper aguarda esse descritor antes de assumir o ecrã.
+O socket de handoff do login autoriza cada cliente pelas credenciais fornecidas pelo kernel. Apenas root, o dono do helper e a conta autenticada pelo greetd podem enviar comandos de controle. Outras contas locais são recusadas, embora o socket permita conexões entre utilizadores. Um quadro DRM preparado é partilhado com o descritor que adquire o master; o helper aguarda esse descritor antes de assumir o ecrã. O spinner é apresentado em todos os monitores ativos.
 
 Quando o campo de autenticação está focado, caracteres imprimíveis (incluindo `j` e `k`) entram na resposta. Tab e Shift-Tab movem o foco; Backspace remove o último caractere. Isso se aplica a prompts secretos e não secretos.
 

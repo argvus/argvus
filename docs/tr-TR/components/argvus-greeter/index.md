@@ -25,7 +25,7 @@ Oturumlar `/usr/share/wayland-sessions` ve `/usr/share/xsessions` içinde bulunu
 
 Geçersiz veya okunamayan bir `greeter.toml`, girişi engellemez: karşılayıcı varsayılan değerlerle çalışır ve durum satırında bir uyarı gösterir. Eksik çeviri kataloğları yerleşik İngilizce metinlere döner. Oturum açma ekranı beklenmedik şekilde kapanırsa yeniden açılır. Art arda beş hatadan sonra karşılayıcının dizgicisi sonlanır ve greetd karşılayıcıyı yeniden başlatır; en az 60 saniye çalışmış bir oturum açma ekranı sayımı sıfırlar.
 
-Oturum açma aktarım soketi, her istemciye çekirdek eş kimlik bilgileriyle yetki verir. Yalnızca root, yardımcı sahip ve greetd tarafından kimliği doğrulanan hesap kontrol komutları gönderebilir. Soket kullanıcılar arası bağlantılara izin vermesine rağmen diğer yerel hesaplar reddedilir. Hazırlanan bir DRM çerçevesi orijinal tanımlayıcısına bağlı kalır; yardımcı, ekranı devralmadan önce bu tanımlayıcıyı bekler.
+Oturum açma aktarım soketi, her istemciye çekirdek eş kimlik bilgileriyle yetki verir. Yalnızca root, yardımcı sahip ve greetd tarafından kimliği doğrulanan hesap kontrol komutları gönderebilir. Soket kullanıcılar arası bağlantılara izin vermesine rağmen diğer yerel hesaplar reddedilir. Hazırlanan bir DRM çerçevesi master'ı edinen tanımlayıcıyla paylaşılır; yardımcı, ekranı devralmadan önce bu tanımlayıcıyı bekler. Döndürücü tüm etkin monitörlerde gösterilir.
 
 Kimlik doğrulama alanına odaklanıldığında, yazdırılabilir karakterler (`j` ve `k` dahil) yanıta girer. Sekme ve Shift-Tab, odağı taşır; Geri tuşu son karakteri kaldırır. Bu, gizli ve gizli olmayan istemler için geçerlidir.
 
