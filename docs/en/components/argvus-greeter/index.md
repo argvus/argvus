@@ -19,8 +19,18 @@ The greeter configuration files are installed under `/etc/argvus`. Use
 `argvus greeter-setup --help` to see the setup options that the package provides. `--enable` and `--now` reinstall `/etc/greetd/config.toml`, but keep an existing `[initial_session]` section (automatic login set in **System Administration > Users & Groups > Users**) and print `Kept automatic login from the previous greetd config`.
 For the login flow, see [Sessions](/docs/user-guide/sessions/).
 
+Sessions are discovered in `/usr/share/wayland-sessions` and `/usr/share/xsessions`. X11 sessions appear only when both `startx` (package `xorg-xinit`) and `Xorg` (package `xorg-server`) are installed, and they start through `startx`. Unreadable session directories and entries are skipped and logged, so one broken `.desktop` file does not hide the others. `XDG_CURRENT_DESKTOP` receives all `DesktopNames` of the session joined with `:`, and `XDG_SESSION_DESKTOP` receives the first one.
+
+The `default` value in the `[session]` section of `greeter.toml` selects exactly one session: first by id (the `.desktop` file name), then by name, then by `DesktopNames`. For example, `default = "hyprland"` selects plain Hyprland, not ARGVUS. If `default` is `argvus` and that session is not installed, another Hyprland session is selected.
+
+An invalid or unreadable `greeter.toml` does not prevent the login: the greeter uses the defaults and shows a warning on the status line. Missing translation catalogs fall back to the built-in English texts. If the login screen closes unexpectedly, it is reopened. After five failures in a row, the greeter compositor ends and greetd starts the greeter again; a login screen that ran for at least 60 seconds starts the count over.
+
 The login handoff socket authorizes each client with kernel peer credentials. Only root, the helper owner and the account authenticated by greetd may send control commands. Other local accounts are refused even though the socket permits connections across users. A prepared DRM frame stays tied to its original descriptor; the helper waits for that descriptor before taking over the display.
 
 When the authentication field is focused, printable characters (including `j` and `k`) enter the response. Tab and Shift-Tab move focus; Backspace removes the last character. This applies to secret and non-secret prompts.
+
+Esc clears the typed text. With nothing typed, Esc cancels the login attempt in progress, including while PAM is still working, and moves focus to the account list. Once the session is starting, the attempt can no longer be cancelled. Choosing another account or another session while an attempt is open cancels that attempt, so a password is never sent to the previously selected account.
+
+Ctrl+U clears the authentication field. Other Ctrl, Alt and Super combinations type nothing. Messages from PAM, such as a locked account and the minutes left to unlock, stay visible together with the result of the attempt. Common PAM errors (locked or expired account, expired password, too many attempts, login not allowed) are translated.
 
 The account list scrolls to keep the selected account visible as you navigate or resize the terminal.

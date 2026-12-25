@@ -10,8 +10,18 @@ L'écran d'accueil ne gère pas lui-même l'authentification des utilisateurs. g
 
 Les fichiers de configuration de l'écran d'accueil sont installés sous `/etc/argvus`. Utilisez `argvus greeter-setup --help` pour voir les options de configuration que le paquet fournit. `--enable` et `--now` réinstallent `/etc/greetd/config.toml`, mais conservent une section `[initial_session]` existante (la connexion automatique définie dans **System Administration > Users & Groups > Users**) et affichent `Kept automatic login from the previous greetd config`. Pour le flux de connexion, voir [Sessions](/docs/user-guide/sessions/).
 
+Les sessions sont recherchées dans `/usr/share/wayland-sessions` et `/usr/share/xsessions`. Les sessions X11 n'apparaissent que si `startx` (paquet `xorg-xinit`) et `Xorg` (paquet `xorg-server`) sont tous deux installés ; elles démarrent alors via `startx`. Les répertoires et entrées de session illisibles sont ignorés et journalisés, si bien qu'un fichier `.desktop` défectueux ne masque pas les autres. `XDG_CURRENT_DESKTOP` reçoit tous les `DesktopNames` de la session séparés par `:`, et `XDG_SESSION_DESKTOP` reçoit le premier.
+
+La valeur `default` de la section `[session]` de `greeter.toml` sélectionne exactement une session : d'abord par identifiant (le nom du fichier `.desktop`), puis par nom, puis par `DesktopNames`. Par exemple, `default = "hyprland"` sélectionne Hyprland simple, et non ARGVUS. Si `default` vaut `argvus` et que la session ARGVUS n'est pas installée, une autre session Hyprland est sélectionnée.
+
+Un `greeter.toml` invalide ou illisible n'empêche pas la connexion : l'écran d'accueil utilise les valeurs par défaut et affiche un avertissement dans la barre d'état. Les catalogues de traduction manquants reviennent à l'anglais intégré. Si l'écran de connexion se ferme de façon inattendue, il est rouvert. Après cinq échecs consécutifs, le compositeur de l'écran d'accueil se termine et greetd le relance ; un écran de connexion resté ouvert au moins 60 secondes remet le compteur à zéro.
+
 La socket de transfert de connexion autorise chaque client avec les identifiants du pair noyau. Seul root, le propriétaire de l'assistant et le compte authentifié par greetd peuvent envoyer des commandes de contrôle. Les autres comptes locaux sont refusés même si la socket permet les connexions entre utilisateurs. Une trame DRM préparée reste liée à son descripteur d'origine ; l'assistant attend ce descripteur avant de prendre en charge l'affichage.
 
 Lorsque le champ d'authentification est actif, les caractères imprimables (y compris `j` et `k`) sont saisis dans la réponse. Tab et Shift-Tab déplacent le focus ; Backspace supprime le dernier caractère. Cela s'applique aux invites secrètes et non secrètes.
+
+Échap efface le texte saisi. Si rien n'est saisi, Échap annule la tentative de connexion en cours, y compris pendant que PAM travaille, et place le focus sur la liste des comptes. Une fois la session en cours de démarrage, la tentative ne peut plus être annulée. Choisir un autre compte ou une autre session pendant qu'une tentative est ouverte annule cette tentative, afin qu'un mot de passe ne soit jamais envoyé au compte sélectionné précédemment.
+
+Ctrl+U vide le champ d'authentification ; les autres combinaisons avec Ctrl, Alt ou Super ne saisissent aucun caractère. Les messages de PAM, comme un compte verrouillé et le nombre de minutes restantes avant le déverrouillage, restent visibles avec le résultat de la tentative. Les erreurs PAM courantes (compte verrouillé ou expiré, mot de passe expiré, trop de tentatives, connexion non autorisée) sont traduites.
 
 La liste des comptes défile pour garder le compte sélectionné visible lorsque vous naviguez ou redimensionnez le terminal.

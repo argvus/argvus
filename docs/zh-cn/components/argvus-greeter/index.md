@@ -11,8 +11,18 @@ description: 在 argvus 包中提供的登录问候程序 greetd 启动。
 问候界面配置文件安装在 `/etc/argvus` 下。使用 `argvus greeter-setup --help` 查看软件包提供的设置选项。`--enable` 和 `--now` 会重新安装 `/etc/greetd/config.toml`，但保留现有的 `[initial_session]` 段（在 **System Administration > Users & Groups > Users** 中设置的自动登录），并输出 `Kept automatic login from the previous greetd config`。
 有关登录流程，请参阅 [Sessions](/docs/user-guide/sessions/)。
 
+会话从 `/usr/share/wayland-sessions` 和 `/usr/share/xsessions` 中发现。只有同时安装了 `startx`（软件包 `xorg-xinit`）和 `Xorg`（软件包 `xorg-server`）时才会显示 X11 会话，并通过 `startx` 启动。无法读取的会话目录和条目会被跳过并记录日志，因此一个损坏的 `.desktop` 文件不会隐藏其他会话。`XDG_CURRENT_DESKTOP` 接收会话的全部 `DesktopNames`（以 `:` 连接），`XDG_SESSION_DESKTOP` 接收第一个。
+
+`greeter.toml` 中 `[session]` 部分的 `default` 值只会选中一个会话：先按 id（`.desktop` 文件名）匹配，然后按名称，最后按 `DesktopNames`。例如 `default = "hyprland"` 会选中普通的 Hyprland，而不是 ARGVUS。如果 `default` 为 `argvus` 但未安装 ARGVUS 会话，则会选中另一个 Hyprland 会话。
+
+无效或无法读取的 `greeter.toml` 不会阻止登录：问候程序使用默认值启动，并在状态行显示警告。缺少的翻译目录会回退到内置的英文文本。如果登录界面意外关闭，会重新打开。连续五次失败后，问候程序的合成器会结束，greetd 会重新启动问候程序；至少运行过 60 秒的登录界面会重新开始计数。
+
 登录交接套接字使用内核对等凭据授权每个客户端。只有 root、辅助程序所有者以及通过 greetd 认证的账户可以发送控制命令。即使套接字允许跨用户连接，其他本地账户也会被拒绝。准备好的 DRM 帧会保持绑定到其原始描述符；辅助程序会在获取到该描述符后才接管显示屏。
 
 当认证字段获得焦点时，可打印字符（包括 `j` 和 `k`）会输入到响应中。Tab 和 Shift-Tab 可切换焦点；Backspace 删除最后一个字符。这适用于秘密和非秘密提示。
+
+按 Esc 会清除已输入的文本。若未输入任何内容，Esc 会取消正在进行的登录尝试（包括 PAM 仍在处理时），并把焦点移到账户列表。会话已开始启动后，该尝试无法再取消。在尝试进行中选择其他账户或其他会话，会取消该尝试，因此密码不会发送给之前选择的账户。
+
+Ctrl+U 会清空认证字段；其他 Ctrl、Alt 或 Super 组合键不会输入任何字符。PAM 的消息（例如账户被锁定以及距离解锁还剩的分钟数）会与尝试结果一起保持可见。常见的 PAM 错误（账户锁定或过期、密码过期、尝试次数过多以及不允许登录）会被翻译。
 
 账户列表会在你导航或调整终端大小时滚动，以保持所选账户可见。

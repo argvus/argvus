@@ -5,7 +5,8 @@ Argvus Greeter is a keyboard-first Ratatui terminal frontend for
 Environment.
 
 It is designed for Wayland and for Argvus' Hyprland-based desktop, while still
-discovering installed Wayland sessions instead of hardcoding a single session.
+discovering installed Wayland sessions, and X11 sessions when `startx` and `Xorg`
+are installed, instead of hardcoding a single session.
 The packaged launcher opens it through `argvus tui-terminal` using Kitty's
 graphics protocol, preserving avatars while remaining navigable with arrows,
 Enter and Tab. Its colors and semantic controls follow the active ARGVUS theme
@@ -44,6 +45,7 @@ interactive terminal, so backend messages cannot corrupt the TUI layout.
 - Rust 1.100 or newer
 - `argvus tui-terminal` and Kitty graphics support
 - greetd
+- For X11 sessions only: `startx` (package `xorg-xinit`) and `Xorg` (package `xorg-server`)
 - A Wayland compositor suitable for running the greeter, such as Hyprland
 - `argvus-appearance` for the official ARGVUS TUI themes
 - systemd/logind for the power menu
@@ -138,7 +140,19 @@ show_date = true
 default = "argvus"
 ```
 
-If the file does not exist, safe defaults are used.
+If the file does not exist, safe defaults are used silently. If it exists but is
+invalid or unreadable, the greeter still starts with the defaults and shows a warning
+on the status line.
+
+`session.default` selects exactly one session: the first match by id (the `.desktop`
+file name), then by name, then by `DesktopNames`. With `default = "hyprland"`, plain
+Hyprland is selected instead of ARGVUS. If `default` is `argvus` and that session is not
+installed, another Hyprland session is selected.
+
+Session directories (`/usr/share/wayland-sessions` and `/usr/share/xsessions`) and
+entries that cannot be read are skipped and logged. X11 sessions are offered only when
+`startx` and `Xorg` are both installed; they start through `startx`. Missing translation
+catalogs fall back to the built-in English texts.
 
 ## User Avatars
 
@@ -239,7 +253,7 @@ Without greetd it can still be compiled and inspected, but login cannot proceed.
 - Passwords and other PAM responses are never logged.
 - Authentication is handled only through greetd IPC.
 - The greeter never reads `/etc/shadow`.
-- Session commands come from standard Wayland `.desktop` files and are parsed
+- Session commands come from standard Wayland and X11 `.desktop` files and are parsed
   into argv vectors rather than passed through a shell.
 - Power operations use systemd/logind over D-Bus.
 - User discovery intentionally filters obvious service accounts and avoids
