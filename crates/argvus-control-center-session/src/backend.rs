@@ -374,21 +374,28 @@ fn user_manager_state() -> DiagnosticsEntry {
       .arg("--user")
       .arg("is-system-running"),
   );
-  match out {
-    Ok(output) if output.status == Some(0) => {
-      let state = String::from_utf8_lossy(&output.stdout).trim().to_string();
-      if state == "running" {
-        DiagnosticsEntry::good("systemd --user", "Gerenciador de sessão systemd ativo.")
-      } else {
-        DiagnosticsEntry::warning(
-          "systemd --user",
-          format!("Gerenciador de sessão systemd em estado '{state}'."),
-        )
-      }
-    }
-    _ => DiagnosticsEntry::bad(
+  let state = out
+    .map(|output| String::from_utf8_lossy(&output.stdout).trim().to_string())
+    .unwrap_or_default();
+  user_manager_entry(&state)
+}
+
+/// Describes the state printed by `systemctl is-system-running`. Its exit code
+/// is not used: it is 0 only for `running`, although a `degraded` manager (one
+/// failed unit) works.
+fn user_manager_entry(state: &str) -> DiagnosticsEntry {
+  match state {
+    "running" => DiagnosticsEntry::good("systemd --user", "Gerenciador de sessão systemd ativo."),
+    "" | "offline" | "unknown" => DiagnosticsEntry::bad(
       "systemd --user",
       "Gerenciador de sessão systemd indisponível.",
+    ),
+    _ => DiagnosticsEntry::warning(
+      "systemd --user",
+      format!(
+        "Gerenciador de sessão systemd em estado '{}'.",
+        terminal_text(state)
+      ),
     ),
   }
 }
@@ -465,6 +472,23 @@ pub fn logs(filter: Option<&str>, limit: u32) -> Result<Vec<JournalEntry>, Strin
 #[cfg(test)]
 mod tests {
   use super::*;
+
+  #[test]
+  fn a_degraded_user_manager_is_a_warning_and_not_unavailable() {
+    let kind = |state| {
+      let entry = user_manager_entry(state);
+      (entry.ok, entry.warn)
+    };
+    let warning = DiagnosticsEntry::warning("", "");
+    let bad = DiagnosticsEntry::bad("", "");
+    assert_eq!(kind("running"), (true, false));
+    assert_eq!(kind("degraded"), (warning.ok, warning.warn));
+    assert_ne!(kind("degraded"), (bad.ok, bad.warn));
+    assert!(user_manager_entry("degraded").detail.contains("degraded"));
+    for state in ["", "offline", "unknown"] {
+      assert_eq!(kind(state), (bad.ok, bad.warn), "{state}");
+    }
+  }
 
   #[test]
   fn matches_process_names_basename_only() {
