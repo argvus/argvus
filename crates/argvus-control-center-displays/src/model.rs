@@ -398,6 +398,9 @@ pub struct DisplayState {
   pub primary_monitor: Option<String>,
   pub active_profile: Option<String>,
   pub profiles: Vec<MonitorProfile>,
+  /// The profiles file exists but could not be read, so `profiles` is empty
+  /// without meaning that none was saved. Saving keeps a copy of that file.
+  pub unreadable: bool,
 }
 
 impl DisplayState {
@@ -578,6 +581,7 @@ mod tests {
         apply_wallpapers: true,
         config: PersistedConfig::default(),
       }],
+      ..Default::default()
     };
     assert!(state.active_profile().is_some());
     assert_eq!(state.profile_index("Trabalho"), Some(0));

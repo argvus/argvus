@@ -807,6 +807,8 @@
   "control_center.monitor_disconnected": "مرصد منفصل",
   "control_center.monitor_enabled": "الرصد الممكّن",
   "control_center.monitors_changed_hotplug": "تغيرت المرصدات (الحشد)",
+  "control_center.monitors_profiles_unreadable": "تعذرت قراءة الملفات الشخصية المحفوظة. سيتم الاحتفاظ بنسخة من الملف.",
+  "control_center.monitors_read_failed": "تعذرت قراءة الشاشات",
   "control_center.mount_point": "MOUNT POINT",
   "control_center.mount_point_not_found": "لم يعثر على نقطة",
   "control_center.mount_points": "نقاط جبلية",

@@ -70,7 +70,8 @@ struct PickerOption {
 #[derive(Debug, Clone)]
 enum JobData {
   Snapshot {
-    monitors: Vec<Monitor>,
+    /// The error of a failed read, which says nothing about the monitors.
+    monitors: Result<Vec<Monitor>, String>,
     config: PersistedConfig,
     state: crate::model::DisplayState,
     version: (u32, u32),
@@ -145,7 +146,11 @@ pub struct DisplaysApp {
   pub lang: Lang,
   pub theme: Theme,
   pub status: Option<StatusMessage>,
+  /// Last list that Hyprland reported; a failed read keeps it.
   monitors: Vec<Monitor>,
+  /// Whether `monitors` was ever read. Until then, no saved monitor can be
+  /// called disconnected.
+  monitors_read: bool,
   config: PersistedConfig,
   state: crate::model::DisplayState,
   version: (u32, u32),
@@ -186,6 +191,7 @@ impl DisplaysApp {
       theme,
       status: None,
       monitors: vec![],
+      monitors_read: false,
       config: PersistedConfig::default(),
       state: crate::model::DisplayState::default(),
       version: (0, 0),

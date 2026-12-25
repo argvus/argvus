@@ -32,7 +32,12 @@ impl DisplaysApp {
       })
       .collect();
     if rows.is_empty() {
-      rows.push(Row::info(tr(lang, "control_center.none"), ""));
+      let key = if self.state.unreadable {
+        "control_center.monitors_profiles_unreadable"
+      } else {
+        "control_center.none"
+      };
+      rows.push(Row::info(tr(lang, key), ""));
     }
     rows
   }

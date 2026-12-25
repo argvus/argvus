@@ -807,6 +807,8 @@
   "control_center.monitor_disconnected": "Monitor kapanışı",
   "control_center.monitor_enabled": "Monitor etkinleştirdi",
   "control_center.monitors_changed_hotplug": "Monitorler değişti (hot fiş)",
+  "control_center.monitors_profiles_unreadable": "Kayıtlı profiller okunamadı. Dosyanın bir kopyası saklanacak.",
+  "control_center.monitors_read_failed": "Monitörler okunamadı",
   "control_center.mount_point": "MOUNT POINT",
   "control_center.mount_point_not_found": "Mount noktası bulunamadı",
   "control_center.mount_points": "Mount points",

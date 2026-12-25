@@ -807,6 +807,8 @@
   "control_center.monitor_disconnected": "Monitor terputus",
   "control_center.monitor_enabled": "Monitor diaktifkan",
   "control_center.monitors_changed_hotplug": "Monitor berubah (hotplug)",
+  "control_center.monitors_profiles_unreadable": "Profil tersimpan tidak dapat dibaca. Salinan berkas akan disimpan.",
+  "control_center.monitors_read_failed": "Tidak dapat membaca monitor",
   "control_center.mount_point": "[PH000] [PH001]",
   "control_center.mount_point_not_found": "Titik kait tidak ditemukan",
   "control_center.mount_points": "Titik kait",

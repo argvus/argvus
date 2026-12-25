@@ -807,6 +807,8 @@
   "control_center.monitor_disconnected": "モニターが切断されました",
   "control_center.monitor_enabled": "モニターが有効になっている",
   "control_center.monitors_changed_hotplug": "モニターが変更されました (ホットプラグ)",
+  "control_center.monitors_profiles_unreadable": "保存済みのプロファイルを読み取れませんでした。ファイルのコピーは保持されます。",
+  "control_center.monitors_read_failed": "モニターを読み取れませんでした",
   "control_center.mount_point": "マウントポイント",
   "control_center.mount_point_not_found": "マウントポイントが見つかりません",
   "control_center.mount_points": "マウントポイント",

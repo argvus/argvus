@@ -807,6 +807,8 @@
   "control_center.monitor_disconnected": "ڈائریکٹری غیر متصل",
   "control_center.monitor_enabled": "ڈائریکٹری",
   "control_center.monitors_changed_hotplug": "مانیٹر (hotplug) تبدیل کر دیا گیا۔",
+  "control_center.monitors_profiles_unreadable": "محفوظ شدہ پروفائلز پڑھے نہیں جا سکے۔ فائل کی ایک نقل رکھی جائے گی۔",
+  "control_center.monitors_read_failed": "مانیٹرز کی معلومات پڑھی نہیں جا سکیں",
   "control_center.mount_point": "%01000 یو این پی اے",
   "control_center.mount_point_not_found": "ماؤنٹ پوائنٹ نہیں پائی گئی",
   "control_center.mount_points": "ماؤنٹ پوائنٹ",

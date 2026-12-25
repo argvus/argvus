@@ -11,7 +11,8 @@ use argvus_control_center_core::{
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::fs;
-use std::path::PathBuf;
+use std::io::ErrorKind;
+use std::path::{Path, PathBuf};
 
 pub fn hyprctl_version() -> (u32, u32) {
   match SystemProcessRunner.run(&ProcessRequest::new("hyprctl").arg("version")) {
@@ -724,22 +725,52 @@ fn append_workspace_rules(text: &mut String, config: &PersistedConfig) {
   }
 }
 
-/// Loads the ARGVUS display state (primary monitor, profiles). Missing or
-/// unparsable files collapse to the default empty state so a foreign file is
-/// never overwritten.
+/// Loads the ARGVUS display state (primary monitor, profiles). A missing file
+/// is the default empty state; one that cannot be read is also empty, but
+/// marked `unreadable` so [`save_state`] never overwrites it.
 pub fn load_state() -> DisplayState {
-  let mut state = match fs::read_to_string(state_path()) {
-    Ok(content) => match toml::from_str::<StoredState>(&content) {
-      Ok(stored) => stored.into_model(),
-      Err(_) => DisplayState::default(),
+  let mut state = match read_stored_state(&state_path()) {
+    Ok(stored) => stored.map(StoredState::into_model).unwrap_or_default(),
+    Err(_) => DisplayState {
+      unreadable: true,
+      ..DisplayState::default()
     },
-    Err(_) => DisplayState::default(),
   };
   // The primary monitor is part of the canonical layout, not of this catalog.
   state.primary_monitor = load_canonical_config().and_then(|config| config.primary_monitor);
   state
 }
 
+/// Reads the profiles file; `None` when it does not exist.
+fn read_stored_state(path: &Path) -> Result<Option<StoredState>, String> {
+  match fs::read_to_string(path) {
+    Ok(content) => toml::from_str(&content)
+      .map(Some)
+      .map_err(|error| error.to_string()),
+    Err(error) if error.kind() == ErrorKind::NotFound => Ok(None),
+    Err(error) => Err(error.to_string()),
+  }
+}
+
+/// Moves `path` to the first free `<name>.invalid`, `<name>.invalid-2`...
+fn set_aside(path: &Path) -> Result<(), String> {
+  let mut target = path.as_os_str().to_owned();
+  target.push(".invalid");
+  let base = target.clone();
+  let mut number = 2;
+  while fs::symlink_metadata(&target).is_ok() {
+    target = base.clone();
+    target.push(format!("-{number}"));
+    number += 1;
+  }
+  match fs::rename(path, &target) {
+    Err(error) if error.kind() != ErrorKind::NotFound => Err(error.to_string()),
+    _ => Ok(()),
+  }
+}
+
+/// Saves the profiles. A file that could not be read, now or when `state` was
+/// loaded, is set aside instead of being replaced.
 pub fn save_state(state: &DisplayState) -> Result<(), String> {
   let path = state_path();
   // The primary monitor is written to the canonical layout by `save_config`.
@@ -753,6 +784,9 @@ pub fn save_state(state: &DisplayState) -> Result<(), String> {
   }
   let tmp = path.with_extension("tmp");
   fs::write(&tmp, content).map_err(|error| error.to_string())?;
+  if state.unreadable || read_stored_state(&path).is_err() {
+    set_aside(&path)?;
+  }
   fs::rename(&tmp, &path).map_err(|error| error.to_string())?;
   Ok(())
 }
@@ -874,6 +908,7 @@ impl StoredState {
         .into_iter()
         .map(StoredProfile::into_model)
         .collect(),
+      unreadable: false,
     }
   }
 }

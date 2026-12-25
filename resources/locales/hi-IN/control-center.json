@@ -807,6 +807,8 @@
   "control_center.monitor_disconnected": "मॉनिटर डिस्कनेक्ट",
   "control_center.monitor_enabled": "मॉनिटर सक्षम",
   "control_center.monitors_changed_hotplug": "मॉनिटर बदल गया (हॉटप्लग)",
+  "control_center.monitors_profiles_unreadable": "सहेजे गए प्रोफाइल पढ़े नहीं जा सके। फ़ाइल की एक प्रति रखी जाएगी।",
+  "control_center.monitors_read_failed": "मॉनिटर की जानकारी पढ़ी नहीं जा सकी",
   "control_center.mount_point": "MOUNT POINT",
   "control_center.mount_point_not_found": "माउंट प्वाइंट नहीं मिला",
   "control_center.mount_points": "माउंट पॉइंट",

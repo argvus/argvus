@@ -6,6 +6,7 @@ use super::*;
 use crate::model::Mode;
 use argvus_tui::menu::RowKind;
 
+mod hyprctl_failure;
 mod pickers_and_prompts;
 mod profiles;
 mod revert;
@@ -55,6 +56,7 @@ fn app_with(job: bool) -> DisplaysApp {
     app.hotplug = None;
   }
   app.monitors = vec![monitor("eDP-1")];
+  app.monitors_read = true;
   app.status = None;
   app
 }

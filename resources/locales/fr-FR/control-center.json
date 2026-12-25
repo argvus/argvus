@@ -807,6 +807,8 @@
   "control_center.monitor_disconnected": "Moniteur déconnecté",
   "control_center.monitor_enabled": "Moniteur activé",
   "control_center.monitors_changed_hotplug": "Moniteurs changés (hotplug)",
+  "control_center.monitors_profiles_unreadable": "Impossible de lire les profils enregistrés. Une copie du fichier sera conservée.",
+  "control_center.monitors_read_failed": "Impossible de lire les moniteurs",
   "control_center.mount_point": "POINT DE MONTAGE",
   "control_center.mount_point_not_found": "Point de montage introuvable",
   "control_center.mount_points": "Points de montage",

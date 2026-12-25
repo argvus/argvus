@@ -807,6 +807,8 @@
   "control_center.monitor_disconnected": "Bộ theo dõi bị ngắt kết nối",
   "control_center.monitor_enabled": "Chọn",
   "control_center.monitors_changed_hotplug": "Màn hình đã thay đổi (ngu cắm)",
+  "control_center.monitors_profiles_unreadable": "Không thể đọc các hồ sơ đã lưu. Một bản sao của tệp sẽ được giữ lại.",
+  "control_center.monitors_read_failed": "Không thể đọc thông tin màn hình",
   "control_center.mount_point": "ĐƯỢC RỒI",
   "control_center.mount_point_not_found": "Không tìm thấy điểm lắp",
   "control_center.mount_points": "Điểm lắp",

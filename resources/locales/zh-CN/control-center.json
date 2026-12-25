@@ -807,6 +807,8 @@
   "control_center.monitor_disconnected": "显示器已断开连接",
   "control_center.monitor_enabled": "监视器已启用",
   "control_center.monitors_changed_hotplug": "显示器已更改（热插拔）",
+  "control_center.monitors_profiles_unreadable": "无法读取已保存的配置文件。将保留该文件的副本。",
+  "control_center.monitors_read_failed": "无法读取显示器信息",
   "control_center.mount_point": "挂载点",
   "control_center.mount_point_not_found": "未找到挂载点",
   "control_center.mount_points": "挂载点",

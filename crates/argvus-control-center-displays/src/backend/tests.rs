@@ -190,6 +190,7 @@ fn state_round_trips_profiles_through_toml() {
         workspaces: vec![("eDP-1".into(), vec![1, 2, 3])],
       },
     }],
+    ..Default::default()
   };
   let dir = std::env::temp_dir().join(format!("argvus-displays-{}", std::process::id()));
   let _guard = ENV_LOCK.lock().unwrap();
@@ -268,6 +269,101 @@ fn state_file_does_not_store_the_primary_monitor() {
     )
   };
   let _ = fs::remove_dir_all(&dir);
+}
+
+/// Runs `test` with the profiles file of an empty, private ARGVUS home.
+fn with_state_file(name: &str, test: impl FnOnce(&std::path::Path)) {
+  let dir = std::env::temp_dir().join(format!("argvus-displays-{name}-{}", std::process::id()));
+  let _guard = ENV_LOCK
+    .lock()
+    .unwrap_or_else(|poisoned| poisoned.into_inner());
+  let original = std::env::var_os("ARGVUS_CONFIG_HOME");
+  // Safety: ENV_LOCK serializes the tests that change this variable.
+  unsafe { std::env::set_var("ARGVUS_CONFIG_HOME", &dir) };
+  let path = state_path();
+  fs::create_dir_all(path.parent().unwrap()).unwrap();
+  let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| test(&path)));
+  // Safety: as above.
+  unsafe {
+    match original {
+      Some(value) => std::env::set_var("ARGVUS_CONFIG_HOME", value),
+      None => std::env::remove_var("ARGVUS_CONFIG_HOME"),
+    }
+  }
+  let _ = fs::remove_dir_all(&dir);
+  // A failure here must not poison the lock for the other tests.
+  drop(_guard);
+  if let Err(panic) = result {
+    std::panic::resume_unwind(panic);
+  }
+}
+
+/// Contents of the files kept beside the profiles file, sorted.
+fn kept_copies(path: &std::path::Path) -> Vec<Vec<u8>> {
+  let mut copies: Vec<Vec<u8>> = fs::read_dir(path.parent().unwrap())
+    .unwrap()
+    .map(|entry| entry.unwrap().path())
+    .filter(|entry| entry != path)
+    .map(|entry| fs::read(entry).unwrap())
+    .collect();
+  copies.sort();
+  copies
+}
+
+fn with_new_profile(mut state: DisplayState, name: &str) -> DisplayState {
+  state.profiles.push(MonitorProfile {
+    name: name.into(),
+    apply_wallpapers: false,
+    config: PersistedConfig::default(),
+  });
+  state
+}
+
+const BROKEN: &str = "[[profiles]]\nname = \"Trabalho\"\nmonitors = [\n";
+
+#[test]
+fn saving_over_an_invalid_profiles_file_keeps_a_copy_of_it() {
+  with_state_file("invalid", |path| {
+    // A syntax error and a text that is not UTF-8.
+    let contents: [&[u8]; 2] = [BROKEN.as_bytes(), b"name = \"\xff\"\n"];
+    for content in contents {
+      fs::write(path, content).unwrap();
+      assert!(load_state().unreadable);
+      save_state(&with_new_profile(load_state(), "Casa")).unwrap();
+      let saved = load_state();
+      assert!(!saved.unreadable);
+      assert_eq!(saved.profiles[0].name, "Casa");
+    }
+    let mut expected: Vec<Vec<u8>> = contents.iter().map(|content| content.to_vec()).collect();
+    expected.sort();
+    assert_eq!(
+      kept_copies(path),
+      expected,
+      "a second copy never replaces the first"
+    );
+  });
+}
+
+#[test]
+fn a_file_repaired_after_the_failed_read_is_not_lost() {
+  with_state_file("repaired", |path| {
+    fs::write(path, BROKEN).unwrap();
+    let state = load_state();
+    let repaired = "[[profiles]]\nname = \"Trabalho\"\n";
+    fs::write(path, repaired).unwrap();
+    save_state(&with_new_profile(state, "Casa")).unwrap();
+    assert_eq!(kept_copies(path), vec![repaired.as_bytes().to_vec()]);
+  });
+}
+
+#[test]
+fn a_valid_or_missing_profiles_file_leaves_no_copy() {
+  with_state_file("valid", |path| {
+    save_state(&with_new_profile(load_state(), "Casa")).unwrap();
+    save_state(&with_new_profile(load_state(), "Trabalho")).unwrap();
+    assert_eq!(load_state().profiles.len(), 2);
+    assert!(kept_copies(path).is_empty());
+  });
 }
 
 fn serialize_config(config: &PersistedConfig) -> String {

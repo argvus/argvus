@@ -807,6 +807,8 @@
   "control_center.monitor_disconnected": "সংযোগ বিচ্ছিন্ন",
   "control_center.monitor_enabled": "মনিটর সক্রিয় হয়েছে",
   "control_center.monitors_changed_hotplug": "মনিটর থেকে পরিবর্তন (Lotp)",
+  "control_center.monitors_profiles_unreadable": "সংরক্ষিত প্রোফাইল পড়া যায়নি। ফাইলটির একটি কপি রাখা হবে।",
+  "control_center.monitors_read_failed": "মনিটরের তথ্য পড়া যায়নি",
   "control_center.mount_point": "ঠিক আছে",
   "control_center.mount_point_not_found": "মাউন্ট পয়েন্ট পাওয়া যায়নি",
   "control_center.mount_points": "মাউন্ট পয়েন্ট",

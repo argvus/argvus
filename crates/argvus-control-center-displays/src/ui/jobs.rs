@@ -18,7 +18,7 @@ impl DisplaysApp {
     let lang = self.lang;
     self.job = Some(self.manager.spawn(move |_| {
       let version = backend::hyprctl_version();
-      let monitors = backend::list_monitors().unwrap_or_default();
+      let monitors = backend::list_monitors();
       let config = backend::load_config();
       let state = backend::load_state();
       Ok(JobData::Snapshot {
@@ -58,12 +58,21 @@ impl DisplaysApp {
           version,
           night_light,
         }) => {
-          self.monitors = monitors;
           self.config = config;
           self.state = state;
-          self.version = version;
+          // `hyprctl` failed when no version was found: keep the known one.
+          if version != (0, 0) {
+            self.version = version;
+          }
           self.night_light = night_light;
-          self.status = None;
+          self.status = match monitors {
+            Ok(monitors) => {
+              self.monitors = monitors;
+              self.monitors_read = true;
+              self.unreadable_state_warning()
+            }
+            Err(error) => Some(self.monitors_error(&error)),
+          };
         }
         Ok(JobData::Hotplug(_)) | Ok(JobData::Action(_)) | Ok(JobData::NightLight(..)) => {}
         Err(e) => {
@@ -135,9 +144,13 @@ impl DisplaysApp {
         self.night_light = snapshot.clone();
         changed = true;
       }
+      // A failed check is ignored: the next one runs shortly.
       if let Ok(JobData::Hotplug(monitors)) = result {
-        let changed_monitors = fingerprint(&self.monitors) != fingerprint(&monitors);
-        if changed_monitors {
+        if !self.monitors_read {
+          // Hyprland answers again: read everything the first load missed.
+          self.refresh();
+          changed = true;
+        } else if fingerprint(&self.monitors) != fingerprint(&monitors) {
           self.monitors = monitors;
           if let DisplayPage::Detail(index) = self.page
             && index >= self.monitors.len()
@@ -165,10 +178,9 @@ impl DisplaysApp {
           .manager
           .spawn(|_| Ok(JobData::NightLight(backend::night_light_status(), None)))
       } else {
-        self.manager.spawn(|_| {
-          let monitors = backend::list_monitors().unwrap_or_default();
-          Ok(JobData::Hotplug(monitors))
-        })
+        self
+          .manager
+          .spawn(|_| backend::list_monitors().map(JobData::Hotplug))
       });
       self.last_hotplug = Instant::now();
     }
@@ -314,6 +326,27 @@ impl DisplaysApp {
 
   pub(super) fn reload_state(&mut self) {
     self.state = backend::load_state();
+    self.status = self.unreadable_state_warning();
+  }
+
+  /// Warns that the profiles file is damaged, before anything is saved.
+  fn unreadable_state_warning(&self) -> Option<StatusMessage> {
+    self.state.unreadable.then(|| StatusMessage {
+      kind: StatusKind::Warning,
+      text: tr(self.lang, "control_center.monitors_profiles_unreadable").into(),
+    })
+  }
+
+  fn monitors_error(&self, error: &str) -> StatusMessage {
+    let message = tr(self.lang, "control_center.monitors_read_failed");
+    StatusMessage {
+      kind: StatusKind::Error,
+      text: if error.is_empty() {
+        message.into()
+      } else {
+        format!("{message}: {error}")
+      },
+    }
   }
 }
 

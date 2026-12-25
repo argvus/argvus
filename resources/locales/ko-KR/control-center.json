@@ -807,6 +807,8 @@
   "control_center.monitor_disconnected": "모니터 연결 끊김",
   "control_center.monitor_enabled": "모니터 활성화됨",
   "control_center.monitors_changed_hotplug": "모니터 변경(핫플러그)",
+  "control_center.monitors_profiles_unreadable": "저장된 프로필을 읽을 수 없습니다. 파일의 사본이 보관됩니다.",
+  "control_center.monitors_read_failed": "모니터를 읽을 수 없습니다",
   "control_center.mount_point": "마운트 포인트",
   "control_center.mount_point_not_found": "마운트 지점을 찾을 수 없습니다.",
   "control_center.mount_points": "마운트 지점",

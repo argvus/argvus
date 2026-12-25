@@ -20,8 +20,12 @@ impl DisplaysApp {
     self.monitors.len()
   }
 
-  /// Names of saved configurations whose monitor is not present.
+  /// Names of saved configurations whose monitor is not present. Empty while
+  /// the monitors were never read, since none is known to be absent.
   pub(super) fn stale_names(&self) -> Vec<String> {
+    if !self.monitors_read {
+      return Vec::new();
+    }
     self
       .config
       .monitors

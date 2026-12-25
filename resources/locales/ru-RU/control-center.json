@@ -807,6 +807,8 @@
   "control_center.monitor_disconnected": "Монитор отключен",
   "control_center.monitor_enabled": "Монитор включен",
   "control_center.monitors_changed_hotplug": "Мониторы заменены (горячее подключение)",
+  "control_center.monitors_profiles_unreadable": "Не удалось прочитать сохранённые профили. Копия файла будет сохранена.",
+  "control_center.monitors_read_failed": "Не удалось получить список мониторов",
   "control_center.mount_point": "ТОЧКА МОНТАЖА",
   "control_center.mount_point_not_found": "Точка монтирования не найдена",
   "control_center.mount_points": "Точки крепления",
