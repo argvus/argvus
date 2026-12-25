@@ -165,6 +165,9 @@ pub struct App {
   keybindings: Vec<keybindings::Binding>,
   pub(crate) window_mode: Option<argvus_config_core::window_mode::Status>,
   window_mode_job: Option<JobHandle<argvus_config_core::window_mode::Status>>,
+  /// Whether `window_mode_job` changes the mode; the periodic reading of the
+  /// status is the same kind of job, but must not hold the exit.
+  window_mode_changing: bool,
   window_mode_last_refresh: Instant,
   pub(crate) window_rules: Vec<window_rules::WindowRule>,
   /// Unsaved edits to loaded window rules, keyed by the loaded name.
@@ -244,7 +247,9 @@ impl App {
     self.shortcut_job.is_some()
       || self.admin.busy()
       || self.task_job.is_some()
+      || self.gpg_job.is_some()
       || self.gpg_action.is_some()
+      || (self.window_mode_changing && self.window_mode_job.is_some())
       || self.input_job.is_some()
       || self.input_pending.is_some()
       || self.input_toggle_pending.is_some()
@@ -319,6 +324,7 @@ impl App {
       keybindings: keybindings::load(),
       window_mode: None,
       window_mode_job: None,
+      window_mode_changing: false,
       window_mode_last_refresh: Instant::now() - Duration::from_secs(3),
       window_rules: window_rules::load(),
       window_rule_drafts: BTreeMap::new(),

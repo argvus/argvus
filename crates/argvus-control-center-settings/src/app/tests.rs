@@ -7,6 +7,7 @@ use crate::system::ssh_keys::{AgentState, SshKeyEntry, SshKeys};
 
 mod dashboards;
 mod gpg_key_pages;
+mod jobs;
 mod keybinding_pages;
 mod keyboard_layout_page;
 mod snippets_page;

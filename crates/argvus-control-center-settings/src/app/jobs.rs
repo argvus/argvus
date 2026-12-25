@@ -329,7 +329,10 @@ impl App {
           self.success(tr(self.lang, "control_center.locales_generated_successfully").to_string());
           changed = true;
         }
-        JobState::Finished(Ok(Err(error))) | JobState::Finished(Err(error)) => self.fail(error),
+        JobState::Finished(Ok(Err(error))) | JobState::Finished(Err(error)) => {
+          self.fail(error);
+          changed = true;
+        }
       }
     }
     changed
@@ -375,6 +378,7 @@ impl App {
       return;
     }
     self.window_mode_last_refresh = Instant::now();
+    self.window_mode_changing = mode.is_some();
     self.window_mode_job = Some(self.jobs.spawn(move |_| {
       let mut request = ProcessRequest::new("argvus")
         .arg("config")
