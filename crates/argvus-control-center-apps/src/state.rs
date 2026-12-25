@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use argvus_control_center_core::config::reload_argvus_config_service;
+use argvus_control_center_core::files::write_atomic;
 
 use crate::catalog::{Category, STATE_VERSION};
 
@@ -323,9 +324,6 @@ impl AppState {
   pub fn save(&self) -> std::io::Result<()> {
     self.sync_to_config();
     let path = argvus_control_center_core::paths::defaults_file();
-    if let Some(parent) = path.parent() {
-      fs::create_dir_all(parent)?;
-    }
     let mut map = serde_json::Map::new();
     for category in Category::ORDER {
       map.insert(
@@ -334,8 +332,7 @@ impl AppState {
       );
     }
     let json = serde_json::to_string_pretty(&map).expect("effective defaults serialize to JSON");
-    fs::write(&path, format!("{json}\n"))?;
-    Ok(())
+    write_atomic(&path, format!("{json}\n"))
   }
 
   /// Persist to a specific path (tests).

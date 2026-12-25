@@ -5,6 +5,8 @@ use std::fs;
 use std::path::Path;
 use std::process::Stdio;
 
+use argvus_control_center_core::files::{read_or_empty, write_atomic};
+
 use crate::config::paths;
 use crate::error::SettingsError;
 use crate::system::fonts::FontEntry;
@@ -671,7 +673,7 @@ fn replace_or_append(lines: &mut Vec<String>, key: &str, replacement: &str) {
 }
 
 fn write_managed_block(path: &Path, block: &str) -> Result<(), String> {
-  let existing = fs::read_to_string(path).unwrap_or_default();
+  let existing = read_or_empty(path).map_err(|error| format!("{}: {error}", path.display()))?;
   let managed = format!("{MANAGED_START}\n{block}{MANAGED_END}\n");
   let markers = if existing.contains(MANAGED_START) {
     Some((MANAGED_START, MANAGED_END))
@@ -699,10 +701,7 @@ fn write_managed_block(path: &Path, block: &str) -> Result<(), String> {
 }
 
 fn write_file(path: &Path, contents: &str) -> Result<(), String> {
-  if let Some(parent) = path.parent() {
-    fs::create_dir_all(parent).map_err(|error| error.to_string())?;
-  }
-  fs::write(path, contents).map_err(|error| format!("{}: {error}", path.display()))
+  write_atomic(path, contents).map_err(|error| format!("{}: {error}", path.display()))
 }
 
 fn escape(value: &str) -> String {
@@ -739,6 +738,16 @@ mod tests {
       assert!(!settings.get(target).family.is_empty());
       assert!((8..=32).contains(&settings.get(target).size));
     }
+  }
+
+  #[test]
+  fn a_stylesheet_that_cannot_be_read_is_never_rewritten() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("argvus-taskbar.css");
+    let original = b"/* caf\xe9 */\n#clock { color: red; }\n";
+    fs::write(&path, original).unwrap();
+    assert!(write_managed_block(&path, "* {}\n").is_err());
+    assert_eq!(fs::read(&path).unwrap(), original);
   }
 
   #[test]

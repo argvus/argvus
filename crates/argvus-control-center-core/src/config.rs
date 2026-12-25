@@ -5,6 +5,7 @@ use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 
+use crate::files::{read_or_empty, write_atomic};
 use crate::process::{ProcessRequest, ProcessRunner, SystemProcessRunner};
 
 /// Default location of the ARGVUS Control Center configuration file.
@@ -97,15 +98,24 @@ impl AppConfig {
   /// Toggles icon rendering and persists the change to the configuration file.
   /// The in-session result is applied even when the write fails, so the change
   /// is real-time; a failing write only loses persistence until the next launch.
+  /// Other settings of the file are kept, and a file that cannot be read is an
+  /// error instead of being replaced.
   pub fn set_icons(&mut self, enabled: bool) -> Result<(), String> {
     self.appearance.icons = enabled;
     Self::set_icon_state(enabled);
     let path = Self::config_path();
-    if let Some(parent) = path.parent() {
-      std::fs::create_dir_all(parent).map_err(|error| error.to_string())?;
-    }
-    let rendered = toml::to_string(self).map_err(|error| error.to_string())?;
-    std::fs::write(&path, rendered).map_err(|error| error.to_string())
+    let failed = |error: &dyn std::fmt::Display| format!("{}: {error}", path.display());
+    let mut document: toml::Table = read_or_empty(&path)
+      .map_err(|error| failed(&error))?
+      .parse()
+      .map_err(|error| failed(&error))?;
+    document
+      .entry("Appearance")
+      .or_insert_with(|| toml::Table::new().into())
+      .as_table_mut()
+      .ok_or_else(|| failed(&"Appearance is not a table"))?
+      .insert("icons".into(), enabled.into());
+    write_atomic(&path, document.to_string()).map_err(|error| failed(&error))
   }
 
   fn set_icon_state(enabled: bool) {
@@ -223,6 +233,31 @@ mod tests {
       let contents = std::fs::read_to_string(path).unwrap();
       assert!(contents.contains("icons = false"), "{contents}");
       assert!(!AppConfig::load().icons());
+    });
+  }
+
+  #[test]
+  fn set_icons_keeps_the_rest_of_the_file() {
+    run_with_config(
+      "[Other]\nkey = 1\n\n[Appearance]\nicons = true\nextra = \"x\"\n",
+      |path| {
+        AppConfig::load().set_icons(false).unwrap();
+        let contents = std::fs::read_to_string(path).unwrap();
+        for expected in ["key = 1", "extra = \"x\"", "icons = false"] {
+          assert!(contents.contains(expected), "{contents}");
+        }
+      },
+    );
+  }
+
+  #[test]
+  fn set_icons_never_replaces_a_file_it_cannot_read() {
+    run_with_config("[Appearance\n", |path| {
+      assert!(AppConfig::load().set_icons(false).is_err());
+      assert_eq!(std::fs::read_to_string(path).unwrap(), "[Appearance\n");
+      std::fs::write(path, b"# caf\xe9\n").unwrap();
+      assert!(AppConfig::load().set_icons(false).is_err());
+      assert_eq!(std::fs::read(path).unwrap(), b"# caf\xe9\n");
     });
   }
 

@@ -380,14 +380,20 @@ fn mirror_payload_is_validated_before_elevation_and_direct_writes() {
 }
 
 #[test]
-fn atomic_writer_refuses_existing_temporary_symlink() {
+fn leftovers_of_an_interrupted_write_neither_block_nor_redirect_the_next_one() {
   let directory = tempfile::tempdir().unwrap();
   let path = directory.path().join("config");
   let victim = directory.path().join("victim");
   std::fs::write(&path, "original").unwrap();
   std::fs::write(&victim, "untouched").unwrap();
-  std::os::unix::fs::symlink(&victim, path.with_extension("argvus-control-center.tmp")).unwrap();
-  assert!(super::write_atomic(&path, "replacement").is_err());
+  let leftover = path.with_extension("argvus-control-center.tmp");
+  std::fs::write(&leftover, "half").unwrap();
+  super::write_atomic(&path, "replacement").unwrap();
+  assert_eq!(std::fs::read_to_string(&path).unwrap(), "replacement");
+  std::fs::remove_file(&leftover).unwrap();
+  std::os::unix::fs::symlink(&victim, &leftover).unwrap();
+  super::write_atomic(&path, "again").unwrap();
+  assert_eq!(std::fs::read_to_string(&path).unwrap(), "again");
   assert_eq!(std::fs::read_to_string(victim).unwrap(), "untouched");
 }
 
@@ -405,7 +411,8 @@ fn atomic_writer_removes_owned_temporary_after_rename_failure() {
   assert!(
     super::replace_atomic(&path, "contents", std::fs::Permissions::from_mode(0o640)).is_err()
   );
-  assert!(!path.with_extension("argvus-control-center.tmp").exists());
+  let entries = std::fs::read_dir(directory.path()).unwrap().count();
+  assert_eq!(entries, 1, "only the destination remains");
 }
 
 #[test]

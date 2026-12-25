@@ -1,12 +1,16 @@
 //! Default-application persistence of the Default applications page.
 //! nudge the running Argvus session to re-read the state.
 
-use std::fs;
+use std::path::Path;
 use std::process::Stdio;
 
 use crate::catalog::{Category, find_app};
 use crate::detect::{self, DesktopFile};
-use argvus_control_center_core::{i18n::label, paths};
+use argvus_control_center_core::{
+  files::{read_or_empty, write_atomic},
+  i18n::label,
+  paths,
+};
 
 /// What `apply` did, so the CLI/GUI can report useful feedback.
 #[derive(Debug, Default)]
@@ -47,10 +51,13 @@ pub fn apply(cat: Category, binary: &str, desktops: &[DesktopFile]) -> Result<Ap
       .map(|m| (m.to_string(), id.clone()))
       .collect();
 
+    let path = paths::mimeapps_list();
+    // Before anything changes: `xdg-settings` edits the same file.
+    read_mimeapps(&path)?;
     if cat == Category::Browser {
       report.xdg_settings = run_xdg_settings(id);
     }
-    report.mimeapps_updated = update_mimeapps(&associations);
+    report.mimeapps_updated = update_mimeapps(&path, &associations)?.then_some(path);
   }
 
   report.hyprctl_reloaded = refresh_argvus();
@@ -99,18 +106,20 @@ fn resolve_desktop_id(cat: Category, binary: &str, desktops: &[DesktopFile]) -> 
 }
 
 /// Merge `(mime, desktop_id)` associations into the user `mimeapps.list`.
-fn update_mimeapps(associations: &[(String, String)]) -> Option<std::path::PathBuf> {
-  let path = paths::mimeapps_list();
-  let existing = fs::read_to_string(&path).unwrap_or_default();
+///
+/// Returns whether the file changed.
+fn update_mimeapps(path: &Path, associations: &[(String, String)]) -> Result<bool, String> {
+  let existing = read_mimeapps(path)?;
   let updated = update_default_applications(&existing, associations);
   if updated == existing {
-    return None;
+    return Ok(false);
   }
-  if let Some(parent) = path.parent() {
-    let _ = fs::create_dir_all(parent);
-  }
-  fs::write(&path, updated.as_bytes()).ok()?;
-  Some(path)
+  write_atomic(path, updated).map_err(|error| format!("{}: {error}", path.display()))?;
+  Ok(true)
+}
+
+fn read_mimeapps(path: &Path) -> Result<String, String> {
+  read_or_empty(path).map_err(|error| format!("{}: {error}", path.display()))
 }
 
 /// Pure function updating the `[Default Applications]` section of a
@@ -274,6 +283,30 @@ mod tests {
     let input = "[Default Applications]\ntext/plain=e.desktop;\n";
     let result = update_default_applications(input, &[assoc("text/plain", "e.desktop")]);
     assert_eq!(trimmable(&result), trimmable(input));
+  }
+
+  #[test]
+  fn an_unreadable_mimeapps_list_is_never_rewritten() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("mimeapps.list");
+    let original = b"[Added Associations]\nfoo/bar=caf\xe9.desktop;\n";
+    std::fs::write(&path, original).unwrap();
+    assert!(update_mimeapps(&path, &[assoc("application/pdf", "x.desktop")]).is_err());
+    assert_eq!(std::fs::read(&path).unwrap(), original);
+  }
+
+  #[test]
+  fn a_missing_mimeapps_list_is_created_and_then_left_alone() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("new/mimeapps.list");
+    let associations = [assoc("application/pdf", "x.desktop")];
+    assert_eq!(update_mimeapps(&path, &associations), Ok(true));
+    assert!(
+      std::fs::read_to_string(&path)
+        .unwrap()
+        .contains("application/pdf=x.desktop;")
+    );
+    assert_eq!(update_mimeapps(&path, &associations), Ok(false));
   }
 
   #[test]

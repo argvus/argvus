@@ -10,6 +10,7 @@ use std::process::Stdio;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use argvus_control_center_core::config::AppConfig;
+use argvus_control_center_core::files::{create_temporary, sync_parent};
 
 use super::{host, keyboard, locale, pacman_repositories, time};
 
@@ -222,7 +223,7 @@ pub(super) fn replace_atomic(
   contents: &str,
   permissions: fs::Permissions,
 ) -> Result<(), String> {
-  use std::os::{fd::AsRawFd, unix::fs::OpenOptionsExt};
+  use std::os::fd::AsRawFd as _;
   let reject_symlink = || match fs::symlink_metadata(path) {
     Ok(metadata) if metadata.file_type().is_symlink() => {
       Err("refusing to replace a symlink".to_owned())
@@ -232,14 +233,7 @@ pub(super) fn replace_atomic(
     Err(error) => Err(error.to_string()),
   };
   reject_symlink()?;
-  let tmp = path.with_extension("argvus-control-center.tmp");
-  let mut file = fs::OpenOptions::new()
-    .write(true)
-    .create_new(true)
-    .mode(0o600)
-    .custom_flags(libc::O_NOFOLLOW)
-    .open(&tmp)
-    .map_err(|error| error.to_string())?;
+  let (tmp, mut file) = create_temporary(path, 0o600).map_err(|error| error.to_string())?;
   let result = (|| {
     if let Err(error) = file.set_permissions(permissions) {
       let mut statistics = std::mem::MaybeUninit::<libc::statfs>::uninit();
@@ -260,6 +254,8 @@ pub(super) fn replace_atomic(
   })();
   if result.is_err() {
     let _ = fs::remove_file(&tmp);
+  } else {
+    sync_parent(path);
   }
   result
 }
