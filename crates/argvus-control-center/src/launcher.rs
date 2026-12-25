@@ -127,7 +127,7 @@ impl LauncherPage {
             self.index = index;
           }
           Work::Failed(error) => {
-            eprintln!("launcher settings: {error}");
+            argvus_control_center_core::diagnostics::error(&format!("launcher settings: {error}"));
             self.error = true;
           }
         }

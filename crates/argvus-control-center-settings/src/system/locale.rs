@@ -193,7 +193,9 @@ pub fn refresh_file_manager_language(runner: &dyn ProcessRunner) -> Result<(), S
   let environment = argvus_i18n::user_gettext_environment();
   update_activation_environment(runner, &environment)?;
   if let Err(error) = update_compositor_environment(runner, &environment) {
-    eprintln!("could not update the Hyprland environment: {error}");
+    argvus_control_center_core::diagnostics::error(&format!(
+      "could not update the Hyprland environment: {error}"
+    ));
   }
   if resolve_executable("nautilus").is_some() && process_running("nautilus") {
     // `nautilus -q` asks the running instance to quit and exits with 255 even

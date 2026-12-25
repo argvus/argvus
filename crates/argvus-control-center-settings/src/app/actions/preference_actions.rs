@@ -10,7 +10,9 @@ fn refresh_file_manager_language() {
   std::thread::spawn(|| {
     let runner = argvus_control_center_core::process::SystemProcessRunner;
     if let Err(error) = locale::refresh_file_manager_language(&runner) {
-      eprintln!("could not move Nautilus to the new language: {error}");
+      argvus_control_center_core::diagnostics::error(&format!(
+        "could not move Nautilus to the new language: {error}"
+      ));
     }
   });
 }
@@ -104,13 +106,15 @@ impl App {
         match locale::restart_control_panel() {
           Ok(()) => self.success(tr(self.lang, "control_center.user_locale_applied").to_owned()),
           Err(error) => {
-            eprintln!("could not reload the Control Panel locale in argvus-shell: {error}");
+            argvus_control_center_core::diagnostics::error(&format!(
+              "could not reload the Control Panel locale in argvus-shell: {error}"
+            ));
             self.fail(tr(self.lang, "control_center.control_panel_restart_failed"));
           }
         }
       }
       Err(error) => {
-        eprintln!("{error}");
+        argvus_control_center_core::diagnostics::error(&error.to_string());
         let key = match error {
           locale::UserLocaleError::NotGenerated(_) => "control_center.user_locale_not_generated",
           _ => "control_center.user_locale_save_failed",
@@ -228,10 +232,14 @@ impl App {
           Ok(())
         };
         if let Err(error) = &panel {
-          eprintln!("could not reload the Control Panel locale in argvus-shell: {error}");
+          argvus_control_center_core::diagnostics::error(&format!(
+            "could not reload the Control Panel locale in argvus-shell: {error}"
+          ));
         }
         if let Err(error) = reader {
-          eprintln!("could not restart Orca after a language change: {error}");
+          argvus_control_center_core::diagnostics::error(&format!(
+            "could not restart Orca after a language change: {error}"
+          ));
           self.fail(tr(
             self.lang,
             "control_center.assistive_reader_restart_failed",
@@ -243,7 +251,7 @@ impl App {
         }
       }
       Err(error) => {
-        eprintln!("{error}");
+        argvus_control_center_core::diagnostics::error(&error.to_string());
         self.fail(tr(self.lang, "control_center.user_locale_save_failed"));
       }
     }

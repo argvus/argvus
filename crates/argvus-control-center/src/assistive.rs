@@ -382,7 +382,7 @@ impl Menu {
         }
       }
       Err(error) => {
-        eprintln!("OCR: {error}");
+        argvus_control_center_core::diagnostics::error(&format!("OCR: {error}"));
         self.ocr_status = Some(if self.ocr_saving {
           "control_center.ocr_save_failed"
         } else {

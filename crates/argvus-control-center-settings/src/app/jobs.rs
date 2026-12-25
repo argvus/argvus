@@ -110,7 +110,7 @@ impl App {
   }
 
   pub(crate) fn input_failure(&mut self, error: String) {
-    eprintln!("argvus-control-center: input setting failed: {error}");
+    argvus_control_center_core::diagnostics::error(&format!("input setting failed: {error}"));
     self.fail(tr(self.lang, "control_center.input_apply_failed"));
   }
 
@@ -337,7 +337,9 @@ impl App {
           changed = true;
         }
         JobState::Finished(Err(error)) => {
-          eprintln!("argvus-control-center: input device refresh failed: {error}");
+          argvus_control_center_core::diagnostics::error(&format!(
+            "input device refresh failed: {error}"
+          ));
         }
       }
     }
@@ -401,7 +403,9 @@ impl App {
         }
         JobState::Finished(Err(error)) => {
           self.ratbag_pending_path = None;
-          eprintln!("argvus-control-center: ratbag setting failed: {error}");
+          argvus_control_center_core::diagnostics::error(&format!(
+            "ratbag setting failed: {error}"
+          ));
           self.fail(tr(self.lang, "control_center.input_hardware_apply_failed"));
           changed = true;
         }
@@ -514,7 +518,7 @@ impl App {
         true
       }
       JobState::Finished(Err(error)) => {
-        eprintln!("argvus-control-center: {error}");
+        argvus_control_center_core::diagnostics::error(&error.to_string());
         self.fail(tr(self.lang, "control_center.window_mode_failed"));
         true
       }
