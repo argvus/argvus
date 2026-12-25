@@ -14,7 +14,7 @@ use ratatui_image::{
   protocol::Protocol,
 };
 use std::{
-  collections::{HashMap, VecDeque},
+  collections::{HashMap, HashSet, VecDeque},
   path::{Path, PathBuf},
   sync::{
     Arc, Condvar, Mutex, PoisonError,
@@ -45,10 +45,17 @@ pub(super) fn cell_size() -> (u16, u16) {
   })
 }
 
-/// Paths the loader still has to read, most urgent first.
+#[derive(Default)]
+struct Work {
+  /// Paths the loader still has to read, most urgent first.
+  pending: VecDeque<PathBuf>,
+  /// Paths taken by the loader. They are never read twice.
+  taken: HashSet<PathBuf>,
+}
+
 #[derive(Default)]
 struct Queue {
-  pending: Mutex<VecDeque<PathBuf>>,
+  work: Mutex<Work>,
   changed: Condvar,
 }
 
@@ -71,8 +78,8 @@ impl Thumbnails {
   pub(super) fn new() -> Self {
     let queue = Arc::new(Queue::default());
     let (sender, loaded) = mpsc::channel();
-    let work = queue.clone();
-    thread::spawn(move || load_images(&work, &sender));
+    let shared = queue.clone();
+    thread::spawn(move || load_images(&shared, &sender));
     Self {
       queue,
       loaded,
@@ -84,17 +91,16 @@ impl Thumbnails {
   /// Replaces the waiting files with those that are now needed and not read
   /// yet, so files that left the screen are not read first.
   pub(super) fn request<'a>(&self, paths: impl IntoIterator<Item = &'a Path>) {
-    let missing = paths
-      .into_iter()
-      .filter(|path| !self.images.contains_key(*path))
-      .map(Path::to_owned)
-      .collect();
-    let mut pending = self
+    let mut work = self
       .queue
-      .pending
+      .work
       .lock()
       .unwrap_or_else(PoisonError::into_inner);
-    *pending = missing;
+    work.pending = paths
+      .into_iter()
+      .filter(|path| !work.taken.contains(*path))
+      .map(Path::to_owned)
+      .collect();
     self.queue.changed.notify_one();
   }
 
@@ -149,16 +155,17 @@ impl Thumbnails {
 fn load_images(queue: &Queue, sender: &Sender<(PathBuf, Option<DynamicImage>)>) {
   loop {
     let path = {
-      let pending = queue.pending.lock().unwrap_or_else(PoisonError::into_inner);
-      let mut pending = queue
+      let work = queue.work.lock().unwrap_or_else(PoisonError::into_inner);
+      let mut work = queue
         .changed
-        .wait_while(pending, |pending| pending.is_empty())
+        .wait_while(work, |work| work.pending.is_empty())
         .unwrap_or_else(PoisonError::into_inner);
-      pending.pop_front()
+      let path = work.pending.pop_front();
+      work.taken.extend(path.clone());
+      path
     };
     let Some(path) = path else { continue };
-    let image =
-      preview::large_wallpaper_png(&path).and_then(|bytes| image::load_from_memory(&bytes).ok());
+    let image = preview::large_wallpaper(&path);
     if sender.send((path, image)).is_err() {
       return;
     }

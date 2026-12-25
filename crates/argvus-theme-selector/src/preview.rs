@@ -1,5 +1,6 @@
 //! Bounded, disposable image cache. Loading and conversion run off the GTK thread.
 use argvus_theme_core::manifest::ThemeManifest;
+use image::DynamicImage;
 use std::{
   collections::hash_map::DefaultHasher,
   fs,
@@ -7,6 +8,16 @@ use std::{
   path::{Path, PathBuf},
   process::{Command, Stdio},
 };
+
+/// Most thumbnails kept on disk. It has to hold every installed wallpaper in
+/// each size: a smaller cache converts the same files again on every visit.
+const MAX_CACHED_IMAGES: usize = 512;
+
+/// A thumbnail as stored on disk, and its pixels.
+struct Thumbnail {
+  png: Vec<u8>,
+  pixels: DynamicImage,
+}
 
 pub struct Image {
   pub pixels: Vec<u8>,
@@ -23,20 +34,20 @@ pub fn wallpaper_png(path: &Path) -> Option<Vec<u8>> {
 /// Skips queued thumbnail work after its requesting view has been removed.
 pub fn wallpaper_png_if(path: &Path, still_needed: impl FnOnce() -> bool) -> Option<Vec<u8>> {
   // The GTK grid takes its number of columns from this natural size.
-  cached_wallpaper(path, (320, 180), still_needed)
+  cached_wallpaper(path, (320, 180), still_needed).map(|thumbnail| thumbnail.png)
 }
 
-/// Like [`wallpaper_png`], in twice the size. The cards of the terminal gallery
-/// are wider than the smaller thumbnail.
-pub fn large_wallpaper_png(path: &Path) -> Option<Vec<u8>> {
-  cached_wallpaper(path, (640, 360), || true)
+/// The pixels of a thumbnail in twice the size of [`wallpaper_png`]. The cards
+/// of the terminal gallery are wider than the smaller one.
+pub fn large_wallpaper(path: &Path) -> Option<DynamicImage> {
+  cached_wallpaper(path, (640, 360), || true).map(|thumbnail| thumbnail.pixels)
 }
 
 fn cached_wallpaper(
   path: &Path,
   size: (u32, u32),
   still_needed: impl FnOnce() -> bool,
-) -> Option<Vec<u8>> {
+) -> Option<Thumbnail> {
   static DECODER: std::sync::Mutex<()> = std::sync::Mutex::new(());
   let _decoder = DECODER.lock().ok()?;
   still_needed().then(|| read_image_at_size(path, &cache_root()?, size))?
@@ -52,8 +63,8 @@ fn image_at(theme: &ThemeManifest, root: &Path) -> Option<Image> {
     (theme.preview.as_deref(), false),
     (theme.wallpaper.as_deref(), true),
   ] {
-    if let Some(png) = path.and_then(|path| read_image(path, root)) {
-      let decoded = image::load_from_memory(&png).ok()?.into_rgba8();
+    if let Some(thumbnail) = path.and_then(|path| read_image(path, root)) {
+      let decoded = thumbnail.pixels.into_rgba8();
       let (width, height) = decoded.dimensions();
       let pixels = decoded
         .pixels()
@@ -77,7 +88,7 @@ fn image_at(theme: &ThemeManifest, root: &Path) -> Option<Image> {
   None
 }
 
-fn thumbnail(bytes: &[u8], size: (u32, u32)) -> Option<Vec<u8>> {
+fn decode(bytes: &[u8]) -> Option<DynamicImage> {
   let mut reader = image::ImageReader::new(std::io::Cursor::new(bytes))
     .with_guessed_format()
     .ok()?;
@@ -86,19 +97,24 @@ fn thumbnail(bytes: &[u8], size: (u32, u32)) -> Option<Vec<u8>> {
   limits.max_image_height = Some(16384);
   limits.max_alloc = Some(256 * 1024 * 1024);
   reader.limits(limits);
-  let decoded = reader.decode().ok()?.thumbnail(size.0, size.1);
-  let mut output = std::io::Cursor::new(Vec::new());
-  decoded
-    .write_to(&mut output, image::ImageFormat::Png)
-    .ok()?;
-  Some(output.into_inner())
+  reader.decode().ok()
 }
 
-fn read_image(path: &Path, root: &Path) -> Option<Vec<u8>> {
+fn thumbnail(bytes: &[u8], size: (u32, u32)) -> Option<Thumbnail> {
+  let pixels = decode(bytes)?.thumbnail(size.0, size.1);
+  let mut output = std::io::Cursor::new(Vec::new());
+  pixels.write_to(&mut output, image::ImageFormat::Png).ok()?;
+  Some(Thumbnail {
+    png: output.into_inner(),
+    pixels,
+  })
+}
+
+fn read_image(path: &Path, root: &Path) -> Option<Thumbnail> {
   read_image_at_size(path, root, (960, 540))
 }
 
-fn read_image_at_size(path: &Path, root: &Path, size: (u32, u32)) -> Option<Vec<u8>> {
+fn read_image_at_size(path: &Path, root: &Path, size: (u32, u32)) -> Option<Thumbnail> {
   let metadata = fs::metadata(path).ok()?;
   if metadata.len() > 64 * 1024 * 1024 {
     return None;
@@ -110,20 +126,23 @@ fn read_image_at_size(path: &Path, root: &Path, size: (u32, u32)) -> Option<Vec<
   metadata.len().hash(&mut hash);
   metadata.modified().ok()?.hash(&mut hash);
   let cached = root.join(format!("{:016x}.png", hash.finish()));
-  if let Ok(bytes) = fs::read(&cached)
-    && let Some(png) = thumbnail(&bytes, size)
+  if let Ok(png) = fs::read(&cached)
+    && let Some(pixels) = decode(&png)
   {
-    return Some(png);
+    return Some(Thumbnail { png, pixels });
   }
+  // `djxl` takes the format from the suffix. PAM has no compression to undo.
   let temporary = tempfile::Builder::new()
-    .suffix(".png")
+    .suffix(".pam")
     .tempfile_in(root)
     .ok()?;
-  let bytes = if path
+  let thumbnail = if path
     .extension()
     .is_some_and(|extension| extension.eq_ignore_ascii_case("jxl"))
   {
     let mut child = Command::new("djxl")
+      // Its worker threads cost more processor time than they save here.
+      .arg("--num_threads=0")
       .arg(path)
       .arg(temporary.path())
       .stdout(Stdio::null())
@@ -155,19 +174,21 @@ fn read_image_at_size(path: &Path, root: &Path, size: (u32, u32)) -> Option<Vec<
     .extension()
     .is_some_and(|extension| extension.eq_ignore_ascii_case("svg"))
   {
-    gtk::gdk_pixbuf::Pixbuf::from_file_at_scale(path, size.0 as i32, size.1 as i32, true)
+    let png = gtk::gdk_pixbuf::Pixbuf::from_file_at_scale(path, size.0 as i32, size.1 as i32, true)
       .ok()?
       .save_to_bufferv("png", &[])
-      .ok()?
+      .ok()?;
+    let pixels = decode(&png)?;
+    Thumbnail { png, pixels }
   } else {
     thumbnail(&fs::read(path).ok()?, size)?
   };
-  fs::write(temporary.path(), &bytes).ok()?;
+  fs::write(temporary.path(), &thumbnail.png).ok()?;
   if let Err(error) = temporary.persist(&cached) {
     eprintln!("argvus-theme-selector: cache: {error}");
   }
   prune(root);
-  Some(bytes)
+  Some(thumbnail)
 }
 
 fn prune(root: &Path) {
@@ -186,7 +207,7 @@ fn prune(root: &Path) {
     })
     .collect();
   files.sort_by_key(|(modified, _)| *modified);
-  let excess = files.len().saturating_sub(128);
+  let excess = files.len().saturating_sub(MAX_CACHED_IMAGES);
   for (_, path) in files.into_iter().take(excess) {
     if let Err(error) = fs::remove_file(path) {
       eprintln!("argvus-theme-selector: pruning cache: {error}");
