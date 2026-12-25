@@ -291,8 +291,9 @@ The package pages use asynchronous structured pacman queries and the shared
 selection/modal/job infrastructure. Search, installed packages, updates,
 orphans, cache inspection, history, AUR helper discovery and mirror inspection
 are available in the TUI. Mutating package operations are routed through the
-typed `system-settings package` boundary: install/reinstall/remove always use
-full `-Syu` semantics, upgrades never use `-Sy`, the pacman lock is never
+typed `system-settings package` boundary: install uses `-S --needed`, reinstall uses
+`-S` and remove uses `-Rns`; the databases are synchronized only by the full
+upgrade (`-Syu`, run by `argvus update apply`), `-Sy` alone is never used, the pacman lock is never
 removed, and AUR builds run as the normal user. Cache cleanup uses paccache
 when available, while mirror generation uses reflector output validation before
 the existing backup/atomic-replace policy.
