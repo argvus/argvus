@@ -1,4 +1,5 @@
 //! Hostname configuration of the Settings pages.
+use argvus_control_center_core::process::BoundedCommand as _;
 use std::fs;
 use std::process::Stdio;
 
@@ -37,7 +38,7 @@ fn command_stdout(command: &str, args: &[&str]) -> Option<String> {
   let output = argvus_control_center_core::process::command(command)
     .args(args)
     .stdin(Stdio::null())
-    .output()
+    .bounded_output()
     .ok()?;
   output
     .status

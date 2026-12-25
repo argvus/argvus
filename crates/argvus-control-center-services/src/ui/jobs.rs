@@ -149,7 +149,8 @@ pub(super) fn run_action(user: bool, action: &str, unit: &str) -> Result<String,
       Err(privileged_failure(&output))
     };
   }
-  let mut request = ProcessRequest::new("systemctl");
+  // systemd itself gives a service 90 s to start or stop.
+  let mut request = ProcessRequest::new("systemctl").timeout(std::time::Duration::from_secs(120));
   if user {
     request = request.arg("--user");
   }

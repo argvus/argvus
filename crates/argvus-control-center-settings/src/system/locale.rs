@@ -1,4 +1,5 @@
 //! Locale discovery and configuration of the Settings pages.
+use argvus_control_center_core::process::BoundedCommand as _;
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
@@ -157,14 +158,14 @@ pub fn restart_active_screen_reader() -> std::io::Result<()> {
   let active = argvus_control_center_core::process::command("systemctl")
     .args(["--user", "is-active", "--quiet", UNIT])
     .stdin(Stdio::null())
-    .output()?;
+    .bounded_output()?;
   if !active.status.success() {
     return Ok(());
   }
   let output = argvus_control_center_core::process::command("systemctl")
     .args(["--user", "try-restart", UNIT])
     .stdin(Stdio::null())
-    .output()?;
+    .bounded_output()?;
   if output.status.success() {
     return Ok(());
   }
@@ -309,7 +310,7 @@ pub fn restart_control_panel() -> std::io::Result<()> {
   let active = argvus_control_center_core::process::command("systemctl")
     .args(["--user", "is-active", "--quiet", "argvus-shell.service"])
     .stdin(Stdio::null())
-    .output()?;
+    .bounded_output()?;
   if !active.status.success() {
     return Ok(());
   }
@@ -320,7 +321,7 @@ pub fn restart_control_panel() -> std::io::Result<()> {
   let output = argvus_control_center_core::process::command("qs")
     .args(["-p", &shell, "ipc", "call", "sidebar", "reloadLocale"])
     .stdin(Stdio::null())
-    .output()?;
+    .bounded_output()?;
   if output.status.success() {
     return Ok(());
   }
@@ -456,7 +457,7 @@ fn command_stdout(command: &str, args: &[&str]) -> Option<String> {
   let output = argvus_control_center_core::process::command(command)
     .args(args)
     .stdin(Stdio::null())
-    .output()
+    .bounded_output()
     .ok()?;
   output
     .status

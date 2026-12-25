@@ -1,4 +1,5 @@
 //! System time and timezone configuration of the Settings pages.
+use argvus_control_center_core::process::BoundedCommand as _;
 use std::collections::BTreeSet;
 use std::fs;
 use std::process::Stdio;
@@ -80,7 +81,7 @@ pub fn datetime_info() -> DateTimeInfo {
   info.local_time = argvus_control_center_core::process::command("date")
     .arg("+%F %T")
     .env_remove("TZ")
-    .output()
+    .bounded_output()
     .ok()
     .filter(|output| output.status.success())
     .map(|output| String::from_utf8_lossy(&output.stdout).into_owned())
@@ -171,7 +172,7 @@ fn command_stdout(command: &str, args: &[&str]) -> Option<String> {
   let output = argvus_control_center_core::process::command(command)
     .args(args)
     .stdin(Stdio::null())
-    .output()
+    .bounded_output()
     .ok()?;
   output
     .status

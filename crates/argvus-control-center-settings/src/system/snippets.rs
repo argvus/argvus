@@ -3,6 +3,7 @@
 //! The launcher owns the stored data and every write. This module reads the
 //! entries from `argvus-config` and changes them only through the
 //! `argvus-snippets` CLI, so both the page and the shortcut share one rule set.
+use argvus_control_center_core::process::BoundedCommand as _;
 use argvus_control_center_core::process::command;
 use serde_json::Value;
 
@@ -28,7 +29,7 @@ pub struct Snippets {
 pub fn load() -> Snippets {
   let installed = command("argvus")
     .args(["snippets", "list"])
-    .output()
+    .bounded_output()
     .is_ok_and(|output| output.status.success());
   if !installed {
     return Snippets::default();
@@ -36,7 +37,7 @@ pub fn load() -> Snippets {
   let entries = command("argvus")
     .arg("config")
     .args(["get", "/snippets/items", "--effective", "--raw"])
-    .output()
+    .bounded_output()
     .ok()
     .filter(|output| output.status.success())
     .map(|output| parse_items(&String::from_utf8_lossy(&output.stdout)))
@@ -103,7 +104,7 @@ fn type_later(args: &[String]) -> Result<(), String> {
     .arg("argvus")
     .arg("snippets")
     .args(args)
-    .status()
+    .bounded_status()
     .map_err(|error| format!("failed to run argvus-snippets: {error}"))?;
   if status.success() {
     Ok(())
@@ -116,7 +117,7 @@ fn run(args: &[&str]) -> Result<(), String> {
   let output = command("argvus")
     .arg("snippets")
     .args(args)
-    .output()
+    .bounded_output()
     .map_err(|error| format!("failed to run argvus-snippets: {error}"))?;
   if output.status.success() {
     return Ok(());

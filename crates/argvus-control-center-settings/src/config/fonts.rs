@@ -1,4 +1,5 @@
 //! Font discovery and configuration of the Settings pages.
+use argvus_control_center_core::process::BoundedCommand as _;
 use std::collections::HashMap;
 use std::fmt::Write as _;
 use std::fs;
@@ -545,7 +546,7 @@ fn canonical_fonts() -> Option<serde_json::Value> {
   let output = argvus_control_center_core::process::command("argvus")
     .arg("config")
     .args(["get", "/fonts", "--effective"])
-    .output()
+    .bounded_output()
     .ok()?;
   output
     .status
@@ -590,7 +591,7 @@ fn overlay_canonical_fonts(state: &mut HashMap<String, String>, fonts: &serde_js
 fn run_checked(command: &str, arguments: &[&str]) -> Result<(), String> {
   let status = argvus_control_center_core::process::command(command)
     .args(arguments)
-    .status()
+    .bounded_status()
     .map_err(|error| format!("failed to run {command}: {error}"))?;
   status
     .success()
@@ -626,7 +627,7 @@ fn gsettings_set(schema: &str, key: &str, value: &str) -> Result<(), String> {
     .stdin(Stdio::null())
     .stdout(Stdio::null())
     .stderr(Stdio::piped())
-    .status()
+    .bounded_status()
     .map_err(|error| format!("gsettings unavailable: {error}"))?;
   if status.success() {
     Ok(())

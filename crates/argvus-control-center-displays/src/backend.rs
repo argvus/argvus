@@ -2,6 +2,7 @@
 use crate::model::{
   DisplayState, Mode, Monitor, MonitorInfo, MonitorProfile, PersistedConfig, PersistedMonitor,
 };
+use argvus_control_center_core::process::BoundedCommand as _;
 use argvus_control_center_core::{
   config::reload_argvus_config_service,
   paths::argvus_data_home,
@@ -329,7 +330,7 @@ fn load_canonical_config() -> Option<PersistedConfig> {
   let output = argvus_control_center_core::process::command("argvus")
     .arg("config")
     .args(["get", "/displays", "--effective"])
-    .output()
+    .bounded_output()
     .ok()?;
   if !output.status.success() {
     return None;
@@ -690,7 +691,7 @@ fn run_monitor_command(arguments: &[&str]) -> Result<(), String> {
   let output = argvus_control_center_core::process::command("argvus")
     .arg("config")
     .args(arguments)
-    .output()
+    .bounded_output()
     .map_err(|error| format!("failed to persist display configuration: {error}"))?;
   if output.status.success() {
     return Ok(());

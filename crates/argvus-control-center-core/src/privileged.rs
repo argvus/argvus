@@ -96,7 +96,10 @@ impl<R> SystemSettingsOperation<R> {
     let mut process = ProcessRequest::new(&self.executable)
       .arg("system-settings")
       .arg(&request.domain)
-      .arg(&request.action);
+      .arg(&request.action)
+      // The person may take any time to type the password, and stopping a
+      // system change halfway is worse than waiting for it.
+      .no_timeout();
     for argument in &request.arguments {
       process = process.arg(argument);
     }
@@ -139,7 +142,8 @@ impl<R: ProcessRunner> PrivilegedOperation for HelperOperation<R> {
     request.validate()?;
     let mut process = ProcessRequest::new(&self.helper)
       .arg(&request.domain)
-      .arg(&request.action);
+      .arg(&request.action)
+      .no_timeout();
     for argument in &request.arguments {
       process = process.arg(argument);
     }
@@ -244,6 +248,7 @@ mod tests {
     operation.execute(&request).unwrap();
     let command = operation.runner.0.lock().unwrap().clone().unwrap();
     assert_eq!(command.program, "/usr/lib/argvus/commands/control-center");
+    assert_eq!(command.timeout, None, "a password prompt has no limit");
     assert_eq!(
       command.args,
       ["system-settings", "service", "restart", "demo.service"]

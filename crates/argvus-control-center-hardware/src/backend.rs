@@ -75,7 +75,8 @@ fn run(program: &str, args: &[&str]) -> String {
 fn run_with(runner: &impl ProcessRunner, program: &str, args: &[&str]) -> String {
   let output = runner
     .run(&ProcessRequest::new(program).args(args.iter().map(|v| (*v).to_string()).collect()))
-    .ok();
+    .ok()
+    .filter(|output| !output.timed_out);
   output
     .and_then(|v| String::from_utf8(v.stdout).ok())
     .map(|v| v.trim().into())

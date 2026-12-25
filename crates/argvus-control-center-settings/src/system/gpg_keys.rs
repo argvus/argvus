@@ -8,6 +8,7 @@
 //! process argument, so it does not appear in `ps` or in shell history. The
 //! page does not choose the pinentry: gpg-agent uses pinentry-gtk, which the
 //! launcher configures.
+use argvus_control_center_core::process::BoundedCommand as _;
 use std::io::Write;
 use std::process::Stdio;
 
@@ -287,7 +288,7 @@ pub fn parse_api(status: &str) -> u32 {
 /// Loads the keyring and the pinentry, after checking that the launcher
 /// command is installed.
 pub fn load() -> GpgKeys {
-  let entries = match command("argvus").args(["gpg", "list"]).output() {
+  let entries = match command("argvus").args(["gpg", "list"]).bounded_output() {
     Ok(output) if output.status.success() => parse_list(&String::from_utf8_lossy(&output.stdout)),
     _ => return GpgKeys::default(),
   };
@@ -303,7 +304,7 @@ pub fn load() -> GpgKeys {
 /// The output of `argvus gpg status`, or empty when it cannot run. Empty counts
 /// as an outdated launcher, which is the safe answer.
 fn load_status() -> String {
-  match command("argvus").args(["gpg", "status"]).output() {
+  match command("argvus").args(["gpg", "status"]).bounded_output() {
     Ok(output) if output.status.success() => String::from_utf8_lossy(&output.stdout).into_owned(),
     _ => String::new(),
   }
@@ -596,7 +597,7 @@ pub fn keyserver_recv_args(fingerprint: &str) -> Vec<&str> {
 pub fn public_key(fingerprint: &str) -> Result<String, String> {
   let output = command("argvus")
     .args(["gpg", "export-public", fingerprint, "-"])
-    .output()
+    .bounded_output()
     .map_err(|error| format!("failed to run argvus-gpg: {error}"))?;
   if !output.status.success() {
     let stderr = String::from_utf8_lossy(&output.stderr).trim().to_owned();

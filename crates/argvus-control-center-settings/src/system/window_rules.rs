@@ -1,3 +1,4 @@
+use argvus_control_center_core::process::BoundedCommand as _;
 use argvus_control_center_core::process::command;
 use serde_json::Value;
 
@@ -15,7 +16,7 @@ pub fn load() -> Vec<WindowRule> {
   let Ok(output) = command("argvus")
     .arg("config")
     .args(["get", POINTER_ROOT, "--effective"])
-    .output()
+    .bounded_output()
   else {
     return Vec::new();
   };
@@ -93,7 +94,7 @@ fn write_value(pointer: &str, value: &str) -> Result<(), String> {
   let status = command("argvus")
     .arg("config")
     .args(["set", pointer, value])
-    .status()
+    .bounded_status()
     .map_err(|error| format!("failed to save window rule: {error}"))?;
   if !status.success() {
     return Err("argvus config rejected the window rule".into());
@@ -105,7 +106,7 @@ fn unset_value(pointer: &str) -> Result<(), String> {
   let status = command("argvus")
     .arg("config")
     .args(["unset", pointer])
-    .status()
+    .bounded_status()
     .map_err(|error| format!("failed to remove window rule: {error}"))?;
   if !status.success() {
     return Err("argvus config rejected the window rule removal".into());

@@ -5,6 +5,7 @@
 //! parses the TSV listing. Passphrases never pass through here: loading and
 //! passphrase-protected generation open an ARGVUS terminal where the tool
 //! prompts for the secret, so it is never a process argument.
+use argvus_control_center_core::process::BoundedCommand as _;
 use argvus_control_center_core::process::command;
 
 use argvus_control_center_core::clipboard;
@@ -67,7 +68,7 @@ pub struct SshKeys {
 
 /// Loads the key pairs, after checking that the launcher command is installed.
 pub fn load() -> SshKeys {
-  match command("argvus").args(["keys", "list"]).output() {
+  match command("argvus").args(["keys", "list"]).bounded_output() {
     Ok(output) if output.status.success() => SshKeys {
       available: true,
       entries: parse_list(&String::from_utf8_lossy(&output.stdout)),
@@ -198,7 +199,7 @@ fn run(args: &[&str]) -> Result<(), String> {
   let output = command("argvus")
     .arg("keys")
     .args(args)
-    .output()
+    .bounded_output()
     .map_err(|error| format!("failed to run argvus-keys: {error}"))?;
   if output.status.success() {
     return Ok(());

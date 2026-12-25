@@ -553,8 +553,12 @@ pub(super) fn generate_mirror_preview(
       request.arg(argument)
     });
   let output = SystemProcessRunner
-    .run(&request)
+    // Rating many mirrors downloads from each of them.
+    .run(&request.timeout(std::time::Duration::from_secs(600)))
     .map_err(|error| error.to_string())?;
+  if output.timed_out {
+    return Err("reflector took too long".into());
+  }
   if output.status != Some(0) {
     return Err(terminal_text(&String::from_utf8_lossy(&output.stderr)));
   }

@@ -106,8 +106,12 @@ pub(super) fn run_process(
     request = request.env(*name, *value);
   }
   let output = SystemProcessRunner
-    .run(&request)
+    // Applying a theme or wallpaper reloads many programs, one after another.
+    .run(&request.timeout(Duration::from_secs(120)))
     .map_err(|error| error.to_string())?;
+  if output.timed_out {
+    return Err(format!("{label}: tempo esgotado"));
+  }
   if output.status.is_none_or(|status| status != 0) {
     let stderr = terminal_text(&String::from_utf8_lossy(&output.stderr))
       .trim()

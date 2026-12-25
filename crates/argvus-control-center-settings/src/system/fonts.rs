@@ -1,4 +1,5 @@
 //! Font discovery and configuration of the Settings pages.
+use argvus_control_center_core::process::BoundedCommand as _;
 use std::collections::BTreeSet;
 
 use crate::error::SettingsError;
@@ -22,7 +23,7 @@ impl FontEntry {
 pub fn list() -> Result<Vec<FontEntry>, SettingsError> {
   let output = argvus_control_center_core::process::command("fc-list")
     .args(["--format", "%{family}\t%{style}\n"])
-    .output()
+    .bounded_output()
     .map_err(|error| SettingsError::FontDiscovery(format!("fontconfig unavailable: {error}")))?;
   if !output.status.success() {
     return Err(SettingsError::FontDiscovery(format!(

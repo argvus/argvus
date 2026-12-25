@@ -1,4 +1,5 @@
 //! Keyboard-layout discovery and application of the Settings pages.
+use argvus_control_center_core::process::BoundedCommand as _;
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -403,7 +404,7 @@ fn write_generated_hypr_input(
   let status = argvus_control_center_core::process::command("argvus")
     .arg("config")
     .args(["patch", &patch])
-    .status()
+    .bounded_status()
     .map_err(|error| SettingsError::System(error.to_string()))?;
   if !status.success() {
     return Err(SettingsError::System(
@@ -445,7 +446,7 @@ fn command_stdout(command: &str, args: &[&str]) -> Option<String> {
   let output = argvus_control_center_core::process::command(command)
     .args(args)
     .stdin(Stdio::null())
-    .output()
+    .bounded_output()
     .ok()?;
   output
     .status
@@ -526,7 +527,7 @@ fn switch_active_layout(layout: &str, layouts: &str) -> Result<(), SettingsError
     .args(["switchxkblayout", "all", &index.to_string()])
     .stdin(Stdio::null())
     .stdout(Stdio::null())
-    .status()
+    .bounded_status()
     .map_err(|error| {
       SettingsError::System(format!("could not activate keyboard layout: {error}"))
     })?;

@@ -8,7 +8,7 @@
 use std::ffi::OsStr;
 use std::io::{self, BufRead, BufReader};
 use std::os::unix::process::CommandExt;
-use std::process::{Command, Stdio};
+use std::process::{Child, Command, ExitStatus, Output, Stdio};
 use std::sync::{
   Arc, Mutex,
   atomic::{AtomicBool, Ordering},
@@ -37,6 +37,14 @@ pub fn command(program: impl AsRef<OsStr>) -> Command {
   Command::new(program)
 }
 
+/// How long a request may run when the caller sets no limit. Queries answer in
+/// milliseconds; an operation that waits for a person or for the network must
+/// choose its own limit, or [`ProcessRequest::no_timeout`].
+pub const DEFAULT_TIMEOUT: Duration = Duration::from_secs(30);
+
+/// How long a stopped process may take to exit and close its output.
+const STOP_GRACE: Duration = Duration::from_secs(2);
+
 #[derive(Debug, Clone)]
 pub struct ProcessRequest {
   /// Executable name resolved by the system, without shell interpolation.
@@ -45,7 +53,8 @@ pub struct ProcessRequest {
   pub args: Vec<String>,
   /// Environment overrides passed directly to the child process.
   pub env: Vec<(String, String)>,
-  /// Optional deadline for terminating the operation and avoiding an indefinite wait.
+  /// Deadline for terminating the operation; [`DEFAULT_TIMEOUT`] unless the
+  /// caller chooses another one. `None` waits for as long as it takes.
   pub timeout: Option<Duration>,
   /// Maximum captured bytes per stream; the pipe is still drained beyond this limit.
   pub output_limit: Option<usize>,
@@ -81,7 +90,7 @@ impl ProcessRequest {
       program: program.into(),
       args: Vec::new(),
       env: Vec::new(),
-      timeout: None,
+      timeout: Some(DEFAULT_TIMEOUT),
       output_limit: None,
       stdin: None,
     }
@@ -100,6 +109,13 @@ impl ProcessRequest {
 
   pub fn timeout(mut self, timeout: Duration) -> Self {
     self.timeout = Some(timeout);
+    self
+  }
+
+  /// Waits for as long as the operation takes. Only for operations that ask for
+  /// a password or whose interruption would leave the system half changed.
+  pub fn no_timeout(mut self) -> Self {
+    self.timeout = None;
     self
   }
 
@@ -135,6 +151,9 @@ pub enum ProcessError {
   Io(io::Error),
   EmptyProgram,
   OutputLimit,
+  /// The process was told to stop but part of it is still running, which
+  /// happens once `pkexec` has raised its privileges. The result is unknown.
+  StillRunning,
 }
 
 impl std::fmt::Display for ProcessError {
@@ -143,6 +162,9 @@ impl std::fmt::Display for ProcessError {
       Self::Io(error) => write!(formatter, "process failed: {error}"),
       Self::EmptyProgram => formatter.write_str("process program cannot be empty"),
       Self::OutputLimit => formatter.write_str("process output exceeded the configured limit"),
+      Self::StillRunning => formatter.write_str(
+        "the operation could not be stopped and may still be running; its result is unknown",
+      ),
     }
   }
 }
@@ -301,52 +323,7 @@ impl ProcessRunner for SystemProcessRunner {
     let limit = request.output_limit;
     let stdout_reader = std::thread::spawn(move || read_pipe(stdout, limit));
     let stderr_reader = std::thread::spawn(move || read_pipe(stderr, limit));
-    // An absolute deadline prevents polling delays from accumulating on each iteration.
-    let deadline = request.timeout.map(|timeout| Instant::now() + timeout);
-    loop {
-      match child.try_wait().map_err(ProcessError::Io)? {
-        Some(status) => {
-          // Managed commands own their process group. Once the parent exits,
-          // terminate remaining workers before joining readers of inherited pipes.
-          // Services intended to outlive the action must be started by their manager.
-          terminate_descendants(child.id());
-          let (stdout, stdout_exceeded) = stdout_reader.join().unwrap_or_default();
-          let (stderr, stderr_exceeded) = stderr_reader.join().unwrap_or_default();
-          if stdout_exceeded || stderr_exceeded {
-            return Err(ProcessError::OutputLimit);
-          }
-          return Ok(ProcessOutput {
-            stdout,
-            stderr,
-            status: status.code(),
-            timed_out: false,
-            cancelled: false,
-          });
-        }
-        None
-          if crate::jobs::current_cancelled()
-            || deadline.is_some_and(|value| Instant::now() >= value) =>
-        {
-          let cancelled = crate::jobs::current_cancelled();
-          terminate_descendants(child.id());
-          let _ = child.kill();
-          let _ = child.wait();
-          let (stdout, stdout_exceeded) = stdout_reader.join().unwrap_or_default();
-          let (stderr, stderr_exceeded) = stderr_reader.join().unwrap_or_default();
-          if stdout_exceeded || stderr_exceeded {
-            return Err(ProcessError::OutputLimit);
-          }
-          return Ok(ProcessOutput {
-            stdout,
-            stderr,
-            status: None,
-            timed_out: !cancelled,
-            cancelled,
-          });
-        }
-        None => thread::sleep(Duration::from_millis(10)),
-      }
-    }
+    supervise(child, stdout_reader, stderr_reader, request.timeout)
   }
 
   fn run_live(
@@ -385,53 +362,161 @@ impl ProcessRunner for SystemProcessRunner {
     let stderr_reader = std::thread::spawn(move || {
       read_pipe_live_limited(BufReader::new(stderr), &live_stderr, limit)
     });
-    let deadline = request.timeout.map(|timeout| Instant::now() + timeout);
-    let output = loop {
-      match child.try_wait().map_err(ProcessError::Io)? {
-        Some(status) => {
-          // Managed commands own their process group. Once the parent exits,
-          // terminate remaining workers before joining readers of inherited pipes.
-          // Services intended to outlive the action must be started by their manager.
-          terminate_descendants(child.id());
-          let (stdout, stdout_exceeded) = stdout_reader.join().unwrap_or_default();
-          let (stderr, stderr_exceeded) = stderr_reader.join().unwrap_or_default();
-          if stdout_exceeded || stderr_exceeded {
-            break Err(ProcessError::OutputLimit);
-          }
-          break Ok(ProcessOutput {
-            stdout,
-            stderr,
-            status: status.code(),
-            timed_out: false,
-            cancelled: false,
-          });
-        }
-        None
-          if crate::jobs::current_cancelled()
-            || deadline.is_some_and(|value| Instant::now() >= value) =>
-        {
-          let cancelled = crate::jobs::current_cancelled();
-          terminate_descendants(child.id());
-          let _ = child.kill();
-          let _ = child.wait();
-          let (stdout, stdout_exceeded) = stdout_reader.join().unwrap_or_default();
-          let (stderr, stderr_exceeded) = stderr_reader.join().unwrap_or_default();
-          if stdout_exceeded || stderr_exceeded {
-            break Err(ProcessError::OutputLimit);
-          }
-          break Ok(ProcessOutput {
-            stdout,
-            stderr,
-            status: None,
-            timed_out: !cancelled,
-            cancelled,
-          });
-        }
-        None => thread::sleep(Duration::from_millis(10)),
-      }
-    };
+    let output = supervise(child, stdout_reader, stderr_reader, request.timeout);
     live.finish();
     output
+  }
+}
+
+/// A thread that drains one pipe: the bytes kept and whether some were dropped.
+type PipeReader = thread::JoinHandle<(Vec<u8>, bool)>;
+
+/// Waits for `child`, stopping it when the job is cancelled or `timeout` ends.
+fn supervise(
+  mut child: Child,
+  stdout: PipeReader,
+  stderr: PipeReader,
+  timeout: Option<Duration>,
+) -> Result<ProcessOutput, ProcessError> {
+  // An absolute deadline prevents polling delays from accumulating on each iteration.
+  let deadline = timeout.map(|timeout| Instant::now() + timeout);
+  loop {
+    if let Some(status) = child.try_wait().map_err(ProcessError::Io)? {
+      // Managed commands own their process group. Once the parent exits,
+      // terminate remaining workers before joining readers of inherited pipes.
+      // Services intended to outlive the action must be started by their manager.
+      terminate_descendants(child.id());
+      return collect(stdout, stderr, status.code(), None);
+    }
+    let cancelled = crate::jobs::current_cancelled();
+    if cancelled || deadline.is_some_and(|value| Instant::now() >= value) {
+      return stop(child, stdout, stderr, cancelled);
+    }
+    thread::sleep(Duration::from_millis(10));
+  }
+}
+
+/// Stops `child` without waiting forever for it: a process running as root
+/// ignores the signal and keeps the pipes open.
+fn stop(
+  mut child: Child,
+  stdout: PipeReader,
+  stderr: PipeReader,
+  cancelled: bool,
+) -> Result<ProcessOutput, ProcessError> {
+  terminate_descendants(child.id());
+  let _ = child.kill();
+  let deadline = Instant::now() + STOP_GRACE;
+  loop {
+    let status = child.try_wait().map_err(ProcessError::Io)?;
+    if let Some(status) = status
+      && stdout.is_finished()
+      && stderr.is_finished()
+    {
+      // An exit code means that it finished before the signal arrived, so its
+      // own result is the true one.
+      let interrupted = status.code().is_none().then_some(cancelled);
+      return collect(stdout, stderr, status.code(), interrupted);
+    }
+    if Instant::now() >= deadline {
+      // Reaped when it ends; nobody reads its result anymore.
+      thread::spawn(move || child.wait());
+      return Err(ProcessError::StillRunning);
+    }
+    thread::sleep(Duration::from_millis(10));
+  }
+}
+
+/// Joins the readers of a finished process. `interrupted` tells why it was
+/// stopped: by a cancelled job (`true`) or by its deadline (`false`).
+fn collect(
+  stdout: PipeReader,
+  stderr: PipeReader,
+  status: Option<i32>,
+  interrupted: Option<bool>,
+) -> Result<ProcessOutput, ProcessError> {
+  let (stdout, stdout_exceeded) = stdout.join().unwrap_or_default();
+  let (stderr, stderr_exceeded) = stderr.join().unwrap_or_default();
+  if stdout_exceeded || stderr_exceeded {
+    return Err(ProcessError::OutputLimit);
+  }
+  Ok(ProcessOutput {
+    stdout,
+    stderr,
+    status,
+    timed_out: interrupted == Some(false),
+    cancelled: interrupted == Some(true),
+  })
+}
+
+/// [`Command::output`] and [`Command::status`] with [`DEFAULT_TIMEOUT`], for
+/// callers that build a [`Command`] themselves. The input is closed. Processes
+/// that the command leaves in the background on purpose keep running.
+pub trait BoundedCommand {
+  /// Captures the output, like [`Command::output`].
+  fn bounded_output(&mut self) -> io::Result<Output>;
+  /// Discards the output, which would otherwise be drawn over the interface.
+  fn bounded_status(&mut self) -> io::Result<ExitStatus>;
+}
+
+impl BoundedCommand for Command {
+  fn bounded_output(&mut self) -> io::Result<Output> {
+    run_bounded(
+      self.stdout(Stdio::piped()).stderr(Stdio::piped()),
+      DEFAULT_TIMEOUT,
+    )
+  }
+
+  fn bounded_status(&mut self) -> io::Result<ExitStatus> {
+    run_bounded(
+      self.stdout(Stdio::null()).stderr(Stdio::null()),
+      DEFAULT_TIMEOUT,
+    )
+    .map(|output| output.status)
+  }
+}
+
+fn run_bounded(command: &mut Command, timeout: Duration) -> io::Result<Output> {
+  let mut child = command.process_group(0).stdin(Stdio::null()).spawn()?;
+  let started = Instant::now();
+  let stdout = child
+    .stdout
+    .take()
+    .map(|pipe| thread::spawn(move || read_pipe(pipe, None)));
+  let stderr = child
+    .stderr
+    .take()
+    .map(|pipe| thread::spawn(move || read_pipe(pipe, None)));
+  let drained = |reader: &Option<PipeReader>| reader.as_ref().is_none_or(PipeReader::is_finished);
+  let bytes = |reader: Option<PipeReader>| {
+    reader
+      .and_then(|reader| reader.join().ok())
+      .unwrap_or_default()
+      .0
+  };
+  loop {
+    if let Some(status) = child.try_wait()?
+      && drained(&stdout)
+      && drained(&stderr)
+    {
+      return Ok(Output {
+        status,
+        stdout: bytes(stdout),
+        stderr: bytes(stderr),
+      });
+    }
+    let elapsed = started.elapsed();
+    if elapsed >= timeout || crate::jobs::current_cancelled() {
+      terminate_descendants(child.id());
+      thread::spawn(move || child.wait());
+      return Err(io::Error::new(
+        io::ErrorKind::TimedOut,
+        format!("no answer after {} s", elapsed.as_secs()),
+      ));
+    }
+    // Most queries answer in a few milliseconds, and pages make several in a row.
+    let pause = if elapsed.as_millis() < 50 { 1 } else { 10 };
+    thread::sleep(Duration::from_millis(pause));
   }
 }
 
@@ -579,6 +664,77 @@ fn read_pipe_live_limited(
 #[cfg(test)]
 mod tests {
   use super::*;
+
+  #[test]
+  fn every_request_has_a_limit_unless_the_caller_waives_it() {
+    assert_eq!(ProcessRequest::new("x").timeout, Some(DEFAULT_TIMEOUT));
+    assert_eq!(ProcessRequest::new("x").no_timeout().timeout, None);
+  }
+
+  /// `setsid` leaves the process group, as a process out of reach of the
+  /// signal does, and keeps the inherited pipes open.
+  #[test]
+  fn a_process_that_cannot_be_stopped_does_not_block_the_caller() {
+    let request = ProcessRequest::new("sh")
+      .arg("-c")
+      .arg("setsid sleep 8 & wait")
+      .timeout(Duration::from_millis(200));
+    let started = Instant::now();
+    let result = SystemProcessRunner.run(&request);
+    assert!(matches!(result, Err(ProcessError::StillRunning)));
+    let live = LiveProcess::new();
+    let result = SystemProcessRunner.run_live(&request, &live);
+    assert!(matches!(result, Err(ProcessError::StillRunning)));
+    assert!(live.is_finished());
+    assert!(started.elapsed() < Duration::from_secs(7));
+  }
+
+  #[test]
+  fn an_operation_that_ended_before_the_signal_keeps_its_result() {
+    let mut child = Command::new("true").spawn().unwrap();
+    while child.try_wait().unwrap().is_none() {
+      thread::sleep(Duration::from_millis(5));
+    }
+    let reader = || thread::spawn(|| (Vec::new(), false));
+    let output = stop(child, reader(), reader(), true).unwrap();
+    assert_eq!(output.status, Some(0));
+    assert!(!output.cancelled);
+  }
+
+  #[test]
+  fn bounded_commands_report_status_output_and_timeouts() {
+    let output = Command::new("sh")
+      .args(["-c", "printf out; exit 3"])
+      .bounded_output()
+      .unwrap();
+    assert_eq!(output.status.code(), Some(3));
+    assert_eq!(output.stdout, b"out");
+    let mut stuck = Command::new("sleep");
+    let error = run_bounded(stuck.arg("30"), Duration::from_millis(50)).unwrap_err();
+    assert_eq!(error.kind(), io::ErrorKind::TimedOut);
+  }
+
+  #[test]
+  fn a_bounded_command_does_not_wait_for_or_stop_what_it_leaves_running() {
+    let mark = std::env::temp_dir().join(format!("argvus-bounded-{}", std::process::id()));
+    let _ = std::fs::remove_file(&mark);
+    let started = Instant::now();
+    let status = Command::new("sh")
+      .args(["-c", "( sleep 1; touch \"$0\" ) &"])
+      .arg(&mark)
+      .bounded_status()
+      .unwrap();
+    assert!(status.success());
+    assert!(started.elapsed() < Duration::from_millis(900));
+    while !mark.exists() {
+      assert!(
+        started.elapsed() < Duration::from_secs(10),
+        "it was stopped"
+      );
+      thread::sleep(Duration::from_millis(10));
+    }
+    let _ = std::fs::remove_file(&mark);
+  }
 
   #[test]
   fn limited_pipe_drains_and_rejects_oversized_output() {

@@ -3,6 +3,7 @@ use crate::{
   hypridle,
   model::{LidContext, PowerBehavior, PowerButtonBehavior, PowerState},
 };
+use argvus_control_center_core::process::BoundedCommand as _;
 use argvus_control_center_core::{
   paths::{argvus_config_home, system_config_root},
   privileged::{PrivilegedOperation, PrivilegedRequest, SystemSettingsOperation},
@@ -232,7 +233,7 @@ fn argvus_config_value(pointer: &str) -> Option<String> {
   let output = argvus_control_center_core::process::command("argvus")
     .arg("config")
     .args(["get", pointer, "--effective", "--raw"])
-    .output()
+    .bounded_output()
     .ok()?;
   output
     .status
@@ -250,7 +251,7 @@ fn persist_canonical(pointer: &str, value: &str) -> Result<(), String> {
   let status = argvus_control_center_core::process::command("argvus")
     .arg("config")
     .args(["set", pointer, &value])
-    .status()
+    .bounded_status()
     .map_err(|error| format!("failed to persist power setting: {error}"))?;
   status
     .success()

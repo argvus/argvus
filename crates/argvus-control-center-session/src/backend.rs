@@ -3,6 +3,7 @@ use crate::{
   journal::{self, JournalEntry},
   model::{AutostartEntry, Component, ComponentStatus, DiagnosticsEntry, manifest},
 };
+use argvus_control_center_core::process::BoundedCommand as _;
 use argvus_control_center_core::{
   paths::{config_home, system_config_root},
   process::{ProcessRequest, ProcessRunner, SystemProcessRunner},
@@ -432,7 +433,7 @@ pub fn restart_component(id: &str) -> Result<(), String> {
 fn run_user_command(command: &[String]) -> Result<(), String> {
   let status = argvus_control_center_core::process::command(&command[0])
     .args(&command[1..])
-    .status()
+    .bounded_status()
     .map_err(|error| error.to_string())?;
   if status.success() {
     Ok(())

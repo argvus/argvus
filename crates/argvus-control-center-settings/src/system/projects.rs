@@ -2,6 +2,7 @@
 //!
 //! The launcher owns the config keys and the validation, so this module only
 //! calls its CLI and never writes `argvus-config` itself.
+use argvus_control_center_core::process::BoundedCommand as _;
 use argvus_control_center_core::process::command;
 
 /// Whether an entry is a directory that holds projects or one project.
@@ -28,7 +29,10 @@ pub struct Projects {
 
 /// Loads the entries from `argvus-projects list`.
 pub fn load() -> Projects {
-  let Ok(output) = command("argvus").args(["projects", "list"]).output() else {
+  let Ok(output) = command("argvus")
+    .args(["projects", "list"])
+    .bounded_output()
+  else {
     return Projects::default();
   };
   if !output.status.success() {
@@ -84,7 +88,7 @@ fn run(args: &[&str]) -> Result<(), String> {
   let output = command("argvus")
     .arg("projects")
     .args(args)
-    .output()
+    .bounded_output()
     .map_err(|error| format!("failed to run argvus-projects: {error}"))?;
   if output.status.success() {
     return Ok(());
