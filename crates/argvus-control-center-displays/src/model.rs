@@ -273,29 +273,42 @@ impl Monitor {
     self.modes.iter().any(|mode| mode.bit_depth >= 10) || self.info.current_format.contains("10")
   }
 
-  pub fn info_rows(&self) -> Vec<(String, String)> {
+  pub fn info_rows(&self, lang: argvus_i18n::Lang) -> Vec<(String, String)> {
     let info = &self.info;
+    let label = |key: &str| lang.tr(key);
     let mut rows = Vec::new();
     if !info.make.is_empty() {
-      rows.push(("Fabricante".into(), info.make.clone()));
+      rows.push((
+        label("control_center.hardware_manufacturer"),
+        info.make.clone(),
+      ));
     }
     if !info.model.is_empty() {
-      rows.push(("Modelo".into(), info.model.clone()));
+      rows.push((label("control_center.hardware_model"), info.model.clone()));
     }
     if !info.serial.is_empty() {
       rows.push(("Serial".into(), info.serial.clone()));
     }
     if !info.description.is_empty() {
-      rows.push(("Descrição".into(), info.description.clone()));
+      rows.push((
+        label("control_center.shortcut_description"),
+        info.description.clone(),
+      ));
     }
     if let (Some(width), Some(height)) = (info.physical_width, info.physical_height) {
-      rows.push(("Tamanho físico".into(), format!("{}x{} mm", width, height)));
+      rows.push((
+        label("control_center.monitor_physical_size"),
+        format!("{}x{} mm", width, height),
+      ));
     }
     if !info.current_format.is_empty() {
-      rows.push(("Formato atual".into(), info.current_format.clone()));
+      rows.push((
+        label("control_center.monitor_current_format"),
+        info.current_format.clone(),
+      ));
     }
     if let Some(mirror) = &info.mirror_of {
-      rows.push(("Espelhando".into(), mirror.clone()));
+      rows.push((label("control_center.monitor_mirroring"), mirror.clone()));
     }
     rows
   }

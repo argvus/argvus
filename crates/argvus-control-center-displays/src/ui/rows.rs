@@ -200,7 +200,7 @@ impl DisplaysApp {
       ];
     };
     let mut rows = Vec::new();
-    let info = monitor.info_rows();
+    let info = monitor.info_rows(lang);
     if !info.is_empty() {
       rows.push(Row::section(tr(lang, "control_center.monitor")));
       rows.extend(

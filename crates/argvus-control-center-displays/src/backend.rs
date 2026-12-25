@@ -262,7 +262,11 @@ fn run_hyprctl(arguments: &[&str]) -> Result<(), String> {
       .trim()
       .to_string();
     return Err(if stderr.is_empty() {
-      format!("hyprctl falhou ao executar '{}'", arguments.join(" "))
+      argvus_control_center_core::i18n::label_with(
+        "control_center.command_failed",
+        "command",
+        &format!("hyprctl {}", arguments.join(" ")),
+      )
     } else {
       stderr
     });

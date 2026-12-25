@@ -119,7 +119,11 @@ pub fn set_wallpaper(name: &str) -> Result<(), String> {
   }
   let path = PathBuf::from(WALLPAPERS_DIR).join(relative);
   if !path.is_file() || path.extension().is_none_or(|extension| extension != "jxl") {
-    return Err(format!("papel de parede não encontrado: {name}"));
+    return Err(argvus_control_center_core::i18n::label_with(
+      "control_center.wallpaper_not_found",
+      "name",
+      name,
+    ));
   }
   persist_wallpaper_canonical(&path)?;
   if let Ok(output) = SystemProcessRunner.run(

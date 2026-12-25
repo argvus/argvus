@@ -261,18 +261,22 @@ fn persist_canonical(pointer: &str, value: &str) -> Result<(), String> {
 }
 
 pub fn suspend_now() -> Result<(), String> {
-  privileged_power("suspend-now", Vec::new(), "A operação de suspensão falhou.")
+  privileged_power(
+    "suspend-now",
+    Vec::new(),
+    "control_center.power_suspend_failed",
+  )
 }
 
 pub fn hibernate_now() -> Result<(), String> {
   privileged_power(
     "hibernate-now",
     Vec::new(),
-    "A operação de hibernação falhou.",
+    "control_center.power_hibernate_failed",
   )
 }
 
-fn privileged_power(action: &str, arguments: Vec<String>, message: &str) -> Result<(), String> {
+fn privileged_power(action: &str, arguments: Vec<String>, message_key: &str) -> Result<(), String> {
   let executable = std::env::current_exe()
     .map_err(|error| error.to_string())?
     .to_string_lossy()
@@ -283,17 +287,23 @@ fn privileged_power(action: &str, arguments: Vec<String>, message: &str) -> Resu
   if output.status == Some(0) {
     Ok(())
   } else {
-    Err(privileged_failure(&output, message))
+    Err(privileged_failure(&output, message_key))
   }
 }
 
-fn privileged_failure(output: &ProcessOutput, message: &str) -> String {
+fn privileged_failure(output: &ProcessOutput, message_key: &str) -> String {
   let stderr = terminal_text(String::from_utf8_lossy(&output.stderr).trim());
   match output.status {
-    Some(126) => "Autorização cancelada.".into(),
-    Some(127) => "Autorização negada.".into(),
-    _ if stderr.contains("pkexec was not found") => "pkexec não encontrado; instale polkit.".into(),
-    _ if stderr.is_empty() => message.into(),
+    Some(126) => {
+      argvus_control_center_core::i18n::label("control_center.power_authorization_cancelled").into()
+    }
+    Some(127) => {
+      argvus_control_center_core::i18n::label("control_center.power_authorization_denied").into()
+    }
+    _ if stderr.contains("pkexec was not found") => {
+      argvus_control_center_core::i18n::label("control_center.power_pkexec_missing").into()
+    }
+    _ if stderr.is_empty() => argvus_control_center_core::i18n::label(message_key).into(),
     _ => stderr,
   }
 }

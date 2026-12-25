@@ -1,4 +1,6 @@
 //! Domain state and models consumed by the UI of the Session page.
+use argvus_i18n::{Lang, tr};
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SessionPage {
   Home,
@@ -96,108 +98,94 @@ impl DiagnosticsEntry {
 
 /// The list of components ARGVUS starts through `argvus-sessionctl`. The
 /// process names keep status detection working even when a unit has no PID.
-pub fn manifest() -> Vec<Component> {
+pub fn manifest(lang: Lang) -> Vec<Component> {
   vec![
     component(
+      lang,
       "argvus-session",
-      "Sessão ARGVUS",
-      "Gerenciador de sessão do ARGVUS",
+      tr(lang, "control_center.session_argvus"),
       vec!["session"],
       None,
       true,
     ),
+    component(lang, "shell", "Shell", vec!["quickshell"], None, true),
     component(
-      "shell",
-      "Shell",
-      "Shell / app launcher do ARGVUS",
-      vec!["quickshell"],
-      None,
-      true,
-    ),
-    component(
+      lang,
       "taskbar",
       "Taskbar",
-      "Barra de status",
       vec![],
       Some("argvus-taskbar.service"),
       false,
     ),
     component(
+      lang,
       "widget-telemetry",
       "Widget Telemetry",
-      "Painel de telemetria",
       vec![],
       Some("argvus-widget-telemetry.service"),
       false,
     ),
     component(
+      lang,
       "keyboard-layout",
-      "Layout de teclado",
-      "Aplicação do layout de teclado",
+      tr(lang, "control_center.keyboard_layout"),
       vec![],
       Some("keyboard-layout.service"),
       true,
     ),
     component(
+      lang,
       "polkit-agent",
-      "Agente polkit",
-      "Autorizações gráficas",
+      tr(lang, "control_center.session_component_polkit_agent"),
       vec!["polkit-kde-authentication-agent", "xdg-polkit-agent"],
       None,
       true,
     ),
     component(
+      lang,
       "secret-service",
       "Secret Service",
-      "Provedor de senhas (gnome-keyring)",
       vec!["gnome-keyring-daemon"],
       Some("argvus-secret-service.service"),
       false,
     ),
     component(
+      lang,
       "clipboard",
-      "Área de transferência",
-      "Histórico de clipboard",
+      tr(lang, "control_center.dock_clipboard"),
       vec!["cliphist", "copyq"],
       None,
       false,
     ),
     component(
+      lang,
       "notification",
-      "Notificações",
-      "Serviço de notificações",
+      tr(lang, "control_center.notifications"),
       vec!["swaync", "dunst", "mako"],
       None,
       false,
     ),
     component(
+      lang,
       "network-agent",
-      "Agente de rede",
-      "Menu e gerente de rede",
+      tr(lang, "control_center.session_component_network_agent"),
       vec!["nm-applet", "networkmanager"],
       None,
       false,
     ),
     component(
+      lang,
       "bluetooth-agent",
-      "Agente de Bluetooth",
-      "Applet de Bluetooth",
+      tr(lang, "control_center.session_component_bluetooth_agent"),
       vec!["blueman-applet"],
       None,
       false,
     ),
+    component(lang, "hypridle", "Hypridle", vec!["hypridle"], None, false),
     component(
-      "hypridle",
-      "Hypridle",
-      "Gerenciador de idle (energia)",
-      vec!["hypridle"],
-      None,
-      false,
-    ),
-    component(
+      lang,
       "hyprpaper",
       "Hyprpaper",
-      "Papéis de parede",
       vec!["hyprpaper"],
       None,
       false,
@@ -206,17 +194,18 @@ pub fn manifest() -> Vec<Component> {
 }
 
 fn component(
+  lang: Lang,
   id: &str,
   display_name: &str,
-  description: &str,
   process: Vec<&str>,
   unit: Option<&str>,
   essential: bool,
 ) -> Component {
+  let description = format!("control_center.session_about_{}", id.replace('-', "_"));
   Component {
     id: id.into(),
     display_name: display_name.into(),
-    description: description.into(),
+    description: lang.tr(&description),
     process: process.into_iter().map(Into::into).collect(),
     unit: unit.map(Into::into),
     essential,
@@ -231,7 +220,7 @@ mod tests {
 
   #[test]
   fn manifest_contains_essential_components() {
-    let components = manifest();
+    let components = manifest(Lang::for_locale("en-US"));
     assert!(
       components
         .iter()
@@ -257,5 +246,16 @@ mod tests {
     assert!(DiagnosticsEntry::good("a", "b").ok);
     assert!(DiagnosticsEntry::warning("a", "b").warn);
     assert!(!DiagnosticsEntry::bad("a", "b").ok);
+  }
+
+  #[test]
+  fn components_are_described_in_the_language_in_use() {
+    for component in manifest(Lang::for_locale("en-US")) {
+      let text = format!("{} {}", component.display_name, component.description);
+      assert!(text.is_ascii(), "{text}");
+      assert!(!text.contains("control_center."), "{text}");
+    }
+    let german = manifest(Lang::for_locale("de-DE"));
+    assert_eq!(german[0].display_name, "ARGVUS-Sitzung");
   }
 }

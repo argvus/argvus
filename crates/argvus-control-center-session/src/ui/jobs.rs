@@ -11,25 +11,31 @@ impl SessionApp {
     if self.job.is_some() {
       return;
     }
+    let lang = self.lang;
     let page = self.page;
     let filter = self.log_filter.clone();
     let home = self.page == SessionPage::Home;
     self.job = Some(self.manager.spawn(move |_| match page {
-      SessionPage::Components => Ok(JobData::Components(backend::list_components())),
+      SessionPage::Components => Ok(JobData::Components(backend::list_components(lang))),
       SessionPage::Autostart => Ok(JobData::Autostart(backend::autostart_entries())),
       SessionPage::Diagnostics => {
-        let components = backend::list_components();
-        Ok(JobData::Diagnostics(backend::diagnostics(&components)))
+        let components = backend::list_components(lang);
+        Ok(JobData::Diagnostics(backend::diagnostics(
+          &components,
+          lang,
+        )))
       }
       SessionPage::Logs | SessionPage::LogDetail(_) => {
         backend::logs(filter.as_deref(), 200).map(JobData::Logs)
       }
       _ if home => {
-        let (components, autostart) =
-          rayon::join(backend::list_components, backend::autostart_entries);
+        let (components, autostart) = rayon::join(
+          || backend::list_components(lang),
+          backend::autostart_entries,
+        );
         Ok(JobData::HomeSummary(components, autostart))
       }
-      _ => Ok(JobData::Components(backend::list_components())),
+      _ => Ok(JobData::Components(backend::list_components(lang))),
     }));
     self.status = Some(StatusMessage {
       kind: StatusKind::Info,

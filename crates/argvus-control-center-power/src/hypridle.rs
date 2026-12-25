@@ -49,7 +49,7 @@ fn set_listener_minutes(
   matches: fn(&str) -> bool,
 ) -> Result<String, String> {
   let target = find_listener_timeout(content, matches).ok_or_else(|| {
-    "O hypridle do ARGVUS não define um listener correspondente; nada foi alterado.".to_string()
+    argvus_control_center_core::i18n::label("control_center.power_no_idle_listener").to_string()
   })?;
   let new_seconds = minutes.saturating_mul(60);
   let mut updated = String::with_capacity(content.len());

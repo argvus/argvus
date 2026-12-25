@@ -152,13 +152,13 @@ impl AudioApp {
         AppConfig::icon(argvus_tui::icons::MONITOR),
         tr(self.lang, "control_center.audio_system")
       ),
-      format!(
-        "   Servidor:    {}",
+      summary_row(
+        tr(self.lang, "control_center.repo_server"),
         if self.snapshot.backend.is_empty() {
-          "PipeWire / WirePlumber".into()
+          "PipeWire / WirePlumber".to_string()
         } else {
           self.snapshot.backend.clone()
-        }
+        },
       ),
       format!("   Status:      {}", tr(self.lang, "control_center.active")),
       "".into(),
@@ -167,16 +167,22 @@ impl AudioApp {
         AppConfig::icon(argvus_tui::icons::AUDIO),
         tr(self.lang, "control_center.default_devices")
       ),
-      format!("   Saída:       {}", default_out),
-      format!("   Entrada:     {}", default_in),
+      summary_row(tr(self.lang, "control_center.output"), default_out),
+      summary_row(tr(self.lang, "control_center.input"), default_in),
       "".into(),
       format!(
         " {} {}",
         AppConfig::icon(argvus_tui::icons::SPEAKER),
         tr(self.lang, "control_center.available_devices")
       ),
-      format!("   Saídas:      {}", self.snapshot.outputs.len()),
-      format!("   Entradas:    {}", self.snapshot.inputs.len()),
+      summary_row(
+        tr(self.lang, "control_center.outputs"),
+        self.snapshot.outputs.len(),
+      ),
+      summary_row(
+        tr(self.lang, "control_center.inputs"),
+        self.snapshot.inputs.len(),
+      ),
     ]
   }
 
@@ -310,4 +316,16 @@ impl AudioApp {
       AudioPage::Devices => tr(self.lang, "control_center.devices"),
     }
   }
+}
+
+fn summary_row(label: &str, value: impl std::fmt::Display) -> String {
+  let mut letters = label.chars();
+  let label: String = letters
+    .next()
+    .into_iter()
+    .flat_map(char::to_uppercase)
+    .chain(letters)
+    .collect();
+  let label = argvus_tui::text::fit_to_width(&format!("{label}:"), 13);
+  format!("   {label}{value}")
 }

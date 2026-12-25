@@ -227,7 +227,11 @@ pub fn reload_control_panel() -> Result<(), String> {
       .trim()
       .to_string();
     return Err(if stderr.is_empty() {
-      "argvus-sessionctl restart control-panel falhou".into()
+      argvus_control_center_core::i18n::label_with(
+        "control_center.command_failed",
+        "command",
+        "argvus sessionctl restart control-panel",
+      )
     } else {
       stderr
     });

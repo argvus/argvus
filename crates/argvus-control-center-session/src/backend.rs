@@ -9,11 +9,12 @@ use argvus_control_center_core::{
   process::{ProcessRequest, ProcessRunner, SystemProcessRunner},
   sanitize::terminal_text,
 };
+use argvus_i18n::{Lang, tr};
 use std::fs;
 use std::path::{Path, PathBuf};
 
-pub fn list_components() -> Vec<Component> {
-  let components = manifest();
+pub fn list_components(lang: Lang) -> Vec<Component> {
+  let components = manifest(lang);
   components
     .into_iter()
     .map(|mut component| {
@@ -242,8 +243,13 @@ fn set_autostart_at(
   let source = if user_path.exists() {
     user_path.clone()
   } else {
-    find_system_autostart(entry_id, system_dirs)
-      .ok_or_else(|| format!("entrada de autostart '{entry_id}' não encontrada para editar"))?
+    find_system_autostart(entry_id, system_dirs).ok_or_else(|| {
+      argvus_control_center_core::i18n::label_with(
+        "control_center.session_autostart_missing",
+        "name",
+        entry_id,
+      )
+    })?
   };
   let original = fs::read_to_string(&source).map_err(|error| error.to_string())?;
   let updated = rewrite_desktop_flags(&original, enabled);
@@ -310,7 +316,7 @@ fn rewrite_desktop_flags(content: &str, enabled: bool) -> String {
   rewritten
 }
 
-pub fn diagnostics(components: &[Component]) -> Vec<DiagnosticsEntry> {
+pub fn diagnostics(components: &[Component], lang: Lang) -> Vec<DiagnosticsEntry> {
   let mut entries = Vec::new();
   let session_running = components
     .iter()
@@ -318,16 +324,16 @@ pub fn diagnostics(components: &[Component]) -> Vec<DiagnosticsEntry> {
     .any(|component| component.status == ComponentStatus::Running);
   if session_running {
     entries.push(DiagnosticsEntry::good(
-      "Sessão ARGVUS",
-      "Gerenciador de sessão ativo.",
+      tr(lang, "control_center.session_argvus"),
+      tr(lang, "control_center.session_manager_running"),
     ));
   } else {
     entries.push(DiagnosticsEntry::bad(
-      "Sessão ARGVUS",
-      "Gerenciador de sessão não está rodando.",
+      tr(lang, "control_center.session_argvus"),
+      tr(lang, "control_center.session_manager_stopped"),
     ));
   }
-  let systemd_user = user_manager_state();
+  let systemd_user = user_manager_state(lang);
   entries.push(systemd_user);
   let essential = components.iter().filter(|component| component.essential);
   let missing_essential = essential
@@ -336,13 +342,16 @@ pub fn diagnostics(components: &[Component]) -> Vec<DiagnosticsEntry> {
     .count();
   if missing_essential == 0 {
     entries.push(DiagnosticsEntry::good(
-      "Componentes essenciais",
-      "Todos os componentes essenciais estão ativos.",
+      tr(lang, "control_center.session_essential_components"),
+      tr(lang, "control_center.session_essential_active"),
     ));
   } else {
     entries.push(DiagnosticsEntry::bad(
-      "Componentes essenciais",
-      format!("{missing_essential} componente(s) essencial(is) não ativo(s)."),
+      tr(lang, "control_center.session_essential_components"),
+      lang.tr_args(
+        "control_center.session_essential_inactive",
+        [("count", missing_essential.to_string())],
+      ),
     ));
   }
   let failed = components
@@ -350,26 +359,32 @@ pub fn diagnostics(components: &[Component]) -> Vec<DiagnosticsEntry> {
     .filter(|component| component.status == ComponentStatus::Failed);
   for component in failed {
     entries.push(DiagnosticsEntry::warning(
-      format!("Falha em {}", component.display_name),
-      format!(
-        "PID {} — reinicie pelo componente (réiniciar).",
-        component
-          .pid
-          .map(|pid| pid.to_string())
-          .unwrap_or_else(|| "—".into())
+      lang.tr_args(
+        "control_center.session_component_failed",
+        [("name", &component.display_name)],
+      ),
+      lang.tr_args(
+        "control_center.session_component_failed_detail",
+        [(
+          "pid",
+          component
+            .pid
+            .map(|pid| pid.to_string())
+            .unwrap_or_else(|| "—".into()),
+        )],
       ),
     ));
   }
   if entries.len() < 4 {
     entries.push(DiagnosticsEntry::good(
-      "Ambiente",
-      "Sessão gráfica detectada.",
+      tr(lang, "control_center.session_environment"),
+      tr(lang, "control_center.session_graphical_detected"),
     ));
   }
   entries
 }
 
-fn user_manager_state() -> DiagnosticsEntry {
+fn user_manager_state(lang: Lang) -> DiagnosticsEntry {
   let out = SystemProcessRunner.run(
     &ProcessRequest::new("systemctl")
       .arg("--user")
@@ -378,24 +393,27 @@ fn user_manager_state() -> DiagnosticsEntry {
   let state = out
     .map(|output| String::from_utf8_lossy(&output.stdout).trim().to_string())
     .unwrap_or_default();
-  user_manager_entry(&state)
+  user_manager_entry(&state, lang)
 }
 
 /// Describes the state printed by `systemctl is-system-running`. Its exit code
 /// is not used: it is 0 only for `running`, although a `degraded` manager (one
 /// failed unit) works.
-fn user_manager_entry(state: &str) -> DiagnosticsEntry {
+fn user_manager_entry(state: &str, lang: Lang) -> DiagnosticsEntry {
   match state {
-    "running" => DiagnosticsEntry::good("systemd --user", "Gerenciador de sessão systemd ativo."),
+    "running" => DiagnosticsEntry::good(
+      "systemd --user",
+      tr(lang, "control_center.session_systemd_running"),
+    ),
     "" | "offline" | "unknown" => DiagnosticsEntry::bad(
       "systemd --user",
-      "Gerenciador de sessão systemd indisponível.",
+      tr(lang, "control_center.session_systemd_unavailable"),
     ),
     _ => DiagnosticsEntry::warning(
       "systemd --user",
-      format!(
-        "Gerenciador de sessão systemd em estado '{}'.",
-        terminal_text(state)
+      lang.tr_args(
+        "control_center.session_systemd_state",
+        [("state", terminal_text(state))],
       ),
     ),
   }
@@ -407,7 +425,10 @@ pub fn restart_component(id: &str) -> Result<(), String> {
   if !Component::valid_id(id) {
     return Err("invalid component id".into());
   }
-  if let Some(component) = manifest().into_iter().find(|component| component.id == id) {
+  if let Some(component) = manifest(Lang::detect())
+    .into_iter()
+    .find(|component| component.id == id)
+  {
     for command in [
       Some(vec![
         "argvus".to_string(),
@@ -427,7 +448,11 @@ pub fn restart_component(id: &str) -> Result<(), String> {
       }
     }
   }
-  Err(format!("não foi possível reiniciar o componente '{id}'"))
+  Err(argvus_control_center_core::i18n::label_with(
+    "control_center.session_restart_failed",
+    "name",
+    id,
+  ))
 }
 
 fn run_user_command(command: &[String]) -> Result<(), String> {
@@ -477,7 +502,7 @@ mod tests {
   #[test]
   fn a_degraded_user_manager_is_a_warning_and_not_unavailable() {
     let kind = |state| {
-      let entry = user_manager_entry(state);
+      let entry = user_manager_entry(state, Lang::for_locale("en-US"));
       (entry.ok, entry.warn)
     };
     let warning = DiagnosticsEntry::warning("", "");
@@ -485,7 +510,11 @@ mod tests {
     assert_eq!(kind("running"), (true, false));
     assert_eq!(kind("degraded"), (warning.ok, warning.warn));
     assert_ne!(kind("degraded"), (bad.ok, bad.warn));
-    assert!(user_manager_entry("degraded").detail.contains("degraded"));
+    assert!(
+      user_manager_entry("degraded", Lang::for_locale("en-US"))
+        .detail
+        .contains("degraded")
+    );
     for state in ["", "offline", "unknown"] {
       assert_eq!(kind(state), (bad.ok, bad.warn), "{state}");
     }

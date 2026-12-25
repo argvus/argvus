@@ -265,7 +265,7 @@ impl SessionApp {
 }
 
 fn merge_component_order(components: Vec<Component>) -> Vec<Component> {
-  let order: Vec<String> = manifest()
+  let order: Vec<String> = manifest(Lang::detect())
     .into_iter()
     .map(|component| component.id)
     .collect();

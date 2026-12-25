@@ -36,7 +36,11 @@ pub(super) fn run_script_with_env(
   environment: &[(&str, &str)],
 ) -> Result<(), String> {
   if !script_path.is_file() {
-    return Err(format!("script não encontrado: {}", script_path.display()));
+    return Err(argvus_control_center_core::i18n::label_with(
+      "control_center.script_not_found",
+      "path",
+      &script_path.display().to_string(),
+    ));
   }
   let request = ProcessRequest::new("sh").arg(script_path.to_string_lossy().to_string());
   run_process(
@@ -110,14 +114,22 @@ pub(super) fn run_process(
     .run(&request.timeout(Duration::from_secs(120)))
     .map_err(|error| error.to_string())?;
   if output.timed_out {
-    return Err(format!("{label}: tempo esgotado"));
+    return Err(argvus_control_center_core::i18n::label_with(
+      "control_center.command_timed_out",
+      "command",
+      label,
+    ));
   }
   if output.status.is_none_or(|status| status != 0) {
     let stderr = terminal_text(&String::from_utf8_lossy(&output.stderr))
       .trim()
       .to_string();
     return Err(if stderr.is_empty() {
-      format!("{label} falhou")
+      argvus_control_center_core::i18n::label_with(
+        "control_center.command_failed",
+        "command",
+        label,
+      )
     } else {
       stderr
     });

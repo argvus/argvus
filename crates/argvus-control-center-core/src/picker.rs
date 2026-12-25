@@ -10,6 +10,7 @@ use std::time::Duration;
 
 use serde_json::Value;
 
+use crate::i18n::label;
 use crate::paths::{cache_home, home, system_config_root};
 use crate::process::{ProcessRequest, ProcessRunner, SystemProcessRunner, command};
 use crate::sanitize::terminal_text;
@@ -19,8 +20,8 @@ use crate::sanitize::terminal_text;
 /// manager, and `prefix` names its chooser file under the cache. Returns `None`
 /// when the chooser is cancelled.
 pub fn pick_file(class: &str, prefix: &str) -> Result<Option<PathBuf>, String> {
-  let file_manager =
-    default_app("file_manager").ok_or_else(|| "file manager padrão não encontrado".to_string())?;
+  let file_manager = default_app("file_manager")
+    .ok_or_else(|| label("control_center.picker_no_file_manager").to_string())?;
   let home = home();
 
   if !is_tui_file_manager(&file_manager) {
@@ -60,7 +61,7 @@ pub fn pick_file(class: &str, prefix: &str) -> Result<Option<PathBuf>, String> {
     .stdout(Stdio::null())
     .stderr(Stdio::null())
     .spawn()
-    .map_err(|error| format!("não foi possível abrir o File Manager padrão: {error}"))?;
+    .map_err(|error| format!("{}: {error}", label("control_center.picker_open_failed")))?;
   focus_picker(child.id(), class);
   let outcome = wait_for_choice(child, &selection);
   // The chooser file belongs to this call only, so it goes whatever the outcome.
@@ -72,9 +73,9 @@ pub fn pick_file(class: &str, prefix: &str) -> Result<Option<PathBuf>, String> {
 fn wait_for_choice(mut child: Child, selection: &Path) -> Result<Option<PathBuf>, String> {
   let status = child
     .wait()
-    .map_err(|error| format!("File Manager padrão falhou: {error}"))?;
+    .map_err(|error| format!("{}: {error}", label("control_center.picker_failed")))?;
   if !status.success() {
-    return Err("File Manager padrão falhou".into());
+    return Err(label("control_center.picker_failed").into());
   }
   match fs::read_to_string(selection) {
     Ok(path) => selected_path(path.trim_end_matches('\n').to_owned()),
@@ -89,7 +90,7 @@ fn selected_path(path: String) -> Result<Option<PathBuf>, String> {
   }
   let selected = PathBuf::from(path);
   if !selected.is_file() {
-    return Err("o arquivo selecionado não existe".into());
+    return Err(label("control_center.picker_file_missing").into());
   }
   Ok(Some(selected))
 }

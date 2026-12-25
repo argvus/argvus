@@ -170,7 +170,11 @@ pub fn reload_taskbar() -> Result<(), String> {
       .trim()
       .to_string();
     return Err(if stderr.is_empty() {
-      "argvus-sessionctl bars-presentation falhou".into()
+      argvus_control_center_core::i18n::label_with(
+        "control_center.command_failed",
+        "command",
+        "argvus sessionctl bars-presentation",
+      )
     } else {
       stderr
     });
