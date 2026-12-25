@@ -57,7 +57,6 @@ impl BluetoothApp {
               })
             }
           };
-          self.scanning = false;
           changed = true;
         }
       }
@@ -66,6 +65,7 @@ impl BluetoothApp {
       match j.try_state() {
         JobState::Running => self.action = Some(j),
         JobState::Finished(r) => {
+          self.scanning = false;
           match r {
             Ok(Ok(msg)) => {
               self.status = Some(StatusMessage {
@@ -125,19 +125,25 @@ impl BluetoothApp {
     if self.action.is_some() || self.scanning {
       return;
     }
+    // Without an adapter the search itself reports that nothing was found.
+    let address = self
+      .snapshot
+      .adapter
+      .as_ref()
+      .map(|adapter| adapter.address.clone())
+      .unwrap_or_default();
+    let done = tr(self.lang, "control_center.bluetooth_scan_finished");
     self.scanning = true;
     self.status = Some(StatusMessage {
       kind: StatusKind::Info,
       text: tr(self.lang, "control_center.scanning_for_devices").into(),
     });
-    let caps = self.capabilities.clone();
     self.action = Some(self.jobs.spawn(move |_| {
-      let b = BluetoothBackend::new(SystemProcessRunner, caps);
-      b.scan(true).map_err(|e| e.to_string())?;
-      std::thread::sleep(std::time::Duration::from_secs(2));
-      b.scan(false).map_err(|e| e.to_string())?;
-      b.snapshot().map_err(|e| e.to_string())?;
-      Ok(Ok("Scan concluído.".into()))
+      Ok(
+        crate::backend::discover_devices(&address)
+          .map(|()| done.to_string())
+          .map_err(|error| error.to_string()),
+      )
     }));
   }
 }

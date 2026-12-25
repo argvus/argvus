@@ -7,6 +7,14 @@ impl BluetoothApp {
     self.snapshot.devices.get(self.selected.index)
   }
 
+  /// Whether a PIN or passkey is being typed.
+  pub fn captures_text(&self) -> bool {
+    matches!(
+      self.prompt,
+      Some(AgentPrompt::Pin { .. } | AgentPrompt::Passkey { .. })
+    )
+  }
+
   pub fn handle(&mut self, key: KeyCode) -> bool {
     if let Some(mut prompt) = self.prompt.take() {
       let step = prompt.handle_key(key, &mut self.prompt_confirm);

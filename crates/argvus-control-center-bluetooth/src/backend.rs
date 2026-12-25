@@ -110,11 +110,6 @@ impl<R: ProcessRunner> BluetoothBackend<R> {
       .run(&["power", if on { "on" } else { "off" }])
       .map(|_| ())
   }
-  pub fn scan(&self, on: bool) -> Result<(), BluetoothError> {
-    self
-      .run(&["scan", if on { "on" } else { "off" }])
-      .map(|_| ())
-  }
   pub fn discoverable(&self, on: bool) -> Result<(), BluetoothError> {
     self
       .run(&["discoverable", if on { "on" } else { "off" }])
@@ -124,6 +119,9 @@ impl<R: ProcessRunner> BluetoothBackend<R> {
 const BLUEZ: &str = "org.bluez";
 const OBJECT_MANAGER: &str = "org.freedesktop.DBus.ObjectManager";
 const DEVICE_INTERFACE: &str = "org.bluez.Device1";
+const ADAPTER_INTERFACE: &str = "org.bluez.Adapter1";
+/// How long a search listens: nearby devices announce themselves within it.
+const DISCOVERY_TIME: Duration = Duration::from_secs(8);
 const PAIR_TIMEOUT: Duration = Duration::from_secs(300);
 
 pub fn pair_device_via_dbus(address: &str) -> Result<(), BluetoothError> {
@@ -140,8 +138,57 @@ pub fn pair_device_via_dbus(address: &str) -> Result<(), BluetoothError> {
   Ok(())
 }
 
+/// Searches for devices with the adapter at `address`, for a fixed time.
+/// `bluetoothctl scan on` never ends by itself, so BlueZ is asked directly.
+pub fn discover_devices(address: &str) -> Result<(), BluetoothError> {
+  let connection = zbus::blocking::Connection::system().map_err(discovery_error)?;
+  let adapter = find_object(&connection, ADAPTER_INTERFACE, address)?;
+  run_discovery(
+    |method| {
+      connection
+        .call_method(Some(BLUEZ), &adapter, Some(ADAPTER_INTERFACE), method, &())
+        .map(|_| ())
+        .map_err(discovery_error)
+    },
+    DISCOVERY_TIME,
+  )
+}
+
+/// Starts a search, waits and stops it. BlueZ also stops it when the
+/// connection closes, so a failure to stop is not an error.
+fn run_discovery(
+  mut call: impl FnMut(&str) -> Result<(), BluetoothError>,
+  time: Duration,
+) -> Result<(), BluetoothError> {
+  call("StartDiscovery")?;
+  std::thread::sleep(time);
+  let _ = call("StopDiscovery");
+  Ok(())
+}
+
+fn discovery_error(error: zbus::Error) -> BluetoothError {
+  BluetoothError::Command(match error {
+    zbus::Error::MethodError(name, _, _) if name.ends_with(".NotReady") => {
+      "the adapter is turned off".into()
+    }
+    zbus::Error::MethodError(name, message, _) => {
+      terminal_text(message.as_deref().unwrap_or(name.as_str()))
+    }
+    other => format!("D-Bus: {other}"),
+  })
+}
+
 fn find_device(
   connection: &zbus::blocking::Connection,
+  address: &str,
+) -> Result<OwnedObjectPath, BluetoothError> {
+  find_object(connection, DEVICE_INTERFACE, address)
+}
+
+/// The object that implements `interface` and has the Bluetooth `address`.
+fn find_object(
+  connection: &zbus::blocking::Connection,
+  interface: &str,
   address: &str,
 ) -> Result<OwnedObjectPath, BluetoothError> {
   let reply = connection
@@ -162,7 +209,7 @@ fn find_device(
     .into_iter()
     .find(|(_, interfaces)| {
       interfaces
-        .get(DEVICE_INTERFACE)
+        .get(interface)
         .and_then(|properties| properties.get("Address"))
         .and_then(|value| value.downcast_ref::<String>().ok())
         .is_some_and(|value| value == expected)
@@ -367,6 +414,31 @@ mod tests {
       normalize_pair_error("org.bluez.Error.SomeOther", "raw message"),
       "raw message"
     );
+  }
+
+  #[test]
+  fn a_search_ends_by_itself_and_reports_a_refused_start() {
+    let mut calls = Vec::new();
+    run_discovery(
+      |method| {
+        calls.push(method.to_owned());
+        Ok(())
+      },
+      Duration::ZERO,
+    )
+    .unwrap();
+    assert_eq!(calls, ["StartDiscovery", "StopDiscovery"]);
+
+    let mut calls = 0;
+    let refused = run_discovery(
+      |_| {
+        calls += 1;
+        Err(BluetoothError::Command("off".into()))
+      },
+      Duration::ZERO,
+    );
+    assert!(refused.is_err());
+    assert_eq!(calls, 1);
   }
 
   #[test]

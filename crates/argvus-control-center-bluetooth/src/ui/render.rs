@@ -164,7 +164,10 @@ impl BluetoothApp {
           "control_center.enter_the_verification_code_from_the_device",
         )));
         lines.push(Line::from(""));
-        lines.push(input_line("Código:", input));
+        lines.push(input_line(
+          &format!("{}:", tr(self.lang, "control_center.verification_code")),
+          input,
+        ));
         lines.push(Line::from(""));
         (
           tr(self.lang, "control_center.verification_code").to_string(),
