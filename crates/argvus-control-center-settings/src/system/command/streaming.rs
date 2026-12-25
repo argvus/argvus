@@ -91,22 +91,52 @@ pub(super) fn stream_command_display(
   }
 }
 
+/// Forwards `pipe` until the command closes it. Lines are read as bytes: output
+/// that is not UTF-8 must not end the loop, because closing the pipe early
+/// breaks a command that is still writing (`mkinitcpio`, `grub-mkconfig`).
 pub(super) fn forward_lines(mut pipe: impl BufRead) -> Vec<String> {
   let mut lines = Vec::new();
-  let mut line = String::new();
+  let mut bytes = Vec::new();
   loop {
-    line.clear();
-    match pipe.read_line(&mut line) {
+    bytes.clear();
+    match pipe.read_until(b'\n', &mut bytes) {
       Ok(0) => break,
       Ok(_) => {
+        let line = String::from_utf8_lossy(&bytes).into_owned();
         let stdout = std::io::stdout();
         let mut handle = stdout.lock();
         let _ = handle.write_all(line.as_bytes());
         let _ = handle.flush();
-        lines.push(std::mem::take(&mut line));
+        lines.push(line);
       }
       Err(_) => break,
     }
   }
   lines
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  #[test]
+  fn invalid_utf8_does_not_stop_the_output_of_the_command() {
+    let (reader, mut writer) = std::io::pipe().unwrap();
+    let command = std::thread::spawn(move || -> std::io::Result<()> {
+      writer.write_all(b"caf\xe9\n")?;
+      // More than a pipe buffer, so a reader that stopped breaks the command.
+      for _ in 0..4096 {
+        writer.write_all(b"building the boot image\n")?;
+      }
+      writer.write_all(b"done")
+    });
+    let lines = forward_lines(BufReader::new(reader));
+    command
+      .join()
+      .unwrap()
+      .expect("the command must be able to write all its output");
+    assert_eq!(lines.len(), 4098);
+    assert_eq!(lines[0], "caf\u{fffd}\n");
+    assert_eq!(lines[4097], "done", "a last line without a newline is kept");
+  }
 }
