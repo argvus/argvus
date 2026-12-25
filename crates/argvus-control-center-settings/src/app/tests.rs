@@ -10,6 +10,7 @@ mod gpg_key_pages;
 mod jobs;
 mod keybinding_pages;
 mod keyboard_layout_page;
+mod page_data;
 mod snippets_page;
 mod ssh_key_page;
 mod system_locales_page;

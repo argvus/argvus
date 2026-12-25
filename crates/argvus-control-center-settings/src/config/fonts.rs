@@ -115,10 +115,20 @@ pub struct FontSettings {
 
 impl FontSettings {
   pub fn load() -> Self {
-    let mut state = parse_state(&fs::read_to_string(paths::fonts_file()).unwrap_or_default());
+    let mut state = read_state_file();
     if let Some(fonts) = canonical_fonts() {
       overlay_canonical_fonts(&mut state, &fonts);
     }
+    Self::from_state(&state)
+  }
+
+  /// The settings as last written to the state file, without asking
+  /// `argvus config`: what a page shows until [`FontSettings::load`] ends.
+  pub fn from_state_file() -> Self {
+    Self::from_state(&read_state_file())
+  }
+
+  fn from_state(state: &HashMap<String, String>) -> Self {
     let mut profile = HashMap::new();
     for target in FontTarget::ALL {
       let key = target.key();
@@ -540,6 +550,10 @@ impl FontSettings {
       spawn_if_available("sh", &[script.as_ref(), "--invalidate"]);
     }
   }
+}
+
+fn read_state_file() -> HashMap<String, String> {
+  parse_state(&fs::read_to_string(paths::fonts_file()).unwrap_or_default())
 }
 
 fn canonical_fonts() -> Option<serde_json::Value> {

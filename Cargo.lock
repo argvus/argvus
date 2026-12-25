@@ -556,6 +556,7 @@ dependencies = [
  "crossterm",
  "libc",
  "ratatui",
+ "rayon",
  "serde",
  "serde_json",
  "tempfile",

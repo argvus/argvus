@@ -18,6 +18,7 @@ argvus-control-center-apps = { workspace = true }
 argvus-control-center-core = { workspace = true }
 crossterm.workspace = true
 ratatui = { workspace = true, features = ["unstable-rendered-line-info"] }
+rayon.workspace = true
 thiserror.workspace = true
 serde_json = { workspace = true, features = ["preserve_order"] }
 serde.workspace = true

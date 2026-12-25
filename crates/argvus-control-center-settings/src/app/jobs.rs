@@ -46,9 +46,12 @@ impl App {
     change: impl FnOnce(&mut FontSettings) -> Result<(), E> + Send + 'static,
     done: impl FnOnce(&mut App) + Send + 'static,
   ) {
-    let mut fonts = self.fonts.clone();
+    // Saving writes every target, so it never starts from an incomplete copy.
+    let loaded = !self.is_loading(page_data::PageData::Fonts);
+    let fonts = loaded.then(|| self.fonts.clone());
     self.run_in_background(
       move || {
+        let mut fonts = fonts.unwrap_or_else(FontSettings::load);
         let result = change(&mut fonts);
         (fonts, result)
       },
@@ -149,11 +152,22 @@ impl App {
     let mut changed = self.poll_shortcut_job();
     changed |= self.poll_window_mode();
     changed |= self.poll_background();
+    changed |= self.load_open_page();
+    changed |= self.poll_page_data();
     if self.keyboard_page_is_open()
+      && self.keyboard_live_job.is_none()
       && self.keyboard_last_refresh.elapsed() >= Duration::from_secs(1)
     {
       self.keyboard_last_refresh = Instant::now();
-      changed |= self.apply_live_layout(&keyboard::current_layout());
+      self.keyboard_live_job = Some(self.jobs.spawn(|_| Ok(keyboard::current_layout())));
+    }
+    if let Some(job) = self.keyboard_live_job.take() {
+      match job.try_state() {
+        JobState::Running => self.keyboard_live_job = Some(job),
+        JobState::Finished(Ok(layout)) => changed |= self.apply_live_layout(&layout),
+        // The next check runs shortly.
+        JobState::Finished(Err(_)) => {}
+      }
     }
     if self.dnd_job.is_none()
       && self.page() == Page::Notifications

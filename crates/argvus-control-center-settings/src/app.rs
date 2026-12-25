@@ -38,6 +38,7 @@ mod jobs;
 mod keybinding_capture;
 mod labels;
 mod navigation;
+mod page_data;
 mod system_settings;
 
 pub use confirmations::pending_action_text;
@@ -227,6 +228,11 @@ pub struct App {
   ratbag_pending_path: Option<String>,
   ratbag_job: Option<JobHandle<Vec<crate::system::ratbag::Device>>>,
   hostname: String,
+  /// Page data already read or being read, and the reads in progress.
+  requested_data: Vec<page_data::PageData>,
+  page_data_jobs: Vec<(page_data::PageData, JobHandle<jobs::Completion>)>,
+  /// Reading of the layout in use while a keyboard page is open.
+  keyboard_live_job: Option<JobHandle<String>>,
   jobs: JobManager,
   dnd_enabled: bool,
   dnd_job: Option<JobHandle<(bool, bool)>>,
@@ -282,9 +288,6 @@ impl App {
       .filter(|entry| entry.enabled)
       .map(|entry| format!("{} {}", entry.locale, entry.encoding))
       .collect();
-    let datetime = time::datetime_info();
-    let keyboard_info = keyboard::info();
-    let hostname = host::current();
     let mut languages = argvus_i18n::installed_locales();
     // Preserve the original English/Portuguese positions while discovering additions.
     languages.sort_by_key(|info| match info.locale.as_str() {
@@ -298,7 +301,7 @@ impl App {
       theme,
       navigation: Navigation::new(initial),
       apps: AppsBackend::empty(),
-      fonts: FontSettings::load(),
+      fonts: FontSettings::from_state_file(),
       system_fonts: Vec::new(),
       search: String::new(),
       filter_area: Default::default(),
@@ -309,40 +312,40 @@ impl App {
       confirm: None,
       confirm_focus: ConfirmState::new(),
       hostname_editing: false,
-      hostname_input: hostname.clone(),
+      hostname_input: String::new(),
       width: 80,
       height: 24,
       viewport: 1,
       distro: locale::distro(),
-      timezones: time::list_timezones(),
-      timezone_draft: datetime.time_zone.clone(),
-      datetime,
-      generated_locales: locale::generated_locales(),
+      timezones: Vec::new(),
+      timezone_draft: String::new(),
+      datetime: time::DateTimeInfo::default(),
+      generated_locales: Vec::new(),
       languages,
       locale_gen_entries,
       selected_locales,
-      keyboard_variants: keyboard::variants(&keyboard_info.default_layout),
-      keyboard_draft: keyboard_draft::LayoutDraft::loaded(&keyboard_info),
-      keyboard_info,
-      keyboard_layouts: keyboard::layouts(),
-      console_keymaps: keyboard::console_keymaps(),
+      keyboard_variants: Vec::new(),
+      keyboard_draft: keyboard_draft::LayoutDraft::loaded(&keyboard::KeyboardInfo::default()),
+      keyboard_info: keyboard::KeyboardInfo::default(),
+      keyboard_layouts: Vec::new(),
+      console_keymaps: Vec::new(),
       input: input::InputSettings::default(),
       keybindings: keybindings::load(),
       window_mode: None,
       window_mode_job: None,
       window_mode_changing: false,
       window_mode_last_refresh: Instant::now() - Duration::from_secs(3),
-      window_rules: window_rules::load(),
+      window_rules: Vec::new(),
       window_rule_drafts: BTreeMap::new(),
       new_window_rule_name: String::new(),
-      projects: projects::load(),
-      snippets: snippets::load(),
+      projects: projects::Projects::default(),
+      snippets: snippets::Snippets::default(),
       new_snippet_name: String::new(),
       new_snippet_content: String::new(),
-      ssh_keys: ssh_keys::load(),
+      ssh_keys: ssh_keys::SshKeys::default(),
       new_ssh_key_name: String::new(),
       new_ssh_key_type: ssh_keys::KeyType::default(),
-      gpg_keys: gpg_keys::load(),
+      gpg_keys: gpg_keys::GpgKeys::default(),
       gpg_form: gpg_keys::GpgForm::new(crate::system::date::DateOrder::for_locale(&lang.locale())),
       gpg_job: None,
       background: None,
@@ -383,7 +386,10 @@ impl App {
       ratbag_device: 0,
       ratbag_pending_path: None,
       ratbag_job: None,
-      hostname,
+      hostname: String::new(),
+      requested_data: Vec::new(),
+      page_data_jobs: Vec::new(),
+      keyboard_live_job: None,
       jobs: JobManager::default(),
       dnd_enabled: false,
       dnd_job: None,
@@ -397,13 +403,7 @@ impl App {
       task_scroll: 0,
       task_follow: false,
     };
-    app.input_load_job = Some(app.jobs.spawn(|_| Ok(input::load())));
-    app.apps_job = Some(app.jobs.spawn(|_| Ok(AppsBackend::load())));
-    app.fonts_job = Some(
-      app
-        .jobs
-        .spawn(|_| fonts::list().map_err(|error| error.to_string())),
-    );
+    app.load_open_page();
     if initial == Page::CustomShortcut {
       app.open_custom_shortcut(None);
     }

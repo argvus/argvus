@@ -48,14 +48,22 @@ impl App {
     Row::info(self.label(message), "")
   }
 
+  /// Rows of the open page. Until its data arrives there is nothing to act on.
+  fn open_page_rows(&self) -> Vec<Row<Item>> {
+    if self.open_page_is_loading() {
+      return vec![Row::info(self.label("control_center.loading"), "")];
+    }
+    self.rows_for(self.page())
+  }
+
   /// Rows of the list of the current page, in display order.
   pub fn rows(&self) -> Vec<Row<Item>> {
-    split_page_actions(self.rows_for(self.page()), is_page_action).0
+    split_page_actions(self.open_page_rows(), is_page_action).0
   }
 
   /// The actions that the rows of the current page leave to its action bar.
   pub(super) fn moved_action_rows(&self) -> Vec<Row<Item>> {
-    split_page_actions(self.rows_for(self.page()), is_page_action).1
+    split_page_actions(self.open_page_rows(), is_page_action).1
   }
 
   /// Everything the page offers, list and action bar together. The pages with
