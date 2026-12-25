@@ -75,92 +75,171 @@ impl ClientPolicy {
   }
 }
 
-/// Authenticate before reading any command, including in the overlay stage.
-/// Filesystem access permits the greeter and a different session UID to connect;
-/// SO_PEERCRED is the authorization boundary. Authorized reads are bounded.
-pub(super) fn read_command(stream: &mut UnixStream, policy: ClientPolicy) -> io::Result<String> {
-  policy.authorize(stream)?;
-  stream.set_read_timeout(Some(CLIENT_TIMEOUT))?;
-  stream.set_write_timeout(Some(CLIENT_TIMEOUT))?;
-  let mut command = String::new();
-  const MAX_COMMAND_BYTES: usize = 4096;
-  BufReader::new((&mut *stream).take((MAX_COMMAND_BYTES + 1) as u64)).read_line(&mut command)?;
-  if command.len() > MAX_COMMAND_BYTES || !command.ends_with('\n') {
-    return Err(io::Error::from(io::ErrorKind::InvalidData));
+const MAX_COMMAND_BYTES: usize = 4096;
+/// Clients whose command line has not arrived yet. One more drops the oldest.
+const MAX_PENDING: usize = 16;
+
+/// A client that has connected and passed authorization.
+struct Pending {
+  stream: UnixStream,
+  received: Vec<u8>,
+  deadline: Instant,
+}
+
+/// What reading a pending client gave.
+enum Progress {
+  Line(String),
+  Waiting,
+  Closed,
+}
+
+impl Pending {
+  /// Takes what the client has sent so far, without waiting for more.
+  fn read(&mut self) -> Progress {
+    let mut chunk = [0; 512];
+    loop {
+      match self.stream.read(&mut chunk) {
+        Ok(0) => return Progress::Closed,
+        Ok(length) => self.received.extend_from_slice(&chunk[..length]),
+        Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
+        Err(error) if error.kind() == io::ErrorKind::WouldBlock => {
+          return if Instant::now() < self.deadline {
+            Progress::Waiting
+          } else {
+            Progress::Closed
+          };
+        }
+        Err(_) => return Progress::Closed,
+      }
+      let end = self.received.iter().position(|byte| *byte == b'\n');
+      if end.unwrap_or(self.received.len()) >= MAX_COMMAND_BYTES {
+        return Progress::Closed;
+      }
+      if let Some(end) = end {
+        self.received.truncate(end);
+        return String::from_utf8(std::mem::take(&mut self.received))
+          .map_or(Progress::Closed, Progress::Line);
+      }
+    }
   }
-  Ok(command)
 }
 
-/// Commands remain available while DRM master belongs to the greeter. A ping
-/// must not acknowledge a frame that has not been drawn yet.
-#[derive(Default)]
-pub(super) struct AcquisitionRequests {
+/// The clients of the command socket.
+///
+/// Nothing here waits: the surface animates and tries to become DRM master
+/// between two calls, so a silent client must not hold it.
+pub(super) struct Clients {
+  policy: ClientPolicy,
+  pending: Vec<Pending>,
+  /// A ping that arrived before the first frame.
   ping: Option<UnixStream>,
+  is_drawing: bool,
+  accept_errno: Option<i32>,
 }
 
-impl AcquisitionRequests {
-  pub(super) fn poll(
+impl Clients {
+  pub(super) fn new(policy: ClientPolicy) -> Self {
+    Self {
+      policy,
+      pending: Vec::new(),
+      ping: None,
+      is_drawing: false,
+      accept_errno: None,
+    }
+  }
+
+  /// Authenticates a client before any of its bytes is read. Filesystem
+  /// access permits the greeter and a different session UID to connect;
+  /// SO_PEERCRED is the authorization boundary.
+  pub(super) fn admit(&mut self, stream: UnixStream) -> io::Result<()> {
+    self.policy.authorize(&stream)?;
+    stream.set_nonblocking(true)?;
+    if self.pending.len() == MAX_PENDING {
+      self.pending.remove(0);
+    }
+    self.pending.push(Pending {
+      stream,
+      received: Vec::new(),
+      deadline: Instant::now() + CLIENT_TIMEOUT,
+    });
+    Ok(())
+  }
+
+  /// The next complete command line and its connection, still to be answered.
+  pub(super) fn next_command(&mut self, listener: &UnixListener) -> Option<(UnixStream, String)> {
+    self.accept(listener);
+    let mut index = 0;
+    while let Some(client) = self.pending.get_mut(index) {
+      match client.read() {
+        Progress::Waiting => index += 1,
+        Progress::Closed => {
+          self.pending.remove(index);
+        }
+        Progress::Line(line) => return Some((self.pending.remove(index).stream, line)),
+      }
+    }
+    None
+  }
+
+  fn accept(&mut self, listener: &UnixListener) {
+    // Bounded, so a client that keeps connecting cannot hold the surface.
+    for _ in 0..MAX_PENDING {
+      match listener.accept() {
+        // An unauthorized client is only disconnected.
+        Ok((stream, _)) => {
+          let _ = self.admit(stream);
+        }
+        Err(error) if error.kind() == io::ErrorKind::WouldBlock => return,
+        // Running out of descriptors or a client that gave up passes; the
+        // next call tries again. The log gets each error once.
+        Err(error) => {
+          let errno = error.raw_os_error();
+          if self.accept_errno != errno {
+            self.accept_errno = errno;
+            mark(&format!("handoff.accept-failed error={error}"));
+          }
+          return;
+        }
+      }
+    }
+  }
+
+  /// Serves clients until one asks for the display. Its connection comes back
+  /// still open, so the acknowledgement can follow the end of DRM master.
+  pub(super) fn poll_release(
     &mut self,
     listener: &UnixListener,
     palette: &mut Palette,
-    policy: ClientPolicy,
-  ) -> io::Result<Option<UnixStream>> {
-    let (mut stream, _) = match listener.accept() {
-      Ok(client) => client,
-      Err(error) if error.kind() == io::ErrorKind::WouldBlock => return Ok(None),
-      Err(error) => return Err(error),
-    };
-    let line = match read_command(&mut stream, policy) {
-      Ok(line) => line,
-      // A malformed, silent or unauthorized client must not end the helper.
-      Err(_) => return Ok(None),
-    };
-    match parse_command(&line) {
-      Command::Release => return Ok(Some(stream)),
-      Command::Ping => {
-        // Bound retained connections even when a client repeatedly pings.
-        self.ping = Some(stream);
-        return Ok(None);
-      }
-      Command::Theme(theme) => *palette = palette.with_theme(theme),
-      Command::Retire => {}
-      Command::Unknown => {
-        let _ = stream.write_all(b"error\n");
-        return Ok(None);
-      }
+  ) -> Option<UnixStream> {
+    while let Some((mut stream, line)) = self.next_command(listener) {
+      let answer: &[u8] = match parse_command(&line) {
+        Command::Release => return Some(stream),
+        // A ping must not acknowledge a frame that is not on screen yet. Only
+        // one is kept, even when a client pings again and again.
+        Command::Ping if !self.is_drawing => {
+          self.ping = Some(stream);
+          continue;
+        }
+        Command::Theme(theme) => {
+          *palette = palette.with_theme(theme);
+          b"ok\n"
+        }
+        // Nothing is on an overlay before the release.
+        Command::Ping | Command::Retire => b"ok\n",
+        Command::Unknown => b"error\n",
+      };
+      let _ = stream.write_all(answer);
     }
-    let _ = stream.write_all(b"ok\n");
-    Ok(None)
+    None
   }
 
+  /// Answers the waiting ping: the first frame is on screen.
   pub(super) fn first_frame(&mut self) {
+    self.is_drawing = true;
     if let Some(mut ping) = self.ping.take() {
       let _ = ping.write_all(b"ok\n");
     }
   }
-}
-
-/// Handles one client request while the surface owns the output. A release
-/// returns its stream still open, so the acknowledgement can be written after
-/// DRM master has been dropped.
-pub(super) fn handle_command(
-  mut stream: UnixStream,
-  palette: &mut Palette,
-  policy: ClientPolicy,
-) -> io::Result<Option<UnixStream>> {
-  let line = read_command(&mut stream, policy)?;
-  match parse_command(&line) {
-    Command::Theme(theme) => *palette = palette.with_theme(theme),
-    Command::Release => return Ok(Some(stream)),
-    // Nothing is on an overlay before the release.
-    Command::Ping | Command::Retire => {}
-    Command::Unknown => {
-      stream.write_all(b"error\n")?;
-      return Ok(None);
-    }
-  }
-  stream.write_all(b"ok\n")?;
-  Ok(None)
 }
 
 /// Sends one command to the running surface and waits for its acknowledgement.

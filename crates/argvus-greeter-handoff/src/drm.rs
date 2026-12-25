@@ -5,11 +5,19 @@ use super::*;
 /// `DRM_FORMAT_XRGB8888`, the format of every dumb buffer this surface draws.
 pub(super) const DRM_FORMAT_XRGB8888: u32 = 0x3432_5258;
 
-pub(super) const DRM_IOCTL_MODE_CREATE_DUMB: libc::c_ulong = 0xc020_64b2;
+pub(super) const DRM_IOCTL_MODE_CREATE_DUMB: libc::c_ulong = read_write_ioctl::<CreateDumb>(0xb2);
 
-pub(super) const DRM_IOCTL_MODE_MAP_DUMB: libc::c_ulong = 0xc010_64b3;
+pub(super) const DRM_IOCTL_MODE_MAP_DUMB: libc::c_ulong = read_write_ioctl::<MapDumb>(0xb3);
 
-pub(super) const DRM_IOCTL_MODE_DESTROY_DUMB: libc::c_ulong = 0xc010_64b4;
+pub(super) const DRM_IOCTL_MODE_DESTROY_DUMB: libc::c_ulong = read_write_ioctl::<DestroyDumb>(0xb4);
+
+/// `DRM_IOWR(number, T)`. The kernel copies as many bytes as the request
+/// declares, so the size comes from the struct and not from a literal.
+const fn read_write_ioctl<T>(number: libc::c_ulong) -> libc::c_ulong {
+  const READ_WRITE: libc::c_ulong = 3 << 30;
+  const DRM_TYPE: libc::c_ulong = (b'd' as libc::c_ulong) << 8;
+  READ_WRITE | ((size_of::<T>() as libc::c_ulong) << 16) | DRM_TYPE | number
+}
 
 #[repr(C)]
 pub(super) struct ModeResources {
@@ -171,6 +179,17 @@ unsafe extern "C" {
     request: libc::c_ulong,
     arg: *mut libc::c_void,
   ) -> libc::c_int;
+  pub(super) fn drmPrimeHandleToFD(
+    fd: libc::c_int,
+    handle: u32,
+    flags: u32,
+    prime_fd: *mut libc::c_int,
+  ) -> libc::c_int;
+  pub(super) fn drmPrimeFDToHandle(
+    fd: libc::c_int,
+    prime_fd: libc::c_int,
+    handle: *mut u32,
+  ) -> libc::c_int;
   pub(super) fn drmModeGetResources(fd: libc::c_int) -> *mut ModeResources;
   pub(super) fn drmModeFreeResources(resources: *mut ModeResources);
   pub(super) fn drmModeGetConnector(fd: libc::c_int, connector_id: u32) -> *mut Connector;
@@ -260,23 +279,8 @@ impl DumbBuffer {
     };
     drm_call(fd, DRM_IOCTL_MODE_CREATE_DUMB, &mut request)?;
 
-    let mut framebuffer = 0;
-    let add_fb = unsafe {
-      drmModeAddFB(
-        fd,
-        width,
-        height,
-        24,
-        32,
-        request.pitch,
-        request.handle,
-        &mut framebuffer,
-      )
-    };
-    if add_fb != 0 {
-      destroy_dumb(fd, request.handle);
-      return Err(io::Error::last_os_error());
-    }
+    let framebuffer = add_framebuffer(fd, width, height, request.pitch, request.handle)
+      .inspect_err(|_| destroy_dumb(fd, request.handle))?;
 
     let mut map_request = MapDumb {
       handle: request.handle,
@@ -319,6 +323,38 @@ impl DumbBuffer {
 }
 
 impl DumbBuffer {
+  /// Moves the painted buffer to `fd`, another descriptor of the same card.
+  /// Handles and framebuffers belong to one descriptor, so `fd` gets its own
+  /// over the same memory.
+  pub(super) fn share_with(mut self, fd: RawFd) -> io::Result<Self> {
+    let mut prime = -1;
+    // SAFETY: `prime` is writable, and `self.handle` belongs to `self.fd`.
+    if unsafe { drmPrimeHandleToFD(self.fd, self.handle, libc::O_CLOEXEC as u32, &mut prime) } != 0
+    {
+      return Err(io::Error::last_os_error());
+    }
+    // SAFETY: the export succeeded, so `prime` is a new descriptor of ours.
+    let prime = unsafe { OwnedFd::from_raw_fd(prime) };
+    let mut handle = 0;
+    // SAFETY: `handle` is writable, and `prime` stays open during the call.
+    if unsafe { drmPrimeFDToHandle(fd, prime.as_raw_fd(), &mut handle) } != 0 {
+      return Err(io::Error::last_os_error());
+    }
+    let framebuffer = add_framebuffer(fd, self.width, self.height, self.pitch, handle)
+      .inspect_err(|_| destroy_dumb(fd, handle))?;
+    Ok(Self {
+      fd,
+      handle,
+      framebuffer,
+      // The mapping holds the memory by itself, so it moves over as it is.
+      map: std::mem::replace(&mut self.map, std::ptr::null_mut()),
+      width: self.width,
+      height: self.height,
+      pitch: self.pitch,
+      size: self.size,
+    })
+  }
+
   /// The mapped buffer as XRGB8888 pixels, `pitch / 4` per row.
   pub(super) fn pixels(&mut self) -> &mut [u32] {
     // SAFETY: `map` is the live mmap of this dumb buffer, `size` bytes long and
@@ -331,10 +367,26 @@ impl DumbBuffer {
 impl Drop for DumbBuffer {
   fn drop(&mut self) {
     unsafe {
-      libc::munmap(self.map.cast(), self.size);
+      // `share_with` takes the mapping away.
+      if !self.map.is_null() {
+        libc::munmap(self.map.cast(), self.size);
+      }
       drmModeRmFB(self.fd, self.framebuffer);
     }
     destroy_dumb(self.fd, self.handle);
+  }
+}
+
+/// Registers an XRGB8888 buffer object of `fd` as a framebuffer.
+fn add_framebuffer(fd: RawFd, width: u32, height: u32, pitch: u32, handle: u32) -> io::Result<u32> {
+  let mut framebuffer = 0;
+  // SAFETY: `framebuffer` is writable for the duration of the call.
+  let result = unsafe { drmModeAddFB(fd, width, height, 24, 32, pitch, handle, &mut framebuffer) };
+  if result == 0 {
+    Ok(framebuffer)
+  } else {
+    // libdrm returns the negated errno.
+    Err(io::Error::from_raw_os_error(-result))
   }
 }
 

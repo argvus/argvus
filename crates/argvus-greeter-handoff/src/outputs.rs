@@ -1,49 +1,15 @@
-//! DRM card, connector and CRTC discovery, and the watch that detects when another client replaces the surface.
+//! DRM card, connector and CRTC discovery, and the wait for DRM master.
 
-use super::drawing::{Palette, draw_background, draw_spinner};
-use super::drm::{Connector, DumbBuffer, ModeInfo};
+use super::control::Clients;
+use super::drawing::Palette;
+use super::drm::{Connector, ModeInfo};
 use super::drm::{
   drmModeFreeConnector, drmModeFreeCrtc, drmModeFreeEncoder, drmModeFreeResources,
   drmModeGetConnector, drmModeGetConnectorCurrent, drmModeGetCrtc, drmModeGetEncoder,
   drmModeGetResources, drmSetMaster,
 };
-use super::timing::{mark, monotonic_millis};
+use super::timing::mark;
 use super::*;
-
-/// What the surface keeps after a `release` until the user compositor shows
-/// its own first frame.
-pub(super) struct Released {
-  pub(super) stream: UnixStream,
-  pub(super) buffer: DumbBuffer,
-  pub(super) crtc_id: u32,
-}
-
-/// Waits until the CRTC no longer scans out `buffer`, which means the user
-/// compositor committed its own frame, or until `REPLACEMENT_TIMEOUT`, and keeps
-/// the spinner animating meanwhile. Writing to the buffer needs no DRM master:
-/// it stays scanned out until the compositor's first modeset, and the squares
-/// disappear only for the moment the compositor needs to serve its clients.
-/// Returns whether the compositor replaced the frame before the timeout.
-pub(super) fn wait_for_replacement(
-  fd: RawFd,
-  crtc_id: u32,
-  buffer: &mut DumbBuffer,
-  palette: &Palette,
-) -> bool {
-  let framebuffer = buffer.framebuffer;
-  let deadline = Instant::now() + REPLACEMENT_TIMEOUT;
-  while Instant::now() < deadline {
-    let Some((scanned_out, _)) = crtc_state(fd, crtc_id) else {
-      return true;
-    };
-    if scanned_out != framebuffer {
-      return true;
-    }
-    draw_spinner(buffer, palette, &spinner::frame(monotonic_millis()));
-    thread::sleep(POLL_DELAY);
-  }
-  false
-}
 
 /// The mode the CRTC drives, when it has one.
 pub(super) fn crtc_mode(fd: RawFd, crtc_id: u32) -> Option<ModeInfo> {
@@ -165,16 +131,16 @@ pub(super) fn acquire_card(
   observers: &mut Vec<Observer>,
   preferred_fd: Option<RawFd>,
   listener: &UnixListener,
+  clients: &mut Clients,
   palette: &mut Palette,
-  policy: ClientPolicy,
 ) -> io::Result<Acquisition> {
   acquire_card_with(
     cards,
     observers,
     preferred_fd,
     listener,
+    clients,
     palette,
-    policy,
     |fd| {
       // SAFETY: the acquisition loop owns each descriptor until this call returns.
       if unsafe { drmSetMaster(fd) } == 0 {
@@ -193,12 +159,11 @@ pub(super) fn acquire_card_with(
   observers: &mut Vec<Observer>,
   preferred_fd: Option<RawFd>,
   listener: &UnixListener,
+  clients: &mut Clients,
   palette: &mut Palette,
-  policy: ClientPolicy,
   mut set_master: impl FnMut(RawFd) -> io::Result<()>,
 ) -> io::Result<Acquisition> {
   let deadline = Instant::now() + Duration::from_secs(15);
-  let mut requests = control::AcquisitionRequests::default();
   let mut last_errors = std::collections::BTreeMap::new();
   let preferred_card = preferred_fd.and_then(|fd| {
     observers
@@ -215,7 +180,7 @@ pub(super) fn acquire_card_with(
     })
     .collect();
   loop {
-    if let Some(stream) = requests.poll(listener, palette, policy)? {
+    if let Some(stream) = clients.poll_release(listener, palette) {
       mark("handoff.release-before-master");
       return Ok(Acquisition::Released(stream));
     }
@@ -249,17 +214,14 @@ pub(super) fn acquire_card_with(
       }
       false
     }) {
-      return Ok(Acquisition::Acquired {
-        fd: observers.swap_remove(index).file.into_raw_fd(),
-        requests,
-      });
+      return Ok(Acquisition::Acquired(observers.swap_remove(index).file));
     }
     // An unprivileged observer opened while the compositor was master has
     // never been master itself: SET_MASTER returns EACCES even after a VT
     // switch. A fresh open becomes master implicitly once the compositor lets
     // go. Keep the observers open to preserve scanout, and reopen only the
-    // prepared output's GPU. Its old dumb buffer cannot cross descriptors;
-    // prepared_for_fd discards it and the surface paints a new one.
+    // GPU of the prepared outputs, whose buffers then move to the new
+    // descriptor (`Surface::move_to`).
     for card in &reopen_cards {
       let Ok(file) = OpenOptions::new().read(true).write(true).open(card) else {
         continue;
@@ -270,10 +232,7 @@ pub(super) fn acquire_card_with(
           "handoff.master-reopened card={} fd={fd}",
           card.display()
         ));
-        return Ok(Acquisition::Acquired {
-          fd: file.into_raw_fd(),
-          requests,
-        });
+        return Ok(Acquisition::Acquired(file));
       }
     }
     if Instant::now() >= deadline {
@@ -287,91 +246,120 @@ pub(super) fn acquire_card_with(
 }
 
 pub(super) enum Acquisition {
-  Acquired {
-    fd: RawFd,
-    requests: control::AcquisitionRequests,
-  },
+  Acquired(fs::File),
   /// No descriptor was promoted to master; close observers before replying.
   Released(UnixStream),
 }
 
-/// The output the surface drives and its first frame, already painted.
-pub(super) struct PreparedSurface {
-  pub(super) connector_id: u32,
+/// An active CRTC, the mode it drives and the connectors it feeds. Mirrored
+/// monitors share one CRTC.
+#[derive(Clone)]
+pub(super) struct Output {
   pub(super) crtc_id: u32,
+  pub(super) connectors: Vec<u32>,
   pub(super) mode: ModeInfo,
-  pub(super) buffer: DumbBuffer,
 }
 
-/// Finds the output and paints a buffer for it with the background and the
-/// spinner. None of this needs DRM master.
-pub(super) fn prepare_surface(fd: RawFd, palette: &Palette) -> io::Result<PreparedSurface> {
-  let (connector_id, crtc_id, mode) = select_output(fd)?;
-  let mut buffer = DumbBuffer::create(fd, mode.hdisplay as u32, mode.vdisplay as u32)?;
-  // A new dumb buffer is black. Paint it before the modeset, or the output
-  // shows that black for a moment between two spinner frames.
-  draw_background(&mut buffer, palette);
-  draw_spinner(&mut buffer, palette, &spinner::frame(monotonic_millis()));
-  Ok(PreparedSurface {
-    connector_id,
-    crtc_id,
-    mode,
-    buffer,
-  })
+impl Output {
+  /// Width and height of a full-screen buffer.
+  pub(super) fn size(&self) -> (u32, u32) {
+    (self.mode.hdisplay.into(), self.mode.vdisplay.into())
+  }
 }
 
-/// The first connected output, its CRTC and its preferred mode. The cached
-/// connector state comes first: the compositor that just left has probed the
-/// connectors, and probing again takes tens of milliseconds while the output
-/// waits for a frame.
-pub(super) fn select_output(fd: RawFd) -> io::Result<(u32, u32, ModeInfo)> {
-  find_output(fd, drmModeGetConnectorCurrent).or_else(|_| find_output(fd, drmModeGetConnector))
+/// A connected monitor as libdrm reports it.
+pub(super) struct ConnectedMonitor {
+  pub(super) connector_id: u32,
+  /// Zero while no CRTC feeds the connector.
+  pub(super) crtc_id: u32,
+  /// The first mode of the monitor's own list.
+  pub(super) first_mode: Option<ModeInfo>,
 }
 
-pub(super) fn find_output(
+/// The outputs that are on. The cached connector state comes first: the
+/// compositor that just left has probed the connectors, and probing again
+/// takes tens of milliseconds while the outputs wait for a frame.
+pub(super) fn active_outputs(fd: RawFd) -> io::Result<Vec<Output>> {
+  for get_connector in [drmModeGetConnectorCurrent, drmModeGetConnector] {
+    let monitors = connected_monitors(fd, get_connector)?;
+    let outputs = group_by_crtc(&monitors, |crtc_id| crtc_mode(fd, crtc_id));
+    if !outputs.is_empty() {
+      return Ok(outputs);
+    }
+  }
+  Err(io::Error::new(
+    io::ErrorKind::NotFound,
+    "no active KMS output found",
+  ))
+}
+
+/// One output per CRTC, in the mode the CRTC drives. The monitor's first mode
+/// is only a fallback: when the greeter uses another one, it would cost a
+/// modeset and a black screen. Monitors without a CRTC are off and stay off.
+pub(super) fn group_by_crtc(
+  monitors: &[ConnectedMonitor],
+  current_mode: impl Fn(u32) -> Option<ModeInfo>,
+) -> Vec<Output> {
+  let mut outputs: Vec<Output> = Vec::new();
+  for monitor in monitors.iter().filter(|monitor| monitor.crtc_id != 0) {
+    if let Some(output) = outputs
+      .iter_mut()
+      .find(|output| output.crtc_id == monitor.crtc_id)
+    {
+      output.connectors.push(monitor.connector_id);
+    } else if let Some(mode) = current_mode(monitor.crtc_id).or(monitor.first_mode) {
+      outputs.push(Output {
+        crtc_id: monitor.crtc_id,
+        connectors: vec![monitor.connector_id],
+        mode,
+      });
+    }
+  }
+  outputs
+}
+
+fn connected_monitors(
   fd: RawFd,
   get_connector: unsafe extern "C" fn(libc::c_int, u32) -> *mut Connector,
-) -> io::Result<(u32, u32, ModeInfo)> {
+) -> io::Result<Vec<ConnectedMonitor>> {
+  /// `DRM_MODE_CONNECTED`.
+  const CONNECTED: libc::c_int = 1;
   let resources = unsafe { drmModeGetResources(fd) };
   if resources.is_null() {
     return Err(io::Error::last_os_error());
   }
-
-  let result = (|| unsafe {
-    let resources_ref = &*resources;
-    for index in 0..resources_ref.count_connectors {
-      let connector_id = *resources_ref.connectors.add(index as usize);
+  let resources_ref = unsafe { &*resources };
+  let monitors = (0..resources_ref.count_connectors as usize)
+    .filter_map(|index| unsafe {
+      let connector_id = *resources_ref.connectors.add(index);
       let connector = get_connector(fd, connector_id);
       if connector.is_null() {
-        continue;
+        return None;
       }
       let connector_ref = &*connector;
-      if connector_ref.connection != 1 || connector_ref.count_modes == 0 {
-        drmModeFreeConnector(connector);
-        continue;
-      }
-
-      let encoder = if connector_ref.encoder_id != 0 {
-        drmModeGetEncoder(fd, connector_ref.encoder_id)
-      } else {
-        std::ptr::null_mut()
-      };
-      if encoder.is_null() {
-        drmModeFreeConnector(connector);
-        continue;
-      }
-      let encoder_ref = &*encoder;
-      let mode = *connector_ref.modes;
-      let output = (connector_id, encoder_ref.crtc_id, mode);
-      drmModeFreeEncoder(encoder);
+      let monitor = (connector_ref.connection == CONNECTED).then(|| ConnectedMonitor {
+        connector_id,
+        crtc_id: encoder_crtc(fd, connector_ref.encoder_id),
+        first_mode: (connector_ref.count_modes > 0).then(|| *connector_ref.modes),
+      });
       drmModeFreeConnector(connector);
-      return Ok(output);
-    }
-    Err(io::Error::new(
-      io::ErrorKind::NotFound,
-      "no connected KMS output found",
-    ))
-  })();
+      monitor
+    })
+    .collect();
   unsafe { drmModeFreeResources(resources) };
-  result
+  Ok(monitors)
+}
+
+/// The CRTC that feeds an encoder, or zero.
+fn encoder_crtc(fd: RawFd, encoder_id: u32) -> u32 {
+  if encoder_id == 0 {
+    return 0;
+  }
+  let encoder = unsafe { drmModeGetEncoder(fd, encoder_id) };
+  if encoder.is_null() {
+    return 0;
+  }
+  let crtc_id = unsafe { (*encoder).crtc_id };
+  unsafe { drmModeFreeEncoder(encoder) };
+  crtc_id
 }
