@@ -44,7 +44,9 @@ impl<R: ProcessRunner> BootBackend<R> {
     }
     .into();
     let (bootloader, bootloader_info) = detect_bootloader(&self.capabilities);
-    let current_kernel = uname(&self.runner).unwrap_or_else(|| "Não disponível".into());
+    let current_kernel = uname(&self.runner).unwrap_or_else(|| {
+      argvus_control_center_core::i18n::label("control_center.not_available").into()
+    });
     let kernels = detect_kernels(&current_kernel, &bootloader_info);
     let initramfs = read_initramfs(&self.capabilities);
     let plymouth = read_plymouth(&self.capabilities, &self.runner);
@@ -99,6 +101,10 @@ fn detect_bootloader(cap: &Capabilities) -> (BootloaderKind, BootloaderInfo) {
       PathBuf::from("/boot")
     };
     info = parse_systemd_boot(&root);
+    if root != Path::new("/boot") {
+      // With a separate XBOOTLDR partition the entries can also be there.
+      add_boot_entries(Path::new("/boot"), &mut info);
+    }
     return (BootloaderKind::SystemdBoot, info);
   }
   if grub && !systemd {
@@ -129,6 +135,11 @@ pub fn parse_systemd_boot(root: &Path) -> BootloaderInfo {
       }
     }
   }
+  add_boot_entries(root, &mut info);
+  info
+}
+
+fn add_boot_entries(root: &Path, info: &mut BootloaderInfo) {
   let dir = root.join("loader/entries");
   if let Ok(entries) = fs::read_dir(dir) {
     for entry in entries
@@ -149,7 +160,6 @@ pub fn parse_systemd_boot(root: &Path) -> BootloaderInfo {
       .cmp(&(a.is_default as u8))
       .then_with(|| a.id.cmp(&b.id))
   });
-  info
 }
 fn parse_entry(id: String, text: &str, default: Option<&str>) -> BootEntry {
   let mut e = BootEntry {
