@@ -8,47 +8,101 @@ use argvus_control_center_core::{
   sanitize::terminal_text,
 };
 use serde_json::Value;
+use std::collections::HashMap;
 use std::time::Duration;
 
-/// Loads one service scope and publishes it as soon as it is available.
-/// Callers can merge the result with another scope to render useful partial
-/// state while the remaining systemctl query is still running.
-pub fn list_progressive(user: bool, publish: impl Fn(Vec<Unit>)) -> Result<Vec<Unit>, String> {
-  let (units, files) = rayon::join(|| list_units(user), || list_unit_files(user));
-  let units = units?;
-  let session = if user { "user" } else { "system" };
-  let mut units = units
-    .into_iter()
-    .map(|mut unit| {
-      unit.scope = session.into();
-      unit
-    })
-    .collect::<Vec<_>>();
-  if let Ok(file_states) = files {
-    for (name, state) in file_states {
-      if let Some(unit) = units.iter_mut().find(|unit| unit.name == name) {
-        unit.file_state = state;
-      }
-    }
-  }
-  publish(units.clone());
-  Ok(units)
-}
+/// Loads one service scope: the units systemd has in memory and the installed
+/// ones it has not loaded, such as disabled services. Those have no
+/// description until [`describe`] reads it.
 pub fn list(user: bool) -> Result<Vec<Unit>, String> {
   let (units, files) = rayon::join(|| list_units(user), || list_unit_files(user));
-  let mut units = units?;
-  let session = if user { "user" } else { "system" };
-  for unit in &mut units {
-    unit.scope = session.into();
-  }
-  if let Ok(file_states) = files {
-    for (name, state) in file_states {
-      if let Some(unit) = units.iter_mut().find(|unit| unit.name == name) {
+  let scope = if user { "user" } else { "system" };
+  Ok(merge_unit_files(units?, files.unwrap_or_default(), scope))
+}
+
+/// Joins loaded units and unit files by name, sorted by name.
+fn merge_unit_files(units: Vec<Unit>, files: Vec<(String, String)>, scope: &str) -> Vec<Unit> {
+  let mut states: HashMap<String, String> = files.into_iter().collect();
+  let mut merged: Vec<Unit> = units
+    .into_iter()
+    .map(|mut unit| {
+      if let Some(state) = states.remove(&unit.name) {
         unit.file_state = state;
       }
+      unit.scope = scope.into();
+      unit
+    })
+    .collect();
+  merged.extend(
+    states
+      .into_iter()
+      .filter(|(name, state)| can_be_listed_unloaded(name, state))
+      .map(|(name, file_state)| Unit {
+        name,
+        active: "inactive".into(),
+        sub: "dead".into(),
+        file_state,
+        scope: scope.into(),
+        ..Unit::default()
+      }),
+  );
+  merged.sort_by(|left, right| left.name.cmp(&right.name));
+  merged
+}
+
+/// Whether a unit file that is not loaded is a service the user can manage.
+/// Templates need an instance name, an alias is another name of a listed unit,
+/// and static or generated units cannot be enabled.
+fn can_be_listed_unloaded(name: &str, file_state: &str) -> bool {
+  const MANAGEABLE: [&str; 5] = ["enabled", "disabled", "indirect", "linked", "masked"];
+  Unit::valid_name(name)
+    && !name.ends_with("@.service")
+    && MANAGEABLE.contains(&file_state.trim_end_matches("-runtime"))
+}
+
+/// Reads the description of the units that have none yet. Best effort: it is
+/// only shown in the details and matched by the search.
+pub fn describe(units: &mut [Unit], user: bool) {
+  let mut request = ProcessRequest::new("systemctl")
+    .arg("--no-pager")
+    .arg("--property=Id,Description")
+    .timeout(Duration::from_secs(5));
+  if user {
+    request = request.arg("--user");
+  }
+  request = request.arg("show").arg("--");
+  let mut missing = false;
+  for unit in units.iter().filter(|unit| unit.description.is_empty()) {
+    request = request.arg(&unit.name);
+    missing = true;
+  }
+  if !missing {
+    return;
+  }
+  let Ok(output) = SystemProcessRunner.run(&request) else {
+    return;
+  };
+  let mut descriptions = parse_descriptions(&String::from_utf8_lossy(&output.stdout));
+  for unit in units.iter_mut().filter(|unit| unit.description.is_empty()) {
+    if let Some(description) = descriptions.remove(&unit.name) {
+      unit.description = description;
     }
   }
-  Ok(units)
+}
+
+/// Parses the blocks of `systemctl show --property=Id,Description`, separated
+/// by an empty line.
+fn parse_descriptions(text: &str) -> HashMap<String, String> {
+  text
+    .split("\n\n")
+    .filter_map(|block| {
+      let value = |key| block.lines().find_map(|line| line.strip_prefix(key));
+      Some((
+        value("Id=")?.to_string(),
+        terminal_text(value("Description=")?),
+      ))
+    })
+    .collect()
 }
 
 fn list_units(user: bool) -> Result<Vec<Unit>, String> {
@@ -224,6 +278,54 @@ mod tests {
     assert!(u[0].failed());
     assert_eq!(u[0].file_state, "enabled");
   }
+  #[test]
+  fn installed_services_that_are_not_loaded_are_listed() {
+    let loaded = Unit {
+      name: "loaded.service".into(),
+      active: "active".into(),
+      ..Unit::default()
+    };
+    let files = [
+      ("loaded.service", "enabled"),
+      ("a-disabled.service", "disabled"),
+      ("masked.service", "masked-runtime"),
+      ("template@.service", "disabled"),
+      ("other-name.service", "alias"),
+      ("helper.service", "static"),
+    ]
+    .map(|(name, state)| (name.to_string(), state.to_string()));
+    let units = merge_unit_files(vec![loaded], files.into(), "system");
+    let summary: Vec<_> = units
+      .iter()
+      .map(|unit| {
+        (
+          unit.name.as_str(),
+          unit.active.as_str(),
+          unit.file_state.as_str(),
+        )
+      })
+      .collect();
+    assert_eq!(
+      summary,
+      [
+        ("a-disabled.service", "inactive", "disabled"),
+        ("loaded.service", "active", "enabled"),
+        ("masked.service", "inactive", "masked-runtime"),
+      ]
+    );
+    assert!(units.iter().all(|unit| unit.scope == "system"));
+  }
+
+  #[test]
+  fn descriptions_are_matched_by_unit_and_not_by_order() {
+    let parsed = parse_descriptions(
+      "Description=B = b\nId=b.service\n\nId=a.service\nDescription=\n\nId=c.service\n",
+    );
+    assert_eq!(parsed.len(), 2);
+    assert_eq!(parsed["b.service"], "B = b");
+    assert_eq!(parsed["a.service"], "");
+  }
+
   #[test]
   fn validates_actions() {
     assert!(action_args("restart", "NetworkManager.service").is_ok());

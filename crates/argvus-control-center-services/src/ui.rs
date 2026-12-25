@@ -153,12 +153,16 @@ impl ServicesApp {
   }
 
   fn accept_units(&mut self, incoming: Vec<Unit>) {
-    for unit in incoming {
+    for mut unit in incoming {
       if let Some(existing) = self
         .units
         .iter_mut()
         .find(|existing| existing.name == unit.name && existing.scope == unit.scope)
       {
+        // Descriptions of units that are not loaded arrive later than the list.
+        if unit.description.is_empty() {
+          unit.description = std::mem::take(&mut existing.description);
+        }
         *existing = unit;
       } else {
         self.units.push(unit);

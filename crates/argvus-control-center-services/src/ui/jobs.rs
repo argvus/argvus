@@ -20,55 +20,33 @@ impl ServicesApp {
     self.updates = Some(receiver);
     self.requested_page = page;
     self.job = Some(self.manager.spawn(move |_| {
-      match page {
-        ServicePage::Home => {
-          let system_sender = sender.clone();
-          let user_sender = sender.clone();
-          let (system, user) = rayon::join(
-            || {
-              backend::list_progressive(false, |units| {
-                let _ = system_sender.send(units);
-              })
-            },
-            || {
-              backend::list_progressive(true, |units| {
-                let _ = user_sender.send(units);
-              })
-            },
-          );
-          let mut system = system?;
-          system.append(&mut user?);
-          Ok(JobData::Units(system))
-        }
-        ServicePage::User => backend::list_progressive(true, |units| {
-          let _ = sender.send(units);
+      // Publishes each scope as soon as it is read, so the page shows it while
+      // the rest is still running.
+      let load = |user: bool, sender: std::sync::mpsc::Sender<Vec<Unit>>| {
+        backend::list(user).inspect(|units| {
+          let _ = sender.send(units.clone());
         })
-        .map(JobData::Units),
-        ServicePage::Failed => {
+      };
+      let load_described = |user: bool, sender| {
+        load(user, sender).map(|mut units| {
+          backend::describe(&mut units, user);
+          JobData::Units(units)
+        })
+      };
+      match page {
+        ServicePage::Home | ServicePage::Failed => {
           let system_sender = sender.clone();
-          let user_sender = sender;
-          let (system, user) = rayon::join(
-            || {
-              backend::list_progressive(false, |units| {
-                let _ = system_sender.send(units);
-              })
-            },
-            || {
-              backend::list_progressive(true, |units| {
-                let _ = user_sender.send(units);
-              })
-            },
-          );
-          let mut system = system?;
-          let mut user = user?;
-          system.append(&mut user);
-          Ok(JobData::Units(system))
+          let (system, user) = rayon::join(|| load(false, system_sender), || load(true, sender));
+          let mut units = system?;
+          units.append(&mut user?);
+          Ok(JobData::Units(units))
         }
         ServicePage::Logs | ServicePage::LogDetail(_) => {
           backend::logs(logs_unit.as_deref(), previous, priority.as_deref(), 200).map(JobData::Logs)
         }
-        ServicePage::Detail => backend::list(detail_user).map(JobData::Units),
-        _ => backend::list_progressive(false, |_| {}).map(JobData::Units),
+        ServicePage::System => load_described(false, sender),
+        ServicePage::User => load_described(true, sender),
+        ServicePage::Detail => load_described(detail_user, sender),
       }
     }));
     self.status = Some(StatusMessage {
