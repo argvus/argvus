@@ -103,51 +103,8 @@ impl IconScaleBackend {
 
   /// Writes SGR attributes (colors and modifiers) and OSC 66 escape sequence for a cell.
   fn write_sgr_and_osc(&mut self, cell: &Cell, ch: char, n: u32, d: u32) -> io::Result<()> {
-    // Write foreground color.
-    match cell.fg {
-      Color::Reset => self.write_all(b"\x1b[39m")?,
-      Color::Black => self.write_all(b"\x1b[30m")?,
-      Color::Red => self.write_all(b"\x1b[31m")?,
-      Color::Green => self.write_all(b"\x1b[32m")?,
-      Color::Yellow => self.write_all(b"\x1b[33m")?,
-      Color::Blue => self.write_all(b"\x1b[34m")?,
-      Color::Magenta => self.write_all(b"\x1b[35m")?,
-      Color::Cyan => self.write_all(b"\x1b[36m")?,
-      Color::White => self.write_all(b"\x1b[37m")?,
-      Color::Gray => self.write_all(b"\x1b[90m")?,
-      Color::DarkGray => self.write_all(b"\x1b[90m")?,
-      Color::LightRed => self.write_all(b"\x1b[91m")?,
-      Color::LightGreen => self.write_all(b"\x1b[92m")?,
-      Color::LightYellow => self.write_all(b"\x1b[93m")?,
-      Color::LightBlue => self.write_all(b"\x1b[94m")?,
-      Color::LightMagenta => self.write_all(b"\x1b[95m")?,
-      Color::LightCyan => self.write_all(b"\x1b[96m")?,
-      Color::Rgb(r, g, b) => write!(self, "\x1b[38;2;{};{};{}m", r, g, b)?,
-      Color::Indexed(idx) => write!(self, "\x1b[38;5;{}m", idx)?,
-    }
-
-    // Write background color.
-    match cell.bg {
-      Color::Reset => self.write_all(b"\x1b[49m")?,
-      Color::Black => self.write_all(b"\x1b[40m")?,
-      Color::Red => self.write_all(b"\x1b[41m")?,
-      Color::Green => self.write_all(b"\x1b[42m")?,
-      Color::Yellow => self.write_all(b"\x1b[43m")?,
-      Color::Blue => self.write_all(b"\x1b[44m")?,
-      Color::Magenta => self.write_all(b"\x1b[45m")?,
-      Color::Cyan => self.write_all(b"\x1b[46m")?,
-      Color::White => self.write_all(b"\x1b[47m")?,
-      Color::Gray => self.write_all(b"\x1b[100m")?,
-      Color::DarkGray => self.write_all(b"\x1b[100m")?,
-      Color::LightRed => self.write_all(b"\x1b[101m")?,
-      Color::LightGreen => self.write_all(b"\x1b[102m")?,
-      Color::LightYellow => self.write_all(b"\x1b[103m")?,
-      Color::LightBlue => self.write_all(b"\x1b[104m")?,
-      Color::LightMagenta => self.write_all(b"\x1b[105m")?,
-      Color::LightCyan => self.write_all(b"\x1b[106m")?,
-      Color::Rgb(r, g, b) => write!(self, "\x1b[48;2;{};{};{}m", r, g, b)?,
-      Color::Indexed(idx) => write!(self, "\x1b[48;5;{}m", idx)?,
-    }
+    self.write_all(color_sequence(cell.fg, false).as_bytes())?;
+    self.write_all(color_sequence(cell.bg, true).as_bytes())?;
 
     // Write modifiers.
     if cell.modifier.contains(ratatui::style::Modifier::BOLD) {
@@ -191,6 +148,35 @@ impl IconScaleBackend {
     // style of this icon must not stay active.
     self.write_all(b"\x1b[0m")
   }
+}
+
+/// SGR sequence of a color, with the codes that Crossterm uses for the rest of
+/// the screen: `Gray` is the normal white and `White` the bright one.
+fn color_sequence(color: Color, background: bool) -> String {
+  let base = if background { 40 } else { 30 };
+  let bright = base + 60;
+  let code = match color {
+    Color::Reset => base + 9,
+    Color::Black => base,
+    Color::Red => base + 1,
+    Color::Green => base + 2,
+    Color::Yellow => base + 3,
+    Color::Blue => base + 4,
+    Color::Magenta => base + 5,
+    Color::Cyan => base + 6,
+    Color::Gray => base + 7,
+    Color::DarkGray => bright,
+    Color::LightRed => bright + 1,
+    Color::LightGreen => bright + 2,
+    Color::LightYellow => bright + 3,
+    Color::LightBlue => bright + 4,
+    Color::LightMagenta => bright + 5,
+    Color::LightCyan => bright + 6,
+    Color::White => bright + 7,
+    Color::Rgb(r, g, b) => return format!("\x1b[{};2;{r};{g};{b}m", base + 8),
+    Color::Indexed(index) => return format!("\x1b[{};5;{index}m", base + 8),
+  };
+  format!("\x1b[{code}m")
 }
 
 impl Backend for IconScaleBackend {
@@ -304,6 +290,20 @@ impl Write for IconScaleBackend {
 #[cfg(test)]
 mod tests {
   use super::*;
+
+  #[test]
+  fn colors_use_the_codes_of_the_rest_of_the_screen() {
+    let both = |color| [color_sequence(color, false), color_sequence(color, true)];
+    assert_eq!(both(Color::Gray), ["\x1b[37m", "\x1b[47m"]);
+    assert_eq!(both(Color::DarkGray), ["\x1b[90m", "\x1b[100m"]);
+    assert_eq!(both(Color::White), ["\x1b[97m", "\x1b[107m"]);
+    assert_eq!(both(Color::Reset), ["\x1b[39m", "\x1b[49m"]);
+    assert_eq!(
+      color_sequence(Color::Rgb(1, 2, 3), true),
+      "\x1b[48;2;1;2;3m"
+    );
+    assert_eq!(color_sequence(Color::Indexed(7), false), "\x1b[38;5;7m");
+  }
 
   #[test]
   fn test_parse_scale_ratio_default() {
