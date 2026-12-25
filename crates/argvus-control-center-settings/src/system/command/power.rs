@@ -73,7 +73,6 @@ pub(super) fn valid_lid_value(value: &str) -> bool {
       | "hibernate"
       | "suspend-then-hibernate"
       | "lock"
-      | "handled-by-system"
   )
 }
 

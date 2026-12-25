@@ -4,9 +4,7 @@ pub enum PowerPage {
   Home,
 }
 
-/// The logind "HandleLidSwitch" family of behaviors. `HandledBySystem` maps to
-/// the newer `handled-by-system` value and is only used when another component
-/// owns the lid policy.
+/// The logind "HandleLidSwitch" family of behaviors.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PowerBehavior {
   Ignore,
@@ -18,11 +16,10 @@ pub enum PowerBehavior {
   Hibernate,
   SuspendThenHibernate,
   Lock,
-  HandledBySystem,
 }
 
 impl PowerBehavior {
-  pub const ALL: [Self; 9] = [
+  pub const ALL: [Self; 8] = [
     Self::Ignore,
     Self::Suspend,
     Self::Hibernate,
@@ -31,7 +28,6 @@ impl PowerBehavior {
     Self::Poweroff,
     Self::Reboot,
     Self::Halt,
-    Self::HandledBySystem,
   ];
 
   pub fn parse(value: &str) -> Option<Self> {
@@ -45,7 +41,6 @@ impl PowerBehavior {
       "hibernate" => Self::Hibernate,
       "suspend-then-hibernate" => Self::SuspendThenHibernate,
       "lock" => Self::Lock,
-      "handled-by-system" => Self::HandledBySystem,
       _ => return None,
     })
   }
@@ -61,7 +56,6 @@ impl PowerBehavior {
       Self::Hibernate => "hibernate",
       Self::SuspendThenHibernate => "suspend-then-hibernate",
       Self::Lock => "lock",
-      Self::HandledBySystem => "handled-by-system",
     }
   }
 }
