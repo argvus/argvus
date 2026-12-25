@@ -32,5 +32,13 @@
   "power_failed": "L'action d'alimentation a échoué",
   "terminal_window_is_too_small": "La fenêtre du terminal est trop petite.",
   "minimum_size": "Taille minimale",
-  "current_size": "Taille actuelle"
+  "current_size": "Taille actuelle",
+  "authentication_cancelled": "Authentification annulée.",
+  "too_many_attempts": "Trop de tentatives échouées.",
+  "account_expired": "Ce compte a expiré.",
+  "password_expired": "Le mot de passe a expiré et doit être modifié.",
+  "login_denied": "Ce compte n'est pas autorisé à se connecter.",
+  "account_locked": "Compte verrouillé après trop d'échecs de connexion.",
+  "config_invalid": "greeter.toml non valide ignoré. Valeurs par défaut utilisées.",
+  "unlock_minutes": "(minutes restantes avant le déverrouillage : {minutes})"
 }

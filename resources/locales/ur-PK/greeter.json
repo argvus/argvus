@@ -32,5 +32,13 @@
   "power_failed": "طاقت عمل ناکام ہوا۔",
   "terminal_window_is_too_small": "ٹرمینل ونڈو بہت چھوٹا ہے۔.",
   "minimum_size": "حجم",
-  "current_size": "حالیہ حجم"
+  "current_size": "حالیہ حجم",
+  "authentication_cancelled": "توثیق منسوخ کر دی گئی۔",
+  "too_many_attempts": "بہت زیادہ ناکام کوششیں۔",
+  "account_expired": "اس اکاؤنٹ کی میعاد ختم ہو چکی ہے۔",
+  "password_expired": "پاس ورڈ کی میعاد ختم ہو چکی ہے اور اسے تبدیل کرنا ضروری ہے۔",
+  "login_denied": "اس اکاؤنٹ کو لاگ اِن کی اجازت نہیں ہے۔",
+  "account_locked": "لاگ اِن کی بہت زیادہ ناکام کوششوں کے بعد اکاؤنٹ مقفل ہو گیا ہے۔",
+  "config_invalid": "غلط greeter.toml نظر انداز کر دی گئی۔ طے شدہ قدریں استعمال ہو رہی ہیں۔",
+  "unlock_minutes": "(قفل کھلنے میں باقی منٹ: {minutes})"
 }

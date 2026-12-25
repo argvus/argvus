@@ -32,5 +32,13 @@
   "power_failed": "فشل إجراءات السلطة",
   "terminal_window_is_too_small": "النافذة النهائية صغيرة جداً.",
   "minimum_size": "الحد الأدنى",
-  "current_size": "الحجم الحالي"
+  "current_size": "الحجم الحالي",
+  "authentication_cancelled": "تم إلغاء المصادقة.",
+  "too_many_attempts": "محاولات فاشلة كثيرة جدًا.",
+  "account_expired": "انتهت صلاحية هذا الحساب.",
+  "password_expired": "انتهت صلاحية كلمة المرور ويجب تغييرها.",
+  "login_denied": "لا يُسمح لهذا الحساب بتسجيل الدخول.",
+  "account_locked": "تم قفل الحساب بعد عدد كبير من محاولات تسجيل الدخول الفاشلة.",
+  "config_invalid": "تم تجاهل ملف greeter.toml غير الصالح. تُستخدم القيم الافتراضية.",
+  "unlock_minutes": "(الدقائق المتبقية لإلغاء القفل: {minutes})"
 }

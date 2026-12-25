@@ -32,5 +32,13 @@
   "power_failed": "शक्ति कार्रवाई विफल",
   "terminal_window_is_too_small": "टर्मिनल विंडो बहुत छोटा है।.",
   "minimum_size": "न्यूनतम आकार",
-  "current_size": "वर्तमान आकार"
+  "current_size": "वर्तमान आकार",
+  "authentication_cancelled": "प्रमाणीकरण रद्द किया गया।",
+  "too_many_attempts": "बहुत अधिक असफल प्रयास।",
+  "account_expired": "इस खाते की अवधि समाप्त हो गई है।",
+  "password_expired": "पासवर्ड की अवधि समाप्त हो गई है और इसे बदलना आवश्यक है।",
+  "login_denied": "इस खाते को लॉग इन करने की अनुमति नहीं है।",
+  "account_locked": "बहुत अधिक असफल लॉगिन के बाद खाता लॉक हो गया है।",
+  "config_invalid": "अमान्य greeter.toml को अनदेखा किया गया। डिफ़ॉल्ट मान उपयोग हो रहे हैं।",
+  "unlock_minutes": "(अनलॉक होने में शेष मिनट: {minutes})"
 }

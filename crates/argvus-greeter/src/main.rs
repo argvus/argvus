@@ -29,14 +29,21 @@ fn main() -> anyhow::Result<()> {
   init_logging();
 
   // These objects are collected once at startup. The login UI then owns the
-  // immutable discovery snapshot while only the selected indices change.
-  let config = config::Config::load().context("failed to load greeter configuration")?;
-  let users = users::discover_users().context("failed to discover local users")?;
-  let sessions = session::discover_sessions(&config.session.default)
-    .context("failed to discover graphical sessions")?;
+  // immutable discovery snapshot while only the selected indices change. None
+  // of them ends the greeter: a login screen that says what is wrong is of more
+  // use than an empty compositor.
+  let loaded = config::Config::load();
+  let users = users::discover_users().unwrap_or_else(|error| {
+    tracing::error!(%error, "could not discover local users");
+    Vec::new()
+  });
+  let sessions = session::discover_sessions(&loaded.config.session.default);
   let i18n = i18n::load().context("failed to load greeter translations")?;
 
-  app::run(config, users, sessions, i18n)
+  app::run(loaded, users, sessions, i18n).inspect_err(|error| {
+    // The terminal that would show this error closes with the greeter.
+    tracing::error!(error = format!("{error:#}"), "the greeter ended");
+  })
 }
 
 fn init_logging() {

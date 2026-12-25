@@ -32,5 +32,13 @@
   "power_failed": "Aksi daya gagal",
   "terminal_window_is_too_small": "Jendela terminal terlalu kecil.",
   "minimum_size": "Ukuran minimum",
-  "current_size": "Ukuran kini"
+  "current_size": "Ukuran kini",
+  "authentication_cancelled": "Autentikasi dibatalkan.",
+  "too_many_attempts": "Terlalu banyak percobaan gagal.",
+  "account_expired": "Akun ini telah kedaluwarsa.",
+  "password_expired": "Kata sandi telah kedaluwarsa dan harus diubah.",
+  "login_denied": "Akun ini tidak diizinkan masuk.",
+  "account_locked": "Akun dikunci setelah terlalu banyak login gagal.",
+  "config_invalid": "greeter.toml tidak valid dan diabaikan. Menggunakan nilai bawaan.",
+  "unlock_minutes": "(menit tersisa hingga kunci dibuka: {minutes})"
 }

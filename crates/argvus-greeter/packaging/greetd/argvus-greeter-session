@@ -147,6 +147,15 @@ ulimit -c 0 2>/dev/null || true
 export HYPRLAND_NO_SD_VARS=1
 export HYPRLAND_NO_SD_TARGET=1
 
+# A session that failed before it took the display leaves the DRM handoff
+# surface of its login running, and this compositor needs DRM master too. The
+# surface obeys this account; without one running, nothing happens.
+DRM_HANDOFF=/usr/lib/argvus/greeter/handoff
+if [ -S /run/argvus-greeter/handoff.sock ] && [ -x "$DRM_HANDOFF" ]; then
+  timeout 5 "$DRM_HANDOFF" --send release >> "$LOG" 2>&1 \
+    || printf '%s\n' "argvus-greeter-session: the DRM handoff surface did not release." >> "$LOG"
+fi
+
 # Start the minimal Hyprland compositor. The command variants cover Arch's
 # executable naming and the development launcher without changing policy.
 if command -v start-hyprland >/dev/null 2>&1; then

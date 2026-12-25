@@ -387,6 +387,18 @@ pub fn mark(event: &str) {
   }
 }
 
+/// Tells the launcher (`argvus-greeter-tui`) that the greeter ends on purpose
+/// from now on, so it neither reopens the login screen nor ends the compositor
+/// during the handoff. The launcher names the file in its environment.
+pub fn record_session_started() {
+  let Some(marker) = std::env::var_os("ARGVUS_GREETER_STARTED_MARKER") else {
+    return;
+  };
+  if let Err(error) = std::fs::write(&marker, "") {
+    tracing::warn!(%error, "could not record the started session");
+  }
+}
+
 pub struct WaylandSplash {
   child: Child,
 }

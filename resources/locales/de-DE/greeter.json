@@ -32,5 +32,13 @@
   "power_failed": "Power-Aktion fehlgeschlagen",
   "terminal_window_is_too_small": "Das Terminalfenster ist zu klein.",
   "minimum_size": "Mindestgröße",
-  "current_size": "Aktuelle Größe"
+  "current_size": "Aktuelle Größe",
+  "authentication_cancelled": "Authentifizierung abgebrochen.",
+  "too_many_attempts": "Zu viele fehlgeschlagene Versuche.",
+  "account_expired": "Dieses Konto ist abgelaufen.",
+  "password_expired": "Das Passwort ist abgelaufen und muss geändert werden.",
+  "login_denied": "Dieses Konto darf sich nicht anmelden.",
+  "account_locked": "Konto nach zu vielen fehlgeschlagenen Anmeldungen gesperrt.",
+  "config_invalid": "Ungültige greeter.toml ignoriert. Standardwerte werden verwendet.",
+  "unlock_minutes": "(Minuten bis zur Entsperrung: {minutes})"
 }

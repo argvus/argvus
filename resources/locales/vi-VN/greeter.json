@@ -32,5 +32,13 @@
   "power_failed": "Hành động năng lượng thất bại",
   "terminal_window_is_too_small": "Cửa sổ cuối quá nhỏ.",
   "minimum_size": "Cỡ tối thiểu",
-  "current_size": "Cỡ"
+  "current_size": "Cỡ",
+  "authentication_cancelled": "Đã hủy xác thực.",
+  "too_many_attempts": "Quá nhiều lần thử thất bại.",
+  "account_expired": "Tài khoản này đã hết hạn.",
+  "password_expired": "Mật khẩu đã hết hạn và cần được thay đổi.",
+  "login_denied": "Tài khoản này không được phép đăng nhập.",
+  "account_locked": "Tài khoản bị khóa do đăng nhập thất bại quá nhiều lần.",
+  "config_invalid": "Đã bỏ qua greeter.toml không hợp lệ. Đang dùng giá trị mặc định.",
+  "unlock_minutes": "(số phút còn lại để mở khóa: {minutes})"
 }

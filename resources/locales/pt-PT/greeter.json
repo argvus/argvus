@@ -32,5 +32,13 @@
   "power_failed": "A acção da energia falhou",
   "terminal_window_is_too_small": "A janela do terminal é muito pequena.",
   "minimum_size": "Tamanho mínimo",
-  "current_size": "Tamanho atual"
+  "current_size": "Tamanho atual",
+  "authentication_cancelled": "Autenticação cancelada.",
+  "too_many_attempts": "Demasiadas tentativas falhadas.",
+  "account_expired": "Esta conta expirou.",
+  "password_expired": "A palavra-passe expirou e tem de ser alterada.",
+  "login_denied": "Esta conta não tem permissão para iniciar sessão.",
+  "account_locked": "Conta bloqueada após demasiadas falhas de início de sessão.",
+  "config_invalid": "greeter.toml inválido ignorado. A usar os valores predefinidos.",
+  "unlock_minutes": "(minutos restantes para desbloquear: {minutes})"
 }

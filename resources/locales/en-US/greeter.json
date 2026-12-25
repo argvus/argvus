@@ -32,5 +32,13 @@
   "power_failed": "Power action failed",
   "terminal_window_is_too_small": "Terminal window is too small.",
   "minimum_size": "Minimum size",
-  "current_size": "Current size"
+  "current_size": "Current size",
+  "authentication_cancelled": "Authentication cancelled.",
+  "too_many_attempts": "Too many failed attempts.",
+  "account_expired": "This account has expired.",
+  "password_expired": "The password has expired and must be changed.",
+  "login_denied": "This account is not allowed to log in.",
+  "account_locked": "The account is locked after too many failed logins.",
+  "config_invalid": "Invalid greeter.toml ignored. Using the defaults.",
+  "unlock_minutes": "(minutes left to unlock: {minutes})"
 }

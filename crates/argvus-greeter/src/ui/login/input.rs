@@ -2,6 +2,19 @@
 
 use super::*;
 
+/// Modifiers that turn a character key into a shortcut. AltGr is not one of
+/// them: the terminal sends the character it produces without modifiers.
+const SHORTCUT_MODIFIERS: KeyModifiers = KeyModifiers::CONTROL
+  .union(KeyModifiers::ALT)
+  .union(KeyModifiers::SUPER)
+  .union(KeyModifiers::HYPER)
+  .union(KeyModifiers::META);
+
+/// Ctrl+U, which clears the line as in a terminal password prompt.
+fn is_clear_line(key: KeyEvent) -> bool {
+  key.code == KeyCode::Char('u') && key.modifiers == KeyModifiers::CONTROL
+}
+
 impl LoginApp {
   /// Handles one terminal key event and updates only local UI state.
   ///
@@ -14,9 +27,13 @@ impl LoginApp {
     if key.kind != KeyEventKind::Press {
       return;
     }
-    if key.code == KeyCode::Char('c') && key.modifiers.contains(KeyModifiers::CONTROL) {
-      // Ctrl+C is deliberately consumed. Exiting the login process leaves the
-      // greetd compositor without a surface and produces a blank screen.
+    if matches!(key.code, KeyCode::Char(_)) && key.modifiers.intersects(SHORTCUT_MODIFIERS) {
+      // Shortcuts never type into the hidden password. Ctrl+C is among them:
+      // exiting the login process leaves the greetd compositor without a
+      // surface and produces a blank screen.
+      if self.focus == Focus::Password && !self.power_open && is_clear_line(key) {
+        self.password.clear();
+      }
       return;
     }
     if self.power_open {
@@ -51,10 +68,15 @@ impl LoginApp {
   /// Moves the active indexed control vertically, with wrap-around behavior.
   pub(super) fn move_vertical(&mut self, delta: isize) {
     match self.focus {
-      Focus::User => self.selected_user = move_index(self.selected_user, self.users.len(), delta),
-      Focus::Session => {
-        self.selected_session = move_index(self.selected_session, self.sessions.len(), delta)
+      Focus::User => {
+        let user = move_index(self.selected_user, self.users.len(), delta);
+        // The open attempt belongs to the previous account: the password typed
+        // next must not answer it.
+        if user != self.selected_user && self.cancel_attempt() {
+          self.selected_user = user;
+        }
       }
+      Focus::Session => self.move_session(delta),
       Focus::Power => self.power_selected = move_index(self.power_selected, 3, delta),
       _ => {}
     }
@@ -62,7 +84,11 @@ impl LoginApp {
 
   /// Changes the selected session when focus is on the session control.
   pub(super) fn move_session(&mut self, delta: isize) {
-    self.selected_session = move_index(self.selected_session, self.sessions.len(), delta);
+    let session = move_index(self.selected_session, self.sessions.len(), delta);
+    // greetd would start the session chosen when the attempt began.
+    if session != self.selected_session && self.cancel_attempt() {
+      self.selected_session = session;
+    }
   }
 
   /// Executes the action associated with the currently focused control.
@@ -76,12 +102,15 @@ impl LoginApp {
     }
   }
 
-  /// Cancels the current password entry or returns focus to account selection.
+  /// Clears the typed response first. With nothing typed, cancels the attempt in
+  /// progress and returns focus to account selection.
   pub(super) fn cancel_input(&mut self) {
     if !self.password.is_empty() {
       self.password.clear();
-      self.status = None;
-    } else {
+      if self.active_attempt.is_none() {
+        self.status = None;
+      }
+    } else if self.cancel_attempt() {
       self.focus = Focus::User;
     }
   }

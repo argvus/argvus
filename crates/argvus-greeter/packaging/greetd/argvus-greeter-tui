@@ -1,4 +1,10 @@
 #!/usr/bin/env sh
+# Keep the login TUI open inside the greeter compositor.
+#
+# The compositor stays alive without the TUI, and greetd only watches the
+# compositor: a TUI that ends would leave an empty screen with no login. So it
+# is reopened, and when it keeps failing the compositor is ended, which makes
+# greetd start the greeter again.
 
 set -eu
 
@@ -13,11 +19,52 @@ ARGVUS_BIN="${ARGVUS_BIN:-/usr/bin/argvus}"
   exit 127
 }
 
-"$ARGVUS_BIN" tui-terminal \
-  --class argvus-greeter \
-  --term kitty \
-  --profile greeter \
-  -- "$ARGVUS_COMMANDS_DIR/greeter"
-status=$?
+# Failures in a row before the compositor is ended. With the pause between them
+# one round takes longer than 8 seconds, so greetd.service stays below its
+# limit of 5 starts in 30 seconds and never gives up.
+MAX_FAILURES=5
+RETRY_DELAY=2
+# A TUI that lasted this many seconds was working, so its end starts a new count.
+STABLE_SECONDS=60
 
-exit "$status"
+run_tui() {
+  "$ARGVUS_BIN" tui-terminal \
+    --class argvus-greeter \
+    --term kitty \
+    --profile greeter \
+    -- "$ARGVUS_COMMANDS_DIR/greeter"
+}
+
+# greetd sets GREETD_SOCK only for the greeter. Anywhere else the compositor
+# belongs to somebody's session and must not be ended.
+if [ -z "${GREETD_SOCK:-}" ]; then
+  run_tui
+  exit
+fi
+
+# The greeter creates this file once greetd accepts a session. From then on its
+# end is part of the handoff.
+STATE_DIR="${XDG_RUNTIME_DIR:-$HOME}/argvus-greeter"
+mkdir -p "$STATE_DIR"
+ARGVUS_GREETER_STARTED_MARKER="$STATE_DIR/session-started"
+export ARGVUS_GREETER_STARTED_MARKER
+rm -f "$ARGVUS_GREETER_STARTED_MARKER"
+
+failures=0
+while [ "$failures" -lt "$MAX_FAILURES" ]; do
+  [ "$failures" -eq 0 ] || sleep "$RETRY_DELAY"
+  started_at="$(date +%s)"
+  status=0
+  run_tui || status=$?
+  [ ! -e "$ARGVUS_GREETER_STARTED_MARKER" ] || exit 0
+
+  if [ "$(($(date +%s) - started_at))" -ge "$STABLE_SECONDS" ]; then
+    failures=0
+  fi
+  failures=$((failures + 1))
+  printf '%s\n' \
+    "argvus-greeter-tui: the login screen ended (status $status, failure $failures of $MAX_FAILURES)" >&2
+done
+
+printf '%s\n' "argvus-greeter-tui: ending the greeter compositor so greetd starts it again" >&2
+exec "$ARGVUS_BIN" config hyprland exit

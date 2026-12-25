@@ -32,5 +32,13 @@
   "power_failed": "電源アクションが失敗しました",
   "terminal_window_is_too_small": "ターミナルウィンドウが小さすぎます。",
   "minimum_size": "最小サイズ",
-  "current_size": "現在のサイズ"
+  "current_size": "現在のサイズ",
+  "authentication_cancelled": "認証をキャンセルしました。",
+  "too_many_attempts": "失敗した試行回数が多すぎます。",
+  "account_expired": "このアカウントは有効期限が切れています。",
+  "password_expired": "パスワードの有効期限が切れています。変更が必要です。",
+  "login_denied": "このアカウントはログインを許可されていません。",
+  "account_locked": "ログインの失敗が多すぎるため、アカウントがロックされました。",
+  "config_invalid": "無効な greeter.toml を無視し、既定値を使用しています。",
+  "unlock_minutes": "(ロック解除までの残り時間: {minutes} 分)"
 }

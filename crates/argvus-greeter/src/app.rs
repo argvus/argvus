@@ -4,7 +4,7 @@
 //! this module owns terminal lifetime and event polling, while the UI owns
 //! presentation state and user interaction.
 
-use crate::{config::Config, greetd, session::Session, ui, users::User};
+use crate::{config::LoadedConfig, greetd, session::Session, ui, users::User};
 use argvus_tui::terminal::{TerminalGuard, install_panic_hook};
 use crossterm::event::{self, Event};
 use std::sync::Arc;
@@ -34,7 +34,7 @@ fn install_handoff_signal_handler() -> std::io::Result<()> {
 }
 
 pub fn run(
-  config: Config,
+  loaded: LoadedConfig,
   users: Vec<User>,
   sessions: Vec<Session>,
   i18n: Arc<argvus_i18n::I18n>,
@@ -45,7 +45,8 @@ pub fn run(
   let (event_tx, event_rx) = mpsc::channel();
   // The worker is started before the first frame so greetd errors can be
   // reported as soon as the login screen becomes interactive.
-  greetd::spawn_worker(command_rx, event_tx);
+  let control = greetd::AttemptControl::default();
+  greetd::spawn_worker(command_rx, event_tx, control.clone());
   install_handoff_signal_handler()?;
 
   // TerminalGuard restores the user's terminal even when rendering or event
@@ -53,7 +54,18 @@ pub fn run(
   // unexpected failures.
   install_panic_hook();
   let mut terminal = TerminalGuard::new()?;
-  let mut app = ui::login::LoginApp::new(config, users, sessions, i18n, command_tx, event_rx);
+  let mut app = ui::login::LoginApp::new(
+    loaded.config,
+    users,
+    sessions,
+    i18n,
+    command_tx,
+    event_rx,
+    control,
+  );
+  if loaded.is_invalid {
+    app.warn_invalid_config();
+  }
   loop {
     if TERMINATION_REQUESTED.load(Ordering::Relaxed) {
       // Do not return from this branch: TerminalGuard would restore Kitty's

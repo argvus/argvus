@@ -32,5 +32,13 @@
   "power_failed": "电源操作失败",
   "terminal_window_is_too_small": "终端窗口太小。",
   "minimum_size": "最小尺寸",
-  "current_size": "当前尺寸"
+  "current_size": "当前尺寸",
+  "authentication_cancelled": "认证已取消。",
+  "too_many_attempts": "失败的尝试次数过多。",
+  "account_expired": "此账户已过期。",
+  "password_expired": "密码已过期，必须更改。",
+  "login_denied": "此账户不允许登录。",
+  "account_locked": "由于登录失败次数过多，账户已被锁定。",
+  "config_invalid": "已忽略无效的 greeter.toml，正在使用默认值。",
+  "unlock_minutes": "（距离解锁还有 {minutes} 分钟）"
 }

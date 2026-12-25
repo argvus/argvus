@@ -32,5 +32,13 @@
   "power_failed": "La acción de energía falló",
   "terminal_window_is_too_small": "La ventana de terminal es demasiado pequeña.",
   "minimum_size": "Tamaño mínimo",
-  "current_size": "Tamaño actual"
+  "current_size": "Tamaño actual",
+  "authentication_cancelled": "Autenticación cancelada.",
+  "too_many_attempts": "Demasiados intentos fallidos.",
+  "account_expired": "Esta cuenta ha caducado.",
+  "password_expired": "La contraseña ha caducado y debe cambiarse.",
+  "login_denied": "Esta cuenta no tiene permiso para iniciar sesión.",
+  "account_locked": "Cuenta bloqueada tras demasiados inicios de sesión fallidos.",
+  "config_invalid": "Se ignoró greeter.toml por no ser válido. Se usan los valores predeterminados.",
+  "unlock_minutes": "(minutos restantes para el desbloqueo: {minutes})"
 }

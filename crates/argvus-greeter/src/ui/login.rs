@@ -8,7 +8,7 @@
 
 use crate::{
   config::Config,
-  greetd::{AuthPrompt, Command, Event},
+  greetd::{AttemptControl, AttemptEvent, AttemptId, AuthPrompt, Command, Event, LoginRequest},
   i18n,
   power::{self, PowerAction},
   session::Session,
@@ -103,7 +103,9 @@ pub struct LoginApp {
   /// Commands sent to the background greetd worker.
   commands: Sender<Command>,
   /// Authentication and lifecycle events from the worker.
-  events: Receiver<Event>,
+  events: Receiver<AttemptEvent>,
+  /// Cancels the attempt the worker is busy with.
+  control: AttemptControl,
   /// Resolved ARGVUS semantic colors.
   theme: Theme,
   /// UID whose public theme projection is currently loaded.
@@ -128,13 +130,16 @@ pub struct LoginApp {
   prompt: AuthPrompt,
   /// Whether the next Enter submits a response to an active prompt.
   waiting_for_prompt: bool,
-  /// Prevents a second CreateSession request while greetd is processing login.
+  /// The attempt greetd is processing, if any.
   ///
-  /// greetd permits only one session configuration per worker connection. A
-  /// repeated Enter event must therefore be ignored until the current attempt
-  /// reaches a terminal event; otherwise the server reports that a session is
-  /// already being configured and the visible login flow becomes misleading.
-  authentication_in_progress: bool,
+  /// greetd configures one session at a time, so Enter is ignored until this
+  /// attempt ends or is cancelled. Events of any other attempt are stale.
+  active_attempt: Option<AttemptId>,
+  /// The most recent attempt, from which the next identifier follows.
+  last_attempt: AttemptId,
+  /// Messages PAM showed during the current attempt, already translated. They
+  /// carry the reason of a failure, such as a locked account.
+  pam_messages: Vec<String>,
   /// Status message and semantic severity shown below the form.
   status: Option<(String, StatusKind)>,
   /// Whether the power overlay is currently visible.
@@ -174,7 +179,8 @@ impl LoginApp {
     sessions: Vec<Session>,
     i18n: Arc<I18n>,
     commands: Sender<Command>,
-    events: Receiver<Event>,
+    events: Receiver<AttemptEvent>,
+    control: AttemptControl,
   ) -> Self {
     // Discovery already computed the configured default, so this lookup keeps
     // configuration policy out of the rendering layer.
@@ -191,6 +197,7 @@ impl LoginApp {
       i18n,
       commands,
       events,
+      control,
       // Theme::load is the shared ARGVUS source of semantic UI colors.
       theme: Theme::load_for_theme_name(DEFAULT_THEME),
       theme_user_uid: None,
@@ -202,12 +209,11 @@ impl LoginApp {
       selected_user: 0,
       selected_session,
       password: String::new(),
-      prompt: AuthPrompt {
-        message: String::new(),
-        secret: true,
-      },
+      prompt: password_prompt(),
       waiting_for_prompt: false,
-      authentication_in_progress: false,
+      active_attempt: None,
+      last_attempt: AttemptId::default(),
+      pam_messages: Vec::new(),
       status: None,
       power_open: false,
       power_selected: 0,
@@ -222,6 +228,17 @@ impl LoginApp {
     app
   }
 }
+
+/// The prompt shown before greetd sends its own: a hidden password.
+fn password_prompt() -> AuthPrompt {
+  AuthPrompt {
+    message: String::new(),
+    secret: true,
+  }
+}
+
+#[cfg(test)]
+mod authentication_tests;
 
 #[cfg(test)]
 mod tests {
@@ -290,7 +307,7 @@ mod tests {
     fs::remove_dir_all(directory).unwrap();
   }
 
-  fn input_test_app() -> LoginApp {
+  pub(super) fn input_test_app() -> LoginApp {
     let (commands, _) = std::sync::mpsc::channel();
     let (_, events) = std::sync::mpsc::channel();
     let catalog = Path::new("../../resources/locales");
@@ -301,6 +318,7 @@ mod tests {
       Arc::new(I18n::from_locale(catalog, "en-US", "greeter").unwrap()),
       commands,
       events,
+      AttemptControl::default(),
     )
   }
 

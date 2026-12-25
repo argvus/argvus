@@ -32,5 +32,13 @@
   "power_failed": "L'azione di potenza non è riuscita",
   "terminal_window_is_too_small": "La finestra del terminale è troppo piccola.",
   "minimum_size": "Dimensione minima",
-  "current_size": "Dimensione attuale"
+  "current_size": "Dimensione attuale",
+  "authentication_cancelled": "Autenticazione annullata.",
+  "too_many_attempts": "Troppi tentativi non riusciti.",
+  "account_expired": "Questo account è scaduto.",
+  "password_expired": "La password è scaduta e deve essere cambiata.",
+  "login_denied": "Questo account non è autorizzato ad accedere.",
+  "account_locked": "Account bloccato dopo troppi accessi non riusciti.",
+  "config_invalid": "greeter.toml non valido ignorato. In uso i valori predefiniti.",
+  "unlock_minutes": "(minuti rimanenti allo sblocco: {minutes})"
 }

@@ -32,5 +32,13 @@
   "power_failed": "전원 작업 실패",
   "terminal_window_is_too_small": "터미널 창이 너무 작습니다.",
   "minimum_size": "최소 크기",
-  "current_size": "현재 크기"
+  "current_size": "현재 크기",
+  "authentication_cancelled": "인증이 취소되었습니다.",
+  "too_many_attempts": "실패한 시도가 너무 많습니다.",
+  "account_expired": "이 계정은 만료되었습니다.",
+  "password_expired": "비밀번호가 만료되어 변경해야 합니다.",
+  "login_denied": "이 계정은 로그인할 수 없습니다.",
+  "account_locked": "로그인 실패가 너무 많아 계정이 잠겼습니다.",
+  "config_invalid": "잘못된 greeter.toml을 무시하고 기본값을 사용합니다.",
+  "unlock_minutes": "(잠금 해제까지 남은 시간: {minutes}분)"
 }

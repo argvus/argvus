@@ -5,6 +5,12 @@
 //! the UI should communicate through typed commands/events rather than owning
 //! a Unix socket directly.
 
+mod control;
+#[cfg(test)]
+pub(crate) mod fake;
+
+pub use control::{AttemptControl, AttemptId};
+
 use crate::{
   handoff::{self, DrmHandoff, WaylandSplash},
   session::Session,
@@ -16,6 +22,7 @@ use greetd_ipc::{
 };
 use std::{
   env,
+  ffi::OsString,
   os::unix::net::UnixStream,
   sync::mpsc::{Receiver, Sender},
   thread,
@@ -27,26 +34,52 @@ use tracing::{error, info, warn};
 #[derive(Debug)]
 pub enum Command {
   Begin {
+    attempt: AttemptId,
     username: String,
-    session_uid: u32,
-    session: Session,
-    theme: String,
-    accent: Option<String>,
+    login: LoginRequest,
     /// The password typed before the session request. The worker answers the
     /// first secret prompt with it directly, without a round trip through the
     /// UI event loop.
     initial_secret: Option<String>,
   },
-  AuthResponse(Option<String>),
+  /// Answers the prompt of `attempt`. It is discarded when another attempt
+  /// owns the greetd session, so a password never reaches another account.
+  AuthResponse {
+    attempt: AttemptId,
+    response: Option<String>,
+  },
+  /// Releases the greetd session of an attempt that waits for an answer. The
+  /// UI marks the attempt in [`AttemptControl`] first.
+  Cancel(AttemptId),
+}
+
+/// What to start once the account is authenticated.
+#[derive(Debug, Clone)]
+pub struct LoginRequest {
+  pub session_uid: u32,
+  pub session: Session,
+  pub theme: String,
+  pub accent: Option<String>,
+}
+
+/// One worker notification and the attempt it belongs to.
+#[derive(Debug, Clone)]
+pub struct AttemptEvent {
+  pub attempt: AttemptId,
+  pub event: Event,
 }
 
 /// Notifications sent by the worker back to the UI.
 #[derive(Debug, Clone)]
 pub enum Event {
-  Ready,
   AuthMessage(AuthPrompt),
-  Info(String),
-  Error(String),
+  /// A message PAM shows during the exchange, which continues after it.
+  PamMessage {
+    text: String,
+    is_error: bool,
+  },
+  /// greetd failed for a reason other than the credentials; the attempt ended.
+  LoginFailed(String),
   AuthFailed(String),
   AuthPromptUnavailable,
   GreeterUnavailable,
@@ -72,241 +105,267 @@ enum GreeterError {
   Ipc(#[from] CodecError),
 }
 
+/// Sends the events of one attempt.
+struct AttemptEvents<'a> {
+  attempt: AttemptId,
+  sender: &'a Sender<AttemptEvent>,
+}
+
+impl AttemptEvents<'_> {
+  fn send(&self, event: Event) {
+    // The receiver only disappears when the greeter itself is ending.
+    let _ = self.sender.send(AttemptEvent {
+      attempt: self.attempt,
+      event,
+    });
+  }
+}
+
 /// Starts the background worker and returns immediately.
 ///
 /// The worker owns the mutable IPC state. If the command channel closes, the
 /// thread exits naturally because the parent application is no longer able to
 /// request authentication.
-pub fn spawn_worker(commands: Receiver<Command>, events: Sender<Event>) {
-  thread::spawn(move || {
-    // Ready is an informational event, but sending it establishes that the
-    // worker was created before the UI begins issuing commands.
-    let _ = events.send(Event::Ready);
-    // Disconnected is the safe state after every failed or completed exchange.
-    let mut state = WorkerState::Disconnected;
+pub fn spawn_worker(
+  commands: Receiver<Command>,
+  events: Sender<AttemptEvent>,
+  control: AttemptControl,
+) {
+  // greetd provides the socket path through the environment of the greeter
+  // process; no socket path is guessed because that could target the wrong
+  // session manager instance.
+  spawn_worker_on(env::var_os("GREETD_SOCK"), commands, events, control);
+}
 
-    while let Ok(command) = commands.recv() {
-      match command {
-        Command::Begin {
-          username,
-          session_uid,
-          session,
-          theme,
-          accent,
-          initial_secret,
-        } => {
-          // greetd allows only one CreateSession exchange per worker at a
-          // time. Keep the existing socket when a repeated UI event arrives;
-          // replacing it would abandon the in-flight authentication and make
-          // every subsequent attempt appear to be concurrently configured.
-          if matches!(&state, WorkerState::Authenticating { .. }) {
-            warn!(%username, "ignoring duplicate greetd session request");
-            continue;
-          }
-          // A failed begin operation must not leave a partially initialized
-          // socket available for a later password submission.
-          let begin = BeginRequest {
-            username,
-            session_uid,
-            session,
-            theme,
-            accent,
-            initial_secret,
-          };
-          state = match begin_session(begin, &events) {
-            Ok(state) => state,
-            Err(error) => {
-              warn!(%error, "could not begin greetd session");
-              let _ = events.send(Event::GreeterUnavailable);
-              WorkerState::Disconnected
-            }
-          };
-        }
-        Command::AuthResponse(response) => {
-          // Responses are valid only while greetd is waiting for an answer to
-          // an authentication prompt.
-          let WorkerState::Authenticating {
-            mut stream,
-            session,
-            theme,
-            accent,
-            session_uid,
-          } = state
-          else {
-            let _ = events.send(Event::AuthPromptUnavailable);
-            state = WorkerState::Disconnected;
-            continue;
-          };
-
-          state = match send_auth_response(
-            &mut stream,
-            response,
-            session,
-            theme,
-            accent,
-            session_uid,
-            &events,
-          ) {
-            Ok(next) => next,
-            Err(error) => {
-              warn!(%error, "authentication exchange failed");
-              let _ = events.send(Event::GreeterUnavailable);
-              WorkerState::Disconnected
-            }
-          };
-        }
-      }
-    }
-  });
+/// Starts the worker on an explicit greetd socket.
+fn spawn_worker_on(
+  socket: Option<OsString>,
+  commands: Receiver<Command>,
+  events: Sender<AttemptEvent>,
+  control: AttemptControl,
+) {
+  let worker = Worker {
+    socket,
+    events,
+    control,
+  };
+  thread::spawn(move || worker.run(commands));
 }
 
 /// Internal state of the greetd protocol exchange.
 enum WorkerState {
   Disconnected,
+  /// greetd waits for the answer to a prompt.
   Authenticating {
+    attempt: AttemptId,
     stream: UnixStream,
-    session: Session,
-    theme: String,
-    accent: Option<String>,
-    session_uid: u32,
+    login: LoginRequest,
   },
 }
 
-/// The values of one `Command::Begin`.
-struct BeginRequest {
-  username: String,
-  session_uid: u32,
-  session: Session,
-  theme: String,
-  accent: Option<String>,
-  initial_secret: Option<String>,
+struct Worker {
+  socket: Option<OsString>,
+  events: Sender<AttemptEvent>,
+  control: AttemptControl,
 }
 
-/// Creates a greetd session for the selected user and session command.
-fn begin_session(
-  request: BeginRequest,
-  events: &Sender<Event>,
-) -> Result<WorkerState, GreeterError> {
-  let BeginRequest {
-    username,
-    session_uid,
-    session,
-    theme,
-    accent,
-    mut initial_secret,
-  } = request;
-  // greetd provides the socket path through the environment of the greeter
-  // process; no socket path is guessed because that could target the wrong
-  // session manager instance.
-  let socket = env::var("GREETD_SOCK").map_err(|_| GreeterError::MissingSocket)?;
-  let mut stream = UnixStream::connect(socket).map_err(GreeterError::Connect)?;
-  info!(%username, "connected to greetd");
+impl Worker {
+  fn run(&self, commands: Receiver<Command>) {
+    // Disconnected is the safe state after every failed or completed exchange.
+    let mut state = WorkerState::Disconnected;
+    while let Ok(command) = commands.recv() {
+      state = self.handle_command(state, command);
+    }
+  }
 
-  Request::CreateSession { username }.write_to(&mut stream)?;
-  handle_response(
-    &mut stream,
-    session,
-    theme,
-    accent,
-    session_uid,
-    &mut initial_secret,
-    events,
-  )
-}
-
-/// Posts one authentication response and continues processing greetd output.
-fn send_auth_response(
-  stream: &mut UnixStream,
-  response: Option<String>,
-  session: Session,
-  theme: String,
-  accent: Option<String>,
-  session_uid: u32,
-  events: &Sender<Event>,
-) -> Result<WorkerState, GreeterError> {
-  Request::PostAuthMessageResponse { response }.write_to(stream)?;
-  handle_response(
-    stream,
-    session,
-    theme,
-    accent,
-    session_uid,
-    &mut None,
-    events,
-  )
-}
-
-/// Consumes greetd responses until the protocol needs UI input or terminates.
-///
-/// Informational and error messages are acknowledged immediately. The first
-/// secret prompt is answered with `pending_secret` when the user already typed
-/// a password. Other secret and visible prompts return an `Authenticating`
-/// state with a cloned stream so subsequent UI input can continue the same
-/// protocol exchange.
-fn handle_response(
-  stream: &mut UnixStream,
-  session: Session,
-  theme: String,
-  accent: Option<String>,
-  session_uid: u32,
-  pending_secret: &mut Option<String>,
-  events: &Sender<Event>,
-) -> Result<WorkerState, GreeterError> {
-  loop {
-    match Response::read_from(stream)? {
-      Response::Success => {
-        start_authenticated_session(
-          stream,
-          &session,
-          &theme,
-          accent.as_deref(),
-          session_uid,
-          events,
-        )?;
-        return Ok(WorkerState::Disconnected);
-      }
-      Response::Error {
-        error_type,
-        description,
+  fn handle_command(&self, state: WorkerState, command: Command) -> WorkerState {
+    match command {
+      Command::Begin {
+        attempt,
+        username,
+        login,
+        initial_secret,
       } => {
-        report_greetd_error(stream, error_type, description, events);
-        return Ok(WorkerState::Disconnected);
+        // greetd configures one session at a time, so an attempt left waiting
+        // for an answer has to release it first.
+        if matches!(state, WorkerState::Authenticating { .. }) {
+          drop(state);
+          self.release_session();
+        }
+        // Cancelled while it was still in the queue: greetd never saw it.
+        if self.control.is_cancelled(attempt) {
+          return WorkerState::Disconnected;
+        }
+        let next = self.begin_session(attempt, username, login, initial_secret);
+        self.settle(attempt, next)
       }
-      Response::AuthMessage {
-        auth_message_type,
-        auth_message,
-      } => match auth_message_type {
-        AuthMessageType::Secret if pending_secret.is_some() => {
-          Request::PostAuthMessageResponse {
-            response: pending_secret.take(),
-          }
-          .write_to(stream)?;
+      Command::AuthResponse { attempt, response } => match state {
+        WorkerState::Authenticating {
+          attempt: active,
+          stream,
+          login,
+        } if active == attempt => {
+          let next = self.send_auth_response(attempt, stream, response, login);
+          self.settle(attempt, next)
         }
-        AuthMessageType::Secret | AuthMessageType::Visible => {
-          // Returning after a prompt prevents reading past the point where
-          // greetd expects user input.
-          let _ = events.send(Event::AuthMessage(AuthPrompt {
-            message: auth_message,
-            secret: matches!(auth_message_type, AuthMessageType::Secret),
-          }));
-          return Ok(WorkerState::Authenticating {
-            stream: stream.try_clone().map_err(GreeterError::Connect)?,
-            session,
-            theme,
-            accent,
-            session_uid,
-          });
-        }
-        AuthMessageType::Info => {
-          // Non-interactive messages must be acknowledged to unblock greetd.
-          let _ = events.send(Event::Info(auth_message));
-          Request::PostAuthMessageResponse { response: None }.write_to(stream)?;
-        }
-        AuthMessageType::Error => {
-          let _ = events.send(Event::Error(auth_message));
-          Request::PostAuthMessageResponse { response: None }.write_to(stream)?;
+        other => {
+          self.events_of(attempt).send(Event::AuthPromptUnavailable);
+          other
         }
       },
+      Command::Cancel(attempt) => match state {
+        WorkerState::Authenticating {
+          attempt: active, ..
+        } if active == attempt => {
+          drop(state);
+          self.release_session();
+          WorkerState::Disconnected
+        }
+        other => other,
+      },
+    }
+  }
+
+  fn events_of(&self, attempt: AttemptId) -> AttemptEvents<'_> {
+    AttemptEvents {
+      attempt,
+      sender: &self.events,
+    }
+  }
+
+  /// Turns the result of one exchange into the next state. A cancelled attempt
+  /// ends here whatever its result was, because closing its socket makes the
+  /// exchange fail.
+  fn settle(&self, attempt: AttemptId, result: Result<WorkerState, GreeterError>) -> WorkerState {
+    if self.control.is_cancelled(attempt) {
+      drop(result);
+      self.release_session();
+      return WorkerState::Disconnected;
+    }
+    let next = result.unwrap_or_else(|error| {
+      warn!(%error, "authentication exchange failed");
+      self.events_of(attempt).send(Event::GreeterUnavailable);
+      WorkerState::Disconnected
+    });
+    if matches!(next, WorkerState::Disconnected) {
+      self.control.detach();
+    }
+    next
+  }
+
+  fn connect(&self) -> Result<UnixStream, GreeterError> {
+    let socket = self.socket.as_ref().ok_or(GreeterError::MissingSocket)?;
+    UnixStream::connect(socket).map_err(GreeterError::Connect)
+  }
+
+  /// Cancels the session of an abandoned attempt over a new connection, since
+  /// the one of the attempt is closed.
+  ///
+  /// greetd keeps its session locked while a PAM module works, so its answer
+  /// can wait for that module. Only this thread waits; the UI stays usable and
+  /// the next attempt follows in the queue.
+  fn release_session(&self) {
+    match self.connect() {
+      Ok(mut stream) => cancel_session(&mut stream),
+      Err(error) => warn!(%error, "could not reach greetd to cancel the session"),
+    }
+  }
+
+  /// Creates a greetd session for the selected user and session command.
+  fn begin_session(
+    &self,
+    attempt: AttemptId,
+    username: String,
+    login: LoginRequest,
+    initial_secret: Option<String>,
+  ) -> Result<WorkerState, GreeterError> {
+    let mut stream = self.connect()?;
+    self
+      .control
+      .attach(attempt, &stream)
+      .map_err(GreeterError::Connect)?;
+    info!(%username, "connected to greetd");
+
+    Request::CreateSession { username }.write_to(&mut stream)?;
+    self.handle_responses(attempt, stream, login, initial_secret)
+  }
+
+  /// Posts one authentication response and continues processing greetd output.
+  fn send_auth_response(
+    &self,
+    attempt: AttemptId,
+    mut stream: UnixStream,
+    response: Option<String>,
+    login: LoginRequest,
+  ) -> Result<WorkerState, GreeterError> {
+    Request::PostAuthMessageResponse { response }.write_to(&mut stream)?;
+    self.handle_responses(attempt, stream, login, None)
+  }
+
+  /// Consumes greetd responses until the protocol needs UI input or terminates.
+  ///
+  /// Informational and error messages are acknowledged immediately. The first
+  /// secret prompt is answered with `pending_secret` when the user already typed
+  /// a password. Other secret and visible prompts return an `Authenticating`
+  /// state that keeps the stream, so subsequent UI input can continue the same
+  /// protocol exchange.
+  fn handle_responses(
+    &self,
+    attempt: AttemptId,
+    mut stream: UnixStream,
+    login: LoginRequest,
+    mut pending_secret: Option<String>,
+  ) -> Result<WorkerState, GreeterError> {
+    let events = self.events_of(attempt);
+    loop {
+      match Response::read_from(&mut stream)? {
+        Response::Success => {
+          // A cancellation that came first wins: `settle` releases the session.
+          if self.control.commit(attempt) {
+            start_authenticated_session(&mut stream, &login, &events)?;
+          }
+          return Ok(WorkerState::Disconnected);
+        }
+        Response::Error {
+          error_type,
+          description,
+        } => {
+          report_greetd_error(&mut stream, error_type, description, &events);
+          return Ok(WorkerState::Disconnected);
+        }
+        Response::AuthMessage {
+          auth_message_type,
+          auth_message,
+        } => match auth_message_type {
+          AuthMessageType::Secret if pending_secret.is_some() => {
+            Request::PostAuthMessageResponse {
+              response: pending_secret.take(),
+            }
+            .write_to(&mut stream)?;
+          }
+          AuthMessageType::Secret | AuthMessageType::Visible => {
+            // Returning after a prompt prevents reading past the point where
+            // greetd expects user input.
+            events.send(Event::AuthMessage(AuthPrompt {
+              message: auth_message,
+              secret: matches!(auth_message_type, AuthMessageType::Secret),
+            }));
+            return Ok(WorkerState::Authenticating {
+              attempt,
+              stream,
+              login,
+            });
+          }
+          AuthMessageType::Info | AuthMessageType::Error => {
+            // Non-interactive messages must be acknowledged to unblock greetd.
+            events.send(Event::PamMessage {
+              text: auth_message,
+              is_error: matches!(auth_message_type, AuthMessageType::Error),
+            });
+            Request::PostAuthMessageResponse { response: None }.write_to(&mut stream)?;
+          }
+        },
+      }
     }
   }
 }
@@ -316,12 +375,16 @@ fn handle_response(
 /// session and, once it accepts, hands the display over.
 fn start_authenticated_session(
   stream: &mut UnixStream,
-  session: &Session,
-  theme: &str,
-  accent: Option<&str>,
-  session_uid: u32,
-  events: &Sender<Event>,
+  login: &LoginRequest,
+  events: &AttemptEvents<'_>,
 ) -> Result<(), GreeterError> {
+  let LoginRequest {
+    session_uid,
+    session,
+    theme,
+    accent,
+  } = login;
+  let accent = accent.as_deref();
   // Authentication succeeded, so the selected session is handed to
   // greetd rather than launched by the greeter process itself.
   info!(session = %session.id, monotonic_ns = monotonic_ns(), "authentication succeeded");
@@ -341,18 +404,25 @@ fn start_authenticated_session(
     }
   };
   // The DRM surface must be listening before the greeter compositor exits,
-  // because it waits for that compositor to release DRM master.
-  let drm_handoff = match DrmHandoff::start(theme, accent, session_uid) {
-    Ok(handoff) => {
-      handoff::mark("greeter.handoff-listening");
-      Some(handoff)
+  // because it waits for that compositor to release DRM master. A session that
+  // never asks for the display back starts without it: the output goes dark
+  // for a moment, but its compositor finds DRM master free.
+  let drm_handoff = if session.releases_drm_handoff() {
+    match DrmHandoff::start(theme, accent, *session_uid) {
+      Ok(handoff) => {
+        handoff::mark("greeter.handoff-listening");
+        Some(handoff)
+      }
+      Err(error) => {
+        error!(%error, "could not start the DRM handoff surface; continuing without it");
+        None
+      }
     }
-    Err(error) => {
-      error!(%error, "could not start the DRM handoff surface; continuing without it");
-      None
-    }
+  } else {
+    handoff::mark("greeter.handoff-skipped");
+    None
   };
-  let _ = events.send(Event::SessionStarting);
+  events.send(Event::SessionStarting);
   Request::StartSession {
     cmd: session.command.clone(),
     env: session.launch_env(),
@@ -363,13 +433,14 @@ fn start_authenticated_session(
     Response::Success => {
       info!(session = %session.id, "session started");
       handoff::mark("greeter.session-started");
+      handoff::record_session_started();
       // greetd terminates the greeter session after accepting the user
       // command. Keep the splash parented here until that SIGTERM, so
       // terminal cleanup cannot uncover the compositor in between.
       if let Some(splash) = splash {
         splash.detach();
       }
-      let _ = events.send(Event::SessionStarted);
+      events.send(Event::SessionStarted);
       // The DRM handoff surface takes the display while the greeter
       // compositor is still alive but inactive, so the output keeps its
       // signal. Without that, the compositor exits as before and turns
@@ -414,7 +485,7 @@ fn start_authenticated_session(
       // some PAM/session-manager paths. Explicitly cancel it before
       // notifying the UI so the next login can create a fresh session.
       cancel_session(stream);
-      let _ = events.send(Event::Error(description));
+      events.send(Event::LoginFailed(description));
     }
     Response::AuthMessage { .. } => {
       if let Some(handoff) = drm_handoff {
@@ -424,7 +495,7 @@ fn start_authenticated_session(
       // best-effort cancellation keeps a malformed backend response
       // from poisoning the next login attempt.
       cancel_session(stream);
-      let _ = events.send(Event::Error(
+      events.send(Event::LoginFailed(
         "greetd requested authentication after StartSession.".into(),
       ));
     }
@@ -438,7 +509,7 @@ fn report_greetd_error(
   stream: &mut UnixStream,
   error_type: ErrorType,
   description: String,
-  events: &Sender<Event>,
+  events: &AttemptEvents<'_>,
 ) {
   // greetd documents automatic cleanup for errors, but an explicit
   // CancelSession is required for reliable recovery across PAM stacks
@@ -447,10 +518,10 @@ fn report_greetd_error(
   cancel_session(stream);
   if matches!(error_type, ErrorType::AuthError) {
     info!("authentication failed");
-    let _ = events.send(Event::AuthFailed(description));
+    events.send(Event::AuthFailed(description));
   } else {
     warn!(%description, "greetd returned an error");
-    let _ = events.send(Event::Error(description));
+    events.send(Event::LoginFailed(description));
   }
 }
 
@@ -479,93 +550,4 @@ fn cancel_session(stream: &mut UnixStream) {
 }
 
 #[cfg(test)]
-mod tests {
-  use super::*;
-
-  #[test]
-  fn p10_authenticated_account_uid_survives_prompt_continuations() {
-    let (mut worker, mut daemon) = UnixStream::pair().unwrap();
-    let (events, _) = std::sync::mpsc::channel();
-    let session = Session {
-      id: "test".into(),
-      name: "Test".into(),
-      command: vec!["/bin/true".into()],
-      is_default: false,
-      kind: crate::session::SessionKind::Wayland,
-      desktop_names: vec![],
-    };
-    for _ in 0..2 {
-      Response::AuthMessage {
-        auth_message_type: AuthMessageType::Secret,
-        auth_message: "Password".into(),
-      }
-      .write_to(&mut daemon)
-      .unwrap();
-      let state = handle_response(
-        &mut worker,
-        session.clone(),
-        "argvus-dark".into(),
-        None,
-        1234,
-        &mut None,
-        &events,
-      )
-      .unwrap();
-      assert!(matches!(
-        state,
-        WorkerState::Authenticating {
-          session_uid: 1234,
-          ..
-        }
-      ));
-    }
-  }
-
-  #[test]
-  fn typed_password_answers_the_first_secret_prompt_inside_the_worker() {
-    let (mut worker, mut daemon) = UnixStream::pair().unwrap();
-    let (events, received) = std::sync::mpsc::channel();
-    let session = Session {
-      id: "test".into(),
-      name: "Test".into(),
-      command: vec!["/bin/true".into()],
-      is_default: false,
-      kind: crate::session::SessionKind::Wayland,
-      desktop_names: vec![],
-    };
-    for prompt in ["Password", "Verification code"] {
-      Response::AuthMessage {
-        auth_message_type: AuthMessageType::Secret,
-        auth_message: prompt.into(),
-      }
-      .write_to(&mut daemon)
-      .unwrap();
-    }
-    let mut pending = Some("typed secret".to_string());
-    let state = handle_response(
-      &mut worker,
-      session,
-      "argvus-dark".into(),
-      None,
-      1234,
-      &mut pending,
-      &events,
-    )
-    .unwrap();
-    assert!(pending.is_none());
-    assert!(matches!(
-      Request::read_from(&mut daemon).unwrap(),
-      Request::PostAuthMessageResponse { response: Some(secret) } if secret == "typed secret"
-    ));
-    // Only the second prompt reaches the UI.
-    assert!(matches!(state, WorkerState::Authenticating { .. }));
-    let prompts: Vec<_> = received
-      .try_iter()
-      .filter_map(|event| match event {
-        Event::AuthMessage(prompt) => Some(prompt.message),
-        _ => None,
-      })
-      .collect();
-    assert_eq!(prompts, ["Verification code"]);
-  }
-}
+mod tests;
