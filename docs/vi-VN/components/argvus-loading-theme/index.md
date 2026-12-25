@@ -11,6 +11,5 @@ Thông tin đăng nhập không sử dụng nó: phần chào mừng và vòng q
 trình trợ giúp chuyển giao, vẽ cùng một vòng quay không có GTK và hiển thị khung hình đầu tiên của nó trong
 mili giây (xem [Chào, khóa và giật gân](/docs/developer-guide/subsystems/greeter-lock-and-splash/)).
 Với `--spinner-only`, lớp phủ chỉ hiển thị vòng quay đó và thoát trên `SIGTERM`. Với `--detached`, nó không thoát khi quá trình bắt đầu nó thoát; tải lại phiên sử dụng cả hai cờ và dừng nó thông qua tệp pid của nó.
-Nó đọc chủ đề đã chọn từ thư mục dữ liệu ARGVUS và quay lại ARGVUS được đóng gói
-Bảng màu tối. Nó chỉ báo cáo tình trạng sẵn sàng sau khung hình đầu tiên của mọi bề mặt mà nó ánh xạ chứ không phải khi
+Nó đọc chủ đề đã chọn từ thư mục dữ liệu ARGVUS (ARGVUS Dark khi chưa chọn chủ đề nào) và lấy màu từ manifest đã cài đặt của chủ đề đó (`theme.toml`). Nó chỉ báo cáo tình trạng sẵn sàng sau khung hình đầu tiên của mọi bề mặt mà nó ánh xạ chứ không phải khi
 quá trình bắt đầu.

@@ -11,6 +11,5 @@ Login tidak menggunakannya: splash penyapa dan spinner awal sesi adalah mode Way
 pembantu handoff, yang menggambar spinner yang sama tanpa GTK dan menampilkan frame pertamanya di dalamnya
 milidetik (lihat [Menyapa, mengunci, dan memercik](/docs/developer-guide/subsystems/greeter-lock-and-splash/)).
 Dengan `--spinner-only` overlay hanya menampilkan spinner tersebut dan keluar pada `SIGTERM`. Dengan `--detached` ia tidak keluar ketika proses yang memulainya keluar; pemuatan ulang sesi menggunakan kedua tanda dan menghentikannya melalui file pidnya.
-Ia membaca tema yang dipilih dari direktori data ARGVUS dan kembali ke paket ARGVUS
-Palet gelap. Ia melaporkan kesiapan hanya setelah frame pertama dari setiap permukaan yang dipetakannya, bukan kapan
+Ia membaca tema yang dipilih dari direktori data ARGVUS (ARGVUS Dark jika tidak ada tema yang dipilih) dan mengambil warna dari manifes terpasang tema tersebut (`theme.toml`). Ia melaporkan kesiapan hanya setelah frame pertama dari setiap permukaan yang dipetakannya, bukan kapan
 prosesnya dimulai.

@@ -8,6 +8,5 @@ El inicio de sesión no lo utiliza: el splash del saludador y el spinner de inic
 el asistente de entrega, que dibuja el mismo spinner sin GTK y muestra su primer fotograma dentro
 milisegundos (véase [Recibidor, bloqueo y salpicadura](/docs/developer-guide/subsystems/greeter-lock-and-splash/)). 
 Con `--spinner-only` la superposición solo muestra ese spinner y sale en `SIGTERM`. Con `--detached` no sale cuando el proceso que lo inició sale; una recarga de sesión usa ambas banderas y la detiene a través de su archivo PID. 
-Lee el tema seleccionado del directorio de datos ARGVUS y vuelve al ARGVUS empaquetado
-Paleta oscura. Informa de preparación solo después del primer fotograma de cada superficie que mapea, no cuando
+Lee el tema seleccionado del directorio de datos ARGVUS (ARGVUS Dark si no hay ninguno seleccionado) y toma los colores del manifiesto instalado de ese tema (`theme.toml`). Informa de preparación solo después del primer fotograma de cada superficie que mapea, no cuando
 El proceso comienza.
