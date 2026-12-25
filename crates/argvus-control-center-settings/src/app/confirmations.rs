@@ -36,29 +36,30 @@ impl App {
         )),
         Err(error) => self.fail(error),
       },
-      PendingAction::ResetFonts => match self.fonts.reset_all() {
-        Ok(()) => self.success(tr(self.lang, "control_center.font_settings_restored").to_string()),
-        Err(error) => self.fail(error),
-      },
-      PendingAction::ResetFont(target) => match self.fonts.reset_font(target) {
-        Ok(()) => {
-          self.pending_size = self.fonts.get(target).size;
-          self.success(format!(
+      PendingAction::ResetFonts => self.change_fonts(FontSettings::reset_all, |app| {
+        app.success(tr(app.lang, "control_center.font_settings_restored").to_string());
+      }),
+      PendingAction::ResetFont(target) => self.change_fonts(
+        move |fonts| fonts.reset_font(target),
+        move |app| {
+          app.pending_size = app.fonts.get(target).size;
+          app.success(format!(
             "{} → {}",
-            font_target_label(self.lang, target),
-            tr(self.lang, "control_center.argvus_default")
+            font_target_label(app.lang, target),
+            tr(app.lang, "control_center.argvus_default")
           ));
-        }
-        Err(error) => self.fail(error),
-      },
-      PendingAction::ResetFontSetting(setting) => match self.fonts.reset_setting(setting) {
-        Ok(()) => self.success(format!(
-          "{} → {}",
-          setting_label(self.lang, setting),
-          tr(self.lang, "control_center.argvus_default")
-        )),
-        Err(error) => self.fail(error),
-      },
+        },
+      ),
+      PendingAction::ResetFontSetting(setting) => self.change_fonts(
+        move |fonts| fonts.reset_setting(setting),
+        move |app| {
+          app.success(format!(
+            "{} → {}",
+            setting_label(app.lang, setting),
+            tr(app.lang, "control_center.argvus_default")
+          ));
+        },
+      ),
       PendingAction::RemoveWindowRule(name) => match window_rules::remove(&name) {
         Ok(()) => {
           self.reload_window_rules();
@@ -66,20 +67,20 @@ impl App {
         }
         Err(error) => self.fail(error),
       },
-      PendingAction::RemoveProject(path) => match projects::remove(&path) {
-        Ok(()) => {
-          self.projects = projects::load();
-          self.success(tr(self.lang, "control_center.projects_removed").to_string());
-        }
-        Err(error) => self.fail(error),
-      },
-      PendingAction::RemoveSnippet(name) => match snippets::remove(&name) {
-        Ok(()) => {
-          self.snippets = snippets::load();
-          self.success(tr(self.lang, "control_center.snippets_removed").to_string());
-        }
-        Err(error) => self.fail(error),
-      },
+      PendingAction::RemoveProject(path) => self.change_in_background(
+        move || projects::remove(&path).map(|()| projects::load()),
+        |app, projects| {
+          app.projects = projects;
+          app.success(tr(app.lang, "control_center.projects_removed").to_string());
+        },
+      ),
+      PendingAction::RemoveSnippet(name) => self.change_in_background(
+        move || snippets::remove(&name).map(|()| snippets::load()),
+        |app, snippets| {
+          app.snippets = snippets;
+          app.success(tr(app.lang, "control_center.snippets_removed").to_string());
+        },
+      ),
       PendingAction::DeleteSshKey(name) => match ssh_keys::delete(&name) {
         Ok(()) => {
           self.ssh_keys = ssh_keys::load();
@@ -130,13 +131,13 @@ impl App {
       PendingAction::ApplySystemLocales => self.apply_system_locales(),
       PendingAction::DiscardDraft => self.discard_and_leave(),
       PendingAction::Administration { .. } => self.admin.submit(),
-      PendingAction::SetNtp(enabled) => match time::set_ntp(enabled) {
-        Ok(()) => {
-          self.refresh_time();
-          self.success(tr(self.lang, "control_center.ntp_setting_applied").to_string());
-        }
-        Err(error) => self.fail(error),
-      },
+      PendingAction::SetNtp(enabled) => self.change_in_background(
+        move || time::set_ntp(enabled).map(|()| time::datetime_info()),
+        |app, datetime| {
+          app.set_datetime(datetime);
+          app.success(tr(app.lang, "control_center.ntp_setting_applied").to_string());
+        },
+      ),
     }
   }
 

@@ -187,6 +187,11 @@ pub struct App {
   /// Key generation runs on a worker thread: with a passphrase, the pinentry
   /// window keeps the call open until the user answers it.
   gpg_job: Option<JobHandle<Result<(), String>>>,
+  /// The change started by [`App::run_in_background`], one at a time.
+  background: Option<JobHandle<jobs::Completion>>,
+  /// Whether `background` saves a font size, and the size chosen meanwhile.
+  font_size_saving: bool,
+  font_size_next: Option<(FontTarget, u16)>,
   /// The key being edited, by fingerprint, so a refresh cannot point at another key.
   pub(crate) gpg_edit_fingerprint: Option<String>,
   /// The expiry typed on the edit page and its "never expires" switch.
@@ -247,6 +252,7 @@ impl App {
     self.shortcut_job.is_some()
       || self.admin.busy()
       || self.task_job.is_some()
+      || self.background.is_some()
       || self.gpg_job.is_some()
       || self.gpg_action.is_some()
       || (self.window_mode_changing && self.window_mode_job.is_some())
@@ -339,6 +345,9 @@ impl App {
       gpg_keys: gpg_keys::load(),
       gpg_form: gpg_keys::GpgForm::new(crate::system::date::DateOrder::for_locale(&lang.locale())),
       gpg_job: None,
+      background: None,
+      font_size_saving: false,
+      font_size_next: None,
       gpg_edit_fingerprint: None,
       gpg_edit_expiry: String::new(),
       gpg_edit_never: false,
@@ -425,20 +434,37 @@ impl App {
   }
 
   pub(crate) fn apply_font_size(&mut self, size: u16) {
-    if let Page::FontSelector(target) = self.page() {
-      let current = self.fonts.get(target);
-      if current.size != size {
-        let font = FontEntry {
-          family: current.family.clone(),
-          style: current.style.clone(),
-        };
-        if let Err(error) = self.fonts.apply_font(target, &font, size) {
-          self.fail(error);
-          return;
-        }
-      }
-    }
     self.pending_size = size;
+    if let Page::FontSelector(target) = self.page() {
+      self.save_font_size(target, size);
+    }
+  }
+
+  /// Saves one size at a time; the last one chosen meanwhile is saved next.
+  fn save_font_size(&mut self, target: FontTarget, size: u16) {
+    if self.font_size_saving && self.background.is_some() {
+      self.font_size_next = Some((target, size));
+      return;
+    }
+    let current = self.fonts.get(target);
+    if current.size == size {
+      return;
+    }
+    let font = FontEntry {
+      family: current.family.clone(),
+      style: current.style.clone(),
+    };
+    self.font_size_saving = self.background.is_none();
+    self.font_size_next = None;
+    self.change_fonts(
+      move |fonts| fonts.apply_font(target, &font, size),
+      |app| {
+        app.font_size_saving = false;
+        if let Some((target, size)) = app.font_size_next.take() {
+          app.save_font_size(target, size);
+        }
+      },
+    );
   }
 
   pub fn resize(&mut self, width: u16, height: u16) {

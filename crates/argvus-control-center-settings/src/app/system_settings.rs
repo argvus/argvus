@@ -96,17 +96,24 @@ impl App {
       crossterm::event::KeyCode::Esc => self.hostname_editing = false,
       crossterm::event::KeyCode::Enter => {
         let value = self.hostname_input.trim().to_string();
-        match host::set(&value) {
-          Ok(()) => {
-            self.hostname_editing = false;
-            self.hostname = host::current();
-            self.success(format!(
-              "{}: {value}",
-              tr(self.lang, "control_center.hostname_changed")
-            ));
-          }
-          Err(error) => self.fail(error),
-        }
+        self.hostname_editing = false;
+        self.run_in_background(
+          move || host::set(&value).map(|()| host::current()),
+          |app, result| match result {
+            Ok(hostname) => {
+              app.success(format!(
+                "{}: {hostname}",
+                tr(app.lang, "control_center.hostname_changed")
+              ));
+              app.hostname = hostname;
+            }
+            Err(error) => {
+              // Reopens the editor with the typed name, to correct it.
+              app.hostname_editing = app.page() == Page::Hostname;
+              app.fail(error);
+            }
+          },
+        );
       }
       crossterm::event::KeyCode::Backspace => {
         self.hostname_input.pop();
@@ -197,6 +204,10 @@ impl App {
     }
     self.keyboard_info.x11_layout = active_layout.to_string();
     true
+  }
+
+  pub(crate) fn set_datetime(&mut self, datetime: time::DateTimeInfo) {
+    self.datetime = datetime;
   }
 
   /// Whether Time Zone has a pick that `Apply` has not written yet.

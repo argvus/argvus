@@ -2,6 +2,8 @@
 
 use super::editor::EditTarget;
 use super::*;
+use crate::system::gpg_keys::GpgImportKind;
+use crate::system::{projects, snippets, time};
 
 impl App {
   pub fn admin_paste(&mut self, text: &str) {
@@ -169,13 +171,13 @@ impl App {
         }
         EditTarget::CustomShortcutField(field) => self.set_custom_shortcut_field(field, value),
         EditTarget::NewWindowRuleName => self.new_window_rule_name = value,
-        EditTarget::ProjectPath(root) => match crate::system::projects::add(&value, root) {
-          Ok(()) => {
-            self.projects = crate::system::projects::load();
-            self.success(tr(self.lang, "control_center.projects_added").to_string());
-          }
-          Err(error) => self.fail(error),
-        },
+        EditTarget::ProjectPath(root) => self.change_in_background(
+          move || projects::add(&value, root).map(|()| projects::load()),
+          |app, projects| {
+            app.projects = projects;
+            app.success(tr(app.lang, "control_center.projects_added").to_string());
+          },
+        ),
         EditTarget::NewSnippetName => self.new_snippet_name = value,
         EditTarget::NewSnippetContent => self.new_snippet_content = value,
         EditTarget::NewSshKeyName => self.new_ssh_key_name = value,
@@ -189,55 +191,39 @@ impl App {
         EditTarget::GpgExportPrivatePath(fingerprint) => {
           let home = std::env::var("HOME").unwrap_or_default();
           let path = crate::system::gpg_keys::expand_home(value.trim(), &home);
-          match crate::system::gpg_keys::export_private(&fingerprint, &path) {
-            Ok(()) => {
-              self.success(tr(self.lang, "control_center.gpg_keys_private_exported").to_string())
-            }
-            Err(error) => self.fail(error),
-          }
+          self.start_gpg_action("control_center.gpg_keys_private_exported", move || {
+            crate::system::gpg_keys::export_private(&fingerprint, &path)
+          });
         }
         EditTarget::GpgImportPrivatePath => {
           let home = std::env::var("HOME").unwrap_or_default();
           let path = crate::system::gpg_keys::expand_home(value.trim(), &home);
-          match crate::system::gpg_keys::import_private(&path) {
-            Ok(()) => {
-              self.gpg_keys = crate::system::gpg_keys::load();
-              self.success(tr(self.lang, "control_center.gpg_keys_private_imported").to_string());
-            }
-            Err(error) => self.fail(error),
-          }
+          self.import_gpg_file(GpgImportKind::Private, &path);
         }
         EditTarget::GpgEditExpiry => self.gpg_edit_expiry = value.trim().to_owned(),
         EditTarget::GpgExportPath(fingerprint) => {
           let home = std::env::var("HOME").unwrap_or_default();
           let path = crate::system::gpg_keys::expand_home(value.trim(), &home);
-          match crate::system::gpg_keys::export_public(&fingerprint, &path) {
-            Ok(()) => self.success(tr(self.lang, "control_center.gpg_keys_exported").to_string()),
-            Err(error) => self.fail(error),
-          }
+          self.start_gpg_action("control_center.gpg_keys_exported", move || {
+            crate::system::gpg_keys::export_public(&fingerprint, &path)
+          });
         }
         EditTarget::GpgImportPath => {
           let home = std::env::var("HOME").unwrap_or_default();
           let path = crate::system::gpg_keys::expand_home(value.trim(), &home);
-          match crate::system::gpg_keys::import(&path) {
-            Ok(()) => {
-              self.gpg_keys = crate::system::gpg_keys::load();
-              self.success(tr(self.lang, "control_center.gpg_keys_imported").to_string());
-            }
-            Err(error) => self.fail(error),
-          }
+          self.import_gpg_file(GpgImportKind::Public, &path);
         }
-        EditTarget::SnippetContent(name) => match crate::system::snippets::add(&name, &value) {
-          Ok(()) => {
-            self.snippets = crate::system::snippets::load();
-            self.success(tr(self.lang, "control_center.snippets_saved").to_string());
-          }
-          Err(error) => self.fail(error),
-        },
-        EditTarget::DateTime => match crate::system::time::set_local_time(&value) {
-          Ok(()) => self.refresh_time(),
-          Err(error) => self.fail(error),
-        },
+        EditTarget::SnippetContent(name) => self.change_in_background(
+          move || snippets::add(&name, &value).map(|()| snippets::load()),
+          |app, snippets| {
+            app.snippets = snippets;
+            app.success(tr(app.lang, "control_center.snippets_saved").to_string());
+          },
+        ),
+        EditTarget::DateTime => self.change_in_background(
+          move || time::set_local_time(&value).map(|()| time::datetime_info()),
+          |app, datetime| app.set_datetime(datetime),
+        ),
         // The avatar is a draft like the other fields: Save applies it.
         EditTarget::Avatar => self.admin.user["avatar"] = json!(value),
       }

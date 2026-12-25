@@ -2,7 +2,90 @@
 
 use super::*;
 
+/// Applies the result of a background change to the state, on the UI thread.
+pub(super) type Completion = Box<dyn FnOnce(&mut App) + Send>;
+
 impl App {
+  /// Runs `work` on a worker thread and then `done` with its result on this
+  /// one. For changes that may ask for a password or wait for another program,
+  /// which would otherwise freeze the screen. A second change is refused while
+  /// one is running.
+  pub(crate) fn run_in_background<T: Send + 'static>(
+    &mut self,
+    work: impl FnOnce() -> T + Send + 'static,
+    done: impl FnOnce(&mut App, T) + Send + 'static,
+  ) {
+    if self.background.is_some() {
+      self.fail(tr(self.lang, "control_center.operation_busy"));
+      return;
+    }
+    self.success(tr(self.lang, "control_center.operation_running").to_string());
+    self.background = Some(self.jobs.spawn(move |_| {
+      let result = work();
+      Ok(Box::new(move |app: &mut App| done(app, result)) as Completion)
+    }));
+  }
+
+  /// [`App::run_in_background`] for work that can fail: the error is shown and
+  /// `done` runs only on success.
+  pub(crate) fn change_in_background<T: Send + 'static, E: ToString + Send + 'static>(
+    &mut self,
+    work: impl FnOnce() -> Result<T, E> + Send + 'static,
+    done: impl FnOnce(&mut App, T) + Send + 'static,
+  ) {
+    self.run_in_background(work, |app, result| match result {
+      Ok(value) => done(app, value),
+      Err(error) => app.fail(error),
+    });
+  }
+
+  /// Changes a copy of the font settings in the background and keeps the
+  /// result, which is the previous one when the change failed.
+  pub(crate) fn change_fonts<E: ToString + Send + 'static>(
+    &mut self,
+    change: impl FnOnce(&mut FontSettings) -> Result<(), E> + Send + 'static,
+    done: impl FnOnce(&mut App) + Send + 'static,
+  ) {
+    let mut fonts = self.fonts.clone();
+    self.run_in_background(
+      move || {
+        let result = change(&mut fonts);
+        (fonts, result)
+      },
+      |app, (fonts, result)| {
+        app.fonts = fonts;
+        match result {
+          Ok(()) => done(app),
+          Err(error) => {
+            if let Page::FontSelector(target) = app.page() {
+              app.pending_size = app.fonts.get(target).size;
+            }
+            app.fail(error);
+          }
+        }
+      },
+    );
+  }
+
+  pub(super) fn poll_background(&mut self) -> bool {
+    let Some(job) = self.background.take() else {
+      return false;
+    };
+    match job.try_state() {
+      JobState::Running => {
+        self.background = Some(job);
+        return false;
+      }
+      JobState::Finished(Ok(done)) => {
+        // The success message of the change replaces the progress one.
+        self.status = None;
+        done(self);
+      }
+      JobState::Finished(Err(error)) => self.fail(error),
+    }
+    true
+  }
+
   pub fn refresh_system(&mut self) {
     self.hostname = host::current();
     self.admin.load(false);
@@ -65,6 +148,7 @@ impl App {
   pub fn poll(&mut self) -> bool {
     let mut changed = self.poll_shortcut_job();
     changed |= self.poll_window_mode();
+    changed |= self.poll_background();
     if self.keyboard_page_is_open()
       && self.keyboard_last_refresh.elapsed() >= Duration::from_secs(1)
     {
@@ -336,10 +420,6 @@ impl App {
       }
     }
     changed
-  }
-
-  pub(crate) fn refresh_time(&mut self) {
-    self.datetime = time::datetime_info();
   }
 
   pub(super) fn refresh_keyboard(&mut self) {

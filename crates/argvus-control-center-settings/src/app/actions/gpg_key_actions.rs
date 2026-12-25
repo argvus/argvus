@@ -108,7 +108,7 @@ impl App {
 
   /// Runs one key change on a worker thread. Only one runs at a time, because
   /// each may open the pinentry window. The page reloads the keyring when it ends.
-  pub(in super::super) fn start_gpg_action<F>(&mut self, success_key: &'static str, task: F)
+  pub(crate) fn start_gpg_action<F>(&mut self, success_key: &'static str, task: F)
   where
     F: FnOnce() -> Result<(), String> + Send + 'static,
   {
@@ -193,7 +193,7 @@ impl App {
   }
 
   /// Imports the file at `path` in the background, the same way as the other key changes.
-  pub(in super::super) fn import_gpg_file(&mut self, kind: gpg_keys::GpgImportKind, path: &str) {
+  pub(crate) fn import_gpg_file(&mut self, kind: gpg_keys::GpgImportKind, path: &str) {
     let path = path.to_owned();
     match kind {
       gpg_keys::GpgImportKind::Public => self
@@ -234,13 +234,14 @@ impl App {
     else {
       return;
     };
-    match gpg_keys::public_key(&fingerprint).and_then(|key| {
-      clipboard::copy(&key)
-        .map_err(|_| tr(self.lang, "control_center.gpg_keys_copy_failed").to_string())
-    }) {
-      Ok(()) => self.success(tr(self.lang, "control_center.gpg_keys_public_copied").to_string()),
-      Err(error) => self.fail(error),
-    }
+    let copy_failed = tr(self.lang, "control_center.gpg_keys_copy_failed").to_string();
+    self.change_in_background(
+      move || {
+        gpg_keys::public_key(&fingerprint)
+          .and_then(|key| clipboard::copy(&key).map_err(|_| copy_failed))
+      },
+      |app, ()| app.success(tr(app.lang, "control_center.gpg_keys_public_copied").to_string()),
+    );
   }
 
   pub(super) fn copy_gpg_fingerprint(&mut self, index: usize) {

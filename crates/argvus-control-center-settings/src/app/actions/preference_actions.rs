@@ -38,25 +38,28 @@ impl App {
     let Some(font) = self.system_fonts.get(index).cloned() else {
       return;
     };
-    match self.fonts.apply_font(target, &font, self.pending_size) {
-      Ok(()) => self.success(format!(
-        "{}: {} {}",
-        tr(self.lang, "control_center.font_applied"),
-        font.display_name(),
-        self.pending_size
-      )),
-      Err(error) => self.fail(error),
-    }
+    let size = self.pending_size;
+    let name = font.display_name();
+    self.change_fonts(
+      move |fonts| fonts.apply_font(target, &font, size),
+      move |app| {
+        app.success(format!(
+          "{}: {name} {size}",
+          tr(app.lang, "control_center.font_applied")
+        ))
+      },
+    );
   }
 
   pub(super) fn apply_font_setting(&mut self, setting: SettingKind, index: usize) {
     let Some(value) = setting_values(setting).get(index) else {
       return;
     };
-    match self.fonts.apply_setting(setting, value) {
-      Ok(()) => self.success(tr(self.lang, "control_center.setting_applied").to_string()),
-      Err(error) => self.fail(error),
-    }
+    let value = value.to_string();
+    self.change_fonts(
+      move |fonts| fonts.apply_setting(setting, &value),
+      |app| app.success(tr(app.lang, "control_center.setting_applied").to_string()),
+    );
   }
 
   /// Enter on a zone: makes it the draft. `Apply` writes it.
@@ -70,17 +73,21 @@ impl App {
   /// the saved zone so the draft matches what was written.
   pub(super) fn apply_timezone(&mut self) {
     let zone = self.timezone_draft.clone();
-    match time::set_timezone(&zone, &self.timezones) {
-      Ok(()) => {
-        self.refresh_time();
-        self.load_timezone_draft();
-        self.success(format!(
+    let valid = self.timezones.clone();
+    self.change_in_background(
+      move || time::set_timezone(&zone, &valid).map(|()| (time::datetime_info(), zone)),
+      |app, (datetime, zone)| {
+        app.set_datetime(datetime);
+        // A zone picked meanwhile stays as the draft.
+        if app.timezone_draft == zone {
+          app.load_timezone_draft();
+        }
+        app.success(format!(
           "{}: {zone}",
-          tr(self.lang, "control_center.time_zone_changed")
+          tr(app.lang, "control_center.time_zone_changed")
         ));
-      }
-      Err(error) => self.fail(error),
-    }
+      },
+    );
   }
 
   pub(super) fn apply_regional_locale(&mut self, index: usize) {
@@ -186,16 +193,17 @@ impl App {
     let Some(keymap) = self.console_keymaps.get(index).cloned() else {
       return;
     };
-    match keyboard::set_console_keymap(&keymap, &self.console_keymaps) {
-      Ok(()) => {
-        self.refresh_keyboard();
-        self.success(format!(
+    let valid = self.console_keymaps.clone();
+    self.change_in_background(
+      move || keyboard::set_console_keymap(&keymap, &valid).map(|()| keymap),
+      |app, keymap| {
+        app.refresh_keyboard();
+        app.success(format!(
           "{}: {keymap}",
-          tr(self.lang, "control_center.console_keymap_changed")
+          tr(app.lang, "control_center.console_keymap_changed")
         ));
-      }
-      Err(error) => self.fail(error),
-    }
+      },
+    );
   }
 
   pub(super) fn apply_language(&mut self, index: usize) {

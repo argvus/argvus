@@ -55,15 +55,16 @@ impl App {
       self.fail(tr(self.lang, "control_center.snippets_name_required").to_string());
       return;
     }
-    match snippets::add(&name, &self.new_snippet_content) {
-      Ok(()) => {
-        self.new_snippet_name.clear();
-        self.new_snippet_content.clear();
-        self.snippets = snippets::load();
-        self.success(tr(self.lang, "control_center.snippets_saved").to_string());
-      }
-      Err(error) => self.fail(error),
-    }
+    let content = self.new_snippet_content.clone();
+    self.change_in_background(
+      move || snippets::add(&name, &content).map(|()| snippets::load()),
+      |app, snippets| {
+        app.new_snippet_name.clear();
+        app.new_snippet_content.clear();
+        app.snippets = snippets;
+        app.success(tr(app.lang, "control_center.snippets_saved").to_string());
+      },
+    );
   }
 
   pub(super) fn open_snippet_picker(&mut self) {

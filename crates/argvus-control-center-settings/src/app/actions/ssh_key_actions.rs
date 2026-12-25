@@ -23,14 +23,15 @@ impl App {
       self.fail(tr(self.lang, "control_center.ssh_keys_name_required").to_string());
       return;
     }
-    match ssh_keys::generate(&name, self.new_ssh_key_type) {
-      Ok(()) => {
-        self.new_ssh_key_name.clear();
-        self.ssh_keys = ssh_keys::load();
-        self.success(tr(self.lang, "control_center.ssh_keys_generated").to_string());
-      }
-      Err(error) => self.fail(error),
-    }
+    let key_type = self.new_ssh_key_type;
+    self.change_in_background(
+      move || ssh_keys::generate(&name, key_type).map(|()| ssh_keys::load()),
+      |app, keys| {
+        app.new_ssh_key_name.clear();
+        app.ssh_keys = keys;
+        app.success(tr(app.lang, "control_center.ssh_keys_generated").to_string());
+      },
+    );
   }
 
   /// Opens a terminal for ssh-add, which asks for the passphrase there.
