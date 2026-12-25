@@ -242,7 +242,8 @@ impl LoginApp {
       }));
     // A hidden password gives no hint that Caps Lock or the layout is wrong.
     // Caps Lock takes the place of the layout: a narrow panel has no room for
-    // both.
+    // both. The icon tells that a layout name is about the keyboard, and not
+    // about the language of the screen.
     let hint = self.keyboard.as_ref().and_then(|keyboard| {
       if keyboard.caps_lock {
         Some((self.i18n.tr("caps_lock_on"), self.theme.warning))
@@ -252,7 +253,7 @@ impl LoginApp {
     });
     if let Some((hint, color)) = hint {
       password_block = password_block.title_bottom(
-        Line::from(Span::styled(format!(" {hint} "), Style::new().fg(color)))
+        Line::from(Span::styled(format!(" 󰌌 {hint} "), Style::new().fg(color)))
           .alignment(Alignment::Right),
       );
     }

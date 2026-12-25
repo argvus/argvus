@@ -276,11 +276,12 @@ fn imp_004_the_password_field_shows_the_layout_or_caps_lock() {
     })
   };
 
-  assert!(screen(state(false)).contains("Portuguese (Brazil)"));
+  // The icon tells that the name is the one of a keyboard layout.
+  assert!(screen(state(false)).contains("󰌌 Portuguese (Brazil)"));
   let locked = screen(state(true));
-  assert!(locked.contains(&caps_lock_on));
+  assert!(locked.contains(&format!("󰌌 {caps_lock_on}")));
   assert!(!locked.contains("Portuguese (Brazil)"));
-  assert!(!screen(None).contains(&caps_lock_on));
+  assert!(!screen(None).contains('󰌌'));
 }
 
 #[test]
