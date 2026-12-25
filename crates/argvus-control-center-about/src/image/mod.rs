@@ -81,7 +81,7 @@ impl Logo {
   }
 
   fn try_graphics(pixel_size: u32) -> Option<protocol::Backend> {
-    let picker = ratatui_image::picker::Picker::from_query_stdio().ok()?;
+    let picker = argvus_tui::image::graphics_picker()?.clone();
     let font = picker.font_size();
     let cols = (pixel_size / u32::from(font.width.max(1))).max(8) as u16;
     let rows = (pixel_size / u32::from(font.height.max(1))).max(8) as u16;

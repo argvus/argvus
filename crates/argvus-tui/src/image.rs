@@ -12,7 +12,9 @@ use ratatui_image::{
   protocol::Protocol,
 };
 use resvg::usvg::{Options, Tree};
+use std::io::IsTerminal;
 use std::path::Path;
+use std::sync::OnceLock;
 
 pub struct ImageSurface {
   source: RgbaImage,
@@ -76,8 +78,53 @@ impl ImageSurface {
   }
 }
 
+/// Whether the environment names a terminal that draws images. Others are not
+/// asked: the reader of an unanswered query keeps running and takes the keys
+/// typed afterwards. A multiplexer hides the terminal and does not answer for
+/// it. `ARGVUS_ABOUT_IMAGE=graphics` asks anyway.
+fn may_draw_images(variable: impl Fn(&str) -> Option<String>) -> bool {
+  let value = |name: &str| variable(name).filter(|value| !value.is_empty());
+  if value("ARGVUS_ABOUT_IMAGE").as_deref() == Some("graphics") {
+    return true;
+  }
+  let term = value("TERM").unwrap_or_default();
+  if value("TMUX").is_some() || term.starts_with("tmux") || term.starts_with("screen") {
+    return false;
+  }
+  const TERMS: [&str; 5] = ["kitty", "ghostty", "wezterm", "foot", "mlterm"];
+  const PROGRAMS: [&str; 7] = [
+    "iTerm.app",
+    "WezTerm",
+    "ghostty",
+    "mintty",
+    "vscode",
+    "rio",
+    "WarpTerminal",
+  ];
+  const VARIABLES: [&str; 3] = ["KITTY_WINDOW_ID", "WEZTERM_EXECUTABLE", "KONSOLE_VERSION"];
+  TERMS.iter().any(|name| term.contains(name))
+    || VARIABLES.iter().any(|name| value(name).is_some())
+    || value("TERM_PROGRAM").is_some_and(|program| PROGRAMS.contains(&program.as_str()))
+}
+
+/// The image protocol of the terminal, or `None` when it draws no images. The
+/// terminal is asked once per process, because the answer arrives through the
+/// same input as the keys: call this before reading events.
+pub fn graphics_picker() -> Option<&'static Picker> {
+  static PICKER: OnceLock<Option<Picker>> = OnceLock::new();
+  PICKER
+    .get_or_init(|| {
+      let interactive = std::io::stdin().is_terminal() && std::io::stdout().is_terminal();
+      if !interactive || !may_draw_images(|name| std::env::var(name).ok()) {
+        return None;
+      }
+      Picker::from_query_stdio().ok()
+    })
+    .as_ref()
+}
+
 fn graphics_backend(source: &RgbaImage, target: Size) -> Option<Backend> {
-  let picker = Picker::from_query_stdio().ok()?;
+  let picker = graphics_picker()?;
   if !matches!(
     picker.protocol_type(),
     ProtocolType::Kitty | ProtocolType::Iterm2 | ProtocolType::Sixel
@@ -175,6 +222,31 @@ mod tests {
   use super::*;
   use image::{DynamicImage, ImageFormat, Rgba, RgbaImage};
   use std::io::Cursor;
+
+  #[test]
+  fn only_terminals_known_to_draw_images_are_queried() {
+    let asks = |variables: &[(&str, &str)]| {
+      may_draw_images(|name| {
+        variables
+          .iter()
+          .find(|(key, _)| *key == name)
+          .map(|(_, value)| value.to_string())
+      })
+    };
+    assert!(asks(&[("TERM", "xterm-kitty")]));
+    assert!(asks(&[("TERM", "foot")]));
+    assert!(asks(&[
+      ("TERM", "xterm-256color"),
+      ("TERM_PROGRAM", "WezTerm")
+    ]));
+    assert!(!asks(&[]));
+    assert!(!asks(&[("TERM", "xterm-256color")]));
+    assert!(!asks(&[("TERM", "linux")]));
+    // Kitty's variable is inherited by the shells inside tmux.
+    let tmux = [("TERM", "tmux-256color"), ("KITTY_WINDOW_ID", "1")];
+    assert!(!asks(&tmux));
+    assert!(asks(&[tmux[0], ("ARGVUS_ABOUT_IMAGE", "graphics")]));
+  }
 
   #[test]
   fn decodes_extensionless_png_files() {
