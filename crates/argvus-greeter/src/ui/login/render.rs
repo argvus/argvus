@@ -233,16 +233,30 @@ impl LoginApp {
     } else {
       self.password.clone()
     };
-    frame.render_widget(
-      Paragraph::new(password).block(Block::bordered().title(prompt).border_style(
-        Style::new().fg(if self.focus == Focus::Password {
-          self.theme.border_active
-        } else {
-          self.theme.border
-        }),
-      )),
-      rows[1],
-    );
+    let mut password_block = Block::bordered()
+      .title(prompt)
+      .border_style(Style::new().fg(if self.focus == Focus::Password {
+        self.theme.border_active
+      } else {
+        self.theme.border
+      }));
+    // A hidden password gives no hint that Caps Lock or the layout is wrong.
+    // Caps Lock takes the place of the layout: a narrow panel has no room for
+    // both.
+    let hint = self.keyboard.as_ref().and_then(|keyboard| {
+      if keyboard.caps_lock {
+        Some((self.i18n.tr("caps_lock_on"), self.theme.warning))
+      } else {
+        Some((keyboard.layout.clone()?, self.theme.muted))
+      }
+    });
+    if let Some((hint, color)) = hint {
+      password_block = password_block.title_bottom(
+        Line::from(Span::styled(format!(" {hint} "), Style::new().fg(color)))
+          .alignment(Alignment::Right),
+      );
+    }
+    frame.render_widget(Paragraph::new(password).block(password_block), rows[1]);
     let session = self
       .sessions
       .get(self.selected_session)

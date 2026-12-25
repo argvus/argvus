@@ -40,5 +40,6 @@
   "login_denied": "Esta conta não tem permissão para iniciar sessão.",
   "account_locked": "Conta bloqueada após demasiadas falhas de início de sessão.",
   "config_invalid": "greeter.toml inválido ignorado. A usar os valores predefinidos.",
+  "caps_lock_on": "Caps Lock ativado",
   "unlock_minutes": "(minutos restantes para desbloquear: {minutes})"
 }

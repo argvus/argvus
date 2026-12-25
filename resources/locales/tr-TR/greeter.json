@@ -40,5 +40,6 @@
   "login_denied": "Bu hesabın oturum açmasına izin verilmiyor.",
   "account_locked": "Çok fazla başarısız oturum açma nedeniyle hesap kilitlendi.",
   "config_invalid": "Geçersiz greeter.toml yok sayıldı. Varsayılanlar kullanılıyor.",
+  "caps_lock_on": "Caps Lock açık",
   "unlock_minutes": "(kilidin açılmasına kalan dakika: {minutes})"
 }

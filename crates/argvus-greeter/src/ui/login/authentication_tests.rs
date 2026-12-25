@@ -256,6 +256,34 @@ fn bug_003_the_invalid_configuration_is_shown_unless_login_is_impossible() {
 }
 
 #[test]
+fn imp_004_the_password_field_shows_the_layout_or_caps_lock() {
+  let mut app = input_test_app();
+  let caps_lock_on = app.i18n.tr("caps_lock_on");
+  let mut screen = |keyboard| {
+    app.keyboard = keyboard;
+    // The smallest size the login screen accepts.
+    let backend =
+      ratatui::backend::TestBackend::new(argvus_tui::MIN_WIDTH, argvus_tui::MIN_HEIGHT + 4);
+    let mut terminal = ratatui::Terminal::new(backend).unwrap();
+    terminal.draw(|frame| app.draw(frame)).unwrap();
+    let cells = terminal.backend().buffer().content().iter();
+    cells.map(|cell| cell.symbol()).collect::<String>()
+  };
+  let state = |caps_lock| {
+    Some(KeyboardState {
+      layout: Some("Portuguese (Brazil)".to_owned()),
+      caps_lock,
+    })
+  };
+
+  assert!(screen(state(false)).contains("Portuguese (Brazil)"));
+  let locked = screen(state(true));
+  assert!(locked.contains(&caps_lock_on));
+  assert!(!locked.contains("Portuguese (Brazil)"));
+  assert!(!screen(None).contains(&caps_lock_on));
+}
+
+#[test]
 fn bug_016_shortcuts_never_type_into_the_password() {
   let mut app = input_test_app();
   app.focus = Focus::Password;

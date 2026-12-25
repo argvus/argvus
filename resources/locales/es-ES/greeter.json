@@ -40,5 +40,6 @@
   "login_denied": "Esta cuenta no tiene permiso para iniciar sesión.",
   "account_locked": "Cuenta bloqueada tras demasiados inicios de sesión fallidos.",
   "config_invalid": "Se ignoró greeter.toml por no ser válido. Se usan los valores predeterminados.",
+  "caps_lock_on": "Bloq Mayús activado",
   "unlock_minutes": "(minutos restantes para el desbloqueo: {minutes})"
 }

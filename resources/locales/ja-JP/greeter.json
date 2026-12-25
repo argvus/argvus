@@ -40,5 +40,6 @@
   "login_denied": "このアカウントはログインを許可されていません。",
   "account_locked": "ログインの失敗が多すぎるため、アカウントがロックされました。",
   "config_invalid": "無効な greeter.toml を無視し、既定値を使用しています。",
+  "caps_lock_on": "Caps Lock がオンです",
   "unlock_minutes": "(ロック解除までの残り時間: {minutes} 分)"
 }

@@ -10,6 +10,7 @@ use crate::{
   config::Config,
   greetd::{AttemptControl, AttemptEvent, AttemptId, AuthPrompt, Command, Event, LoginRequest},
   i18n,
+  keyboard::KeyboardState,
   power::{self, PowerAction},
   session::Session,
   users::User,
@@ -140,6 +141,8 @@ pub struct LoginApp {
   /// Messages PAM showed during the current attempt, already translated. They
   /// carry the reason of a failure, such as a locked account.
   pam_messages: Vec<String>,
+  /// Layout and Caps Lock of the keyboard, when the compositor reports them.
+  pub keyboard: Option<KeyboardState>,
   /// Status message and semantic severity shown below the form.
   status: Option<(String, StatusKind)>,
   /// Whether the power overlay is currently visible.
@@ -214,6 +217,7 @@ impl LoginApp {
       active_attempt: None,
       last_attempt: AttemptId::default(),
       pam_messages: Vec::new(),
+      keyboard: None,
       status: None,
       power_open: false,
       power_selected: 0,

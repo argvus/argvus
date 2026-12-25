@@ -40,5 +40,6 @@
   "login_denied": "Tài khoản này không được phép đăng nhập.",
   "account_locked": "Tài khoản bị khóa do đăng nhập thất bại quá nhiều lần.",
   "config_invalid": "Đã bỏ qua greeter.toml không hợp lệ. Đang dùng giá trị mặc định.",
+  "caps_lock_on": "Caps Lock đang bật",
   "unlock_minutes": "(số phút còn lại để mở khóa: {minutes})"
 }

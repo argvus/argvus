@@ -40,5 +40,6 @@
   "login_denied": "This account is not allowed to log in.",
   "account_locked": "The account is locked after too many failed logins.",
   "config_invalid": "Invalid greeter.toml ignored. Using the defaults.",
+  "caps_lock_on": "Caps Lock is on",
   "unlock_minutes": "(minutes left to unlock: {minutes})"
 }

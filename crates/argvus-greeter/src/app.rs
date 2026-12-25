@@ -4,13 +4,18 @@
 //! this module owns terminal lifetime and event polling, while the UI owns
 //! presentation state and user interaction.
 
-use crate::{config::LoadedConfig, greetd, session::Session, ui, users::User};
+use crate::{
+  config::LoadedConfig, greetd, keyboard::Compositor, session::Session, ui, users::User,
+};
 use argvus_tui::terminal::{TerminalGuard, install_panic_hook};
 use crossterm::event::{self, Event};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
+
+/// How often the login screen reads the layout and Caps Lock.
+const KEYBOARD_POLL: Duration = Duration::from_millis(400);
 
 static TERMINATION_REQUESTED: AtomicBool = AtomicBool::new(false);
 
@@ -66,6 +71,11 @@ pub fn run(
   if loaded.is_invalid {
     app.warn_invalid_config();
   }
+  let compositor = Compositor::from_env();
+  if let Some(compositor) = &compositor {
+    compositor.apply_system_keyboard();
+  }
+  let mut keyboard_read_at: Option<Instant> = None;
   loop {
     if TERMINATION_REQUESTED.load(Ordering::Relaxed) {
       // Do not return from this branch: TerminalGuard would restore Kitty's
@@ -76,6 +86,15 @@ pub fn run(
         "greeter process exiting after handoff"
       );
       std::process::exit(0);
+    }
+    // The terminal reports neither Caps Lock nor a layout change, so the
+    // compositor is asked. During the handoff nobody types.
+    if let Some(compositor) = &compositor
+      && app.accepts_input()
+      && keyboard_read_at.is_none_or(|read_at| read_at.elapsed() >= KEYBOARD_POLL)
+    {
+      app.keyboard = compositor.keyboard_state();
+      keyboard_read_at = Some(Instant::now());
     }
     // Drawing happens before input polling so every state transition is
     // visible without requiring a second key press.

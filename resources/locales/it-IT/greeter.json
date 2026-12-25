@@ -40,5 +40,6 @@
   "login_denied": "Questo account non è autorizzato ad accedere.",
   "account_locked": "Account bloccato dopo troppi accessi non riusciti.",
   "config_invalid": "greeter.toml non valido ignorato. In uso i valori predefiniti.",
+  "caps_lock_on": "Bloc Maiusc attivo",
   "unlock_minutes": "(minuti rimanenti allo sblocco: {minutes})"
 }

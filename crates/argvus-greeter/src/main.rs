@@ -10,6 +10,7 @@ mod config;
 mod greetd;
 mod handoff;
 mod i18n;
+mod keyboard;
 mod power;
 mod session;
 mod ui;

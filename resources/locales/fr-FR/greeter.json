@@ -40,5 +40,6 @@
   "login_denied": "Ce compte n'est pas autorisé à se connecter.",
   "account_locked": "Compte verrouillé après trop d'échecs de connexion.",
   "config_invalid": "greeter.toml non valide ignoré. Valeurs par défaut utilisées.",
+  "caps_lock_on": "Verr. Maj activé",
   "unlock_minutes": "(minutes restantes avant le déverrouillage : {minutes})"
 }

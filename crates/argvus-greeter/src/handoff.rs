@@ -198,7 +198,7 @@ fn is_user_process(pid: libc::pid_t, user: libc::uid_t, names: &[&str]) -> bool 
 
 /// A Hyprland instance signature names a directory, so it may hold only the
 /// characters Hyprland uses (hex digits, digits and `_`).
-fn is_instance_signature(signature: &str) -> bool {
+pub fn is_instance_signature(signature: &str) -> bool {
   !signature.is_empty()
     && signature
       .chars()

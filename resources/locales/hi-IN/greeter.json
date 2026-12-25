@@ -40,5 +40,6 @@
   "login_denied": "इस खाते को लॉग इन करने की अनुमति नहीं है।",
   "account_locked": "बहुत अधिक असफल लॉगिन के बाद खाता लॉक हो गया है।",
   "config_invalid": "अमान्य greeter.toml को अनदेखा किया गया। डिफ़ॉल्ट मान उपयोग हो रहे हैं।",
+  "caps_lock_on": "Caps Lock चालू है",
   "unlock_minutes": "(अनलॉक होने में शेष मिनट: {minutes})"
 }

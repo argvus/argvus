@@ -40,5 +40,6 @@
   "login_denied": "Dieses Konto darf sich nicht anmelden.",
   "account_locked": "Konto nach zu vielen fehlgeschlagenen Anmeldungen gesperrt.",
   "config_invalid": "Ungültige greeter.toml ignoriert. Standardwerte werden verwendet.",
+  "caps_lock_on": "Feststelltaste ist aktiv",
   "unlock_minutes": "(Minuten bis zur Entsperrung: {minutes})"
 }

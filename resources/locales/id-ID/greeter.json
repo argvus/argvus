@@ -40,5 +40,6 @@
   "login_denied": "Akun ini tidak diizinkan masuk.",
   "account_locked": "Akun dikunci setelah terlalu banyak login gagal.",
   "config_invalid": "greeter.toml tidak valid dan diabaikan. Menggunakan nilai bawaan.",
+  "caps_lock_on": "Caps Lock aktif",
   "unlock_minutes": "(menit tersisa hingga kunci dibuka: {minutes})"
 }

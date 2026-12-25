@@ -40,5 +40,6 @@
   "login_denied": "此账户不允许登录。",
   "account_locked": "由于登录失败次数过多，账户已被锁定。",
   "config_invalid": "已忽略无效的 greeter.toml，正在使用默认值。",
+  "caps_lock_on": "大写锁定已开启",
   "unlock_minutes": "（距离解锁还有 {minutes} 分钟）"
 }

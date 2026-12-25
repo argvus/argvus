@@ -16,6 +16,11 @@ fn is_clear_line(key: KeyEvent) -> bool {
 }
 
 impl LoginApp {
+  /// Whether keys still reach the form; not once the session is taking over.
+  pub fn accepts_input(&self) -> bool {
+    !self.handoff_active
+  }
+
   /// Handles one terminal key event and updates only local UI state.
   ///
   /// Authentication and power actions are sent to their respective owners;
