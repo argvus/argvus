@@ -610,7 +610,7 @@ After a retention change fails, the page rereads the current settings before sho
 
 ARGVUS package operations share an exclusive lock with selective restore. Installation, removal, reinstallation, downgrade, cache cleanup and repository or mirror changes are refused while that lock is held. This coordination covers operations started through the ARGVUS helper; external pacman and AUR tools do not use this lock.
 
-While a background operation is applying changes, `q` and `Ctrl+C` keep the Control Center open and show a notice to wait. This also applies after navigating away from the page that started the action. Wait for its result, then request exit again. Ordinary read-only refreshes do not block exit.
+While an operation is applying changes, `q` and `Ctrl+C` do not close the Control Center at once: it asks whether to exit anyway. This also applies after navigating away from the page that started the action. The question starts on Cancel, which is the safer choice: wait for the result, then request exit again. **Exit anyway** is for an operation that is stuck; it may continue in the background or stop halfway, and its result is not shown. During a package transaction or a display change that still waits for confirmation, only a notice to wait is shown. Ordinary read-only refreshes do not block exit.
 
 Wi-Fi password, manual DNS and network search fields accept bracketed paste. Pasted controls and line breaks are omitted. Unsupported Ctrl-only or Alt-only character shortcuts do not insert letters. Editors accept printable AltGr events encoded as Ctrl+Alt; Ctrl+S saves only without Alt. The shared text editor keeps vertical navigation in visual columns and aligns horizontal scrolling for wide characters.
 
