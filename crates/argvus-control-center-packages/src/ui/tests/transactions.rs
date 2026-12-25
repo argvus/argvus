@@ -6,7 +6,6 @@ use super::*;
 fn package_changes_refresh_the_taskbar_for_official_and_aur_transactions() {
   for action in [
     Action::Upgrade,
-    Action::UpgradePackage("linux".into()),
     Action::UpgradeAfterRepoAdd,
     Action::AurUpgrade,
     Action::AurUpgradePackage("example".into()),
@@ -14,7 +13,6 @@ fn package_changes_refresh_the_taskbar_for_official_and_aur_transactions() {
     Action::AurInstall("example".into()),
     Action::Remove(vec!["linux".into()]),
     Action::Downgrade("/tmp/linux.pkg.tar.zst".into()),
-    Action::RefreshDatabase,
   ] {
     assert!(actions::action_changes_updates(&action), "{action:?}");
   }
@@ -39,11 +37,7 @@ fn taskbar_update_targets_the_shared_bars_shell() {
 
 #[test]
 fn upgrades_complete_without_snapshot_output() {
-  for action in [
-    Action::Upgrade,
-    Action::UpgradePackage("linux".into()),
-    Action::UpgradeAfterRepoAdd,
-  ] {
+  for action in [Action::Upgrade, Action::UpgradeAfterRepoAdd] {
     let mut app = app();
     app.running = Some(action);
     app.action = Some(app.jobs.spawn(|_| Ok(Ok("upgraded linux".into()))));
@@ -111,12 +105,17 @@ fn start_pending_opens_the_process_window_immediately() {
   let mut app = app();
   // The operation is only checked as built; test builds start no process
   // (the core `testing` feature), so the job below runs nothing.
-  let (_, process) = privileged_process(Action::RefreshDatabase);
+  let (_, process) = privileged_process(Action::CleanCache("keep-three"));
   assert_eq!(
     process.args,
-    ["system-settings", "package-interactive", "refresh-db"]
+    [
+      "system-settings",
+      "package-interactive",
+      "clean-cache",
+      "keep-three"
+    ]
   );
-  app.pending = Some(Action::RefreshDatabase);
+  app.pending = Some(Action::CleanCache("keep-three"));
   app.start_pending();
   assert!(
     app.transaction_open,
@@ -155,13 +154,13 @@ fn transaction_window_uses_theme_background_and_border() {
 #[test]
 fn confirmation_starts_on_cancel_and_answers_y_and_n() {
   let mut app = app();
-  app.request(Action::RefreshDatabase);
+  app.request(Action::CleanCache("keep-three"));
   assert!(!app.confirmation.is_confirm_focused());
   assert_eq!(app.footer_hints(&app.rows()), confirm_hints(app.lang));
   app.handle(KeyCode::Char('n'));
   assert!(app.pending.is_none());
   assert!(app.action.is_none());
-  app.request(Action::RefreshDatabase);
+  app.request(Action::CleanCache("keep-three"));
   // y starts the job, which runs no process in test builds (core
   // `testing` feature); the command itself is checked as built in
   // `package_operations_build_the_privileged_system_settings_command`.
@@ -188,9 +187,7 @@ fn only_removals_cleanups_and_downgrades_use_the_danger_style() {
   for action in [
     Action::Install(vec!["zsh".into()]),
     Action::Reinstall("zsh".into()),
-    Action::UpgradePackage("zsh".into()),
     Action::Upgrade,
-    Action::RefreshDatabase,
     Action::AurInstall("paru-bin".into()),
     Action::AurUpgradePackage("paru-bin".into()),
     Action::AurUpgrade,
@@ -326,12 +323,6 @@ fn package_operations_build_the_privileged_system_settings_command() {
       "$ pacman -S zsh",
       vec!["reinstall", "zsh"],
     ),
-    (
-      Action::UpgradePackage("linux".into()),
-      "$ pacman -S linux",
-      vec!["upgrade-package", "linux"],
-    ),
-    (Action::RefreshDatabase, "$ pacman -Syy", vec!["refresh-db"]),
     (
       Action::CleanCache("keep-one"),
       "$ paccache -r",
@@ -558,7 +549,6 @@ fn the_retained_terminal_does_not_replace_empty_install_search() {
 fn successful_package_operations_show_done_in_both_languages_when_reopened() {
   for locale in ["en-US", "pt-BR"] {
     for action in [
-      Action::RefreshDatabase,
       Action::CleanCache("keep-three"),
       Action::Install(vec!["example".into()]),
       Action::Remove(vec!["example".into()]),

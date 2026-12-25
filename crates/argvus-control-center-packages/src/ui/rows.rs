@@ -443,7 +443,7 @@ impl PackagesApp {
       .icon(icons::UPDATE)
       .enabled(has_updates),
       Row::action(
-        Item::RefreshDatabase,
+        Item::RefreshUpdates,
         tr(self.lang, "control_center.refresh"),
       )
       .icon(icons::SYNC),

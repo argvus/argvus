@@ -589,18 +589,16 @@ fn c11_altgr_c_does_not_trigger_global_ctrl_c() {
 #[cfg(feature = "packages")]
 #[test]
 fn package_terminal_receives_global_quit_help_and_interrupt_keys() {
-  use argvus_control_center_packages::{PackageSource, PackageTask, PackagesPage};
-  let mut app = App::new(InitialRoute::Packages(PackagesPage::Task(
-    PackageSource::Official,
-    PackageTask::Update,
-  )));
+  use argvus_control_center_packages::PackagesPage;
+  let mut app = App::new(InitialRoute::Packages(PackagesPage::Cache));
   // Finish the initial read-only load; the core testing feature prevents tools.
   let deadline = std::time::Instant::now() + std::time::Duration::from_secs(2);
   while !app.packages.poll() {
     assert!(std::time::Instant::now() < deadline);
     std::thread::yield_now();
   }
-  handle(&mut app, press(KeyCode::Tab));
+  // The last row is a cache cleanup, which runs in the transaction terminal.
+  handle(&mut app, press(KeyCode::End));
   handle(&mut app, press(KeyCode::Enter));
   handle(&mut app, press(KeyCode::Char('y')));
   assert!(app.packages.terminal_focused());

@@ -150,7 +150,8 @@ fn tab_skips_the_disabled_upgrade_all_without_updates() {
   app.handle(KeyCode::Tab);
   assert_eq!(app.actions.cursor(), Some(1));
   app.handle(KeyCode::Enter);
-  assert_eq!(app.pending, Some(Action::RefreshDatabase));
+  assert!(app.job.is_some(), "Refresh checks the updates again");
+  assert!(app.pending.is_none(), "and changes nothing in the system");
 }
 
 #[test]
@@ -289,16 +290,11 @@ fn enter_runs_the_task_of_each_list() {
     );
   }
 
-  for (page, action) in [
-    (OFFICIAL_UPDATE, Action::UpgradePackage("linux".into())),
-    (AUR_UPDATE, Action::AurUpgradePackage("linux".into())),
-  ] {
-    let mut app = aur_app();
-    app.page = page;
-    app.updates = vec![update("linux")];
-    press(&mut app, Item::Update(0));
-    assert_eq!(app.pending, Some(action), "{page:?}");
-  }
+  let mut app = aur_app();
+  app.page = AUR_UPDATE;
+  app.updates = vec![update("linux")];
+  press(&mut app, Item::Update(0));
+  assert_eq!(app.pending, Some(Action::AurUpgradePackage("linux".into())));
 }
 
 #[test]
@@ -570,7 +566,7 @@ fn reloading_orphans_keeps_only_the_marks_still_listed() {
 }
 
 #[test]
-fn update_rows_confirm_one_package_or_plan_all() {
+fn official_updates_always_plan_the_full_upgrade() {
   let mut app = app();
   app.page = OFFICIAL_UPDATE;
   app.updates.push(Update {
@@ -580,12 +576,11 @@ fn update_rows_confirm_one_package_or_plan_all() {
     ..Default::default()
   });
   press(&mut app, Item::Update(0));
-  assert_eq!(app.pending, Some(Action::UpgradePackage("linux".into())));
-  app.handle(KeyCode::Esc);
-  assert!(app.pending.is_none());
-  press_action(&mut app, Item::RefreshDatabase);
-  assert_eq!(app.pending, Some(Action::RefreshDatabase));
-  app.handle(KeyCode::Esc);
+  assert!(app.pending.is_none(), "one package is never updated alone");
+  assert!(
+    app.plan.take().is_some(),
+    "the package row plans the upgrade"
+  );
   press_action(&mut app, Item::UpgradeAll);
   assert!(app.plan.is_some());
 }
@@ -596,7 +591,7 @@ fn upgrade_all_is_disabled_without_updates() {
   app.page = OFFICIAL_UPDATE;
   let rows = app.update_action_rows();
   assert!(!row(&rows, Item::UpgradeAll).is_selectable());
-  assert!(row(&rows, Item::RefreshDatabase).is_selectable());
+  assert!(row(&rows, Item::RefreshUpdates).is_selectable());
 }
 
 #[test]

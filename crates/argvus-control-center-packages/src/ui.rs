@@ -86,9 +86,7 @@ enum Action {
     dependents: Vec<String>,
   },
   Reinstall(String),
-  UpgradePackage(String),
   Upgrade,
-  RefreshDatabase,
   CleanCache(&'static str),
   Downgrade(String),
   AurInstall(String),
@@ -193,7 +191,8 @@ enum Item {
   Remove,
   /// Upgrades every pending update of the open Update list.
   UpgradeAll,
-  RefreshDatabase,
+  /// Checks the pending updates again, without touching the system databases.
+  RefreshUpdates,
   /// Removes the orphans marked with Space.
   RemoveMarked,
   CleanKeepThree,
@@ -234,7 +233,7 @@ impl Item {
         | Self::Install
         | Self::Remove
         | Self::UpgradeAll
-        | Self::RefreshDatabase
+        | Self::RefreshUpdates
         | Self::RemoveMarked
         | Self::CleanKeepThree
         | Self::CleanKeepOne

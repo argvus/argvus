@@ -35,7 +35,7 @@ fn validates_package_operations_without_partial_upgrade_or_arbitrary_paths() {
   assert!(validate_package("install", &["foo;reboot".into()]).is_err());
   assert!(validate_package("install", &["--dbonly".into()]).is_err());
   assert!(validate_package("remove", &["-dd".into(), "glibc".into()]).is_err());
-  assert!(validate_package("upgrade-package", &[".hidden".into()]).is_err());
+  assert!(validate_package("install", &[".hidden".into()]).is_err());
   assert!(validate_package("downgrade", &["/tmp/package.pkg.tar.zst".into()]).is_err());
   assert!(validate_package("clean-cache", &["keep-three".into()]).is_ok());
   assert!(validate_package("clean-cache", &["all".into()]).is_err());

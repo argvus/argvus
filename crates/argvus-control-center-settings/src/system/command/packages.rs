@@ -71,8 +71,6 @@ pub(super) fn validate_package(action: &str, values: &[String]) -> Result<(), St
     {
       Ok(())
     }
-    "upgrade-package" if values.len() == 1 && valid_package_name(&values[0]) => Ok(()),
-    "refresh-db" if values.is_empty() => Ok(()),
     "install" | "remove" | "remove-only" | "remove-cascade" | "reinstall" => {
       if values.is_empty() || values.iter().any(|value| !valid_package_name(value)) {
         return Err("invalid package name".into());
@@ -171,15 +169,16 @@ fn run_package_mode(
 }
 
 /// Pacman operations are independent of Snapper and the underlying filesystem.
+/// The databases are only synchronized together with a full upgrade (`-Syu`):
+/// `-Sy` alone would turn the next installation into a partial upgrade.
 fn pacman_prefix(action: &str) -> Option<&'static [&'static str]> {
   match action {
     "install" => Some(&["-S", "--needed"]),
     "remove" => Some(&["-Rns"]),
     "remove-only" => Some(&["-Rdd"]),
     "remove-cascade" => Some(&["-Rcns"]),
-    "reinstall" | "upgrade-package" => Some(&["-S"]),
-    "upgrade" => Some(&["-Syyu"]),
-    "refresh-db" => Some(&["-Syy"]),
+    "reinstall" => Some(&["-S"]),
+    "upgrade" => Some(&["-Syu"]),
     "downgrade" => Some(&["-U"]),
     _ => None,
   }
@@ -200,25 +199,34 @@ mod package_transaction_tests {
       pacman_args(&["-S"], &packages, CommandIo::Captured),
       ["-S", "--noconfirm", "firefox", "jq"]
     );
-    assert_eq!(pacman_args(&["-Syyu"], &[], CommandIo::Terminal), ["-Syyu"]);
+    assert_eq!(pacman_args(&["-Syu"], &[], CommandIo::Terminal), ["-Syu"]);
   }
 
   #[test]
   fn package_commands_do_not_require_snapshot_integration() {
     for (action, expected) in [
-      ("upgrade", vec!["-Syyu"]),
-      ("upgrade-package", vec!["-S"]),
+      ("upgrade", vec!["-Syu"]),
       ("install", vec!["-S", "--needed"]),
       ("reinstall", vec!["-S"]),
       ("remove", vec!["-Rns"]),
       ("remove-only", vec!["-Rdd"]),
       ("remove-cascade", vec!["-Rcns"]),
       ("downgrade", vec!["-U"]),
-      ("refresh-db", vec!["-Syy"]),
     ] {
       assert_eq!(pacman_prefix(action), Some(expected.as_slice()), "{action}");
     }
     assert_eq!(pacman_prefix("unsupported"), None);
+  }
+
+  #[test]
+  fn partial_upgrade_operations_are_not_available() {
+    for (action, values) in [
+      ("upgrade-package", vec!["linux".to_owned()]),
+      ("refresh-db", vec![]),
+    ] {
+      assert!(validate_package(action, &values).is_err(), "{action}");
+      assert_eq!(pacman_prefix(action), None, "{action}");
+    }
   }
 }
 
@@ -395,8 +403,6 @@ mod audit_h6_tests {
       "reinstall",
       "downgrade",
       "upgrade",
-      "upgrade-package",
-      "refresh-db",
       "clean-cache",
       "mirror-apply",
       "repo-remove",

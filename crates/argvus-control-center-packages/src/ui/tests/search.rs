@@ -145,7 +145,7 @@ fn search_navigation_separates_submission_from_package_actions() {
   app.handle(KeyCode::Down);
   assert!(!app.search_focused);
   app.handle(KeyCode::Enter);
-  assert_eq!(app.pending, Some(Action::UpgradePackage("linux".into())));
+  assert!(app.plan.is_some(), "Enter plans the full upgrade");
 }
 
 #[test]

@@ -29,7 +29,7 @@ impl PackagesApp {
         PackagesPage::Task(PackageSource::Aur, _) => self.request(Action::AurUpgrade),
         _ => self.begin_plan(Action::Upgrade),
       },
-      Item::RefreshDatabase => self.request(Action::RefreshDatabase),
+      Item::RefreshUpdates => self.reload_force(),
       Item::RemoveMarked => {
         if !self.marked.is_empty() {
           self.begin_plan(Action::Remove(self.marked.clone()));
@@ -201,7 +201,7 @@ impl PackagesApp {
       let preview = match &action {
         Action::Install(packages) => backend.plan_install(packages),
         Action::Reinstall(package) => backend.plan_install(std::slice::from_ref(package)),
-        Action::Upgrade | Action::UpgradePackage(_) => backend.plan_upgrade(),
+        Action::Upgrade => backend.plan_upgrade(),
         _ => Ok(TransactionPlan::default()),
       }
       .map_err(|error| error.to_string())?;
@@ -283,8 +283,6 @@ pub(super) fn action_message(lang: Lang, a: &Action) -> String {
       .replace("{dependents}", &shortened_list(dependents)),
     Action::Reinstall(v) => format!("{}: {v}", tr(lang, "control_center.reinstall")),
     Action::Upgrade => tr(lang, "control_center.perform_a_full_system_upgrade").into(),
-    Action::UpgradePackage(v) => format!("{}: {v}", tr(lang, "control_center.update_package")),
-    Action::RefreshDatabase => tr(lang, "control_center.refresh_package_database").into(),
     Action::CleanCache(v) => format!("{} ({v})?", tr(lang, "control_center.clean_cache")),
     Action::Downgrade(v) => format!("{}: {v}", tr(lang, "control_center.downgrade_a3e71b")),
     Action::AurInstall(v) => format!(
@@ -433,8 +431,6 @@ pub(super) fn action_command(a: Action, caps: &Capabilities) -> Result<ActionCom
     ),
     Action::Reinstall(v) => privileged(format!("$ pacman -S {v}"), "reinstall", vec![v]),
     Action::Upgrade => Ok(assisted_upgrade_command()),
-    Action::UpgradePackage(v) => privileged(format!("$ pacman -S {v}"), "upgrade-package", vec![v]),
-    Action::RefreshDatabase => privileged("$ pacman -Syy".into(), "refresh-db", vec![]),
     Action::CleanCache(v) => privileged("$ paccache -r".into(), "clean-cache", vec![v.into()]),
     Action::Downgrade(v) => privileged(format!("$ pacman -U {v}"), "downgrade", vec![v]),
     Action::RepoAdd(review) => {

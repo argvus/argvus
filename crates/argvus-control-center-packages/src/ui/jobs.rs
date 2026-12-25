@@ -372,10 +372,12 @@ impl PackagesApp {
       }
       (Item::Update(index), PackageTask::Update) => {
         if let Some(name) = self.updates.get(index).map(|update| update.name.clone()) {
-          self.request(match source {
-            PackageSource::Official => Action::UpgradePackage(name),
-            PackageSource::Aur => Action::AurUpgradePackage(name),
-          });
+          match source {
+            // Arch supports no partial upgrade: updating one official
+            // package updates the whole system.
+            PackageSource::Official => self.begin_plan(Action::Upgrade),
+            PackageSource::Aur => self.request(Action::AurUpgradePackage(name)),
+          }
         }
       }
       _ => {}
