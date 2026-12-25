@@ -13,9 +13,7 @@ use std::{
 };
 
 use argvus_i18n::I18n;
-use argvus_loading_theme_core::{
-  DEFAULT_ACCENT, DEFAULT_BACKGROUND, DEFAULT_FOREGROUND, hex_to_rgb, spinner,
-};
+use argvus_loading_theme_core::{DEFAULT_ACCENT, hex_to_rgb, spinner, theme_colors, valid_color};
 use argvus_system::monotonic_ns;
 use clap::Parser;
 use gtk::{
@@ -80,27 +78,17 @@ impl Palette {
       .as_deref()
       .map(ToOwned::to_owned)
       .unwrap_or_else(active_theme_name);
-    let mapped = argvus_loading_theme_core::theme_colors(&theme);
-    let fallback_background = mapped.map(|colors| colors.0).unwrap_or(DEFAULT_BACKGROUND);
-    let fallback_foreground = mapped.map(|colors| colors.1).unwrap_or(DEFAULT_FOREGROUND);
-    let fallback_accent = mapped.map(|colors| colors.2).unwrap_or(DEFAULT_ACCENT);
-    let mut palette = Self {
-      background: cli
-        .background
-        .as_deref()
-        .map(|value| argvus_loading_theme_core::valid_color(value, fallback_background))
-        .unwrap_or_else(|| fallback_background.to_owned()),
-      foreground: cli
-        .foreground
-        .as_deref()
-        .map(|value| argvus_loading_theme_core::valid_color(value, fallback_foreground))
-        .unwrap_or_else(|| fallback_foreground.to_owned()),
-      accent: fallback_accent.to_owned(),
+    let colors = theme_colors(&theme);
+    // An explicit color wins over the theme's, unless it is not a valid color.
+    let choose = |explicit: Option<&str>, own: String| match explicit {
+      Some(value) => valid_color(value, &own),
+      None => own,
     };
-    if let Some(accent) = cli.accent.as_deref() {
-      palette.accent = argvus_loading_theme_core::valid_color(accent, &palette.accent);
+    Self {
+      background: choose(cli.background.as_deref(), colors.background),
+      foreground: choose(cli.foreground.as_deref(), colors.foreground),
+      accent: choose(cli.accent.as_deref(), colors.accent),
     }
-    palette
   }
 }
 
@@ -424,6 +412,7 @@ fn signal_ready(path: Option<&str>, fd: Option<i32>) {
 #[cfg(test)]
 mod tests {
   use super::*;
+  use argvus_loading_theme_core::DEFAULT_BACKGROUND;
 
   #[test]
   fn accepts_supported_hex_colors() {
@@ -460,27 +449,27 @@ mod tests {
   #[test]
   fn cli_defaults_are_safe() {
     let cli = Cli::try_parse_from(["argvus-loading-theme", "--theme", "argvus-dark"]).unwrap();
-    assert_eq!(Palette::from_cli(&cli).background, "#191b27");
-    assert_eq!(Palette::from_cli(&cli).foreground, "#3590bd");
-    assert_eq!(Palette::from_cli(&cli).accent, DEFAULT_ACCENT);
+    assert_eq!(Palette::from_cli(&cli).background, "#111316");
+    assert_eq!(Palette::from_cli(&cli).foreground, "#DFE5EA");
+    assert_eq!(Palette::from_cli(&cli).accent, "#3590BD");
   }
 
   #[test]
   fn known_theme_names_select_their_main_colors() {
     let cases = [
-      ("ARGVUS Dark", "#191b27", "#3590bd", DEFAULT_ACCENT),
+      ("ARGVUS Dark", "#111316", "#DFE5EA", "#3590BD"),
       ("ARGVUS Dracula", "#282A36", "#F8F8F2", "#BD93F9"),
-      ("silver-dark-spaced", "#595959", "#121518", "#121518"),
+      ("silver-dark-spaced", "#111316", "#DFE5EA", "#595959"),
       ("rose-pine", "#191724", "#E0DEF4", "#C4A7E7"),
-      ("ARGVUS Dark Slate", "#3b4352", "#7391a5", DEFAULT_ACCENT),
-      ("universe", "#000000", "#ffffff", DEFAULT_ACCENT),
+      ("ARGVUS Dark Slate", "#2F3541", "#A6B8C4", "#7391A5"),
+      ("universe", "#000000", "#EEEEEE", "#EEEEEE"),
       ("gruvbox-high-dark", "#282828", "#EBDBB2", "#D79921"),
       ("gruvbox-dark", "#282828", "#EBDBB2", "#D4BE98"),
       ("solitude", "#101315", "#CACCCC", "#798186"),
       ("sunset", "#0F0F0F", "#EADCCC", "#E2BE8A"),
       ("matrix", "#0B0C16", "#DDF7FF", "#82FB9C"),
       ("monokai-dark", "#2D2A2E", "#FCFCFA", "#78DCE8"),
-      ("ARGVUS Light", "#ffffff", "#000000", DEFAULT_ACCENT),
+      ("ARGVUS Light", "#F7F7F7", "#181818", "#181818"),
     ];
 
     for (theme, background, foreground, accent) in cases {

@@ -19,7 +19,7 @@ fn stable_login_inputs<'a>(changed_sections: &'a [&'a str]) -> AdapterInputs<'a>
 
 #[test]
 fn splash_background_follows_the_theme_and_falls_back_to_the_default() {
-  assert_eq!(splash_background_color("argvus-dark"), "rgb(191b27)");
+  assert_eq!(splash_background_color("argvus-dark"), "rgb(111316)");
   assert_eq!(splash_background_color("tokyo-night"), "rgb(1a1b26)");
   assert_eq!(splash_background_color("my-custom-theme"), "rgb(101218)");
 }

@@ -429,19 +429,13 @@ pub(super) fn project_hypr_state(
 }
 
 /// Hyprland's background color for `theme`: the background of the loading
-/// splash, from the table both splash surfaces use.
+/// splash, resolved as both splash surfaces resolve it.
 ///
 /// Hyprland paints it between the login handoff surface and the session
 /// overlay; with the same color the output never flashes another shade.
 pub(super) fn splash_background_color(theme: &str) -> String {
-  let background = argvus_loading_theme_core::theme_colors(theme)
-    .map(|(background, _, _)| background)
-    .unwrap_or(argvus_loading_theme_core::DEFAULT_BACKGROUND);
-  let rgb = argvus_loading_theme_core::hex_to_rgb(background)
-    .or_else(|| {
-      argvus_loading_theme_core::hex_to_rgb(argvus_loading_theme_core::DEFAULT_BACKGROUND)
-    })
-    .unwrap_or_default();
+  let background = argvus_loading_theme_core::theme_colors(theme).background;
+  let rgb = argvus_loading_theme_core::hex_to_rgb(&background).unwrap_or_default();
   format!("rgb({rgb:06x})")
 }
 

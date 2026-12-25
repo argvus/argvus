@@ -782,6 +782,10 @@ dependencies = [
 [[package]]
 name = "argvus-loading-theme-core"
 version = "0.1.0"
+dependencies = [
+ "argvus-theme-core",
+ "tempfile",
+]
 
 [[package]]
 name = "argvus-network-commands"

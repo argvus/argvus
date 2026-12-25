@@ -11,3 +11,9 @@ description = "Shared theme palette logic for the ARGVUS splash"
 
 [lib]
 path = "src/lib.rs"
+
+[dependencies]
+argvus-theme-core.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

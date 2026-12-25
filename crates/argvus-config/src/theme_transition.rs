@@ -85,20 +85,15 @@ fn overlay_colors(paths: &SessionPaths, theme: &str) -> SplashColors {
 
 /// The colours that `text` (a `hyprtoolkit.conf`) defines for `theme`. A key the
 /// file does not define, or defines in a form `colour_value` rejects, takes the
-/// theme's colour from the splash table, so the overlay never falls back to the
-/// dark default for a theme the table knows. The splash receives these colours
-/// as explicit arguments, which take precedence over its own table.
+/// theme's colour as every splash surface resolves it, so the overlay never
+/// falls back to the dark default for an installed theme. The splash receives
+/// these colours as explicit arguments, which take precedence over its own.
 fn toolkit_colors(text: &str, theme: &str) -> SplashColors {
-  let (mapped_background, mapped_foreground, mapped_accent) =
-    argvus_loading_theme_core::theme_colors(theme).unwrap_or((
-      FALLBACK_BACKGROUND,
-      FALLBACK_FOREGROUND,
-      FALLBACK_ACCENT,
-    ));
+  let own = argvus_loading_theme_core::theme_colors(theme);
   SplashColors {
-    foreground: colour_value(text, "text").unwrap_or_else(|| mapped_foreground.to_string()),
-    background: colour_value(text, "background").unwrap_or_else(|| mapped_background.to_string()),
-    accent: colour_value(text, "accent").unwrap_or_else(|| mapped_accent.to_string()),
+    foreground: colour_value(text, "text").unwrap_or(own.foreground),
+    background: colour_value(text, "background").unwrap_or(own.background),
+    accent: colour_value(text, "accent").unwrap_or(own.accent),
   }
 }
 

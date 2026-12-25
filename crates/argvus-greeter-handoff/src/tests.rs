@@ -5,16 +5,17 @@ use super::outputs::{ConnectedMonitor, CrtcSample, CrtcWatch, active_outputs, gr
 use super::overlay::{OverlayPlane, list, overlay_expired, take_overlay_plane};
 use super::surface::painted_buffer;
 use super::*;
+use argvus_loading_theme_core::{DEFAULT_ACCENT, DEFAULT_BACKGROUND};
 use std::io::Read;
 
 #[test]
-fn palette_uses_the_splash_theme_table() {
-  assert_eq!(Palette::new("ARGVUS Light", None).background, 0xffffff);
+fn palette_uses_the_splash_theme_colors() {
+  assert_eq!(Palette::new("ARGVUS Light", None).background, 0xf7f7f7);
   assert_eq!(Palette::new("tokyo-night", None).background, 0x1a1b26);
   assert_eq!(Palette::new("tokyo-night", None).accent, 0x7aa2f7);
   assert_eq!(Palette::new("solitude", None).background, 0x101315);
   assert_eq!(Palette::new("solitude", None).accent, 0x798186);
-  assert_eq!(Palette::new("argvus-dark", None).background, 0x191b27);
+  assert_eq!(Palette::new("argvus-dark", None).background, 0x111316);
 }
 
 #[test]

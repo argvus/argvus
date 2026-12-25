@@ -16,9 +16,7 @@ use std::{
   time::{Duration, Instant},
 };
 
-use argvus_loading_theme_core::{
-  DEFAULT_ACCENT, DEFAULT_BACKGROUND, hex_to_rgb, spinner, theme_colors,
-};
+use argvus_loading_theme_core::{hex_to_rgb, spinner, theme_colors};
 use clap::Parser;
 
 mod control;

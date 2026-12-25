@@ -12,19 +12,15 @@ pub(super) struct Palette {
 }
 
 impl Palette {
-  /// The colors of `theme` from the table the GTK splash uses, with the user's
+  /// The colors of `theme` as the GTK splash resolves them, with the user's
   /// accent when there is one, so both surfaces paint the same colors.
   pub(super) fn new(theme: &str, user_accent: Option<u32>) -> Self {
-    let (background, theme_accent) = theme_colors(theme)
-      .map(|(background, _, accent)| (background, accent))
-      .unwrap_or((DEFAULT_BACKGROUND, DEFAULT_ACCENT));
-    let background = hex_to_rgb(background).unwrap_or_default();
-    let accent = user_accent
-      .or_else(|| hex_to_rgb(theme_accent))
-      .unwrap_or_default();
+    let colors = theme_colors(theme);
     Self {
-      background,
-      accent,
+      background: hex_to_rgb(&colors.background).unwrap_or_default(),
+      accent: user_accent
+        .or_else(|| hex_to_rgb(&colors.accent))
+        .unwrap_or_default(),
       user_accent,
     }
   }
