@@ -1,10 +1,10 @@
 {
-  "sensors.command_failed": "সেন্সর চালু করা যায়নি - %s",
+  "sensors.command_failed": "sensors -j চালানো যায়নি",
   "sensors.invalid_data": "সেন্সর ব্লক পড়া যায়নি",
   "sensors.no_sensors": "কোন তাপমাত্রার সেন্সর পাওয়া যায় নি ।.",
   "sensors.title": "তাপমাত্রার সেন্সর",
-  "sensors.live": "ঠিক আছে",
+  "sensors.live": "লাইভ · 2 সে.",
   "sensors.loading": "সেন্সর পড়া হচ্ছে..",
   "sensors.unavailable": "তাপমাত্রার শতাংশ সম্পন্ন নয় । স্বয়ংক্রিয়ভাবে পুনরায় প্রচেষ্টা করা হচ্ছে।.",
-  "sensors.shortcuts": "এস. আর. এল"
+  "sensors.shortcuts": "Esc  বন্ধ করুন   ·   প্রতি 2 সেকেন্ডে আপডেট হয়"
 }

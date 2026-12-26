@@ -18,7 +18,7 @@
   "idle.timeout.invalid": "Invalid kilitleme süresi: {timeout}",
   "idle.timeout.notification": "Inactivity Lock: {timeout}",
   "keep_awake.title": "Keep Awake",
-  "keep_awake.enabled": "Keep Keep Keep Keep Awake etkinleştirdi",
-  "keep_awake.disabled": "Keep Keep Keep Keep Awake disabled",
+  "keep_awake.enabled": "Uyanık Tut etkinleştirildi",
+  "keep_awake.disabled": "Uyanık Tut devre dışı bırakıldı",
   "dpms.usage": "Kullanım: {command} {arguments}"
 }

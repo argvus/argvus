@@ -79,10 +79,10 @@
   "a11y.extend": "{minutes} dakika ekle",
   "a11y.ring": "Oturum ilerleme",
   "hint.shortcuts": "Space start/pause · Evet+, ayarlar · Evet+H tarihi · Ctrl",
-  "taskbar.idle": "ARGVUS Focus (click to open)",
+  "taskbar.idle": "ARGVUS Focus (açmak için tıklayın)",
   "taskbar.focus": "Focus",
   "taskbar.short_break": "Kısa mola",
   "taskbar.long_break": "Uzun mola",
   "taskbar.paused": "durakladı",
-  "taskbar.awaiting": "ARGVUS Focus: the next phase is waiting"
+  "taskbar.awaiting": "ARGVUS Focus: sonraki aşama bekliyor"
 }

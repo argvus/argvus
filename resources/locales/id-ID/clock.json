@@ -1,5 +1,5 @@
 {
-  "app.name": "[PH000]",
+  "app.name": "ARGVUS Clock",
   "page.clock": "Jam",
   "page.world": "Dunia",
   "page.stopwatch": "Stopwatch",
@@ -42,7 +42,7 @@
   "timer.hours": "jam",
   "timer.minutes": "menit",
   "timer.seconds": "detik",
-  "timer.presets": "[PH000]",
+  "timer.presets": "PRASETEL",
   "timer.preset": "{minutes} min",
   "timer.progress": "Waktu tersisa",
   "timer.restart": "Mulai Ulang",
@@ -93,9 +93,9 @@
   "notice.save_failed": "Tak bisa menyimpan data Anda: {error}",
   "notice.recovered": "Sebuah berkas rusak disisihkan dan baku digunakan: {path}",
   "notice.autostart_failed": "Tidak dapat mengubah awal dengan sesi: {error}",
-  "settings.section.display": "[PH000]",
-  "settings.section.sounds": "[PH000] [PH001]",
-  "settings.section.running": "[PH000]",
+  "settings.section.display": "TAMPILAN",
+  "settings.section.sounds": "SUARA ALARM",
+  "settings.section.running": "LATAR BELAKANG",
   "settings.hour_cycle": "Format waktu",
   "settings.hour_24": "24 jam",
   "settings.hour_12": "12 jam (AM / PM)",
@@ -107,7 +107,7 @@
   "settings.ring_limit_choice": "{minutes} menit",
   "settings.background": "Tetap berjalan ketika jendela ditutup",
   "settings.autostart": "Mulai dengan sesi",
-  "settings.autostart_hint": "Mulai [PH000] Jam tersembunyi setelah login, jadi alarm berbunyi tanpa membukanya.",
+  "settings.autostart_hint": "Memulai ARGVUS Clock secara tersembunyi setelah login, agar alarm berbunyi tanpa membukanya.",
   "settings.autostart_unavailable": "Tidak tersedia: argvus-clock unit pengguna layanan tidak terpasang.",
-  "settings.reliability": "Alarm cincin hanya sementara [PH000] Jam berjalan di sesi Anda. Mereka tidak dapat membunyikan ketika Anda log out atau komputer dimatikan atau ditangguhkan; alarm tidak terjawab seperti itu dilaporkan ketika jam berjalan lagi."
+  "settings.reliability": "Alarm hanya berbunyi selama ARGVUS Clock berjalan di sesi Anda. Alarm tidak dapat berbunyi saat Anda keluar dari sesi atau komputer mati atau ditangguhkan; alarm yang terlewat akan dilaporkan saat jam berjalan lagi."
 }

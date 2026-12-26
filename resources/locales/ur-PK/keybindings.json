@@ -29,7 +29,7 @@
   "keybindings.action.removable_devices": "ہٹنے کے قابل آلات کا مینو",
   "keybindings.action.focus": "ARGVUS فوکس (پومودورو اور فوکس سیشن)",
   "keybindings.action.clock": "ARGVUS گھڑی (گھڑی، ٹائمر اور الارم)",
-  "control_center.keybindings.action.ai": "%PH000 جینز ایجنٹ جی پی پی ایچ001 پیک (انگریزی:",
+  "control_center.keybindings.action.ai": "AI ایجنٹ سلیکٹر (اختیاری argvus-ai پیکج)",
   "keybindings.action.launcher": "پروگرام لانچر",
   "keybindings.action.projects": "پروجیکٹ کی فہرست (آرگوس پروجیکٹس)",
   "keybindings.action.project_slot": "پروجیکٹ کھولیں۔",

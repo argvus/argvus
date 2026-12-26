@@ -47,7 +47,7 @@
   "bluetooth.controller": "Controller",
   "weather.loading": "Yükleniyor...",
   "weather.error": "Hava verileri yok",
-  "weather.feels_like": "Feels Like Feels Like Feels Like Feels Like Feels Like Feels Like Feels Like Feels Like Feels Like Feels Like Feels Like Feels Like Feels Like Feels Like Feels Like Feels Like Feels Like Feels Like Feels Like Feels Like Feels Like",
+  "weather.feels_like": "Hissedilen",
   "weather.humidity": "Nem",
   "weather.wind": "Rüzgar Rüzgar Rüzgarı",
   "weather.configure": "Konum Location",

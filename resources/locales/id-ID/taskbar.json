@@ -41,7 +41,7 @@
   "date.month.10": "Oktober",
   "date.month.11": "November",
   "date.month.12": "Desember",
-  "monitor.cpu.title": "[PH000]",
+  "monitor.cpu.title": "CPU · Esc untuk menutup",
   "monitor.memory.title": "Memori",
   "window_mode.title": "Mode jendela",
   "window_mode.tile": "Jendela Ubin (Baku)",

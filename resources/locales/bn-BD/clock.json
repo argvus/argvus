@@ -1,5 +1,5 @@
 {
-  "app.name": "ঠিক আছে",
+  "app.name": "ARGVUS Clock",
   "page.clock": "ঘড়ি (Clock)",
   "page.world": "বিশ্বের",
   "page.stopwatch": "স্টপওয়াচ",
@@ -42,7 +42,7 @@
   "timer.hours": "ঘন্টা",
   "timer.minutes": "মিনিট",
   "timer.seconds": "সেকেন্ড",
-  "timer.presets": "ঠিক আছে",
+  "timer.presets": "প্রিসেট",
   "timer.preset": "{minutes} মিনিট",
   "timer.progress": "সময় অবশিষ্ট",
   "timer.restart": "পুনরায় আরম্ভ করুন",
@@ -50,7 +50,7 @@
   "alarm.default_title": "সতর্কধ্বনি",
   "alarms.add": "অ্যালার্ম যোগ করুন",
   "alarms.empty": "অ্যালার্ম বিহীন তৈরি করার জন্য Ctrl+N অথবা অ্যালার্ম যোগ করুন ।.",
-  "alarms.next": "পরবর্তী অ্যালার্ম {time}'%s' {relative}",
+  "alarms.next": "পরবর্তী অ্যালার্ম {time}-এ, {relative}",
   "alarms.snoozed": "% 1 বছর",
   "alarms.toggle": "সতর্কধ্বনি {title} চালু বা বন্ধ",
   "alarms.missed_title": "অ্যালার্মবিহীন",
@@ -93,9 +93,9 @@
   "notice.save_failed": "তথ্য সংরক্ষণ করতে ব্যর্থ: {error}",
   "notice.recovered": "একটি ক্ষতিগ্রস্ত ফাইল সরিয়ে ফেলা হয়েছে এবং ডিফল্ট ব্যবহৃত: {path}",
   "notice.autostart_failed": "সেশান আরম্ভ করতে ব্যর্থ: {error}",
-  "settings.section.display": "ঠিক আছে",
-  "settings.section.sounds": "ঠিক আছে",
-  "settings.section.running": "ঠিক আছে",
+  "settings.section.display": "প্রদর্শন",
+  "settings.section.sounds": "অ্যালার্মের শব্দ",
+  "settings.section.running": "পটভূমি",
   "settings.hour_cycle": "সময় বিন্যাস",
   "settings.hour_24": "২৪ ঘন্টা",
   "settings.hour_12": "১২ ঘন্টার মধ্যে (১",
@@ -109,5 +109,5 @@
   "settings.autostart": "সেশান আরম্ভ করুন",
   "settings.autostart_hint": "শুরু করো. লগ-ইনের পরে ঘড়ি আড়াল করে প্রদর্শিত হবে।.",
   "settings.autostart_unavailable": "উপলব্ধ নয়: argvus-clock.. সার্ভিস ব্যবহারকারী ইউনিট ইনস্টল করা নেই.",
-  "settings.reliability": "অ্যালার্ম রিং শুধু যখন WHP000. ঘড়ি তোমার সেশানের মধ্যে চালাও। লগ-ইন করা অবস্থায় কম্পিউটার বন্ধ হয়ে গেছে অথবা কম্পিউটার বন্ধ হয়ে গেছে; সতর্কবার্তামূলক বার্তা পাওয়া যাচ্ছে না যে, ঘড়িটি আবার চালু হওয়ার পর আবার চালু হয় ।."
+  "settings.reliability": "আপনার সেশনে ARGVUS Clock চালু থাকলেই কেবল অ্যালার্ম বাজে। লগআউট থাকলে কিংবা কম্পিউটার বন্ধ বা সাসপেন্ড থাকলে তা বাজতে পারে না; এভাবে বাদ পড়া অ্যালার্ম ঘড়ি আবার চালু হলে জানানো হয়।"
 }

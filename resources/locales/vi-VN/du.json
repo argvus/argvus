@@ -22,11 +22,11 @@
   "browse_error": "Không thể mở bộ chọn thư mục",
   "browsing": "Chọn thư mục trong hộp thoại mở",
   "option_one_file_system": "Ở lại trên cùng hệ thống tập tin",
-  "option_exclude_caches": "Mở đích",
+  "option_exclude_caches": "Loại trừ thư mục bộ nhớ đệm",
   "option_exclude_kernfs": "Hệ thống tập tin ảo hết hạn",
   "option_apparent_size": "Hiện cỡ hiển thị",
   "option_si": "Dùng đơn vị thập phân",
   "option_itemcount": "Đếm mục",
-  "picker_help": "Miền màu:",
+  "picker_help": "Space: chọn thư mục hiện tại  q / Esc: hủy",
   "manager_no_selection": "Bộ quản lý tập tin không thể trả về thư mục; hãy nhập đường dẫn bằng tay"
 }

@@ -15,7 +15,7 @@
   "idle.timeout.minutes": "{count} মিনিট",
   "idle.timeout.never": "কখনো নয়",
   "idle.timeout.config_missing": "উচ্চ পর্যায়ের কনফিগারেশন পাওয়া যায়নি: {path}",
-  "idle.timeout.invalid": "টাইম- আউট নির্ধারিত সময়সীমা: %s {timeout}",
+  "idle.timeout.invalid": "অবৈধ লক সময়সীমা: {timeout}",
   "idle.timeout.notification": "বিচ্ছিন্নকরণ লক: {timeout}",
   "keep_awake.title": "সচেতন থাক",
   "keep_awake.enabled": "রাখো সচেতন থাক",

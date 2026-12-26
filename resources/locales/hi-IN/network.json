@@ -1,6 +1,6 @@
 {
-  "cli.usage": "उपयोग: {command} [status]",
-  "bluetooth_usage": "उपयोग: {command} [status उपलब्ध]",
+  "cli.usage": "उपयोग: {command} [status|toggle|enable|disable|manager|wifi status|wifi toggle|wifi enable|wifi disable]",
+  "bluetooth_usage": "उपयोग: {command} [status|available|taskbar|enable|disable|toggle|manager]",
   "message.available_no": "NetworkManager अनुपलब्ध",
   "message.connected": "कनेक्ट",
   "message.disconnected": "डिस्कनेक्ट",

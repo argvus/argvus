@@ -22,11 +22,11 @@
   "minimum": "Asgari",
   "current": "Şimdiki akım",
   "points_short": "pts",
-  "start_hint": "Enter start start start",
+  "start_hint": "Enter başlat",
   "movement_hint": "h/j/k/l hareket",
   "pause_hint": "p duraklama",
   "resume_hint": "p özgeçmişi",
-  "restart_hint": "yeniden yeniden yeniden yeniden yeniden başladı",
+  "restart_hint": "r yeniden başlat",
   "quit_hint": "q/Esc bıraktı",
   "restart_or_quit": "Bırakmak için yeniden başlamak veya q/Esc başlatmak için basın."
 }

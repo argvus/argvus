@@ -1,7 +1,7 @@
 {
-  "cli.usage": "ব্যবহারপ্রণালী: {command} [সমর্থিত দিলPrezlictififiywifas Wigifiz সক্রিয় করা হবে",
-  "bluetooth_usage": "ব্যবহারপ্রণালী: {command} [জীব্রমProlicknown বিন্যাস]",
-  "message.available_no": "ঠিক আছে",
+  "cli.usage": "ব্যবহার: {command} [status|toggle|enable|disable|manager|wifi status|wifi toggle|wifi enable|wifi disable]",
+  "bluetooth_usage": "ব্যবহার: {command} [status|available|taskbar|enable|disable|toggle|manager]",
+  "message.available_no": "NetworkManager উপলব্ধ নয়",
   "message.connected": "পরিচিতির সাথে সংযোগ করা হয়েছে",
   "message.disconnected": "বিচ্ছিন্ন",
   "message.limited": "সংযোগ অতিক্রান্ত হয়েছে",

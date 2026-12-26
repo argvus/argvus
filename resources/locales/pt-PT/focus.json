@@ -80,12 +80,12 @@
   "a11y.extend": "Adicionar {minutes} minutos",
   "a11y.ring": "Progresso da sessão",
   "hint.shortcuts": "Início/pausa de espaço · Ctrl+, configurações · Ctrl+H histórico · Ctrl+W esconder",
-  "taskbar.idle": "ARGVUS Focus (click to open)",
+  "taskbar.idle": "ARGVUS Focus (clique para abrir)",
   "taskbar.focus": "Foco",
   "taskbar.short_break": "Intervalo curto",
   "taskbar.long_break": "Longa pausa",
   "taskbar.paused": "pausado",
-  "taskbar.awaiting": "ARGVUS Focus: the next phase is waiting",
+  "taskbar.awaiting": "ARGVUS Focus: a fase seguinte está à espera",
   "today.sessions.many": "Sessões {count}",
   "history.sessions.many": "Sessões {count}"
 }

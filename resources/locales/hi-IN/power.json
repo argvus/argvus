@@ -15,7 +15,7 @@
   "idle.timeout.minutes": "{count} मिनट",
   "idle.timeout.never": "कभी नहीं",
   "idle.timeout.config_missing": "hypridle config नहीं मिला: {path}",
-  "idle.timeout.invalid": "Invalid lock timeout: {timeout}",
+  "idle.timeout.invalid": "अमान्य लॉक समय सीमा: {timeout}",
   "idle.timeout.notification": "निष्क्रियता लॉक: {timeout}",
   "keep_awake.title": "Awake",
   "keep_awake.enabled": "रखना सक्षम",

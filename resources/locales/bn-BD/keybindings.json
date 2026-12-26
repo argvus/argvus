@@ -29,7 +29,7 @@
   "keybindings.action.removable_devices": "অপসারণযোগ্য ডিভাইস মেনু",
   "keybindings.action.focus": "ARGVUS ফোকাস (পোমোডোরো এবং ফোকাস সেশন)",
   "keybindings.action.clock": "ARGVUS ঘড়ি (ঘড়ি, টাইমার এবং অ্যালার্ম)",
-  "control_center.keybindings.action.ai": "[ ৫ পৃষ্ঠার মানচিত্র]",
+  "control_center.keybindings.action.ai": "AI এজেন্ট নির্বাচক (ঐচ্ছিক argvus-ai প্যাকেজ)",
   "keybindings.action.launcher": "প্রোগ্রাম লঞ্চার",
   "keybindings.action.projects": "প্রকল্প তালিকা (আর্গভাস প্রকল্প)",
   "keybindings.action.project_slot": "খোলা প্রকল্প",

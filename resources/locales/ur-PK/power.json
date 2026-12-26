@@ -14,7 +14,7 @@
   "idle.timeout.one_minute": "1 منٹ",
   "idle.timeout.minutes": "{count} منٹ",
   "idle.timeout.never": "کبھی نہیں",
-  "idle.timeout.config_missing": "Hypr GmailTنہیں پائی گئی: {path}",
+  "idle.timeout.config_missing": "hypridle کی کنفیگریشن نہیں ملی: {path}",
   "idle.timeout.invalid": "انفنٹری وقت میں: {timeout}",
   "idle.timeout.notification": "کرس اینڈرسن: {timeout}",
   "keep_awake.title": "جاگو ",

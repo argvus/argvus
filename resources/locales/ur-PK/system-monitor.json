@@ -2,10 +2,10 @@
   "system-monitor.title.cpu": "[ نقشہ ]",
   "system-monitor.title.memory": "میموریل گارڈ",
   "system-monitor.title.gpu": "[ نقشہ ]",
-  "system-monitor.help.gpu": "دکھا date=",
+  "system-monitor.help.gpu": "صرف GPU پینل دکھائیں (زیادہ سے زیادہ چھ GPU)",
   "system-monitor.title.overview": "سسٹم مانیٹر",
-  "system-monitor.live": "اِس شمارے میں",
+  "system-monitor.live": "لائیو",
   "system-monitor.footer.close": "بند",
   "system-monitor.unavailable": "بوٹ شروع نہ ہو سکا۔ بند کرنے پر مجبور.",
-  "system-monitor.gpu.unavailable": "کوئی بھی ایم پی ایچ000 موٹرز دستیاب نہیں ہیں۔ چیکبپ ایس پی ایچ001 یو آر ایل کی حمایت، فراہم کرنے والی لائبریریز اور ڈیوائس رسائی."
+  "system-monitor.gpu.unavailable": "GPU کا کوئی ڈیٹا دستیاب نہیں۔ btop میں GPU کی معاونت، فراہم کنندہ لائبریریاں اور ڈیوائس تک رسائی چیک کریں۔"
 }

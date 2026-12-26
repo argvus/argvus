@@ -133,7 +133,7 @@
   "state.off": "OFF",
   "weather.location.auto": "Automatic (by IP)",
   "weather.location.title": "موقع الطقس",
-  "weather.location.prompt": "Type a city, for example: London, UK",
+  "weather.location.prompt": "اكتب اسم مدينة، مثل: London, UK",
   "weather.location.too_long": "موقع الطقس طويل جداً.",
   "weather.notification.title": "الطقس",
   "weather.notification.auto": "Automatic (IP)",

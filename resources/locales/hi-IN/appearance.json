@@ -54,7 +54,7 @@
   "theme.borders_failed": "फिर से लागू नहीं किया जा सकता है सीमाओं के लिए ओवरराइड {theme}।.",
   "theme.wallpaper_prepare_failed": "{theme} के लिए वॉलपेपर तैयार नहीं कर सका।.",
   "layout_mode.select": "चुनें",
-  "layout_mode.usage": "उपयोग: लेआउट-मोड-स्विच <sticky-spaced>",
+  "layout_mode.usage": "उपयोग: layout-mode-switch <sticky|spaced>",
   "wallpaper.notification.title": "वॉलपेपर",
   "wallpaper.notification.message": "बदलना:\n{name}",
   "brightness.night_light_on": "नाइट लाइट: ऑन ({temperature} K) - टॉगल",

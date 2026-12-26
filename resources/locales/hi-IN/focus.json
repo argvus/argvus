@@ -79,10 +79,10 @@
   "a11y.extend": "{minutes} मिनट जोड़ें",
   "a11y.ring": "सत्र प्रगति",
   "hint.shortcuts": "Space start/pause · Ctrl+, सेटिंग्स · Ctrl+H इतिहास · Ctrl+W छिपाएँ",
-  "taskbar.idle": "ARGVUS Focus (click to open)",
+  "taskbar.idle": "ARGVUS Focus (खोलने के लिए क्लिक करें)",
   "taskbar.focus": "फोकस",
   "taskbar.short_break": "लघु ब्रेक",
   "taskbar.long_break": "लंबे ब्रेक",
   "taskbar.paused": "दलदल",
-  "taskbar.awaiting": "ARGVUS Focus: the next phase is waiting"
+  "taskbar.awaiting": "ARGVUS Focus: अगला चरण प्रतीक्षा में है"
 }

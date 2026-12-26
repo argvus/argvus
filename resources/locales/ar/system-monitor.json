@@ -2,7 +2,7 @@
   "system-monitor.title.cpu": "CPU",
   "system-monitor.title.memory": "رصد الذاكرة",
   "system-monitor.title.gpu": "GPU",
-  "system-monitor.help.gpu": "Show GPU panels only (up to six GPUs)",
+  "system-monitor.help.gpu": "عرض لوحات GPU فقط (حتى ست وحدات GPU)",
   "system-monitor.title.overview": "رصد النظام",
   "system-monitor.live": "LIVE",
   "system-monitor.footer.close": "Esc close",

@@ -13,7 +13,7 @@
   "not_directory": "এটি একটি ডিরেক্টরি নয়",
   "inaccessible": "ডিরেক্টরি নির্মাণ করতে ব্যর্থ",
   "unreadable": "ডিরেক্টরি পড়া সম্ভব হয়নি",
-  "missing_ncdu": "ঠিক আছে।",
+  "missing_ncdu": "ncdu চালু করা যায়নি; ncdu 2.9.2 বা নতুন সংস্করণ ইনস্টল করুন",
   "child_exited": "বন্ধ হয়ে গেছে।",
   "missing_kitty": "Pic000} শুরু করা যাচ্ছে না; pickint প্যাকেজ ইনস্টল করুন",
   "kitty_exited": "বন্ধ হয়ে গেছে।",

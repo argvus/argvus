@@ -1,5 +1,5 @@
 {
-  "spaces.invalid_value_position": "Invalid değeri: {value} (en üst veya alt)",
+  "spaces.invalid_value_position": "Geçersiz değer: {value} (top|bottom kullanın)",
   "spaces.invalid_key": "Invalid key: {key}",
   "spaces.invalid_value": "Invalid değeri: {value}",
   "spaces.value_exceeds_maximum": "Değer {value} maksimum {maximum}.",
@@ -7,7 +7,7 @@
   "spaces.missing_key_value": "Eksik anahtar /değer",
   "spaces.usage": "Kullanım: Uzaylar-switch.sh [--status|--defaults|--get |--set  |--set-persist  |--reset [key]--apply-static|--apply]",
   "borders.invalid_key": "Invalid key: {key}",
-  "borders.invalid_rounded": "Invalid Rounded value: {value} (use 0|1)",
+  "borders.invalid_rounded": "Geçersiz Rounded değeri: {value} (0|1 kullanın)",
   "borders.invalid_rounding": "Invalid Rounding değeri: {value}",
   "borders.rounding_range": "Rounding {minimum} ve {maximum}.",
   "borders.invalid_thickness": "Invalid Kalınlık değeri: {value}",

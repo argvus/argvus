@@ -1,7 +1,7 @@
 {
-  "cli.usage": "Pemakaian: {command} [status 124; toggle = 124; aktifkan Python 124; non-aktifkan pengandar 144; status wifi = 124; wifi toggle = 124; wifi memungkinkan fungsi Gib124; wifi menonaktifkan]",
-  "bluetooth_usage": "Penggunaan: {command} [status 174; tersedia 124; taskbar 14; aktifkan 124; non-aktifkan NG 124; toggle 126; manager]",
-  "message.available_no": "[PH000] tidak tersedia",
+  "cli.usage": "Penggunaan: {command} [status|toggle|enable|disable|manager|wifi status|wifi toggle|wifi enable|wifi disable]",
+  "bluetooth_usage": "Penggunaan: {command} [status|available|taskbar|enable|disable|toggle|manager]",
+  "message.available_no": "NetworkManager tidak tersedia",
   "message.connected": "Terhubung",
   "message.disconnected": "Terputus",
   "message.limited": "Koneksi terbatas",

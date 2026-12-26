@@ -3,7 +3,7 @@
   "class_requires_value": "--class membutuhkan sebuah nilai",
   "font_profile_requires_value": "--font-profile membutuhkan sebuah nilai",
   "unsupported_font_profile": "Profil fonta tidak didukung: {profile}",
-  "kitty_not_installed": "[PH000] belum terpasang",
+  "kitty_not_installed": "Kitty belum terpasang",
   "config_not_found": "konfigurasi tidak ditemukan dibawah {path}",
   "tui_config_not_found": "Konfigurasi tidak ditemukan di bawah {path}",
   "cache_create_failed": "Tidak dapat membuat singgahan waktu jalan {path}",

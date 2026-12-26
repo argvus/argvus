@@ -54,7 +54,7 @@
   "theme.borders_failed": "Não foi possível reaplicar a sobreposição das bordas para {theme}.",
   "theme.wallpaper_prepare_failed": "Não foi possível preparar o papel de parede para {theme}.",
   "layout_mode.select": "Modo de seleção",
-  "layout_mode.usage": "Uso: layout-modo-switch <sticky' spaced>",
+  "layout_mode.usage": "Utilização: layout-mode-switch <sticky|spaced>",
   "wallpaper.notification.title": "Papel de parede",
   "wallpaper.notification.message": "Alterado para:\n{name}",
   "brightness.night_light_on": "Luz Noturna: ligada ({temperature} K) — comutar",

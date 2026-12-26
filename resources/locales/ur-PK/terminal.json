@@ -1,5 +1,5 @@
 {
-  "usage": "استعمال:\n argvus-terminal [تلفظ]\n argvus-terminal --apply )\n argvus-terminal --print-config )\n argvus-terminal --print-tui-config )\n\nاختیارات:\n --class &یہ جگہ Kitty ونڈو کلاس.\n --font-profile محمد علی مکی makki.ma@gmail.com اردو کوڈر لینکس فورم www.urducoder.com\n --tui استعمال کريں ARGVUS TUI Kitty پرو فا ئل\n - ^ ا ب ایس این اے سی آرک آئی ڈی: کمانڈ ميں کام کريں Kitty. .",
+  "usage": "Usage:\n  argvus-terminal [kitty options]\n  argvus-terminal --apply [theme]\n  argvus-terminal --print-config [theme]\n  argvus-terminal --print-tui-config [theme]\n\nOptions:\n  --class <class>              Set the Kitty window class.\n  --font-profile <profile>     terminal or apps.\n  --tui                        Use the ARGVUS TUI Kitty profile.\n  -e <command> [args...]       Execute a command in Kitty.",
   "class_requires_value": "--class قیمت درکار",
   "font_profile_requires_value": "--font-profile قیمت درکار",
   "unsupported_font_profile": "بغیر-نام کے آئی ڈی: {profile}",
