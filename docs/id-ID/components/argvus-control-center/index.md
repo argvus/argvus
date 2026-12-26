@@ -94,7 +94,7 @@ Taskbar mengonfigurasi posisi panel, jarak di sekelilingnya dan jendelanya, ting
 
 **Tinggi** memilih 24 (default), 28, 32 atau 36 piksel. **Border** memiliki tombol **Enable** dan **Thickness** 1 hingga 3 piksel, dengan 1 sebagai default. Dengan tidak adanya pembatas, jendela taskbar, grup kanan, dan pemutar MPRIS tidak memiliki pembatas. Perubahan ini masih dalam bentuk draf hingga **Terapkan** dipilih. Ketinggian dan batas yang diterapkan dipertahankan saat tema berubah; sampai diterapkan, temalah yang menentukannya.
 
-Halaman **Ikon** akan membuka **Modul opsional**, **Presentasi ruang kerja**, **Peluncur** dan **Utilitas**. Modul opsional dapat ditampilkan atau disembunyikan satu per satu: pemutar audio, Fokus, peluncur, jaringan, profil daya, tata letak keyboard, memori, CPU dan pembacaan suhu, tanggal, jam, baterai, baki sistem, notifikasi, perangkat yang dapat dilepas, rekaman, Bluetooth, input/output audio, dan tetap terjaga. Ruang kerja tetap tersedia dan dapat menampilkan namanya (default) atau ikon aplikasi. Judul jendela terfokus, Pengaturan, dan tindakan Daya selalu tersedia. Visibilitas peluncur dikontrol dalam modul Opsional; submenunya mengubah ikon khusus. Perubahan diterapkan setelah **Terapkan**, yang memulai ulang bilah tugas.
+Halaman **Ikon** akan membuka **Modul opsional**, **Presentasi ruang kerja**, **Peluncur** dan **Utilitas**. Modul opsional dapat ditampilkan atau disembunyikan satu per satu: pemutar audio, Fokus, peluncur, jaringan, profil daya, tata letak keyboard, memori, CPU dan pembacaan suhu, tanggal, jam, baterai, baki sistem, notifikasi, perangkat yang dapat dilepas, rekaman, Bluetooth, input/output audio, dan tetap terjaga, serta ARGVUS Wellness (hanya jika paket opsional `argvus-wellness` terpasang). Ruang kerja tetap tersedia dan dapat menampilkan namanya (default) atau ikon aplikasi. Judul jendela terfokus, Pengaturan, dan tindakan Daya selalu tersedia. Visibilitas peluncur dikontrol dalam modul Opsional; submenunya mengubah ikon khusus. Perubahan diterapkan setelah **Terapkan**, yang memulai ulang bilah tugas.
 
 ### Panel Kontrol
 
@@ -756,6 +756,7 @@ Beralih antara GTK dan TUI langsung dari daftar.
 - Control Center → Penampilan → Gaya Aplikasi → Antarmuka aplikasi → **ARGVUS Connect** · GTK / TUI · `argvus control-center appearance connect` (hanya tercantum saat paket mandiri `argvus-connect` terpasang)
 - Control Center → Penampilan → Gaya Aplikasi → Antarmuka aplikasi → **ARGVUS Firewall** · GTK / TUI · `argvus control-center appearance firewall`
 - Control Center → Penampilan → Gaya Aplikasi → Antarmuka aplikasi → **ARGVUS Wellness** · GTK (bawaan) / TUI · `argvus control-center appearance wellness` (hanya tercantum saat paket mandiri `argvus-wellness` terpasang)
+- Control Center → Penampilan → Bilah Tugas → Ikon → Modul opsional → **ARGVUS Wellness** · `/taskbar/icons/wellness_enabled` = `false` (hanya tercantum saat paket mandiri `argvus-wellness` terpasang)
 - Control Center → Penampilan → Gaya Aplikasi → Antarmuka aplikasi → **ARGVUS Wallpapers** · TUI (Default) / GTK · `argvus control-center appearance wallpapers-app`
 
 ## Antarmuka aplikasi

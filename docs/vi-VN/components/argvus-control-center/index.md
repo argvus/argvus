@@ -94,7 +94,7 @@ Thanh tác vụ định cấu hình vị trí của bảng điều khiển, kho�
 
 **Chiều cao** chọn 24 (mặc định), 28, 32 hoặc 36 pixel. **Biên giới** có công tắc **Bật** và **Độ dày** từ 1 đến 3 pixel, với 1 làm mặc định. Khi tắt viền, cửa sổ thanh tác vụ, nhóm bên phải và trình phát MPRIS không có viền. Những thay đổi này là bản nháp cho đến khi **Áp dụng** được chọn. Chiều cao và đường viền được áp dụng sẽ được giữ nguyên khi chủ đề thay đổi; cho đến khi chúng được áp dụng, chủ đề sẽ quyết định chúng.
 
-Trang **Biểu tượng** mở ra **Các mô-đun tùy chọn**, **Bản trình bày không gian làm việc**, **Trình khởi chạy** và **Tiện ích**. Các mô-đun tùy chọn có thể được hiển thị hoặc ẩn riêng lẻ: trình phát âm thanh, Tiêu điểm, trình khởi chạy, mạng, cấu hình nguồn, bố trí bàn phím, bộ nhớ, CPU và nhiệt độ, ngày, đồng hồ, pin, khay hệ thống, thông báo, thiết bị di động, ghi âm, Bluetooth, đầu vào/đầu ra âm thanh và luôn thức. Không gian làm việc vẫn khả dụng và có thể hiển thị tên của chúng (mặc định) hoặc biểu tượng ứng dụng. Tiêu đề cửa sổ tập trung, Cài đặt và tác vụ Nguồn luôn có sẵn. Khả năng hiển thị của trình khởi chạy được kiểm soát trong các mô-đun Tùy chọn; menu con của nó thay đổi biểu tượng tùy chỉnh. Các thay đổi có hiệu lực sau khi **Áp dụng**, thao tác này sẽ khởi động lại thanh tác vụ.
+Trang **Biểu tượng** mở ra **Các mô-đun tùy chọn**, **Bản trình bày không gian làm việc**, **Trình khởi chạy** và **Tiện ích**. Các mô-đun tùy chọn có thể được hiển thị hoặc ẩn riêng lẻ: trình phát âm thanh, Tiêu điểm, trình khởi chạy, mạng, cấu hình nguồn, bố trí bàn phím, bộ nhớ, CPU và nhiệt độ, ngày, đồng hồ, pin, khay hệ thống, thông báo, thiết bị di động, ghi âm, Bluetooth, đầu vào/đầu ra âm thanh, luôn thức và ARGVUS Wellness (chỉ khi đã cài gói tùy chọn `argvus-wellness`). Không gian làm việc vẫn khả dụng và có thể hiển thị tên của chúng (mặc định) hoặc biểu tượng ứng dụng. Tiêu đề cửa sổ tập trung, Cài đặt và tác vụ Nguồn luôn có sẵn. Khả năng hiển thị của trình khởi chạy được kiểm soát trong các mô-đun Tùy chọn; menu con của nó thay đổi biểu tượng tùy chỉnh. Các thay đổi có hiệu lực sau khi **Áp dụng**, thao tác này sẽ khởi động lại thanh tác vụ.
 
 ### Bảng điều khiển
 
@@ -756,6 +756,7 @@ Chuyển giữa GTK và TUI ngay trong danh sách.
 - Control Center → Diện mạo → Kiểu ứng dụng → Giao diện ứng dụng → **ARGVUS Connect** · GTK / TUI · `argvus control-center appearance connect` (chỉ hiển thị khi gói độc lập `argvus-connect` đã được cài đặt)
 - Control Center → Diện mạo → Kiểu ứng dụng → Giao diện ứng dụng → **ARGVUS Firewall** · GTK / TUI · `argvus control-center appearance firewall`
 - Control Center → Diện mạo → Kiểu ứng dụng → Giao diện ứng dụng → **ARGVUS Wellness** · GTK (mặc định) / TUI · `argvus control-center appearance wellness` (chỉ hiển thị khi gói độc lập `argvus-wellness` đã được cài đặt)
+- Control Center → Diện mạo → Thanh tác vụ → Biểu tượng → Mô- đun tùy chọn → **ARGVUS Wellness** · `/taskbar/icons/wellness_enabled` = `false` (chỉ hiển thị khi gói tùy chọn `argvus-wellness` đã được cài đặt)
 - Control Center → Diện mạo → Kiểu ứng dụng → Giao diện ứng dụng → **ARGVUS Wallpapers** · TUI (Mặc định) / GTK · `argvus control-center appearance wallpapers-app`
 
 ## Giao diện ứng dụng

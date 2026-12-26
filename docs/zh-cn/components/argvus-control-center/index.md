@@ -96,7 +96,7 @@ About 使用相同的屏幕框架：导航路径和快捷键、分隔线之上�
 
 **高度** 可以选择 24（默认）、28、32 或 36 像素。**边框** 有一个 **启用** 开关和一个 1 到 3 像素的 **厚度**，默认是 1。关闭边框时，任务栏窗口、右侧组和 MPRIS 播放器没有边框。这些更改在选择 **应用** 之前都是草稿。应用后，高度和边框将在更换主题时保留；在应用之前，主题会决定它们。
 
-**图标** 页面打开 **可选模块**、**工作区展示**、**启动器** 和 **实用工具**。可选模块可以单独显示或隐藏：音频播放器、专注模式、启动器、网络、电源配置文件、键盘布局、内存、CPU 和温度读数、日期、时钟、电池、系统托盘、通知、可移动设备、录音、蓝牙、音频输入/输出以及保持唤醒。工作区始终可用，并且可以显示其名称（默认）或应用程序图标。焦点窗口标题、设置和电源操作始终可用。启动器的可见性由可选模块控制；其子菜单可以更改自定义图标。更改在点击 **应用** 后生效，这会重新启动任务栏。
+**图标** 页面打开 **可选模块**、**工作区展示**、**启动器** 和 **实用工具**。可选模块可以单独显示或隐藏：音频播放器、专注模式、启动器、网络、电源配置文件、键盘布局、内存、CPU 和温度读数、日期、时钟、电池、系统托盘、通知、可移动设备、录音、蓝牙、音频输入/输出以及保持唤醒、ARGVUS Wellness（仅在安装了可选包 `argvus-wellness` 时）。工作区始终可用，并且可以显示其名称（默认）或应用程序图标。焦点窗口标题、设置和电源操作始终可用。启动器的可见性由可选模块控制；其子菜单可以更改自定义图标。更改在点击 **应用** 后生效，这会重新启动任务栏。
 
 ### 控制面板
 
@@ -678,6 +678,7 @@ Quickshell: `launcher/Theme.qml`
 - Control Center → 外观 → 应用风格 → 应用程序界面 → **ARGVUS Connect** · GTK / TUI · `argvus control-center appearance connect` （仅在安装了独立包 `argvus-connect` 时显示）
 - Control Center → 外观 → 应用风格 → 应用程序界面 → **ARGVUS Firewall** · GTK / TUI · `argvus control-center appearance firewall`
 - Control Center → 外观 → 应用风格 → 应用程序界面 → **ARGVUS Wellness** · GTK（默认） / TUI · `argvus control-center appearance wellness` （仅在安装了独立包 `argvus-wellness` 时显示）
+- Control Center → 外观 → 任务栏 → 图标 → 可选模块 → **ARGVUS Wellness** · `/taskbar/icons/wellness_enabled` = `false`（仅在安装了独立包 `argvus-wellness` 时显示）
 - Control Center → 外观 → 应用风格 → 应用程序界面 → **ARGVUS Wallpapers** · TUI（默认） / GTK · `argvus control-center appearance wallpapers-app`
 
 ## 应用程序界面

@@ -95,7 +95,7 @@ Taskbar configures the panel's position, the spacing around it and its windows, 
 
 **Height** chooses 24 (the default), 28, 32 or 36 pixels. **Border** has an **Enable** switch and a **Thickness** of 1 to 3 pixels, with 1 as the default. With the border off, the taskbar window, the right group and the MPRIS player have no border. These changes are a draft until **Apply** is selected. The applied height and border are kept when the theme changes; until they are applied, the theme decides them.
 
-The **Icons** page opens **Optional modules**, **Workspace presentation**, **Launcher** and **Utilities**. Optional modules can be shown or hidden individually: audio player, Focus, launcher, network, power profile, keyboard layout, memory, CPU and temperature readings, date, clock, battery, system tray, notifications, removable devices, recording, Bluetooth, audio input/output and keep-awake. Workspaces remain available and can show their names (the default) or application icons. The focused-window title, Settings and Power actions are always available. Launcher visibility is controlled in Optional modules; its submenu changes the custom icon. Changes take effect after **Apply**, which restarts the taskbar.
+The **Icons** page opens **Optional modules**, **Workspace presentation**, **Launcher** and **Utilities**. Optional modules can be shown or hidden individually: audio player, Focus, launcher, network, power profile, keyboard layout, memory, CPU and temperature readings, date, clock, battery, system tray, notifications, removable devices, recording, Bluetooth, audio input/output, keep-awake and ARGVUS Wellness (only when the optional `argvus-wellness` package is installed). Workspaces remain available and can show their names (the default) or application icons. The focused-window title, Settings and Power actions are always available. Launcher visibility is controlled in Optional modules; its submenu changes the custom icon. Changes take effect after **Apply**, which restarts the taskbar.
 
 ### Control Panel
 
@@ -788,6 +788,7 @@ Switch between GTK and TUI directly in the list.
 - Control Center → Appearance → Application Style → Application Interfaces → **ARGVUS Connect** · GTK / TUI · `argvus control-center appearance connect` (listed only when the independent `argvus-connect` package is installed)
 - Control Center → Appearance → Application Style → Application Interfaces → **ARGVUS Firewall** · GTK / TUI · `argvus control-center appearance firewall`
 - Control Center → Appearance → Application Style → Application Interfaces → **ARGVUS Wellness** · GTK (Default) / TUI · `argvus control-center appearance wellness` (listed only when the independent `argvus-wellness` package is installed)
+- Control Center → Appearance → Taskbar → Icons → Optional modules → **ARGVUS Wellness** · `/taskbar/icons/wellness_enabled` = `false` (listed only when the independent `argvus-wellness` package is installed)
 - Control Center → Appearance → Application Style → Application Interfaces → **ARGVUS Wallpapers** · TUI (Default) / GTK · `argvus control-center appearance wallpapers-app`
 
 ## Application Interfaces

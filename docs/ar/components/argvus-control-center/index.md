@@ -765,6 +765,7 @@ Quickshell: `launcher/Theme.qml`
 - Control Center → الإفادات → نموذج التطبيق → واجهات التطبيقات → **ARGVUS Connect** · GTK / TUI · `argvus control-center appearance connect` (تظهر فقط عند تثبيت الحزمة المستقلة `argvus-connect`)
 - Control Center → الإفادات → نموذج التطبيق → واجهات التطبيقات → **ARGVUS Firewall** · GTK / TUI · `argvus control-center appearance firewall`
 - Control Center → الإفادات → نموذج التطبيق → واجهات التطبيقات → **ARGVUS Wellness** · GTK (افتراضي) / TUI · `argvus control-center appearance wellness` (تظهر فقط عند تثبيت الحزمة المستقلة `argvus-wellness`)
+- Control Center → Appearance → Taskbar → Icons → Optional modules → **ARGVUS Wellness** · `/taskbar/icons/wellness_enabled` = `false` (تظهر فقط عند تثبيت الحزمة الاختيارية `argvus-wellness`)
 - Control Center → الإفادات → نموذج التطبيق → واجهات التطبيقات → **ARGVUS Wallpapers** · TUI (افتراضي) / GTK · `argvus control-center appearance wallpapers-app`
 
 ## واجهات التطبيقات
