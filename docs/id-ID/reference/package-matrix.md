@@ -26,7 +26,7 @@ description: tanggung jawab paket ARGVUS.
 | `argvus-todo` | Opsional. ARGVUS TODO adalah proyek independen; `argvus todo` menjalankannya. |
 | `argvus-backup` | Opsional. ARGVUS Backup adalah proyek independen; `argvus backup` menjalankannya. |
 | `argvus-wellness` | Opsional. ARGVUS Wellness adalah proyek independen; `argvus wellness` menjalankannya. |
-| `argvus-viewer` | Opsional. ARGVUS Viewer adalah proyek independen; `argvus viewer` menjalankannya. |
+| `argvus-viewer` | Dependensi dari `argvus`. ARGVUS Viewer adalah proyek independen; `argvus viewer` menjalankannya, dan aplikasi ini adalah penampil bawaan untuk gambar dan dokumen PDF. |
 
 ## Paket yang diganti
 

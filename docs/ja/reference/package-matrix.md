@@ -26,7 +26,7 @@ description: ARGVUSパッケージの責任。
 | `argvus-todo` | オプション。ARGVUS TODOは独立したプロジェクトです。`argvus todo`で起動します。 |
 | `argvus-backup` | オプション。ARGVUS Backupは独立したプロジェクトです。`argvus backup`で起動します。 |
 | `argvus-wellness` | オプション。ARGVUS Wellnessは独立したプロジェクトです。`argvus wellness`で起動します。 |
-| `argvus-viewer` | オプション。ARGVUS Viewerは独立したプロジェクトです。`argvus viewer`で起動します。 |
+| `argvus-viewer` | `argvus` の依存関係です。ARGVUS Viewer は独立したプロジェクトです。`argvus viewer` で起動し、画像と PDF 文書の既定のビューアーです。 |
 
 ## 置き換えられたパッケージ
 

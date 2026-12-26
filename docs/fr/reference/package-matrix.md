@@ -26,7 +26,7 @@ description: Responsabilités du paquet ARGVUS.
 | `argvus-todo` | Optionnel. ARGVUS TODO est un projet indépendant ; `argvus todo` le lance. |
 | `argvus-backup` | Optionnel. ARGVUS Backup est un projet indépendant ; `argvus backup` le lance. |
 | `argvus-wellness` | Optionnel. ARGVUS Wellness est un projet indépendant ; `argvus wellness` le lance. |
-| `argvus-viewer` | Optionnel. ARGVUS Viewer est un projet indépendant ; `argvus viewer` le lance. |
+| `argvus-viewer` | Dépendance de `argvus`. ARGVUS Viewer est un projet indépendant ; `argvus viewer` le lance, et il est la visionneuse par défaut des images et des documents PDF. |
 
 ## Paquets remplacés
 

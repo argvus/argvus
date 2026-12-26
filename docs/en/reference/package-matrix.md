@@ -26,7 +26,7 @@ description: ARGVUS package responsibilities.
 | `argvus-todo` | Optional. ARGVUS TODO is an independent project; `argvus todo` starts it. |
 | `argvus-backup` | Optional. ARGVUS Backup is an independent project; `argvus backup` starts it. |
 | `argvus-wellness` | Optional. ARGVUS Wellness is an independent project; `argvus wellness` starts it. |
-| `argvus-viewer` | Optional. ARGVUS Viewer is an independent project; `argvus viewer` starts it. |
+| `argvus-viewer` | Dependency of `argvus`. ARGVUS Viewer is an independent project; `argvus viewer` starts it, and it is the default viewer of images and PDF documents. |
 
 ## Replaced packages
 

@@ -26,7 +26,7 @@ description: ARGVUS پیکیج کی ذمہ داریاں۔
 | `argvus-todo` | اختیاری۔ ARGVUS TODO ایک آزاد منصوبہ ہے؛ `argvus todo` اسے شروع کرتا ہے۔ |
 | `argvus-backup` | اختیاری۔ ARGVUS Backup ایک آزاد منصوبہ ہے؛ `argvus backup` اسے شروع کرتا ہے۔ |
 | `argvus-wellness` | اختیاری۔ ARGVUS Wellness ایک آزاد منصوبہ ہے؛ `argvus wellness` اسے شروع کرتا ہے۔ |
-| `argvus-viewer` | اختیاری۔ ARGVUS Viewer ایک آزاد منصوبہ ہے؛ `argvus viewer` اسے شروع کرتا ہے۔ |
+| `argvus-viewer` | `argvus` کا انحصار۔ ARGVUS Viewer ایک آزاد منصوبہ ہے؛ `argvus viewer` اسے شروع کرتا ہے، اور یہ امیجز اور PDF دستاویزات کا ڈیفالٹ ویور ہے۔ |
 
 ## بدلے گئے پیکیجز
 

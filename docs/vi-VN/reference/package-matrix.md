@@ -26,7 +26,7 @@ description: Trách nhiệm của gói ARGVUS.
 | `argvus-todo` | Không bắt buộc. ARGVUS TODO là một dự án độc lập; `argvus todo` khởi chạy dự án này. |
 | `argvus-backup` | Không bắt buộc. ARGVUS Backup là một dự án độc lập; `argvus backup` khởi chạy dự án này. |
 | `argvus-wellness` | Không bắt buộc. ARGVUS Wellness là một dự án độc lập; `argvus wellness` khởi chạy dự án này. |
-| `argvus-viewer` | Không bắt buộc. ARGVUS Viewer là một dự án độc lập; `argvus viewer` khởi chạy dự án này. |
+| `argvus-viewer` | Phụ thuộc của `argvus`. ARGVUS Viewer là một dự án độc lập; `argvus viewer` khởi chạy dự án này, và đây là trình xem mặc định cho hình ảnh và tài liệu PDF. |
 
 ## Gói thay thế
 

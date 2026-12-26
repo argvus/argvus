@@ -116,7 +116,7 @@ Ukuran font bilah tugas langsung diterapkan. Nilai 13 mempertahankan ukuran dasa
 
 ### Aplikasi bawaan
 
-Aplikasi default memilih program yang diinstal untuk peran seperti terminal, pengelola file, editor teks, editor terminal, browser, penampil gambar, penampil PDF, pemutar video, pemutar audio, alat arsip, dan peluncur. Pilihan disimpan oleh ARGVUS dan dapat memperbarui asosiasi XDG standar. Manajer file TUI menggunakan editor terminal yang dipilih saat membuka file teks; editor teks grafis tetap menjadi default untuk asosiasi file desktop. Jika paket opsional `argvus-viewer` terpasang, **ARGVUS Viewer** ditawarkan sebagai penampil gambar dan penampil PDF; aplikasi ini tidak otomatis menjadi default.
+Aplikasi default memilih program yang diinstal untuk peran seperti terminal, pengelola file, editor teks, editor terminal, browser, penampil gambar, penampil PDF, pemutar video, pemutar audio, alat arsip, dan peluncur. Pilihan disimpan oleh ARGVUS dan dapat memperbarui asosiasi XDG standar. Manajer file TUI menggunakan editor terminal yang dipilih saat membuka file teks; editor teks grafis tetap menjadi default untuk asosiasi file desktop. **ARGVUS Viewer** adalah penampil gambar dan penampil PDF bawaan. Aplikasi ini dipasang bersama `argvus`. Pilihan bawaan yang sudah disimpan sebelumnya tetap dipertahankan; **Kembalikan ke Bawaan** memilihnya.
 
 ### Cuplikan
 

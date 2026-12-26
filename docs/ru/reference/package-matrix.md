@@ -26,7 +26,7 @@ description: Обязанности пакета ARGVUS.
 | `argvus-todo` | Дополнительно. ARGVUS TODO — независимый проект; `argvus todo` его запускает. |
 | `argvus-backup` | Дополнительно. ARGVUS Backup — независимый проект; `argvus backup` его запускает. |
 | `argvus-wellness` | Дополнительно. ARGVUS Wellness — независимый проект; `argvus wellness` его запускает. |
-| `argvus-viewer` | Дополнительно. ARGVUS Viewer — независимый проект; `argvus viewer` его запускает. |
+| `argvus-viewer` | Зависимость `argvus`. ARGVUS Viewer — независимый проект; `argvus viewer` его запускает, и он является просмотрщиком изображений и PDF-документов по умолчанию. |
 
 ## Заменённые пакеты
 

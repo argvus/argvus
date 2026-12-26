@@ -26,7 +26,7 @@ description: ARGVUS paketinin sorumlulukları.
 | `argvus-todo` | İsteğe bağlı. ARGVUS TODO bağımsız bir projedir; `argvus todo` onu başlatır. |
 | `argvus-backup` | İsteğe bağlı. ARGVUS Backup bağımsız bir projedir; `argvus backup` onu başlatır. |
 | `argvus-wellness` | İsteğe bağlı. ARGVUS Wellness bağımsız bir projedir; `argvus wellness` onu başlatır. |
-| `argvus-viewer` | İsteğe bağlı. ARGVUS Viewer bağımsız bir projedir; `argvus viewer` onu başlatır. |
+| `argvus-viewer` | `argvus` bağımlılığı. ARGVUS Viewer bağımsız bir projedir; `argvus viewer` onu başlatır ve resim ile PDF belgeleri için varsayılan görüntüleyicidir. |
 
 ## Değiştirilen paketler
 

@@ -119,7 +119,7 @@ La taille de police de la barre des tâches s’applique immédiatement. La vale
 
 Les applications par défaut sélectionnent les programmes installés pour des rôles tels que le terminal, le gestionnaire de fichiers, l'éditeur de texte, l'éditeur de terminal, le navigateur, le visualiseur d'images, le visualiseur de PDF, le lecteur vidéo, le lecteur audio, l'outil d'archives et le lanceur. La sélection est enregistrée par ARGVUS et peut mettre à jour les associations standard XDG. Les gestionnaires de fichiers TUI utilisent l'éditeur de terminal sélectionné lors de l'ouverture de fichiers texte ; les éditeurs de texte graphiques restent les applications par défaut pour les associations de fichiers sur le bureau.
 
-Lorsque le paquet optionnel `argvus-viewer` est installé, **ARGVUS Viewer** est proposé comme visionneuse d’images et de PDF. Il ne devient pas l’application par défaut tout seul.
+**ARGVUS Viewer** est la visionneuse d’images et la visionneuse PDF par défaut. Il est installé avec `argvus`. Les choix par défaut enregistrés auparavant sont conservés ; **Réinitialiser les paramètres par défaut** le sélectionne.
 
 ### Extraits
 

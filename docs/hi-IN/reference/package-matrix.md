@@ -26,7 +26,7 @@ description: ARGVUS पैकेज जिम्मेदारियाँ।
 | `argvus-todo` | वैकल्पिक। ARGVUS TODO एक स्वतंत्र परियोजना है; `argvus todo` इसे शुरू करता है। |
 | `argvus-backup` | वैकल्पिक। ARGVUS Backup एक स्वतंत्र परियोजना है; `argvus backup` इसे शुरू करता है। |
 | `argvus-wellness` | वैकल्पिक। ARGVUS Wellness एक स्वतंत्र परियोजना है; `argvus wellness` इसे शुरू करता है। |
-| `argvus-viewer` | वैकल्पिक। ARGVUS Viewer एक स्वतंत्र परियोजना है; `argvus viewer` इसे शुरू करता है। |
+| `argvus-viewer` | `argvus` की निर्भरता। ARGVUS Viewer एक स्वतंत्र परियोजना है; `argvus viewer` इसे शुरू करता है, और यह छवियों और PDF दस्तावेज़ों का डिफ़ॉल्ट दर्शक है। |
 
 ## बदले गए पैकेज
 

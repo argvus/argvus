@@ -24,7 +24,7 @@ description: مسؤوليات حزمة ARGVUS.
 | `argvus-todo` | خياري. ARGVUS TODO مشروع مستقل؛ يشغّله `argvus todo`. |
 | `argvus-backup` | خياري. ARGVUS Backup مشروع مستقل؛ يشغّله `argvus backup`. |
 | `argvus-wellness` | خياري. ARGVUS Wellness مشروع مستقل؛ يشغّله `argvus wellness`. |
-| `argvus-viewer` | خياري. ARGVUS Viewer مشروع مستقل؛ يشغّله `argvus viewer`. |
+| `argvus-viewer` | تبعية لـ `argvus`. ARGVUS Viewer مشروع مستقل؛ يشغّله `argvus viewer`، وهو العارض الافتراضي للصور ومستندات PDF. |
 
 ## الحزم المستبدلة`argvus` declares `replaces`, `conflicts` and `provides`     :ﺔﻤﻴﺘﻳ ﺕﺎﻔﻠﻤﻛ ﺎﻬﺗﺎﻔﻠﻣ ﻰﻘﺒﺗ ﻻ﻿ﻭ ﺎﻬﻠﻳﺰﺗ ﺔﻴﻗﺮﺘﻟﺍ ﻥﺈﻓ ﺍﺬﻟ ،ﺎﻬﺒﻋﻮﺘﺳﺍ ﻲﺘﻟﺍ ﻡﺰﺤﻠﻟ
 

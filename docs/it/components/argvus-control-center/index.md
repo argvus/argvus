@@ -119,7 +119,7 @@ La dimensione del carattere della barra delle applicazioni si applica subito. Il
 
 Le applicazioni predefinite selezionano i programmi installati per ruoli come terminale, file manager, editor di testo, editor da terminale, browser, visualizzatore di immagini, visualizzatore PDF, lettore video, lettore audio, strumento per archivi e launcher. La selezione viene salvata da ARGVUS e può aggiornare le associazioni XDG standard. I file manager TUI usano l'editor da terminale selezionato quando si aprono file di testo; gli editor di testo grafici rimangono predefiniti per le associazioni di file del desktop.
 
-Quando il pacchetto opzionale `argvus-viewer` è installato, **ARGVUS Viewer** viene proposto come visualizzatore di immagini e di PDF. Non diventa predefinito da solo.
+**ARGVUS Viewer** è il visualizzatore di immagini e PDF predefinito. Viene installato con `argvus`. Le impostazioni predefinite salvate in precedenza vengono mantenute; **Ripristina le impostazioni predefinite** lo seleziona.
 
 ### Snippet
 

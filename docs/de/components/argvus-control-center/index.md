@@ -117,7 +117,7 @@ Die Schriftgröße der Taskleiste wird sofort übernommen. Der Wert 13 erhält d
 
 ### Standardanwendungen
 
-Standardanwendungen wählen installierte Programme für Rollen wie Terminal, Dateimanager, Texteditor, Terminaleditor, Browser, Bildbetrachter, PDF-Betrachter, Videoplayer, Audioplayer, Archivwerkzeug und Launcher aus. Die Auswahl wird von ARGVUS gespeichert und kann die standardmäßigen XDG-Zuordnungen aktualisieren. TUI-Dateimanager verwenden den ausgewählten Terminaleditor beim Öffnen von Textdateien; grafische Texteditoren bleiben die Standardanwendung für Desktop-Dateizuordnungen. Wenn das optionale Paket `argvus-viewer` installiert ist, wird **ARGVUS Viewer** als Bildbetrachter und als PDF-Betrachter angeboten; es wird nicht von selbst zur Standardanwendung.
+Standardanwendungen wählen installierte Programme für Rollen wie Terminal, Dateimanager, Texteditor, Terminaleditor, Browser, Bildbetrachter, PDF-Betrachter, Videoplayer, Audioplayer, Archivwerkzeug und Launcher aus. Die Auswahl wird von ARGVUS gespeichert und kann die standardmäßigen XDG-Zuordnungen aktualisieren. TUI-Dateimanager verwenden den ausgewählten Terminaleditor beim Öffnen von Textdateien; grafische Texteditoren bleiben die Standardanwendung für Desktop-Dateizuordnungen. **ARGVUS Viewer** ist der Standard-Bildbetrachter und PDF-Betrachter. Er wird mit `argvus` installiert. Zuvor gespeicherte Standardanwendungen bleiben erhalten; **Standardeinstellungen zurücksetzen** wählt ihn aus.
 
 ### Ausschnitte
 
