@@ -1,4 +1,5 @@
 //! Themed layout for keyboard-driven desktop pickers.
+use crate::text::display_width;
 use argvus_theme::Theme;
 use ratatui::{
   Frame,
@@ -60,6 +61,29 @@ pub fn layout_in(
   controls_height: u16,
   too_small: &str,
 ) -> Option<PickerLayout> {
+  let footer_height = if area.height >= 16 { 3 } else { 2 };
+  layout_with_footer(
+    frame,
+    area,
+    theme,
+    title,
+    controls_height,
+    footer_height,
+    too_small,
+  )
+}
+
+/// Like [`layout_in`], with a footer of `footer_height` rows. See
+/// [`spaced_footer_height`].
+pub fn layout_with_footer(
+  frame: &mut Frame,
+  area: Rect,
+  theme: &Theme,
+  title: &str,
+  controls_height: u16,
+  footer_height: u16,
+  too_small: &str,
+) -> Option<PickerLayout> {
   let base = Style::new().bg(theme.background).fg(theme.foreground);
   if area.width < 28 || area.height < 12 {
     frame.render_widget(
@@ -88,7 +112,7 @@ pub fn layout_in(
     Constraint::Length(breathing_row),
     Constraint::Min(3),
     Constraint::Length(breathing_row),
-    Constraint::Length(if area.height >= 16 { 3 } else { 2 }),
+    Constraint::Length(footer_height),
   ])
   .areas(inner);
   let title = title.strip_prefix("ARGVUS ").unwrap_or(title);
@@ -259,8 +283,100 @@ pub fn footer(frame: &mut Frame, area: Rect, theme: &Theme, actions: &[(&str, &s
   );
 }
 
+/// Columns between two key hints of a row.
+const HINT_GAP: u16 = 2;
+
+/// The place of every hint inside `width` columns: its row, column and width.
+/// A key and its label are never separated.
+fn place_hints(hints: &[(&str, &str)], width: u16) -> Vec<(u16, u16, u16)> {
+  let (mut row, mut column) = (0, 0_u16);
+  hints
+    .iter()
+    .map(|(key, label)| {
+      let label_width = match display_width(label) {
+        0 => 0,
+        label => label + 1,
+      };
+      let hint = u16::try_from(display_width(key) + 2 + label_width).unwrap_or(u16::MAX);
+      if column > 0 && column.saturating_add(hint) > width {
+        row += 1;
+        column = 0;
+      }
+      let place = (row, column, hint);
+      column = column.saturating_add(hint).saturating_add(HINT_GAP);
+      place
+    })
+    .collect()
+}
+
+/// Rows that [`spaced_footer`] needs for `hints` in `width` columns.
+pub fn spaced_footer_height(hints: &[(&str, &str)], width: u16) -> u16 {
+  let last = place_hints(hints, width).last().map_or(0, |(row, ..)| *row);
+  last * 2 + 1
+}
+
+/// Key hints like [`footer`], with an empty row between two rows: without it
+/// the backgrounds of the keys touch. A short `area` drops the empty rows.
+/// Returns where each hint is, for the mouse; a hint without room has no area.
+pub fn spaced_footer(
+  frame: &mut Frame,
+  area: Rect,
+  theme: &Theme,
+  hints: &[(&str, &str)],
+) -> Vec<Rect> {
+  let muted = Style::new().fg(theme.muted);
+  let keycap = Style::new().fg(theme.accent).bg(theme.surface).bold();
+  let step = if spaced_footer_height(hints, area.width) <= area.height {
+    2
+  } else {
+    1
+  };
+  let places = place_hints(hints, area.width);
+  hints
+    .iter()
+    .zip(places)
+    .map(|((key, label), (row, column, width))| {
+      let place = Rect::new(
+        area.x.saturating_add(column),
+        area.y.saturating_add(row * step),
+        width,
+        1,
+      )
+      .intersection(area);
+      let mut spans = vec![Span::styled(format!(" {key} "), keycap)];
+      if !label.is_empty() {
+        spans.push(Span::styled(format!(" {label}"), muted));
+      }
+      frame.render_widget(Line::from(spans), place);
+      place
+    })
+    .collect()
+}
+
 #[cfg(test)]
 mod tests {
+  #[test]
+  fn spaced_footer_separates_its_rows_and_keeps_hints_whole() {
+    let theme = argvus_theme::Theme::load_for_theme_name("argvus-dark");
+    let hints = [("Enter", "Open"), ("Del", "Trash"), ("Esc", "")];
+    // " Enter  Open" and " Del  Trash" take 12 and 11 columns.
+    assert_eq!(spaced_footer_height(&hints, 40), 1);
+    assert_eq!(spaced_footer_height(&hints, 20), 3);
+    for (height, second_row) in [(3, 2), (2, 1)] {
+      let mut terminal = Terminal::new(TestBackend::new(20, height)).unwrap();
+      let mut places = Vec::new();
+      terminal
+        .draw(|frame| places = spaced_footer(frame, frame.area(), &theme, &hints))
+        .unwrap();
+      assert_eq!(places[0], Rect::new(0, 0, 12, 1));
+      assert_eq!(places[1], Rect::new(0, second_row, 11, 1));
+      assert_eq!(places[2], Rect::new(13, second_row, 5, 1));
+      let buffer = terminal.backend().buffer();
+      assert_eq!(buffer[(0, second_row)].bg, theme.surface);
+      assert_eq!(buffer[(1, second_row)].symbol(), "D");
+    }
+  }
+
   #[test]
   fn floating_panel_fill_differs_from_the_background_by_one_step() {
     let mut theme = argvus_theme::Theme::load_for_theme_name("argvus-dark");
