@@ -27,8 +27,8 @@ fn config_default(category: Category) -> &'static str {
     Category::TextEditor => "mousepad",
     Category::TerminalEditor => "vim",
     Category::Browser => "firefox",
-    Category::ImageViewer => "imv",
-    Category::PdfViewer => "zathura",
+    Category::ImageViewer => "argvus-viewer",
+    Category::PdfViewer => "argvus-viewer",
     Category::VideoPlayer => "mpv",
     Category::AudioPlayer => "audacious",
     Category::Archive => "xarchiver",
@@ -466,7 +466,7 @@ mod tests {
     // replica override is NOT shown.
     fs::write(
       argvus.join("config/default_apps.json"),
-      r#"{"schema_version":1,"default_apps":{"terminal":"argvus-terminal","image_viewer":"imv","browser":"firefox"}}"#,
+      r#"{"schema_version":1,"default_apps":{"terminal":"argvus-terminal","image_viewer":"argvus-viewer","browser":"firefox"}}"#,
     )
     .unwrap();
     fs::write(argvus.join("defaults.json"), r#"{"browser":"chromium"}"#).unwrap();
@@ -489,7 +489,7 @@ mod tests {
     // Fully materialized map with only canonical values: nothing to change.
     fs::write(
       argvus.join("config/default_apps.json"),
-      r#"{"schema_version":1,"default_apps":{"terminal":"argvus-terminal","file_manager":"spf","text_editor":"mousepad","terminal_editor":"vim","browser":"firefox","image_viewer":"imv","pdf_viewer":"zathura","video_player":"mpv","audio_player":"audacious","archive":"xarchiver","launcher":"rofi"}}"#,
+      r#"{"schema_version":1,"default_apps":{"terminal":"argvus-terminal","file_manager":"spf","text_editor":"mousepad","terminal_editor":"vim","browser":"firefox","image_viewer":"argvus-viewer","pdf_viewer":"argvus-viewer","video_player":"mpv","audio_player":"audacious","archive":"xarchiver","launcher":"rofi"}}"#,
     )
     .unwrap();
     let state = AppState::load_in(&argvus);
