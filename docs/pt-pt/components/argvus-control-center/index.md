@@ -44,7 +44,7 @@ O ecrã inicial é um catálogo de destinos agrupados em seis cartões. Cada des
 * **Aparência** — personalize o desktop: Estilo do desktop (tema, modo de aparência, cor de destaque, wallpapers, ícones e fontes), Estilo das aplicações (transparência do terminal e do lançador), Taskbar, Painel de Controle e Widget Telemetry.
 * **Desktop e entrada** — configure seu espaço de trabalho: Hyprland (regras de janela, espaços de janela, animações, blur, bordas, sombra e a versão instalada), Displays, Teclado e atalhos e Rato e touchpad.
 * **Preferências** — definições pessoais e regionais: Idioma e região (o hub de idioma, fuso horário, formatos e layout do teclado), Data e hora, Aplicações padrão, Energia e Sessão.
-* **Hardware e conectividade** — dispositivos e conexões: Visão geral do hardware, Rede e Wi-Fi, Bluetooth, Áudio e Armazenamento.
+* **Hardware e conectividade** — dispositivos e conexões: Visão geral do hardware, Rede e Wi-Fi, Bluetooth, Áudio, Armazenamento e Impressoras.
 * **Administração do sistema** — gerencie o sistema operacional: Pacotes, Serviços, Boot, Nome do host, Utilizadores e grupos, Firewall e Notificações (Não perturbe).
 * **Definições** — o próprio Control Center, listado depois dos cartões: Idioma (idioma do utilizador) e Estilo (ícones decorativos e transparência). Prima `s` para abri-la.
 * **Ferramentas e diagnóstico** — ferramentas de desenvolvimento e manutenção: Boas-vindas ao ARGVUS, Projetos, Snippets (textos salvos para o `argvus snippets`, digitados com `SUPER + ALT + N`), Chaves SSH (pares de chaves em `~/.ssh` gerenciados pelo `argvus keys`), Chaves GPG (o keyring gerenciado pelo `argvus gpg`; o gpg-agent usa o pinentry-gtk), Capture, Serviços de desenvolvimento, System Doctor e Sobre o ARGVUS.
@@ -76,7 +76,7 @@ A árvore atual de definições inclui:
 | Aparência | Estilo do desktop: tema, modo de aparência, cor de destaque, wallpapers, ícones e fontes; Estilo das aplicações: transparência do terminal e do lançador; Taskbar; Painel de Controle; Widget Telemetry |
 | Desktop e entrada | Hyprland (regras de janela, espaços de janela, animações, blur, bordas e sombra), Displays, Teclado e atalhos, Rato e touchpad |
 | Preferências | Idioma e região (idioma, fuso horário, formatos, locales do sistema e layout do teclado), Data e hora, Aplicações padrão, Energia, Sessão |
-| Hardware e conectividade | Visão geral do hardware (resumo, CPU, GPU, memória, dispositivos), Rede e Wi-Fi, Bluetooth, Áudio, Armazenamento |
+| Hardware e conectividade | Visão geral do hardware (resumo, CPU, GPU, memória, dispositivos), Rede e Wi-Fi, Bluetooth, Áudio, Armazenamento, Impressoras |
 | Administração do sistema | Pacotes, Serviços, Boot, Nome do host, Utilizadores e grupos, Firewall, Notificações |
 | Definições | Idioma (idioma do utilizador), Estilo (ícones e transparência) |
 | Ferramentas e diagnóstico | Projetos, Snippets, Chaves SSH, Chaves GPG, Capture, Serviços de desenvolvimento, System Doctor, Sobre o ARGVUS |
@@ -120,6 +120,8 @@ O tamanho da letra da barra de tarefas é aplicado de imediato. O valor 13 prese
 ### Aplicações padrão
 
 Aplicações padrão seleciona programas instalados para funções como terminal, gestor de ficheiros, editor de texto, editor do terminal, navegador, visualizador de imagens, visualizador de PDF, reprodutor de vídeo, reprodutor de áudio, ferramenta de ficheiros compactados e launcher. A seleção é salva pelo ARGVUS e pode atualizar associações XDG padrão. Gestores de ficheiros TUI usam o editor do terminal selecionado ao abrir ficheiros de texto; as associações de ficheiros do ambiente de trabalho continuam usando o editor gráfico.
+
+Quando o pacote opcional `argvus-viewer` está instalado, o **ARGVUS Viewer** é oferecido como visualizador de imagens e de PDF. Não passa a ser o predefinido por si só.
 
 ### Trechos
 
@@ -421,6 +423,36 @@ Storage e System Doctor compartilham um snapshot em memória por até 10 segundo
 ## Luz noturna
 
 Abra **ambiente de trabalho e entrada > Monitores > Luz noturna** ou execute `argvus control-center displays night-light`. Configure temperatura, ativação manual e horários locais por `argvus config display night-light`. Veja [Luz noturna](/pt/docs/user-guide/night-light/) para comandos, estado e requisitos de runtime.
+
+## Impressoras
+
+Abra **Control Center > Hardware e Conectividade > Impressoras**, pesquise `impressora` ou execute `argvus printers` (também `argvus control-center printers`).
+
+A página usa o CUPS, que é opcional: instale-o com `sudo pacman -S cups cups-filters`. Para impressoras USB sem controlador, instale o pacote `ipp-usb`. Sem o CUPS, a página indica que a impressão precisa do CUPS, que não está instalado, e mostra o comando de instalação. Quando o serviço de impressão está parado, a respetiva linha inicia-o: a página executa `systemctl enable --now cups.socket`, que arranca o socket do CUPS de imediato e em cada arranque, após a autorização de administrador.
+
+A página inicial lista as impressoras instaladas, com o estado e o número de trabalhos em espera em cada fila. Duas linhas acrescentam impressoras:
+
+- **Procurar impressoras** procura impressoras USB e de rede ainda não instaladas. A pesquisa demora alguns segundos. Enter adiciona a impressora selecionada.
+
+- **Adicionar pelo endereço de rede** pede um nome, um endereço IP ou um endereço que começa por `ipp://` ou `ipps://`. Um nome ou um IP simples é usado como `ipp://<nome>/ipp/print`.
+
+As impressoras de rede usam impressão sem controlador (IPP Everywhere, também conhecida como AirPrint). Uma impressora que não responde não é adicionada, e a fila criada para ela é removida. As impressoras USB usam o controlador que o CUPS recomenda para o dispositivo. Se nenhum for encontrado, a página sugere o pacote `ipp-usb` ou o controlador do fabricante.
+
+A página de uma impressora mostra o estado, o endereço de ligação e uma mensagem quando está em pausa. As ações são:
+
+- **Predefinir** altera a impressora predefinida do seu utilizador. Não requer autorização de administrador e fica indisponível se a impressora já for a predefinida.
+
+- **Imprimir página de teste** envia uma página de teste à impressora.
+
+- **Retomar impressão** só aparece quando a fila está em pausa.
+
+- **Remover impressora** pede confirmação, com Cancelar em foco, e remove a impressora com os trabalhos da sua fila.
+
+A fila de impressão lista cada trabalho. Enter sobre um trabalho pede confirmação e cancela essa impressão.
+
+Teclas: as setas ou `j` e `k` movem, Enter ativa a linha em foco, `r` recarrega o estado (na página de pesquisa, pesquisa de novo) e Esc volta atrás. Enquanto houver trabalhos em espera, a página recarrega o estado a cada 5 segundos. Um clique com o botão esquerdo numa linha seleciona-a e ativa-a; as confirmações respondem-se com o teclado.
+
+A autorização de administrador é pedida para adicionar uma impressora, remover, retomar uma fila em pausa e arrancar o serviço de impressão. Pesquisar, imprimir a página de teste, predefinir e cancelar uma impressão não a requerem.
 
 ## Instantâneo
 

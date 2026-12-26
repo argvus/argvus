@@ -22,6 +22,8 @@ description: argvus کمانڈ، اس کی ذیلی کمانڈ، کی بائنڈ
 - `argvus control-center` اور `argvus game-snake`؛
 - آزاد پیکجز `argvus-connect`، `argvus-todo`، `argvus-backup` اور `argvus-wellness`، جو اپنے ریپوزٹریز میں یہی قاعدہ لاگو کرتے ہیں۔
 
+`argvus viewer` اس فہرست میں شامل نہیں: ہر کال پر ایک نیا پروسیس شروع ہوتا ہے اور ایک نئی ونڈو کھلتی ہے۔
+
 Hyprland کے باہر کوئی ونڈو نہیں ملتی، اس لیے `$XDG_RUNTIME_DIR` میں لاک فائل `argvus-<name>.lock` (سیٹ نہ ہو تو `/tmp`) فیصلہ کرتی ہے۔
 
 استثنا: `argvus ferret` کئی ونڈوز کھول سکتا ہے۔ `argvus terminal`، `argvus spf` اور `argvus yazi` ایک ونڈو تک محدود نہیں ہیں۔
@@ -44,6 +46,7 @@ Hyprland کے باہر کوئی ونڈو نہیں ملتی، اس لیے `$XDG_R
 | `argvus todo` | پرائیویٹ ایگزیکیوٹیبل | ARGVUS TODO، مقامی طور پر چلنے والا ٹاسک مینیجر (پروجیکٹس، سیکشنز اور ٹاسکس) جس میں GTK ونڈو اور TUI ہے، آزاد `argvus-todo` پیکیج سے، ایک اختیاری پیکیج۔ انسٹال نہ ہونے پر کمانڈ رک جاتی ہے اور انسٹال کرنے کا طریقہ دکھاتی ہے (`sudo pacman -S argvus-todo`)۔ شکلیں: `argvus todo [--gui\|--tui\|quick-add\|backup\|backups\|verify\|restore\|export-json\|import-json]`۔ تمام آرگومنٹس بغیر تبدیلی کے آگے بھیجے جاتے ہیں۔ |
 | `argvus backup` | پرائیویٹ ایگزیکیوٹیبل | ARGVUS Backup، restic پر مبنی بیک اپ ٹول جس میں GTK ونڈو اور TUI ہے، آزاد `argvus-backup` پیکیج سے، ایک اختیاری پیکیج۔ انسٹال نہ ہونے پر کمانڈ رک جاتی ہے اور انسٹال کرنے کا طریقہ دکھاتی ہے (`sudo pacman -S argvus-backup`)۔ شکلیں: `argvus backup [--gui\|--tui\|quick\|presets\|run\|snapshots\|restore\|status]`۔ تمام آرگومنٹس بغیر تبدیلی کے آگے بھیجے جاتے ہیں۔ |
 | `argvus wellness` | پرائیویٹ ایگزیکیوٹیبل | ARGVUS Wellness، آنکھوں کے وقفے، پانی اور حرکت کی یاددہانیاں، جس میں GTK ونڈو اور TUI ہے، آزاد `argvus-wellness` پیکیج سے، ایک اختیاری پیکیج۔ انسٹال نہ ہونے پر کمانڈ رک جاتی ہے اور انسٹال کرنے کا طریقہ دکھاتی ہے (`sudo pacman -S argvus-wellness`)۔ شکلیں: `argvus wellness [--gui\|--tui\|status\|hydration\|break\|done\|snooze\|skip\|pause\|resume\|stats]`۔ تمام آرگومنٹس بغیر تبدیلی کے آگے بھیجے جاتے ہیں۔ |
+| `argvus viewer` | پرائیویٹ ایگزیکیوٹیبل | ARGVUS Viewer، GTK ونڈو کے ساتھ امیج اور PDF ویور، آزاد اختیاری پیکج `argvus-viewer` سے۔ نصب نہ ہو تو کمانڈ رک جاتی ہے اور انسٹال کا طریقہ دکھاتی ہے (`sudo pacman -S argvus-viewer`)۔ شکلیں: `argvus viewer [--fullscreen] [--slideshow] [--page NUMBER] [PATH...]`۔ تمام آرگیومنٹس بغیر تبدیلی کے آگے بھیجے جاتے ہیں۔ |
 | `argvus wallpapers [--gui\|--tui]` | ڈسپیچر → GTK ونڈو یا ٹرمینل گیلری | ARGVUS Wallpapers، وال پیپر گیلری۔ فلیگ کے بغیر یہ ایپلی کیشن انٹرفیس میں ARGVUS Wallpapers کے لیے چُنا گیا انٹرفیس کھولتا ہے (ڈیفالٹ طور پر ٹرمینل گیلری)؛ `--tui` ٹرمینل گیلری اور `--gui` GTK ونڈو صرف ایک بار کے لیے کھولتا ہے۔ |
 | `argvus firewall` | پرائیویٹ ایگزیکیوٹیبل | ARGVUS Firewall، اس کمپیوٹر کا فائر وال، GTK ونڈو اور TUI کے ساتھ، `argvus-firewall` پیکج سے۔ کمانڈ کے بغیر یہ ARGVUS Firewall کے لیے منتخب انٹرفیس کھولتا ہے۔ شکلیں: `argvus firewall [--gui\|--tui]`، `on [--yes]`، `off`، `status [--json]`، `rules`، `apply FILE [--yes]`، `export`۔ |
 | `argvus control-center [page]` | مددگار (ٹرمینل ایپلی کیشن) | کنٹرول سینٹر کھولتا ہے، یا پہلے سے کھلی ہوئی ونڈو کو فوکس کرتا ہے۔ |
@@ -78,6 +81,7 @@ Hyprland کے باہر کوئی ونڈو نہیں ملتی، اس لیے `$XDG_R
 | جھنڈا یا عرف | مساوی |
 | --- | --- |
 | `--control-center `, `--about `, `--default-apps ` | ` control-center ` (` about ` اور ` apps` صفحات کے ساتھ) |
+| `--printers`, `argvus printers` | `control-center printers` |
 | `--displays `, `--monitors ` صفحہ | ` control-center displays` |
 | `--network-interfaces ` | ` control-center network interfaces` |
 | `--system-monitor `, `--terminal `, `--game-snake ` | ` system-monitor `, ` terminal `, ` game-snake` |

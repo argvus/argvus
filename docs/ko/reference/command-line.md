@@ -24,6 +24,8 @@ description: argvus 명령어, 그 하위 명령어들, 키 바인딩을 위해 
 - `argvus control-center`와 `argvus game-snake`;
 - 독립 패키지 `argvus-connect`, `argvus-todo`, `argvus-backup`, `argvus-wellness`. 각자의 저장소에서 같은 규칙을 적용합니다.
 
+`argvus viewer`는 이 목록에 없습니다. 호출할 때마다 새 프로세스가 시작되고 새 창이 열립니다.
+
 Hyprland 밖에서는 창을 찾을 수 없으므로 `$XDG_RUNTIME_DIR`의 잠금 파일 `argvus-<name>.lock`(설정되지 않은 경우 `/tmp`)이 결정합니다.
 
 예외: `argvus ferret`은 여러 창을 열 수 있습니다. `argvus terminal`, `argvus spf`, `argvus yazi`는 창 하나로 제한되지 않습니다.
@@ -51,6 +53,7 @@ Hyprland 밖에서는 창을 찾을 수 없으므로 `$XDG_RUNTIME_DIR`의 잠�
 | `argvus todo` | 개인 실행 파일 | ARGVUS TODO, 로컬 우선 작업 관리자(프로젝트, 섹션, 작업). GTK 창과 TUI를 제공하며, 독립 패키지 `argvus-todo`에서 제공되는 선택적 패키지입니다. 설치되어 있지 않으면 명령이 중단되고 설치 방법을 보여 줍니다(`sudo pacman -S argvus-todo`). 형식: `argvus todo [--gui\|--tui\|quick-add\|backup\|backups\|verify\|restore\|export-json\|import-json]`. 모든 인수는 변경 없이 전달됩니다. |
 | `argvus backup` | 개인 실행 파일 | ARGVUS Backup, restic 기반 백업 도구. GTK 창과 TUI를 제공하며, 독립 패키지 `argvus-backup`에서 제공되는 선택적 패키지입니다. 설치되어 있지 않으면 명령이 중단되고 설치 방법을 보여 줍니다(`sudo pacman -S argvus-backup`). 형식: `argvus backup [--gui\|--tui\|quick\|presets\|run\|snapshots\|restore\|status]`. 모든 인수는 변경 없이 전달됩니다. |
 | `argvus wellness` | 개인 실행 파일 | ARGVUS Wellness, 눈 휴식, 물 마시기, 움직임을 알려 주는 알림 도구. GTK 창과 TUI를 제공하며, 독립 패키지 `argvus-wellness`에서 제공되는 선택적 패키지입니다. 설치되어 있지 않으면 명령이 중단되고 설치 방법을 보여 줍니다(`sudo pacman -S argvus-wellness`). 형식: `argvus wellness [--gui\|--tui\|status\|hydration\|break\|done\|snooze\|skip\|pause\|resume\|stats]`. 모든 인수는 변경 없이 전달됩니다. |
+| `argvus viewer` | 개인 실행 파일 | ARGVUS Viewer, GTK 창으로 이미지와 PDF를 보는 뷰어. 독립 선택 패키지 `argvus-viewer`에서 제공됩니다. 설치되어 있지 않으면 명령이 중단되고 설치 방법을 보여 줍니다(`sudo pacman -S argvus-viewer`). 형식: `argvus viewer [--fullscreen] [--slideshow] [--page NUMBER] [PATH...]`. 모든 인수는 변경 없이 전달됩니다. |
 | `argvus wallpapers [--gui\|--tui]` | 디스패처 → GTK 창 또는 터미널 갤러리 | ARGVUS Wallpapers, 배경화면 갤러리입니다. 옵션이 없으면 애플리케이션 인터페이스에서 ARGVUS Wallpapers에 선택된 인터페이스를 엽니다(기본값은 터미널 갤러리). `--tui`는 터미널 갤러리를, `--gui`는 GTK 창을 한 번만 엽니다. |
 | `argvus firewall` | 개인 실행 파일 | ARGVUS Firewall, 이 컴퓨터의 방화벽. GTK 창과 TUI를 제공하며 `argvus-firewall` 패키지에서 제공됩니다. 명령을 생략하면 ARGVUS Firewall에 선택된 인터페이스를 엽니다. 형식: `argvus firewall [--gui\|--tui]`, `on [--yes]`, `off`, `status [--json]`, `rules`, `apply FILE [--yes]`, `export`. |
 | `argvus control-center [page]` | 도우미 (터미널 응용 프로그램) | 제어 센터를 열거나 이미 열려 있는 창에 포커스를 맞춥니다. |
@@ -85,6 +88,7 @@ Hyprland 밖에서는 창을 찾을 수 없으므로 `$XDG_RUNTIME_DIR`의 잠�
 | 플래그 또는 별칭 | 동일한 의미 |
 | --- | --- |
 | `--control-center`, `--about`, `--default-apps` | `control-center` (`about` 및 `apps` 페이지 포함) |
+| `--printers`, `argvus printers` | `control-center printers` |
 | `--displays`, `--monitors` 페이지 | `control-center displays` |
 | `--network-interfaces` | `control-center network interfaces` |
 | `--system-monitor`, `--terminal`, `--game-snake` | `system-monitor`, `terminal`, `game-snake` |

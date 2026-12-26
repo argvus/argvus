@@ -43,7 +43,7 @@ Ev, altı kartta gruplandırılmış varış noktalarının bir kataloğudur. He
 - **Görünüm** — masaüstünü özelleştirin: Masaüstü Stili (tema, görünüm modu, vurgu rengi, duvar kağıtları, simgeler ve yazı tipleri), Uygulama Stili (terminal ve başlatıcı şeffaflığı), Görev Çubuğu, Denetim Masası ve Widget Telemetrisi.
 - **Masaüstü ve Giriş** — çalışma alanını yapılandırın: Hyprland (Windows: Kurallar, Boşluklar ve Mod, animasyonlar, bulanıklaştırma, kenarlıklar, gölge ve yüklü sürüm), Ekranlar, Klavye ve Kısayollar ve Fare ve Dokunmatik Yüzey.
 - **Tercihler** — kişisel ve bölgesel ayarlar: Dil ve Bölge (dil, saat dilimi, formatlar ve klavye düzeni merkezi), Tarih ve Saat, Varsayılan Uygulamalar, Güç ve Oturum.
-- **Donanım ve Bağlantı** — cihazlar ve bağlantılar: Donanıma Genel Bakış, Ağ ve Wi-Fi, Bluetooth, Ses ve Depolama.
+- **Donanım ve Bağlantı** — cihazlar ve bağlantılar: Donanıma Genel Bakış, Ağ ve Wi-Fi, Bluetooth, Ses, Depolama ve Yazıcılar.
 - **Sistem Yönetimi** — işletim sistemini yönetin: Paketler, Hizmetler, Önyükleme, Ana Bilgisayar Adı, Kullanıcılar ve Gruplar, Güvenlik Duvarı ve Bildirimler (Rahatsız Etmeyin).
 - **Ayarlar** — Kontrol Merkezinin kendisi, kartlardan sonra listelenir: Dil (kullanıcı dili) ve Stil (dekoratif simgeler ve şeffaflık). Açmak için `s` tuşuna basın.
 - **Araçlar ve Tanılama** — geliştirici ve bakım araçları: ARGVUS Hoş Geldiniz, Projeler, Parçacıklar (`argvus snippets` için kaydedilen metin, `SUPER + ALT + N` ile yazılan metin), SSH anahtarları (`~/.ssh`'daki `argvus keys` tarafından yönetilen anahtar çiftleri), GPG anahtarları (tarafından yönetilen anahtarlık) `argvus gpg`; gpg-agent pinentry-gtk), Capture, Dev Services'i, System Doctor'u ve ARGVUS Hakkında'yı kullanır.
@@ -73,7 +73,7 @@ Ana ayarlar ağacı şu anda şunları içerir:
 | Görünüm | Masaüstü Stili: tema, görünüm modu, vurgu rengi, duvar kağıtları, simgeler ve yazı tipleri; Uygulama Stili: terminal ve başlatıcı şeffaflığı; Görev Çubuğu; Kontrol Paneli; Widget Telemetrisi |
 | Masaüstü ve Giriş | Hyprland (Windows: Kurallar, Boşluklar ve Mod, animasyonlar, bulanıklaştırma, kenarlıklar ve gölge), Ekranlar, Klavye ve Kısayollar, Fare ve Dokunmatik Yüzey |
 | Tercihler | Dil ve Bölge (dil, saat dilimi, formatlar, sistem yerel ayarları ve klavye düzeni), Tarih ve Saat, Varsayılan Uygulamalar, Güç, Oturum |
-| Donanım ve Bağlantı | Donanıma Genel Bakış (özet, CPU, GPU, bellek, cihazlar), Ağ ve Wi-Fi, Bluetooth, Ses, Depolama |
+| Donanım ve Bağlantı | Donanıma Genel Bakış (özet, CPU, GPU, bellek, cihazlar), Ağ ve Wi-Fi, Bluetooth, Ses, Depolama, Yazıcılar |
 | Sistem Yönetimi | Paketler, Hizmetler, Önyükleme, Ana Bilgisayar Adı, Kullanıcılar ve Gruplar, Güvenlik Duvarı, Bildirimler |
 | Ayarlar | Dil (kullanıcı dili), Stil (simgeler ve şeffaflık) |
 | Araçlar ve Teşhis | Projeler, Snippet'ler, SSH anahtarları, GPG anahtarları, Capture, Dev Hizmetleri, Sistem Doktoru, ARGVUS Hakkında |
@@ -116,7 +116,7 @@ Görev çubuğu yazı tipi boyutu hemen uygulanır. 13 değeri her simgenin teme
 
 ### Varsayılan uygulamalar
 
-Varsayılan uygulamalar, terminal, dosya yöneticisi, metin düzenleyici, terminal düzenleyici, tarayıcı, resim görüntüleyici, PDF görüntüleyici, video oynatıcı, ses oynatıcı, arşiv aracı ve başlatıcı gibi roller için yüklü programları seçer. Seçim ARGVUS tarafından kaydedilir ve standart XDG ilişkilendirmelerini güncelleyebilir. TUI dosya yöneticileri, metin dosyalarını açarken seçilen terminal düzenleyiciyi kullanır; grafiksel metin düzenleyicileri masaüstü dosya ilişkilendirmeleri için varsayılan olarak kalır.
+Varsayılan uygulamalar, terminal, dosya yöneticisi, metin düzenleyici, terminal düzenleyici, tarayıcı, resim görüntüleyici, PDF görüntüleyici, video oynatıcı, ses oynatıcı, arşiv aracı ve başlatıcı gibi roller için yüklü programları seçer. Seçim ARGVUS tarafından kaydedilir ve standart XDG ilişkilendirmelerini güncelleyebilir. TUI dosya yöneticileri, metin dosyalarını açarken seçilen terminal düzenleyiciyi kullanır; grafiksel metin düzenleyicileri masaüstü dosya ilişkilendirmeleri için varsayılan olarak kalır. İsteğe bağlı `argvus-viewer` paketi kuruluysa **ARGVUS Viewer** resim görüntüleyici ve PDF görüntüleyici olarak sunulur; kendiliğinden varsayılan olmaz.
 
 ### Parçacıklar
 
@@ -394,6 +394,32 @@ Storage ve System Doctor, bellek içi anlık görüntüyü 10 saniyeye kadar pay
 ## Gece Lambası
 
 **Masaüstü ve Giriş > Ekranlar > Gece Işığı**'nı açın veya `argvus control-center displays night-light`'yu çalıştırın. `argvus config display night-light` aracılığıyla sıcaklığı, manuel aktivasyonu ve sabit yerel programları yapılandırın. Komutlar, durum ve çalışma zamanı gereksinimleri için bkz. [Gece Işığı](/docs/user-guide/night-light/).
+
+## Yazıcılar
+
+**Kontrol Merkezi > Donanım ve Bağlantı > Yazıcılar** bölümünü açın, `printer` araması yapın veya `argvus printers` komutunu çalıştırın (ayrıca `argvus control-center printers`).
+
+Sayfa isteğe bağlı CUPS kullanır: `sudo pacman -S cups cups-filters` ile kurun. Sürücüsü olmayan USB yazıcılar için `ipp-usb` paketini kurun. CUPS yoksa sayfa, yazdırma için CUPS'un kurulu olmadığını ve kurulum komutunu gösterir. Yazdırma servisi durdurulmuşsa sayfadaki satır onu başlatır ve etkinleştirir: yönetici yetkilendirmesinden sonra `systemctl enable --now cups.socket` çalıştırılır; böylece CUPS soketi hemen ve her açılışta başlar.
+
+Ana sayfa kurulu yazıcıları, durumlarını ve her kuyrukta bekleyen iş sayısını listeler. İki satır yazıcı ekler:
+
+- **Yazıcı bul** henüz kurulmamış USB ve ağ yazıcılarını arar. Arama birkaç saniye sürer. Enter seçili yazıcıyı ekler.
+- **Ağ adresiyle ekle** bir ad, bir IP adresi veya `ipp://` ya da `ipps://` ile başlayan bir adres ister. Yalın ad veya IP adresi `ipp://<ad>/ipp/print` olarak kullanılır.
+
+Ağ yazıcıları sürücüsüz yazdırma kullanır (IPP Everywhere, AirPrint olarak da bilinir). Yanıt vermeyen yazıcı eklenmez ve onun için oluşturulan kuyruk silinir. USB yazıcılar, CUPS'un cihaz için önerdiği sürücüyü kullanır. Sürücü bulunamazsa sayfa `ipp-usb` paketini veya üreticinin sürücüsünü önerir.
+
+Bir yazıcının sayfası durumunu, bağlantı adresini ve yazdırma duraklatıldığında bir iletiyi gösterir. Eylemleri şunlardır:
+
+- **Varsayılan yap** kullanıcınızın varsayılan yazıcısını değiştirir. Yönetici yetkilendirmesi gerekmez; yazıcı zaten varsayılansa kullanılamaz.
+- **Test sayfası yazdır** yazıcıya bir test sayfası gönderir.
+- **Yazdırmaya devam et** yalnızca kuyruk duraklatıldığında görünür.
+- **Yazıcıyı kaldır** onay ister; onayda İptal odaklıdır. Onaylanırsa yazıcı, kuyruğundaki yazdırma işleriyle birlikte kaldırılır.
+
+Yazdırma kuyruğu her işi listeler. Bir işte Enter onay ister ve o yazdırmayı iptal eder.
+
+Tuşlar: ok tuşları ya da `j` ve `k` hareket ettirir, Enter odaklanan satırı etkinleştirir, `r` durumu yeniden yükler (arama sayfasında yeniden arar) ve Esc geri döner. İşler beklerken sayfa durumunu her 5 saniyede bir yeniden yükler. Bir satıra sol tıklamak onu seçer ve etkinleştirir; onaylar klavye ile verilir.
+
+Yönetici yetkilendirmesi; yazıcı eklemek, kaldırmak, duraklatılmış kuyruğu sürdürmek ve yazdırma servisini başlatmak için istenir. Arama, test sayfası, varsayılan yazıcı ayarı ve kendi yazdırma işinizi iptal etmek bunu gerektirmez.
 
 ## Anlık Görüntü
 

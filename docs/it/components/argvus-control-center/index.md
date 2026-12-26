@@ -42,7 +42,7 @@ La schermata principale è un catalogo di destinazioni raggruppate in sei schede
 - **Aspetto** — personalizza il desktop: Stile del Desktop (tema, modalità di aspetto, colore accentato, sfondi, icone e caratteri), Stile dell'Applicazione (trasparenza del terminale e del launcher), Barra delle Applicazioni, Pannello di Controllo e Telemetria dei Widget.
 - **Desktop & Input** — configura lo spazio di lavoro: Hyprland (Windows: Regole, Spazi e Modalità, animazioni, sfocatura, bordi, ombra e versione installata), Schermi, Tastiera & Scorciatoie e Mouse & Touchpad.
 - **Preferenze** — impostazioni personali e regionali: Lingua & Regione (la lingua, fuso orario, formati e layout della tastiera), Data & Ora, Applicazioni Predefinite, Alimentazione e Sessione.
-- **Hardware & Connettività** — dispositivi e connessioni: Panoramica dell'Hardware, Rete & Wi-Fi, Bluetooth, Audio e Memoria.
+- **Hardware & Connettività** — dispositivi e connessioni: Panoramica dell'Hardware, Rete & Wi-Fi, Bluetooth, Audio, Memoria e Stampanti.
 - **Amministrazione di Sistema** — gestire il sistema operativo: Pacchetti, Servizi, Avvio, Nome Host, Utenti e Gruppi, Firewall e Notifiche (Non Disturbare).
 - **Impostazioni** — il Centro di Controllo stesso, elencato dopo le schede: Lingua (la lingua dell'utente) e Stile (icone decorative e trasparenza). Premere `s` per aprirlo.
 - **Strumenti e Diagnostica** — strumenti per sviluppatori e manutenzione: ARGVUS Welcome, Progetti, Snippet (testo salvato per `argvus snippets`, digitato con `SUPER + ALT + N`), chiavi SSH (coppie di chiavi in `~/.ssh` gestite da `argvus keys`), chiavi GPG (portachiavi gestito da `argvus gpg`; gpg-agent usa pinentry-gtk), Capture, Servizi Dev, Dottore di Sistema e Informazioni su ARGVUS.
@@ -74,7 +74,7 @@ L'albero principale delle impostazioni attualmente include:
 | Aspetto | Stile del desktop: tema, modalità aspetto, colore accentuato, sfondi, icone e caratteri; Stile dell'applicazione: trasparenza del terminale e del launcher; Barra delle applicazioni; Pannello di controllo; Telemetria dei widget |
 | Desktop & Input | Hyprland (Windows: Regole, Spazi e Modalità, animazioni, sfocatura, bordi e ombre), Display, Tastiera & Scorciatoie, Mouse & Touchpad |
 | Preferenze | Lingua & Regione (lingua, fuso orario, formati, locali di sistema e layout della tastiera), Data & Ora, Applicazioni predefinite, Risparmio energetico, Sessione |
-| Hardware e Connettività | Panoramica dell'hardware (sintesi, CPU, GPU, memoria, dispositivi), Rete e Wi-Fi, Bluetooth, Audio, Memoria |
+| Hardware e Connettività | Panoramica dell'hardware (sintesi, CPU, GPU, memoria, dispositivi), Rete e Wi-Fi, Bluetooth, Audio, Memoria, Stampanti |
 | Amministrazione di Sistema | Pacchetti, Servizi, Avvio, Nome Host, Utenti e Gruppi, Firewall, Notifiche |
 | Impostazioni | Lingua (lingua utente), Stile (icone e trasparenza) |
 | Strumenti e Diagnostica | Progetti, Frammenti, Chiavi SSH, Chiavi GPG, Capture, Servizi Dev, Dottore del Sistema, Informazioni su ARGVUS |
@@ -118,6 +118,8 @@ La dimensione del carattere della barra delle applicazioni si applica subito. Il
 ### Applicazioni predefinite
 
 Le applicazioni predefinite selezionano i programmi installati per ruoli come terminale, file manager, editor di testo, editor da terminale, browser, visualizzatore di immagini, visualizzatore PDF, lettore video, lettore audio, strumento per archivi e launcher. La selezione viene salvata da ARGVUS e può aggiornare le associazioni XDG standard. I file manager TUI usano l'editor da terminale selezionato quando si aprono file di testo; gli editor di testo grafici rimangono predefiniti per le associazioni di file del desktop.
+
+Quando il pacchetto opzionale `argvus-viewer` è installato, **ARGVUS Viewer** viene proposto come visualizzatore di immagini e di PDF. Non diventa predefinito da solo.
 
 ### Snippet
 
@@ -416,6 +418,36 @@ Storage e System Doctor condividono uno snapshot in memoria per un massimo di 10
 ## Luce Notturna
 
 Apri **Desktop & Input > Schermi > Luce Notturna** oppure esegui `argvus control-center displays night-light`. Configura la temperatura, l'attivazione manuale e gli orari locali fissi tramite `argvus config display night-light`. Vedi [Luce Notturna](/docs/user-guide/night-light/) per comandi, stato e requisiti di esecuzione.
+
+## Stampanti
+
+Apri **Centro di Controllo > Hardware e connettività > Stampanti**, cerca `stampante`, oppure esegui `argvus printers` (anche `argvus control-center printers`).
+
+La pagina usa CUPS, che è facoltativo: installalo con `sudo pacman -S cups cups-filters`. Per le stampanti USB senza driver, installa il pacchetto `ipp-usb`. Senza CUPS, la pagina indica che la stampa richiede CUPS, che non è installato, e mostra il comando di installazione. Quando il servizio di stampa è fermo, la sua riga lo avvia: la pagina esegue `systemctl enable --now cups.socket`, che avvia subito il socket di CUPS e lo abilita a ogni avvio, dopo l’autorizzazione dell’amministratore.
+
+La Home elenca le stampanti installate, con il loro stato e il numero di lavori in attesa in ogni coda. Due righe aggiungono stampanti:
+
+- **Cerca stampanti** cerca le stampanti USB e di rete non ancora installate. La ricerca richiede alcuni secondi. Invio aggiunge la stampante selezionata.
+
+- **Aggiungi tramite indirizzo di rete** chiede un nome, un indirizzo IP o un indirizzo che inizia con `ipp://` o `ipps://`. Un nome o un IP semplice viene usato come `ipp://<nome>/ipp/print`.
+
+Le stampanti di rete usano la stampa senza driver (IPP Everywhere, detta anche AirPrint). Una stampante che non risponde non viene aggiunta e la coda creata per essa viene rimossa. Le stampanti USB usano il driver consigliato da CUPS per il dispositivo. Se non ne viene trovato uno, la pagina suggerisce il pacchetto `ipp-usb` o il driver del produttore.
+
+La pagina di una stampante mostra lo stato, l’indirizzo di connessione e un messaggio quando è in pausa. Le sue azioni sono:
+
+- **Imposta come predefinita** cambia la stampante predefinita del tuo utente. Non richiede l’autorizzazione dell’amministratore e non è disponibile se la stampante è già predefinita.
+
+- **Stampa una pagina di prova** invia una pagina di prova alla stampante.
+
+- **Riprendi la stampa** compare solo quando la coda è in pausa.
+
+- **Rimuovi stampante** chiede conferma, con Annulla selezionato, e rimuove la stampante insieme ai lavori della sua coda.
+
+La coda di stampa elenca ogni lavoro. Invio su un lavoro chiede conferma e annulla quella stampa.
+
+Tasti: le frecce o `j` e `k` spostano la selezione, Invio attiva la riga selezionata, `r` ricarica lo stato (nella pagina di ricerca, cerca di nuovo) ed Esc torna indietro. Mentre ci sono lavori in attesa, la pagina ricarica lo stato ogni 5 secondi. Un clic con il pulsante sinistro su una riga la seleziona e la attiva; le conferme si danno con la tastiera.
+
+L’autorizzazione dell’amministratore è richiesta per aggiungere una stampante, rimuoverla, riprendere una coda in pausa e avviare il servizio di stampa. Cercare, stampare la pagina di prova, impostare la predefinita e annullare una stampa non la richiedono.
 
 ## Istantanea
 

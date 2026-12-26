@@ -26,7 +26,7 @@ Die meisten ARGVUS-Anwendungen behalten ein Fenster. Ein erneuter Start öffnet 
 
 Außerhalb von Hyprland lässt sich kein Fenster finden. Stattdessen entscheidet die Sperrdatei `argvus-<name>.lock` in `$XDG_RUNTIME_DIR` (oder `/tmp`, wenn diese Variable nicht gesetzt ist).
 
-Ausnahmen: `argvus ferret` darf mehrere Fenster öffnen. `argvus terminal`, `argvus spf` und `argvus yazi` sind nicht auf ein Fenster begrenzt.
+Ausnahmen: `argvus ferret` darf mehrere Fenster öffnen. `argvus terminal`, `argvus spf` und `argvus yazi` sind nicht auf ein Fenster begrenzt. `argvus viewer` ist nicht auf ein Fenster begrenzt; jeder Start öffnet ein neues Fenster.
 
 ## Unterbefehle
 
@@ -51,6 +51,7 @@ Ausnahmen: `argvus ferret` darf mehrere Fenster öffnen. `argvus terminal`, `arg
 | `argvus todo` | Private ausführbare Datei | ARGVUS TODO, ein lokal arbeitender Aufgabenmanager (Projekte, Abschnitte und Aufgaben) mit GTK-Fenster und TUI, aus dem unabhängigen Paket `argvus-todo`, ein optionales Paket. Ist es nicht installiert, stoppt der Befehl und zeigt, wie es installiert wird (`sudo pacman -S argvus-todo`). Formen: `argvus todo [--gui\|--tui\|quick-add\|backup\|backups\|verify\|restore\|export-json\|import-json]`. Alle Argumente werden unverändert weitergeleitet. |
 | `argvus backup` | Private ausführbare Datei | ARGVUS Backup, ein restic-basiertes Sicherungswerkzeug mit GTK-Fenster und TUI, aus dem unabhängigen Paket `argvus-backup`, ein optionales Paket. Ist es nicht installiert, stoppt der Befehl und zeigt, wie es installiert wird (`sudo pacman -S argvus-backup`). Formen: `argvus backup [--gui\|--tui\|quick\|presets\|run\|snapshots\|restore\|status]`. Alle Argumente werden unverändert weitergeleitet. |
 | `argvus wellness` | Private ausführbare Datei | ARGVUS Wellness, Erinnerungen an Augenpausen, Wasser und Bewegung, mit GTK-Fenster und TUI, aus dem unabhängigen Paket `argvus-wellness`, ein optionales Paket. Ist es nicht installiert, stoppt der Befehl und zeigt, wie es installiert wird (`sudo pacman -S argvus-wellness`). Formen: `argvus wellness [--gui\|--tui\|status\|hydration\|break\|done\|snooze\|skip\|pause\|resume\|stats]`. Alle Argumente werden unverändert weitergeleitet. |
+| `argvus viewer` | Private ausführbare Datei | ARGVUS Viewer, Bild- und PDF-Betrachter mit GTK-Fenster, aus dem unabhängigen, optionalen Paket `argvus-viewer`. Ist es nicht installiert, bricht der Befehl ab und zeigt, wie es installiert wird (`sudo pacman -S argvus-viewer`). Formen: `argvus viewer [--fullscreen] [--slideshow] [--page NUMBER] [PATH...]`. Alle Argumente werden unverändert weitergegeben. |
 | `argvus wallpapers [--gui\|--tui]` | Dispatcher → GTK-Fenster oder Terminal-Galerie | ARGVUS Wallpapers, die Hintergrundbild-Galerie. Ohne Option öffnet sie die für ARGVUS Wallpapers in den Anwendungsoberflächen gewählte Oberfläche (standardmäßig die Terminal-Galerie); `--tui` öffnet die Terminal-Galerie und `--gui` das GTK-Fenster, jeweils nur für einen Aufruf. |
 | `argvus firewall` | Private ausführbare Datei | ARGVUS Firewall, die Firewall dieses Computers, mit GTK-Fenster und TUI, aus dem Paket `argvus-firewall`. Ohne Befehl öffnet sie die für ARGVUS Firewall gewählte Oberfläche. Formen: `argvus firewall [--gui\|--tui]`, `on [--yes]`, `off`, `status [--json]`, `rules`, `apply FILE [--yes]`, `export`. |
 | `argvus control-center [page]` | Helfer (Terminalanwendung) | Öffnet das Kontrollzentrum oder fokussiert das Fenster, das bereits geöffnet ist. |
@@ -85,6 +86,7 @@ Diese Namen existieren, damit Tastenkombinationen, Desktop-Einträge und ältere
 | Flag oder Alias | Entsprechung |
 | --- | --- |
 | `--control-center`, `--about`, `--default-apps` | `control-center` (mit `about` und `apps` Seiten) |
+| `--printers` / `argvus printers` | `control-center printers` |
 | `--displays`, `--monitors` Seite | `control-center displays` |
 | `--network-interfaces` | `control-center network interfaces` |
 | `--system-monitor`, `--terminal`, `--game-snake` | `system-monitor`, `terminal`, `game-snake` |

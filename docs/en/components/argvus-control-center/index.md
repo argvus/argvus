@@ -42,7 +42,7 @@ The home is a catalog of destinations grouped in six cards. Each destination ope
 - **Appearance** — customize the desktop: Desktop Style (theme, appearance mode, accent color, wallpapers, icons and fonts), Application Style (terminal and launcher transparency), Taskbar, Control Panel and Widget Telemetry.
 - **Desktop & Input** — configure the workspace: Hyprland (Windows: Rules, Spaces and Mode, animations, blur, borders, shadow and the installed version), Displays, Keyboard & Shortcuts and Mouse & Touchpad.
 - **Preferences** — personal and regional settings: Language & Region (the language, time zone, formats and keyboard layout hub), Date & Time, Default Applications, Power and Session.
-- **Hardware & Connectivity** — devices and connections: Hardware Overview, Network & Wi-Fi, Bluetooth, Audio and Storage.
+- **Hardware & Connectivity** — devices and connections: Hardware Overview, Network & Wi-Fi, Bluetooth, Audio, Storage and Printers.
 - **System Administration** — manage the operating system: Packages, Services, Boot, Hostname, Users & Groups, Firewall and Notifications (Do Not Disturb).
 - **Settings** — the Control Center itself, listed after the cards: Language (the user language) and Style (decorative icons and transparency). Press `s` to open it.
 - **Tools & Diagnostics** — developer and maintenance tools: ARGVUS Welcome, Projects, Snippets (text saved for `argvus snippets`, typed with `SUPER + ALT + N`), SSH keys (key pairs in `~/.ssh` managed by `argvus keys`), GPG keys (the keyring managed by `argvus gpg`; gpg-agent uses pinentry-gtk), Capture, Dev Services, System Doctor and About ARGVUS.
@@ -74,7 +74,7 @@ The main settings tree currently includes:
 | Appearance | Desktop Style: theme, appearance mode, accent color, wallpapers, icons and fonts; Application Style: terminal and launcher transparency; Taskbar; Control Panel; Widget Telemetry |
 | Desktop & Input | Hyprland (Windows: Rules, Spaces and Mode, animations, blur, borders and shadow), Displays, Keyboard & Shortcuts, Mouse & Touchpad |
 | Preferences | Language & Region (language, time zone, formats, system locales and keyboard layout), Date & Time, Default Applications, Power, Session |
-| Hardware & Connectivity | Hardware Overview (summary, CPU, GPU, memory, devices), Network & Wi-Fi, Bluetooth, Audio, Storage |
+| Hardware & Connectivity | Hardware Overview (summary, CPU, GPU, memory, devices), Network & Wi-Fi, Bluetooth, Audio, Storage, Printers |
 | System Administration | Packages, Services, Boot, Hostname, Users & Groups, Firewall, Notifications |
 | Settings | Language (user language), Style (icons and transparency) |
 | Tools & Diagnostics | Projects, Snippets, SSH keys, GPG keys, Capture, Dev Services, System Doctor, About ARGVUS |
@@ -118,6 +118,8 @@ Taskbar font size applies immediately. Size 13 preserves the individual icon siz
 ### Default applications
 
 Default applications selects installed programs for roles such as terminal, file manager, text editor, terminal editor, browser, image viewer, PDF viewer, video player, audio player, archive tool and launcher. The selection is saved by ARGVUS and may update standard XDG associations. TUI file managers use the selected terminal editor when opening text files; graphical text editors remain the default for desktop file associations.
+
+When the optional `argvus-viewer` package is installed, **ARGVUS Viewer** is offered as the image viewer and the PDF viewer. It does not become the default by itself.
 
 ### Snippets
 
@@ -417,6 +419,32 @@ Storage and System Doctor share an in-memory snapshot for up to 10 seconds. Pres
 ## Night Light
 
 Open **Desktop & Input > Displays > Night Light** or run `argvus control-center displays night-light`. Configure temperature, manual activation and fixed local schedules through `argvus config display night-light`. See [Night Light](/docs/user-guide/night-light/) for commands, state and runtime requirements.
+
+## Printers
+
+Open **Control Center > Hardware & Connectivity > Printers**, search `printer`, or run `argvus printers` (also `argvus control-center printers`).
+
+The page uses CUPS, which is optional: install it with `sudo pacman -S cups cups-filters`. For USB printers without a driver, install the `ipp-usb` package. Without CUPS, the page says that printing needs CUPS, which is not installed, and shows the install command. When the printing service is stopped, its row starts it: the page runs `systemctl enable --now cups.socket`, which starts the CUPS socket now and at every boot, after administrator authorization.
+
+The home lists the installed printers with their state and the number of jobs waiting in each queue. Two rows add printers:
+
+- **Find printers** searches for USB and network printers that are not installed yet. The search takes a few seconds. Enter adds the selected printer.
+- **Add by network address** asks for a name, an IP address or an address that starts with `ipp://` or `ipps://`. A plain name or IP address is used as `ipp://<name>/ipp/print`.
+
+Network printers use driverless printing (IPP Everywhere, also known as AirPrint). A printer that does not answer is not added, and the queue that was created for it is removed. USB printers use the driver that CUPS recommends for the device. When no driver is found, the page suggests the `ipp-usb` package or the driver of the manufacturer.
+
+The page of a printer shows its status, its connection address and a message when it is paused. Its actions are:
+
+- **Set as default** changes the default printer of your user. It needs no administrator authorization and is unavailable when the printer is already the default.
+- **Print a test page** sends a test page to the printer.
+- **Resume printing** appears only when the queue is paused.
+- **Remove printer** asks for confirmation, with Cancel focused, and removes the printer with the prints in its queue.
+
+The print queue lists each job. Enter on a job asks for confirmation and cancels that print.
+
+Keys: arrows or `j` and `k` move, Enter activates the focused row, `r` reloads the status (on the search page, it searches again), and Esc goes back. While jobs are waiting, the page reloads its status every 5 seconds. A left click on a row selects and activates it; confirmations are answered with the keyboard.
+
+Administrator authorization is requested to add a printer, remove it, resume a paused queue and start the printing service. Searching, printing a test page, setting the default printer and canceling a print do not need it.
 
 ## Snapshot
 

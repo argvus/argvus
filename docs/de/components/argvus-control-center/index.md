@@ -42,7 +42,7 @@ Die Startseite ist ein Katalog von Reisezielen, die in sechs Karten gruppiert si
 - **Aussehen** — Passe den Desktop an: Desktop-Stil (Thema, Erscheinungsmodus, Akzentfarbe, Hintergrundbilder, Symbole und Schriftarten), Anwendungsstil (Transparenz von Terminal und Launcher), Taskleiste, Systemsteuerung und Widget-Telemetrie.
 - **Desktop & Eingabe** — den Arbeitsbereich konfigurieren: Hyprland (Windows: Regeln, Bereiche und Modi, Animationen, Unschärfe, Rahmen, Schatten und die installierte Version), Displays, Tastatur & Tastenkombinationen und Maus & Touchpad.
 - **Einstellungen** — persönliche und regionale Einstellungen: Sprache & Region (die Sprache, Zeitzone, Formate und Tastaturlayout-Zentrale), Datum & Uhrzeit, Standardanwendungen, Energie und Sitzung.
-- **Hardware & Konnektivität** — Geräte und Verbindungen: Hardware-Übersicht, Netzwerk & WLAN, Bluetooth, Audio und Speicher.
+- **Hardware & Konnektivität** — Geräte und Verbindungen: Hardware-Übersicht, Netzwerk & WLAN, Bluetooth, Audio, Speicher und Drucker.
 - **Systemadministration** — das Betriebssystem verwalten: Pakete, Dienste, Start, Hostname, Benutzer & Gruppen, Firewall und Benachrichtigungen (Nicht stören).
 - **Einstellungen** — das Kontrollzentrum selbst, nach den Karten aufgeführt: Sprache (die Benutzersprache) und Stil (Dekorative Symbole und Transparenz). Drücken Sie `s`, um es zu öffnen.
 - **Werkzeuge & Diagnosen** — Entwickler- und Wartungstools: ARGVUS Willkommen, Projekte, Snippets (Text gespeichert für `argvus snippets`, eingegeben mit `SUPER + ALT + N`), SSH-Schlüssel (Schlüsselpaar in `~/.ssh` verwaltet von `argvus keys`), GPG-Schlüssel (der Schlüsselbund verwaltet von `argvus gpg`; gpg-agent verwendet pinentry-gtk), Capture, Entwicklerdienste, Systemdiagnose und Über ARGVUS.
@@ -74,7 +74,7 @@ Der aktuelle Haupteinstellungsbaum umfasst derzeit:
 | Erscheinungsbild | Desktop-Stil: Thema, Erscheinungsmodus, Akzentfarbe, Hintergrundbilder, Symbole und Schriftarten; Anwendungsstil: Terminal- und Launcher-Transparenz; Taskleiste; Systemsteuerung; Widget-Telemetrie |
 | Desktop & Eingabe | Hyprland (Windows: Regeln, Bereiche und Modus, Animationen, Unschärfe, Rahmen und Schatten), Anzeigen, Tastatur & Verknüpfungen, Maus & Touchpad |
 | Einstellungen | Sprache & Region (Sprache, Zeitzone, Formate, System-Lokale und Tastaturlayout), Datum & Uhrzeit, Standardanwendungen, Energie, Sitzung |
-| Hardware & Konnektivität | Hardwareübersicht (Zusammenfassung, CPU, GPU, Speicher, Geräte), Netzwerk & WLAN, Bluetooth, Audio, Speicher |
+| Hardware & Konnektivität | Hardwareübersicht (Zusammenfassung, CPU, GPU, Speicher, Geräte), Netzwerk & WLAN, Bluetooth, Audio, Speicher, Drucker |
 | Systemverwaltung | Pakete, Dienste, Start, Hostname, Benutzer & Gruppen, Firewall, Benachrichtigungen |
 | Einstellungen | Sprache (Benutzersprache), Stil (Symbole und Transparenz) |
 | Werkzeuge & Diagnosen | Projekte, Snippets, SSH-Schlüssel, GPG-Schlüssel, Capture, Entwicklerdienste, Systemdoktor, Über ARGVUS |
@@ -117,7 +117,7 @@ Die Schriftgröße der Taskleiste wird sofort übernommen. Der Wert 13 erhält d
 
 ### Standardanwendungen
 
-Standardanwendungen wählen installierte Programme für Rollen wie Terminal, Dateimanager, Texteditor, Terminaleditor, Browser, Bildbetrachter, PDF-Betrachter, Videoplayer, Audioplayer, Archivwerkzeug und Launcher aus. Die Auswahl wird von ARGVUS gespeichert und kann die standardmäßigen XDG-Zuordnungen aktualisieren. TUI-Dateimanager verwenden den ausgewählten Terminaleditor beim Öffnen von Textdateien; grafische Texteditoren bleiben die Standardanwendung für Desktop-Dateizuordnungen.
+Standardanwendungen wählen installierte Programme für Rollen wie Terminal, Dateimanager, Texteditor, Terminaleditor, Browser, Bildbetrachter, PDF-Betrachter, Videoplayer, Audioplayer, Archivwerkzeug und Launcher aus. Die Auswahl wird von ARGVUS gespeichert und kann die standardmäßigen XDG-Zuordnungen aktualisieren. TUI-Dateimanager verwenden den ausgewählten Terminaleditor beim Öffnen von Textdateien; grafische Texteditoren bleiben die Standardanwendung für Desktop-Dateizuordnungen. Wenn das optionale Paket `argvus-viewer` installiert ist, wird **ARGVUS Viewer** als Bildbetrachter und als PDF-Betrachter angeboten; es wird nicht von selbst zur Standardanwendung.
 
 ### Ausschnitte
 
@@ -416,6 +416,32 @@ Storage und System Doctor teilen einen In-Memory-Schnappschuss für bis zu 10 Se
 ## Nachtlicht
 
 Öffnen Sie **Desktop & Eingabe > Anzeigen > Nachtlicht** oder führen Sie `argvus control-center displays night-light` aus. Konfigurieren Sie Temperatur, manuelle Aktivierung und feste lokale Zeitpläne über `argvus config display night-light`. Siehe [Nachtlicht](/docs/user-guide/night-light/) für Befehle, Status und Laufzeitanforderungen.
+
+## Drucker
+
+Öffnen Sie **Systemsteuerung > Hardware und Konnektivität > Drucker**, suchen Sie nach `printer` oder führen Sie `argvus printers` aus (auch `argvus control-center printers`).
+
+Die Seite verwendet CUPS, das optional ist: Installation mit `sudo pacman -S cups cups-filters`. Für USB-Drucker ohne Treiber wird das Paket `ipp-usb` installiert. Ohne CUPS zeigt die Seite, dass Drucken CUPS benötigt, das nicht installiert ist, und den Installationsbefehl. Ist der Druckdienst gestoppt, enthält die Seite eine Zeile, die ihn startet und aktiviert: Nach der Administratorautorisierung führt sie `systemctl enable --now cups.socket` aus, sodass der CUPS-Socket sofort und bei jedem Systemstart aktiv ist.
+
+Die Startseite listet die installierten Drucker mit ihrem Status und der Anzahl der Aufträge, die in jeder Warteschlange warten. Zwei Zeilen fügen Drucker hinzu:
+
+- **Drucker suchen** sucht nach USB- und Netzwerkdruckern, die noch nicht installiert sind. Die Suche dauert einige Sekunden. Enter fügt den ausgewählten Drucker hinzu.
+- **Per Netzwerkadresse hinzufügen** fragt nach einem Namen, einer IP-Adresse oder einer Adresse, die mit `ipp://` oder `ipps://` beginnt. Ein einfacher Name oder eine IP-Adresse wird als `ipp://<name>/ipp/print` verwendet.
+
+Netzwerkdrucker nutzen treiberloses Drucken (IPP Everywhere, auch AirPrint genannt). Ein Drucker, der nicht antwortet, wird nicht hinzugefügt, und die für ihn angelegte Warteschlange wird entfernt. USB-Drucker verwenden den Treiber, den CUPS für das Gerät empfiehlt. Wird kein Treiber gefunden, schlägt die Seite das Paket `ipp-usb` oder den Treiber des Herstellers vor.
+
+Die Seite eines Druckers zeigt Status, Verbindungsadresse und eine Meldung, wenn er angehalten ist. Ihre Aktionen sind:
+
+- **Als Standard festlegen** ändert den Standarddrucker Ihres Benutzers. Dafür ist keine Administratorautorisierung nötig. Die Aktion ist nicht verfügbar, wenn der Drucker bereits der Standard ist.
+- **Testseite drucken** sendet eine Testseite an den Drucker.
+- **Drucken fortsetzen** erscheint nur, wenn die Warteschlange angehalten ist.
+- **Drucker entfernen** fragt nach einer Bestätigung, bei der **Abbrechen** fokussiert ist. Bei Bestätigung wird der Drucker mit den Aufträgen in seiner Warteschlange entfernt.
+
+Die Druckwarteschlange listet jeden Auftrag. Enter auf einem Auftrag fragt nach einer Bestätigung und bricht diesen Druck ab.
+
+Tasten: Pfeiltasten oder `j` und `k` bewegen die Auswahl, Enter aktiviert die fokussierte Zeile, `r` lädt den Status neu (auf der Suchseite wird erneut gesucht) und Esc geht zurück. Solange Aufträge warten, lädt die Seite ihren Status alle 5 Sekunden neu. Ein Linksklick auf eine Zeile wählt sie aus und aktiviert sie; Bestätigungen werden mit der Tastatur beantwortet.
+
+Administratorautorisierung wird angefordert, um einen Drucker hinzuzufügen oder zu entfernen, eine angehaltene Warteschlange fortzusetzen und den Druckdienst zu starten. Suchen, Testseite drucken, Standarddrucker festlegen und das Abbrechen eigener Drucke benötigen sie nicht.
 
 ## Schnappschuss
 

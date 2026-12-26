@@ -42,7 +42,7 @@ Le centre est un catalogue de destinations regroupées en six cartes. Chaque des
 - **Apparence** — personnaliser le bureau : Style du bureau (thème, mode d'apparence, couleur d'accent, fonds d'écran, icônes et polices), Style de l'application (transparence du terminal et du lanceur), Barre des tâches, Panneau de contrôle et Télémétrie des widgets.
 - **Bureau & Saisie** — configurer l'espace de travail : Hyprland (Windows : Règles, Espaces et Mode, animations, flou, bordures, ombre et version installée), Écrans, Clavier & Raccourcis et Souris & Pavé tactile.
 - **Préférences** — paramètres personnels et régionaux : Langue & Région (la langue, le fuseau horaire, les formats et le hub de disposition du clavier), Date & Heure, Applications par défaut, Alimentation et Session.
-- **Matériel & Connectivité** — appareils et connexions : Vue d'ensemble du matériel, Réseau & Wi-Fi, Bluetooth, Audio et Stockage.
+- **Matériel & Connectivité** — appareils et connexions : Vue d'ensemble du matériel, Réseau & Wi-Fi, Bluetooth, Audio, Stockage et Imprimantes.
 - **Administration du système** — gérer le système d'exploitation : Packages, Services, Démarrage, Nom d'hôte, Utilisateurs et Groupes, Pare-feu et Notifications (Ne pas déranger).
 - **Paramètres** — le Centre de contrôle lui-même, listé après les cartes : Langue (la langue de l'utilisateur) et Style (icônes décoratives et transparence). Appuyez sur `s` pour l'ouvrir.
 - **Outils et diagnostics** — outils pour développeurs et pour la maintenance : ARGVUS Bienvenue, Projets, Extraits (texte sauvegardé pour `argvus snippets`, tapé avec `SUPER + ALT + N`), Clés SSH (paires de clés dans `~/.ssh` gérées par `argvus keys`), Clés GPG (le porte-clés géré par `argvus gpg` ; gpg-agent utilise pinentry-gtk), Capture, Services Dev, Docteur Système et À propos d'ARGVUS.
@@ -74,7 +74,7 @@ L'arborescence principale des paramètres comprend actuellement :
 | Apparence | Style du bureau : thème, mode d'apparence, couleur d'accentuation, fonds d'écran, icônes et polices ; Style de l'application : transparence du terminal et du lanceur ; Barre des tâches ; Panneau de configuration ; Télémétrie des widgets |
 | Bureau & Entrée | Hyprland (Windows : Règles, Espaces et Mode, animations, flou, bordures et ombre), Affichages, Clavier & Raccourcis, Souris & Pavé tactile |
 | Préférences | Langue & Région (langue, fuseau horaire, formats, locales système et disposition du clavier), Date & Heure, Applications par défaut, Alimentation, Session |
-| Matériel et Connectivité | Aperçu du matériel (résumé, CPU, GPU, mémoire, périphériques), Réseau et Wi-Fi, Bluetooth, Audio, Stockage |
+| Matériel et Connectivité | Aperçu du matériel (résumé, CPU, GPU, mémoire, périphériques), Réseau et Wi-Fi, Bluetooth, Audio, Stockage, Imprimantes |
 | Administration Système | Packages, Services, Démarrage, Nom de l'hôte, Utilisateurs et Groupes, Pare-feu, Notifications |
 | Paramètres | Langue (langue de l'utilisateur), Style (icônes et transparence) |
 | Outils et Diagnostics | Projets, Extraits, Clés SSH, Clés GPG, Capture, Services Dev, Docteur Système, À propos d'ARGVUS |
@@ -118,6 +118,8 @@ La taille de police de la barre des tâches s’applique immédiatement. La vale
 ### Applications par défaut
 
 Les applications par défaut sélectionnent les programmes installés pour des rôles tels que le terminal, le gestionnaire de fichiers, l'éditeur de texte, l'éditeur de terminal, le navigateur, le visualiseur d'images, le visualiseur de PDF, le lecteur vidéo, le lecteur audio, l'outil d'archives et le lanceur. La sélection est enregistrée par ARGVUS et peut mettre à jour les associations standard XDG. Les gestionnaires de fichiers TUI utilisent l'éditeur de terminal sélectionné lors de l'ouverture de fichiers texte ; les éditeurs de texte graphiques restent les applications par défaut pour les associations de fichiers sur le bureau.
+
+Lorsque le paquet optionnel `argvus-viewer` est installé, **ARGVUS Viewer** est proposé comme visionneuse d’images et de PDF. Il ne devient pas l’application par défaut tout seul.
 
 ### Extraits
 
@@ -416,6 +418,36 @@ Storage et System Doctor partagent un snapshot en mémoire pendant jusqu'à 10 s
 ## Lumière nocturne
 
 Ouvrez **Bureau & Saisie > Affichages > Lumière nocturne** ou exécutez `argvus control-center displays night-light`. Configurez la température, l'activation manuelle et les horaires locaux fixes via `argvus config display night-light`. Consultez [Night Light](/docs/user-guide/night-light/) pour les commandes, l'état et les exigences d'exécution.
+
+## Imprimantes
+
+Ouvrez **Centre de Contrôle > Matériel et connectivité > Imprimantes**, recherchez `imprimante`, ou exécutez `argvus printers` (également `argvus control-center printers`).
+
+La page utilise CUPS, qui est optionnel : installez-le avec `sudo pacman -S cups cups-filters`. Pour les imprimantes USB sans pilote, installez le paquet `ipp-usb`. Sans CUPS, la page indique que l’impression nécessite CUPS, qui n’est pas installé, et affiche la commande d’installation. Lorsque le service d’impression est arrêté, sa ligne le démarre : la page exécute `systemctl enable --now cups.socket`, qui démarre le socket de CUPS immédiatement et à chaque démarrage, après l’autorisation de l’administrateur.
+
+L’accueil liste les imprimantes installées, avec leur état et le nombre de travaux en attente dans chaque file. Deux lignes ajoutent des imprimantes :
+
+- **Rechercher des imprimantes** cherche les imprimantes USB et réseau qui ne sont pas encore installées. La recherche prend quelques secondes. Entrée ajoute l’imprimante sélectionnée.
+
+- **Ajouter par adresse réseau** demande un nom, une adresse IP ou une adresse commençant par `ipp://` ou `ipps://`. Un nom ou une adresse IP simple est utilisé sous la forme `ipp://<nom>/ipp/print`.
+
+Les imprimantes réseau utilisent l’impression sans pilote (IPP Everywhere, aussi appelée AirPrint). Une imprimante qui ne répond pas n’est pas ajoutée, et la file créée pour elle est supprimée. Les imprimantes USB utilisent le pilote recommandé par CUPS pour l’appareil. Si aucun pilote n’est trouvé, la page suggère le paquet `ipp-usb` ou le pilote du fabricant.
+
+La page d’une imprimante affiche son état, son adresse de connexion et un message lorsqu’elle est en pause. Ses actions sont :
+
+- **Définir par défaut** change l’imprimante par défaut de votre utilisateur. Elle ne demande pas d’autorisation d’administrateur et n’est pas disponible si l’imprimante est déjà la valeur par défaut.
+
+- **Imprimer une page de test** envoie une page de test à l’imprimante.
+
+- **Reprendre l’impression** n’apparaît que lorsque la file est en pause.
+
+- **Supprimer l’imprimante** demande une confirmation, avec Annuler sélectionné, et supprime l’imprimante avec les travaux de sa file.
+
+La file d’impression liste chaque travail. Entrée sur un travail demande une confirmation et annule cette impression.
+
+Touches : les flèches ou `j` et `k` déplacent la sélection, Entrée active la ligne sélectionnée, `r` relit l’état (sur la page de recherche, relance la recherche) et Échap revient en arrière. Tant que des travaux sont en attente, la page relit l’état toutes les 5 secondes. Un clic gauche sur une ligne la sélectionne et l'active ; les confirmations se font au clavier.
+
+L’autorisation de l’administrateur est demandée pour ajouter une imprimante, la supprimer, reprendre une file en pause et démarrer le service d’impression. La recherche, l’impression d’une page de test, la définition par défaut et l’annulation d’une impression ne la demandent pas.
 
 ## Instantané
 

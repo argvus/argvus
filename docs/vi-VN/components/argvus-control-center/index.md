@@ -43,7 +43,7 @@ Ngôi nhà là một danh mục các điểm đến được nhóm thành sáu t
 - **Giao diện** — tùy chỉnh màn hình nền: Kiểu màn hình (chủ đề, chế độ giao diện, màu nhấn, hình nền, biểu tượng và phông chữ), Kiểu ứng dụng (độ trong suốt của thiết bị đầu cuối và trình khởi chạy), Thanh tác vụ, Bảng điều khiển và Đo từ xa tiện ích.
 - **Máy tính để bàn & Đầu vào** — định cấu hình không gian làm việc: Hyprland (Windows: Quy tắc, Dấu cách và Chế độ, hoạt ảnh, làm mờ, đường viền, bóng và phiên bản đã cài đặt), Màn hình, Bàn phím & Phím tắt và Chuột & Bàn di chuột.
 - **Tùy chọn** — cài đặt cá nhân và khu vực: Ngôn ngữ & Khu vực (ngôn ngữ, múi giờ, định dạng và trung tâm bố cục bàn phím), Ngày & Giờ, Ứng dụng mặc định, Nguồn và Phiên.
-- **Phần cứng & Kết nối** — thiết bị và kết nối: Tổng quan về phần cứng, Mạng & Wi-Fi, Bluetooth, Âm thanh và Bộ lưu trữ.
+- **Phần cứng & Kết nối** — thiết bị và kết nối: Tổng quan về phần cứng, Mạng & Wi-Fi, Bluetooth, Âm thanh, Bộ lưu trữ và Máy in.
 - **Quản trị hệ thống** — quản lý hệ điều hành: Gói, Dịch vụ, Khởi động, Tên máy chủ, Người dùng & Nhóm, Tường lửa và Thông báo (Không làm phiền).
 - **Cài đặt** — chính Trung tâm điều khiển, được liệt kê sau các thẻ: Ngôn ngữ (ngôn ngữ người dùng) và Kiểu (biểu tượng trang trí và độ trong suốt). Nhấn `s` để mở nó.
 - **Công cụ & Chẩn đoán** — công cụ dành cho nhà phát triển và bảo trì: ARGVUS Welcome, Projects, Snippets (văn bản được lưu cho `argvus snippets`, được nhập bằng `SUPER + ALT + N`), khóa SSH (cặp khóa trong `~/.ssh` do `argvus keys` quản lý), khóa GPG (khóa được quản lý bởi `argvus gpg`; gpg-agent sử dụng pinentry-gtk), Capture, Dịch vụ dành cho nhà phát triển, Bác sĩ hệ thống và Giới thiệu về ARGVUS.
@@ -73,7 +73,7 @@ Cây cài đặt chính hiện bao gồm:
 | Ngoại hình | Kiểu máy tính để bàn: chủ đề, chế độ giao diện, màu nhấn, hình nền, biểu tượng và phông chữ; Kiểu ứng dụng: tính minh bạch của thiết bị đầu cuối và trình khởi chạy; Thanh tác vụ; Bảng điều khiển; Tiện ích từ xa |
 | Máy tính để bàn & Đầu vào | Hyprland (Windows: Quy tắc, Dấu cách và Chế độ, hình động, làm mờ, đường viền và bóng), Màn hình, Bàn phím & Phím tắt, Chuột & Bàn di chuột |
 | Sở thích | Ngôn ngữ & Khu vực (ngôn ngữ, múi giờ, định dạng, ngôn ngữ hệ thống và bố cục bàn phím), Ngày & Giờ, Ứng dụng mặc định, Nguồn, Phiên |
-| Phần cứng & Kết nối | Tổng quan về phần cứng (tóm tắt, CPU, GPU, bộ nhớ, thiết bị), Mạng & Wi-Fi, Bluetooth, Âm thanh, Bộ lưu trữ |
+| Phần cứng & Kết nối | Tổng quan về phần cứng (tóm tắt, CPU, GPU, bộ nhớ, thiết bị), Mạng & Wi-Fi, Bluetooth, Âm thanh, Bộ lưu trữ, Máy in |
 | Quản trị hệ thống | Gói, Dịch vụ, Khởi động, Tên máy chủ, Người dùng & Nhóm, Tường lửa, Thông báo |
 | Cài đặt | Ngôn ngữ (ngôn ngữ người dùng), Phong cách (biểu tượng và độ trong suốt) |
 | Công cụ & Chẩn đoán | Dự án, Đoạn mã, Khóa SSH, Khóa GPG, Capture, Dịch vụ dành cho nhà phát triển, Bác sĩ hệ thống, Giới thiệu về ARGVUS |
@@ -116,7 +116,7 @@ Cỡ chữ của thanh tác vụ được áp dụng ngay. Giá trị 13 giữ n
 
 ### Ứng dụng mặc định
 
-Các ứng dụng mặc định chọn các chương trình đã cài đặt cho các vai trò như thiết bị đầu cuối, trình quản lý tệp, trình soạn thảo văn bản, trình chỉnh sửa thiết bị đầu cuối, trình duyệt, trình xem hình ảnh, trình xem PDF, trình phát video, trình phát âm thanh, công cụ lưu trữ và trình khởi chạy. Lựa chọn được ARGVUS lưu và có thể cập nhật các liên kết XDG tiêu chuẩn. Trình quản lý tệp TUI sử dụng trình chỉnh sửa thiết bị đầu cuối đã chọn khi mở tệp văn bản; trình soạn thảo văn bản đồ họa vẫn là mặc định cho các liên kết tệp trên máy tính để bàn.
+Các ứng dụng mặc định chọn các chương trình đã cài đặt cho các vai trò như thiết bị đầu cuối, trình quản lý tệp, trình soạn thảo văn bản, trình chỉnh sửa thiết bị đầu cuối, trình duyệt, trình xem hình ảnh, trình xem PDF, trình phát video, trình phát âm thanh, công cụ lưu trữ và trình khởi chạy. Lựa chọn được ARGVUS lưu và có thể cập nhật các liên kết XDG tiêu chuẩn. Trình quản lý tệp TUI sử dụng trình chỉnh sửa thiết bị đầu cuối đã chọn khi mở tệp văn bản; trình soạn thảo văn bản đồ họa vẫn là mặc định cho các liên kết tệp trên máy tính để bàn. Khi gói tùy chọn `argvus-viewer` được cài đặt, **ARGVUS Viewer** được đề xuất làm trình xem hình ảnh và trình xem PDF; ứng dụng này không tự động trở thành mặc định.
 
 ### Đoạn trích
 
@@ -399,6 +399,32 @@ Storage và System Doctor chia sẻ ảnh chụp nhanh trong bộ nhớ trong t�
 ## Ánh sáng ban đêm
 
 Mở **Máy tính để bàn & Đầu vào > Hiển thị > Đèn ngủ** hoặc chạy `argvus control-center displays night-light`. Định cấu hình nhiệt độ, kích hoạt thủ công và lịch trình cục bộ cố định thông qua `argvus config display night-light`. Xem [Ánh sáng ban đêm](/docs/user-guide/night-light/) để biết các yêu cầu về lệnh, trạng thái và thời gian chạy.
+
+## Máy in
+
+Mở **Trung tâm điều khiển > Phần cứng và kết nối > Máy in**, tìm `printer` hoặc chạy `argvus printers` (cũng có thể dùng `argvus control-center printers`).
+
+Trang dùng CUPS, là thành phần không bắt buộc: cài bằng `sudo pacman -S cups cups-filters`. Với máy in USB không có trình điều khiển, cài gói `ipp-usb`. Khi không có CUPS, trang cho biết việc in cần CUPS chưa được cài đặt và hiển thị lệnh cài. Khi dịch vụ in đang dừng, dòng của nó sẽ khởi động và bật dịch vụ: sau khi quản trị viên cấp quyền, trang chạy `systemctl enable --now cups.socket`, nên socket CUPS khởi động ngay và mỗi lần khởi động máy.
+
+Trang chính liệt kê các máy in đã cài, trạng thái và số lệnh in đang chờ trong từng hàng đợi. Hai dòng dùng để thêm máy in:
+
+- **Tìm máy in** tìm máy in USB và máy in mạng chưa được cài. Việc tìm kiếm mất vài giây. Enter thêm máy in đã chọn.
+- **Thêm theo địa chỉ mạng** yêu cầu tên, địa chỉ IP hoặc địa chỉ bắt đầu bằng `ipp://` hoặc `ipps://`. Tên đơn giản hoặc địa chỉ IP được dùng dưới dạng `ipp://<tên>/ipp/print`.
+
+Máy in mạng dùng in không cần trình điều khiển (IPP Everywhere, còn gọi là AirPrint). Máy in không phản hồi sẽ không được thêm, và hàng đợi được tạo cho nó sẽ bị xóa. Máy in USB dùng trình điều khiển mà CUPS khuyến nghị cho thiết bị. Nếu không tìm thấy trình điều khiển, trang gợi ý gói `ipp-usb` hoặc trình điều khiển của nhà sản xuất.
+
+Trang của một máy in hiển thị trạng thái, địa chỉ kết nối và thông báo khi đang tạm dừng. Các thao tác gồm:
+
+- **Đặt làm mặc định** đổi máy in mặc định của người dùng bạn. Không cần quyền quản trị viên; thao tác không khả dụng khi máy in đã là mặc định.
+- **In trang thử** gửi trang thử đến máy in.
+- **Tiếp tục in** chỉ xuất hiện khi hàng đợi đang tạm dừng.
+- **Xóa máy in** yêu cầu xác nhận, với nút Hủy được chọn sẵn, và xóa máy in cùng các lệnh in trong hàng đợi của nó.
+
+Hàng đợi in liệt kê từng lệnh in. Nhấn Enter trên một lệnh in sẽ yêu cầu xác nhận và hủy lệnh in đó.
+
+Phím: mũi tên hoặc `j` và `k` di chuyển, Enter kích hoạt dòng được chọn, `r` tải lại trạng thái (ở trang tìm kiếm, tìm lại), Esc quay lại. Khi có lệnh in đang chờ, trang tự tải lại trạng thái mỗi 5 giây. Nhấp chuột trái vào một dòng sẽ chọn và kích hoạt dòng đó; các xác nhận được trả lời bằng bàn phím.
+
+Cần quyền quản trị viên khi thêm hoặc xóa máy in, tiếp tục hàng đợi đang tạm dừng và khởi động dịch vụ in. Tìm kiếm, in trang thử, đặt máy in mặc định và hủy lệnh in của chính bạn không cần quyền này.
 
 ## Ảnh chụp nhanh
 

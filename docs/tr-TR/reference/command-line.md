@@ -27,7 +27,7 @@ ARGVUS uygulamalarının çoğu tek pencere tutar. Yeniden başlatmak ikinci bir
 
 Hyprland dışında pencere bulunamaz; bu nedenle `$XDG_RUNTIME_DIR` içindeki `argvus-<name>.lock` kilit dosyası karar verir (ayarlı değilse `/tmp`).
 
-İstisnalar: `argvus ferret` birden fazla pencere açabilir. `argvus terminal`, `argvus spf` ve `argvus yazi` tek pencereyle sınırlı değildir.
+İstisnalar: `argvus ferret` birden fazla pencere açabilir. `argvus terminal`, `argvus spf` ve `argvus yazi` tek pencereyle sınırlı değildir. `argvus viewer` tek pencereyle sınırlı değildir; her başlatmada yeni bir pencere açılır.
 
 ## Alt komutlar
 
@@ -51,6 +51,7 @@ Hyprland dışında pencere bulunamaz; bu nedenle `$XDG_RUNTIME_DIR` içindeki `
 | `argvus todo` | Özel yürütülebilir dosya | ARGVUS TODO, yerel öncelikli bir görev yöneticisi (projeler, bölümler ve görevler); GTK penceresi ve TUI ile, bağımsız `argvus-todo` paketinden, isteğe bağlı bir paket. Kurulu değilse komut durur ve nasıl kurulacağını gösterir (`sudo pacman -S argvus-todo`). Biçimler: `argvus todo [--gui\|--tui\|quick-add\|backup\|backups\|verify\|restore\|export-json\|import-json]`. Tüm bağımsız değişkenler değiştirilmeden iletilir. |
 | `argvus backup` | Özel yürütülebilir dosya | ARGVUS Backup, restic tabanlı bir yedekleme aracı; GTK penceresi ve TUI ile, bağımsız `argvus-backup` paketinden, isteğe bağlı bir paket. Kurulu değilse komut durur ve nasıl kurulacağını gösterir (`sudo pacman -S argvus-backup`). Biçimler: `argvus backup [--gui\|--tui\|quick\|presets\|run\|snapshots\|restore\|status]`. Tüm bağımsız değişkenler değiştirilmeden iletilir. |
 | `argvus wellness` | Özel yürütülebilir dosya | ARGVUS Wellness, göz molaları, su içme ve hareket için hatırlatıcılar; GTK penceresi ve TUI ile, bağımsız `argvus-wellness` paketinden, isteğe bağlı bir paket. Kurulu değilse komut durur ve nasıl kurulacağını gösterir (`sudo pacman -S argvus-wellness`). Biçimler: `argvus wellness [--gui\|--tui\|status\|hydration\|break\|done\|snooze\|skip\|pause\|resume\|stats]`. Tüm bağımsız değişkenler değiştirilmeden iletilir. |
+| `argvus viewer` | Özel yürütülebilir dosya | ARGVUS Viewer, GTK penceresiyle resim ve PDF görüntüleyici; bağımsız, isteğe bağlı `argvus-viewer` paketinden. Kurulu değilse komut durur ve nasıl kurulacağını gösterir (`sudo pacman -S argvus-viewer`). Biçimler: `argvus viewer [--fullscreen] [--slideshow] [--page NUMBER] [PATH...]`. Tüm argümanlar değiştirilmeden iletilir. |
 | `argvus wallpapers [--gui\|--tui]` | Yönlendirici → GTK penceresi veya terminal galerisi | ARGVUS Wallpapers, duvar kağıdı galerisi. Bayrak olmadan Uygulama arayüzleri içinde ARGVUS Wallpapers için seçilen arayüzü açar (varsayılan olarak terminal galerisi); `--tui` terminal galerisini, `--gui` GTK penceresini yalnızca bu çalıştırma için açar. |
 | `argvus firewall` | Özel yürütülebilir dosya | ARGVUS Firewall, bu bilgisayarın güvenlik duvarı; GTK penceresi ve TUI ile `argvus-firewall` paketinden gelir. Komut verilmezse ARGVUS Firewall için seçilen arayüzü açar. Biçimler: `argvus firewall [--gui\|--tui]`, `on [--yes]`, `off`, `status [--json]`, `rules`, `apply FILE [--yes]`, `export`. |
 | `argvus control-center [page]` | Yardımcı (terminal uygulaması) | Kontrol Merkezini açar veya zaten açık olan pencereye odaklanır. |
@@ -85,6 +86,7 @@ Bu adlar, tuş atamalarının, masaüstü girişlerinin ve eski komut dosyaları
 | Bayrak veya takma ad | Eşdeğer |
 | --- | --- |
 | `--control-center`, `--about`, `--default-apps` | `control-center` (`about` ve `apps` sayfalarıyla) |
+| `--printers` / `argvus printers` | `control-center printers` |
 | `--displays`, `--monitors` sayfası | `control-center displays` |
 | `--network-interfaces` | `control-center network interfaces` |
 | `--system-monitor`, `--terminal`, `--game-snake` | `system-monitor`, `terminal`, `game-snake` |

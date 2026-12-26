@@ -26,6 +26,7 @@ description: ARGVUS প্যাকেজ দায়িত্ব।
 | `argvus-todo` | ঐচ্ছিক। ARGVUS TODO একটি স্বাধীন প্রকল্প; `argvus todo` এটি চালু করে। |
 | `argvus-backup` | ঐচ্ছিক। ARGVUS Backup একটি স্বাধীন প্রকল্প; `argvus backup` এটি চালু করে। |
 | `argvus-wellness` | ঐচ্ছিক। ARGVUS Wellness একটি স্বাধীন প্রকল্প; `argvus wellness` এটি চালু করে। |
+| `argvus-viewer` | ঐচ্ছিক। ARGVUS Viewer একটি স্বাধীন প্রকল্প; `argvus viewer` এটি চালু করে। |
 
 ## প্রতিস্থাপিত প্যাকেজ
 

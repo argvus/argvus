@@ -43,7 +43,7 @@ Rumah adalah katalog tujuan yang dikelompokkan dalam enam kartu. Setiap tujuan m
 - **Tampilan** — menyesuaikan desktop: Gaya Desktop (tema, mode tampilan, warna aksen, wallpaper, ikon, dan font), Gaya Aplikasi (transparansi terminal dan peluncur), Bilah Tugas, Panel Kontrol, dan Telemetri Widget.
 - **Desktop & Input** — konfigurasikan ruang kerja: Hyprland (Windows: Aturan, Spasi dan Mode, animasi, blur, batas, bayangan, dan versi terinstal), Layar, Keyboard & Pintasan, dan Mouse & Touchpad.
 - **Preferensi** — pengaturan pribadi dan regional: Bahasa & Wilayah (bahasa, zona waktu, format dan hub tata letak keyboard), Tanggal & Waktu, Aplikasi Default, Daya dan Sesi.
-- **Perangkat Keras & Konektivitas** — perangkat dan koneksi: Ikhtisar Perangkat Keras, Jaringan & Wi-Fi, Bluetooth, Audio dan Penyimpanan.
+- **Perangkat Keras & Konektivitas** — perangkat dan koneksi: Ikhtisar Perangkat Keras, Jaringan & Wi-Fi, Bluetooth, Audio, Penyimpanan dan Printer.
 - **Administrasi Sistem** — mengelola sistem operasi: Paket, Layanan, Boot, Nama Host, Pengguna & Grup, Firewall, dan Notifikasi (Jangan Ganggu).
 - **Pengaturan** — Pusat Kontrol itu sendiri, tercantum setelah kartu: Bahasa (bahasa pengguna) dan Gaya (ikon dekoratif dan transparansi). Tekan `s` untuk membukanya.
 - **Alat & Diagnostik** — alat pengembang dan pemeliharaan: ARGVUS Selamat Datang, Proyek, Cuplikan (teks disimpan untuk `argvus snippets`, diketik dengan `SUPER + ALT + N`), kunci SSH (pasangan kunci dalam `~/.ssh` dikelola oleh `argvus keys`), kunci GPG (rangkaian kunci yang dikelola oleh `argvus gpg`; agen gpg menggunakan pinentry-gtk), Capture, Layanan Pengembang, Dokter Sistem, dan Tentang ARGVUS.
@@ -73,7 +73,7 @@ Pohon pengaturan utama saat ini meliputi:
 | Penampilan | Gaya Desktop: tema, mode tampilan, warna aksen, wallpaper, ikon dan font; Gaya Aplikasi: transparansi terminal dan peluncur; Bilah Tugas; Panel Kontrol; Telemetri Widget |
 | Desktop & Masukan | Hyprland (Windows: Aturan, Spasi dan Mode, animasi, blur, batas dan bayangan), Layar, Keyboard & Pintasan, Mouse & Touchpad |
 | Preferensi | Bahasa & Wilayah (bahasa, zona waktu, format, lokal sistem, dan tata letak keyboard), Tanggal & Waktu, Aplikasi Default, Daya, Sesi |
-| Perangkat Keras & Konektivitas | Ikhtisar Perangkat Keras (ringkasan, CPU, GPU, memori, perangkat), Jaringan & Wi-Fi, Bluetooth, Audio, Penyimpanan |
+| Perangkat Keras & Konektivitas | Ikhtisar Perangkat Keras (ringkasan, CPU, GPU, memori, perangkat), Jaringan & Wi-Fi, Bluetooth, Audio, Penyimpanan, Printer |
 | Administrasi Sistem | Paket, Layanan, Boot, Nama Host, Pengguna & Grup, Firewall, Notifikasi |
 | Pengaturan | Bahasa (bahasa pengguna), Gaya (ikon dan transparansi) |
 | Alat & Diagnostik | Proyek, Cuplikan, kunci SSH, kunci GPG, Capture, Layanan Pengembang, Dokter Sistem, Tentang ARGVUS |
@@ -116,7 +116,7 @@ Ukuran font bilah tugas langsung diterapkan. Nilai 13 mempertahankan ukuran dasa
 
 ### Aplikasi bawaan
 
-Aplikasi default memilih program yang diinstal untuk peran seperti terminal, pengelola file, editor teks, editor terminal, browser, penampil gambar, penampil PDF, pemutar video, pemutar audio, alat arsip, dan peluncur. Pilihan disimpan oleh ARGVUS dan dapat memperbarui asosiasi XDG standar. Manajer file TUI menggunakan editor terminal yang dipilih saat membuka file teks; editor teks grafis tetap menjadi default untuk asosiasi file desktop.
+Aplikasi default memilih program yang diinstal untuk peran seperti terminal, pengelola file, editor teks, editor terminal, browser, penampil gambar, penampil PDF, pemutar video, pemutar audio, alat arsip, dan peluncur. Pilihan disimpan oleh ARGVUS dan dapat memperbarui asosiasi XDG standar. Manajer file TUI menggunakan editor terminal yang dipilih saat membuka file teks; editor teks grafis tetap menjadi default untuk asosiasi file desktop. Jika paket opsional `argvus-viewer` terpasang, **ARGVUS Viewer** ditawarkan sebagai penampil gambar dan penampil PDF; aplikasi ini tidak otomatis menjadi default.
 
 ### Cuplikan
 
@@ -399,6 +399,32 @@ Penyimpanan dan Dokter Sistem berbagi snapshot dalam memori hingga 10 detik. Men
 ## Cahaya Malam
 
 Buka **Desktop & Input > Tampilan > Lampu Malam** atau jalankan `argvus control-center displays night-light`. Konfigurasikan suhu, aktivasi manual, dan jadwal lokal tetap melalui `argvus config display night-light`. Lihat [Night Light](/docs/user-guide/night-light/) untuk perintah, status, dan persyaratan waktu proses.
+
+## Printer
+
+Buka **Pusat Kontrol > Perangkat Keras & Konektivitas > Printer**, cari `printer`, atau jalankan `argvus printers` (juga `argvus control-center printers`).
+
+Halaman ini memakai CUPS, yang bersifat opsional: pasang dengan `sudo pacman -S cups cups-filters`. Untuk printer USB tanpa driver, pasang paket `ipp-usb`. Tanpa CUPS, halaman menyatakan bahwa pencetakan memerlukan CUPS yang belum terpasang, dan menampilkan perintah pemasangannya. Saat layanan pencetakan berhenti, barisnya memulai dan mengaktifkannya: setelah otorisasi administrator, halaman menjalankan `systemctl enable --now cups.socket`, sehingga soket CUPS langsung aktif dan aktif lagi pada setiap boot.
+
+Halaman utama mencantumkan printer yang terpasang beserta statusnya dan jumlah pekerjaan yang menunggu di setiap antrean. Dua baris menambahkan printer:
+
+- **Cari printer** mencari printer USB dan jaringan yang belum terpasang. Pencarian memakan waktu beberapa detik. Enter menambahkan printer yang dipilih.
+- **Tambah dengan alamat jaringan** meminta nama, alamat IP, atau alamat yang diawali `ipp://` atau `ipps://`. Nama biasa atau alamat IP dipakai sebagai `ipp://<nama>/ipp/print`.
+
+Printer jaringan memakai pencetakan tanpa driver (IPP Everywhere, juga dikenal sebagai AirPrint). Printer yang tidak merespons tidak ditambahkan, dan antrean yang dibuat untuknya dihapus. Printer USB memakai driver yang direkomendasikan CUPS untuk perangkat tersebut. Jika tidak ada driver, halaman menyarankan paket `ipp-usb` atau driver dari produsen.
+
+Halaman printer menampilkan status, alamat koneksi, dan pesan saat pencetakan dijeda. Tindakannya:
+
+- **Jadikan default** mengubah printer default untuk pengguna Anda. Tidak perlu otorisasi administrator, dan tidak tersedia jika printer sudah menjadi default.
+- **Cetak halaman uji** mengirim halaman uji ke printer.
+- **Lanjutkan pencetakan** muncul hanya saat antrean dijeda.
+- **Hapus printer** meminta konfirmasi dengan Batal dalam keadaan fokus, lalu menghapus printer beserta pekerjaan cetak dalam antreannya.
+
+Antrean cetak mencantumkan setiap pekerjaan. Enter pada pekerjaan meminta konfirmasi dan membatalkan pencetakan itu.
+
+Tombol: panah atau `j` dan `k` menggerakkan pilihan, Enter menjalankan baris yang fokus, `r` memuat ulang status (di halaman pencarian, mencari lagi), dan Esc kembali. Selama ada pekerjaan yang menunggu, halaman memuat ulang statusnya setiap 5 detik. Klik kiri pada sebuah baris memilih dan menjalankannya; konfirmasi dijawab dengan papan ketik.
+
+Otorisasi administrator diminta untuk menambah atau menghapus printer, melanjutkan antrean yang dijeda, dan memulai layanan pencetakan. Mencari, mencetak halaman uji, menetapkan printer default, dan membatalkan cetakan sendiri tidak memerlukannya.
 
 ## Cuplikan
 

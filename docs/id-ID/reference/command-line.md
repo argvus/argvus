@@ -27,7 +27,7 @@ Sebagian besar aplikasi ARGVUS hanya memiliki satu jendela. Menjalankannya lagi 
 
 Di luar Hyprland tidak ada jendela yang bisa ditemukan, sehingga berkas kunci `argvus-<name>.lock` di `$XDG_RUNTIME_DIR` (atau `/tmp` jika tidak diatur) yang menentukan.
 
-Pengecualian: `argvus ferret` boleh membuka beberapa jendela. `argvus terminal`, `argvus spf`, dan `argvus yazi` tidak dibatasi pada satu jendela.
+Pengecualian: `argvus ferret` boleh membuka beberapa jendela. `argvus terminal`, `argvus spf`, dan `argvus yazi` tidak dibatasi pada satu jendela. `argvus viewer` tidak dibatasi pada satu jendela; setiap kali dijalankan, jendela baru terbuka.
 
 ## Subperintah
 
@@ -51,6 +51,7 @@ Pengecualian: `argvus ferret` boleh membuka beberapa jendela. `argvus terminal`,
 | `argvus todo` | Eksekusi pribadi | ARGVUS TODO, pengelola tugas lokal (proyek, bagian, dan tugas) dengan jendela GTK dan TUI, dari paket independen `argvus-todo`, merupakan paket opsional. Jika belum terpasang, perintah berhenti dan menampilkan cara pemasangannya (`sudo pacman -S argvus-todo`). Bentuk: `argvus todo [--gui\|--tui\|quick-add\|backup\|backups\|verify\|restore\|export-json\|import-json]`. Semua argumen diteruskan tanpa perubahan. |
 | `argvus backup` | Eksekusi pribadi | ARGVUS Backup, alat cadangan berbasis restic dengan jendela GTK dan TUI, dari paket independen `argvus-backup`, merupakan paket opsional. Jika belum terpasang, perintah berhenti dan menampilkan cara pemasangannya (`sudo pacman -S argvus-backup`). Bentuk: `argvus backup [--gui\|--tui\|quick\|presets\|run\|snapshots\|restore\|status]`. Semua argumen diteruskan tanpa perubahan. |
 | `argvus wellness` | Eksekusi pribadi | ARGVUS Wellness, pengingat untuk istirahat mata, minum air, dan bergerak, dengan jendela GTK dan TUI, dari paket independen `argvus-wellness`, merupakan paket opsional. Jika belum terpasang, perintah berhenti dan menampilkan cara pemasangannya (`sudo pacman -S argvus-wellness`). Bentuk: `argvus wellness [--gui\|--tui\|status\|hydration\|break\|done\|snooze\|skip\|pause\|resume\|stats]`. Semua argumen diteruskan tanpa perubahan. |
+| `argvus viewer` | Eksekusi pribadi | ARGVUS Viewer, penampil gambar dan PDF dengan jendela GTK, dari paket independen opsional `argvus-viewer`. Jika belum terpasang, perintah berhenti dan menampilkan cara memasangnya (`sudo pacman -S argvus-viewer`). Bentuk: `argvus viewer [--fullscreen] [--slideshow] [--page NUMBER] [PATH...]`. Semua argumen diteruskan tanpa perubahan. |
 | `argvus wallpapers [--gui\|--tui]` | Dispatcher → jendela GTK atau galeri terminal | ARGVUS Wallpapers, galeri wallpaper. Tanpa flag, perintah ini membuka antarmuka yang dipilih untuk ARGVUS Wallpapers di Antarmuka aplikasi (secara default galeri terminal); `--tui` membuka galeri terminal dan `--gui` jendela GTK, untuk satu kali jalan. |
 | `argvus firewall` | Eksekusi pribadi | ARGVUS Firewall, firewall komputer ini, dengan jendela GTK dan TUI, dari paket `argvus-firewall`. Tanpa perintah, aplikasi membuka antarmuka yang dipilih untuk ARGVUS Firewall. Bentuk: `argvus firewall [--gui\|--tui]`, `on [--yes]`, `off`, `status [--json]`, `rules`, `apply FILE [--yes]`, `export`. |
 | `argvus control-center [page]` | Pembantu (aplikasi terminal) | Membuka Pusat Kontrol, atau memfokuskan jendela yang sudah terbuka. |
@@ -85,6 +86,7 @@ Nama-nama ini ada agar pengikatan tombol, entri desktop, dan skrip lama tetap be
 | Bendera atau alias | Setara |
 | --- | --- |
 | `--control-center`, `--about`, `--default-apps` | `control-center` (dengan halaman `about` dan `apps`) |
+| `--printers` / `argvus printers` | `control-center printers` |
 | `--displays`, `--monitors` halaman | `control-center displays` |
 | `--network-interfaces` | `control-center network interfaces` |
 | `--system-monitor`, `--terminal`, `--game-snake` | `system-monitor`, `terminal`, `game-snake` |

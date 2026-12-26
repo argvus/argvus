@@ -26,6 +26,7 @@ description: Responsabilidades del paquete ARGVUS.
 | `argvus-todo` | Opcional. ARGVUS TODO es un proyecto independiente; `argvus todo` lo inicia. |
 | `argvus-backup` | Opcional. ARGVUS Backup es un proyecto independiente; `argvus backup` lo inicia. |
 | `argvus-wellness` | Opcional. ARGVUS Wellness es un proyecto independiente; `argvus wellness` lo inicia. |
+| `argvus-viewer` | Opcional. ARGVUS Viewer es un proyecto independiente; `argvus viewer` lo inicia. |
 
 ## Paquetes reemplazados
 

@@ -26,6 +26,7 @@ description: tanggung jawab paket ARGVUS.
 | `argvus-todo` | Opsional. ARGVUS TODO adalah proyek independen; `argvus todo` menjalankannya. |
 | `argvus-backup` | Opsional. ARGVUS Backup adalah proyek independen; `argvus backup` menjalankannya. |
 | `argvus-wellness` | Opsional. ARGVUS Wellness adalah proyek independen; `argvus wellness` menjalankannya. |
+| `argvus-viewer` | Opsional. ARGVUS Viewer adalah proyek independen; `argvus viewer` menjalankannya. |
 
 ## Paket yang diganti
 

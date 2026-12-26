@@ -42,7 +42,7 @@ El hogar es un catálogo de destinos agrupados en seis tarjetas. Cada destino ab
 - **Apariencia** — personaliza el escritorio: Estilo de Escritorio (tema, modo de apariencia, color de acento, fondos de pantalla, íconos y fuentes), Estilo de Aplicación (transparencia del terminal y del lanzador), Barra de Tareas, Panel de Control y Telemetría de Widgets.
 - **Escritorio y Entrada** — configura el espacio de trabajo: Hyprland (Windows: Reglas, Espacios y Modo, animaciones, desenfoque, bordes, sombra y la versión instalada), Pantallas, Teclado y Atajos y Ratón y Panel Táctil.
 - **Preferencias** — configuraciones personales y regionales: Idioma y Región (el idioma, zona horaria, formatos y centro de distribución del diseño del teclado), Fecha y Hora, Aplicaciones Predeterminadas, Energía y Sesión.
-- **Hardware y Conectividad** — dispositivos y conexiones: Resumen de Hardware, Red y Wi-Fi, Bluetooth, Audio y Almacenamiento.
+- **Hardware y Conectividad** — dispositivos y conexiones: Resumen de Hardware, Red y Wi-Fi, Bluetooth, Audio, Almacenamiento y Impresoras.
 - **Administración del Sistema** — gestionar el sistema operativo: Paquetes, Servicios, Arranque, Nombre del Host, Usuarios y Grupos, Cortafuegos y Notificaciones (No Molestar).
 - **Configuración** — el propio Centro de Control, listado después de las tarjetas: Idioma (el idioma del usuario) y Estilo (iconos decorativos y transparencia). Presione `s` para abrirlo.
 - **Herramientas y Diagnósticos** — herramientas de desarrollo y mantenimiento: Bienvenida a ARGVUS, Proyectos, Fragmentos (texto guardado para `argvus snippets`, escrito con `SUPER + ALT + N`), claves SSH (pares de claves en `~/.ssh` administrados por `argvus keys`), claves GPG (el llavero administrado por `argvus gpg`; gpg-agent usa pinentry-gtk), Capture, Servicios de Desarrollo, Doctor del Sistema y Acerca de ARGVUS.
@@ -74,7 +74,7 @@ El árbol principal de configuraciones actualmente incluye:
 | Apariencia | Estilo de Escritorio: tema, modo de apariencia, color de acento, fondos de pantalla, íconos y fuentes; Estilo de Aplicación: transparencia del terminal y del lanzador; Barra de tareas; Panel de control; Telemetría de widgets |
 | Escritorio y Entrada | Hyprland (Windows: Reglas, Espacios y Modo, animaciones, desenfoque, bordes y sombra), Pantallas, Teclado y Atajos, Ratón y Panel táctil |
 | Preferencias | Idioma y Región (idioma, zona horaria, formatos, locales del sistema y distribución del teclado), Fecha y Hora, Aplicaciones predeterminadas, Energía, Sesión |
-| Hardware y Conectividad | Resumen de Hardware (resumen, CPU, GPU, memoria, dispositivos), Red y Wi-Fi, Bluetooth, Audio, Almacenamiento |
+| Hardware y Conectividad | Resumen de Hardware (resumen, CPU, GPU, memoria, dispositivos), Red y Wi-Fi, Bluetooth, Audio, Almacenamiento, Impresoras |
 | Administración del Sistema | Paquetes, Servicios, Inicio, Nombre del Host, Usuarios y Grupos, Cortafuegos, Notificaciones |
 | Configuración | Idioma (idioma del usuario), Estilo (iconos y transparencia) |
 | Herramientas y Diagnósticos | Proyectos, Fragmentos, Claves SSH, Claves GPG, Capture, Servicios de Desarrollo, Doctor del Sistema, Acerca de ARGVUS |
@@ -118,6 +118,8 @@ El tamaño de letra de la barra de tareas se aplica al instante. El valor 13 con
 ### Aplicaciones predeterminadas
 
 Las aplicaciones predeterminadas seleccionan programas instalados para funciones como terminal, gestor de archivos, editor de texto, editor de terminal, navegador, visor de imágenes, visor de PDF, reproductor de video, reproductor de audio, herramienta de archivos comprimidos y lanzador. La selección es guardada por ARGVUS y puede actualizar las asociaciones estándar de XDG. Los gestores de archivos TUI utilizan el editor de terminal seleccionado al abrir archivos de texto; los editores de texto gráficos siguen siendo los predeterminados para las asociaciones de archivos de escritorio.
+
+Cuando el paquete opcional `argvus-viewer` está instalado, **ARGVUS Viewer** se ofrece como visor de imágenes y de PDF. No se convierte en predeterminado por sí solo.
 
 ### Fragmentos
 
@@ -416,6 +418,36 @@ Storage y System Doctor comparten una instantánea en memoria durante hasta 10 s
 ## Luz nocturna
 
 Abra **Escritorio y Entrada > Pantallas > Luz Nocturna** o ejecute `argvus control-center displays night-light`. Configure la temperatura, la activación manual y los horarios locales fijos a través de `argvus config display night-light`. Vea [Luz Nocturna](/docs/user-guide/night-light/) para comandos, estado y requisitos de tiempo de ejecución.
+
+## Impresoras
+
+Abre **Centro de Control > Hardware y conectividad > Impresoras**, busca `impresora` o ejecuta `argvus printers` (también `argvus control-center printers`).
+
+La página usa CUPS, que es opcional: instálalo con `sudo pacman -S cups cups-filters`. Para impresoras USB sin controlador, instala el paquete `ipp-usb`. Sin CUPS, la página indica que la impresión necesita CUPS, que no está instalado, y muestra el comando de instalación. Cuando el servicio de impresión está detenido, su fila lo inicia: la página ejecuta `systemctl enable --now cups.socket`, que inicia el socket de CUPS ahora y en cada arranque, tras la autorización de administrador.
+
+La pantalla principal lista las impresoras instaladas, con su estado y el número de trabajos en espera en cada cola. Dos filas añaden impresoras:
+
+- **Buscar impresoras** busca impresoras USB y de red que todavía no están instaladas. La búsqueda tarda unos segundos. Enter añade la impresora seleccionada.
+
+- **Añadir por dirección de red** pide un nombre, una dirección IP o una dirección que empiece por `ipp://` o `ipps://`. Un nombre o una IP simple se usa como `ipp://<nombre>/ipp/print`.
+
+Las impresoras de red usan impresión sin controlador (IPP Everywhere, también conocida como AirPrint). Una impresora que no responde no se añade, y la cola creada para ella se elimina. Las impresoras USB usan el controlador que CUPS recomienda para el dispositivo. Si no se encuentra ninguno, la página sugiere el paquete `ipp-usb` o el controlador del fabricante.
+
+La página de una impresora muestra su estado, su dirección de conexión y un mensaje cuando está en pausa. Sus acciones son:
+
+- **Establecer como predeterminada** cambia la impresora predeterminada de tu usuario. No requiere autorización de administrador y no está disponible si la impresora ya es la predeterminada.
+
+- **Imprimir página de prueba** envía una página de prueba a la impresora.
+
+- **Reanudar impresión** aparece solo cuando la cola está en pausa.
+
+- **Eliminar impresora** pide confirmación, con Cancelar enfocado, y elimina la impresora junto con los trabajos de su cola.
+
+La cola de impresión muestra cada trabajo. Enter sobre un trabajo pide confirmación y cancela esa impresión.
+
+Teclas: las flechas o `j` y `k` mueven la selección, Enter activa la fila enfocada, `r` vuelve a leer el estado (en la página de búsqueda, busca de nuevo) y Esc vuelve atrás. Mientras haya trabajos en espera, la página vuelve a leer el estado cada 5 segundos. Un clic izquierdo en una fila la selecciona y la activa; las confirmaciones se responden con el teclado.
+
+Se pide autorización de administrador para añadir una impresora, eliminarla, reanudar una cola en pausa e iniciar el servicio de impresión. Buscar, imprimir la página de prueba, establecer la predeterminada y cancelar una impresión no la necesitan.
 
 ## Instantánea
 
