@@ -15,6 +15,8 @@ pub(super) struct Labels {
   pub(super) stopped: String,
   pub(super) recording: String,
   pub(super) paused: String,
+  /// Says that the microphone is being recorded. `None` without its catalog.
+  pub(super) microphone: Option<String>,
 }
 
 struct Directory {
@@ -84,6 +86,9 @@ impl Watch {
           stopped: translated("screenshot.recording.none"),
           recording: translated("screenshot.recording.started"),
           paused: translated("screenshot.recording.paused"),
+          microphone: I18n::from_root(&self.root, "capture")
+            .ok()
+            .map(|capture| capture.tr("notice.microphone_on")),
         })
       });
     (self.publish)(labels);
@@ -105,6 +110,7 @@ impl Watch {
       let catalog = self.root.join(locale);
       track_path(&mut targets, &catalog);
       track_path(&mut targets, &catalog.join("hyprland.json"));
+      track_path(&mut targets, &catalog.join("capture.json"));
     }
     let mut directories = self.directories.borrow_mut();
     directories.retain(|path, _| targets.contains_key(path));

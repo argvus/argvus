@@ -12,6 +12,7 @@
 # Cargo builds them as argvus-<name>; the installed file drops the prefix.
 ARGVUS_GTK_COMMANDS=(
 	calculator
+	capture
 	clock
 	control-center
 	focus
@@ -80,6 +81,7 @@ arch_build_argvus_workspace() {
 		-p argvus-du \
 		-p argvus-focus \
 		-p argvus-calculator \
+		-p argvus-capture \
 		-p argvus-lifecycle \
 		-p argvus-clock
 

@@ -24,6 +24,7 @@ gtk4-layer-shell.workspace = true
 argvus-theme-selector = { path = "../argvus-theme-selector" }
 argvus-session-actions = { path = "../argvus-session-actions" }
 argvus-launcher-core.workspace = true
+argvus-capture-core.workspace = true
 argvus-config.workspace = true
 argvus-keys.workspace = true
 argvus-network-commands.workspace = true

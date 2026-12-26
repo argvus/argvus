@@ -133,7 +133,10 @@ class RecordingStreamTest(unittest.TestCase):
             return target
         catalog("en-US", "English")
         secondary = catalog("pt-BR", "Portuguese")
-        executable = [BINARY, "hypr-screenshot", "status", "--taskbar", "--follow"]
+        for language in ("en-US", "pt-BR"):
+            (catalog_root / language / "capture.json").write_text(
+                json.dumps({"notice.microphone_on": "Microphone on"}))
+        executable = [BINARY, "capture", "video", "status", "--taskbar", "--follow"]
         child = subprocess.Popen(executable, env=env, stdout=subprocess.PIPE)
         self.addCleanup(child.wait, 4)
         self.addCleanup(child.terminate)
@@ -170,6 +173,13 @@ class RecordingStreamTest(unittest.TestCase):
         replacement.write_text("paused\n")
         replacement.replace(marker)
         line("class", "paused")
+        microphone = marker.with_name("gpu-screen-recorder.microphone")
+        microphone.touch()
+        marker.write_text("paused\n")
+        line("tooltip", "English paused · Microphone on")
+        microphone.unlink()
+        marker.write_text("paused\n")
+        line("tooltip", "English paused")
         marker.unlink()
         line("class", "recording")
         self.state = "failed"

@@ -1,4 +1,4 @@
-//! Status only. Recording actions still belong to the Hyprland script.
+//! Status only. ARGVUS Capture starts, pauses and stops the recordings.
 
 mod bus;
 mod files;
@@ -35,6 +35,13 @@ impl RecordingState {
   }
 }
 
+/// What the recorder is doing now.
+#[derive(Clone, Copy)]
+struct Recording {
+  state: RecordingState,
+  microphone: bool,
+}
+
 #[derive(PartialEq, Eq, Serialize)]
 #[serde(untagged)]
 enum Output {
@@ -50,7 +57,7 @@ enum Output {
 
 #[derive(Default)]
 struct Status {
-  recording: Option<RecordingState>,
+  recording: Option<Recording>,
   labels: Option<files::Labels>,
   published: Option<Output>,
 }
@@ -59,7 +66,7 @@ impl Status {
   fn publish(&mut self) -> io::Result<()> {
     let output = match (self.recording, self.labels.as_ref()) {
       (Some(recording), Some(labels)) => {
-        let (text, tooltip, class) = match recording {
+        let (text, tooltip, class) = match recording.state {
           RecordingState::Stopped => (
             "<span font_family='Symbols Nerd Font Mono'></span>",
             &labels.stopped,
@@ -75,6 +82,10 @@ impl Status {
             &labels.paused,
             "paused",
           ),
+        };
+        let tooltip = match &labels.microphone {
+          Some(microphone) if recording.microphone => format!("{tooltip} · {microphone}"),
+          _ => tooltip.clone(),
         };
         // Interpret the tooltip the same way as a consumer of the shell JSON.
         // Quotes and escapes in custom catalogs can make that JSON invalid.

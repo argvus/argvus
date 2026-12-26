@@ -39,7 +39,7 @@ pub(crate) fn show(text: &str, lang: Lang) -> Result<(), Failure> {
       return Ok(());
     }
   }
-  show_gtk(text, lang, false)
+  show_gtk(text, title(lang), lang, false)
 }
 
 fn copy_to_clipboard(text: &str) -> Result<(), Failure> {
@@ -95,11 +95,16 @@ fn copy_feedback(text: &str, lang: Lang) -> (String, bool) {
   }
 }
 
-pub(crate) fn show_gtk(text: &str, lang: Lang, layer_shell: bool) -> Result<(), Failure> {
+pub(crate) fn show_gtk(
+  text: &str,
+  title: &str,
+  lang: Lang,
+  layer_shell: bool,
+) -> Result<(), Failure> {
   let application;
   let window = if layer_shell {
     gtk::init().map_err(Failure::new)?;
-    picker::window("argvus-ocr", "ARGVUS OCR", &lang.locale())
+    picker::window("argvus-ocr", &format!("ARGVUS {title}"), &lang.locale())
   } else {
     application = gtk::Application::builder()
       .application_id("sh.argvus.SpeechRecognition")
@@ -110,14 +115,14 @@ pub(crate) fn show_gtk(text: &str, lang: Lang, layer_shell: bool) -> Result<(), 
       .map_err(Failure::new)?;
     let window: gtk::Window = gtk::ApplicationWindow::builder()
       .application(&application)
-      .title(format!("ARGVUS {}", title(lang)))
+      .title(format!("ARGVUS {title}"))
       .decorated(false)
       .build()
       .upcast();
     picker::style_toplevel(&window, &lang.locale());
     window
   };
-  let panel = picker::panel(&window, title(lang));
+  let panel = picker::panel(&window, title);
   panel.set_direction(match lang.direction() {
     argvus_i18n::TextDirection::LeftToRight => gtk::TextDirection::Ltr,
     argvus_i18n::TextDirection::RightToLeft => gtk::TextDirection::Rtl,
@@ -272,13 +277,13 @@ pub(crate) fn show_gtk(text: &str, lang: Lang, layer_shell: bool) -> Result<(), 
   Ok(())
 }
 
-pub(crate) fn tui(text: &str, lang: Lang) -> Outcome {
-  render_tui(text, lang)
+pub(crate) fn tui(text: &str, title: &str, lang: Lang) -> Outcome {
+  render_tui(text, title, lang)
     .map(|()| ExitCode::SUCCESS)
     .map_err(Failure::new)
 }
 
-fn render_tui(text: &str, lang: Lang) -> std::io::Result<()> {
+fn render_tui(text: &str, title: &str, lang: Lang) -> std::io::Result<()> {
   use argvus_tui::confirm::{ConfirmDialog, ConfirmOutcome, ConfirmState, draw_confirm};
   use crossterm::event::{self, Event, KeyCode, KeyEventKind};
   use ratatui::{
@@ -317,7 +322,7 @@ fn render_tui(text: &str, lang: Lang) -> std::io::Result<()> {
         Constraint::Length(2),
       ])
       .areas(area);
-      argvus_tui::chrome::draw_live_header(frame, header, &theme, title(lang), None);
+      argvus_tui::chrome::draw_live_header(frame, header, &theme, title, None);
       page = usize::from(body.height).max(1);
       let lines = argvus_tui::text::wrap_to_width(&display, usize::from(body.width).max(1));
       offset = offset.min(lines.len().saturating_sub(page));
@@ -358,7 +363,7 @@ fn render_tui(text: &str, lang: Lang) -> std::io::Result<()> {
           area,
           &theme,
           ConfirmDialog {
-            title: title(lang),
+            title,
             message: argvus_i18n::tr(lang, "confirm_uncopied"),
             confirm: argvus_i18n::tr(clipboard, "close"),
             cancel: argvus_i18n::tr(clipboard, "cancel"),

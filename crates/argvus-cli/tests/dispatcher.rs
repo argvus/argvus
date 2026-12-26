@@ -391,6 +391,51 @@ fn recorder_follow_keeps_custom_screenshot_routes() {
 }
 
 #[test]
+fn previous_screenshot_options_run_argvus_capture() {
+  let sandbox = Sandbox::new("previous-screenshot");
+  sandbox.fake(&sandbox.commands(), "capture");
+  let config_home = sandbox.root.join("config");
+  for (option, scope) in [
+    ("--image-region", ["[image]", "[region]"]),
+    ("--image-window", ["[image]", "[window]"]),
+    ("--image-full", ["[image]", "[monitor]"]),
+    ("--video-full", ["[video]", "[toggle]"]),
+    ("--video-full-stop", ["[video]", "[stop]"]),
+    ("--video-full-status", ["[video]", "[status]"]),
+  ] {
+    let mut command = sandbox.command(&sandbox.tools_path(), &["hypr-screenshot", option]);
+    command.env("ARGVUS_CONFIG_HOME", &config_home);
+    let output = finish(command, "");
+    assert!(output.status.success(), "{option}");
+    assert_eq!(
+      text(&output.stdout),
+      expected(&[scope[0], scope[1], "stdin="])
+    );
+  }
+  for options in [&["hypr-screenshot"][..], &["hypr-screenshot", "--other"]] {
+    let mut command = sandbox.command(&sandbox.tools_path(), options);
+    command.env("ARGVUS_CONFIG_HOME", &config_home);
+    assert_eq!(finish(command, "").status.code(), Some(2));
+  }
+}
+
+#[test]
+fn capture_forwards_its_arguments() {
+  let sandbox = Sandbox::new("capture");
+  sandbox.fake(&sandbox.commands(), "capture");
+  let output = sandbox.run(
+    &sandbox.tools_path(),
+    &["capture", "image", "region", "--copy"],
+    "",
+  );
+  assert!(output.status.success());
+  assert_eq!(
+    text(&output.stdout),
+    expected(&["[image]", "[region]", "[--copy]", "stdin="])
+  );
+}
+
+#[test]
 fn user_script_override_wins_over_the_packaged_script() {
   let sandbox = Sandbox::new("override");
   let system = sandbox.root.join("system");

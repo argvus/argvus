@@ -68,6 +68,7 @@ private_commands! {
   RemovableDevices => "removable-devices" => "removable-devices",
   Focus => "focus" => "focus",
   Calculator => "calculator" => "calculator",
+  Capture => "capture" => "capture",
   Clock => "clock" => "clock",
   Notifications => "notifications" => "notifications",
   Displayctl => "displayctl" => "displayctl",

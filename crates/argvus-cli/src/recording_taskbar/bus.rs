@@ -11,7 +11,7 @@ use gtk::glib::{
   variant::{FromVariant, ObjectPath},
 };
 
-use super::{RecordingState, marker};
+use super::{Recording, RecordingState, marker};
 
 const DBUS: &str = "org.freedesktop.DBus";
 const DBUS_PATH: &str = "/org/freedesktop/DBus";
@@ -189,21 +189,25 @@ async fn snapshot(
   connection: &gio::DBusConnection,
   owner: &str,
   path: &Path,
-) -> Result<RecordingState, glib::Error> {
+) -> Result<Recording, glib::Error> {
   let active = active_state(connection, owner).await?;
   let contents = if active {
     marker::read(path).map_err(|error| unexpected(&error.to_string()))?
   } else {
     Vec::new()
   };
-  Ok(RecordingState::from_sources(active, &contents))
+  Ok(Recording {
+    state: RecordingState::from_sources(active, &contents),
+    // Written before the marker, whose change is what brings us here.
+    microphone: active && argvus_capture_core::recorder::microphone_marker(path).exists(),
+  })
 }
 
 async fn watch_connection(
   connection: &gio::DBusConnection,
   events: &Rc<Events>,
   marker_path: &Path,
-  publish: &impl Fn(Option<RecordingState>),
+  publish: &impl Fn(Option<Recording>),
   recovered: &mut bool,
 ) {
   let closed = gio::Cancellable::new();
@@ -404,7 +408,7 @@ async fn watch_resume(events: Rc<Events>) {
   }
 }
 
-pub(super) async fn watch(path: PathBuf, publish: impl Fn(Option<RecordingState>)) {
+pub(super) async fn watch(path: PathBuf, publish: impl Fn(Option<Recording>)) {
   let events = Rc::new(Events::default());
   let resume = glib::MainContext::ref_thread_default().spawn_local(watch_resume(events.clone()));
   // Detach only while this future lives.

@@ -45,6 +45,11 @@ pub fn run(arguments: &[OsString]) -> Outcome {
     "--control-center" | "control-center" => control_center::run(rest.to_vec()),
     "update" => crate::update::run(rest),
     "dictation" => crate::dictation::run(rest),
+    // Shows a text read by ARGVUS Capture, such as a QR code. It recognizes
+    // nothing, so it does not need the optional package.
+    "ocr" if rest.first().is_some_and(|flag| flag == "--show-text") => {
+      crate::ocr::show_text(&rest[1..])
+    }
     "ocr" => {
       crate::assistive_tools::require_package()?;
       crate::ocr::run(rest)
@@ -98,9 +103,10 @@ pub fn run(arguments: &[OsString]) -> Outcome {
     "idle-timeout" if rest.is_empty() => crate::lock_timeout::run(),
     "appearance-picker" => crate::appearance_picker::run(rest),
     "notification-action-picker" => crate::launcher_picker::notification_actions(rest),
-    "hypr-screenshot" if rest == ["status", "--taskbar", "--follow"] => {
+    "capture" if rest == ["video", "status", "--taskbar", "--follow"] => {
       crate::recording_taskbar::run()
     }
+    "hypr-screenshot" => hypr_screenshot(rest),
     "notifications" if rest == ["taskbar", "--follow"] => crate::notifications_taskbar::run(),
     "calculator" => match rest {
       [arg] if arg == "--help" || arg == "-h" => {
@@ -237,7 +243,7 @@ fn unknown_command(subcommand: &str) -> Failure {
 }
 
 /// Replaces this process with a private command from the table.
-fn exec_private(command: PrivateCommand, arguments: &[OsString]) -> Outcome {
+pub(crate) fn exec_private(command: PrivateCommand, arguments: &[OsString]) -> Outcome {
   exec_named(command.executable_name(), arguments)
 }
 
@@ -478,6 +484,37 @@ fn ai_agents(arguments: &[OsString]) -> Outcome {
     )),
     _ => exec_private(PrivateCommand::AiAgents, remaining),
   }
+}
+
+/// `argvus hypr-screenshot`: the previous name of `argvus capture`. A copy of the
+/// script kept by the user still replaces it.
+fn hypr_screenshot(arguments: &[OsString]) -> Outcome {
+  if arguments == ["status", "--taskbar", "--follow"] {
+    return crate::recording_taskbar::run();
+  }
+  if script::has_user_copy(ScriptRoute::HyprScreenshot) {
+    return script::run(ScriptRoute::HyprScreenshot, arguments);
+  }
+  let words = match arguments {
+    [option] => match option.to_str() {
+      Some("--image-region") => ["image", "region"],
+      Some("--image-window") => ["image", "window"],
+      Some("--image-full") => ["image", "monitor"],
+      Some("--video-full") => ["video", "toggle"],
+      Some("--video-full-stop") => ["video", "stop"],
+      Some("--video-full-status") => ["video", "status"],
+      _ => return Err(hypr_screenshot_usage()),
+    },
+    _ => return Err(hypr_screenshot_usage()),
+  };
+  exec_private(PrivateCommand::Capture, &words.map(OsString::from))
+}
+
+fn hypr_screenshot_usage() -> Failure {
+  Failure::with_code(
+    "usage: argvus hypr-screenshot --image-region|--image-window|--image-full|--video-full|--video-full-stop|--video-full-status (see 'argvus capture --help')",
+    2,
+  )
 }
 
 /// `argvus projects`: the list opens in the interface chosen for it. The other

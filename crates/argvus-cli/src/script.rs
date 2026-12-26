@@ -24,6 +24,15 @@ pub fn run(route: ScriptRoute, arguments: &[OsString]) -> Outcome {
 /// state copy, then the generated copy, and only then the packaged file. Keep
 /// both lists in sync until the Lua configuration stops resolving scripts.
 fn resolve_script_path(relative: &str) -> PathBuf {
+  user_copy(relative).unwrap_or_else(|| system_config().join(relative))
+}
+
+/// Whether the user keeps their own copy of a script.
+pub fn has_user_copy(route: ScriptRoute) -> bool {
+  user_copy(route.relative_path()).is_some()
+}
+
+fn user_copy(relative: &str) -> Option<PathBuf> {
   // Older layouts stored scripts flat under `scripts/argvus/`, so both names are
   // checked at every level.
   let legacy_relative = format!("scripts/argvus/{}", basename(relative));
@@ -32,16 +41,11 @@ fn resolve_script_path(relative: &str) -> PathBuf {
   let data_home = state_home.join("data");
   let generated_home = data_home.join("generated");
 
-  let candidates = [config_home, data_home, state_home, generated_home]
+  [config_home, data_home, state_home, generated_home]
     .into_iter()
-    .flat_map(|base| [base.join(&legacy_relative), base.join(relative)]);
-  for candidate in candidates {
+    .flat_map(|base| [base.join(&legacy_relative), base.join(relative)])
     // `symlink_metadata` also accepts a dangling link, as `-e || -L` does.
-    if candidate.symlink_metadata().is_ok() {
-      return candidate;
-    }
-  }
-  system_config().join(relative)
+    .find(|candidate| candidate.symlink_metadata().is_ok())
 }
 
 /// The root of the user configuration: `ARGVUS_CONFIG_HOME`, then

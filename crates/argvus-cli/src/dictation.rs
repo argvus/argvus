@@ -35,7 +35,7 @@ pub(crate) fn run(arguments: &[OsString]) -> Outcome {
         return Err(Failure::new(USAGE));
       }
       let text = fs::read_to_string(directory.join("transcript.txt")).map_err(Failure::new)?;
-      return crate::dictation_result::tui(&text, lang());
+      return crate::dictation_result::tui(&text, crate::dictation_result::title(lang()), lang());
     }
     [action] if action == "--help" || action == "-h" => println!("{USAGE}"),
     [action] if action == "start" => start()?,

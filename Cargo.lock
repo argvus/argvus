@@ -208,9 +208,45 @@ dependencies = [
 ]
 
 [[package]]
+name = "argvus-capture"
+version = "0.1.0"
+dependencies = [
+ "argvus-capture-core",
+ "argvus-config",
+ "argvus-i18n-core",
+ "argvus-single-instance",
+ "argvus-theme",
+ "argvus-theme-selector",
+ "argvus-tui",
+ "argvus-tui-terminal",
+ "chrono",
+ "crossterm",
+ "gtk4",
+ "gtk4-layer-shell",
+ "image",
+ "ratatui",
+]
+
+[[package]]
+name = "argvus-capture-core"
+version = "0.1.0"
+dependencies = [
+ "argvus-config",
+ "argvus-i18n-core",
+ "chrono",
+ "image",
+ "libc",
+ "rqrr",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "argvus-cli"
 version = "0.1.0"
 dependencies = [
+ "argvus-capture-core",
  "argvus-config",
  "argvus-i18n",
  "argvus-i18n-core",
@@ -284,6 +320,7 @@ name = "argvus-control-center"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "argvus-capture-core",
  "argvus-config",
  "argvus-control-center-about",
  "argvus-control-center-appearance",
@@ -2711,6 +2748,34 @@ dependencies = [
  "pin-project-lite",
  "slab",
 ]
+
+[[package]]
+name = "g2gen"
+version = "1.2.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2c5c1b042097b9fc05991db35ac14ce81de96911ac373fbfc800a3d87dcac148"
+dependencies = [
+ "g2poly",
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
+
+[[package]]
+name = "g2p"
+version = "1.2.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6a2fb2916a5196656eaeda350632a13fb562ff01f0c2aecdcee1fe45eceede0e"
+dependencies = [
+ "g2gen",
+ "g2poly",
+]
+
+[[package]]
+name = "g2poly"
+version = "1.2.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a961754eeacdb04c44ab933048356f612bdcd729c9a35c942208b796ee518b1c"
 
 [[package]]
 name = "gdk-pixbuf"
@@ -5451,6 +5516,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f1964b10c76125c36f8afe190065a4bf9a87bf324842c05701330bba9f1cacbb"
 dependencies = [
  "memchr",
+]
+
+[[package]]
+name = "rqrr"
+version = "0.11.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8d084c50c5cfa397a081850da329566c8667b0b6c4e81da16abff1fef27de93b"
+dependencies = [
+ "g2p",
+ "image",
+ "lru",
 ]
 
 [[package]]
