@@ -46,6 +46,7 @@ Pintasan bawaan tercantum di [Pintasan keyboard](/docs/argvus-hyprland/keyboard-
 | Pintasan | Tindakan |
 | --- | --- |
 | `Print` | Buka ARGVUS Capture |
+| `SHIFT + Print` | Buka riwayat tangkapan (`argvus capture history`) |
 | `SUPER + Print` | Tangkap jendela yang sedang fokus (tanpa perlu klik) |
 | `SUPER + Shift + Print` | Tangkap monitor yang sedang fokus |
 | `SUPER + Ctrl + Print` | Baca teks (`argvus ocr`, lihat bagian Teks dan kode QR) |
@@ -144,22 +145,34 @@ Di jendela tersemat:
 
 ## Riwayat
 
-`argvus capture history` menampilkan gambar dan rekaman dari dua folder, dari yang terbaru. Antarmukanya diatur di Pusat Kontrol → Penampilan → Gaya Aplikasi → Antarmuka aplikasi → **ARGVUS Capture**.
+`argvus capture history` menampilkan gambar dan rekaman dari dua folder, dari yang terbaru. Riwayat dapat dibuka langsung dengan **SHIFT + Print**. Antarmukanya diatur di Pusat Kontrol → Penampilan → Gaya Aplikasi → Antarmuka aplikasi → **ARGVUS Capture**.
 
 - **Grafis** membuka sebuah jendela.
 - **Terminal** (bawaan) membuka jendela terminal.
+
+Riwayat hanya menampilkan gambar dan rekaman yang berada langsung di dalam dua folder tangkapan. Subfolder dan folder lain tidak ditampilkan. Jika folder diubah di Preferensi, berkas lama tetap ada di disk, tetapi tidak lagi ditampilkan.
 
 Tombolnya sama di kedua antarmuka:
 
 | Tombol | Tindakan | Berlaku untuk |
 | --- | --- | --- |
-| `Enter` | Buka berkas | Gambar dan rekaman |
+| `1` | Tampilkan semua | Semua |
+| `2` | Tampilkan hanya gambar | Semua |
+| `3` | Tampilkan hanya rekaman | Semua |
+| `/` | Cari berdasarkan nama atau tanggal (hanya hari, `YYYY-MM-DD`) | Semua |
+| `N` | Tangkapan baru; riwayat ditutup lebih dulu | Semua |
+| `Enter` | Buka berkas di aplikasi bawaan | Gambar dan rekaman |
 | `F` | Buka foldernya | Gambar dan rekaman |
 | `C` | Salin gambar | Hanya gambar |
 | `E` | Beri anotasi pada gambar | Hanya gambar |
 | `P` | Sematkan gambar ke layar | Hanya gambar |
 | `Delete` | Pindahkan berkas ke tempat sampah, setelah konfirmasi | Gambar dan rekaman |
-| `Esc` | Tutup riwayat | Semua |
+| `Esc` | Hapus pencarian dulu; tekan sekali lagi untuk menutup riwayat | Semua |
+
+- Pencarian mensyaratkan setiap kata cocok. Tombol panah membawa Anda kembali ke daftar, dan pencarian tetap dipertahankan.
+- `Enter` membuka gambar di aplikasi bawaan untuk gambar, dan rekaman di aplikasi bawaan untuk video. Aplikasi ini diatur di Pusat Kontrol → Aplikasi Bawaan.
+- Di terminal, riwayat tetap terbuka setelah `Enter` atau `F`. Aplikasi terbuka sebagai jendela mengambang di depannya. Antarmuka grafis berada di atas semua jendela, sehingga tertutup saat berkas dibuka.
+- Filter, pencarian, dan petunjuk tombol dapat diklik dengan mouse. Di terminal, satu klik memilih baris, klik pada baris yang dipilih membukanya, dan roda mouse memindahkan pilihan. Di antarmuka grafis, klik dua kali membuka berkas.
 
 `C`, `E`, dan `P` tidak melakukan apa pun untuk rekaman, dan riwayat menampilkan pesan. **Delete** meminta konfirmasi di kedua antarmuka. Di jendela, **Esc** membatalkan konfirmasi terlebih dahulu. Di terminal, tombol panah, `Page Up`, `Page Down`, `Home`, dan `End` menggerakkan daftar.
 

@@ -46,6 +46,7 @@ Varsayılan kısayollar [Klavye kısayolları](/docs/argvus-hyprland/keyboard-sh
 | Kısayol | Eylem |
 | --- | --- |
 | `Print` | ARGVUS Capture'ı aç |
+| `SHIFT + Print` | Yakalama geçmişini aç (`argvus capture history`) |
 | `SUPER + Print` | Odaktaki pencereyi yakala (tıklama gerekmez) |
 | `SUPER + Shift + Print` | Odaktaki monitörü yakala |
 | `SUPER + Ctrl + Print` | Metni oku (`argvus ocr`, bkz. Metin ve QR kodları bölümü) |
@@ -144,22 +145,34 @@ Sabitlenmiş pencerede:
 
 ## Geçmiş
 
-`argvus capture history`, iki klasördeki görüntüleri ve kayıtları en yeniden eskiye listeler. Arayüzü Denetim Merkezi → Görünüm → Uygulama Stili → Uygulama arayüzleri → **ARGVUS Capture** bölümünden ayarlanır.
+`argvus capture history`, iki klasördeki görüntüleri ve kayıtları en yeniden eskiye listeler. Geçmişi doğrudan **SHIFT + Print** ile açabilirsiniz. Arayüzü Denetim Merkezi → Görünüm → Uygulama Stili → Uygulama arayüzleri → **ARGVUS Capture** bölümünden ayarlanır.
 
 - **Grafik**, bir pencere açar.
 - **Terminal** (varsayılan), bir terminal penceresi açar.
+
+Geçmişte yalnızca iki yakalama klasörünün doğrudan içindeki görüntüler ve kayıtlar görünür. Alt klasörler ve diğer klasörler listelenmez. Ayarlarda bir klasörü değiştirirseniz eski dosyalar diskte kalır, ama listelenmez.
 
 Tuşlar iki arayüzde de aynıdır:
 
 | Tuş | Eylem | Şunun için çalışır |
 | --- | --- | --- |
-| `Enter` | Dosyayı aç | Görüntüler ve kayıtlar |
+| `1` | Tümünü göster | Tümü |
+| `2` | Yalnızca görüntüleri göster | Tümü |
+| `3` | Yalnızca kayıtları göster | Tümü |
+| `/` | Ada veya tarihe göre ara (yalnızca gün, `YYYY-AA-GG`) | Tümü |
+| `N` | Yeni yakalama; geçmiş önce kapanır | Tümü |
+| `Enter` | Dosyayı varsayılan uygulamada aç | Görüntüler ve kayıtlar |
 | `F` | Klasörünü aç | Görüntüler ve kayıtlar |
 | `C` | Görüntüyü kopyala | Yalnızca görüntüler |
 | `E` | Görüntüye not ekle | Yalnızca görüntüler |
 | `P` | Görüntüyü ekrana sabitle | Yalnızca görüntüler |
 | `Delete` | Onaydan sonra dosyayı çöp kutusuna taşı | Görüntüler ve kayıtlar |
-| `Esc` | Geçmişi kapat | Tümü |
+| `Esc` | Önce aramayı temizle; ikinci kez geçmişi kapat | Tümü |
+
+- Arama, her kelimenin eşleşmesini ister. Bir ok tuşu sizi listeye geri döndürür ve arama korunur.
+- `Enter`, bir görüntüyü görüntüler için varsayılan uygulamada, bir kaydı ise videolar için varsayılan uygulamada açar. Bu uygulamaları Denetim Merkezi → Varsayılan Uygulamalar bölümünden seçersiniz.
+- Terminalde geçmiş, `Enter` veya `F` sonrasında açık kalır. Uygulama, onun önünde yüzen bir pencere olarak açılır. Grafik arayüz tüm pencerelerin üstündedir ve bir dosya açıldığında kapanır.
+- Fareyle filtreler, arama ve tuş ipuçları tıklanabilir. Terminalde bir tıklama satırı seçer, seçili satıra tekrar tıklamak onu açar ve fare tekerleği seçimi hareket ettirir. Grafik arayüzde çift tıklama dosyayı açar.
 
 `C`, `E` ve `P`, bir kayıt için bir şey yapmaz ve geçmiş bir ileti gösterir. **Delete**, iki arayüzde de onay ister. Pencerede **Esc** önce onayı iptal eder. Terminalde oklar, `Page Up`, `Page Down`, `Home` ve `End` listede gezinmeyi sağlar.
 

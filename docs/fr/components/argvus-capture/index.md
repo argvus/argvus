@@ -46,6 +46,7 @@ Les raccourcis par défaut sont listés dans [Raccourcis clavier](/docs/argvus-h
 | Raccourci | Action |
 | --- | --- |
 | `Print` | Ouvrir ARGVUS Capture |
+| `SHIFT + Print` | Ouvrir l’historique des captures (`argvus capture history`) |
 | `SUPER + Print` | Capturer la fenêtre active (sans clic) |
 | `SUPER + Shift + Print` | Capturer le moniteur actif |
 | `SUPER + Ctrl + Print` | Lire le texte (`argvus ocr`, voir [Texte et codes QR](#texte-et-codes-qr)) |
@@ -144,24 +145,37 @@ Dans la fenêtre épinglée :
 
 ## Historique
 
-`argvus capture history` liste les images et les enregistrements des deux dossiers, du plus récent au plus ancien. Son interface se règle dans Centre de contrôle → Apparence → Style d’application → Interfaces des applications → **ARGVUS Capture**.
+`argvus capture history` liste les images et les enregistrements des deux dossiers, du plus récent au plus ancien. Appuyez sur **SHIFT + Print** pour l’ouvrir. Son interface se règle dans Centre de contrôle → Apparence → Style d’application → Interfaces des applications → **ARGVUS Capture**.
 
-- **Graphique** ouvre une fenêtre.
-- **Terminal** (par défaut) ouvre une fenêtre de terminal.
+- **Graphique** ouvre une fenêtre. Elle reste au-dessus de toutes les autres fenêtres et se ferme lorsqu’un fichier s’ouvre.
+- **Terminal** (par défaut) ouvre une fenêtre de terminal. Elle reste ouverte après **Entrée** ou **F**, et l’application s’ouvre dans une fenêtre flottante devant elle.
+
+L’historique liste toutes les images et tous les enregistrements placés directement dans les deux dossiers de captures. Les sous-dossiers et les autres dossiers ne sont pas listés. Si une préférence de dossier change, les anciennes captures restent sur le disque, mais ne sont plus listées.
 
 Les touches sont les mêmes dans les deux interfaces :
 
 | Touche | Action | Fonctionne pour |
 | --- | --- | --- |
-| `Entrée` | Ouvrir le fichier | Images et enregistrements |
+| `Entrée` | Ouvrir le fichier avec l’application par défaut de son type (visionneuse d’images ou lecteur vidéo, réglée dans Centre de contrôle → Applications par défaut) | Images et enregistrements |
 | `F` | Ouvrir son dossier | Images et enregistrements |
 | `C` | Copier l’image | Images uniquement |
 | `E` | Annoter l’image | Images uniquement |
 | `P` | Épingler l’image à l’écran | Images uniquement |
 | `Suppr` | Déplacer le fichier dans la corbeille, après confirmation | Images et enregistrements |
-| `Esc` | Fermer l’historique | Tous |
+| `/` | Rechercher par nom ou date | Tous |
+| `N` | Lancer une nouvelle capture | Tous |
+| `1` | Afficher toutes les captures | Tous |
+| `2` | Afficher seulement les images | Tous |
+| `3` | Afficher seulement les enregistrements | Tous |
+| `Esc` | Effacer d’abord la recherche, puis fermer l’historique | Tous |
 
 `C`, `E` et `P` ne font rien pour un enregistrement, et l’historique affiche un message. **Suppr** demande une confirmation dans les deux interfaces. Dans la fenêtre, **Esc** annule d’abord la confirmation. Dans le terminal, les flèches, `Page précédente`, `Page suivante`, `Début` et `Fin` parcourent la liste.
+
+**/** lance une recherche par nom ou par date. Saisissez un jour au format `AAAA-MM-JJ` ; l’heure n’est pas recherchée. Chaque mot saisi doit correspondre. Une flèche revient à la liste et conserve la recherche.
+
+**N** ferme d’abord l’historique, puis lance une nouvelle capture. L’historique n’apparaît donc pas sur l’image.
+
+Les filtres, la recherche et les indications de touches peuvent être cliqués dans les deux interfaces. Dans le terminal, un clic sélectionne une ligne, un clic sur la ligne sélectionnée l’ouvre, et la molette déplace la sélection. Dans la fenêtre, un double-clic ouvre le fichier.
 
 ## Préférences
 

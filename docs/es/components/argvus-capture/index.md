@@ -46,6 +46,7 @@ Los atajos predeterminados están listados en [Atajos de teclado](/docs/argvus-h
 | Atajo | Acción |
 | --- | --- |
 | `Print` | Abrir ARGVUS Capture |
+| `SHIFT + Print` | Abrir el historial de capturas (`argvus capture history`) |
 | `SUPER + Print` | Capturar la ventana enfocada (sin necesidad de clic) |
 | `SUPER + Shift + Print` | Capturar el monitor enfocado |
 | `SUPER + Ctrl + Print` | Leer texto (`argvus ocr`, consulta [Texto y códigos QR](#texto-y-codigos-qr)) |
@@ -144,24 +145,37 @@ En la ventana fijada:
 
 ## Historial
 
-`argvus capture history` lista las imágenes y las grabaciones de las dos carpetas, de la más reciente a la más antigua. Su interfaz se define en Centro de Control → Apariencia → Estilo de aplicación → Interfaces de aplicación → **ARGVUS Capture**.
+`argvus capture history` lista las imágenes y las grabaciones de las dos carpetas, de la más reciente a la más antigua. Pulsa **SHIFT + Print** para abrirlo. Su interfaz se define en Centro de Control → Apariencia → Estilo de aplicación → Interfaces de aplicación → **ARGVUS Capture**.
 
-- **Gráfica** abre una ventana.
-- **Terminal** (predeterminado) abre una ventana de terminal.
+- **Gráfica** abre una ventana. Se mantiene por encima de todas las demás ventanas y se cierra cuando se abre un archivo.
+- **Terminal** (predeterminado) abre una ventana de terminal. Sigue abierta tras **Enter** o **F**, y la aplicación se abre como una ventana flotante delante de ella.
+
+El historial lista todas las imágenes y grabaciones que están directamente dentro de las dos carpetas de capturas. Las subcarpetas y otras carpetas no se listan. Si cambia una preferencia de carpeta, las capturas anteriores siguen en el disco, pero no se listan.
 
 Las teclas son las mismas en ambas interfaces:
 
 | Tecla | Acción | Funciona para |
 | --- | --- | --- |
-| `Enter` | Abrir el archivo | Imágenes y grabaciones |
+| `Enter` | Abrir el archivo en la aplicación predeterminada de su tipo (visor de imágenes o reproductor de vídeo, definido en Centro de Control → Aplicaciones predeterminadas) | Imágenes y grabaciones |
 | `F` | Abrir su carpeta | Imágenes y grabaciones |
 | `C` | Copiar la imagen | Solo imágenes |
 | `E` | Anotar la imagen | Solo imágenes |
 | `P` | Fijar la imagen en la pantalla | Solo imágenes |
 | `Delete` | Mover el archivo a la papelera, tras confirmar | Imágenes y grabaciones |
-| `Esc` | Cerrar el historial | Todos |
+| `/` | Buscar por nombre o fecha | Todos |
+| `N` | Iniciar una captura nueva | Todos |
+| `1` | Mostrar todas las capturas | Todos |
+| `2` | Mostrar solo imágenes | Todos |
+| `3` | Mostrar solo grabaciones | Todos |
+| `Esc` | Primero borra la búsqueda; otro **Esc** cierra el historial | Todos |
 
 `C`, `E` y `P` no hacen nada para una grabación, y el historial muestra un mensaje. **Delete** pide confirmación en ambas interfaces. En la ventana, **Esc** cancela primero la confirmación. En la terminal, las flechas, `Page Up`, `Page Down`, `Home` y `End` se mueven por la lista.
+
+**/** inicia una búsqueda por nombre o fecha. Escribe un día como `AAAA-MM-DD`; la hora no se busca. Cada palabra escrita debe coincidir. Una flecha vuelve a la lista y conserva la búsqueda.
+
+**N** cierra primero el historial y después inicia una captura nueva, así que el historial no aparece en la imagen.
+
+Los filtros, la búsqueda y las pistas de teclas se pueden pulsar con el ratón en ambas interfaces. En la terminal, un clic selecciona una fila, un clic sobre la fila seleccionada la abre, y la rueda del ratón mueve la selección. En la ventana, un doble clic abre el archivo.
 
 ## Preferencias
 

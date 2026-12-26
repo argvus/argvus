@@ -46,6 +46,7 @@ Os atalhos padrão estão listados em [Atalhos de teclado](/pt/docs/argvus-hyprl
 | Atalho | Ação |
 | --- | --- |
 | `Print` | Abrir o ARGVUS Capture |
+| `SHIFT + Print` | Abrir o histórico de capturas (`argvus capture history`) |
 | `SUPER + Print` | Capturar a janela em foco (sem precisar de clique) |
 | `SUPER + Shift + Print` | Capturar o monitor em foco |
 | `SUPER + Ctrl + Print` | Ler texto (`argvus ocr`, veja [Texto e códigos QR](#texto-e-códigos-qr)) |
@@ -144,24 +145,37 @@ Na janela fixada:
 
 ## Histórico
 
-`argvus capture history` lista as imagens e as gravações das duas pastas, da mais recente para a mais antiga. A interface é definida em Central de Controle → Aparência → Estilo dos aplicativos → Interfaces dos aplicativos → **ARGVUS Capture**.
+`argvus capture history` lista as imagens e as gravações das duas pastas, da mais recente para a mais antiga. Pressione **SHIFT + Print** para abri-lo. A interface é definida em Central de Controle → Aparência → Estilo dos aplicativos → Interfaces dos aplicativos → **ARGVUS Capture**.
 
-- **Gráfica** abre uma janela.
-- **Terminal** (padrão) abre uma janela de terminal.
+- **Gráfica** abre uma janela. Ela fica acima de todas as outras janelas e fecha quando um arquivo é aberto.
+- **Terminal** (padrão) abre uma janela de terminal. Ela continua aberta após **Enter** ou **F**, e o aplicativo abre como uma janela flutuante na frente dela.
+
+O histórico lista todas as imagens e gravações que estão diretamente dentro das duas pastas de capturas. Subpastas e outras pastas não são listadas. Se uma preferência de pasta mudar, as capturas antigas continuam no disco, mas não são listadas.
 
 As teclas são as mesmas nas duas interfaces:
 
 | Tecla | Ação | Funciona para |
 | --- | --- | --- |
-| `Enter` | Abrir o arquivo | Imagens e gravações |
+| `Enter` | Abrir o arquivo no aplicativo padrão do seu tipo (visualizador de imagens ou player de vídeo, definido em Central de Controle → Aplicativos padrão) | Imagens e gravações |
 | `F` | Abrir a pasta dele | Imagens e gravações |
 | `C` | Copiar a imagem | Somente imagens |
 | `E` | Anotar a imagem | Somente imagens |
 | `P` | Fixar a imagem na tela | Somente imagens |
 | `Delete` | Mover o arquivo para a lixeira, após confirmação | Imagens e gravações |
-| `Esc` | Fechar o histórico | Todos |
+| `/` | Pesquisar por nome ou data | Todos |
+| `N` | Iniciar uma nova captura | Todos |
+| `1` | Mostrar todas as capturas | Todos |
+| `2` | Mostrar somente imagens | Todos |
+| `3` | Mostrar somente gravações | Todos |
+| `Esc` | Limpar a pesquisa primeiro; outro **Esc** fecha o histórico | Todos |
 
 `C`, `E` e `P` não fazem nada para uma gravação, e o histórico mostra uma mensagem. **Delete** pede confirmação nas duas interfaces. Na janela, **Esc** cancela primeiro a confirmação. No terminal, as setas, `Page Up`, `Page Down`, `Home` e `End` percorrem a lista.
+
+**/** inicia uma pesquisa. Ela procura pelo nome ou pela data. Digite um dia no formato `AAAA-MM-DD`; o horário não é pesquisado. Todas as palavras digitadas precisam corresponder. Uma seta volta para a lista e mantém a pesquisa.
+
+**N** fecha primeiro o histórico e depois inicia uma nova captura. O histórico não aparece na imagem.
+
+Os filtros, a pesquisa e as dicas de teclas podem ser clicados nas duas interfaces. No terminal, um clique seleciona uma linha, um clique na linha selecionada a abre, e a roda do mouse move a seleção. Na janela, um clique duplo abre o arquivo.
 
 ## Preferências
 

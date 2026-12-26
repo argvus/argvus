@@ -46,6 +46,7 @@ Die Standardkürzel sind unter [Tastenkürzel](/docs/argvus-hyprland/keyboard-sh
 | Kürzel | Aktion |
 | --- | --- |
 | `Print` | ARGVUS Capture öffnen |
+| `SHIFT + Print` | Den Aufnahmeverlauf öffnen (`argvus capture history`) |
 | `SUPER + Print` | Das fokussierte Fenster aufnehmen (ohne Klick) |
 | `SUPER + Shift + Print` | Den fokussierten Monitor aufnehmen |
 | `SUPER + Ctrl + Print` | Text lesen (`argvus ocr`, siehe [Text und QR-Codes](#text-und-qr-codes)) |
@@ -144,22 +145,34 @@ Im angehefteten Fenster:
 
 ## Verlauf
 
-`argvus capture history` listet die Bilder und Aufnahmen aus den beiden Ordnern auf, neueste zuerst. Ihre Oberfläche legen Sie unter Control Center → Erscheinungsbild → Anwendungsstil → Anwendungsoberflächen → **ARGVUS Capture** fest.
+`argvus capture history` listet die Bilder und Aufnahmen aus den beiden Ordnern auf, neueste zuerst. Mit **SHIFT + Print** öffnen Sie den Verlauf direkt. Ihre Oberfläche legen Sie unter Control Center → Erscheinungsbild → Anwendungsstil → Anwendungsoberflächen → **ARGVUS Capture** fest.
 
 - **Grafisch** öffnet ein Fenster.
 - **Terminal** (Standard) öffnet ein Terminalfenster.
+
+Der Verlauf zeigt nur Bilder und Aufnahmen, die direkt in den beiden Aufnahmeordnern liegen. Unterordner und andere Ordner werden nicht aufgelistet. Ändern Sie einen Ordner in den Einstellungen, bleiben ältere Aufnahmen auf dem Datenträger, werden aber nicht mehr aufgelistet.
 
 Die Tasten sind in beiden Oberflächen gleich:
 
 | Taste | Aktion | Gilt für |
 | --- | --- | --- |
-| `Enter` | Datei öffnen | Bilder und Aufnahmen |
+| `1` | Alle zeigen | Alle |
+| `2` | Nur Bilder zeigen | Alle |
+| `3` | Nur Aufnahmen zeigen | Alle |
+| `/` | Suchen nach Name oder Datum (nur Tag, `JJJJ-MM-TT`) | Alle |
+| `N` | Neue Aufnahme; der Verlauf schließt sich vorher | Alle |
+| `Enter` | Datei in der Standardanwendung öffnen | Bilder und Aufnahmen |
 | `F` | Ihren Ordner öffnen | Bilder und Aufnahmen |
 | `C` | Bild kopieren | Nur Bilder |
 | `E` | Bild mit Anmerkungen versehen | Nur Bilder |
 | `P` | Bild auf dem Bildschirm anheften | Nur Bilder |
 | `Entf` | Datei nach Bestätigung in den Papierkorb verschieben | Bilder und Aufnahmen |
-| `Esc` | Verlauf schließen | Alle |
+| `Esc` | Suche leeren; ein zweites Mal Verlauf schließen | Alle |
+
+- Die Suche verlangt, dass jedes Wort passt. Eine Pfeiltaste bringt Sie zurück zur Liste, und die Suche bleibt erhalten.
+- `Enter` öffnet ein Bild in der Standardanwendung für Bilder und eine Aufnahme in der Standardanwendung für Videos. Diese Anwendungen legen Sie unter Control Center → Standard-Apps fest.
+- Im Terminal bleibt der Verlauf nach `Enter` oder `F` geöffnet. Die Anwendung öffnet sich als schwebendes Fenster davor. Die grafische Oberfläche liegt über allen Fenstern und schließt sich, sobald eine Datei geöffnet wird.
+- Mit der Maus lassen sich Filter, Suche und Tastenhinweise anklicken. Im Terminal wählt ein Klick eine Zeile aus, und ein Klick auf die gewählte Zeile öffnet sie. Das Mausrad bewegt die Auswahl. Grafisch öffnet ein Doppelklick die Datei.
 
 `C`, `E` und `P` tun bei einer Aufnahme nichts, und der Verlauf zeigt eine Meldung. **Entf** fragt in beiden Oberflächen nach einer Bestätigung. Im Fenster bricht **Esc** zuerst die Bestätigung ab. Im Terminal bewegen die Pfeiltasten, `Bild auf`, `Bild ab`, `Pos1` und `Ende` die Liste.
 

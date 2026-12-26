@@ -46,6 +46,7 @@ Default shortcuts are listed in [Keyboard shortcuts](/docs/argvus-hyprland/keybo
 | Shortcut | Action |
 | --- | --- |
 | `Print` | Open ARGVUS Capture |
+| `SHIFT + Print` | Open the capture history (`argvus capture history`) |
 | `SUPER + Print` | Capture the focused window (no click needed) |
 | `SUPER + Shift + Print` | Capture the focused monitor |
 | `SUPER + Ctrl + Print` | Read text (`argvus ocr`, see [Text and QR codes](#text-and-qr-codes)) |
@@ -144,24 +145,37 @@ In the pinned window:
 
 ## History
 
-`argvus capture history` lists the pictures and recordings from the two folders, newest first. Its interface is set in Control Center → Appearance → Application Style → Application Interfaces → **ARGVUS Capture**.
+`argvus capture history` lists the pictures and recordings from the two folders, newest first. Press **SHIFT + Print** to open it. Its interface is set in Control Center → Appearance → Application Style → Application Interfaces → **ARGVUS Capture**.
 
-- **Graphical** opens a window.
-- **Terminal** (the default) opens a terminal window.
+- **Graphical** opens a window. It stays above all other windows and closes when a file opens.
+- **Terminal** (the default) opens a terminal window. It stays open after **Enter** or **F**, and the application opens as a floating window in front of it.
+
+The history lists every image and recording directly inside the two capture folders. Subfolders and other folders are not listed. If a folder preference changes, older captures stay on the disk but are not listed.
 
 The keys are the same in both interfaces:
 
 | Key | Action | Works for |
 | --- | --- | --- |
-| `Enter` | Open the file | Images and recordings |
+| `Enter` | Open the file in the default application for its type (image viewer or video player, set in Control Center → Default Apps) | Images and recordings |
 | `F` | Open its folder | Images and recordings |
 | `C` | Copy the picture | Images only |
 | `E` | Annotate the picture | Images only |
 | `P` | Pin the picture to the screen | Images only |
 | `Delete` | Move the file to the trash, after confirmation | Images and recordings |
-| `Esc` | Close the history | All |
+| `/` | Search by name or date | All |
+| `N` | Start a new capture | All |
+| `1` | Show all captures | All |
+| `2` | Show only images | All |
+| `3` | Show only recordings | All |
+| `Esc` | Clear the search first, then close the history | All |
 
 `C`, `E` and `P` do nothing for a recording, and the history shows a message. **Delete** asks for confirmation in both interfaces. In the window, **Esc** cancels the confirmation first. In the terminal, the arrows, `Page Up`, `Page Down`, `Home` and `End` move through the list.
+
+**/** starts a search. It matches the name or the date. Type a day as `YYYY-MM-DD`; the time is not searched. Every word you type must match. An arrow key returns to the list and keeps the search.
+
+**N** closes the history first, then starts a new capture. The history is not in the picture.
+
+The filters, the search and the key hints can be clicked in both interfaces. In the terminal, a click selects a row, a click on the selected row opens it, and the mouse wheel moves the selection. In the window, a double-click opens the file.
 
 ## Preferences
 

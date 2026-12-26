@@ -46,6 +46,7 @@ Các phím tắt mặc định được liệt kê trong [Phím tắt](/docs/arg
 | Phím tắt | Hành động |
 | --- | --- |
 | `Print` | Mở ARGVUS Capture |
+| `SHIFT + Print` | Mở lịch sử chụp (`argvus capture history`) |
 | `SUPER + Print` | Chụp cửa sổ đang lấy nét (không cần nhấp chuột) |
 | `SUPER + Shift + Print` | Chụp màn hình đang lấy nét |
 | `SUPER + Ctrl + Print` | Đọc văn bản (`argvus ocr`, xem mục Văn bản và mã QR) |
@@ -144,22 +145,34 @@ Trong cửa sổ đã ghim:
 
 ## Lịch sử
 
-`argvus capture history` liệt kê các hình ảnh và bản ghi từ hai thư mục, mới nhất trước. Giao diện của nó được đặt trong Trung tâm điều khiển → Diện mạo → Kiểu ứng dụng → Giao diện ứng dụng → **ARGVUS Capture**.
+`argvus capture history` liệt kê các hình ảnh và bản ghi từ hai thư mục, mới nhất trước. Bạn có thể mở lịch sử trực tiếp bằng **SHIFT + Print**. Giao diện của nó được đặt trong Trung tâm điều khiển → Diện mạo → Kiểu ứng dụng → Giao diện ứng dụng → **ARGVUS Capture**.
 
 - **Đồ họa** mở một cửa sổ.
 - **Terminal** (mặc định) mở một cửa sổ terminal.
+
+Lịch sử chỉ liệt kê hình ảnh và bản ghi nằm trực tiếp trong hai thư mục chụp. Thư mục con và các thư mục khác không được liệt kê. Nếu bạn đổi thư mục trong Tùy chọn, các tệp cũ vẫn còn trên đĩa nhưng không còn hiển thị trong lịch sử.
 
 Các phím giống nhau trong cả hai giao diện:
 
 | Phím | Hành động | Áp dụng cho |
 | --- | --- | --- |
-| `Enter` | Mở tệp | Hình ảnh và bản ghi |
+| `1` | Hiển thị tất cả | Tất cả |
+| `2` | Chỉ hiển thị hình ảnh | Tất cả |
+| `3` | Chỉ hiển thị bản ghi | Tất cả |
+| `/` | Tìm theo tên hoặc ngày (chỉ ngày, `YYYY-MM-DD`) | Tất cả |
+| `N` | Chụp mới; lịch sử đóng trước | Tất cả |
+| `Enter` | Mở tệp bằng ứng dụng mặc định | Hình ảnh và bản ghi |
 | `F` | Mở thư mục của nó | Hình ảnh và bản ghi |
 | `C` | Sao chép hình ảnh | Chỉ hình ảnh |
 | `E` | Chú thích hình ảnh | Chỉ hình ảnh |
 | `P` | Ghim hình ảnh lên màn hình | Chỉ hình ảnh |
 | `Delete` | Chuyển tệp vào thùng rác, sau khi xác nhận | Hình ảnh và bản ghi |
-| `Esc` | Đóng lịch sử | Tất cả |
+| `Esc` | Xóa tìm kiếm trước; nhấn lần nữa để đóng lịch sử | Tất cả |
+
+- Tìm kiếm yêu cầu mọi từ đều khớp. Phím mũi tên đưa bạn về danh sách và giữ nguyên tìm kiếm.
+- `Enter` mở hình ảnh bằng ứng dụng mặc định cho hình ảnh, và mở bản ghi bằng ứng dụng mặc định cho video. Các ứng dụng này được đặt trong Trung tâm điều khiển → Ứng dụng mặc định.
+- Trong terminal, lịch sử vẫn mở sau khi nhấn `Enter` hoặc `F`. Ứng dụng mở như một cửa sổ nổi phía trước nó. Giao diện đồ họa nằm trên mọi cửa sổ, nên nó đóng khi một tệp được mở.
+- Chuột có thể nhấp vào bộ lọc, ô tìm kiếm và gợi ý phím. Trong terminal, một lần nhấp chọn một dòng, nhấp vào dòng đã chọn sẽ mở nó, và con lăn chuột di chuyển lựa chọn. Trong giao diện đồ họa, nhấp đúp mở tệp.
 
 `C`, `E` và `P` không làm gì với bản ghi, và lịch sử hiển thị một thông báo. **Delete** yêu cầu xác nhận trong cả hai giao diện. Trong cửa sổ, **Esc** hủy xác nhận trước. Trong terminal, các phím mũi tên, `Page Up`, `Page Down`, `Home` và `End` di chuyển qua danh sách.
 

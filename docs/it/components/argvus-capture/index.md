@@ -46,6 +46,7 @@ Le scorciatoie predefinite sono elencate in [Scorciatoie da tastiera](/docs/argv
 | Scorciatoia | Azione |
 | --- | --- |
 | `Print` | Apri ARGVUS Capture |
+| `SHIFT + Print` | Apri la cronologia delle acquisizioni (`argvus capture history`) |
 | `SUPER + Print` | Acquisisci la finestra attiva (senza bisogno di clic) |
 | `SUPER + Shift + Print` | Acquisisci il monitor attivo |
 | `SUPER + Ctrl + Print` | Leggi il testo (`argvus ocr`, vedi [Testo e codici QR](#testo-e-codici-qr)) |
@@ -144,24 +145,37 @@ Nella finestra fissata:
 
 ## Cronologia
 
-`argvus capture history` elenca le immagini e le registrazioni delle due cartelle, dalla più recente alla più vecchia. La sua interfaccia si imposta in Centro di Controllo → Aspetto → Stile applicazioni → Interfacce applicazioni → **ARGVUS Capture**.
+`argvus capture history` elenca le immagini e le registrazioni delle due cartelle, dalla più recente alla più vecchia. Premi **SHIFT + Print** per aprirla. La sua interfaccia si imposta in Centro di Controllo → Aspetto → Stile applicazioni → Interfacce applicazioni → **ARGVUS Capture**.
 
-- **Grafica** apre una finestra.
-- **Terminale** (predefinita) apre una finestra del terminale.
+- **Grafica** apre una finestra. Resta sopra tutte le altre finestre e si chiude quando si apre un file.
+- **Terminale** (predefinita) apre una finestra del terminale. Resta aperta dopo **Invio** o **F**, e l’applicazione si apre come finestra flottante davanti a essa.
+
+La cronologia elenca tutte le immagini e le registrazioni presenti direttamente nelle due cartelle delle acquisizioni. Le sottocartelle e le altre cartelle non vengono elencate. Se una preferenza di cartella cambia, le acquisizioni precedenti restano sul disco, ma non vengono elencate.
 
 I tasti sono gli stessi in entrambe le interfacce:
 
 | Tasto | Azione | Funziona per |
 | --- | --- | --- |
-| `Invio` | Apri il file | Immagini e registrazioni |
+| `Invio` | Apri il file con l’applicazione predefinita per il suo tipo (visualizzatore di immagini o lettore video, impostata in Centro di Controllo → App predefinite) | Immagini e registrazioni |
 | `F` | Apri la sua cartella | Immagini e registrazioni |
 | `C` | Copia l’immagine | Solo immagini |
 | `E` | Annota l’immagine | Solo immagini |
 | `P` | Fissa l’immagine sullo schermo | Solo immagini |
 | `Canc` | Sposta il file nel cestino, dopo conferma | Immagini e registrazioni |
-| `Esc` | Chiudi la cronologia | Tutte |
+| `/` | Cerca per nome o data | Tutte |
+| `N` | Avvia una nuova acquisizione | Tutte |
+| `1` | Mostra tutte le acquisizioni | Tutte |
+| `2` | Mostra solo le immagini | Tutte |
+| `3` | Mostra solo le registrazioni | Tutte |
+| `Esc` | Cancella prima la ricerca, poi chiudi la cronologia | Tutte |
 
 `C`, `E` e `P` non fanno nulla per una registrazione, e la cronologia mostra un messaggio. **Canc** chiede conferma in entrambe le interfacce. Nella finestra, **Esc** annulla prima la conferma. Nel terminale, le frecce, `Pag Su`, `Pag Giù`, `Home` e `Fine` scorrono l’elenco.
+
+**/** avvia una ricerca per nome o data. Scrivi un giorno nel formato `AAAA-MM-GG`; l’ora non viene cercata. Ogni parola digitata deve corrispondere. Un tasto freccia torna all’elenco e mantiene la ricerca.
+
+**N** chiude prima la cronologia, poi avvia una nuova acquisizione, quindi la cronologia non compare nell’immagine.
+
+I filtri, la ricerca e i suggerimenti dei tasti si possono cliccare in entrambe le interfacce. Nel terminale, un clic seleziona una riga, un clic sulla riga selezionata la apre, e la rotella del mouse sposta la selezione. Nella finestra, un doppio clic apre il file.
 
 ## Preferenze
 
