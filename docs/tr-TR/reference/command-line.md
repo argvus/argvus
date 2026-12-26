@@ -59,6 +59,7 @@ Hyprland dışında pencere bulunamaz; bu nedenle `$XDG_RUNTIME_DIR` içindeki `
 | `argvus removable-devices [args]` | GTK 4 uygulaması | Varsayılan olarak `menu` şeklindedir. |
 | `argvus focus [--toggle] [--start\|--pause] [--x X --y Y] [--bar-bottom PX --bar-right PX]` | GTK 4 uygulaması | ARGVUS Odak açılır penceresi. Oturum başına bir örnek. |
 | `argvus focus status --taskbar [--follow]` | Süreçte | Focus görev çubuğu göstergesini Taskbar JSON olarak yayar; `--follow`, GTK yüklenmeden değişiklikleri aktarıyor. |
+| `argvus capture ...` | Özel çalıştırılabilir dosya | Ekran görüntüleri, ekran kaydı, metin okuma ve yakalama geçmişi. Aşağıdaki ARGVUS Capture bölümüne bakın. |
 | `argvus clock [--toggle] [--background] [--page PAGE] [--x X --y Y] [--bar-bottom PX --bar-right PX]` | GTK 4 uygulaması | ARGVUS Saat açılır penceresi. Oturum başına bir örnek; `--background`, alarmları açılır pencere olmadan aktif tutar. |
 | `argvus loading-theme ...` | Paketlenmiş `splash`, `/usr/lib/argvus/loading-theme/splash`'da | Doğrudan oturum yeniden yüklemelerinin yer paylaşımı; bir tema anahtarı onu kullanmaz. |
 | `argvus session`, `start`, `tty`, `sessionctl` | Özel yürütülebilir dosyalar | Oturum giriş noktaları ve oturum denetleyicisi. |
@@ -73,7 +74,7 @@ Hyprland dışında pencere bulunamaz; bu nedenle `$XDG_RUNTIME_DIR` içindeki `
 
 Bildirim göstergesi, Dunst’un Rahatsız Etmeyin modunu `argvus notifications taskbar --follow` ile izler. Olay tabanlı izleme kullanılamadığında görev çubuğu mevcut durum komutunu iki saniyede bir çalıştırır.
 
-Kayıt göstergesi durum bilgisini `argvus hypr-screenshot status --taskbar --follow` komutundan alır. Olay izleme kullanılamadığında görev çubuğu mevcut durum komutunu saniyede bir çalıştırır.
+Kayıt göstergesi durum bilgisini `argvus capture video status --taskbar --follow` komutundan alır; her değişiklik için bir JSON satırı gelir. Olay izleme kullanılamadığında görev çubuğu `argvus capture video status` komutunu saniyede bir çalıştırır.
 
 Bağımsız değişkenler, boşluklar ve boş değerler de dahil olmak üzere değiştirilmeden iletilir. Standart giriş, çıkış, hata, sinyaller ve çıkış durumu çalışan komuta aittir. Bilinmeyen bir ad, `argvus --help`'yu çalıştırmak için bir ipucu vererek başarısız oluyor. İşlem sırasında çalışan bir komut, değiştirilmiş bir değeri iletmek yerine geçerli UTF-8 olmayan bir bağımsız değişkeni (çıkış durumu 2) reddeder; Ayrı bir programı çalıştıran komutlar, baytları değişmeden alır.
 
@@ -105,7 +106,9 @@ Kontrol Merkezi, eski sayfa bayraklarını ilk argüman olarak kabul eder ve bun
 
 Bunlar paketlenmiş komut dosyalarını çalıştırır ve Hyprland yapılandırması tarafından kullanılır:
 
-`scratchpad`, `hypr-screenshot` weather-location  toggle-sidebar  emoji-picker  `spaces-switch` ,  `emoji-picker`  `toggle-sidebar`  `weather-location`  `brightness-switch`, `toggle-mode`, `keep-awake [status|status-json|on|off|toggle]`, `hypr-power-menu`, brightness-switch, toggle-mode, idle-timeout, keep-awake, hypr-power-menu.
+`scratchpad`, weather-location  toggle-sidebar  emoji-picker  `spaces-switch` ,  `emoji-picker`  `toggle-sidebar`  `weather-location`  `brightness-switch`, `toggle-mode`, `keep-awake [status|status-json|on|off|toggle]`, `hypr-power-menu`, brightness-switch, toggle-mode, idle-timeout, keep-awake, hypr-power-menu.
+
+`argvus hypr-screenshot`, `argvus capture` komutunun eski adıdır ve seçenekleri `argvus capture` komutuna çevrilir. Kullanıcı yapılandırmasındaki `hypr-screenshot.sh` kopyası yalnızca bu yolu değiştirir. Aşağıdaki ARGVUS Capture bölümüne bakın.
 
 Kullanıcının yapılandırmasındaki bir komut dosyası, paketlenmiş olanı geçersiz kılar. Arama sırası, hyprland. Arama sırası: kullanıcının yapılandırma kopyası, ardından ARGVUS veri kopyası, ardından durum kopyası, ardından oluşturulan kopya ve ancak bundan sonra  `hyprland.lua` `/usr/share/argvus` altında paketlenmiş dosya.
 
@@ -286,6 +289,21 @@ ARGVUS TUI uygulamaları sekmesiz, ortalanmış yüzen pencerelerde açılır. S
 
 Bir kategoriye, emojiye, yıldızına veya bir düğmeye tıklayabilirsiniz; fare tekerleği listeyi kaydırır.
 
+## ARGVUS Capture
+
+```text
+argvus capture
+argvus capture image [region|window|monitor|all] [--delay SECONDS] [--cursor] [--copy|--save|--annotate]
+argvus capture video [toggle|stop|status] [region|window|monitor]
+argvus capture text [region|window|monitor] [--lang LANGUAGE] [--stdout]
+argvus capture history [--gui|--tui]
+argvus capture video status --taskbar --follow
+```
+
+`argvus capture` kaplamayı açar. `region`, kaplamayı ilgili modda açar. `window`, `monitor` ve `all` hemen çalışır: `image` görüntü yakalar, `video toggle` kaydı başlatır veya duraklatır, `text` metni okur. `video stop` kaydı kaydeder. `video status` tek bir durum satırı yazdırır, `video status --taskbar --follow` ise görev çubuğu için durumu akıtır. `history`, `--gui` veya `--tui` verilmedikçe geçmişi Görünüm'de seçilen arayüzde açar.
+
+`--delay` değerleri `0`, `3`, `5` veya `10` saniyedir. `argvus capture --help` kullanım bilgisini yazdırır. Tuşlar, tercihler ve dosyalar [ARGVUS Capture](/docs/components/argvus-capture/) sayfasında anlatılır.
+
 ## OCR · Tesseract
 
 ```text
@@ -300,7 +318,9 @@ argvus ocr language por
 
 Tek bir yakalama için model kodunu `--lang` ile verin. Kayıtlı tercih değişmez.
 
-`tesseract` · `tesseract-data-eng` · `tesseract-data-por` · `grim` · `slurp`
+`tesseract` · `tesseract-data-eng` · `tesseract-data-por` · `grim`
+
+`--active-window` veya `--region` olmadan çalışan `argvus ocr`, alanı ARGVUS Capture'dan ister. Alan, ARGVUS Capture'da Metin modunda seçilir. `slurp` kullanılmaz.
 
 ## Orca · AT-SPI
 

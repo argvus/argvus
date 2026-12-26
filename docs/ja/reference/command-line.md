@@ -59,6 +59,7 @@ Hyprland の外ではウィンドウを見つけられないため、`$XDG_RUNTI
 | `argvus removable-devices [args]` | GTK 4アプリケーション | デフォルトは`menu`です。 |
 | `argvus focus [--toggle] [--start\|--pause] [--x X --y Y] [--bar-bottom PX --bar-right PX]` | GTK 4アプリケーション | ARGVUSフォーカスポップアップ。セッションごとに1つのインスタンス。 |
 | `argvus focus status --taskbar [--follow]` | 処理中 | FocusタスクバーインジケーターをTaskbar JSONとして出力します; `--follow`はGTKを読み込まずに変更をストリームします。 |
+| `argvus capture ...` | プライベート実行ファイル | スクリーンショット、画面録画、テキスト読み取り、キャプチャ履歴。下の「ARGVUS Capture」を参照してください。 |
 | `argvus clock [--toggle] [--background] [--page PAGE] [--x X --y Y] [--bar-bottom PX --bar-right PX]` | GTK 4アプリケーション | ARGVUS時計ポップアップ。各セッションにつき1つのインスタンス; `--background`はポップアップなしでアラームを有効にします。 |
 | `argvus loading-theme ...` | `splash`を`/usr/lib/argvus/loading-theme/splash`でパッケージ化 | 直接のセッションリロードのオーバーレイ; テーマ切り替えは使用しません。 |
 | `argvus session`, `start`, `tty`, `sessionctl` | プライベート実行ファイル | セッションのエントリーポイントおよびセッションコントローラー。 |
@@ -73,7 +74,7 @@ Hyprland の外ではウィンドウを見つけられないため、`$XDG_RUNTI
 
 通知インジケーターは `argvus notifications taskbar --follow` で Dunst の「通知を停止」モードを監視します。イベントによる監視が利用できない場合、タスクバーは既存の状態確認コマンドを 2 秒ごとに実行します。
 
-録画インジケーターは `argvus hypr-screenshot status --taskbar --follow` から状態を受け取ります。イベント監視が利用できない場合、タスクバーは既存の状態取得コマンドを毎秒実行します。
+録画インジケーターは `argvus capture video status --taskbar --follow` から状態を受け取ります（変更ごとに JSON を 1 行出力）。イベント監視が利用できない場合、タスクバーは `argvus capture video status` を毎秒実行します。
 
 引数は、スペースや空の値を含めて変更されずに転送されます。標準入力、出力、エラー、シグナル、および終了ステータスは、実行されるコマンドに属します。未知の名前の場合、`argvus --help` を実行するヒントと共に失敗します。プロセス内で実行されるコマンドは、無効な UTF-8 である引数を受け入れず（終了ステータス 2）、変更された値を渡すことはありません。別のプログラムを実行するコマンドは、バイトを変更せずに受け取ります。
 
@@ -106,7 +107,9 @@ Hyprland の外ではウィンドウを見つけられないため、`$XDG_RUNTI
 
 これらはパッケージ化されたスクリプトを実行し、Hyprland の設定で使用されます:
 
-`ARGVUS Keybindings-hypr`、`ARGVUS Keybindings-launcher`、`scratchpad`、`hypr-screenshot`、`spaces-switch`、`emoji-picker`、`toggle-sidebar`、`brightness-switch`、`toggle-mode`、`keep-awake [status|status-json|on|off|toggle]`、`hypr-power-menu`。
+`ARGVUS Keybindings-hypr`、`ARGVUS Keybindings-launcher`、`scratchpad`、`spaces-switch`、`emoji-picker`、`toggle-sidebar`、`brightness-switch`、`toggle-mode`、`keep-awake [status|status-json|on|off|toggle]`、`hypr-power-menu`。
+
+`argvus hypr-screenshot` は `argvus capture` の旧名で、そのオプションは `argvus capture` に変換されます。ユーザー設定にある `hypr-screenshot.sh` のコピーは、このルートだけを置き換えます。下の「ARGVUS Capture」を参照してください。
 
 ユーザーの設定にあるスクリプトは、パッケージ化されたものを上書きします。検索の順序は、hyprland. 検索順序: ユーザーの設定コピー、次に ARGVUS データコピー、次にステートコピー、次に生成されたコピー、そして最後に  `hyprland.lua` `/usr/share/argvus` の下にあるパッケージ化ファイルです。
 
@@ -283,6 +286,21 @@ ARGVUS の TUI アプリは、タブのないフローティングウィンド�
 
 カテゴリ、絵文字、その星、またはボタンをクリックできます。マウスホイールでリストをスクロールします。
 
+## ARGVUS Capture
+
+```text
+argvus capture
+argvus capture image [region|window|monitor|all] [--delay SECONDS] [--cursor] [--copy|--save|--annotate]
+argvus capture video [toggle|stop|status] [region|window|monitor]
+argvus capture text [region|window|monitor] [--lang LANGUAGE] [--stdout]
+argvus capture history [--gui|--tui]
+argvus capture video status --taskbar --follow
+```
+
+`argvus capture` はオーバーレイを開きます。`region` は対応するモードでオーバーレイを開きます。`window`、`monitor`、`all` はすぐに実行されます。`image` は画像を撮影し、`video toggle` は録画を開始または一時停止し、`text` は文字を読み取ります。`video stop` は録画を保存します。`video status` は状態を 1 行で出力し、`video status --taskbar --follow` はタスクバー用に状態を流します。`history` は、`--gui` や `--tui` を指定しない場合、外観で選んだインターフェースで履歴を開きます。
+
+`--delay` は `0`、`3`、`5`、`10` 秒を受け付けます。`argvus capture --help` で使い方を表示します。キー、設定、ファイルは [ARGVUS Capture](/docs/components/argvus-capture/) で説明しています。
+
 ## OCR · Tesseract
 
 ```text
@@ -297,7 +315,9 @@ argvus ocr language por
 
 モデルコードを `--lang` に指定すると、そのキャプチャにのみ適用されます。保存済みの設定は変わりません。
 
-`tesseract` · `tesseract-data-eng` · `tesseract-data-por` · `grim` · `slurp`
+`tesseract` · `tesseract-data-eng` · `tesseract-data-por` · `grim`
+
+対象を指定せずに `argvus ocr`（`--active-window` や `--region` なし）を実行すると、ARGVUS Capture で範囲を選択します。範囲は ARGVUS Capture の文字モードで選びます。`slurp` は使用しません。
 
 ## Orca · AT-SPI
 

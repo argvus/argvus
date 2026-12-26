@@ -45,7 +45,7 @@ Die Startseite ist ein Katalog von Reisezielen, die in sechs Karten gruppiert si
 - **Hardware & Konnektivität** — Geräte und Verbindungen: Hardware-Übersicht, Netzwerk & WLAN, Bluetooth, Audio und Speicher.
 - **Systemadministration** — das Betriebssystem verwalten: Pakete, Dienste, Start, Hostname, Benutzer & Gruppen, Firewall und Benachrichtigungen (Nicht stören).
 - **Einstellungen** — das Kontrollzentrum selbst, nach den Karten aufgeführt: Sprache (die Benutzersprache) und Stil (Dekorative Symbole und Transparenz). Drücken Sie `s`, um es zu öffnen.
-- **Werkzeuge & Diagnosen** — Entwickler- und Wartungstools: ARGVUS Willkommen, Projekte, Snippets (Text gespeichert für `argvus snippets`, eingegeben mit `SUPER + ALT + N`), SSH-Schlüssel (Schlüsselpaar in `~/.ssh` verwaltet von `argvus keys`), GPG-Schlüssel (der Schlüsselbund verwaltet von `argvus gpg`; gpg-agent verwendet pinentry-gtk), Entwicklerdienste, Systemdiagnose und Über ARGVUS.
+- **Werkzeuge & Diagnosen** — Entwickler- und Wartungstools: ARGVUS Willkommen, Projekte, Snippets (Text gespeichert für `argvus snippets`, eingegeben mit `SUPER + ALT + N`), SSH-Schlüssel (Schlüsselpaar in `~/.ssh` verwaltet von `argvus keys`), GPG-Schlüssel (der Schlüsselbund verwaltet von `argvus gpg`; gpg-agent verwendet pinentry-gtk), Capture, Entwicklerdienste, Systemdiagnose und Über ARGVUS.
 
 Wenn 'Nicht stören' aktiviert ist, werden Benachrichtigungs-Pop-ups geschlossen und neue Benachrichtigungen für später aufbewahrt. Das Bedienfeld verbirgt seine Benachrichtigungshistorie, bis 'Nicht stören' deaktiviert wird.
 
@@ -77,7 +77,7 @@ Der aktuelle Haupteinstellungsbaum umfasst derzeit:
 | Hardware & Konnektivität | Hardwareübersicht (Zusammenfassung, CPU, GPU, Speicher, Geräte), Netzwerk & WLAN, Bluetooth, Audio, Speicher |
 | Systemverwaltung | Pakete, Dienste, Start, Hostname, Benutzer & Gruppen, Firewall, Benachrichtigungen |
 | Einstellungen | Sprache (Benutzersprache), Stil (Symbole und Transparenz) |
-| Werkzeuge & Diagnosen | Projekte, Snippets, SSH-Schlüssel, GPG-Schlüssel, Entwicklerdienste, Systemdoktor, Über ARGVUS |
+| Werkzeuge & Diagnosen | Projekte, Snippets, SSH-Schlüssel, GPG-Schlüssel, Capture, Entwicklerdienste, Systemdoktor, Über ARGVUS |
 
 Einige davon sind vollständige Seiten und einige Unterseiten, die über die Suche oder eine Domainzusammenfassung erreicht werden. Die genaue Liste wird durch die installierten ARGVUS-Anbieter bestimmt.
 
@@ -229,6 +229,12 @@ Noch nicht auf der Seite: Suche auf dem Keyserver nach einem Schlüssel per Name
 | Eine Statuszeile zeigt `argvus-gpg: ...` | Der Launcher verweigerte die Aktion, und der Text gibt den Grund an, wie ein abgelaufenes Datum, eine bereits vorhandene Datei oder ein fehlendes `--yes`. |
 | Eine Aktion wartet und es passiert nichts | Das Pinentry-Fenster ist verborgen oder wurde nicht geöffnet. Überprüfen Sie, ob die Sitzung `WAYLAND_DISPLAY` oder `DISPLAY` freigibt. |
 | Der Import wird verweigert | Die Datei enthält keinen Schlüssel der gewählten Art. Öffentliche Schlüssel werden über **Öffentlichen Schlüssel importieren…**; private Schlüssel über **Privaten Schlüssel importieren…** importiert. |
+
+### Capture
+
+Capture ist die Einstellungsseite von [ARGVUS Capture](/docs/components/argvus-capture/). Sie befindet sich unter **Tools und Diagnose → Capture** (suchen Sie nach `capture`, oder führen Sie `argvus control-center capture` aus). Der Kopfbereich zeigt `Tools & Diagnostics > Capture`.
+
+Die Seite hat zwei Gruppen. **Bilder** legt **Nach der Auswahl eines Bereichs** fest (Mit Anmerkungen versehen, Speichern und kopieren, Kopieren oder Auf eine Aktionstaste warten), dazu **Mauszeiger in Bilder aufnehmen**, **Verzögerung** und **Ordner für Bilder**. **Aufnahmen** legt **Bildrate**, **Dateiformat**, **Systemton aufnehmen**, **Mikrofon aufnehmen** (Wenn es nicht stummgeschaltet ist, Immer oder Nie) und **Ordner für Aufnahmen** fest. Jede Änderung wird sofort gespeichert, und die nächste Aufnahme verwendet sie. **OCR** öffnet die OCR-Seite der Assistive-Tools für die Textsprachen. Die Zeile erscheint nur, wenn `argvus-assistive-tools` installiert ist. Die Standardwerte und die Dateien finden Sie auf der Seite [ARGVUS Capture](/docs/components/argvus-capture/).
 
 ### Sprache & Region
 
@@ -697,6 +703,7 @@ Wechseln Sie direkt in der Liste zwischen GTK und TUI.
 - Control Center → Erscheinungsbild → Anwendungsstil → Anwendungsoberflächen → **ARGVUS Wellness** · GTK (Standard) / TUI · `argvus control-center appearance wellness` (nur sichtbar, wenn das eigenständige Paket `argvus-wellness` installiert ist)
 - Control Center → Erscheinungsbild → Taskleiste → Symbole → Optionale Module → **ARGVUS Wellness** · `/taskbar/icons/wellness_enabled` = `false` (nur sichtbar, wenn das eigenständige Paket `argvus-wellness` installiert ist)
 - Control Center → Erscheinungsbild → Anwendungsstil → Anwendungsoberflächen → **ARGVUS Wallpapers** · TUI (Standard) / GTK · `argvus control-center appearance wallpapers-app`
+- Control Center → Erscheinungsbild → Anwendungsstil → Anwendungsoberflächen → **ARGVUS Capture** · TUI (Standard) / GTK · legt fest, ob der Aufnahmeverlauf in einem Fenster oder im Terminal öffnet (`/appearance/application_interfaces/capture`). Öffnen Sie ihn über `argvus control-center appearance application-interfaces`.
 
 ## Anwendungsoberflächen
 

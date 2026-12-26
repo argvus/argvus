@@ -8,6 +8,7 @@ ARGVUSは、`argvus`ディスパッチャーと集中パッケージを通じて
 - [Terminal](/docs/components/argvus-terminal/)
 - [Calendar](/docs/components/argvus-taskbar-calendar/)
 - [ARGVUS Focus](/docs/components/argvus-focus/)（ポモドーロと集中セッション）
+- [ARGVUS Capture](/docs/components/argvus-capture/) （スクリーンショット、画面録画、テキストと QR コード）
 - [ARGVUS Clock](/docs/components/argvus-clock/)（時計、世界時計、ストップウォッチ、タイマー、アラーム）
 - [Games](/docs/argvus-games/)（[Snake](/docs/argvus-games/snake/) を含む）
 - [System monitor](/docs/components/argvus-system-monitor/)

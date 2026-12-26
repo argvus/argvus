@@ -46,7 +46,7 @@ Ngôi nhà là một danh mục các điểm đến được nhóm thành sáu t
 - **Phần cứng & Kết nối** — thiết bị và kết nối: Tổng quan về phần cứng, Mạng & Wi-Fi, Bluetooth, Âm thanh và Bộ lưu trữ.
 - **Quản trị hệ thống** — quản lý hệ điều hành: Gói, Dịch vụ, Khởi động, Tên máy chủ, Người dùng & Nhóm, Tường lửa và Thông báo (Không làm phiền).
 - **Cài đặt** — chính Trung tâm điều khiển, được liệt kê sau các thẻ: Ngôn ngữ (ngôn ngữ người dùng) và Kiểu (biểu tượng trang trí và độ trong suốt). Nhấn `s` để mở nó.
-- **Công cụ & Chẩn đoán** — công cụ dành cho nhà phát triển và bảo trì: ARGVUS Welcome, Projects, Snippets (văn bản được lưu cho `argvus snippets`, được nhập bằng `SUPER + ALT + N`), khóa SSH (cặp khóa trong `~/.ssh` do `argvus keys` quản lý), khóa GPG (khóa được quản lý bởi `argvus gpg`; gpg-agent sử dụng pinentry-gtk), Dịch vụ dành cho nhà phát triển, Bác sĩ hệ thống và Giới thiệu về ARGVUS.
+- **Công cụ & Chẩn đoán** — công cụ dành cho nhà phát triển và bảo trì: ARGVUS Welcome, Projects, Snippets (văn bản được lưu cho `argvus snippets`, được nhập bằng `SUPER + ALT + N`), khóa SSH (cặp khóa trong `~/.ssh` do `argvus keys` quản lý), khóa GPG (khóa được quản lý bởi `argvus gpg`; gpg-agent sử dụng pinentry-gtk), Capture, Dịch vụ dành cho nhà phát triển, Bác sĩ hệ thống và Giới thiệu về ARGVUS.
 
 Khi Không làm phiền được bật, cửa sổ bật lên thông báo sẽ đóng và thông báo mới sẽ được giữ lại để sử dụng sau này. Bảng điều khiển ẩn lịch sử thông báo cho đến khi tính năng Không làm phiền bị tắt.
 
@@ -76,7 +76,7 @@ Cây cài đặt chính hiện bao gồm:
 | Phần cứng & Kết nối | Tổng quan về phần cứng (tóm tắt, CPU, GPU, bộ nhớ, thiết bị), Mạng & Wi-Fi, Bluetooth, Âm thanh, Bộ lưu trữ |
 | Quản trị hệ thống | Gói, Dịch vụ, Khởi động, Tên máy chủ, Người dùng & Nhóm, Tường lửa, Thông báo |
 | Cài đặt | Ngôn ngữ (ngôn ngữ người dùng), Phong cách (biểu tượng và độ trong suốt) |
-| Công cụ & Chẩn đoán | Dự án, Đoạn mã, Khóa SSH, Khóa GPG, Dịch vụ dành cho nhà phát triển, Bác sĩ hệ thống, Giới thiệu về ARGVUS |
+| Công cụ & Chẩn đoán | Dự án, Đoạn mã, Khóa SSH, Khóa GPG, Capture, Dịch vụ dành cho nhà phát triển, Bác sĩ hệ thống, Giới thiệu về ARGVUS |
 
 Một số trong số này là các trang đầy đủ và một số là các trang con được truy cập thông qua tìm kiếm hoặc tóm tắt tên miền. Danh sách chính xác được xác định bởi các nhà cung cấp ARGVUS đã cài đặt.
 
@@ -227,6 +227,12 @@ Chưa có trong trang: tìm kiếm khóa trên máy chủ khóa theo tên hoặc
 | Một dòng trạng thái hiển thị `argvus-gpg: ...` | Trình khởi chạy đã từ chối hành động và văn bản đưa ra lý do, chẳng hạn như thời hạn sử dụng không hợp lệ, tệp đã tồn tại hoặc `--yes` bị thiếu. |
 | Một hành động chờ đợi và không có gì xảy ra | Cửa sổ pinentry bị ẩn hoặc không được mở. Kiểm tra phiên cho thấy `WAYLAND_DISPLAY` hoặc `DISPLAY`. |
 | Việc nhập khẩu bị từ chối | Tệp không chứa khóa thuộc loại được chọn. Khóa công khai được thực hiện **Nhập khóa công khai…**; khóa riêng thông qua **Nhập khóa riêng…**. |
+
+### Capture
+
+Capture là trang cài đặt của [ARGVUS Capture](/docs/components/argvus-capture/). Trang nằm trong **Công cụ và chẩn đoán → Capture** (tìm `capture`, hoặc chạy `argvus control-center capture`). Tiêu đề hiển thị `Công cụ và chẩn đoán > Capture`.
+
+Trang có hai nhóm. **Hình ảnh** đặt **Sau khi chọn một vùng** (Chú thích, Lưu và sao chép, Sao chép hoặc Chờ phím thao tác), **Hiện con trỏ trong hình ảnh**, **Độ trễ** và **Thư mục hình ảnh**. **Bản ghi** đặt **Tốc độ khung hình**, **Định dạng tệp**, **Ghi âm thanh hệ thống**, **Ghi micrô** (Khi micrô không bị tắt tiếng, Luôn luôn hoặc Không bao giờ) và **Thư mục bản ghi**. Mỗi thay đổi được lưu ngay và lần chụp tiếp theo sẽ dùng nó. **OCR** mở trang OCR của Công cụ hỗ trợ để chọn ngôn ngữ văn bản. Dòng này chỉ xuất hiện khi đã cài `argvus-assistive-tools`. Xem trang [ARGVUS Capture](/docs/components/argvus-capture/) để biết giá trị mặc định và các tệp.
 
 ### Ngôn ngữ & Khu vực
 
@@ -758,6 +764,7 @@ Chuyển giữa GTK và TUI ngay trong danh sách.
 - Control Center → Diện mạo → Kiểu ứng dụng → Giao diện ứng dụng → **ARGVUS Wellness** · GTK (mặc định) / TUI · `argvus control-center appearance wellness` (chỉ hiển thị khi gói độc lập `argvus-wellness` đã được cài đặt)
 - Control Center → Diện mạo → Thanh tác vụ → Biểu tượng → Mô- đun tùy chọn → **ARGVUS Wellness** · `/taskbar/icons/wellness_enabled` = `false` (chỉ hiển thị khi gói tùy chọn `argvus-wellness` đã được cài đặt)
 - Control Center → Diện mạo → Kiểu ứng dụng → Giao diện ứng dụng → **ARGVUS Wallpapers** · TUI (Mặc định) / GTK · `argvus control-center appearance wallpapers-app`
+- Control Center → Diện mạo → Kiểu ứng dụng → Giao diện ứng dụng → **ARGVUS Capture** · TUI (Mặc định) / GTK · đặt việc lịch sử chụp mở dưới dạng cửa sổ hay trong terminal (`/appearance/application_interfaces/capture`). Mở bằng `argvus control-center appearance application-interfaces`.
 
 ## Giao diện ứng dụng
 

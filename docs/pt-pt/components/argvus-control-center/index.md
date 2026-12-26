@@ -47,7 +47,7 @@ O ecrã inicial é um catálogo de destinos agrupados em seis cartões. Cada des
 * **Hardware e conectividade** — dispositivos e conexões: Visão geral do hardware, Rede e Wi-Fi, Bluetooth, Áudio e Armazenamento.
 * **Administração do sistema** — gerencie o sistema operacional: Pacotes, Serviços, Boot, Nome do host, Utilizadores e grupos, Firewall e Notificações (Não perturbe).
 * **Definições** — o próprio Control Center, listado depois dos cartões: Idioma (idioma do utilizador) e Estilo (ícones decorativos e transparência). Prima `s` para abri-la.
-* **Ferramentas e diagnóstico** — ferramentas de desenvolvimento e manutenção: Boas-vindas ao ARGVUS, Projetos, Snippets (textos salvos para o `argvus snippets`, digitados com `SUPER + ALT + N`), Chaves SSH (pares de chaves em `~/.ssh` gerenciados pelo `argvus keys`), Chaves GPG (o keyring gerenciado pelo `argvus gpg`; o gpg-agent usa o pinentry-gtk), Serviços de desenvolvimento, System Doctor e Sobre o ARGVUS.
+* **Ferramentas e diagnóstico** — ferramentas de desenvolvimento e manutenção: Boas-vindas ao ARGVUS, Projetos, Snippets (textos salvos para o `argvus snippets`, digitados com `SUPER + ALT + N`), Chaves SSH (pares de chaves em `~/.ssh` gerenciados pelo `argvus keys`), Chaves GPG (o keyring gerenciado pelo `argvus gpg`; o gpg-agent usa o pinentry-gtk), Capture, Serviços de desenvolvimento, System Doctor e Sobre o ARGVUS.
 
 Quando o Não Perturbe é ativado, os pop-ups de notificação são fechados e as novas notificações ficam guardadas para depois. O Control Panel oculta o histórico até o Não Perturbe ser desativado.
 
@@ -79,7 +79,7 @@ A árvore atual de definições inclui:
 | Hardware e conectividade | Visão geral do hardware (resumo, CPU, GPU, memória, dispositivos), Rede e Wi-Fi, Bluetooth, Áudio, Armazenamento |
 | Administração do sistema | Pacotes, Serviços, Boot, Nome do host, Utilizadores e grupos, Firewall, Notificações |
 | Definições | Idioma (idioma do utilizador), Estilo (ícones e transparência) |
-| Ferramentas e diagnóstico | Projetos, Snippets, Chaves SSH, Chaves GPG, Serviços de desenvolvimento, System Doctor, Sobre o ARGVUS |
+| Ferramentas e diagnóstico | Projetos, Snippets, Chaves SSH, Chaves GPG, Capture, Serviços de desenvolvimento, System Doctor, Sobre o ARGVUS |
 
 Alguns itens são páginas completas e outros são subpáginas alcançadas pela busca ou por um resumo de domínio. A lista exata depende dos providers ARGVUS instalados.
 
@@ -234,6 +234,12 @@ Ainda não está na página: buscar uma chave no servidor por nome ou e-mail. Us
 | Uma linha de status mostra `argvus-gpg: ...` | O launcher recusou a ação, e o texto explica o motivo, como uma validade inválida, um ficheiro que já existe ou um `--yes` ausente. |
 | Uma ação espera e nada acontece | A janela do pinentry está escondida ou não foi aberta. Confira se a sessão expõe `WAYLAND_DISPLAY` ou `DISPLAY`. |
 | A importação é recusada | O ficheiro não contém a chave do tipo escolhido. Chaves públicas vão por **Importar chave pública…**; privadas por **Importar chave privada…**. |
+
+### Capture
+
+Capture é a página de definições do [ARGVUS Capture](/pt/docs/components/argvus-capture/). Está em **Ferramentas e Diagnóstico → Capture** (pesquise `capture`, ou execute `argvus control-center capture`). O cabeçalho mostra `Tools & Diagnostics > Capture`.
+
+A página tem dois grupos. **Imagens** define **Depois de selecionar uma região** (Anotar, Guardar e copiar, Copiar ou Esperar pela tecla de uma ação), **Incluir o ponteiro nas imagens**, **Atraso** e **Pasta das imagens**. **Gravações** define **Taxa de fotogramas**, **Formato do ficheiro**, **Gravar o som do sistema**, **Gravar o microfone** (Quando não estiver silenciado, Sempre ou Nunca) e **Pasta das gravações**. Cada alteração é guardada de imediato, e a captura seguinte já a usa. **OCR** abre a página de OCR das Ferramentas de assistência para os idiomas do texto. A linha só aparece quando o `argvus-assistive-tools` está instalado. Consulte a página [ARGVUS Capture](/pt/docs/components/argvus-capture/) para as predefinições e os ficheiros.
 
 ### Idioma e região
 
@@ -796,6 +802,7 @@ Alterne entre GTK e TUI diretamente na lista.
 - Control Center → Aparência → Estilo de Aplicação → Interfaces das aplicações → **ARGVUS Wellness** · GTK (predefinido) / TUI · `argvus control-center appearance wellness` (listado apenas quando o pacote independente `argvus-wellness` está instalado)
 - Control Center → Aparência → Barra de tarefas → Ícones → Módulos opcionais → **ARGVUS Wellness** · `/taskbar/icons/wellness_enabled` = `false` (listado apenas quando o pacote independente `argvus-wellness` está instalado)
 - Control Center → Aparência → Estilo de Aplicação → Interfaces das aplicações → **ARGVUS Wallpapers** · TUI (predefinido) / GTK · `argvus control-center appearance wallpapers-app`
+* Control Center → Aspeto → Estilo de Aplicação → Interfaces das aplicações → **ARGVUS Capture** · TUI (predefinido) / GTK · define se o histórico de capturas abre numa janela ou no terminal (`/appearance/application_interfaces/capture`). Abra-o com `argvus control-center appearance application-interfaces`.
 
 ## Interfaces das aplicações
 

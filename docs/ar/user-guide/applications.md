@@ -9,6 +9,7 @@ description: استخدم التطبيقات المدمجة في ARGVUS.
 - [المحطة](/docs/components/argvus-terminal/)
 - [التقويم](/docs/components/argvus-taskbar-calendar/)
 - [تركيز ARGVUS](/docs/components/argvus-focus/) (جلسات البومودورو والتركيز)
+- [ARGVUS Capture](/docs/components/argvus-capture/) (لقطات الشاشة وتسجيلها والنص ورموز QR)
 - [ساعة ARGVUS](/docs/components/argvus-clock/) (الساعة والساعات العالمية وساعة الإيقاف والمؤقت والمنبهات)
 - [الألعاب](/docs/argvus-games/) (بما في ذلك [الثعبان](/docs/argvus-games/snake/))
 - [مراقبة النظام](/docs/components/argvus-system-monitor/)

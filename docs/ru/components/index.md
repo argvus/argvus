@@ -18,6 +18,7 @@ description: Компоненты ARGVUS, которые задокументи�
 | Календарь | `argvus taskbar-calendar` | [Календарь](/docs/components/argvus-taskbar-calendar/) |
 | Съемные устройства | `argvus removable-devices` | [Съемные устройства](/docs/components/argvus-removable-devices/) |
 | Фокус (Помодоро) | `argvus focus` | [ARGVUS Фокус](/docs/components/argvus-focus/) |
+| Capture (снимки, запись, текст) | `argvus capture` | [ARGVUS Capture](/docs/components/argvus-capture/) |
 | Часы, таймеры и будильники | `argvus clock` | [ARGVUS Часы](/docs/components/argvus-clock/) |
 | Темы | `argvus theme-switch` | [Темы](/docs/components/argvus-themes/) |
 | Клавиши | `argvus keys`, `argvus gpg` | [Клавиши](/docs/components/argvus-keys/) |

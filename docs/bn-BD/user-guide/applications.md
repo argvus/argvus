@@ -9,6 +9,7 @@ ARGVUS `argvus` প্রেরণকারী এবং ফোকাসড প�
 - [টার্মিনাল](/docs/components/argvus-terminal/)
 - [ক্যালেন্ডার](/docs/components/argvus-taskbar-calendar/)
 - [ARGVUS ফোকাস](/docs/components/argvus-focus/) (পোমোডোরো এবং ফোকাস সেশন)
+- [ARGVUS Capture](/docs/components/argvus-capture/) (স্ক্রিনশট, রেকর্ডিং, টেক্সট ও QR কোড)
 - [ARGVUS ঘড়ি](/docs/components/argvus-clock/) (ঘড়ি, বিশ্ব ঘড়ি, স্টপওয়াচ, টাইমার এবং অ্যালার্ম)
 - [গেমস](/docs/argvus-games/) ([Snake](/docs/argvus-games/snake/) সহ)
 - [সিস্টেম মনিটর](/docs/components/argvus-system-monitor/)

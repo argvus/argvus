@@ -60,6 +60,7 @@ Exceções: `argvus ferret` pode abrir várias janelas. `argvus terminal`, `argv
 | `argvus removable-devices [args]` | Auxiliar GTK 4 | O padrão é `menu`. |
 | `argvus focus [--toggle] [--start\|--pause] [--x X --y Y] [--bar-bottom PX --bar-right PX]` | Aplicação GTK 4 | Popup do ARGVUS Focus. Uma instância por sessão. |
 | `argvus focus status --taskbar [--follow]` | Em processo | Emite o indicador da taskbar em JSON Taskbar; `--follow` transmite mudanças sem carregar GTK. |
+| `argvus capture ...` | Executáveis privados | Capturas do ecrã, gravação do ecrã, leitura de texto e histórico de capturas. Veja [ARGVUS Capture](#argvus-capture). |
 | `argvus clock [--toggle] [--background] [--page PÁGINA] [--x X --y Y] [--bar-bottom PX --bar-right PX]` | Aplicação GTK 4 | Popup do ARGVUS Clock. Uma instância por sessão; `--background` mantém alarmes ativos sem popup. |
 | `argvus loading-theme ...` | `splash` empacotado em `/usr/lib/argvus/loading-theme/splash` | O overlay dos reloads diretos da sessão; a troca de tema não o usa. |
 | `argvus session`, `start`, `tty`, `sessionctl` | Executáveis privados | Pontos de entrada da sessão e o controlador da sessão. |
@@ -74,7 +75,7 @@ Exceções: `argvus ferret` pode abrir várias janelas. `argvus terminal`, `argv
 
 O indicador de notificações acompanha o modo Não incomodar do Dunst com `argvus notifications taskbar --follow`. Quando a monitorização por eventos está indisponível, a barra de tarefas usa o comando de estado existente de dois em dois segundos.
 
-O indicador de gravação recebe o estado de `argvus hypr-screenshot status --taskbar --follow`. Quando a monitorização por eventos está indisponível, a barra de tarefas executa o comando de estado existente a cada segundo.
+O indicador de gravação recebe o estado de `argvus capture video status --taskbar --follow`, uma linha JSON por cada alteração. Quando a monitorização por eventos está indisponível, a barra de tarefas executa `argvus capture video status` a cada segundo.
 
 Os argumentos são repassados sem alteração, inclusive espaços e valores vazios. Entrada padrão, saída, erro, sinais e código de saída pertencem ao comando que roda. Um nome desconhecido falha com uma dica para executar `argvus --help`. Um comando que roda em processo recusa um argumento que não seja UTF-8 válido (código de saída 2) em vez de repassar um valor alterado; comandos que rodam um programa separado recebem os bytes sem alteração.
 
@@ -107,7 +108,9 @@ O Centro de Controle aceita flags de página antigas como primeiro argumento e a
 
 Estes executam scripts empacotados e são usados pela configuração do Hyprland:
 
-`scratchpad`, `hypr-screenshot`, `spaces-switch`, `toggle-sidebar`, `brightness-switch`, `toggle-mode`, `keep-awake [status|status-json|on|off|toggle]`, `hypr-power-menu`.
+`scratchpad`, `spaces-switch`, `toggle-sidebar`, `brightness-switch`, `toggle-mode`, `keep-awake [status|status-json|on|off|toggle]`, `hypr-power-menu`.
+
+`argvus hypr-screenshot` é o nome anterior do `argvus capture`, e as suas opções são traduzidas para `argvus capture`. Uma cópia do utilizador de `hypr-screenshot.sh` substitui apenas esta rota. Veja [ARGVUS Capture](#argvus-capture).
 
 Um script na configuração do utilizador substitui o empacotado. Ordem de pesquisa: a cópia da configuração do utilizador, depois a cópia de dados do ARGVUS, depois a cópia de estado, depois a cópia gerada, e só então o ficheiro empacotado em `/usr/share/argvus`.
 
@@ -292,6 +295,21 @@ As aplicações TUI do ARGVUS abrem em janelas flutuantes centradas e sem separa
 
 Clique numa categoria, num emoji, na estrela ou num botão; a roda do rato desloca a lista.
 
+## ARGVUS Capture
+
+```text
+argvus capture
+argvus capture image [region|window|monitor|all] [--delay SECONDS] [--cursor] [--copy|--save|--annotate]
+argvus capture video [toggle|stop|status] [region|window|monitor]
+argvus capture text [region|window|monitor] [--lang LANGUAGE] [--stdout]
+argvus capture history [--gui|--tui]
+argvus capture video status --taskbar --follow
+```
+
+O `argvus capture` abre a sobreposição. Uma `region` abre a sobreposição no modo correspondente. `window`, `monitor` e `all` atuam de imediato: `image` tira a imagem, `video toggle` inicia ou pausa a gravação, e `text` lê o texto. `video stop` guarda a gravação. `video status` imprime uma linha de estado, e `video status --taskbar --follow` transmite o estado para a barra de tarefas. `history` abre o histórico de capturas na interface escolhida em Aspeto, salvo se for usado `--gui` ou `--tui`.
+
+`--delay` aceita `0`, `3`, `5` ou `10` segundos. `argvus capture --help` mostra a utilização. Teclas, preferências e ficheiros são descritos em [ARGVUS Capture](/pt/docs/components/argvus-capture/).
+
 ## OCR · Tesseract
 
 ```text
@@ -306,7 +324,9 @@ argvus ocr language por
 
 Use `--lang` com o código do modelo para uma única captura, sem alterar a preferência guardada.
 
-`tesseract` · `tesseract-data-eng` · `tesseract-data-por` · `grim` · `slurp`
+`tesseract` · `tesseract-data-eng` · `tesseract-data-por` · `grim`
+
+`argvus ocr` sem `--active-window` nem `--region` pede ao ARGVUS Capture a área. A área é selecionada no ARGVUS Capture no modo Texto. O `slurp` não é usado.
 
 ## Orca · AT-SPI
 

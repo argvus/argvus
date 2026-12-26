@@ -18,6 +18,7 @@ description: 本网站中记录的 ARGVUS 组件，以及它们的开发者笔�
 | 日历 | `argvus taskbar-calendar` | [日历](/docs/components/argvus-taskbar-calendar/) |
 | 可移动设备 | `argvus removable-devices` | [可移动设备](/docs/components/argvus-removable-devices/) |
 | 专注（番茄工作法） | `argvus focus` | [ARGVUS 专注](/docs/components/argvus-focus/) |
+| 捕获（截图、录屏、文字） | `argvus capture` | [ARGVUS Capture](/docs/components/argvus-capture/) |
 | 时钟、计时器和闹钟 | `argvus clock` | [ARGVUS 时钟](/docs/components/argvus-clock/) |
 | 主题 | `argvus theme-switch` | [主题](/docs/components/argvus-themes/) |
 | 键 | `argvus keys`, `argvus gpg` | [键](/docs/components/argvus-keys/) |

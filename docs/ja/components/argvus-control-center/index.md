@@ -46,7 +46,7 @@ About も同じ画面枠を使い、パンくずとショートカット、区�
 - **ハードウェア & 接続** — デバイスと接続: ハードウェア概要、ネットワーク & Wi-Fi、Bluetooth、オーディオ、ストレージ。
 - **システム管理** — オペレーティングシステムの管理: パッケージ、サービス、ブート、ホスト名、ユーザーとグループ、ファイアウォール、通知（おやすみモード）。
 - **設定** — コントロールセンター自体、カードの後に表示: 言語（ユーザー言語）とスタイル（装飾アイコンと透過）。開くには `s` を押します。
-- **ツールと診断** — 開発者およびメンテナンス用ツール: ARGVUS ウェルカム、プロジェクト、スニペット（`argvus snippets` 用に保存されたテキストで、`SUPER + ALT + N` で入力）、SSH キー（`~/.ssh` でのキーペアを `argvus keys` が管理）、GPG キー（`argvus gpg` によって管理されるキーチェーン；gpg-agent は pinentry-gtk を使用）、開発サービス、システムドクター、ARGVUS について。
+- **ツールと診断** — 開発者およびメンテナンス用ツール: ARGVUS ウェルカム、プロジェクト、スニペット（`argvus snippets` 用に保存されたテキストで、`SUPER + ALT + N` で入力）、SSH キー（`~/.ssh` でのキーペアを `argvus keys` が管理）、GPG キー（`argvus gpg` によって管理されるキーチェーン；gpg-agent は pinentry-gtk を使用）、Capture、開発サービス、システムドクター、ARGVUS について。
 
 おやすみモードが有効になっているとき、通知ポップアップは閉じられ、新しい通知は後で保持されます。コントロールパネルは、おやすみモードが無効になるまで通知履歴を非表示にします。
 
@@ -78,7 +78,7 @@ About も同じ画面枠を使い、パンくずとショートカット、区�
 | ハードウェアと接続 | ハードウェア概要（要約、CPU、GPU、メモリ、デバイス）、ネットワークとWi-Fi、Bluetooth、オーディオ、ストレージ |
 | システム管理 | パッケージ、サービス、起動、ホスト名、ユーザーとグループ、ファイアウォール、通知 |
 | 設定 | 言語（ユーザー言語）、スタイル（アイコンと透過性） |
-| ツールと診断 | プロジェクト、スニペット、SSHキー、GPGキー、開発サービス、システムドクター、ARGVUSについて |
+| ツールと診断 | プロジェクト、スニペット、SSHキー、GPGキー、Capture、開発サービス、システムドクター、ARGVUSについて |
 
 これらの一部はフルページで、一部は検索やドメイン概要を通じてアクセスするサブページです。正確なリストはインストールされているARGVUSプロバイダーによって決まります。
 
@@ -231,6 +231,12 @@ Keys ›           the keyring, on its own page, with the search at the top
 | ステータス行に`argvus-gpg: ...`が表示 | ランチャーは操作を拒否し、テキストは無効な有効期限、既に存在するファイル、または不足している`--yes`などの理由を示します。 |
 | アクションが待機しているが何も起こらない | pinentryウィンドウは非表示になっているか、開かれていません。セッションで`WAYLAND_DISPLAY`または`DISPLAY`が公開されているか確認してください。 |
 | インポートが拒否されました | ファイルには選択された種類のキーが含まれていません。公開鍵は**公開鍵のインポート…**から、秘密鍵は**秘密鍵のインポート…**からインポートしてください。 |
+
+### Capture
+
+Capture は [ARGVUS Capture](/docs/components/argvus-capture/) の設定ページです。**ツールと診断 → Capture** にあります（`capture` を検索するか、`argvus control-center capture` を実行します）。ヘッダーには `ツールと診断 > Capture` と表示されます。
+
+ページには 2 つのグループがあります。**画像** では **範囲を選択した後**（注釈を付ける、保存してコピー、コピー、操作のキーを待つ）、**画像にポインターを含める**、**遅延**、**画像のフォルダー** を設定します。**録画** では **フレームレート**、**ファイル形式**、**システムの音を録音する**、**マイクを録音する**（ミュートでないとき、常に、しない）、**録画のフォルダー** を設定します。変更はすぐに保存され、次の撮影から使われます。**OCR** は、テキストの言語のために支援ツールの OCR ページを開きます。この行は `argvus-assistive-tools` がインストールされている場合にだけ表示されます。既定値とファイルについては [ARGVUS Capture](/docs/components/argvus-capture/) ページを参照してください。
 
 ### 言語と地域
 
@@ -688,6 +694,7 @@ Dock 設定の外観で **ARGVUS Dark** または **ARGVUS Light** を選びま�
 - Control Center → 外観 → 申請スタイル → アプリケーションのインターフェース → **ARGVUS Wellness** · GTK（既定） / TUI · `argvus control-center appearance wellness` （独立パッケージ `argvus-wellness` がインストールされている場合のみ表示されます）
 - Control Center → 外観 → タスクバー → アイコン → オプションモジュール → **ARGVUS Wellness** · `/taskbar/icons/wellness_enabled` = `false` （独立パッケージ `argvus-wellness` がインストールされている場合のみ表示されます）
 - Control Center → 外観 → 申請スタイル → アプリケーションのインターフェース → **ARGVUS Wallpapers** · TUI（既定） / GTK · `argvus control-center appearance wallpapers-app`
+- Control Center → 外観 → 申請スタイル → アプリケーションのインターフェース → **ARGVUS Capture** · TUI（既定） / GTK · キャプチャ履歴をウィンドウで開くか、ターミナルで開くかを設定します（`/appearance/application_interfaces/capture`）。`argvus control-center appearance application-interfaces` から開きます。
 
 ## アプリケーションのインターフェース
 

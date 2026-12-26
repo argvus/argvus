@@ -45,7 +45,7 @@ About도 같은 화면 틀을 사용하며, 이동 경로와 단축키, 구분�
 - **하드웨어 및 연결(Hardware & Connectivity)** — 장치 및 연결: 하드웨어 개요, 네트워크 및 Wi-Fi, 블루투스, 오디오 및 저장소.
 - **시스템 관리** — 운영 체제 관리: 패키지, 서비스, 부팅, 호스트명, 사용자 및 그룹, 방화벽 및 알림(방해 금지).
 - **설정** — 제어 센터 자체, 카드 뒤에 나열됨: 언어(사용자 언어) 및 스타일(장식 아이콘 및 투명도). 열려면 `s`를 누르세요.
-- **도구 및 진단** — 개발자 및 유지보수 도구: ARGVUS 환영, 프로젝트, 스니펫(`argvus snippets`용으로 저장된 텍스트, `SUPER + ALT + N`으로 입력), SSH 키(`~/.ssh`에서 관리되는 키 쌍, `argvus keys`로 관리), GPG 키(`argvus gpg`에서 관리되는 키링; gpg-agent는 pinentry-gtk 사용), 개발 서비스, 시스템 닥터 및 ARGVUS 정보.
+- **도구 및 진단** — 개발자 및 유지보수 도구: ARGVUS 환영, 프로젝트, 스니펫(`argvus snippets`용으로 저장된 텍스트, `SUPER + ALT + N`으로 입력), SSH 키(`~/.ssh`에서 관리되는 키 쌍, `argvus keys`로 관리), GPG 키(`argvus gpg`에서 관리되는 키링; gpg-agent는 pinentry-gtk 사용), Capture, 개발 서비스, 시스템 닥터 및 ARGVUS 정보.
 
 방해 금지가 활성화되면 알림 팝업이 닫히고 새 알림은 나중을 위해 저장됩니다. 제어판은 방해 금지가 해제될 때까지 알림 기록을 숨깁니다.
 
@@ -77,7 +77,7 @@ About도 같은 화면 틀을 사용하며, 이동 경로와 단축키, 구분�
 | 하드웨어 및 연결 | 하드웨어 개요 (요약, CPU, GPU, 메모리, 장치), 네트워크 및 Wi-Fi, 블루투스, 오디오, 저장소 |
 | 시스템 관리 | 패키지, 서비스, 부팅, 호스트 이름, 사용자 및 그룹, 방화벽, 알림 |
 | 설정 | 언어 (사용자 언어), 스타일 (아이콘 및 투명도) |
-| 도구 및 진단 | 프로젝트, 스니펫, SSH 키, GPG 키, 개발 서비스, 시스템 닥터, ARGVUS 정보 |
+| 도구 및 진단 | 프로젝트, 스니펫, SSH 키, GPG 키, Capture, 개발 서비스, 시스템 닥터, ARGVUS 정보 |
 
 일부는 전체 페이지이고 일부는 검색이나 도메인 요약을 통해 접근할 수 있는 하위 페이지입니다. 정확한 목록은 설치된 ARGVUS 제공자에 따라 결정됩니다.
 
@@ -229,6 +229,12 @@ Keys ›           the keyring, on its own page, with the search at the top
 | 상태 줄에 `argvus-gpg: ...`가 표시됨 | 런처가 작업을 거부했고, 텍스트에는 만료 날짜가 잘못되었거나, 파일이 이미 존재하거나, `--yes`가 없다는 등의 이유가 표시됩니다. |
 | 동작이 대기 중이며 아무 일도 일어나지 않음 | 핀 입력 창이 숨겨졌거나 열리지 않았습니다. 세션 `WAYLAND_DISPLAY` 또는 `DISPLAY`을 확인하세요. |
 | 가져오기가 거부됨 | 파일에 선택한 종류의 키가 없습니다. 공개 키는 **공개 키 가져오기…**를 통해, 개인 키는 **개인 키 가져오기…**를 통해 가져옵니다. |
+
+### Capture
+
+Capture는 [ARGVUS Capture](/docs/components/argvus-capture/)의 설정 페이지입니다. **도구 및 진단 → Capture**에 있습니다(`capture`를 검색하거나 `argvus control-center capture`를 실행하세요). 머리글에는 `도구 및 진단 > Capture`가 표시됩니다.
+
+페이지에는 두 그룹이 있습니다. **이미지**에서는 **영역을 선택한 후**(주석 달기, 저장 및 복사, 복사, 동작 키 기다리기), **이미지에 포인터 포함**, **지연**, **이미지 폴더**를 설정합니다. **녹화**에서는 **프레임 속도**, **파일 형식**, **시스템 소리 녹음**, **마이크 녹음**(음소거가 아닐 때, 항상, 안 함), **녹화 폴더**를 설정합니다. 각 변경은 바로 저장되며 다음 캡처부터 적용됩니다. **OCR**은 텍스트 언어를 위해 보조 도구의 OCR 페이지를 엽니다. 이 행은 `argvus-assistive-tools`가 설치된 경우에만 나타납니다. 기본값과 파일은 [ARGVUS Capture](/docs/components/argvus-capture/) 페이지를 보세요.
 
 ### 언어 및 지역
 
@@ -679,6 +685,7 @@ Quickshell: `launcher/Theme.qml`
 - Control Center → 모양 → 신청 스타일 → 애플리케이션 인터페이스 → **ARGVUS Wellness** · GTK (기본값) / TUI · `argvus control-center appearance wellness` (독립 패키지 `argvus-wellness`가 설치된 경우에만 표시됩니다)
 - Control Center → 모양 → 작업 표시줄 → 아이콘 → 옵션 모듈 → **ARGVUS Wellness** · `/taskbar/icons/wellness_enabled` = `false` (독립 패키지 `argvus-wellness`가 설치된 경우에만 표시됩니다)
 - Control Center → 모양 → 신청 스타일 → 애플리케이션 인터페이스 → **ARGVUS Wallpapers** · TUI (기본값) / GTK · `argvus control-center appearance wallpapers-app`
+- Control Center → 모양 → 신청 스타일 → 애플리케이션 인터페이스 → **ARGVUS Capture** · TUI (기본값) / GTK · 캡처 기록을 창으로 열지 터미널에서 열지 정합니다(`/appearance/application_interfaces/capture`). `argvus control-center appearance application-interfaces`로 엽니다.
 
 ## 애플리케이션 인터페이스
 

@@ -18,6 +18,7 @@ Diese Komponenten wurden in den `argvus`-Arbeitsbereich konsolidiert. Ihre Benut
 | Kalender | `argvus taskbar-calendar` | [Kalender](/docs/components/argvus-taskbar-calendar/) |
 | Wechselfestplatten | `argvus removable-devices` | [Wechselfestplatten](/docs/components/argvus-removable-devices/) |
 | Fokus (Pomodoro) | `argvus focus` | [ARGVUS Fokus](/docs/components/argvus-focus/) |
+| Capture (Bildschirmfotos, Aufnahme, Text) | `argvus capture` | [ARGVUS Capture](/docs/components/argvus-capture/) |
 | Uhr, Timer und Alarme | `argvus clock` | [ARGVUS Uhr](/docs/components/argvus-clock/) |
 | Themen | `argvus theme-switch` | [Themen](/docs/components/argvus-themes/) |
 | Tasten | `argvus keys`, `argvus gpg` | [Tasten](/docs/components/argvus-keys/) |

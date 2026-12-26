@@ -46,7 +46,7 @@ About 使用相同的屏幕框架：导航路径和快捷键、分隔线之上�
 - **硬件与连接** — 设备与连接：硬件概览、网络与 Wi-Fi、蓝牙、音频和存储。
 - **系统管理** — 管理操作系统：软件包、服务、启动、主机名、用户与组、防火墙及通知（请勿打扰模式）。
 - **设置** — 控制中心本身，在卡片之后列出：语言（用户语言）和风格（装饰图标和透明度）。按下 `s` 打开它。
-- **工具与诊断** — 开发和维护工具：ARGVUS 欢迎页、项目、代码片段（为 `argvus snippets` 保存的文本，通过 `SUPER + ALT + N` 输入）、SSH 密钥（`~/.ssh` 中的密钥对，由 `argvus keys` 管理）、GPG 密钥（密钥环由 `argvus gpg` 管理；gpg-agent 使用 pinentry-gtk）、开发服务、系统医生和关于 ARGVUS。
+- **工具与诊断** — 开发和维护工具：ARGVUS 欢迎页、项目、代码片段（为 `argvus snippets` 保存的文本，通过 `SUPER + ALT + N` 输入）、SSH 密钥（`~/.ssh` 中的密钥对，由 `argvus keys` 管理）、GPG 密钥（密钥环由 `argvus gpg` 管理；gpg-agent 使用 pinentry-gtk）、Capture、开发服务、系统医生和关于 ARGVUS。
 
 当启用“请勿打扰”时，通知弹窗会被关闭，新通知会被保留以便稍后查看。控制面板会隐藏其通知历史，直到“请勿打扰”被禁用。
 
@@ -78,7 +78,7 @@ About 使用相同的屏幕框架：导航路径和快捷键、分隔线之上�
 | 硬件与连接 | 硬件概述（摘要、CPU、GPU、内存、设备）、网络与Wi-Fi、蓝牙、音频、存储 |
 | 系统管理 | 软件包、服务、启动、主机名、用户与组、防火墙、通知 |
 | 设置 | 语言（用户语言）、样式（图标和透明度） |
-| 工具与诊断 | 项目、代码片段、SSH 密钥、GPG 密钥、开发服务、系统医生、关于 ARGVUS |
+| 工具与诊断 | 项目、代码片段、SSH 密钥、GPG 密钥、Capture、开发服务、系统医生、关于 ARGVUS |
 
 其中一些是完整页面，一些是通过搜索或域摘要访问的子页面。确切列表由已安装的 ARGVUS 提供程序确定。
 
@@ -231,6 +231,12 @@ Keys ›           the keyring, on its own page, with the search at the top
 | 状态行显示 `argvus-gpg: ...` | 启动器拒绝了该操作，文本给出了原因，例如过期无效、文件已存在或缺少 `--yes`。 |
 | 有一个操作在等待，但什么也没发生 | pinentry 窗口被隐藏或未打开。检查会话是否暴露 `WAYLAND_DISPLAY` 或 `DISPLAY`。 |
 | 导入被拒绝 | 文件中不包含所选类型的密钥。公钥通过 **导入公钥…** 导入；私钥通过 **导入私钥…** 导入。 |
+
+### Capture
+
+Capture 是 [ARGVUS Capture](/docs/components/argvus-capture/) 的设置页面。它位于 **工具和诊断 → Capture**（搜索 `capture`，或运行 `argvus control-center capture`）。页眉显示 `工具和诊断 > Capture`。
+
+页面分为两组。**图像** 组包含 **选择区域之后**（标注、保存并复制、复制，或等待操作键）、**在图像中包含指针**、**延迟** 和 **图像文件夹**。**录屏** 组包含 **帧率**、**文件格式**、**录制系统声音**、**录制麦克风**（未静音时、始终或从不）和 **录屏文件夹**。每次更改都会立即保存，下一次截图会使用新设置。**OCR** 会打开辅助工具中用于文字语言的 OCR 页面。仅当安装了 `argvus-assistive-tools` 时才会显示该行。默认值和文件请参见 [ARGVUS Capture](/docs/components/argvus-capture/) 页面。
 
 ### 语言与区域
 
@@ -680,6 +686,7 @@ Quickshell: `launcher/Theme.qml`
 - Control Center → 外观 → 应用风格 → 应用程序界面 → **ARGVUS Wellness** · GTK（默认） / TUI · `argvus control-center appearance wellness` （仅在安装了独立包 `argvus-wellness` 时显示）
 - Control Center → 外观 → 任务栏 → 图标 → 可选模块 → **ARGVUS Wellness** · `/taskbar/icons/wellness_enabled` = `false`（仅在安装了独立包 `argvus-wellness` 时显示）
 - Control Center → 外观 → 应用风格 → 应用程序界面 → **ARGVUS Wallpapers** · TUI（默认） / GTK · `argvus control-center appearance wallpapers-app`
+- Control Center → 外观 → 应用风格 → 应用程序界面 → **ARGVUS Capture** · TUI（默认） / GTK · 设置截图历史在窗口中还是终端中打开（`/appearance/application_interfaces/capture`）。可通过 `argvus control-center appearance application-interfaces` 打开。
 
 ## 应用程序界面
 

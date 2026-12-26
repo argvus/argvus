@@ -45,7 +45,7 @@ El hogar es un catálogo de destinos agrupados en seis tarjetas. Cada destino ab
 - **Hardware y Conectividad** — dispositivos y conexiones: Resumen de Hardware, Red y Wi-Fi, Bluetooth, Audio y Almacenamiento.
 - **Administración del Sistema** — gestionar el sistema operativo: Paquetes, Servicios, Arranque, Nombre del Host, Usuarios y Grupos, Cortafuegos y Notificaciones (No Molestar).
 - **Configuración** — el propio Centro de Control, listado después de las tarjetas: Idioma (el idioma del usuario) y Estilo (iconos decorativos y transparencia). Presione `s` para abrirlo.
-- **Herramientas y Diagnósticos** — herramientas de desarrollo y mantenimiento: Bienvenida a ARGVUS, Proyectos, Fragmentos (texto guardado para `argvus snippets`, escrito con `SUPER + ALT + N`), claves SSH (pares de claves en `~/.ssh` administrados por `argvus keys`), claves GPG (el llavero administrado por `argvus gpg`; gpg-agent usa pinentry-gtk), Servicios de Desarrollo, Doctor del Sistema y Acerca de ARGVUS.
+- **Herramientas y Diagnósticos** — herramientas de desarrollo y mantenimiento: Bienvenida a ARGVUS, Proyectos, Fragmentos (texto guardado para `argvus snippets`, escrito con `SUPER + ALT + N`), claves SSH (pares de claves en `~/.ssh` administrados por `argvus keys`), claves GPG (el llavero administrado por `argvus gpg`; gpg-agent usa pinentry-gtk), Capture, Servicios de Desarrollo, Doctor del Sistema y Acerca de ARGVUS.
 
 Cuando No Molestar está habilitado, las ventanas emergentes de notificación se cierran y las nuevas notificaciones se guardan para más tarde. El Panel de Control oculta su historial de notificaciones hasta que No Molestar se desactive.
 
@@ -77,7 +77,7 @@ El árbol principal de configuraciones actualmente incluye:
 | Hardware y Conectividad | Resumen de Hardware (resumen, CPU, GPU, memoria, dispositivos), Red y Wi-Fi, Bluetooth, Audio, Almacenamiento |
 | Administración del Sistema | Paquetes, Servicios, Inicio, Nombre del Host, Usuarios y Grupos, Cortafuegos, Notificaciones |
 | Configuración | Idioma (idioma del usuario), Estilo (iconos y transparencia) |
-| Herramientas y Diagnósticos | Proyectos, Fragmentos, Claves SSH, Claves GPG, Servicios de Desarrollo, Doctor del Sistema, Acerca de ARGVUS |
+| Herramientas y Diagnósticos | Proyectos, Fragmentos, Claves SSH, Claves GPG, Capture, Servicios de Desarrollo, Doctor del Sistema, Acerca de ARGVUS |
 
 Algunas de estas son páginas completas y otras son subpáginas a las que se accede mediante búsqueda o un resumen de dominio. La lista exacta está determinada por los proveedores de ARGVUS instalados.
 
@@ -229,6 +229,12 @@ Aún no en la página: buscar en el servidor de claves una clave por nombre o co
 | Una línea de estado muestra `argvus-gpg: ...` | El lanzador rechazó la acción, y el texto da la razón, como un vencimiento inválido, un archivo que ya existe o un `--yes` perdido. |
 | Una acción espera y no sucede nada | La ventana de pinentry está oculta o no se abrió. Compruebe si la sesión expone `WAYLAND_DISPLAY` o `DISPLAY`. |
 | La importación es rechazada | El archivo no contiene ninguna clave del tipo elegido. Las claves públicas pasan por **Importar clave pública…**; las claves privadas por **Importar clave privada…**. |
+
+### Capture
+
+Capture es la página de configuración de [ARGVUS Capture](/docs/components/argvus-capture/). Está en **Herramientas y diagnóstico → Capture** (busque `capture`, o ejecute `argvus control-center capture`). El encabezado muestra `Tools & Diagnostics > Capture`.
+
+La página tiene dos grupos. **Imágenes** define **Después de seleccionar una región** (Anotar, Guardar y copiar, Copiar o Esperar la tecla de una acción), **Incluir el puntero en las imágenes**, **Retraso** y **Carpeta de imágenes**. **Grabaciones** define **Fotogramas por segundo**, **Formato del archivo**, **Grabar el sonido del sistema**, **Grabar el micrófono** (Cuando no esté silenciado, Siempre o Nunca) y **Carpeta de grabaciones**. Cada cambio se guarda al instante y la siguiente captura lo usa. **OCR** abre la página OCR de Herramientas de accesibilidad para los idiomas de texto. La fila aparece solo cuando `argvus-assistive-tools` está instalado. Consulte la página [ARGVUS Capture](/docs/components/argvus-capture/) para los valores predeterminados y los archivos.
 
 ### Idioma y Región
 
@@ -683,6 +689,7 @@ Cambia entre GTK y TUI directamente en la lista.
 - Control Center → Apariencia → Estilo de aplicación → Interfaces de aplicaciones → **ARGVUS Wellness** · GTK (predeterminado) / TUI · `argvus control-center appearance wellness` (solo aparece si está instalado el paquete independiente `argvus-wellness`)
 - Control Center → Apariencia → Barra de tareas → Iconos → Módulos opcionales → **ARGVUS Wellness** · `/taskbar/icons/wellness_enabled` = `false` (solo aparece si está instalado el paquete independiente `argvus-wellness`)
 - Control Center → Apariencia → Estilo de aplicación → Interfaces de aplicaciones → **ARGVUS Wallpapers** · TUI (predeterminado) / GTK · `argvus control-center appearance wallpapers-app`
+- Control Center → Apariencia → Estilo de aplicación → Interfaces de aplicaciones → **ARGVUS Capture** · TUI (predeterminado) / GTK · define si el historial de capturas se abre en una ventana o en la terminal (`/appearance/application_interfaces/capture`). Ábrelo desde `argvus control-center appearance application-interfaces`.
 
 ## Interfaces de aplicaciones
 

@@ -19,6 +19,7 @@ description: ARGVUS घटक जो इस साइट में प्रल�
 | कैलेंडर | `argvus taskbar-calendar` | [कैलेंडर](/docs/components/argvus-taskbar-calendar/) |
 | हटाने योग्य उपकरण | `argvus removable-devices` | [हटाने योग्य उपकरण](/docs/components/argvus-removable-devices/) |
 | फोकस (पोमोडोरो) | `argvus focus` | [ARGVUS फोकस](/docs/components/argvus-focus/) |
+| कैप्चर (स्क्रीनशॉट, रिकॉर्डिंग, टेक्स्ट) | `argvus capture` | [ARGVUS Capture](/docs/components/argvus-capture/) |
 | घड़ी, टाइमर और अलार्म | `argvus clock` | [ARGVUS क्लॉक](/docs/components/argvus-clock/) |
 | थीम्स | `argvus theme-switch` | [विषय-वस्तु](/docs/components/argvus-themes/) |
 | चाबियाँ | `argvus keys`, `argvus gpg` | [कुंजियाँ](/docs/components/argvus-keys/) |

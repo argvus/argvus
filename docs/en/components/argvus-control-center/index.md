@@ -45,7 +45,7 @@ The home is a catalog of destinations grouped in six cards. Each destination ope
 - **Hardware & Connectivity** — devices and connections: Hardware Overview, Network & Wi-Fi, Bluetooth, Audio and Storage.
 - **System Administration** — manage the operating system: Packages, Services, Boot, Hostname, Users & Groups, Firewall and Notifications (Do Not Disturb).
 - **Settings** — the Control Center itself, listed after the cards: Language (the user language) and Style (decorative icons and transparency). Press `s` to open it.
-- **Tools & Diagnostics** — developer and maintenance tools: ARGVUS Welcome, Projects, Snippets (text saved for `argvus snippets`, typed with `SUPER + ALT + N`), SSH keys (key pairs in `~/.ssh` managed by `argvus keys`), GPG keys (the keyring managed by `argvus gpg`; gpg-agent uses pinentry-gtk), Dev Services, System Doctor and About ARGVUS.
+- **Tools & Diagnostics** — developer and maintenance tools: ARGVUS Welcome, Projects, Snippets (text saved for `argvus snippets`, typed with `SUPER + ALT + N`), SSH keys (key pairs in `~/.ssh` managed by `argvus keys`), GPG keys (the keyring managed by `argvus gpg`; gpg-agent uses pinentry-gtk), Capture, Dev Services, System Doctor and About ARGVUS.
 
 When Do Not Disturb is enabled, notification pop-ups are closed and new notifications are kept for later. The Control Panel hides its notification history until Do Not Disturb is disabled.
 
@@ -77,7 +77,7 @@ The main settings tree currently includes:
 | Hardware & Connectivity | Hardware Overview (summary, CPU, GPU, memory, devices), Network & Wi-Fi, Bluetooth, Audio, Storage |
 | System Administration | Packages, Services, Boot, Hostname, Users & Groups, Firewall, Notifications |
 | Settings | Language (user language), Style (icons and transparency) |
-| Tools & Diagnostics | Projects, Snippets, SSH keys, GPG keys, Dev Services, System Doctor, About ARGVUS |
+| Tools & Diagnostics | Projects, Snippets, SSH keys, GPG keys, Capture, Dev Services, System Doctor, About ARGVUS |
 
 Some of these are full pages and some are subpages reached through search or a domain summary. The exact list is determined by the installed ARGVUS providers.
 
@@ -232,6 +232,12 @@ Not in the page yet: searching the keyserver for a key by name or e-mail. Use **
 | A status line shows `argvus-gpg: ...` | The launcher refused the action, and the text gives the reason, such as an invalid expiry, a file that already exists, or a missing `--yes`. |
 | An action waits and nothing happens | The pinentry window is hidden or was not opened. Check the session exposes `WAYLAND_DISPLAY` or `DISPLAY`. |
 | The import is refused | The file contains no key of the kind chosen. Public keys go through **Import public key…**; private keys through **Import private key…**. |
+
+### Capture
+
+Capture is the settings page for [ARGVUS Capture](/docs/components/argvus-capture/). It is in **Tools & Diagnostics → Capture** (search `capture`, or run `argvus control-center capture`). The header shows `Tools & Diagnostics > Capture`.
+
+The page has two groups. **Images** sets **After selecting a region** (Annotate, Save and copy, Copy or Wait for an action key), **Include the pointer in images**, **Delay** and **Images folder**. **Recordings** sets **Frame rate**, **File format**, **Record the system sound**, **Record the microphone** (When it is not muted, Always or Never) and **Recordings folder**. Each change is saved at once and the next capture uses it. **OCR** opens the OCR page of Assistive Tools for the text languages. The row appears only when `argvus-assistive-tools` is installed. See the [ARGVUS Capture](/docs/components/argvus-capture/) page for the defaults and the files.
 
 ### Language & Region
 
@@ -790,6 +796,7 @@ Switch between GTK and TUI directly in the list.
 - Control Center → Appearance → Application Style → Application Interfaces → **ARGVUS Wellness** · GTK (Default) / TUI · `argvus control-center appearance wellness` (listed only when the independent `argvus-wellness` package is installed)
 - Control Center → Appearance → Taskbar → Icons → Optional modules → **ARGVUS Wellness** · `/taskbar/icons/wellness_enabled` = `false` (listed only when the independent `argvus-wellness` package is installed)
 - Control Center → Appearance → Application Style → Application Interfaces → **ARGVUS Wallpapers** · TUI (Default) / GTK · `argvus control-center appearance wallpapers-app`
+- Control Center → Appearance → Application Style → Application Interfaces → **ARGVUS Capture** · TUI (Default) / GTK · sets whether the capture history opens as a window or in the terminal (`/appearance/application_interfaces/capture`). Open it from `argvus control-center appearance application-interfaces`.
 
 ## Application Interfaces
 

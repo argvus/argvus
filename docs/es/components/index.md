@@ -18,6 +18,7 @@ Estos componentes fueron consolidados en el espacio de trabajo `argvus`. Sus pá
 | Calendario | `argvus taskbar-calendar` | [Calendario](/docs/components/argvus-taskbar-calendar/) |
 | Dispositivos extraíbles | `argvus removable-devices` | [Dispositivos extraíbles](/docs/components/argvus-removable-devices/) |
 | Enfoque (Pomodoro) | `argvus focus` | [ARGVUS Enfoque](/docs/components/argvus-focus/) |
+| Capture (capturas, grabación, texto) | `argvus capture` | [ARGVUS Capture](/docs/components/argvus-capture/) |
 | Reloj, temporizadores y alarmas | `argvus clock` | [ARGVUS Reloj](/docs/components/argvus-clock/) |
 | Temas | `argvus theme-switch` | [Temas](/docs/components/argvus-themes/) |
 | Teclas | `argvus keys`, `argvus gpg` | [Teclas](/docs/components/argvus-keys/) |

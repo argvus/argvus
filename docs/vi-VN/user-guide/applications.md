@@ -9,6 +9,7 @@ ARGVUS hiển thị các ứng dụng phổ biến thông qua bộ điều phố
 - [Thiết bị đầu cuối](/docs/components/argvus-terminal/)
 - [Lịch](/docs/components/argvus-taskbar-calendar/)
 - [ARGVUS Focus](/docs/components/argvus-focus/) (Pomodoro và các phiên tập trung)
+- [ARGVUS Capture](/docs/components/argvus-capture/) (chụp ảnh màn hình, ghi hình, văn bản và mã QR)
 - [Đồng hồ ARGVUS](/docs/components/argvus-clock/) (đồng hồ, đồng hồ thế giới, đồng hồ bấm giờ, hẹn giờ và báo thức)
 - [Trò chơi](/docs/argvus-games/) (bao gồm [Rắn](/docs/argvus-games/snake/))
 - [Giám sát hệ thống](/docs/components/argvus-system-monitor/)

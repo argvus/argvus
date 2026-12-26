@@ -19,6 +19,7 @@ Komponen-komponen ini dikonsolidasikan ke dalam ruang kerja `argvus`. Halaman pe
 | Kalender | `argvus taskbar-calendar` | [Kalender](/docs/components/argvus-taskbar-calendar/) |
 | Perangkat yang dapat dilepas | `argvus removable-devices` | [Perangkat yang dapat dilepas](/docs/components/argvus-removable-devices/) |
 | Fokus (Pomodoro) | `argvus focus` | [Fokus ARGVUS](/docs/components/argvus-focus/) |
+| Capture (tangkapan layar, rekaman, teks) | `argvus capture` | [ARGVUS Capture](/docs/components/argvus-capture/) |
 | Jam, pengatur waktu dan alarm | `argvus clock` | [Jam ARGVUS](/docs/components/argvus-clock/) |
 | Tema | `argvus theme-switch` | [Tema](/docs/components/argvus-themes/) |
 | Kunci | `argvus keys`, `argvus gpg` | [Kunci](/docs/components/argvus-keys/) |

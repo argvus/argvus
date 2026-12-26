@@ -8,6 +8,7 @@ ARGVUS предоставляет доступ к обычным приложе�
 - [Терминал](/docs/components/argvus-terminal/)
 - [Календарь](/docs/components/argvus-taskbar-calendar/)
 - [ARGVUS Focus](/docs/components/argvus-focus/) (Pomodoro и сессии фокусировки)
+- [ARGVUS Capture](/docs/components/argvus-capture/) (снимки экрана, запись, текст и QR-коды)
 - [ARGVUS Clock](/docs/components/argvus-clock/) (часы, мировые часы, секундомер, таймер и будильники)
 - [Games](/docs/argvus-games/) (включая [Snake](/docs/argvus-games/snake/))
 - [Системный монитор](/docs/components/argvus-system-monitor/)

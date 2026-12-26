@@ -59,6 +59,7 @@ Pengecualian: `argvus ferret` boleh membuka beberapa jendela. `argvus terminal`,
 | `argvus removable-devices [args]` | Aplikasi GTK 4 | Defaultnya adalah `menu`. |
 | `argvus focus [--toggle] [--start\|--pause] [--x X --y Y] [--bar-bottom PX --bar-right PX]` | Aplikasi GTK 4 | Munculan Fokus ARGVUS. Satu contoh per sesi. |
 | `argvus focus status --taskbar [--follow]` | Dalam proses | Memancarkan indikator bilah tugas Fokus sebagai Taskbar JSON; `--follow` mengalirkan perubahan tanpa memuat GTK. |
+| `argvus capture ...` | Executable privat | Tangkapan layar, perekaman layar, pembacaan teks, dan riwayat tangkapan. Lihat bagian ARGVUS Capture di bawah. |
 | `argvus clock [--toggle] [--background] [--page PAGE] [--x X --y Y] [--bar-bottom PX --bar-right PX]` | Aplikasi GTK 4 | Munculan Jam ARGVUS. Satu contoh per sesi; `--background` menjaga alarm tetap aktif tanpa popup. |
 | `argvus loading-theme ...` | Dikemas `splash` di `/usr/lib/argvus/loading-theme/splash` | Hamparan isi ulang sesi langsung; saklar tema tidak menggunakannya. |
 | `argvus session`, `start`, `tty`, `sessionctl` | Eksekusi pribadi | Titik masuk sesi dan pengontrol sesi. |
@@ -73,7 +74,7 @@ Pengecualian: `argvus ferret` boleh membuka beberapa jendela. `argvus terminal`,
 
 Indikator notifikasi memantau mode Jangan Ganggu Dunst dengan `argvus notifications taskbar --follow`. Jika pemantauan berbasis peristiwa tidak tersedia, bilah tugas menjalankan perintah status yang ada setiap dua detik.
 
-Indikator perekaman menerima status dari `argvus hypr-screenshot status --taskbar --follow`. Jika pemantauan peristiwa tidak tersedia, bilah tugas menjalankan perintah status yang ada setiap detik.
+Indikator perekaman menerima status dari `argvus capture video status --taskbar --follow`, satu baris JSON untuk setiap perubahan. Jika pemantauan peristiwa tidak tersedia, bilah tugas menjalankan `argvus capture video status` setiap detik.
 
 Argumen diteruskan tanpa perubahan, termasuk spasi dan nilai kosong. Input standar, output, kesalahan, sinyal, dan status keluar adalah milik perintah yang dijalankan. Nama yang tidak dikenal gagal dengan petunjuk untuk menjalankan `argvus --help`. Perintah yang berjalan dalam proses menolak argumen yang tidak valid UTF-8 (status keluar 2) alih-alih meneruskan nilai yang diubah; perintah yang menjalankan program terpisah menerima byte tidak berubah.
 
@@ -105,7 +106,9 @@ Pusat Kontrol menerima tanda halaman lama sebagai argumen pertamanya dan memetak
 
 Ini menjalankan skrip yang dikemas dan digunakan oleh konfigurasi Hyprland:
 
-`scratchpad`, `hypr-screenshot`, `spaces-switch`, `toggle-sidebar`, `brightness-switch`, `toggle-mode`, `keep-awake [status|status-json|on|off|toggle]`, `hypr-power-menu`.
+`scratchpad`, `spaces-switch`, `toggle-sidebar`, `brightness-switch`, `toggle-mode`, `keep-awake [status|status-json|on|off|toggle]`, `hypr-power-menu`.
+
+`argvus hypr-screenshot` adalah nama sebelumnya dari `argvus capture`, dan opsinya diterjemahkan ke `argvus capture`. Salinan `hypr-screenshot.sh` di konfigurasi pengguna hanya menggantikan rute ini. Lihat bagian ARGVUS Capture di bawah.
 
 Skrip dalam konfigurasi pengguna akan menggantikan skrip yang dipaketkan. Urutan pencarian: salinan konfigurasi pengguna, lalu salinan data ARGVUS, lalu salinan status, lalu salinan yang dihasilkan, dan baru kemudian file paket di bawah `/usr/share/argvus`.
 
@@ -284,6 +287,21 @@ Aplikasi TUI ARGVUS terbuka di jendela mengambang yang terpusat tanpa tab. Latar
 
 Klik kategori, emoji, bintangnya, atau tombol; roda mouse menggulir daftar.
 
+## ARGVUS Capture
+
+```text
+argvus capture
+argvus capture image [region|window|monitor|all] [--delay SECONDS] [--cursor] [--copy|--save|--annotate]
+argvus capture video [toggle|stop|status] [region|window|monitor]
+argvus capture text [region|window|monitor] [--lang LANGUAGE] [--stdout]
+argvus capture history [--gui|--tui]
+argvus capture video status --taskbar --follow
+```
+
+`argvus capture` membuka overlay. `region` membuka overlay dalam mode yang sesuai. `window`, `monitor`, dan `all` langsung bertindak: `image` mengambil gambar, `video toggle` memulai atau menjeda rekaman, dan `text` membaca teks. `video stop` menyimpan rekaman. `video status` mencetak satu baris status, dan `video status --taskbar --follow` mengalirkan status untuk bilah tugas. `history` membuka riwayat dalam antarmuka yang dipilih di Penampilan, kecuali `--gui` atau `--tui` diberikan.
+
+`--delay` menerima `0`, `3`, `5`, atau `10` detik. `argvus capture --help` mencetak cara penggunaan. Tombol, preferensi, dan berkas dijelaskan di [ARGVUS Capture](/docs/components/argvus-capture/).
+
 ## OCR · Tesseract
 
 ```text
@@ -298,7 +316,9 @@ argvus ocr language por
 
 Gunakan kode model dengan `--lang` untuk satu tangkapan. Preferensi tersimpan tetap berlaku.
 
-`tesseract` · `tesseract-data-eng` · `tesseract-data-por` · `grim` · `slurp`
+`tesseract` · `tesseract-data-eng` · `tesseract-data-por` · `grim`
+
+`argvus ocr` tanpa `--active-window` atau `--region` meminta area dari ARGVUS Capture. Area dipilih di ARGVUS Capture dalam mode Teks. `slurp` tidak digunakan.
 
 ## Orca · AT-SPI
 

@@ -19,6 +19,7 @@ description: مكونات ARGVUS الموثقة في هذا الموقع، وح�
 | التقويم | `argvus taskbar-calendar` | [التقويم](/docs/components/argvus-taskbar-calendar/) |
 | الأجهزة القابلة للإزالة | `argvus removable-devices` | [الأجهزة القابلة للإزالة](/docs/components/argvus-removable-devices/) |
 | التركيز (بومودورو) | `argvus focus` | [تركيز ARGVUS](/docs/components/argvus-focus/) |
+| الالتقاط (لقطات وتسجيل ونص) | `argvus capture` | [ARGVUS Capture](/docs/components/argvus-capture/) |
 | الساعة والمؤقتات والمنبهات | `argvus clock` | [ساعة ARGVUS](/docs/components/argvus-clock/) |
 | المواضيع | `argvus theme-switch` | [المواضيع](/docs/components/argvus-themes/) |
 | مفاتيح | `argvus keys`, `argvus gpg` | [مفاتيح](/docs/components/argvus-keys/) |

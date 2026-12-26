@@ -59,6 +59,7 @@ description: argvus 命令、它的子命令、为键绑定保留的标志，以
 | `argvus removable-devices [args]` | GTK 4 应用 | 默认使用 `menu`。 |
 | `argvus focus [--toggle] [--start\|--pause] [--x X --y Y] [--bar-bottom PX --bar-right PX]` | GTK 4 应用 | ARGVUS 聚焦弹出窗口。每个会话仅允许一个实例。 |
 | `argvus focus status --taskbar [--follow]` | 处理中 | 以 Taskbar JSON 的形式发出焦点任务栏指示器；`--follow` 在不加载 GTK 的情况下流式传输更改。 |
+| `argvus capture ...` | 私有可执行文件 | 截图、屏幕录制、文字读取和截图历史。参见 [ARGVUS Capture](#argvus-capture)。 |
 | `argvus clock [--toggle] [--background] [--page PAGE] [--x X --y Y] [--bar-bottom PX --bar-right PX]` | GTK 4 应用程序 | ARGVUS 时钟弹出窗口。每个会话一个实例；`--background` 在没有弹出窗口的情况下保持闹钟活动。 |
 | `argvus loading-theme ...` | 打包的 `splash` 在 `/usr/lib/argvus/loading-theme/splash` | 直接会话重载的覆盖；主题切换不使用它。 |
 | `argvus session`, `start`, `tty`, `sessionctl` | 私有可执行文件 | 会话入口点和会话控制器。 |
@@ -73,7 +74,7 @@ description: argvus 命令、它的子命令、为键绑定保留的标志，以
 
 通知指示器通过 `argvus notifications taskbar --follow` 跟踪 Dunst 的勿扰模式。无法监听事件时，任务栏每两秒运行一次原有的状态查询命令。
 
-录制指示器通过 `argvus hypr-screenshot status --taskbar --follow` 获取状态。无法监控事件时，任务栏每秒运行一次原有的状态查询命令。
+录制指示器通过 `argvus capture video status --taskbar --follow` 获取状态，每次状态变化输出一行 JSON。无法监控事件时，任务栏每秒运行一次 `argvus capture video status`。
 
 参数将原样转发，包括空格和空值。标准输入、输出、错误、信号和退出状态属于运行的命令。未知名称会提示运行 `argvus --help`。进程内运行的命令会拒绝非有效 UTF-8 的参数（退出状态为 2），而不会传递修改过的值；运行单独程序的命令会接收未经更改的字节。
 
@@ -106,7 +107,9 @@ description: argvus 命令、它的子命令、为键绑定保留的标志，以
 
 这些运行打包脚本，并被 Hyprland 配置使用：
 
-`scratchpad`, `hypr-screenshot`, `spaces-switch`, `toggle-sidebar`, `brightness-switch`, `toggle-mode`, `keep-awake [status|status-json|on|off|toggle]`, `hypr-power-menu`。
+`scratchpad`, `spaces-switch`, `toggle-sidebar`, `brightness-switch`, `toggle-mode`, `keep-awake [status|status-json|on|off|toggle]`, `hypr-power-menu`。
+
+`argvus hypr-screenshot` 是 `argvus capture` 的旧名称，其选项会转换为 `argvus capture` 的选项。你的用户副本 `hypr-screenshot.sh` 只会替代这一路由。参见 [ARGVUS Capture](#argvus-capture)。
 
 用户配置中的脚本会覆盖打包脚本。查找顺序与 hyprland. 查找顺序:先是用户的配置副本，然后是 ARGVUS 数据副本，再是状态副本，然后是生成的副本，最后才是  `hyprland.lua` `/usr/share/argvus` 下的打包文件。
 
@@ -283,6 +286,21 @@ ARGVUS TUI 应用在居中的无标签页浮动窗口中打开。启用透明和
 
 可点击分类、表情、收藏星标或按钮；鼠标滚轮可滚动列表。
 
+## ARGVUS Capture
+
+```text
+argvus capture
+argvus capture image [region|window|monitor|all] [--delay SECONDS] [--cursor] [--copy|--save|--annotate]
+argvus capture video [toggle|stop|status] [region|window|monitor]
+argvus capture text [region|window|monitor] [--lang LANGUAGE] [--stdout]
+argvus capture history [--gui|--tui]
+argvus capture video status --taskbar --follow
+```
+
+`argvus capture` 打开覆盖层。`region` 会以对应模式打开覆盖层。`window`、`monitor` 和 `all` 会立即执行：`image` 截取图片，`video toggle` 开始或暂停录制，`text` 读取文字。`video stop` 保存录制。`video status` 输出一行状态，`video status --taskbar --follow` 输出任务栏状态流。除非给出 `--gui` 或 `--tui`，否则 `history` 会使用外观中选择的界面打开截图历史。
+
+`--delay` 接受 `0`、`3`、`5` 或 `10` 秒。`argvus capture --help` 输出用法说明。按键、偏好设置和文件见 [ARGVUS Capture](/docs/components/argvus-capture/)。
+
 ## OCR · Tesseract
 
 ```text
@@ -297,7 +315,9 @@ argvus ocr language por
 
 通过 `--lang` 指定模型代码只影响本次捕获，已保存的设置保持不变。
 
-`tesseract` · `tesseract-data-eng` · `tesseract-data-por` · `grim` · `slurp`
+`tesseract` · `tesseract-data-eng` · `tesseract-data-por` · `grim`
+
+不带 `--active-window` 或 `--region` 运行 `argvus ocr` 时，它会向 ARGVUS Capture 请求区域。该区域在 ARGVUS Capture 的文字模式中选择。不使用 `slurp`。
 
 ## Orca · AT-SPI
 

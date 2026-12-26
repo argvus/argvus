@@ -19,6 +19,7 @@ Các thành phần này được hợp nhất vào không gian làm việc `argv
 | Lịch | `argvus taskbar-calendar` | [Lịch](/docs/components/argvus-taskbar-calendar/) |
 | Thiết bị có thể tháo rời | `argvus removable-devices` | [Thiết bị có thể tháo rời](/docs/components/argvus-removable-devices/) |
 | Tập trung (Pomodoro) | `argvus focus` | [Tiêu điểm ARGVUS](/docs/components/argvus-focus/) |
+| Capture (chụp ảnh, ghi hình, văn bản) | `argvus capture` | [ARGVUS Capture](/docs/components/argvus-capture/) |
 | Đồng hồ, hẹn giờ và báo thức | `argvus clock` | [Đồng hồ ARGVUS](/docs/components/argvus-clock/) |
 | Chủ đề | `argvus theme-switch` | [Chủ đề](/docs/components/argvus-themes/) |
 | Phím | `argvus keys`, `argvus gpg` | [Phím](/docs/components/argvus-keys/) |

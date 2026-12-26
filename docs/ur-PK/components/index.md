@@ -19,6 +19,7 @@ description: ARGVUS اجزاء جو اس سائٹ میں دستاویزی ہیں
 | کیلنڈر | `argvus taskbar-calendar` | [کیلنڈر](/docs/components/argvus-taskbar-calendar/) |
 | ہٹنے کے قابل آلات | `argvus removable-devices` | [ہٹائی جانے والی ڈیوائسز](/docs/components/argvus-removable-devices/) |
 | فوکس (پومودورو) | `argvus focus` | [ARGVUS فوکس](/docs/components/argvus-focus/) |
+| کیپچر (اسکرین شاٹس، ریکارڈنگ، متن) | `argvus capture` | [ARGVUS Capture](/docs/components/argvus-capture/) |
 | گھڑی، ٹائمر اور الارم | `argvus clock` | [ARGVUS Clock](/docs/components/argvus-clock/) |
 | تھیمز | `argvus theme-switch` | [تھیمز](/docs/components/argvus-themes/) |
 | چابیاں | `argvus keys`, `argvus gpg` | [کیز](/docs/components/argvus-keys/) |

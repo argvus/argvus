@@ -9,6 +9,7 @@ ARGVUS `argvus` डिस्पैचर और केंद्रित पै�
 - [टर्मिनल](/docs/components/argvus-terminal/)
 - [कैलेंडर](/docs/components/argvus-taskbar-calendar/)
 - [ARGVUS फोकस](/docs/components/argvus-focus/) (पोमोडोरो और फोकस सत्र)
+- [ARGVUS Capture](/docs/components/argvus-capture/) (स्क्रीनशॉट, रिकॉर्डिंग, टेक्स्ट और QR कोड)
 - [ARGVUS घड़ी](/docs/components/argvus-clock/) (घड़ी, विश्व घड़ियां, स्टॉपवॉच, टाइमर और अलार्म)
 - [खेल](/docs/argvus-games/) ([साँप](/docs/argvus-games/snake/) सहित)
 - [सिस्टम मॉनिटर](/docs/components/argvus-system-monitor/)

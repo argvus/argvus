@@ -19,6 +19,7 @@ description: ARGVUS উপাদানগুলি যা এই সাইটে
 | ক্যালেন্ডার | `argvus taskbar-calendar` | [ক্যালেন্ডার](/docs/components/argvus-taskbar-calendar/) |
 | অপসারণযোগ্য ডিভাইস | `argvus removable-devices` | [অপসারণযোগ্য ডিভাইস](/docs/components/argvus-removable-devices/) |
 | ফোকাস (পোমোডোরো) | `argvus focus` | [ARGVUS ফোকাস](/docs/components/argvus-focus/) |
+| ক্যাপচার (স্ক্রিনশট, রেকর্ডিং, টেক্সট) | `argvus capture` | [ARGVUS Capture](/docs/components/argvus-capture/) |
 | ঘড়ি, টাইমার এবং অ্যালার্ম | `argvus clock` | [ARGVUS ঘড়ি](/docs/components/argvus-clock/) |
 | থিম | `argvus theme-switch` | [থিম](/docs/components/argvus-themes/) |
 | কী | `argvus keys`, `argvus gpg` | [কী](/docs/components/argvus-keys/) |

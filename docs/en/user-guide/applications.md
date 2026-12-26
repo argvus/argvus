@@ -9,6 +9,7 @@ ARGVUS exposes common applications through the `argvus` dispatcher and focused p
 - [Terminal](/docs/components/argvus-terminal/)
 - [Calendar](/docs/components/argvus-taskbar-calendar/)
 - [ARGVUS Focus](/docs/components/argvus-focus/) (Pomodoro and focus sessions)
+- [ARGVUS Capture](/docs/components/argvus-capture/) (screenshots, screen recording, text and QR codes)
 - [ARGVUS Clock](/docs/components/argvus-clock/) (clock, world clocks, stopwatch, timer and alarms)
 - [Games](/docs/argvus-games/) (including [Snake](/docs/argvus-games/snake/))
 - [System monitor](/docs/components/argvus-system-monitor/)

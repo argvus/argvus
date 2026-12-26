@@ -59,6 +59,7 @@ description: أمر argvus وأوامره الفرعية والأعلام الم
 | `argvus removable-devices [args]` | تطبيق GTK 4 | الإعدادات الافتراضية هي `menu`. |
 | `argvus focus [--toggle] [--start\|--pause] [--x X --y Y] [--bar-bottom PX --bar-right PX]` | تطبيق GTK 4 | ARGVUS التركيز المنبثق. مثيل واحد لكل جلسة. |
 | `argvus focus status --taskbar [--follow]` | قيد المعالجة | يُصدر مؤشر شريط المهام Focus كـ Taskbar JSON؛ يتغير تدفق `--follow` بدون تحميل GTK. |
+| `argvus capture ...` | الملفات التنفيذية الخاصة | لقطات الشاشة وتسجيل الشاشة وقراءة النص وسجل الالتقاط. انظر [ARGVUS Capture](#argvus-capture). |
 | `argvus clock [--toggle] [--background] [--page PAGE] [--x X --y Y] [--bar-bottom PX --bar-right PX]` | تطبيق GTK 4 | ARGVUS الساعة المنبثقة. مثيل واحد لكل جلسة؛ `--background` يبقي التنبيهات نشطة بدون نافذة منبثقة. |
 | `argvus loading-theme ...` | معبأة `splash` في `/usr/lib/argvus/loading-theme/splash` | تراكب عمليات إعادة التحميل المباشرة للجلسة؛ لا يستخدمه مفتاح السمة. |
 | `argvus session`، `start`، `tty`، `sessionctl` | الملفات التنفيذية الخاصة | نقاط دخول الجلسة ووحدة التحكم بالجلسة. |
@@ -73,7 +74,7 @@ description: أمر argvus وأوامره الفرعية والأعلام الم
 
 يتابع مؤشر الإشعارات وضع «عدم الإزعاج» في Dunst عبر `argvus notifications taskbar --follow`. عند تعذّر المراقبة عبر الأحداث، يشغّل شريط المهام أمر الحالة الحالي كل ثانيتين.
 
-يستقبل مؤشر التسجيل الحالة من الأمر `argvus hypr-screenshot status --taskbar --follow`. عند تعذّر المراقبة بالأحداث، يستخدم شريط المهام أمر الحالة الحالي كل ثانية.
+يستقبل مؤشر التسجيل الحالة من الأمر `argvus capture video status --taskbar --follow`، سطر JSON واحد لكل تغيير. عند تعذّر المراقبة بالأحداث، يشغّل شريط المهام الأمر `argvus capture video status` كل ثانية.
 
 تتم إعادة توجيه الوسائط دون تغيير، بما في ذلك المسافات والقيم الفارغة. ينتمي الإدخال القياسي والإخراج والخطأ والإشارات وحالة الخروج إلى الأمر الذي يتم تشغيله. فشل اسم غير معروف مع تلميح لتشغيل `argvus --help`. الأمر الذي يتم تشغيله أثناء العملية يرفض وسيطة غير صالحة UTF-8 (حالة الخروج 2) بدلاً من تمرير قيمة تم تغييرها؛ الأوامر التي تقوم بتشغيل برنامج منفصل تتلقى البايتات دون تغيير.
 
@@ -105,7 +106,9 @@ description: أمر argvus وأوامره الفرعية والأعلام الم
 
 تعمل هذه البرامج النصية المجمعة ويتم استخدامها بواسطة تكوين Hyprland:
 
-`ARGVUS Keybindings-hypr`، `ARGVUS Keybindings-launcher`، `scratchpad`، `hypr-screenshot`، `spaces-switch`، `emoji-picker`، `toggle-sidebar`، `brightness-switch`، `toggle-mode`، `keep-awake [status|status-json|on|off|toggle]`، `hypr-power-menu`.
+`ARGVUS Keybindings-hypr`، `ARGVUS Keybindings-launcher`، `scratchpad`، `spaces-switch`، `emoji-picker`، `toggle-sidebar`، `brightness-switch`، `toggle-mode`، `keep-awake [status|status-json|on|off|toggle]`، `hypr-power-menu`.
+
+`argvus hypr-screenshot` هو الاسم السابق لـ `argvus capture`، وتُترجم خياراته إلى `argvus capture`. نسخة المستخدم من `hypr-screenshot.sh` تستبدل هذا المسار فقط. انظر [ARGVUS Capture](#argvus-capture).
 
 يتجاوز البرنامج النصي الموجود في تكوين المستخدم البرنامج النصي المعبأ. ترتيب البحث: نسخة تكوين المستخدم، ثم نسخة بيانات ARGVUS، ثم نسخة الحالة، ثم النسخة التي تم إنشاؤها، وبعد ذلك فقط الملف المعبأ تحت `/usr/share/argvus`.
 
@@ -284,6 +287,21 @@ argvus wallpapers --gui
 
 يمكنك النقر على فئة أو رمز تعبيري أو نجمته أو زر؛ وتمرّر عجلة الفأرة القائمة.
 
+## ARGVUS Capture
+
+```text
+argvus capture
+argvus capture image [region|window|monitor|all] [--delay SECONDS] [--cursor] [--copy|--save|--annotate]
+argvus capture video [toggle|stop|status] [region|window|monitor]
+argvus capture text [region|window|monitor] [--lang LANGUAGE] [--stdout]
+argvus capture history [--gui|--tui]
+argvus capture video status --taskbar --follow
+```
+
+يفتح `argvus capture` الطبقة. يفتح `region` الطبقة في الوضع المطابق. أما `window` و`monitor` و`all` فتنفذ فورًا: يلتقط `image` الصورة، ويبدأ `video toggle` التسجيل أو يوقفه مؤقتًا، ويقرأ `text` النص. يحفظ `video stop` التسجيل. يطبع `video status` سطر حالة واحدًا، ويبث `video status --taskbar --follow` حالة شريط المهام. يفتح `history` السجل بالواجهة المختارة في المظهر، ما لم تُمرَّر `--gui` أو `--tui`.
+
+يقبل `--delay` القيم `0` أو `3` أو `5` أو `10` ثوانٍ. يطبع `argvus capture --help` طريقة الاستخدام. المفاتيح والتفضيلات والملفات موصوفة في [ARGVUS Capture](/docs/components/argvus-capture/).
+
 ## OCR · Tesseract
 
 ```text
@@ -298,7 +316,9 @@ argvus ocr language por
 
 مرّر رمز النموذج مع `--lang` لعملية التقاط واحدة. يبقى التفضيل المحفوظ كما هو.
 
-`tesseract` · `tesseract-data-eng` · `tesseract-data-por` · `grim` · `slurp`
+`tesseract` · `tesseract-data-eng` · `tesseract-data-por` · `grim`
+
+يطلب `argvus ocr` بدون `--active-window` أو `--region` المنطقة من ARGVUS Capture. تُحدَّد المنطقة في ARGVUS Capture في وضع النص. لا يُستخدم `slurp`.
 
 ## Orca · AT-SPI
 

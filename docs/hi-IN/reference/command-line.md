@@ -54,6 +54,7 @@ Hyprland के बाहर कोई विंडो नहीं मिल �
 | `argvus removable-devices [args]` | जीटीके 4 एप्लीकेशन | डिफ़ॉल्ट रूप से `menu`। |
 | `argvus focus [--toggle] [--start\|--pause] [--x X --y Y] [--bar-bottom PX --bar-right PX]` | जीटीके 4 एप्लीकेशन | ARGVUS फोकस पॉपअप। प्रति सत्र एक उदाहरण. |
 | `argvus focus status --taskbar [--follow]` | प्रक्रिया में | फ़ोकस टास्कबार संकेतक को वेबार JSON के रूप में उत्सर्जित करता है; `--follow` स्ट्रीम GTK लोड किए बिना बदल जाती है। |
+| `argvus capture ...` | निजी निष्पादन योग्य | स्क्रीनशॉट, स्क्रीन रिकॉर्डिंग, टेक्स्ट पढ़ना और कैप्चर इतिहास। देखें [ARGVUS Capture](#argvus-capture)। |
 | `argvus clock [--toggle] [--background] [--page PAGE] [--x X --y Y] [--bar-bottom PX --bar-right PX]` | जीटीके 4 एप्लीकेशन | ARGVUS क्लॉक पॉपअप। प्रति सत्र एक उदाहरण; `--background` बिना पॉपअप के अलार्म को सक्रिय रखता है। |
 | `argvus loading-theme ...` | /usr/lib/argvus/loading-theme/splash पर पैक किया गया `splash` | प्रत्यक्ष सत्र पुनः लोड का ओवरले; थीम स्विच इसका उपयोग नहीं करता है. |
 |  `/usr/lib/argvus/loading-theme/splash` `argvus session`, `start`, `tty`, `sessionctl` | निजी निष्पादनयोग्य | सत्र प्रवेश बिंदु और सत्र नियंत्रक। |
@@ -68,7 +69,7 @@ Hyprland के बाहर कोई विंडो नहीं मिल �
 
 सूचना संकेतक `argvus notifications taskbar --follow` से Dunst के परेशान न करें मोड पर नज़र रखता है। इवेंट-आधारित निगरानी उपलब्ध न होने पर टास्कबार हर दो सेकंड में मौजूदा स्थिति कमांड चलाता है।
 
-रिकॉर्डिंग संकेतक को स्थिति `argvus hypr-screenshot status --taskbar --follow` से मिलती है। इवेंट निगरानी उपलब्ध न होने पर टास्कबार हर सेकंड मौजूदा स्थिति कमांड चलाता है।
+रिकॉर्डिंग संकेतक को स्थिति `argvus capture video status --taskbar --follow` से मिलती है, हर बदलाव के लिए एक JSON पंक्ति। इवेंट निगरानी उपलब्ध न होने पर टास्कबार हर सेकंड `argvus capture video status` चलाता है।
 
 रिक्त स्थान और रिक्त मान सहित तर्क अपरिवर्तित अग्रेषित किए जाते हैं। मानक इनपुट, आउटपुट, त्रुटि, सिग्नल और निकास स्थिति चलने वाले कमांड से संबंधित हैं। एक अज्ञात नाम `argvus --help` चलाने के संकेत के साथ विफल रहता है। एक कमांड जो इन-प्रोसेस चलता है, एक परिवर्तित मान को पारित करने के बजाय एक तर्क को अस्वीकार कर देता है जो वैध यूटीएफ -8 (निकास स्थिति 2) नहीं है; एक अलग प्रोग्राम चलाने वाले कमांड को बाइट्स अपरिवर्तित प्राप्त होते हैं।
 
@@ -100,7 +101,9 @@ Hyprland के बाहर कोई विंडो नहीं मिल �
 
 ये पैकेज्ड स्क्रिप्ट चलाते हैं और हाइप्रलैंड कॉन्फ़िगरेशन द्वारा उपयोग किए जाते हैं:
 
-`scratchpad`, `hypr-screenshot`, `spaces-switch`, `toggle-sidebar`, `brightness-switch`, `toggle-mode`, `keep-awake [status|status-json|on|off|toggle]`, `hypr-power-menu`।
+`scratchpad`, `spaces-switch`, `toggle-sidebar`, `brightness-switch`, `toggle-mode`, `keep-awake [status|status-json|on|off|toggle]`, `hypr-power-menu`।
+
+`argvus hypr-screenshot` `argvus capture` का पुराना नाम है, और इसके विकल्प `argvus capture` में बदल दिए जाते हैं। आपकी उपयोगकर्ता प्रति `hypr-screenshot.sh` केवल इसी रूट को बदलती है। देखें [ARGVUS Capture](#argvus-capture)।
 
 उपयोगकर्ता के कॉन्फ़िगरेशन में एक स्क्रिप्ट पैकेज्ड स्क्रिप्ट को ओवरराइड करती है। लुकअप ऑर्डर hyprland. खोज क्रम: उपयोगकर्ता की कॉन्फ़िगरेशन कॉपी, फिर ARGVUS डेटा कॉपी, फिर स्टेट कॉपी, फिर जेनरेट की गई कॉपी, और उसके बाद ही  `hyprland.lua` `/usr/share/argvus` के तहत पैक की गई फ़ाइल।
 
@@ -279,6 +282,21 @@ ARGVUS TUI ऐप बिना टैब वाली फ़्लोटिं�
 
 श्रेणी, इमोजी, उसके तारे या किसी बटन पर क्लिक किया जा सकता है; माउस व्हील सूची को स्क्रॉल करता है।
 
+## ARGVUS Capture
+
+```text
+argvus capture
+argvus capture image [region|window|monitor|all] [--delay SECONDS] [--cursor] [--copy|--save|--annotate]
+argvus capture video [toggle|stop|status] [region|window|monitor]
+argvus capture text [region|window|monitor] [--lang LANGUAGE] [--stdout]
+argvus capture history [--gui|--tui]
+argvus capture video status --taskbar --follow
+```
+
+`argvus capture` ओवरले खोलता है। `region` ओवरले को सही मोड में खोलता है। `window`, `monitor` और `all` तुरंत काम करते हैं: `image` चित्र लेता है, `video toggle` रिकॉर्डिंग शुरू या रोकता है, और `text` टेक्स्ट पढ़ता है। `video stop` रिकॉर्डिंग सहेजता है। `video status` स्थिति की एक पंक्ति प्रिंट करता है, और `video status --taskbar --follow` टास्कबार की स्थिति स्ट्रीम करता है। `history` कैप्चर इतिहास को दिखावट में चुने इंटरफ़ेस में खोलता है, जब तक `--gui` या `--tui` न दिया जाए।
+
+`--delay` `0`, `3`, `5` या `10` सेकंड स्वीकार करता है। `argvus capture --help` उपयोग का तरीका प्रिंट करता है। कुंजियाँ, सेटिंग्स और फ़ाइलें [ARGVUS Capture](/docs/components/argvus-capture/) में बताई गई हैं।
+
 ## OCR · Tesseract
 
 ```text
@@ -293,7 +311,9 @@ argvus ocr language por
 
 एक कैप्चर के लिए `--lang` के साथ मॉडल कोड दें। सहेजी गई पसंद वैसी ही रहेगी।
 
-`tesseract` · `tesseract-data-eng` · `tesseract-data-por` · `grim` · `slurp`
+`tesseract` · `tesseract-data-eng` · `tesseract-data-por` · `grim`
+
+`argvus ocr` को बिना `--active-window` या `--region` के चलाने पर वह ARGVUS Capture से क्षेत्र माँगता है। क्षेत्र ARGVUS Capture में टेक्स्ट मोड में चुना जाता है। `slurp` का उपयोग नहीं होता।
 
 ## Orca · AT-SPI
 

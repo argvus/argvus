@@ -53,6 +53,7 @@ power, display, network, notifications and themes — all packaged for Arch Linu
 - **Removable devices** — UDisks2-backed storage actions in the taskbar, graphical menus and `argvus removable-devices --tui`
 - **ARGVUS Focus** — Pomodoro and focus sessions with breaks, notifications and a local history
 - **ARGVUS Clock** — Clock, world clocks, stopwatch, timer and alarms with sound, snooze and missed-alarm reports
+- **ARGVUS Capture** — `argvus capture`: screenshots of a region, window, monitor or all monitors, screen recording, text and QR code reading, pinned pictures and a history, all from the keyboard or the mouse
 - **Terminal and TUI apps** — Terminal profiles, system monitor and app profiles for bundled TUI tools
 - **Themes** — 23 official theme families, each in the Sticky and Spaced layouts
 - **Games** — Optional. Snake for the terminal (`argvus-game-snake`, an independent project), with a local high score list
@@ -84,6 +85,7 @@ depends on it, so no install order is required.
 | Desktop portals and Wayland/DBus defaults | `argvus-portal` |
 | Removable storage | `argvus removable-devices` (in `argvus`) |
 | Focus sessions, clock, timers and alarms | `argvus focus`, `argvus clock` (in `argvus`) |
+| Screenshots, screen recording, text and QR codes | `argvus capture` (in `argvus`); `argvus ocr` needs `argvus-assistive-tools` |
 | Accounts | `argvus accounts` (runs as root through `pkexec`) |
 | Firewall | `argvus-firewall` |
 | Games | `argvus-games`; `argvus-game-snake` is independent and optional |

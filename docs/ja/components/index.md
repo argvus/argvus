@@ -18,6 +18,7 @@ description: このサイトに記載されているARGVUSのコンポーネン�
 | カレンダー | `argvus taskbar-calendar` | [カレンダー](/docs/components/argvus-taskbar-calendar/) |
 | 取り外し可能なデバイス | `argvus removable-devices` | [取り外し可能なデバイス](/docs/components/argvus-removable-devices/) |
 | 集中（ポモドーロ） | `argvus focus` | [ARGVUS Focus](/docs/components/argvus-focus/) |
+| Capture（スクリーンショット、録画、テキスト） | `argvus capture` | [ARGVUS Capture](/docs/components/argvus-capture/) |
 | 時計、タイマー、アラーム | `argvus clock` | [ARGVUS Clock](/docs/components/argvus-clock/) |
 | テーマ | `argvus theme-switch` | [テーマ](/docs/components/argvus-themes/) |
 | キー | `argvus keys`, `argvus gpg` | [キー](/docs/components/argvus-keys/) |

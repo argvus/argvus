@@ -59,6 +59,7 @@ description: Команда argvus, её подкоманды, флаги, ис�
 | `argvus removable-devices [args]` | Приложение GTK 4 | По умолчанию `menu`. |
 | `argvus focus [--toggle] [--start\|--pause] [--x X --y Y] [--bar-bottom PX --bar-right PX]` | Приложение GTK 4 | Всплывающее окно фокуса ARGVUS. Один экземпляр за сессию. |
 | `argvus focus status --taskbar [--follow]` | В процессе | Отправляет индикатор панели задач Focus в формате Taskbar JSON; `--follow` транслирует изменения без загрузки GTK. |
+| `argvus capture ...` | Приватный исполняемый файл | Снимки экрана, запись экрана, чтение текста и история снимков. См. раздел «ARGVUS Capture» ниже. |
 | `argvus clock [--toggle] [--background] [--page PAGE] [--x X --y Y] [--bar-bottom PX --bar-right PX]` | Приложение GTK 4 | Всплывающее окно часов ARGVUS. Один экземпляр на сессию; `--background` сохраняет активность будильников без всплывающего окна. |
 | `argvus loading-theme ...` | Упакованный `splash` в `/usr/lib/argvus/loading-theme/splash` | Наложение прямых перезагрузок сессии; смена темы его не использует. |
 | `argvus session`, `start`, `tty`, `sessionctl` | Частные исполняемые файлы | Точки входа сессии и контроллер сессии. |
@@ -73,7 +74,7 @@ description: Команда argvus, её подкоманды, флаги, ис�
 
 Индикатор уведомлений отслеживает режим «Не беспокоить» в Dunst через `argvus notifications taskbar --follow`. Если отслеживание событий недоступно, панель задач каждые две секунды запускает прежнюю команду проверки состояния.
 
-Индикатор записи получает состояние через `argvus hypr-screenshot status --taskbar --follow`. Если отслеживание событий недоступно, панель задач запускает прежнюю команду проверки состояния раз в секунду.
+Индикатор записи получает состояние через `argvus capture video status --taskbar --follow`, одна строка JSON при каждом изменении. Если отслеживание событий недоступно, панель задач запускает `argvus capture video status` раз в секунду.
 
 Аргументы передаются без изменений, включая пробелы и пустые значения. Стандартный ввод, вывод, ошибки, сигналы и статус выхода относятся к выполняемой команде. Неизвестное имя вызывает ошибку с подсказкой выполнить `argvus --help`. Команда, выполняющаяся в процессе, отвергает аргумент, который не является допустимым UTF-8 (статус выхода 2), вместо того чтобы передавать изменённое значение; команды, запускающие отдельную программу, получают байты без изменений.
 
@@ -106,7 +107,9 @@ description: Команда argvus, её подкоманды, флаги, ис�
 
 Эти упакованные скрипты запускаются и используются конфигурацией Hyprland:
 
-`scratchpad`, `hypr-screenshot`, `spaces-switch`, `toggle-sidebar`, `brightness-switch`, `toggle-mode`, `keep-awake [status|status-json|on|off|toggle]`, `hypr-power-menu`.
+`scratchpad`, `spaces-switch`, `toggle-sidebar`, `brightness-switch`, `toggle-mode`, `keep-awake [status|status-json|on|off|toggle]`, `hypr-power-menu`.
+
+`argvus hypr-screenshot` — прежнее имя `argvus capture`, его параметры переводятся в `argvus capture`. Копия `hypr-screenshot.sh` в пользовательской конфигурации по-прежнему заменяет только этот маршрут. См. раздел «ARGVUS Capture» ниже.
 
 Скрипт в конфигурации пользователя переопределяет упакованный. Порядок поиска: копия конфигурации пользователя, затем копия данных ARGVUS, затем копия состояния, затем сгенерированная копия, и только потом упакованный файл под `/usr/share/argvus`.
 
@@ -283,6 +286,21 @@ argvus wallpapers --gui
 
 Нажмите на категорию, эмодзи, его звезду или кнопку; колёсико мыши прокручивает список.
 
+## ARGVUS Capture
+
+```text
+argvus capture
+argvus capture image [region|window|monitor|all] [--delay SECONDS] [--cursor] [--copy|--save|--annotate]
+argvus capture video [toggle|stop|status] [region|window|monitor]
+argvus capture text [region|window|monitor] [--lang LANGUAGE] [--stdout]
+argvus capture history [--gui|--tui]
+argvus capture video status --taskbar --follow
+```
+
+`argvus capture` открывает наложение. `region` открывает наложение в нужном режиме. `window`, `monitor` и `all` действуют сразу: `image` делает снимок, `video toggle` запускает или приостанавливает запись, `text` читает текст. `video stop` сохраняет запись. `video status` выводит одну строку состояния, а `video status --taskbar --follow` передаёт изменения для панели задач. `history` открывает историю в интерфейсе, выбранном в разделе «Внешний вид», если не указаны `--gui` или `--tui`.
+
+`--delay` принимает `0`, `3`, `5` или `10` секунд. `argvus capture --help` выводит справку. Клавиши, настройки и файлы описаны на странице [ARGVUS Capture](/docs/components/argvus-capture/).
+
 ## OCR · Tesseract
 
 ```text
@@ -297,7 +315,9 @@ argvus ocr language por
 
 Передайте код модели через `--lang` для одного захвата. Сохранённый язык не изменится.
 
-`tesseract` · `tesseract-data-eng` · `tesseract-data-por` · `grim` · `slurp`
+`tesseract` · `tesseract-data-eng` · `tesseract-data-por` · `grim`
+
+`argvus ocr` без `--active-window` или `--region` запрашивает область у ARGVUS Capture. Область выбирается в ARGVUS Capture в режиме «Текст». `slurp` не используется.
 
 ## Orca · AT-SPI
 

@@ -45,7 +45,7 @@ Le centre est un catalogue de destinations regroupées en six cartes. Chaque des
 - **Matériel & Connectivité** — appareils et connexions : Vue d'ensemble du matériel, Réseau & Wi-Fi, Bluetooth, Audio et Stockage.
 - **Administration du système** — gérer le système d'exploitation : Packages, Services, Démarrage, Nom d'hôte, Utilisateurs et Groupes, Pare-feu et Notifications (Ne pas déranger).
 - **Paramètres** — le Centre de contrôle lui-même, listé après les cartes : Langue (la langue de l'utilisateur) et Style (icônes décoratives et transparence). Appuyez sur `s` pour l'ouvrir.
-- **Outils et diagnostics** — outils pour développeurs et pour la maintenance : ARGVUS Bienvenue, Projets, Extraits (texte sauvegardé pour `argvus snippets`, tapé avec `SUPER + ALT + N`), Clés SSH (paires de clés dans `~/.ssh` gérées par `argvus keys`), Clés GPG (le porte-clés géré par `argvus gpg` ; gpg-agent utilise pinentry-gtk), Services Dev, Docteur Système et À propos d'ARGVUS.
+- **Outils et diagnostics** — outils pour développeurs et pour la maintenance : ARGVUS Bienvenue, Projets, Extraits (texte sauvegardé pour `argvus snippets`, tapé avec `SUPER + ALT + N`), Clés SSH (paires de clés dans `~/.ssh` gérées par `argvus keys`), Clés GPG (le porte-clés géré par `argvus gpg` ; gpg-agent utilise pinentry-gtk), Capture, Services Dev, Docteur Système et À propos d'ARGVUS.
 
 Lorsque Ne pas déranger est activé, les pop-ups de notification sont fermés et les nouvelles notifications sont conservées pour plus tard. Le Panneau de contrôle cache son historique de notifications jusqu'à ce que Ne pas déranger soit désactivé.
 
@@ -77,7 +77,7 @@ L'arborescence principale des paramètres comprend actuellement :
 | Matériel et Connectivité | Aperçu du matériel (résumé, CPU, GPU, mémoire, périphériques), Réseau et Wi-Fi, Bluetooth, Audio, Stockage |
 | Administration Système | Packages, Services, Démarrage, Nom de l'hôte, Utilisateurs et Groupes, Pare-feu, Notifications |
 | Paramètres | Langue (langue de l'utilisateur), Style (icônes et transparence) |
-| Outils et Diagnostics | Projets, Extraits, Clés SSH, Clés GPG, Services Dev, Docteur Système, À propos d'ARGVUS |
+| Outils et Diagnostics | Projets, Extraits, Clés SSH, Clés GPG, Capture, Services Dev, Docteur Système, À propos d'ARGVUS |
 
 Certaines de ces sections sont des pages complètes et d'autres sont des sous-pages accessibles via la recherche ou un résumé de domaine. La liste exacte est déterminée par les fournisseurs ARGVUS installés.
 
@@ -229,6 +229,12 @@ Pas encore disponible sur la page : rechercher une clé sur le serveur de clés 
 | Une ligne d'état affiche `argvus-gpg: ...` | Le lanceur a refusé l'action, et le texte en donne la raison, comme une date d'expiration invalide, un fichier déjà existant, ou un `--yes` manquant. |
 | Une action attend et rien ne se passe | La fenêtre de saisie du code PIN est masquée ou n'a pas été ouverte. Vérifiez si la session expose `WAYLAND_DISPLAY` ou `DISPLAY`. |
 | L'importation est refusée | Le fichier ne contient aucune clé du type choisi. Les clés publiques passent par **Importer une clé publique…** ; les clés privées par **Importer une clé privée…**. |
+
+### Capture
+
+Capture est la page de réglages de [ARGVUS Capture](/docs/components/argvus-capture/). Elle se trouve dans **Outils et diagnostics → Capture** (recherchez `capture`, ou exécutez `argvus control-center capture`). L’en-tête affiche `Tools & Diagnostics > Capture`.
+
+La page comporte deux groupes. **Images** règle **Après la sélection d’une zone** (Annoter, Enregistrer et copier, Copier ou Attendre la touche d’une action), **Inclure le pointeur dans les images**, **Délai** et **Dossier des images**. **Enregistrements** règle **Images par seconde**, **Format du fichier**, **Enregistrer le son du système**, **Enregistrer le microphone** (Quand il n’est pas coupé, Toujours ou Jamais) et **Dossier des enregistrements**. Chaque modification est enregistrée immédiatement, et la capture suivante l’utilise. **OCR** ouvre la page OCR des Outils d’assistance pour les langues du texte. La ligne n’apparaît que lorsque `argvus-assistive-tools` est installé. Consultez la page [ARGVUS Capture](/docs/components/argvus-capture/) pour les valeurs par défaut et les fichiers.
 
 ### Langue et région
 
@@ -685,6 +691,7 @@ Basculez entre GTK et TUI directement dans la liste.
 - Control Center → Apparence → Style d'application → Interfaces des applications → **ARGVUS Wellness** · GTK (par défaut) / TUI · `argvus control-center appearance wellness` (affiché uniquement lorsque le paquet indépendant `argvus-wellness` est installé)
 - Control Center → Apparence → Barre des tâches → Icônes → Modules optionnels → **ARGVUS Wellness** · `/taskbar/icons/wellness_enabled` = `false` (affiché uniquement lorsque le paquet indépendant `argvus-wellness` est installé)
 - Control Center → Apparence → Style d'application → Interfaces des applications → **ARGVUS Wallpapers** · TUI (par défaut) / GTK · `argvus control-center appearance wallpapers-app`
+- Control Center → Apparence → Style d'application → Interfaces des applications → **ARGVUS Capture** · TUI (par défaut) / GTK · définit si l’historique des captures s’ouvre dans une fenêtre ou dans le terminal (`/appearance/application_interfaces/capture`). Ouvrez-le depuis `argvus control-center appearance application-interfaces`.
 
 ## Interfaces des applications
 

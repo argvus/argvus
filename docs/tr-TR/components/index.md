@@ -19,6 +19,7 @@ Bu bileşenler `argvus` çalışma alanında birleştirildi. Kullanıcı sayfala
 | Takvim | `argvus taskbar-calendar` | [Takvim](/docs/components/argvus-taskbar-calendar/) |
 | Çıkarılabilir cihazlar | `argvus removable-devices` | [Çıkarılabilir cihazlar](/docs/components/argvus-removable-devices/) |
 | Odaklanma (Pomodoro) | `argvus focus` | [ARGVUS Odak](/docs/components/argvus-focus/) |
+| Capture (ekran görüntüleri, kayıt, metin) | `argvus capture` | [ARGVUS Capture](/docs/components/argvus-capture/) |
 | Saat, zamanlayıcılar ve alarmlar | `argvus clock` | [ARGVUS Saati](/docs/components/argvus-clock/) |
 | Temalar | `argvus theme-switch` | [Temalar](/docs/components/argvus-themes/) |
 | Anahtarlar | `argvus keys`, `argvus gpg` | [Anahtarlar](/docs/components/argvus-keys/) |

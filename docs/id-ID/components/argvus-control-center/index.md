@@ -46,7 +46,7 @@ Rumah adalah katalog tujuan yang dikelompokkan dalam enam kartu. Setiap tujuan m
 - **Perangkat Keras & Konektivitas** — perangkat dan koneksi: Ikhtisar Perangkat Keras, Jaringan & Wi-Fi, Bluetooth, Audio dan Penyimpanan.
 - **Administrasi Sistem** — mengelola sistem operasi: Paket, Layanan, Boot, Nama Host, Pengguna & Grup, Firewall, dan Notifikasi (Jangan Ganggu).
 - **Pengaturan** — Pusat Kontrol itu sendiri, tercantum setelah kartu: Bahasa (bahasa pengguna) dan Gaya (ikon dekoratif dan transparansi). Tekan `s` untuk membukanya.
-- **Alat & Diagnostik** — alat pengembang dan pemeliharaan: ARGVUS Selamat Datang, Proyek, Cuplikan (teks disimpan untuk `argvus snippets`, diketik dengan `SUPER + ALT + N`), kunci SSH (pasangan kunci dalam `~/.ssh` dikelola oleh `argvus keys`), kunci GPG (rangkaian kunci yang dikelola oleh `argvus gpg`; agen gpg menggunakan pinentry-gtk), Layanan Pengembang, Dokter Sistem, dan Tentang ARGVUS.
+- **Alat & Diagnostik** — alat pengembang dan pemeliharaan: ARGVUS Selamat Datang, Proyek, Cuplikan (teks disimpan untuk `argvus snippets`, diketik dengan `SUPER + ALT + N`), kunci SSH (pasangan kunci dalam `~/.ssh` dikelola oleh `argvus keys`), kunci GPG (rangkaian kunci yang dikelola oleh `argvus gpg`; agen gpg menggunakan pinentry-gtk), Capture, Layanan Pengembang, Dokter Sistem, dan Tentang ARGVUS.
 
 Saat Jangan Ganggu diaktifkan, pop-up notifikasi ditutup dan notifikasi baru disimpan untuk nanti. Panel Kontrol menyembunyikan riwayat pemberitahuannya hingga Jangan Ganggu dinonaktifkan.
 
@@ -76,7 +76,7 @@ Pohon pengaturan utama saat ini meliputi:
 | Perangkat Keras & Konektivitas | Ikhtisar Perangkat Keras (ringkasan, CPU, GPU, memori, perangkat), Jaringan & Wi-Fi, Bluetooth, Audio, Penyimpanan |
 | Administrasi Sistem | Paket, Layanan, Boot, Nama Host, Pengguna & Grup, Firewall, Notifikasi |
 | Pengaturan | Bahasa (bahasa pengguna), Gaya (ikon dan transparansi) |
-| Alat & Diagnostik | Proyek, Cuplikan, kunci SSH, kunci GPG, Layanan Pengembang, Dokter Sistem, Tentang ARGVUS |
+| Alat & Diagnostik | Proyek, Cuplikan, kunci SSH, kunci GPG, Capture, Layanan Pengembang, Dokter Sistem, Tentang ARGVUS |
 
 Beberapa di antaranya adalah halaman penuh dan beberapa lagi merupakan subhalaman yang dicapai melalui pencarian atau ringkasan domain. Daftar pastinya ditentukan oleh penyedia ARGVUS yang diinstal.
 
@@ -227,6 +227,12 @@ Belum ada di halaman: mencari kunci di server kunci berdasarkan nama atau email.
 | Baris status menunjukkan `argvus-gpg: ...` | Peluncur menolak tindakan tersebut, dan teks memberikan alasannya, seperti masa berlaku yang tidak valid, file yang sudah ada, atau `--yes` yang hilang. |
 | Suatu tindakan menunggu dan tidak terjadi apa-apa | Jendela pintu masuk disembunyikan atau tidak dibuka. Periksa sesi mengekspos `WAYLAND_DISPLAY` atau `DISPLAY`. |
 | Impor ditolak | File tersebut tidak berisi kunci dari jenis yang dipilih. Kunci publik melalui **Impor kunci publik…**; kunci pribadi melalui **Impor kunci pribadi…**. |
+
+### Capture
+
+Capture adalah halaman pengaturan untuk [ARGVUS Capture](/docs/components/argvus-capture/). Halaman ini ada di **Perkakas & Diagnostik → Capture** (cari `capture`, atau jalankan `argvus control-center capture`). Header menampilkan `Perkakas & Diagnostik > Capture`.
+
+Halaman memiliki dua grup. **Gambar** mengatur **Setelah memilih area** (Beri anotasi, Simpan dan salin, Salin, atau Tunggu tombol tindakan), **Sertakan penunjuk dalam gambar**, **Jeda**, dan **Folder gambar**. **Rekaman** mengatur **Laju bingkai**, **Format berkas**, **Rekam suara sistem**, **Rekam mikrofon** (Saat tidak dibisukan, Selalu, atau Tidak pernah), dan **Folder rekaman**. Setiap perubahan langsung disimpan dan tangkapan berikutnya memakainya. **OCR** membuka halaman OCR dari Alat Bantu untuk bahasa teks. Baris ini muncul hanya jika `argvus-assistive-tools` terpasang. Lihat halaman [ARGVUS Capture](/docs/components/argvus-capture/) untuk nilai bawaan dan berkas.
 
 ### Bahasa & Wilayah
 
@@ -758,6 +764,7 @@ Beralih antara GTK dan TUI langsung dari daftar.
 - Control Center → Penampilan → Gaya Aplikasi → Antarmuka aplikasi → **ARGVUS Wellness** · GTK (bawaan) / TUI · `argvus control-center appearance wellness` (hanya tercantum saat paket mandiri `argvus-wellness` terpasang)
 - Control Center → Penampilan → Bilah Tugas → Ikon → Modul opsional → **ARGVUS Wellness** · `/taskbar/icons/wellness_enabled` = `false` (hanya tercantum saat paket mandiri `argvus-wellness` terpasang)
 - Control Center → Penampilan → Gaya Aplikasi → Antarmuka aplikasi → **ARGVUS Wallpapers** · TUI (Default) / GTK · `argvus control-center appearance wallpapers-app`
+- Control Center → Penampilan → Gaya Aplikasi → Antarmuka aplikasi → **ARGVUS Capture** · TUI (Default) / GTK · mengatur apakah riwayat tangkapan terbuka sebagai jendela atau di terminal (`/appearance/application_interfaces/capture`). Bukanya dengan `argvus control-center appearance application-interfaces`.
 
 ## Antarmuka aplikasi
 

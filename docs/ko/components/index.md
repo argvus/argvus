@@ -18,6 +18,7 @@ description: 이 사이트에 문서화된 ARGVUS 구성 요소와 해당 개발
 | 달력 | `argvus taskbar-calendar` | [달력](/docs/components/argvus-taskbar-calendar/) |
 | 이동식 장치 | `argvus removable-devices` | [이동식 장치](/docs/components/argvus-removable-devices/) |
 | 집중 (포모도로) | `argvus focus` | [ARGVUS 집중](/docs/components/argvus-focus/) |
+| Capture (스크린샷, 녹화, 텍스트) | `argvus capture` | [ARGVUS Capture](/docs/components/argvus-capture/) |
 | 시계, 타이머 및 알람 | `argvus clock` | [ARGVUS 시계](/docs/components/argvus-clock/) |
 | 테마 | `argvus theme-switch` | [테마](/docs/components/argvus-themes/) |
 | 키 | `argvus keys`, `argvus gpg` | [키](/docs/components/argvus-keys/) |

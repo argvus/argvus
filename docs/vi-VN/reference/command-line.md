@@ -59,6 +59,7 @@ Ngoại lệ: `argvus ferret` có thể mở nhiều cửa sổ. `argvus termina
 | `argvus removable-devices [args]` | Ứng dụng GTK 4 | Mặc định là `menu`. |
 | `argvus focus [--toggle] [--start\|--pause] [--x X --y Y] [--bar-bottom PX --bar-right PX]` | Ứng dụng GTK 4 | Cửa sổ bật lên tiêu điểm ARGVUS. Một phiên bản mỗi phiên. |
 | `argvus focus status --taskbar [--follow]` | Đang xử lý | Phát ra chỉ báo thanh tác vụ Focus dưới dạng Taskbar JSON; Luồng `--follow` thay đổi mà không tải GTK. |
+| `argvus capture ...` | Tệp thực thi riêng | Chụp ảnh màn hình, ghi hình màn hình, đọc văn bản và lịch sử chụp. Xem mục ARGVUS Capture bên dưới. |
 | `argvus clock [--toggle] [--background] [--page PAGE] [--x X --y Y] [--bar-bottom PX --bar-right PX]` | Ứng dụng GTK 4 | Cửa sổ bật lên Đồng hồ ARGVUS. Một phiên bản mỗi phiên; `--background` duy trì cảnh báo hoạt động mà không cần cửa sổ bật lên. |
 | `argvus loading-theme ...` | `splash` được đóng gói tại `/usr/lib/argvus/loading-theme/splash` | Lớp phủ tải lại phiên trực tiếp; một chuyển đổi chủ đề không sử dụng nó. |
 | `argvus session`, `start`, `tty`, `sessionctl` | Tệp thực thi riêng tư | Điểm vào phiên và bộ điều khiển phiên. |
@@ -73,7 +74,7 @@ Ngoại lệ: `argvus ferret` có thể mở nhiều cửa sổ. `argvus termina
 
 Chỉ báo thông báo theo dõi chế độ Không làm phiền của Dunst bằng `argvus notifications taskbar --follow`. Khi không thể theo dõi sự kiện, thanh tác vụ chạy lệnh kiểm tra trạng thái hiện có mỗi hai giây.
 
-Chỉ báo ghi hình nhận trạng thái từ `argvus hypr-screenshot status --taskbar --follow`. Khi không thể theo dõi sự kiện, thanh tác vụ chạy lệnh trạng thái hiện có mỗi giây.
+Chỉ báo ghi hình nhận trạng thái từ `argvus capture video status --taskbar --follow`, mỗi thay đổi là một dòng JSON. Khi không thể theo dõi sự kiện, thanh tác vụ chạy `argvus capture video status` mỗi giây một lần.
 
 Các đối số được chuyển tiếp không thay đổi, bao gồm khoảng trắng và giá trị trống. Đầu vào, đầu ra, lỗi, tín hiệu và trạng thái thoát tiêu chuẩn thuộc về lệnh chạy. Tên không xác định không thành công với gợi ý chạy `argvus --help`. Lệnh chạy trong quá trình sẽ từ chối một đối số không hợp lệ UTF-8 (trạng thái thoát 2) thay vì chuyển một giá trị đã thay đổi vào; các lệnh chạy một chương trình riêng biệt sẽ nhận được các byte không thay đổi.
 
@@ -105,7 +106,9 @@ Trung tâm điều khiển chấp nhận cờ trang cũ làm đối số đầu 
 
 Các tập lệnh này chạy các tập lệnh đóng gói và được cấu hình Hyprland sử dụng:
 
-`scratchpad`, `hypr-screenshot`, `spaces-switch`, `toggle-sidebar`, `brightness-switch`, `toggle-mode`, `keep-awake [status|status-json|on|off|toggle]`, `hypr-power-menu`.
+`scratchpad`, `spaces-switch`, `toggle-sidebar`, `brightness-switch`, `toggle-mode`, `keep-awake [status|status-json|on|off|toggle]`, `hypr-power-menu`.
+
+`argvus hypr-screenshot` là tên cũ của `argvus capture`, các tùy chọn của nó được chuyển sang `argvus capture`. Bản sao `hypr-screenshot.sh` trong cấu hình người dùng vẫn chỉ thay thế tuyến này. Xem mục ARGVUS Capture bên dưới.
 
 Một tập lệnh trong cấu hình của người dùng sẽ ghi đè tập lệnh được đóng gói. Thứ tự tra cứu: bản sao cấu hình của người dùng, sau đó là bản sao dữ liệu ARGVUS, sau đó là bản sao trạng thái, sau đó là bản sao được tạo và chỉ sau đó là tệp được đóng gói trong `/usr/share/argvus`.
 
@@ -284,6 +287,21 @@ Các ứng dụng TUI của ARGVUS mở trong cửa sổ nổi ở giữa màn h
 
 Nhấp vào danh mục, emoji, ngôi sao hoặc nút; con lăn chuột cuộn danh sách.
 
+## ARGVUS Capture
+
+```text
+argvus capture
+argvus capture image [region|window|monitor|all] [--delay SECONDS] [--cursor] [--copy|--save|--annotate]
+argvus capture video [toggle|stop|status] [region|window|monitor]
+argvus capture text [region|window|monitor] [--lang LANGUAGE] [--stdout]
+argvus capture history [--gui|--tui]
+argvus capture video status --taskbar --follow
+```
+
+`argvus capture` mở lớp phủ. `region` mở lớp phủ ở chế độ tương ứng. `window`, `monitor` và `all` thực hiện ngay: `image` chụp ảnh, `video toggle` bắt đầu hoặc tạm dừng ghi, và `text` đọc văn bản. `video stop` lưu bản ghi. `video status` in một dòng trạng thái, còn `video status --taskbar --follow` truyền trạng thái cho thanh tác vụ. `history` mở lịch sử ở giao diện đã chọn trong Diện mạo, trừ khi có `--gui` hoặc `--tui`.
+
+`--delay` nhận `0`, `3`, `5` hoặc `10` giây. `argvus capture --help` in hướng dẫn sử dụng. Phím, tùy chọn và tệp được mô tả trong [ARGVUS Capture](/docs/components/argvus-capture/).
+
 ## OCR · Tesseract
 
 ```text
@@ -298,7 +316,9 @@ argvus ocr language por
 
 Dùng `--lang` kèm mã mô hình cho một lần chụp. Tùy chọn đã lưu được giữ nguyên.
 
-`tesseract` · `tesseract-data-eng` · `tesseract-data-por` · `grim` · `slurp`
+`tesseract` · `tesseract-data-eng` · `tesseract-data-por` · `grim`
+
+`argvus ocr` không có `--active-window` hoặc `--region` sẽ yêu cầu ARGVUS Capture chọn vùng. Vùng được chọn trong ARGVUS Capture ở chế độ Văn bản. `slurp` không còn được dùng.
 
 ## Orca · AT-SPI
 

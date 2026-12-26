@@ -46,7 +46,7 @@ Ev, altı kartta gruplandırılmış varış noktalarının bir kataloğudur. He
 - **Donanım ve Bağlantı** — cihazlar ve bağlantılar: Donanıma Genel Bakış, Ağ ve Wi-Fi, Bluetooth, Ses ve Depolama.
 - **Sistem Yönetimi** — işletim sistemini yönetin: Paketler, Hizmetler, Önyükleme, Ana Bilgisayar Adı, Kullanıcılar ve Gruplar, Güvenlik Duvarı ve Bildirimler (Rahatsız Etmeyin).
 - **Ayarlar** — Kontrol Merkezinin kendisi, kartlardan sonra listelenir: Dil (kullanıcı dili) ve Stil (dekoratif simgeler ve şeffaflık). Açmak için `s` tuşuna basın.
-- **Araçlar ve Tanılama** — geliştirici ve bakım araçları: ARGVUS Hoş Geldiniz, Projeler, Parçacıklar (`argvus snippets` için kaydedilen metin, `SUPER + ALT + N` ile yazılan metin), SSH anahtarları (`~/.ssh`'daki `argvus keys` tarafından yönetilen anahtar çiftleri), GPG anahtarları (tarafından yönetilen anahtarlık) `argvus gpg`; gpg-agent pinentry-gtk), Dev Services'i, System Doctor'u ve ARGVUS Hakkında'yı kullanır.
+- **Araçlar ve Tanılama** — geliştirici ve bakım araçları: ARGVUS Hoş Geldiniz, Projeler, Parçacıklar (`argvus snippets` için kaydedilen metin, `SUPER + ALT + N` ile yazılan metin), SSH anahtarları (`~/.ssh`'daki `argvus keys` tarafından yönetilen anahtar çiftleri), GPG anahtarları (tarafından yönetilen anahtarlık) `argvus gpg`; gpg-agent pinentry-gtk), Capture, Dev Services'i, System Doctor'u ve ARGVUS Hakkında'yı kullanır.
 
 Rahatsız Etmeyin etkinleştirildiğinde bildirim açılır pencereleri kapatılır ve yeni bildirimler daha sonra kullanılmak üzere saklanır. Kontrol Paneli, Rahatsız Etmeyin devre dışı bırakılana kadar bildirim geçmişini gizler.
 
@@ -76,7 +76,7 @@ Ana ayarlar ağacı şu anda şunları içerir:
 | Donanım ve Bağlantı | Donanıma Genel Bakış (özet, CPU, GPU, bellek, cihazlar), Ağ ve Wi-Fi, Bluetooth, Ses, Depolama |
 | Sistem Yönetimi | Paketler, Hizmetler, Önyükleme, Ana Bilgisayar Adı, Kullanıcılar ve Gruplar, Güvenlik Duvarı, Bildirimler |
 | Ayarlar | Dil (kullanıcı dili), Stil (simgeler ve şeffaflık) |
-| Araçlar ve Teşhis | Projeler, Snippet'ler, SSH anahtarları, GPG anahtarları, Dev Hizmetleri, Sistem Doktoru, ARGVUS Hakkında |
+| Araçlar ve Teşhis | Projeler, Snippet'ler, SSH anahtarları, GPG anahtarları, Capture, Dev Hizmetleri, Sistem Doktoru, ARGVUS Hakkında |
 
 Bunlardan bazıları tam sayfalar, bazıları ise arama veya alan adı özeti yoluyla ulaşılan alt sayfalardır. Tam liste, kurulu ARGVUS sağlayıcıları tarafından belirlenir.
 
@@ -227,6 +227,12 @@ Henüz sayfada değil: anahtar sunucusunda ada veya e-postaya göre anahtar aran
 | Durum satırında `argvus-gpg: ...` | Başlatıcı eylemi reddetti ve metinde geçersiz süre sonu, zaten var olan bir dosya veya eksik `--yes` gibi nedenler belirtiliyor. |
 | Bir eylem bekliyor ve hiçbir şey olmuyor | Pinentry penceresi gizlendi veya açılmadı. Oturumun `WAYLAND_DISPLAY` veya `DISPLAY`'yu gösterdiğini kontrol edin. |
 | İçe aktarma reddedildi | Dosya seçilen türden bir anahtar içermiyor. Genel anahtarlar **Genel anahtarı içe aktar…** üzerinden geçer; **Özel anahtarı içe aktar…** aracılığıyla özel anahtarlar. |
+
+### Capture
+
+Capture, [ARGVUS Capture](/docs/components/argvus-capture/) için ayar sayfasıdır. **Araçlar ve Tanılama → Capture** bölümündedir (`capture` aratın veya `argvus control-center capture` komutunu çalıştırın). Başlıkta `Araçlar ve Tanılama > Capture` görünür.
+
+Sayfada iki grup vardır. **Görüntüler**, **Bölge seçildikten sonra** (Not ekle, Kaydet ve kopyala, Kopyala veya Eylem tuşunu bekle), **Görüntülere imleci ekle**, **Gecikme** ve **Görüntü klasörü** ayarlarını belirler. **Kayıtlar**, **Kare hızı**, **Dosya biçimi**, **Sistem sesini kaydet**, **Mikrofonu kaydet** (Sesi kapalı değilken, Her zaman veya Hiçbir zaman) ve **Kayıt klasörü** ayarlarını belirler. Her değişiklik hemen kaydedilir ve bir sonraki yakalamada kullanılır. **OCR**, metin dilleri için Yardımcı Araçlar'daki OCR sayfasını açar. Bu satır yalnızca `argvus-assistive-tools` kuruluysa görünür. Varsayılanlar ve dosyalar için [ARGVUS Capture](/docs/components/argvus-capture/) sayfasına bakın.
 
 ### Dil ve Bölge
 
@@ -754,6 +760,7 @@ GTK ile TUI arasında doğrudan listeden geçiş yapın.
 - Control Center → Görünüm görünümü → Uygulama Style → Uygulama arayüzleri → **ARGVUS Wellness** · GTK (varsayılan) / TUI · `argvus control-center appearance wellness` (yalnızca bağımsız `argvus-wellness` paketi kuruluysa listelenir)
 - Control Center → Görünüm görünümü → Taskbar → Icons → Seçmeli modüller → **ARGVUS Wellness** · `/taskbar/icons/wellness_enabled` = `false` (yalnızca bağımsız `argvus-wellness` paketi kuruluysa listelenir)
 - Control Center → Görünüm görünümü → Uygulama Style → Uygulama arayüzleri → **ARGVUS Wallpapers** · TUI (Varsayılan) / GTK · `argvus control-center appearance wallpapers-app`
+- Control Center → Görünüm görünümü → Uygulama Style → Uygulama arayüzleri → **ARGVUS Capture** · TUI (Varsayılan) / GTK · yakalama geçmişinin pencere mi yoksa terminal mi olarak açılacağını belirler (`/appearance/application_interfaces/capture`). `argvus control-center appearance application-interfaces` komutuyla açın.
 
 ## Uygulama arayüzleri
 
