@@ -25,6 +25,7 @@ description: ARGVUS paketinin sorumlulukları.
 | `argvus-game-snake`, `argvus-games` | İsteğe bağlı. Snake bağımsız bir projedir; `argvus-games` isteğe bağlı oyunları gruplandırır. |
 | `argvus-todo` | İsteğe bağlı. ARGVUS TODO bağımsız bir projedir; `argvus todo` onu başlatır. |
 | `argvus-backup` | İsteğe bağlı. ARGVUS Backup bağımsız bir projedir; `argvus backup` onu başlatır. |
+| `argvus-wellness` | İsteğe bağlı. ARGVUS Wellness bağımsız bir projedir; `argvus wellness` onu başlatır. |
 
 ## Değiştirilen paketler
 

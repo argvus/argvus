@@ -25,6 +25,7 @@ description: ARGVUS 패키지 책임.
 | `argvus-game-snake`, `argvus-games` | 선택 사항입니다. Snake는 독립 프로젝트이며; `argvus-games`는 선택 게임을 그룹화합니다. |
 | `argvus-todo` | 선택 사항입니다. ARGVUS TODO는 독립 프로젝트이며, `argvus todo`로 실행합니다. |
 | `argvus-backup` | 선택 사항입니다. ARGVUS Backup은 독립 프로젝트이며, `argvus backup`로 실행합니다. |
+| `argvus-wellness` | 선택 사항입니다. ARGVUS Wellness는 독립 프로젝트이며, `argvus wellness`로 실행합니다. |
 
 ## 교체된 패키지
 

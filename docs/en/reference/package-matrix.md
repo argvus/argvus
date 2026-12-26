@@ -25,6 +25,7 @@ description: ARGVUS package responsibilities.
 | `argvus-game-snake`, `argvus-games` | Optional. Snake is an independent project; `argvus-games` groups the optional games. |
 | `argvus-todo` | Optional. ARGVUS TODO is an independent project; `argvus todo` starts it. |
 | `argvus-backup` | Optional. ARGVUS Backup is an independent project; `argvus backup` starts it. |
+| `argvus-wellness` | Optional. ARGVUS Wellness is an independent project; `argvus wellness` starts it. |
 
 ## Replaced packages
 

@@ -22,7 +22,7 @@ description: argvus 命令、它的子命令、为键绑定保留的标志，以
 - 通过 `argvus launcher`、`clipboard`、`snippets`、`calculator`、`wallpapers`, `ai-agents` 和 `weather --tui` 启动的终端选择器；
 - GTK 覆盖层 `argvus clipboard --gui` 和 `argvus weather --gui`。它们是没有自有工作区的 layer-shell 覆盖层，因此第二次调用不会做任何事：既不打开副本，也不关闭第一个窗口。`argvus weather-location` 有自己的锁；
 - `argvus control-center` 和 `argvus game-snake`；
-- 独立软件包 `argvus-connect`、`argvus-todo` 和 `argvus-backup`，它们在各自的仓库中采用相同规则。
+- 独立软件包 `argvus-connect`、`argvus-todo`、`argvus-backup` 和 `argvus-wellness`，它们在各自的仓库中采用相同规则。
 
 在 Hyprland 之外无法找到窗口，因此由 `$XDG_RUNTIME_DIR` 中的锁文件 `argvus-<name>.lock`（未设置时为 `/tmp`）决定。
 
@@ -50,6 +50,7 @@ description: argvus 命令、它的子命令、为键绑定保留的标志，以
 | `argvus connect` | 私有可执行文件 | ARGVUS Connect，以可读写文件夹形式提供的 Google 云端硬盘，来自独立的 `argvus-connect` 软件包，可选安装。未安装时，命令会停止并显示安装方法（`sudo pacman -S argvus-connect`）。形式：`argvus connect [--gui\|--tui\|status\|login\|logout\|mount\|unmount\|sync]`。 |
 | `argvus todo` | 私有可执行文件 | ARGVUS TODO，本地优先的任务管理器（项目、分区和任务），提供 GTK 窗口和 TUI，来自独立的 `argvus-todo` 软件包，可选安装。未安装时，命令会停止并显示安装方法（`sudo pacman -S argvus-todo`）。形式：`argvus todo [--gui\|--tui\|quick-add\|backup\|backups\|verify\|restore\|export-json\|import-json]`。所有参数都会原样转发。 |
 | `argvus backup` | 私有可执行文件 | ARGVUS Backup，基于 restic 的备份工具，提供 GTK 窗口和 TUI，来自独立的 `argvus-backup` 软件包，可选安装。未安装时，命令会停止并显示安装方法（`sudo pacman -S argvus-backup`）。形式：`argvus backup [--gui\|--tui\|quick\|presets\|run\|snapshots\|restore\|status]`。所有参数都会原样转发。 |
+| `argvus wellness` | 私有可执行文件 | ARGVUS Wellness，提供用眼休息、饮水和活动提醒，提供 GTK 窗口和 TUI，来自独立的 `argvus-wellness` 软件包，可选安装。未安装时，命令会停止并显示安装方法（`sudo pacman -S argvus-wellness`）。形式：`argvus wellness [--gui\|--tui\|status\|hydration\|break\|done\|snooze\|skip\|pause\|resume\|stats]`。所有参数都会原样转发。 |
 | `argvus wallpapers [--gui\|--tui]` | 调度器 → GTK 窗口或终端图库 | ARGVUS Wallpapers，壁纸图库。不带参数时打开在应用程序界面中为 ARGVUS Wallpapers 选择的界面（默认为终端图库）；`--tui` 打开终端图库，`--gui` 打开 GTK 窗口，仅本次运行生效。 |
 | `argvus firewall` | 私有可执行文件 | ARGVUS Firewall，本机的防火墙，提供 GTK 窗口和 TUI，来自 `argvus-firewall` 软件包。不带命令时，会打开为 ARGVUS Firewall 选定的界面。形式：`argvus firewall [--gui\|--tui]`、`on [--yes]`、`off`、`status [--json]`、`rules`、`apply FILE [--yes]`、`export`。 |
 | `argvus control-center [page]` | 辅助程序（终端应用） | 打开控制中心，或聚焦已打开的窗口。 |

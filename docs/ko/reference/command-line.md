@@ -22,7 +22,7 @@ description: argvus 명령어, 그 하위 명령어들, 키 바인딩을 위해 
 - `argvus launcher`, `clipboard`, `snippets`, `calculator`, `wallpapers`, `ai-agents`, `weather --tui`로 시작하는 터미널 선택기;
 - GTK 오버레이 `argvus clipboard --gui`와 `argvus weather --gui`. 이들은 자체 워크스페이스가 없는 layer-shell 오버레이이므로 두 번째 호출은 아무 작업도 하지 않습니다. 복사본을 열지도, 첫 번째 창을 닫지도 않습니다. `argvus weather-location`에는 자체 잠금이 있습니다;
 - `argvus control-center`와 `argvus game-snake`;
-- 독립 패키지 `argvus-connect`, `argvus-todo`, `argvus-backup`. 각자의 저장소에서 같은 규칙을 적용합니다.
+- 독립 패키지 `argvus-connect`, `argvus-todo`, `argvus-backup`, `argvus-wellness`. 각자의 저장소에서 같은 규칙을 적용합니다.
 
 Hyprland 밖에서는 창을 찾을 수 없으므로 `$XDG_RUNTIME_DIR`의 잠금 파일 `argvus-<name>.lock`(설정되지 않은 경우 `/tmp`)이 결정합니다.
 
@@ -50,6 +50,7 @@ Hyprland 밖에서는 창을 찾을 수 없으므로 `$XDG_RUNTIME_DIR`의 잠�
 | `argvus connect` | 개인 실행 파일 | ARGVUS Connect, 읽기 및 쓰기 권한이 있는 폴더로 제공하는 Google 드라이브. 독립 패키지 `argvus-connect`에서 제공되며 선택적 패키지입니다. 설치되어 있지 않으면 명령이 중단되고 설치 방법을 보여 줍니다(`sudo pacman -S argvus-connect`). 형식: `argvus connect [--gui\|--tui\|status\|login\|logout\|mount\|unmount\|sync]`. |
 | `argvus todo` | 개인 실행 파일 | ARGVUS TODO, 로컬 우선 작업 관리자(프로젝트, 섹션, 작업). GTK 창과 TUI를 제공하며, 독립 패키지 `argvus-todo`에서 제공되는 선택적 패키지입니다. 설치되어 있지 않으면 명령이 중단되고 설치 방법을 보여 줍니다(`sudo pacman -S argvus-todo`). 형식: `argvus todo [--gui\|--tui\|quick-add\|backup\|backups\|verify\|restore\|export-json\|import-json]`. 모든 인수는 변경 없이 전달됩니다. |
 | `argvus backup` | 개인 실행 파일 | ARGVUS Backup, restic 기반 백업 도구. GTK 창과 TUI를 제공하며, 독립 패키지 `argvus-backup`에서 제공되는 선택적 패키지입니다. 설치되어 있지 않으면 명령이 중단되고 설치 방법을 보여 줍니다(`sudo pacman -S argvus-backup`). 형식: `argvus backup [--gui\|--tui\|quick\|presets\|run\|snapshots\|restore\|status]`. 모든 인수는 변경 없이 전달됩니다. |
+| `argvus wellness` | 개인 실행 파일 | ARGVUS Wellness, 눈 휴식, 물 마시기, 움직임을 알려 주는 알림 도구. GTK 창과 TUI를 제공하며, 독립 패키지 `argvus-wellness`에서 제공되는 선택적 패키지입니다. 설치되어 있지 않으면 명령이 중단되고 설치 방법을 보여 줍니다(`sudo pacman -S argvus-wellness`). 형식: `argvus wellness [--gui\|--tui\|status\|hydration\|break\|done\|snooze\|skip\|pause\|resume\|stats]`. 모든 인수는 변경 없이 전달됩니다. |
 | `argvus wallpapers [--gui\|--tui]` | 디스패처 → GTK 창 또는 터미널 갤러리 | ARGVUS Wallpapers, 배경화면 갤러리입니다. 옵션이 없으면 애플리케이션 인터페이스에서 ARGVUS Wallpapers에 선택된 인터페이스를 엽니다(기본값은 터미널 갤러리). `--tui`는 터미널 갤러리를, `--gui`는 GTK 창을 한 번만 엽니다. |
 | `argvus firewall` | 개인 실행 파일 | ARGVUS Firewall, 이 컴퓨터의 방화벽. GTK 창과 TUI를 제공하며 `argvus-firewall` 패키지에서 제공됩니다. 명령을 생략하면 ARGVUS Firewall에 선택된 인터페이스를 엽니다. 형식: `argvus firewall [--gui\|--tui]`, `on [--yes]`, `off`, `status [--json]`, `rules`, `apply FILE [--yes]`, `export`. |
 | `argvus control-center [page]` | 도우미 (터미널 응용 프로그램) | 제어 센터를 열거나 이미 열려 있는 창에 포커스를 맞춥니다. |

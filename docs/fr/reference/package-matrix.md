@@ -25,6 +25,7 @@ description: Responsabilités du paquet ARGVUS.
 | `argvus-game-snake`, `argvus-games` | Optionnel. Snake est un projet indépendant ; `argvus-games` regroupe les jeux optionnels. |
 | `argvus-todo` | Optionnel. ARGVUS TODO est un projet indépendant ; `argvus todo` le lance. |
 | `argvus-backup` | Optionnel. ARGVUS Backup est un projet indépendant ; `argvus backup` le lance. |
+| `argvus-wellness` | Optionnel. ARGVUS Wellness est un projet indépendant ; `argvus wellness` le lance. |
 
 ## Paquets remplacés
 

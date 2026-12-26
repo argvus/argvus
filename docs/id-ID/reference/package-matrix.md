@@ -25,6 +25,7 @@ description: tanggung jawab paket ARGVUS.
 | `argvus-game-snake`, `argvus-games` | Opsional. Snake adalah proyek independen; `argvus-games` mengelompokkan game opsional. |
 | `argvus-todo` | Opsional. ARGVUS TODO adalah proyek independen; `argvus todo` menjalankannya. |
 | `argvus-backup` | Opsional. ARGVUS Backup adalah proyek independen; `argvus backup` menjalankannya. |
+| `argvus-wellness` | Opsional. ARGVUS Wellness adalah proyek independen; `argvus wellness` menjalankannya. |
 
 ## Paket yang diganti
 

@@ -25,6 +25,7 @@ description: Обязанности пакета ARGVUS.
 | `argvus-game-snake`, `argvus-games` | Дополнительно. Snake — независимый проект; `argvus-games` объединяет дополнительные игры. |
 | `argvus-todo` | Дополнительно. ARGVUS TODO — независимый проект; `argvus todo` его запускает. |
 | `argvus-backup` | Дополнительно. ARGVUS Backup — независимый проект; `argvus backup` его запускает. |
+| `argvus-wellness` | Дополнительно. ARGVUS Wellness — независимый проект; `argvus wellness` его запускает. |
 
 ## Заменённые пакеты
 

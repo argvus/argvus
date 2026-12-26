@@ -23,7 +23,7 @@ Hầu hết ứng dụng ARGVUS chỉ giữ một cửa sổ. Chạy lại sẽ 
 - các bộ chọn trong terminal khởi chạy bằng `argvus launcher`, `clipboard`, `snippets`, `calculator`, `wallpapers`, `ai-agents` và `weather --tui`;
 - lớp phủ GTK `argvus clipboard --gui` và `argvus weather --gui`. Đây là lớp phủ layer-shell không có workspace riêng, nên lệnh gọi thứ hai không làm gì: không mở bản sao và cũng không đóng cửa sổ đầu tiên. `argvus weather-location` có khóa riêng;
 - `argvus control-center` và `argvus game-snake`;
-- các gói độc lập `argvus-connect`, `argvus-todo` và `argvus-backup`, áp dụng cùng quy tắc trong kho mã của chúng.
+- các gói độc lập `argvus-connect`, `argvus-todo`, `argvus-backup` và `argvus-wellness`, áp dụng cùng quy tắc trong kho mã của chúng.
 
 Ngoài Hyprland không tìm thấy cửa sổ nào, nên tệp khóa `argvus-<name>.lock` trong `$XDG_RUNTIME_DIR` (hoặc `/tmp` nếu chưa đặt) sẽ quyết định.
 
@@ -50,6 +50,7 @@ Ngoại lệ: `argvus ferret` có thể mở nhiều cửa sổ. `argvus termina
 | `argvus connect` | Thực thi riêng tư | ARGVUS Connect, Google Drive dưới dạng thư mục đọc và ghi, từ gói độc lập `argvus-connect`, một gói tùy chọn. Khi chưa cài đặt, lệnh dừng lại và hiển thị cách cài đặt (`sudo pacman -S argvus-connect`). Các dạng: `argvus connect [--gui\|--tui\|status\|login\|logout\|mount\|unmount\|sync]`. |
 | `argvus todo` | Thực thi riêng tư | ARGVUS TODO, trình quản lý công việc cục bộ (dự án, mục và công việc) với cửa sổ GTK và TUI, từ gói độc lập `argvus-todo`, một gói tùy chọn. Khi chưa cài đặt, lệnh dừng lại và hiển thị cách cài đặt (`sudo pacman -S argvus-todo`). Các dạng: `argvus todo [--gui\|--tui\|quick-add\|backup\|backups\|verify\|restore\|export-json\|import-json]`. Mọi đối số đều được chuyển tiếp nguyên vẹn. |
 | `argvus backup` | Thực thi riêng tư | ARGVUS Backup, công cụ sao lưu dựa trên restic với cửa sổ GTK và TUI, từ gói độc lập `argvus-backup`, một gói tùy chọn. Khi chưa cài đặt, lệnh dừng lại và hiển thị cách cài đặt (`sudo pacman -S argvus-backup`). Các dạng: `argvus backup [--gui\|--tui\|quick\|presets\|run\|snapshots\|restore\|status]`. Mọi đối số đều được chuyển tiếp nguyên vẹn. |
+| `argvus wellness` | Thực thi riêng tư | ARGVUS Wellness, nhắc nghỉ mắt, uống nước và vận động, với cửa sổ GTK và TUI, từ gói độc lập `argvus-wellness`, một gói tùy chọn. Khi chưa cài đặt, lệnh dừng lại và hiển thị cách cài đặt (`sudo pacman -S argvus-wellness`). Các dạng: `argvus wellness [--gui\|--tui\|status\|hydration\|break\|done\|snooze\|skip\|pause\|resume\|stats]`. Mọi đối số đều được chuyển tiếp nguyên vẹn. |
 | `argvus wallpapers [--gui\|--tui]` | Bộ điều phối → cửa sổ GTK hoặc thư viện trong terminal | ARGVUS Wallpapers, thư viện hình nền. Không có cờ, lệnh mở giao diện đã chọn cho ARGVUS Wallpapers trong Giao diện ứng dụng (mặc định là thư viện trong terminal); `--tui` mở thư viện trong terminal và `--gui` mở cửa sổ GTK, chỉ cho một lần chạy. |
 | `argvus firewall` | Thực thi riêng tư | ARGVUS Firewall, tường lửa của máy tính này, có cửa sổ GTK và TUI, từ gói `argvus-firewall`. Không có lệnh thì mở giao diện đã chọn cho ARGVUS Firewall. Dạng lệnh: `argvus firewall [--gui\|--tui]`, `on [--yes]`, `off`, `status [--json]`, `rules`, `apply FILE [--yes]`, `export`. |
 | `argvus control-center [page]` | Người trợ giúp (ứng dụng đầu cuối) | Mở Trung tâm điều khiển hoặc tập trung vào cửa sổ đã mở. |
