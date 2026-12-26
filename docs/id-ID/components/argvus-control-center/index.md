@@ -296,7 +296,7 @@ Grup memiliki daftar dan halaman editnya sendiri, termasuk manajemen anggota dan
 
 **Tentang ARGVUS** ada di **Alat & Diagnostik → Tentang ARGVUS** (cari `about`, `hardware` atau `firmware`, atau jalankan `argvus control-center about`). Ini memiliki lima tab, diganti dengan `Tab`/`Shift+Tab`, `←`/`→` atau `h`/`l`: **Sistem & Perangkat Keras**, **Tentang**, **Sumbang**, **Kredit** dan **Hak Cipta**. Header menunjukkan path lengkap, misalnya `Tools & Diagnostics > About ARGVUS > System & Hardware`.
 
-Tab **Tentang** menampilkan tiga grup: **Aplikasi ARGVUS** (dengan nama lengkapnya, termasuk ARGVUS Snake yang opsional), **Perintah terminal** (`argvus <command>`) dan **Komponen sistem**, masing-masing dengan deskripsi singkat, diikuti tautan proyek dan dukungan.
+Tab **Tentang** hanya menampilkan **Aplikasi ARGVUS** dengan nama lengkapnya (termasuk **ARGVUS Greeter**, layar login grafis, dan **ARGVUS Snake** yang opsional), masing-masing dengan deskripsi singkat, diikuti tautan proyek dan dukungan. Di semua tab Tentang, `↑` dan `↓` (atau `k` dan `j`) menggulir teks satu baris per waktu; pilihan berpindah ke tautan di layar hanya saat halaman tidak bisa digulir lagi ke arah itu. `Enter` membuka tautan yang dipilih hanya jika terlihat di layar, dan `Home` serta `End` menuju bagian atas dan bawah halaman yang sebenarnya.
 
 **Sistem & Perangkat Keras** bersifat hanya baca dan mengelompokkan fakta mesin ini dalam tiga bagian, dengan nilai yang disejajarkan dalam satu kolom:
 

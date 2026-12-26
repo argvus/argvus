@@ -308,7 +308,7 @@ Los grupos tienen su propia lista y páginas de edición, incluyendo la gestión
 
 **Acerca de ARGVUS** se encuentra en **Herramientas y Diagnósticos → Acerca de ARGVUS** (busque `about`, `hardware` o `firmware`, o ejecute `argvus control-center about`). Tiene cinco pestañas, que se cambian con `Tab`/`Shift+Tab`, `←`/`→` o `h`/`l`: **Sistema y Hardware**, **Acerca de**, **Donar**, **Créditos** y **Derechos de Autor**. El encabezado muestra la ruta completa, por ejemplo `Tools & Diagnostics > About ARGVUS > System & Hardware`.
 
-La pestaña **Acerca de** muestra tres grupos: **Aplicaciones de ARGVUS** (con sus nombres completos, incluido el opcional ARGVUS Snake), **Comandos de terminal** (`argvus <command>`) y **Componentes del sistema**, cada uno con una breve descripción, seguidos de los enlaces del proyecto y de soporte.
+La pestaña **Acerca de** muestra solo las **Aplicaciones de ARGVUS**, con sus nombres completos (entre ellas **ARGVUS Greeter**, la pantalla gráfica de inicio de sesión, y el opcional **ARGVUS Snake**), cada una con una breve descripción, seguidas de los enlaces del proyecto y de soporte. En todas las pestañas de Acerca de, `↑` y `↓` (o `k` y `j`) desplazan el texto una línea a la vez; la selección pasa a un enlace en pantalla solo cuando la página no puede desplazarse más en esa dirección. `Enter` abre el enlace seleccionado solo si está visible en pantalla, y `Home` y `End` van al inicio y al final real de la página.
 
 **Sistema y Hardware** es de solo lectura y agrupa los datos de esta máquina en tres secciones, con los valores alineados en una columna:
 

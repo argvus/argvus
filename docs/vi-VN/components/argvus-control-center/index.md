@@ -296,7 +296,7 @@ Các nhóm có trang danh sách và chỉnh sửa riêng, bao gồm quản lý t
 
 **Giới thiệu về ARGVUS** nằm trong **Công cụ & Chẩn đoán → Giới thiệu về ARGVUS** (tìm kiếm `about`, `hardware` hoặc `firmware` hoặc chạy `argvus control-center about`). Nó có năm tab, được chuyển đổi bằng `Tab`/`Shift+Tab`, `←`/`→` hoặc `h`/`l`: **Hệ thống & Phần cứng**, **Giới thiệu**, **Quyên góp**, **Tín dụng** và **Bản quyền**. Tiêu đề hiển thị đường dẫn đầy đủ, ví dụ `Tools & Diagnostics > About ARGVUS > System & Hardware`.
 
-Thẻ **Giới thiệu** liệt kê ba nhóm: **Ứng dụng ARGVUS** (theo tên đầy đủ, gồm ARGVUS Snake tùy chọn), **Lệnh terminal** (`argvus <command>`) và **Thành phần hệ thống**, mỗi nhóm có mô tả ngắn, tiếp theo là các liên kết dự án và hỗ trợ.
+Thẻ **Giới thiệu** chỉ liệt kê **Ứng dụng ARGVUS** theo tên đầy đủ (gồm **ARGVUS Greeter**, màn hình đăng nhập đồ họa, và **ARGVUS Snake** tùy chọn), mỗi ứng dụng có mô tả ngắn, tiếp theo là các liên kết dự án và hỗ trợ. Ở mọi thẻ Giới thiệu, `↑` và `↓` (hoặc `k` và `j`) cuộn văn bản từng dòng một; lựa chọn chỉ chuyển sang một liên kết trên màn hình khi trang không thể cuộn thêm theo hướng đó. `Enter` chỉ mở liên kết đang chọn khi nó hiển thị trên màn hình, còn `Home` và `End` đưa đến đầu và cuối thực sự của trang.
 
 **Hệ thống & Phần cứng** ở chế độ chỉ đọc và nhóm các dữ kiện của máy này thành ba phần, với các giá trị được căn chỉnh trong một cột:
 

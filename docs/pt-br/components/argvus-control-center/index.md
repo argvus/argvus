@@ -307,7 +307,7 @@ Os grupos possuem suas próprias páginas de lista e edição, incluindo gerenci
 
 **Sobre o ARGVUS** fica em **Ferramentas e diagnóstico → Sobre o ARGVUS** (busque `sobre`, `hardware` ou `firmware`, ou execute `argvus control-center about`). A página tem cinco abas, trocadas com `Tab`/`Shift+Tab`, `←`/`→` ou `h`/`l`: **Sistema e hardware**, **Sobre**, **Donate**, **Créditos** e **Direitos autorais**. O cabeçalho mostra o caminho completo, por exemplo `Ferramentas e diagnóstico > Sobre o ARGVUS > Sistema e hardware`.
 
-A aba **Sobre** lista três grupos: **Aplicativos ARGVUS** (pelos nomes completos, incluindo o ARGVUS Snake, opcional), **Comandos de terminal** (`argvus <command>`) e **Componentes do sistema**, cada um com uma breve descrição, seguidos dos links do projeto e de suporte.
+A aba **Sobre** lista apenas os **Aplicativos ARGVUS**, pelos nomes completos (entre eles o **ARGVUS Greeter**, a tela de login gráfica, e o **ARGVUS Snake**, opcional), cada um com uma breve descrição, seguidos dos links do projeto e de suporte. Em todas as abas Sobre, `↑` e `↓` (ou `k` e `j`) rolam o texto uma linha por vez; a seleção só passa para um link na tela quando a página não pode mais rolar naquela direção. `Enter` abre o link selecionado somente se ele estiver visível na tela, e `Home` e `End` levam ao topo e à base reais da página.
 
 **Sistema e hardware** é somente leitura e agrupa os dados desta máquina em três seções, com os valores alinhados numa coluna:
 

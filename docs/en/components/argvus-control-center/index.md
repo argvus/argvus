@@ -307,7 +307,7 @@ Groups have their own list and edit pages, including member management and group
 
 **About ARGVUS** is in **Tools & Diagnostics → About ARGVUS** (search `about`, `hardware` or `firmware`, or run `argvus control-center about`). It has five tabs, switched with `Tab`/`Shift+Tab`, `←`/`→` or `h`/`l`: **System & Hardware**, **About**, **Donate**, **Credits** and **Copyright**. The header shows the full path, for example `Tools & Diagnostics > About ARGVUS > System & Hardware`.
 
-The **About** tab lists three groups: **ARGVUS applications** (by their full names, including the optional ARGVUS Snake), **Terminal commands** (`argvus <command>`) and **System components**, each with a short description, followed by the project and support links.
+The **About** tab lists only the **ARGVUS applications**, by their full names (among them **ARGVUS Greeter**, the graphical login screen, and the optional **ARGVUS Snake**), each with a short description, followed by the project and support links. In every About tab, `↑` and `↓` (or `k` and `j`) scroll the text one line at a time; the selection moves to a link on screen only when the page cannot scroll further in that direction. `Enter` opens the selected link only when it is visible on screen, and `Home` and `End` go to the real top and bottom of the page.
 
 **System & Hardware** is read-only and groups the facts of this machine in three sections, with the values aligned in one column:
 

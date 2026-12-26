@@ -62,14 +62,14 @@ are suitable for ARGVUS keyboard shortcuts such as `SUPER+ALT+S`.
 
 ## Controls
 
-- `Up` / `Down` or `j` / `k`: navigate lists and About content
+- `Up` / `Down` or `j` / `k`: navigate lists and scroll About content one line at a time; the selection moves to a link only when the page cannot scroll further
 - `Right` or `Enter`: open the selected home/settings item
 - `Left` / `Right` or `h` / `l`: change About tabs
 - `Tab` / `Shift+Tab`: change About tabs
 - `PageUp` / `PageDown`, `Home`, `End`: scroll About and long settings lists
 - `/`: search application and font lists
 - `+` / `-`: change a pending font size
-- `Enter`: apply a setting or open the selected About link
+- `Enter`: apply a setting or open the selected About link, when it is visible on screen
 - `Esc`: cancel search, close a popup, or return to the previous level
 - `?`: contextual keyboard help
 - `q`: quit from every page, including search mode

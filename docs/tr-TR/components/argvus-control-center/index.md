@@ -296,7 +296,7 @@ Grupların, üye yönetimi ve grup silme dahil olmak üzere kendi liste ve düze
 
 **ARGVUS Hakkında** **Araçlar ve Tanılama → ARGVUS Hakkında** bölümündedir (`about`, `hardware` veya `firmware`'yu arayın veya `argvus control-center about`'yu çalıştırın). `Tab`/`Shift+Tab`, `←`/`→` veya `h`/`l` ile değiştirilen beş sekmesi vardır: **Sistem ve Donanım**, **Hakkında**, **Bağış**, **Krediler** ve **Telif Hakkı**. Başlık tam yolu gösterir; örneğin `Tools & Diagnostics > About ARGVUS > System & Hardware`.
 
-**About** sekmesi üç grup listeler: **ARGVUS uygulamaları** (tam adlarıyla, isteğe bağlı ARGVUS Snake dahil), **Terminal komutları** (`argvus <command>`) ve **Sistem bileşenleri**; her birinin kısa bir açıklaması vardır ve ardından proje ve destek bağlantıları gelir.
+**About** sekmesi yalnızca **ARGVUS uygulamalarını** tam adlarıyla listeler (bunlar arasında grafik giriş ekranı **ARGVUS Greeter** ve isteğe bağlı **ARGVUS Snake** bulunur); her birinin kısa bir açıklaması vardır ve ardından proje ve destek bağlantıları gelir. Tüm About sekmelerinde `↑` ve `↓` (veya `k` ve `j`) metni satır satır kaydırır; seçim, sayfa o yönde daha fazla kaydıramadığında ekrandaki bir bağlantıya geçer. `Enter` seçili bağlantıyı yalnızca ekranda görünüyorsa açar; `Home` ve `End` sayfanın gerçek başına ve sonuna gider.
 
 **Sistem ve Donanım** salt okunurdur ve bu makinenin gerçeklerini, değerler tek bir sütunda hizalanacak şekilde üç bölümde gruplandırır:
 

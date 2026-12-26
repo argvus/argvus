@@ -310,7 +310,7 @@ Keys ›           the keyring, on its own page, with the search at the top
 
 **关于 ARGVUS** 位于 **工具与诊断 → 关于 ARGVUS**（搜索 `about`、`hardware` 或 `firmware`，或运行 `argvus control-center about`）。它有五个选项卡，可通过 `Tab`/`Shift+Tab`、`←`/`→` 或 `h`/`l` 切换：**系统与硬件**、**关于**、**捐赠**、**致谢** 和 **版权**。标题显示完整路径，例如 `Tools & Diagnostics > About ARGVUS > System & Hardware`。
 
-**关于** 选项卡列出三组内容：**ARGVUS 应用程序**（使用完整名称，包括可选的 ARGVUS Snake）、**终端命令**（`argvus <command>`）和**系统组件**，每组都附有简短说明，随后是项目和支持链接。
+**关于** 选项卡仅列出 **ARGVUS 应用程序**，使用完整名称（包括图形登录界面 **ARGVUS Greeter** 和可选的 **ARGVUS Snake**），每个应用都附有简短说明，随后是项目和支持链接。在所有“关于”选项卡中，`↑`/`↓`（或 `k`/`j`）每次逐行滚动文本；只有当页面无法再向该方向滚动时，选择才会移动到屏幕上的链接。`Enter` 仅打开屏幕上可见的已选链接，`Home`/`End` 分别跳到页面的真正顶部和底部。
 
 **系统与硬件** 为只读，并将此机器的信息分为三个部分，数值在一列中对齐：
 
