@@ -19,9 +19,6 @@ pub fn hints(app: &App, width: u16) -> &str {
       "control_center.q_quit_esc_back_tabs_scroll_enter_open_help",
     )
   } else {
-    tr(
-      app.lang,
-      "control_center.q_quit_esc_back_tabs_navigate_enter_open_pgup_pgdn_scroll_help",
-    )
+    tr(app.lang, "control_center.about_footer_links_wide")
   }
 }

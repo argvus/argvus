@@ -360,23 +360,23 @@ impl App {
     self.clamp_scroll();
   }
 
+  /// Scrolls one step. The selection moves to another visible link only when the page
+  /// cannot scroll further in that direction, so links never make the text jump.
   pub fn move_cursor(&mut self, delta: isize) {
-    let doc = self.current_doc();
-    if doc.actions.is_empty() {
-      self.scroll_lines(delta);
-      return;
+    let before = self.scroll;
+    self.scroll_lines(delta);
+    if self.scroll == before {
+      self.selected = self.selected.saturating_add_signed(delta);
+      self.select_visible_link();
     }
-    let last = doc.actions.len() as isize - 1;
-    let next = (self.selected as isize + delta).clamp(0, last) as usize;
-    self.selected = next;
-    self.ensure_selected_visible();
   }
 
   pub fn scroll_lines(&mut self, delta: isize) {
-    let doc = self.current_doc();
-    let max = doc.height().saturating_sub(self.viewport);
-    let next = self.scroll as isize + delta;
-    self.scroll = next.clamp(0, max as isize) as usize;
+    self.scroll = self
+      .scroll
+      .saturating_add_signed(delta)
+      .min(self.max_scroll());
+    self.select_visible_link();
   }
 
   pub fn page(&mut self, delta: isize) {
@@ -385,29 +385,47 @@ impl App {
   }
 
   pub fn home(&mut self) {
-    let doc = self.current_doc();
-    if doc.actions.is_empty() {
-      self.scroll = 0;
-      return;
-    }
-    self.selected = 0;
     self.scroll = 0;
+    self.selected = 0;
+    self.select_visible_link();
   }
 
   pub fn end(&mut self) {
-    let doc = self.current_doc();
-    if doc.actions.is_empty() {
-      let max = doc.height().saturating_sub(self.viewport);
-      self.scroll = max;
-      return;
-    }
-    self.selected = doc.actions.len() - 1;
-    self.ensure_selected_visible();
+    self.scroll = self.max_scroll();
+    self.selected = usize::MAX;
+    self.select_visible_link();
+  }
+
+  fn max_scroll(&mut self) -> usize {
+    self.current_doc().height().saturating_sub(self.viewport)
+  }
+
+  /// Whether a document line is on screen. Every line counts before the first draw,
+  /// when the viewport is still unknown.
+  fn is_line_visible(&self, line: usize) -> bool {
+    self.viewport == 0 || (self.scroll..self.scroll + self.viewport).contains(&line)
+  }
+
+  /// Moves the selection to the nearest link on screen, without scrolling. With no link
+  /// on screen, the selection only stays within the links of the page.
+  fn select_visible_link(&mut self) {
+    let actions = self.current_doc().actions;
+    let visible = |action: &pages::Action| self.is_line_visible(action.line);
+    let first = actions.iter().position(visible);
+    let last = actions.iter().rposition(visible);
+    self.selected = match (first, last) {
+      (Some(first), Some(last)) => self.selected.clamp(first, last),
+      _ => self.selected.min(actions.len().saturating_sub(1)),
+    };
   }
 
   pub fn enter(&mut self) {
     let doc = self.current_doc();
-    let Some(action) = doc.actions.get(self.selected) else {
+    let Some(action) = doc
+      .actions
+      .get(self.selected)
+      .filter(|action| self.is_line_visible(action.line))
+    else {
       self.status = Some(Status {
         text: tr(self.lang, "control_center.no_link_here").to_string(),
         kind: StatusKind::Info,
@@ -447,28 +465,9 @@ impl App {
     });
   }
 
-  pub fn ensure_selected_visible(&mut self) {
-    let line = self
-      .current_doc()
-      .actions
-      .get(self.selected)
-      .map(|action| action.line)
-      .unwrap_or(0);
-    if self.scroll > line {
-      self.scroll = line;
-    }
-    if self.viewport > 0 {
-      let bottom = self.scroll + self.viewport;
-      if line + 1 > bottom {
-        self.scroll = line + 1 - self.viewport;
-      }
-    }
-  }
-
   pub fn clamp_scroll(&mut self) {
-    let height = self.current_doc().height();
-    let max = height.saturating_sub(self.viewport);
-    self.scroll = self.scroll.min(max);
+    self.scroll = self.scroll.min(self.max_scroll());
+    self.select_visible_link();
   }
 
   pub fn resize(&mut self, width: u16, height: u16) {
@@ -504,12 +503,65 @@ mod tests {
   }
 
   #[test]
-  fn cursor_moves_within_links() {
+  fn arrows_scroll_one_line_at_a_time_despite_links() {
     let mut app = App::test();
-    app.active_tab = Tab::About;
-    app.cache = None;
+    app.goto_tab(Tab::About);
+    app.set_viewport(20);
+    let max = app.max_scroll();
+    assert!(max > 20, "the page must be longer than the screen");
+    for expected in 1..=max {
+      app.move_cursor(1);
+      assert_eq!(app.scroll, expected);
+    }
+    for expected in (0..max).rev() {
+      app.move_cursor(-1);
+      assert_eq!(app.scroll, expected);
+    }
+  }
+
+  #[test]
+  fn arrows_reach_every_link_at_the_end_of_the_page() {
+    let mut app = App::test();
+    app.goto_tab(Tab::About);
+    app.set_viewport(20);
+    app.scroll_lines(isize::MAX);
+    let bottom = app.scroll;
+    assert_eq!(app.selected, 0);
     app.move_cursor(1);
-    assert!(app.selected <= 1);
+    assert_eq!((app.scroll, app.selected), (bottom, 1));
+    app.move_cursor(1);
+    assert_eq!((app.scroll, app.selected), (bottom, 1));
+  }
+
+  #[test]
+  fn arrows_select_links_on_a_page_that_fits() {
+    let mut app = App::test();
+    app.goto_tab(Tab::Credits);
+    app.set_viewport(100);
+    app.move_cursor(1);
+    assert_eq!((app.scroll, app.selected), (0, 1));
+    app.move_cursor(-1);
+    assert_eq!((app.scroll, app.selected), (0, 0));
+  }
+
+  #[test]
+  fn enter_ignores_links_outside_the_screen() {
+    let mut app = App::test();
+    app.goto_tab(Tab::About);
+    app.set_viewport(20);
+    app.enter();
+    let status = app.status.expect("status");
+    assert_eq!(status.kind, StatusKind::Info);
+    assert_eq!(status.text, tr(app.lang, "control_center.no_link_here"));
+  }
+
+  #[test]
+  fn end_shows_the_text_after_the_last_link() {
+    let mut app = App::test();
+    app.goto_tab(Tab::Donate);
+    app.set_viewport(2);
+    app.end();
+    assert_eq!(app.scroll + app.viewport, app.current_doc().height());
   }
 
   #[test]
