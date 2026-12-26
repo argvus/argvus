@@ -49,6 +49,8 @@ pub enum HomeDestination {
   Audio,
   #[cfg(feature = "storage")]
   Storage,
+  #[cfg(feature = "printers")]
+  Printers,
   #[cfg(feature = "snapshot")]
   Snapshot,
   #[cfg(feature = "packages")]
@@ -131,6 +133,8 @@ impl HomeDestination {
       Self::Audio => icons::AUDIO,
       #[cfg(feature = "storage")]
       Self::Storage => icons::STORAGE,
+      #[cfg(feature = "printers")]
+      Self::Printers => icons::PRINTER,
       #[cfg(feature = "snapshot")]
       Self::Snapshot => icons::STORAGE,
       #[cfg(feature = "packages")]
@@ -456,6 +460,12 @@ fn hardware_card_items(
     lang,
     "control_center.storage",
     HomeDestination::Storage,
+  ));
+  #[cfg(feature = "printers")]
+  items.push(item(
+    lang,
+    "control_center.printers.title",
+    HomeDestination::Printers,
   ));
   items
 }

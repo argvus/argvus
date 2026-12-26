@@ -6,10 +6,12 @@ license.workspace = true
 rust-version.workspace = true
 
 [features]
+printers = ["dep:argvus-control-center-printers"]
 snapshot = ["dep:argvus-control-center-snapshot"]
 
 [dependencies]
 argvus-config.workspace = true
+argvus-control-center-printers = { workspace = true, optional = true }
 argvus-control-center-snapshot = { workspace = true, optional = true }
 argvus-i18n.workspace = true
 argvus-theme.workspace = true

@@ -188,6 +188,10 @@ fn handle_inner(app: &mut App, event: Event) {
     if app.route == Route::Launcher {
       app.launcher.paste(&text);
     }
+    #[cfg(feature = "printers")]
+    if app.route == Route::Printers {
+      app.printers.paste(&text);
+    }
     #[cfg(feature = "snapshot")]
     if app.route == Route::Snapshot {
       app.snapshot.paste(&text);
@@ -396,6 +400,12 @@ fn handle_inner(app: &mut App, event: Event) {
         app.route = Route::Home;
       }
     }
+    #[cfg(feature = "printers")]
+    Route::Printers => {
+      if app.printers.handle_key(key) {
+        app.route = Route::Home;
+      }
+    }
     #[cfg(feature = "snapshot")]
     Route::Snapshot => {
       if app.snapshot.handle_key(key) {
@@ -524,6 +534,11 @@ fn handle_mouse(app: &mut App, mouse: crossterm::event::MouseEvent) {
   } else if app.route == Route::Capture && !app.search_active {
     let outcome = app.capture.click(mouse.column, mouse.row, app.lang);
     app.follow_capture(outcome);
+  } else {
+    #[cfg(feature = "printers")]
+    if app.route == Route::Printers && !app.search_active {
+      app.printers.click(mouse.column, mouse.row);
+    }
   }
 }
 

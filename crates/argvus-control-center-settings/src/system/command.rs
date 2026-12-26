@@ -16,6 +16,8 @@ use super::{host, keyboard, locale, pacman_repositories, time};
 mod boot;
 mod packages;
 mod power;
+#[cfg(feature = "printers")]
+mod printers;
 mod privileges;
 #[cfg(feature = "snapshot")]
 mod snapshot;
@@ -75,6 +77,8 @@ pub fn run(args: &[String]) -> Result<(), String> {
     }
     [area, action, governor] if area == "governor" && action == "set" => set_governor(governor),
     [area, action, values @ ..] if area == "power" => run_power(action, values),
+    #[cfg(feature = "printers")]
+    [area, action, values @ ..] if area == "printer" => printers::run(action, values),
     #[cfg(feature = "snapshot")]
     [area, action, values @ ..] if area == "snapshot" => snapshot::run(action, values),
     [area, action, values @ ..] if area == "boot" => run_boot(action, values),
@@ -162,6 +166,8 @@ fn validate_args(args: &[String]) -> Result<(), String> {
     .then_some(())
     .ok_or_else(|| "unsupported governor".into()),
     [area, action, values @ ..] if area == "power" => validate_power(action, values),
+    #[cfg(feature = "printers")]
+    [area, action, values @ ..] if area == "printer" => printers::validate(action, values),
     #[cfg(feature = "snapshot")]
     [area, action, values @ ..] if area == "snapshot" => {
       argvus_control_center_snapshot::backend::validate_helper(action, values)

@@ -492,6 +492,14 @@ pub fn build_search_registry(lang: Lang) -> SearchRegistry {
       "package pacman software",
       "packages/home",
     ),
+    #[cfg(feature = "printers")]
+    (
+      "printers",
+      "card_hardware",
+      "control_center.printers.title",
+      "printer print cups queue impressora imprimir fila",
+      "printers/home",
+    ),
     #[cfg(feature = "snapshot")]
     (
       "snapshot",

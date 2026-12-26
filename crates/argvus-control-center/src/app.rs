@@ -37,6 +37,8 @@ use argvus_control_center_network::{NetworkApp, NetworkPage};
 use argvus_control_center_packages::{PackageSource, PackageTask, PackagesApp, PackagesPage};
 #[cfg(feature = "power")]
 use argvus_control_center_power::PowerApp;
+#[cfg(feature = "printers")]
+use argvus_control_center_printers::PrintersApp;
 #[cfg(feature = "services")]
 use argvus_control_center_services::{ServicePage, ServicesApp};
 #[cfg(feature = "session")]
@@ -91,6 +93,8 @@ pub enum Route {
   Packages,
   #[cfg(feature = "storage")]
   Storage,
+  #[cfg(feature = "printers")]
+  Printers,
   #[cfg(feature = "snapshot")]
   Snapshot,
   #[cfg(feature = "diagnostics")]
@@ -152,6 +156,8 @@ pub enum InitialRoute {
   Packages(PackagesPage),
   #[cfg(feature = "storage")]
   Storage(StoragePage),
+  #[cfg(feature = "printers")]
+  Printers,
   #[cfg(feature = "snapshot")]
   Snapshot,
   #[cfg(feature = "diagnostics")]
@@ -209,6 +215,8 @@ impl InitialRoute {
       InitialRoute::Packages(_) => Route::Packages,
       #[cfg(feature = "storage")]
       InitialRoute::Storage(_) => Route::Storage,
+      #[cfg(feature = "printers")]
+      InitialRoute::Printers => Route::Printers,
       #[cfg(feature = "snapshot")]
       InitialRoute::Snapshot => Route::Snapshot,
       #[cfg(feature = "diagnostics")]
@@ -301,6 +309,8 @@ pub struct App {
   pub packages: PackagesApp,
   #[cfg(feature = "storage")]
   pub storage: StorageApp,
+  #[cfg(feature = "printers")]
+  pub printers: PrintersApp,
   #[cfg(feature = "snapshot")]
   pub snapshot: SnapshotApp,
   #[cfg(feature = "diagnostics")]
@@ -377,6 +387,12 @@ impl App {
     let mut boot = BootApp::new(lang, theme.clone(), capabilities.clone());
     #[cfg(feature = "packages")]
     let mut packages = PackagesApp::new(lang, theme.clone(), capabilities.clone());
+    #[cfg(feature = "printers")]
+    let mut printers = PrintersApp::new(lang, theme.clone());
+    #[cfg(feature = "printers")]
+    if matches!(initial, InitialRoute::Printers) {
+      printers.reload();
+    }
     #[cfg(feature = "snapshot")]
     let mut snapshot = SnapshotApp::new(lang, theme.clone());
     #[cfg(feature = "snapshot")]
@@ -514,6 +530,8 @@ impl App {
       packages,
       #[cfg(feature = "storage")]
       storage,
+      #[cfg(feature = "printers")]
+      printers,
       #[cfg(feature = "snapshot")]
       snapshot,
       #[cfg(feature = "diagnostics")]
@@ -575,6 +593,10 @@ impl App {
     #[cfg(feature = "displays")]
     {
       self.displays.visible = self.route == Route::Displays;
+    }
+    #[cfg(feature = "printers")]
+    {
+      self.printers.visible = self.route == Route::Printers;
     }
     match self.route {
       #[cfg(feature = "hardware")]
@@ -641,6 +663,8 @@ impl App {
     self.packages.set_theme(&theme);
     #[cfg(feature = "storage")]
     self.storage.set_theme(&theme);
+    #[cfg(feature = "printers")]
+    self.printers.set_theme(&theme);
     #[cfg(feature = "snapshot")]
     self.snapshot.set_theme(&theme);
     #[cfg(feature = "diagnostics")]
@@ -704,6 +728,10 @@ impl App {
     }
     #[cfg(feature = "packages")]
     if self.packages.has_pending_action() {
+      return true;
+    }
+    #[cfg(feature = "printers")]
+    if self.printers.has_pending_action() {
       return true;
     }
     #[cfg(feature = "snapshot")]
@@ -782,6 +810,8 @@ impl App {
       Route::Home => self.search_active,
       Route::Launcher => self.launcher.captures_text(),
       Route::Capture => self.capture.captures_text(),
+      #[cfg(feature = "printers")]
+      Route::Printers => self.printers.captures_text(),
       #[cfg(feature = "snapshot")]
       Route::Snapshot => self.snapshot.captures_text(),
       Route::Settings => self.settings.captures_text(),
@@ -880,6 +910,14 @@ impl App {
       #[cfg(feature = "packages")]
       Route::Packages => {
         if self.packages.handle(crossterm::event::KeyCode::Esc) {
+          self.route = Route::Home;
+        }
+      }
+      #[cfg(feature = "printers")]
+      Route::Printers => {
+        if self.printers.handle_key(crossterm::event::KeyEvent::from(
+          crossterm::event::KeyCode::Esc,
+        )) {
           self.route = Route::Home;
         }
       }
@@ -1285,6 +1323,26 @@ mod tests {
     app.route = Route::Config;
     app.back();
     assert_eq!(app.route, Route::AppSettings);
+  }
+}
+
+#[cfg(all(test, feature = "printers"))]
+mod printers_tests {
+  use super::*;
+
+  #[test]
+  fn home_search_and_cli_open_the_same_printers_page_and_start_loading() {
+    let mut app = App::new(InitialRoute::Home);
+    app.open_destination(HomeDestination::Printers);
+    assert_eq!(app.route, Route::Printers);
+    assert!(app.printers.busy());
+    let mut app = App::new(InitialRoute::Home);
+    app.open_search_route("printers/home");
+    assert_eq!(app.route, Route::Printers);
+    assert!(app.printers.busy());
+    let app = App::new(InitialRoute::Printers);
+    assert_eq!(app.route, Route::Printers);
+    assert!(app.printers.busy());
   }
 }
 

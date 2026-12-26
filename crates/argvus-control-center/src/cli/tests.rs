@@ -386,6 +386,16 @@ fn system_doctor_and_legacy_routes_share_all_pages() {
   }
 }
 
+#[cfg(feature = "printers")]
+#[test]
+fn printers_route_takes_no_arguments() {
+  assert_eq!(
+    parse(&args(&["printers"])).unwrap(),
+    Some(InitialRoute::Printers)
+  );
+  assert!(parse(&args(&["printers", "remove", "Office"])).is_err());
+}
+
 #[cfg(feature = "snapshot")]
 #[test]
 fn snapshot_route_has_no_arbitrary_page_or_action_arguments() {

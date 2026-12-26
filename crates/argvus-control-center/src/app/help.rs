@@ -63,6 +63,7 @@ impl App {
       feature = "boot",
       feature = "packages",
       feature = "storage",
+      feature = "printers",
       feature = "diagnostics",
       feature = "power",
       feature = "session",
@@ -105,6 +106,10 @@ impl App {
       #[cfg(feature = "storage")]
       {
         domain |= self.route == Route::Storage;
+      }
+      #[cfg(feature = "printers")]
+      {
+        domain |= self.route == Route::Printers;
       }
       #[cfg(feature = "diagnostics")]
       {

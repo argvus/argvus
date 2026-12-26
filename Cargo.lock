@@ -336,6 +336,7 @@ dependencies = [
  "argvus-control-center-network",
  "argvus-control-center-packages",
  "argvus-control-center-power",
+ "argvus-control-center-printers",
  "argvus-control-center-services",
  "argvus-control-center-session",
  "argvus-control-center-settings",
@@ -551,6 +552,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "argvus-control-center-printers"
+version = "0.1.0"
+dependencies = [
+ "argvus-control-center-core",
+ "argvus-i18n-core",
+ "argvus-theme",
+ "argvus-tui",
+ "crossterm",
+ "ratatui",
+ "tempfile",
+]
+
+[[package]]
 name = "argvus-control-center-services"
 version = "0.1.0"
 dependencies = [
@@ -588,6 +602,7 @@ dependencies = [
  "argvus-config",
  "argvus-control-center-apps",
  "argvus-control-center-core",
+ "argvus-control-center-printers",
  "argvus-control-center-snapshot",
  "argvus-i18n-core",
  "argvus-theme",

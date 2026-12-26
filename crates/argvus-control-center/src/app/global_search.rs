@@ -35,6 +35,8 @@ impl App {
       Route::Network => self.network.blocks_global_search(),
       #[cfg(feature = "bluetooth")]
       Route::Bluetooth => self.bluetooth.blocks_global_search(),
+      #[cfg(feature = "printers")]
+      Route::Printers => self.printers.blocks_global_search(),
       #[cfg(feature = "snapshot")]
       Route::Snapshot => self.snapshot.blocks_global_search(),
       #[cfg(feature = "packages")]
@@ -168,6 +170,8 @@ impl App {
       let content = self.services.search_content(page);
       self.index_page(route, content);
     }
+    #[cfg(feature = "printers")]
+    self.index_page("printers/home", self.printers.search_content());
     #[cfg(feature = "snapshot")]
     self.index_page("snapshot/home", self.snapshot.search_content());
     #[cfg(feature = "about")]
@@ -652,6 +656,8 @@ impl App {
         self.open_packages_page(PackagesPage::Task(PackageSource::Aur, PackageTask::Update))
       }
 
+      #[cfg(feature = "printers")]
+      ("printers", "home") => self.open_printers(),
       #[cfg(feature = "snapshot")]
       ("snapshot", "home") => self.open_snapshot(),
 

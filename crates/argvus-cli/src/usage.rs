@@ -29,6 +29,7 @@ pub const TEXT: &str = r#"Usage:
   argvus --default-apps [control center Apps options]
   argvus --removable-devices [argvus removable-devices options]
   argvus --displays [control center Displays page]
+  argvus --printers
   argvus --network-interfaces
   argvus --version
   argvus help | --help | -h

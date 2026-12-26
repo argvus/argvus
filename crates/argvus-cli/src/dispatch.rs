@@ -208,6 +208,7 @@ pub fn run(arguments: &[OsString]) -> Outcome {
     "--removable-devices" | "removable-devices" | "--storage" | "storage" => {
       exec_named(REMOVABLE_DEVICES, &default_arguments(rest, "menu"))
     }
+    "--printers" | "printers" => control_center::run(with_leading("printers", rest)),
     "--displays" | "displays" => control_center::run(with_leading("displays", rest)),
     "--network-interfaces" => control_center::run(with_leading_pair("network", "interfaces", rest)),
     // Theme and effect transactions belong to argvus-config; these routes keep

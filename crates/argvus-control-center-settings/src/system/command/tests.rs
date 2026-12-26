@@ -236,6 +236,39 @@ fn snapshot_dispatch_accepts_only_the_closed_root_management_grammar() {
   }
 }
 
+#[cfg(feature = "printers")]
+#[test]
+fn printer_dispatch_accepts_only_the_closed_grammar() {
+  let validate = |arguments: &[&str]| {
+    validate_args(
+      &arguments
+        .iter()
+        .map(|&argument| argument.into())
+        .collect::<Vec<_>>(),
+    )
+  };
+  for arguments in [
+    &["printer", "start"][..],
+    &["printer", "add", "Office", "ipp://192.168.0.20/ipp/print"],
+    &["printer", "add-usb", "Office", "Model 1", "ABC123"],
+    &["printer", "remove", "Office"],
+    &["printer", "resume", "Office"],
+  ] {
+    assert!(validate(arguments).is_ok(), "{arguments:?}");
+  }
+  for arguments in [
+    &["printer"][..],
+    &["printer", "start", "now"],
+    &["printer", "add", "Office", "file:/etc/passwd"],
+    &["printer", "add", "-E", "ipp://192.168.0.20/ipp/print"],
+    &["printer", "remove", "../Office"],
+    &["printer", "remove", "Office", "Other"],
+    &["printer", "disable", "Office"],
+  ] {
+    assert!(validate(arguments).is_err(), "{arguments:?}");
+  }
+}
+
 #[test]
 fn global_language_command_is_rejected_before_elevation() {
   let args = ["locale".into(), "set-lang".into(), "en_US.UTF-8".into()];

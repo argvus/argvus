@@ -182,6 +182,7 @@ fn main() -> Result<()> {
       feature = "boot",
       feature = "packages",
       feature = "storage",
+      feature = "printers",
       feature = "snapshot",
       feature = "diagnostics",
       feature = "power",
@@ -200,6 +201,7 @@ fn main() -> Result<()> {
       poll_domain!(domain_dirty, "boot", app.boot);
       poll_domain!(domain_dirty, "packages", app.packages);
       poll_domain!(domain_dirty, "storage", app.storage);
+      poll_domain!(domain_dirty, "printers", app.printers);
       poll_domain!(domain_dirty, "snapshot", app.snapshot);
       poll_domain!(domain_dirty, "diagnostics", app.diagnostics);
       poll_domain!(domain_dirty, "power", app.power);

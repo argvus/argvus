@@ -142,6 +142,8 @@ fn draw_route(app: &mut App, frame: &mut Frame, content: Rect) {
     Route::Packages => app.packages.draw_in(frame, content),
     #[cfg(feature = "storage")]
     Route::Storage => app.storage.draw_in(frame, content),
+    #[cfg(feature = "printers")]
+    Route::Printers => app.printers.draw_in(frame, content),
     #[cfg(feature = "snapshot")]
     Route::Snapshot => app.snapshot.draw_in(frame, content),
     #[cfg(feature = "diagnostics")]

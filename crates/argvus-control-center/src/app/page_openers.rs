@@ -3,6 +3,13 @@
 use super::*;
 
 impl App {
+  #[cfg(feature = "printers")]
+  pub(super) fn open_printers(&mut self) {
+    self.printers.lang = self.lang;
+    self.printers.open();
+    self.route = Route::Printers;
+  }
+
   #[cfg(feature = "snapshot")]
   pub(super) fn open_snapshot(&mut self) {
     self.snapshot.lang = self.lang;

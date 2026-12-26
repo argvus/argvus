@@ -175,6 +175,8 @@ impl App {
       HomeDestination::Audio => {
         self.open_audio_page(AudioPage::Home);
       }
+      #[cfg(feature = "printers")]
+      HomeDestination::Printers => self.open_printers(),
       #[cfg(feature = "snapshot")]
       HomeDestination::Snapshot => self.open_snapshot(),
       #[cfg(feature = "storage")]
