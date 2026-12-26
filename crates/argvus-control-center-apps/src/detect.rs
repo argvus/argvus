@@ -27,6 +27,8 @@ pub struct DesktopFile {
   pub name: String,
   /// First command token of `Exec=`, when parseable.
   pub exec_binary: Option<String>,
+  /// Types of `MimeType=` it says it opens.
+  pub mimes: Vec<String>,
 }
 
 /// An installed application detected for a category.
@@ -114,6 +116,7 @@ fn parse_desktop_file(id: &str, path: &Path) -> Option<DesktopFile> {
   let mut in_entry = false;
   let mut name: Option<String> = None;
   let mut exec: Option<String> = None;
+  let mut mimes = Vec::new();
   let mut is_application = false;
 
   for raw in content.lines() {
@@ -138,6 +141,7 @@ fn parse_desktop_file(id: &str, path: &Path) -> Option<DesktopFile> {
         name.get_or_insert_with(|| value.to_string());
       }
       "Exec" => exec = Some(value.to_string()),
+      "MimeType" => mimes = value.split_terminator(';').map(str::to_owned).collect(),
       _ => {}
     }
   }
@@ -149,6 +153,7 @@ fn parse_desktop_file(id: &str, path: &Path) -> Option<DesktopFile> {
     id: id.to_string(),
     name: name.unwrap_or_else(|| id.to_string()),
     exec_binary: exec.as_deref().and_then(exec_binary),
+    mimes,
   })
 }
 
@@ -402,21 +407,25 @@ mod tests {
         id: "org.xfce.mousepad-settings.desktop".into(),
         name: "Text Editor Settings".into(),
         exec_binary: Some("mousepad".into()),
+        mimes: Vec::new(),
       },
       DesktopFile {
         id: "org.xfce.mousepad.desktop".into(),
         name: "Mousepad".into(),
         exec_binary: Some("mousepad".into()),
+        mimes: Vec::new(),
       },
       DesktopFile {
         id: "org.gnome.gedit.desktop".into(),
         name: "Text Editor".into(),
         exec_binary: Some("gedit".into()),
+        mimes: Vec::new(),
       },
       DesktopFile {
         id: "org.gnome.TextEditor.desktop".into(),
         name: "Text Editor".into(),
         exec_binary: Some("gnome-text-editor".into()),
+        mimes: Vec::new(),
       },
     ];
 
@@ -450,11 +459,13 @@ mod tests {
         id: "wrapper.desktop".into(),
         name: "Wrapped Tool".into(),
         exec_binary: Some("kitty".into()),
+        mimes: Vec::new(),
       },
       DesktopFile {
         id: "kitty.desktop".into(),
         name: "Kitty".into(),
         exec_binary: Some("kitty".into()),
+        mimes: Vec::new(),
       },
     ];
     let app = installed_apps(Category::Terminal, &desktops)

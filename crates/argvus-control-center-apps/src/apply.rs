@@ -45,10 +45,9 @@ pub fn apply(cat: Category, binary: &str, desktops: &[DesktopFile]) -> Result<Ap
     };
     report.desktop_id = Some(id.clone());
 
-    let associations: Vec<(String, String)> = cat
-      .mimes()
-      .iter()
-      .map(|m| (m.to_string(), id.clone()))
+    let associations: Vec<(String, String)> = associated_mimes(cat, id, desktops)
+      .into_iter()
+      .map(|mime| (mime.to_string(), id.clone()))
       .collect();
 
     let path = paths::mimeapps_list();
@@ -77,6 +76,27 @@ pub fn apply(cat: Category, binary: &str, desktops: &[DesktopFile]) -> Result<Ap
   report.notified = notify_user(&format!("{} → {binary}", label(category_label)));
 
   Ok(report)
+}
+
+/// The types of the category that the application takes over.
+///
+/// A viewer only gets the types it says it opens, so a DjVu document or a raw
+/// photo stays with the application that reads it. Some viewers declare none of
+/// them, because their plugins do; those get the whole category.
+fn associated_mimes(cat: Category, id: &str, desktops: &[DesktopFile]) -> Vec<&'static str> {
+  let all = cat.mimes();
+  let desktop = desktops.iter().find(|desktop| desktop.id == id);
+  if let (Category::ImageViewer | Category::PdfViewer, Some(desktop)) = (cat, desktop) {
+    let declared: Vec<_> = all
+      .iter()
+      .copied()
+      .filter(|mime| desktop.mimes.iter().any(|known| known == mime))
+      .collect();
+    if !declared.is_empty() {
+      return declared;
+    }
+  }
+  all.to_vec()
 }
 
 /// `xdg-settings set default-web-browser <desktop-id>`.
@@ -315,6 +335,7 @@ mod tests {
       id: "org.example.Ristretto.desktop".to_string(),
       name: "Ristretto".to_string(),
       exec_binary: Some("ristretto".to_string()),
+      mimes: Vec::new(),
     }];
 
     assert_eq!(
@@ -325,5 +346,40 @@ mod tests {
 
   fn trimmable(s: &str) -> String {
     s.lines().map(str::trim_end).collect::<Vec<_>>().join("\n")
+  }
+
+  #[test]
+  fn a_viewer_only_takes_the_types_it_opens() {
+    let desktop = |id: &str, mimes: &[&str]| DesktopFile {
+      id: id.into(),
+      name: id.into(),
+      exec_binary: None,
+      mimes: mimes.iter().map(|&mime| mime.into()).collect(),
+    };
+    let desktops = [
+      desktop("viewer.desktop", &["image/png", "application/pdf"]),
+      desktop("plugins.desktop", &["application/x-archive"]),
+    ];
+    let mimes = |cat, id| associated_mimes(cat, id, &desktops);
+    assert_eq!(
+      mimes(Category::PdfViewer, "viewer.desktop"),
+      ["application/pdf"]
+    );
+    assert_eq!(
+      mimes(Category::ImageViewer, "viewer.desktop"),
+      ["image/png"]
+    );
+    for id in ["plugins.desktop", "unknown.desktop"] {
+      assert_eq!(
+        mimes(Category::PdfViewer, id),
+        Category::PdfViewer.mimes(),
+        "{id}"
+      );
+    }
+    // Other categories are not narrowed.
+    assert_eq!(
+      mimes(Category::VideoPlayer, "viewer.desktop"),
+      Category::VideoPlayer.mimes()
+    );
   }
 }
