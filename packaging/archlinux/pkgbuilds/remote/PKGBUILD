@@ -110,6 +110,7 @@ optdepends=(
 	'openssh: ARGVUS SSH, SSH key management and custom themes over SSH'
     'argvus-ai: AI agents and ARGVUS Ferret'
     'argvus-connect: Google Drive on the Linux desktop through FUSE'
+    'argvus-wellness: reminders for eye breaks, water and movement'
 	'argvus-pentest: authorized security auditing and penetration testing tools'
 	'argvus-themes: install all official ARGVUS themes'
 	'argvus-boot-splash: display the boot splash during system startup'

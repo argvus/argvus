@@ -81,7 +81,8 @@
             "prompt": { "enum": ["gui", "tui"] },
             "todo": { "enum": ["gui", "tui"] },
             "connect": { "enum": ["gui", "tui"] },
-            "firewall": { "enum": ["gui", "tui"] }
+            "firewall": { "enum": ["gui", "tui"] },
+            "wellness": { "enum": ["gui", "tui"] }
           },
           "additionalProperties": { "enum": ["gui", "tui"] }
         },

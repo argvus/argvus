@@ -353,7 +353,7 @@ mod tests {
   }
 
   #[test]
-  fn packaged_defaults_open_applications_in_the_terminal_except_the_firewall() {
+  fn packaged_defaults_open_applications_in_the_terminal_with_two_exceptions() {
     for source in [
       include_str!("../../argvus-config/src/usr/share/argvus/config/appearance.json"),
       include_str!("../../../packaging/archlinux/src/usr/share/argvus/config/appearance.json"),
@@ -361,8 +361,9 @@ mod tests {
       let defaults: serde_json::Value = serde_json::from_str(source).unwrap();
       for application in Application::ALL {
         let pointer = application.pointer().strip_prefix("/appearance").unwrap();
-        // The firewall opens its window by default; the others stay in the terminal.
-        let expected = if application == Application::Firewall {
+        // Firewall and Wellness open their window by default; the others stay
+        // in the terminal.
+        let expected = if matches!(application, Application::Firewall | Application::Wellness) {
           "gui"
         } else {
           "tui"
@@ -556,6 +557,25 @@ mod tests {
     );
     assert_eq!(
       read_application_interfaces(&store)[firewall as usize],
+      Interface::Gtk
+    );
+  }
+
+  #[test]
+  fn wellness_interface_is_validated_and_stored_under_its_own_key() {
+    let directory = tempfile::tempdir().unwrap();
+    let store = store_without_choices(directory.path());
+    let wellness = Application::Wellness;
+    set_application_interface(&store, wellness, Interface::Gtk).unwrap();
+    let document = store.load_effective().unwrap();
+    assert_eq!(
+      document
+        .get("/appearance/application_interfaces/wellness")
+        .and_then(serde_json::Value::as_str),
+      Some("gui")
+    );
+    assert_eq!(
+      read_application_interfaces(&store)[wellness as usize],
       Interface::Gtk
     );
   }

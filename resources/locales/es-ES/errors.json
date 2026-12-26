@@ -4,5 +4,6 @@
   "ferret_requires_ai": "ARGVUS Ferret requiere el paquete opcional argvus-ai. Instálelo con: sudo pacman -S argvus-ai",
   "connect_not_installed": "ARGVUS Connect no está instalado. Instálalo con: sudo pacman -S argvus-connect",
   "todo_not_installed": "ARGVUS TODO no está instalado. Instálalo con: sudo pacman -S argvus-todo",
+  "wellness_not_installed": "ARGVUS Wellness no está instalado. Instálalo con: sudo pacman -S argvus-wellness",
   "backup_not_installed": "ARGVUS Backup no está instalado. Instálalo con: sudo pacman -S argvus-backup"
 }

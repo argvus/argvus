@@ -149,10 +149,12 @@ pub enum Application {
   /// ARGVUS Backup, an independent package: listed only when it is installed.
   Backup,
   Firewall,
+  /// ARGVUS Wellness, an independent package: listed only when it is installed.
+  Wellness,
 }
 
 impl Application {
-  pub(crate) const ALL: [Self; 19] = [
+  pub(crate) const ALL: [Self; 20] = [
     Self::Launcher,
     Self::Clipboard,
     Self::Emoji,
@@ -172,6 +174,7 @@ impl Application {
     Self::Connect,
     Self::Backup,
     Self::Firewall,
+    Self::Wellness,
   ];
 
   /// Whether the application is installed, so that its choice is offered.
@@ -188,6 +191,9 @@ impl Application {
       }
       Self::Backup => {
         argvus_control_center_core::capabilities::resolve_executable("argvus-backup").is_some()
+      }
+      Self::Wellness => {
+        argvus_control_center_core::capabilities::resolve_executable("argvus-wellness").is_some()
       }
       _ => true,
     }
@@ -218,6 +224,7 @@ impl Application {
       Self::Connect => "/appearance/application_interfaces/connect",
       Self::Backup => "/appearance/application_interfaces/backup",
       Self::Firewall => "/appearance/application_interfaces/firewall",
+      Self::Wellness => "/appearance/application_interfaces/wellness",
     }
   }
 
@@ -246,6 +253,7 @@ impl Application {
       Self::Connect => "ARGVUS Connect",
       Self::Backup => "ARGVUS Backup",
       Self::Firewall => "ARGVUS Firewall",
+      Self::Wellness => "ARGVUS Wellness",
       Self::SpeechRecognition => "ARGVUS Speech Recognition",
     }
   }

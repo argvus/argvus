@@ -44,6 +44,10 @@ pub const APPS: &[Module] = &[
     key: "control_center.about_app_todo",
   },
   Module {
+    name: "ARGVUS Wellness",
+    key: "control_center.about_app_wellness",
+  },
+  Module {
     name: "ARGVUS Disk Usage Analyzer",
     key: "control_center.about_app_disk_usage",
   },
@@ -192,7 +196,7 @@ mod tests {
 
   #[test]
   fn only_applications_are_listed() {
-    assert_eq!(APPS.len(), 23);
+    assert_eq!(APPS.len(), 24);
     assert!(APPS.iter().any(|app| app.name == "ARGVUS Greeter"));
     // Commands and packages use the lowercase `argvus` name.
     assert!(APPS.iter().all(|app| app.name.starts_with("ARGVUS ")));

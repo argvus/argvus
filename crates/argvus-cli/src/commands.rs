@@ -78,6 +78,7 @@ private_commands! {
   Connect => "connect" => "connect",
   Todo => "todo" => "todo",
   Backup => "backup" => "backup",
+  Wellness => "wellness" => "wellness",
   DiskUsageAnalyzer => "du" => "argvus-du",
   TaskbarActions => "taskbar-actions" => "taskbar-actions",
   Git => "git" => "git",
@@ -166,6 +167,14 @@ mod tests {
     assert_eq!(command, Some(PrivateCommand::Todo));
     // The PATH fallback adds the `argvus-` prefix: /usr/bin/argvus-todo.
     assert_eq!(PrivateCommand::Todo.executable_name(), "todo");
+  }
+
+  #[test]
+  fn wellness_resolves_to_the_independent_argvus_wellness_executable() {
+    let command = PrivateCommand::from_subcommand("wellness");
+    assert_eq!(command, Some(PrivateCommand::Wellness));
+    // The PATH fallback adds the `argvus-` prefix: /usr/bin/argvus-wellness.
+    assert_eq!(PrivateCommand::Wellness.executable_name(), "wellness");
   }
 
   #[test]

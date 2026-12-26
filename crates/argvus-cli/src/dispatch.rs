@@ -134,6 +134,7 @@ pub fn run(arguments: &[OsString]) -> Outcome {
     "connect" => optional_command(PrivateCommand::Connect, "connect_not_installed", rest),
     "todo" => optional_command(PrivateCommand::Todo, "todo_not_installed", rest),
     "backup" => optional_command(PrivateCommand::Backup, "backup_not_installed", rest),
+    "wellness" => optional_command(PrivateCommand::Wellness, "wellness_not_installed", rest),
     "launcher" => match rest {
       [arg] if arg == "--help" || arg == "-h" => {
         println!("usage: argvus launcher [--gui|--tui]");
@@ -275,6 +276,8 @@ fn run_config(arguments: &[OsString]) -> Outcome {
 ///   installs `/usr/bin/argvus-connect`.
 /// - ARGVUS TODO comes with the independent `argvus-todo` package, which
 ///   installs `/usr/bin/argvus-todo`.
+/// - ARGVUS Wellness comes with the independent `argvus-wellness` package, which
+///   installs `/usr/bin/argvus-wellness`.
 /// - ARGVUS Backup comes with the independent `argvus-backup` package, which
 ///   installs `/usr/lib/argvus/commands/backup` and the `/usr/bin/argvus-backup`
 ///   link.

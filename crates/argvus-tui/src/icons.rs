@@ -135,6 +135,8 @@ pub const TASKBAR: &str = "\u{f10a9}";
 pub const WALLPAPER: &str = "\u{f0e09}";
 /// Nerd Fonts: nf-md-console
 pub const TERMINAL: &str = "\u{f018d}";
+/// Nerd Fonts: nf-md-heart-pulse
+pub const HEART_PULSE: &str = "\u{f05f6}";
 /// Nerd Fonts: nf-md-rocket-launch
 pub const LAUNCHER: &str = "\u{f14de}";
 /// Nerd Fonts: nf-md-gauge
@@ -494,6 +496,7 @@ mod tests {
     EFFECT,
     BELL,
     BELL_OFF,
+    HEART_PULSE,
     TASKBAR,
     WALLPAPER,
     TERMINAL,

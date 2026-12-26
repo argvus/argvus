@@ -284,6 +284,15 @@ fn parses_appearance_pages() {
     Application::Backup.is_available()
   );
   assert_eq!(
+    parse(&args(&["appearance", "wellness"])).is_ok_and(|route| {
+      route
+        == Some(InitialRoute::Appearance(
+          AppearancePage::ApplicationInterface(Application::Wellness),
+        ))
+    }),
+    Application::Wellness.is_available()
+  );
+  assert_eq!(
     parse(&args(&["appearance", "firewall"])).unwrap(),
     Some(InitialRoute::Appearance(
       AppearancePage::ApplicationInterface(Application::Firewall)
