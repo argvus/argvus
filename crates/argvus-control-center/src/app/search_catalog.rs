@@ -32,6 +32,13 @@ pub fn build_search_registry(lang: Lang) -> SearchRegistry {
       "ocr tesseract language idioma capture",
       "assistive-tools/ocr",
     ),
+    (
+      "capture",
+      "card_tools",
+      "control_center.capture",
+      "screenshot screen recording record video image print captura gravacao tela",
+      "capture",
+    ),
     #[cfg(feature = "appearance")]
     (
       "appearance.desktop_style",
@@ -1359,6 +1366,17 @@ fn page_content_keys(route: &str) -> &[&str] {
     "accessibility" => &[
       "control_center.high_contrast",
       "control_center.reduced_motion",
+    ],
+    "capture" => &[
+      "control_center.capture_region_action",
+      "control_center.capture_pointer",
+      "control_center.capture_delay",
+      "control_center.capture_image_directory",
+      "control_center.capture_frame_rate",
+      "control_center.capture_format",
+      "control_center.capture_system_audio",
+      "control_center.capture_microphone",
+      "control_center.capture_video_directory",
     ],
     "audio/devices" => &[
       "control_center.pipewire_wireplumber_is_unavailable",

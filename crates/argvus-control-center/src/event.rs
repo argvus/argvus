@@ -312,6 +312,10 @@ fn handle_inner(app: &mut App, event: Event) {
         app.assistive.handle(page, key.code);
       }
     }
+    Route::Capture => {
+      let outcome = app.capture.handle(key, app.lang);
+      app.follow_capture(outcome);
+    }
     Route::Launcher => {
       if app.launcher.handle(key, app.lang) {
         app.route = Route::Home;
@@ -517,6 +521,9 @@ fn handle_mouse(app: &mut App, mouse: crossterm::event::MouseEvent) {
     focus_filter(app);
   } else if app.route == Route::AssistiveTools && !app.search_active {
     app.assistive.click_ocr(mouse.column, mouse.row);
+  } else if app.route == Route::Capture && !app.search_active {
+    let outcome = app.capture.click(mouse.column, mouse.row, app.lang);
+    app.follow_capture(outcome);
   }
 }
 

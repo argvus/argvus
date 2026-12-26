@@ -70,6 +70,7 @@ pub enum Route {
   Launcher,
   Accessibility,
   AssistiveTools,
+  Capture,
   #[cfg(feature = "about")]
   About,
   #[cfg(feature = "hardware")]
@@ -119,6 +120,7 @@ pub enum InitialRoute {
   Accessibility,
   AssistiveTools,
   Ocr,
+  Capture,
   Settings(Page),
   #[cfg(feature = "apps")]
   Apps,
@@ -175,6 +177,7 @@ impl InitialRoute {
       InitialRoute::Launcher => Route::Launcher,
       InitialRoute::Accessibility => Route::Accessibility,
       InitialRoute::AssistiveTools | InitialRoute::Ocr => Route::AssistiveTools,
+      InitialRoute::Capture => Route::Capture,
       InitialRoute::Settings(_) => Route::Settings,
       #[cfg(feature = "apps")]
       InitialRoute::Apps => Route::Settings,
@@ -264,6 +267,7 @@ pub struct App {
   pub config: ConfigApp,
   pub launcher: crate::launcher::LauncherPage,
   pub(crate) assistive: crate::assistive::Menu,
+  pub(crate) capture: crate::capture::CapturePage,
   #[cfg(feature = "about")]
   pub about: AboutState,
   /// Requests contextual help without replacing the current route.
@@ -481,6 +485,7 @@ impl App {
       config: ConfigApp::new(lang, theme.clone()),
       launcher: crate::launcher::LauncherPage::default(),
       assistive: crate::assistive::Menu::default(),
+      capture: crate::capture::CapturePage::default(),
       #[cfg(feature = "about")]
       about: AboutState::with_context(tab, lang, theme),
       help: false,
@@ -545,6 +550,7 @@ impl App {
       InitialRoute::Launcher => app.open_launcher(),
       InitialRoute::Accessibility => app.assistive.open_accessibility(),
       InitialRoute::Ocr => app.assistive.open_ocr(),
+      InitialRoute::Capture => app.capture.open(),
       InitialRoute::HyprlandWindows => crate::hyprland::open_windows(&mut app),
       #[cfg(feature = "apps")]
       InitialRoute::Settings(Page::WindowRules) => {
@@ -775,6 +781,7 @@ impl App {
     match self.route {
       Route::Home => self.search_active,
       Route::Launcher => self.launcher.captures_text(),
+      Route::Capture => self.capture.captures_text(),
       #[cfg(feature = "snapshot")]
       Route::Snapshot => self.snapshot.captures_text(),
       Route::Settings => self.settings.captures_text(),
@@ -804,6 +811,14 @@ impl App {
     }
   }
 
+  pub(crate) fn follow_capture(&mut self, outcome: crate::capture::Outcome) {
+    match outcome {
+      crate::capture::Outcome::Stay => {}
+      crate::capture::Outcome::Back => self.back(),
+      crate::capture::Outcome::OpenOcr => self.open_search_route("assistive-tools/ocr"),
+    }
+  }
+
   pub fn open_launcher(&mut self) {
     self.launcher.open();
     self.route = Route::Launcher;
@@ -815,7 +830,9 @@ impl App {
       Route::Home => {}
       Route::AppSettings => self.route = Route::Home,
       Route::Config => self.route = Route::AppSettings,
-      Route::Launcher | Route::Accessibility | Route::AssistiveTools => self.route = Route::Home,
+      Route::Launcher | Route::Accessibility | Route::AssistiveTools | Route::Capture => {
+        self.route = Route::Home;
+      }
       #[cfg(feature = "about")]
       Route::About => self.route = Route::Home,
       #[cfg(feature = "hardware")]

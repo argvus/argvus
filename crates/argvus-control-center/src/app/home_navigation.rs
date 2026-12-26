@@ -130,6 +130,7 @@ impl App {
       }
       HomeDestination::Accessibility => self.open_search_route("accessibility"),
       HomeDestination::AssistiveTools => self.open_search_route("assistive-tools"),
+      HomeDestination::Capture => self.open_search_route("capture"),
       HomeDestination::Hyprland => self.route = Route::Hyprland,
       #[cfg(feature = "displays")]
       HomeDestination::Displays => {

@@ -83,6 +83,7 @@ pub enum HomeDestination {
   Launcher,
   Accessibility,
   AssistiveTools,
+  Capture,
   Welcome,
 }
 
@@ -104,6 +105,7 @@ impl HomeDestination {
       Self::Hyprland => icons::LAYOUT,
       Self::Accessibility => icons::USER,
       Self::AssistiveTools => icons::MICROPHONE,
+      Self::Capture => icons::CAMERA,
       #[cfg(feature = "displays")]
       Self::Displays => icons::MONITOR,
       Self::KeyboardAndShortcuts => icons::KEYBOARD,
@@ -532,6 +534,11 @@ fn tools_card_items(
       HomeDestination::AssistiveTools,
     ));
   }
+  items.push(item(
+    lang,
+    "control_center.capture",
+    HomeDestination::Capture,
+  ));
   items.push(item(
     lang,
     "control_center.open_welcome",

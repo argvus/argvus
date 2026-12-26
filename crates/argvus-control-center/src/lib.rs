@@ -4,6 +4,7 @@
 //! the UI consumes normalized models and results.
 pub mod app;
 mod assistive;
+mod capture;
 pub mod cli;
 pub mod config_app;
 pub mod event;

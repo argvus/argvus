@@ -151,10 +151,12 @@ pub enum Application {
   Firewall,
   /// ARGVUS Wellness, an independent package: listed only when it is installed.
   Wellness,
+  /// The capture history. The capture itself is always drawn over the screen.
+  Capture,
 }
 
 impl Application {
-  pub(crate) const ALL: [Self; 20] = [
+  pub(crate) const ALL: [Self; 21] = [
     Self::Launcher,
     Self::Clipboard,
     Self::Emoji,
@@ -175,6 +177,7 @@ impl Application {
     Self::Backup,
     Self::Firewall,
     Self::Wellness,
+    Self::Capture,
   ];
 
   /// Whether the application is installed, so that its choice is offered.
@@ -225,6 +228,7 @@ impl Application {
       Self::Backup => "/appearance/application_interfaces/backup",
       Self::Firewall => "/appearance/application_interfaces/firewall",
       Self::Wellness => "/appearance/application_interfaces/wellness",
+      Self::Capture => "/appearance/application_interfaces/capture",
     }
   }
 
@@ -254,6 +258,7 @@ impl Application {
       Self::Backup => "ARGVUS Backup",
       Self::Firewall => "ARGVUS Firewall",
       Self::Wellness => "ARGVUS Wellness",
+      Self::Capture => "ARGVUS Capture",
       Self::SpeechRecognition => "ARGVUS Speech Recognition",
     }
   }

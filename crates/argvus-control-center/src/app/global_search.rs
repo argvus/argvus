@@ -362,6 +362,11 @@ impl App {
     {
       return;
     }
+    if route == "capture" {
+      self.capture.open();
+      self.route = Route::Capture;
+      return;
+    }
     if matches!(
       route,
       "accessibility" | "assistive-tools" | "assistive-tools/ocr"

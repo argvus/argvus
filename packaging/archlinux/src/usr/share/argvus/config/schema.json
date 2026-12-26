@@ -80,7 +80,8 @@
             "connect": { "enum": ["gui", "tui"] },
             "backup": { "enum": ["gui", "tui"] },
             "firewall": { "enum": ["gui", "tui"] },
-            "wellness": { "enum": ["gui", "tui"] }
+            "wellness": { "enum": ["gui", "tui"] },
+            "capture": { "enum": ["gui", "tui"] }
           },
           "additionalProperties": { "enum": ["gui", "tui"] }
         },
@@ -483,6 +484,24 @@
       },
       "additionalProperties": false
     },
-    "extensions": { "type": "object" }
+    "extensions": {
+      "type": "object",
+      "properties": {
+        "capture": {
+          "type": "object",
+          "properties": {
+            "image_directory": { "type": ["string", "null"] },
+            "video_directory": { "type": ["string", "null"] },
+            "region_action": { "enum": ["annotate", "save", "copy", "ask"] },
+            "show_cursor": { "type": "boolean" },
+            "delay": { "enum": [0, 3, 5, 10] },
+            "video_fps": { "enum": [30, 60] },
+            "video_format": { "enum": ["mkv", "mp4"] },
+            "system_audio": { "type": "boolean" },
+            "microphone": { "enum": ["auto", "on", "off"] }
+          }
+        }
+      }
+    }
   }
 }

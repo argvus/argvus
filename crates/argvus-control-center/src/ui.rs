@@ -108,6 +108,7 @@ fn draw_route(app: &mut App, frame: &mut Frame, content: Rect) {
       .draw_in(frame, app.lang, &app.theme, content),
     Route::Config => app.config.draw_in(frame, content),
     Route::Launcher => app.launcher.draw_in(frame, app.lang, &app.theme, content),
+    Route::Capture => app.capture.draw_in(frame, app.lang, &app.theme, content),
     Route::Accessibility | Route::AssistiveTools => {
       let page = if app.route == Route::Accessibility {
         crate::assistive::Page::Accessibility
