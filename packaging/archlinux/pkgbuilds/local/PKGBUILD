@@ -116,6 +116,7 @@ optdepends=(
 	'openssh: ARGVUS SSH, SSH key management and custom themes over SSH'
     'argvus-connect: Google Drive on the Linux desktop through FUSE' 
     'argvus-wellness: reminders for eye breaks, water and movement'
+    'argvus-viewer: image and PDF viewer'
     'cups: Printers page of the Control Center and printing'
     'cups-filters: driverless and network printing'
     'ipp-usb: USB printers without a driver'

@@ -16,6 +16,7 @@ const GLYPHS: &[(&[&str], &str)] = &[
   ),
   (&["backup", "timeshift"], icons::RESTORE),
   (&["argvus.wellness", "argvus-wellness"], icons::HEART_PULSE),
+  (&["argvus.viewer", "argvus-viewer"], icons::IMAGE),
   (
     &[
       "argvus-du",
@@ -306,6 +307,7 @@ mod tests {
       ("brave-desktop", icons::SHIELD),
       ("org.argvus.Connect", icons::SHARE),
       ("org.argvus.Wellness", icons::HEART_PULSE),
+      ("org.argvus.Viewer", icons::IMAGE),
       ("sublime-text", icons::CODE),
       ("org.gnome.Nautilus", icons::FOLDER_OUTLINE),
       ("argvus-ai-cursor", icons::ROBOT),

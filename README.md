@@ -210,6 +210,7 @@ sudo pacman -S blueman starship kooha nwg-look
 | argvus-portal | [argvus/argvus-portal](https://github.com/argvus/argvus-portal) |
 | argvus-power | [argvus/argvus-power](https://github.com/argvus/argvus-power) |
 | argvus-session | [argvus/argvus-session](https://github.com/argvus/argvus-session) |
+| argvus-viewer | [argvus/argvus-viewer](https://github.com/argvus/argvus-viewer) |
 | argvus-wallpapers | [argvus/argvus-wallpapers](https://github.com/argvus/argvus-wallpapers) |
 | argvus-theme-*, for example | [argvus/argvus-theme-dracula](https://github.com/argvus/argvus-theme-dracula) |
 

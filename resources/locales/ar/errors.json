@@ -5,5 +5,6 @@
   "connect_not_installed": "ARGVUS Connect غير مثبّت. ثبّته باستخدام: sudo pacman -S argvus-connect",
   "todo_not_installed": "ARGVUS TODO غير مثبّت. ثبّته باستخدام: sudo pacman -S argvus-todo",
   "wellness_not_installed": "ARGVUS Wellness غير مثبّت. ثبّته باستخدام: sudo pacman -S argvus-wellness",
+  "viewer_not_installed": "ARGVUS Viewer غير مثبّت. ثبّته باستخدام: sudo pacman -S argvus-viewer",
   "backup_not_installed": "ARGVUS Backup غير مثبّت. ثبّته باستخدام: sudo pacman -S argvus-backup"
 }

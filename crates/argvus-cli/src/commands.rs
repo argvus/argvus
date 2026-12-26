@@ -80,6 +80,7 @@ private_commands! {
   Todo => "todo" => "todo",
   Backup => "backup" => "backup",
   Wellness => "wellness" => "wellness",
+  Viewer => "viewer" => "viewer",
   DiskUsageAnalyzer => "du" => "argvus-du",
   TaskbarActions => "taskbar-actions" => "taskbar-actions",
   Git => "git" => "git",
@@ -176,6 +177,14 @@ mod tests {
     assert_eq!(command, Some(PrivateCommand::Wellness));
     // The PATH fallback adds the `argvus-` prefix: /usr/bin/argvus-wellness.
     assert_eq!(PrivateCommand::Wellness.executable_name(), "wellness");
+  }
+
+  #[test]
+  fn viewer_resolves_to_the_independent_argvus_viewer_executable() {
+    let command = PrivateCommand::from_subcommand("viewer");
+    assert_eq!(command, Some(PrivateCommand::Viewer));
+    // The PATH fallback adds the `argvus-` prefix: /usr/bin/argvus-viewer.
+    assert_eq!(PrivateCommand::Viewer.executable_name(), "viewer");
   }
 
   #[test]

@@ -428,6 +428,11 @@ pub const CATALOG: &[CategorySpec] = &[
   CategorySpec {
     category: Category::ImageViewer,
     apps: &[
+      known(
+        "argvus-viewer",
+        "ARGVUS Viewer",
+        "org.argvus.Viewer.desktop",
+      ),
       known("imv", "Imv", "imv.desktop"),
       known("ristretto", "Ristretto", "org.xfce.ristretto.desktop"),
       known("sxiv", "Sxiv", "sxiv.desktop"),
@@ -443,6 +448,11 @@ pub const CATALOG: &[CategorySpec] = &[
   CategorySpec {
     category: Category::PdfViewer,
     apps: &[
+      known(
+        "argvus-viewer",
+        "ARGVUS Viewer",
+        "org.argvus.Viewer.desktop",
+      ),
       known("zathura", "Zathura", "org.pwmt.zathura.desktop"),
       known("evince", "Evince", "org.gnome.Evince.desktop"),
       known("okular", "Okular", "org.kde.okular.desktop"),
