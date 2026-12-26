@@ -405,6 +405,7 @@ pub(super) fn validate_taskbar(document: &ConfigDocument) -> ConfigResult<()> {
     "audio_input",
     "audio_output",
     "keep_awake",
+    "wellness",
   ] {
     if let Some(enabled) = document.get(&format!("/taskbar/icons/{module}_enabled"))
       && !enabled.is_boolean()

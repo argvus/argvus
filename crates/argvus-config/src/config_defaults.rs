@@ -271,6 +271,9 @@ fn default_taskbar(document: &mut ConfigDocument) {
     .entry("mode_enabled")
     .or_insert_with(|| Value::Bool(false));
   icons
+    .entry("wellness_enabled")
+    .or_insert_with(|| Value::Bool(false));
+  icons
     .entry("launcher_enabled")
     .or_insert_with(|| Value::Bool(false));
   icons

@@ -108,6 +108,10 @@ fn defaults_report_nested_values_that_are_not_objects() {
     document.get("/taskbar/icons/mode_enabled"),
     Some(&Value::Bool(false))
   );
+  assert_eq!(
+    document.get("/taskbar/icons/wellness_enabled"),
+    Some(&Value::Bool(false))
+  );
   let mut enabled = ConfigDocument::default();
   enabled
     .set("/taskbar/icons/mode_enabled", Value::Bool(true))

@@ -291,6 +291,7 @@ fn taskbar_module_icon(module: TaskbarModule) -> &'static str {
     TaskbarModule::ScreenReader => icons::INFO,
     TaskbarModule::SpeechRecognition => icons::MICROPHONE,
     TaskbarModule::PasswordGenerator => icons::KEY,
+    TaskbarModule::Wellness => icons::HEART_PULSE,
   }
 }
 
@@ -879,6 +880,7 @@ impl AppearanceApp {
         }
         TaskbarModule::Battery => self.state.taskbar_modules.battery_available,
         TaskbarModule::Bluetooth => self.state.taskbar_modules.bluetooth_available,
+        TaskbarModule::Wellness => Application::Wellness.is_available(),
         _ => true,
       })
       .map(|module| {

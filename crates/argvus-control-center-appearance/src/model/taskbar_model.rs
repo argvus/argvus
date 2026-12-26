@@ -78,10 +78,12 @@ pub enum TaskbarModule {
   AudioInput,
   AudioOutput,
   KeepAwake,
+  /// ARGVUS Wellness, an independent package: listed only when it is installed.
+  Wellness,
 }
 
 impl TaskbarModule {
-  pub const ALL: [Self; 29] = [
+  pub const ALL: [Self; 30] = [
     Self::AudioPlayer,
     Self::WindowMode,
     Self::Focus,
@@ -111,6 +113,7 @@ impl TaskbarModule {
     Self::AudioInput,
     Self::AudioOutput,
     Self::KeepAwake,
+    Self::Wellness,
   ];
 
   /// Returns the stable config-pointer identifier under `taskbar.icons`.
@@ -145,6 +148,7 @@ impl TaskbarModule {
       Self::AudioInput => "audio_input",
       Self::AudioOutput => "audio_output",
       Self::KeepAwake => "keep_awake",
+      Self::Wellness => "wellness",
     }
   }
 
@@ -180,6 +184,7 @@ impl TaskbarModule {
       Self::AudioInput => "control_center.taskbar_audio_input",
       Self::AudioOutput => "control_center.taskbar_audio_output",
       Self::KeepAwake => "control_center.keep_awake",
+      Self::Wellness => "control_center.taskbar_wellness",
     }
   }
 }
@@ -218,6 +223,7 @@ pub struct TaskbarModules {
   pub audio_input: bool,
   pub audio_output: bool,
   pub keep_awake: bool,
+  pub wellness: bool,
 }
 
 impl Default for TaskbarModules {
@@ -254,6 +260,7 @@ impl Default for TaskbarModules {
       audio_input: true,
       audio_output: true,
       keep_awake: true,
+      wellness: false,
     }
   }
 }
@@ -290,6 +297,7 @@ impl TaskbarModules {
       TaskbarModule::AudioInput => self.audio_input,
       TaskbarModule::AudioOutput => self.audio_output,
       TaskbarModule::KeepAwake => self.keep_awake,
+      TaskbarModule::Wellness => self.wellness,
     }
   }
 
@@ -324,6 +332,7 @@ impl TaskbarModules {
       TaskbarModule::AudioInput => self.audio_input = enabled,
       TaskbarModule::AudioOutput => self.audio_output = enabled,
       TaskbarModule::KeepAwake => self.keep_awake = enabled,
+      TaskbarModule::Wellness => self.wellness = enabled,
     }
   }
 }

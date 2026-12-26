@@ -264,6 +264,7 @@
             "audio_input_enabled": { "type": "boolean" },
             "audio_output_enabled": { "type": "boolean" },
             "keep_awake_enabled": { "type": "boolean" },
+            "wellness_enabled": { "type": "boolean" },
             "utilities": {
               "type": "object",
               "properties": {

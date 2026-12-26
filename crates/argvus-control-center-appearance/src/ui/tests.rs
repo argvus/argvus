@@ -125,6 +125,7 @@ fn home_has_categories_and_spacing_is_nested() {
       } else {
         2
       }
+      - usize::from(!crate::model::Application::Wellness.is_available())
   );
   assert_eq!(app(AppearancePage::TaskbarWorkspaces).rows().len(), 2);
   assert_eq!(app(AppearancePage::TaskbarDate).rows().len(), 1);
@@ -530,6 +531,7 @@ fn taskbar_hardware_options_follow_detected_devices() {
           } else {
             2
           }
+          - usize::from(!crate::model::Application::Wellness.is_available())
           + usize::from(battery)
           + usize::from(bluetooth)
       );
