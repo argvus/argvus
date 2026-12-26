@@ -70,6 +70,7 @@
   "keybindings.action.lock": "Hệ thống khóa",
   "keybindings.action.exit": "Hệ thống thoát hiểm",
   "keybindings.action.reload": "Tải lại Hyprland",
+  "keybindings.action.screenshot_history": "Mở lịch sử chụp",
   "keybindings.action.screenshot_region": "Chụp vùng được chọn",
   "keybindings.action.ocr_region": "Trích xuất văn bản từ vùng chọn",
   "keybindings.action.dictation_toggle": "Nhận dạng giọng nói (Whisper)",

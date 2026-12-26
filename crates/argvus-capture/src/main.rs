@@ -21,7 +21,8 @@ use std::process::ExitCode;
 
 use argvus_capture_core::Result;
 
-use crate::cli::Invocation;
+use crate::cli::{Invocation, Options};
+use crate::keys::Mode;
 
 /// The status of an invalid command line.
 const USAGE_ERROR: u8 = 2;
@@ -60,5 +61,9 @@ fn run(invocation: Invocation) -> Result<()> {
     Invocation::Notify { video, path } => actions::notify_saved(&path, video),
     Invocation::RecordingFrame(region) => frame::run(region),
     Invocation::Pin(path) => pin::run(&path),
+    Invocation::AfterHistory => {
+      history::wait_until_closed();
+      session::interactive(Mode::Image, &Options::default())
+    }
   }
 }

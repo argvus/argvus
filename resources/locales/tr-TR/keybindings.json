@@ -70,6 +70,7 @@
   "keybindings.action.lock": "Kilit sistemi",
   "keybindings.action.exit": "Sistemden çıkış",
   "keybindings.action.reload": "Hyprland'ı yeniden yükle",
+  "keybindings.action.screenshot_history": "Yakalama geçmişini aç",
   "keybindings.action.screenshot_region": "Seçilen alanı yakala",
   "keybindings.action.ocr_region": "Bölgeden metin çıkar",
   "keybindings.action.dictation_toggle": "Konuşma tanıma (Whisper)",

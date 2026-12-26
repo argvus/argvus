@@ -1,7 +1,6 @@
 //! What happens to an image after it is captured, and the notifications.
 
 use std::io::Write;
-use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
@@ -86,6 +85,15 @@ pub fn pin(path: &Path) -> Result<()> {
   spawn_detached(own_command()?.arg("--pin").arg(path), "argvus capture")
 }
 
+/// Starts a new capture that waits for the history to close first.
+///
+/// # Errors
+///
+/// Returns an error when this program cannot be started again.
+pub fn capture_after_history() -> Result<()> {
+  spawn_detached(own_command()?.arg("--after-history"), "argvus capture")
+}
+
 /// Recognizes the text of an image and shows it, or prints it.
 ///
 /// # Errors
@@ -144,14 +152,7 @@ pub fn own_command() -> Result<Command> {
 }
 
 fn spawn_detached(command: &mut Command, name: &str) -> Result<()> {
-  command
-    .stdin(Stdio::null())
-    .stdout(Stdio::null())
-    .stderr(Stdio::null())
-    // Its own group, so CTRL+C in a terminal only ends the capture command.
-    .process_group(0)
-    .spawn()
-    .map(|_| ())
+  desktop::spawn_detached(command)
     .map_err(|error| CaptureError::Invalid(format!("{name}: {error}")))
 }
 

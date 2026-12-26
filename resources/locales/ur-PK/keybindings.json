@@ -70,6 +70,7 @@
   "keybindings.action.lock": "لاک سسٹم",
   "keybindings.action.exit": "ایگزٹ سسٹم",
   "keybindings.action.reload": "Hyprland کو دوبارہ لوڈ کریں۔",
+  "keybindings.action.screenshot_history": "کیپچر کی سرگزشت کھولیں",
   "keybindings.action.screenshot_region": "منتخب علاقے پر قبضہ کریں۔",
   "keybindings.action.ocr_region": "علاقے سے متن نکالیں",
   "keybindings.action.dictation_toggle": "گفتار کی شناخت (Whisper)",

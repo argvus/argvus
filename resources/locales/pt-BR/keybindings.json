@@ -70,6 +70,7 @@
   "keybindings.action.lock": "Bloquear sistema",
   "keybindings.action.exit": "Sair do sistema",
   "keybindings.action.reload": "Recarregar Hyprland",
+  "keybindings.action.screenshot_history": "Abrir histórico de capturas",
   "keybindings.action.screenshot_region": "Capturar área selecionada",
   "keybindings.action.ocr_region": "Extrair texto de uma região",
   "keybindings.action.dictation_toggle": "Reconhecimento de fala (Whisper)",

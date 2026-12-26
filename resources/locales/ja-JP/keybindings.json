@@ -70,6 +70,7 @@
   "keybindings.action.lock": "ロックシステム",
   "keybindings.action.exit": "出口システム",
   "keybindings.action.reload": "ハイプラランドをリロードする",
+  "keybindings.action.screenshot_history": "キャプチャの履歴を開く",
   "keybindings.action.screenshot_region": "選択範囲をキャプチャする",
   "keybindings.action.ocr_region": "範囲からテキストを抽出",
   "keybindings.action.dictation_toggle": "音声認識 (Whisper)",

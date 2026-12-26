@@ -70,6 +70,7 @@
   "keybindings.action.lock": "锁系统",
   "keybindings.action.exit": "退出系统",
   "keybindings.action.reload": "重新装填海普兰德",
+  "keybindings.action.screenshot_history": "打开捕获历史",
   "keybindings.action.screenshot_region": "捕获选定区域",
   "keybindings.action.ocr_region": "从区域提取文本",
   "keybindings.action.dictation_toggle": "语音识别 (Whisper)",

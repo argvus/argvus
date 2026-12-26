@@ -70,6 +70,7 @@
   "keybindings.action.lock": "Sistem kunci",
   "keybindings.action.exit": "Keluar dari sistem",
   "keybindings.action.reload": "Muat ulang Hyprland",
+  "keybindings.action.screenshot_history": "Buka riwayat tangkapan",
   "keybindings.action.screenshot_region": "Tangkap area yang dipilih",
   "keybindings.action.ocr_region": "Ekstrak teks dari area",
   "keybindings.action.dictation_toggle": "Pengenalan suara (Whisper)",

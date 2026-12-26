@@ -70,6 +70,7 @@
   "keybindings.action.lock": "লক সিস্টেম",
   "keybindings.action.exit": "প্রস্থান ব্যবস্থা",
   "keybindings.action.reload": "হাইপ্রল্যান্ড পুনরায় লোড করুন",
+  "keybindings.action.screenshot_history": "ক্যাপচারের ইতিহাস খুলুন",
   "keybindings.action.screenshot_region": "নির্বাচিত এলাকা ক্যাপচার করুন",
   "keybindings.action.ocr_region": "অঞ্চল থেকে লেখা বের করুন",
   "keybindings.action.dictation_toggle": "কথা শনাক্তকরণ (Whisper)",

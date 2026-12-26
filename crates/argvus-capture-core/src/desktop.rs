@@ -1,9 +1,13 @@
 //! The desktop programs that receive a capture: clipboard, annotation,
 //! notifications and the default applications.
 
-use std::io::Write;
+use std::io::{self, Write};
+use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::thread;
+
+use argvus_projects_core::projects::{lua_string, shell_quote};
 
 use crate::{CaptureError, Result, output, run};
 
@@ -89,15 +93,58 @@ pub fn annotate_command(original: &Path, annotated: &Path) -> Command {
 ///
 /// Returns the error of `xdg-open`.
 pub fn open(path: &Path) -> Result<()> {
-  // The application may keep running for as long as the user wants.
-  Command::new("xdg-open")
-    .arg(path)
+  spawn_detached(Command::new("xdg-open").arg(path))
+    .map_err(|error| CaptureError::tool("xdg-open", error))
+}
+
+/// Like [`open`], for a floating window that stays open: Hyprland draws tiled
+/// windows below the floating ones, so the application floats as well.
+///
+/// # Errors
+///
+/// Returns the error of [`open`], which is used when Hyprland does not answer.
+pub fn open_in_front(path: &Path) -> Result<()> {
+  let Some(name) = path.to_str() else {
+    return open(path);
+  };
+  let command = format!("xdg-open {}", shell_quote(name));
+  let dispatch = format!(
+    "hl.dsp.exec_cmd({}, {{ float = true, center = true }})",
+    lua_string(&command)
+  );
+  // hyprctl also succeeds for a refused dispatch, which it only prints.
+  let started = run(
+    "hyprctl",
+    Command::new("hyprctl").args(["dispatch", &dispatch]),
+  )
+  .is_ok_and(|output| output.stdout.trim_ascii() == b"ok");
+  if started { Ok(()) } else { open(path) }
+}
+
+/// Starts a program that outlives this one, without its output. It gets a
+/// session of its own: a terminal that closes ends every program of its session.
+///
+/// # Errors
+///
+/// Returns the I/O error of starting the program.
+pub fn spawn_detached(command: &mut Command) -> io::Result<()> {
+  command
     .stdin(Stdio::null())
     .stdout(Stdio::null())
-    .stderr(Stdio::null())
-    .spawn()
-    .map(|_| ())
-    .map_err(|error| CaptureError::tool("xdg-open", error))
+    .stderr(Stdio::null());
+  // SAFETY: setsid is async-signal-safe and runs in the child before exec.
+  unsafe {
+    command.pre_exec(|| {
+      if libc::setsid() < 0 {
+        return Err(io::Error::last_os_error());
+      }
+      Ok(())
+    });
+  }
+  let mut child = command.spawn()?;
+  // Collects the exit status, so no zombie stays while this program runs.
+  thread::spawn(move || child.wait());
+  Ok(())
 }
 
 /// Moves a file to the trash. It is never deleted for good.
@@ -161,6 +208,23 @@ mod tests {
       second,
       directory.path().join("Screenshot 1 - annotated (2).png")
     );
+  }
+
+  #[test]
+  fn a_detached_program_leaves_the_session_of_the_terminal() {
+    let directory = tempfile::tempdir().unwrap();
+    let report = directory.path().join("report");
+    // Written under another name first, so a half-written file is never read.
+    let script = r#"cut -d ' ' -f 1,6 "/proc/$$/stat" > "$0.part" && mv "$0.part" "$0""#;
+    spawn_detached(Command::new("sh").args(["-c", script]).arg(&report)).unwrap();
+    let ids = (0..500)
+      .find_map(|_| {
+        thread::sleep(std::time::Duration::from_millis(10));
+        std::fs::read_to_string(&report).ok()
+      })
+      .expect("the program ran");
+    let (process, session) = ids.trim().split_once(' ').unwrap();
+    assert_eq!(process, session);
   }
 
   #[test]

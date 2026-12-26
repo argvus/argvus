@@ -35,6 +35,7 @@
   "resize_right": "right",
   "resize_up": "up",
   "screenshot_fullscreen": "SUPER + SHIFT + Print",
+  "screenshot_history": "SHIFT + Print",
   "screenshot_region": "Print",
   "screenshot_window": "SUPER + Print",
   "session_brightness_down": "XF86MonBrightnessDown",

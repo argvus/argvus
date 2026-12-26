@@ -40,6 +40,8 @@ pub enum Invocation {
   },
   RecordingFrame(Rect),
   Pin(PathBuf),
+  /// The overlay, once the history has left the screen.
+  AfterHistory,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -83,6 +85,7 @@ pub fn parse(arguments: &[String]) -> Option<Invocation> {
     }),
     ["--recording-frame", area] => area.parse().ok().map(Invocation::RecordingFrame),
     ["--pin", path] => Some(Invocation::Pin(path.into())),
+    ["--after-history"] => Some(Invocation::AfterHistory),
     _ => None,
   }
 }

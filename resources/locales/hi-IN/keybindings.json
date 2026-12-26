@@ -70,6 +70,7 @@
   "keybindings.action.lock": "लॉक सिस्टम",
   "keybindings.action.exit": "निकास प्रणाली",
   "keybindings.action.reload": "हाइप्रलैंड को पुनः लोड करें",
+  "keybindings.action.screenshot_history": "कैप्चर इतिहास खोलें",
   "keybindings.action.screenshot_region": "चयनित क्षेत्र पर कब्जा करें",
   "keybindings.action.ocr_region": "क्षेत्र से पाठ निकालें",
   "keybindings.action.dictation_toggle": "वाक् पहचान (Whisper)",

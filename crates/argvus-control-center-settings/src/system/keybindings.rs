@@ -108,6 +108,7 @@ pub fn binding_description(lang: Lang, binding: &Binding) -> Option<String> {
       "Mover janela para a área de trabalho",
     ),
     "screenshot.region" => ("Capture selected area", "Capturar área selecionada"),
+    "screenshot.history" => ("Open capture history", "Abrir histórico de capturas"),
     "screenshot.window" => ("Capture focused window", "Capturar janela em foco"),
     "screenshot.fullscreen" => ("Capture entire screen", "Capturar tela inteira"),
     "record.toggle" => (

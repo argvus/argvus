@@ -233,6 +233,7 @@ version = "0.1.0"
 dependencies = [
  "argvus-config",
  "argvus-i18n-core",
+ "argvus-projects-core",
  "chrono",
  "image",
  "libc",

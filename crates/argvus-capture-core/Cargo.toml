@@ -12,6 +12,7 @@ description = "Screen capture, recording and text recognition of ARGVUS Capture,
 [dependencies]
 argvus-config.workspace = true
 argvus-i18n.workspace = true
+argvus-projects-core.workspace = true
 chrono.workspace = true
 image.workspace = true
 libc.workspace = true

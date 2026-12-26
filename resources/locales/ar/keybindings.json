@@ -70,6 +70,7 @@
   "keybindings.action.lock": "نظام القفل",
   "keybindings.action.exit": "نظام الخروج",
   "keybindings.action.reload": "إعادة تحميل هايبرلاند",
+  "keybindings.action.screenshot_history": "فتح سجل اللقطات",
   "keybindings.action.screenshot_region": "التقط المنطقة المحددة",
   "keybindings.action.ocr_region": "استخراج النص من منطقة",
   "keybindings.action.dictation_toggle": "التعرف على الكلام (Whisper)",

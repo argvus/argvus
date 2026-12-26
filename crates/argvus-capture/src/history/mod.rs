@@ -4,17 +4,33 @@
 mod gtk_view;
 mod tui;
 
+use std::path::Path;
+use std::thread;
+use std::time::{Duration, Instant};
+
 use argvus_capture_core::history::{self, Entry};
 use argvus_capture_core::output::Kind;
 use argvus_capture_core::settings::Settings;
 use argvus_capture_core::{CaptureError, Result, desktop};
 use argvus_config_core::ConfigStore;
+use argvus_single_instance::Target;
 
 use crate::actions;
 use crate::cli::Interface;
 use crate::text::tr;
 
 const TUI_CLASS: &str = "argvus-capture-tui";
+const GTK_NAMESPACE: &str = "argvus-capture-history";
+
+const SEARCH_KEY: &str = "/";
+/// Starts a new capture.
+const NEW_KEY: &str = "N";
+
+/// How long a new capture waits for the history to leave the screen.
+const CLOSE_LIMIT: Duration = Duration::from_secs(2);
+const CLOSE_POLL: Duration = Duration::from_millis(30);
+/// The closing animation still shows a window that Hyprland no longer lists.
+const CLOSE_ANIMATION: Duration = Duration::from_millis(300);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Operation {
@@ -46,40 +62,142 @@ fn operation_for(character: char) -> Option<Operation> {
     .map(|(_, operation, ..)| *operation)
 }
 
-/// The key hints for the selected entry.
-fn hints(entry: Option<&Entry>) -> Vec<(&'static str, &'static str)> {
+/// Which files the list shows.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum Filter {
+  #[default]
+  All,
+  Images,
+  Videos,
+}
+
+/// The key, the filter and its label.
+const FILTERS: [(&str, Filter, &str); 3] = [
+  ("1", Filter::All, "history.filter_all"),
+  ("2", Filter::Images, "history.filter_images"),
+  ("3", Filter::Videos, "history.filter_videos"),
+];
+
+impl Filter {
+  fn from_key(character: char) -> Option<Self> {
+    let mut buffer = [0; 4];
+    let typed = &*character.encode_utf8(&mut buffer);
+    FILTERS
+      .iter()
+      .find(|(key, ..)| *key == typed)
+      .map(|(_, filter, _)| *filter)
+  }
+
+  fn includes(self, entry: &Entry) -> bool {
+    match self {
+      Self::All => true,
+      Self::Images => entry.kind == Kind::Image,
+      Self::Videos => entry.kind == Kind::Video,
+    }
+  }
+}
+
+/// What the interface does after an operation.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum After {
+  Stay,
+  /// An application opens the file. An interface that would cover it closes.
+  Opened,
+  Close,
+}
+
+/// The key hints while an entry of `kind`, or none, is selected.
+fn hints(kind: Option<Kind>) -> Vec<(&'static str, &'static str)> {
   let mut hints = vec![("↑ ↓", "")];
-  if let Some(entry) = entry {
+  if let Some(kind) = kind {
     hints.extend(
       OPERATIONS
         .iter()
-        .filter(|(_, _, _, images_only)| !images_only || entry.kind == Kind::Image)
+        .filter(|(_, _, _, images_only)| !images_only || kind == Kind::Image)
         .map(|(key, _, label, _)| (*key, tr(label))),
     );
   }
+  hints.push((SEARCH_KEY, tr("history.search")));
+  hints.push((NEW_KEY, tr("history.new")));
   hints.push(("Esc", tr("back")));
   hints
 }
 
+/// Opens a file or a folder in its default application.
+type Opener = fn(&Path) -> Result<()>;
+
 /// The entries and the selection, which stays on the same file after a change.
 struct History {
   settings: Settings,
+  opener: Opener,
+  /// Every capture, also the ones hidden by the filter and the search.
+  all: Vec<Entry>,
+  /// The entries shown.
   entries: Vec<Entry>,
   selected: usize,
+  filter: Filter,
+  query: String,
   /// The result of the last operation.
   status: String,
 }
 
 impl History {
-  fn load() -> Result<Self> {
+  fn load(opener: Opener) -> Result<Self> {
     let settings = Settings::load();
-    let entries = history::list(&settings)?;
-    Ok(Self {
+    let all = history::list(&settings)?;
+    Ok(Self::new(settings, all, opener))
+  }
+
+  fn new(settings: Settings, all: Vec<Entry>, opener: Opener) -> Self {
+    Self {
       settings,
-      entries,
+      opener,
+      entries: all.clone(),
+      all,
       selected: 0,
+      filter: Filter::default(),
+      query: String::new(),
       status: String::new(),
-    })
+    }
+  }
+
+  fn set_filter(&mut self, filter: Filter) {
+    self.filter = filter;
+    self.status.clear();
+    self.refresh();
+  }
+
+  fn set_query(&mut self, query: &str) {
+    query.clone_into(&mut self.query);
+    self.status.clear();
+    self.refresh();
+  }
+
+  /// Shows the entries of the filter whose name or date has every word of the
+  /// search.
+  fn refresh(&mut self) {
+    let selected = self.current().map(|entry| entry.path.clone());
+    let query = self.query.to_lowercase();
+    let is_shown = |entry: &&Entry| {
+      let date = entry.date();
+      // Without the time, whose digits would match nearly every number.
+      let day = date.split(' ').next().unwrap_or_default();
+      let text = format!("{} {day}", entry.name()).to_lowercase();
+      self.filter.includes(entry) && query.split_whitespace().all(|word| text.contains(word))
+    };
+    self.entries = self.all.iter().filter(is_shown).cloned().collect();
+    self.selected = selected
+      .and_then(|path| self.entries.iter().position(|entry| entry.path == path))
+      .unwrap_or_else(|| self.selected.min(self.entries.len().saturating_sub(1)));
+  }
+
+  /// Why the list is empty.
+  fn empty_message(&self) -> &'static str {
+    if self.all.is_empty() {
+      tr("history.empty")
+    } else {
+      tr("history.no_match")
+    }
   }
 
   fn current(&self) -> Option<&Entry> {
@@ -93,26 +211,26 @@ impl History {
   }
 
   /// Runs an operation other than [`Operation::Trash`], which needs a
-  /// confirmation first. Returns whether the window should close.
-  fn run(&mut self, operation: Operation) -> bool {
+  /// confirmation first.
+  fn run(&mut self, operation: Operation) -> After {
     let Some(entry) = self.current().cloned() else {
-      return false;
+      return After::Stay;
     };
     let is_image = entry.kind == Kind::Image;
-    let (result, closes) = match operation {
-      Operation::Open => (desktop::open(&entry.path), true),
+    let (result, after) = match operation {
+      Operation::Open => ((self.opener)(&entry.path), After::Opened),
       Operation::Folder => (
-        desktop::open(entry.path.parent().unwrap_or(&entry.path)),
-        true,
+        (self.opener)(entry.path.parent().unwrap_or(&entry.path)),
+        After::Opened,
       ),
-      Operation::Copy if is_image => (copy_image(&entry), false),
-      Operation::Annotate if is_image => (actions::annotate(&entry.path), true),
-      Operation::Pin if is_image => (actions::pin(&entry.path), true),
+      Operation::Copy if is_image => (copy_image(&entry), After::Stay),
+      Operation::Annotate if is_image => (actions::annotate(&entry.path), After::Close),
+      Operation::Pin if is_image => (actions::pin(&entry.path), After::Close),
       Operation::Copy | Operation::Annotate | Operation::Pin => {
         self.status = tr("history.images_only").to_owned();
-        return false;
+        return After::Stay;
       }
-      Operation::Trash => return false,
+      Operation::Trash => return After::Stay,
     };
     match result {
       Ok(()) => {
@@ -121,11 +239,22 @@ impl History {
         } else {
           String::new()
         };
-        closes
+        after
       }
       Err(error) => {
         self.status = error.to_string();
-        false
+        After::Stay
+      }
+    }
+  }
+
+  /// Starts a new capture, which waits until the history is gone.
+  fn start_capture(&mut self) -> After {
+    match actions::capture_after_history() {
+      Ok(()) => After::Close,
+      Err(error) => {
+        self.status = error.to_string();
+        After::Stay
       }
     }
   }
@@ -137,8 +266,8 @@ impl History {
     };
     self.status = match desktop::move_to_trash(&path) {
       Ok(()) => {
-        self.entries.remove(self.selected);
-        self.selected = self.selected.min(self.entries.len().saturating_sub(1));
+        self.all.retain(|entry| entry.path != path);
+        self.refresh();
         tr("history.trashed").to_owned()
       }
       Err(error) => error.to_string(),
@@ -147,14 +276,26 @@ impl History {
 
   /// Reads the folders again and keeps the selected file.
   fn reload(&mut self) {
-    let selected = self.current().map(|entry| entry.path.clone());
     if let Ok(entries) = history::list(&self.settings) {
-      self.entries = entries;
-      self.selected = selected
-        .and_then(|path| self.entries.iter().position(|entry| entry.path == path))
-        .unwrap_or_else(|| self.selected.min(self.entries.len().saturating_sub(1)));
+      self.all = entries;
+      self.refresh();
     }
   }
+}
+
+/// Waits until neither interface of the history is on the screen, so that a
+/// capture does not show it.
+pub fn wait_until_closed() {
+  let started = Instant::now();
+  let is_open = || {
+    [Target::Class(TUI_CLASS), Target::Namespace(GTK_NAMESPACE)]
+      .into_iter()
+      .any(|target| argvus_single_instance::find_address(target).is_some())
+  };
+  while is_open() && started.elapsed() < CLOSE_LIMIT {
+    thread::sleep(CLOSE_POLL);
+  }
+  thread::sleep(CLOSE_ANIMATION);
 }
 
 fn copy_image(entry: &Entry) -> Result<()> {
@@ -224,12 +365,61 @@ mod tests {
   }
 
   fn history(entries: Vec<Entry>) -> History {
-    History {
-      settings: Settings::default(),
-      entries,
-      selected: 0,
-      status: String::new(),
-    }
+    History::new(Settings::default(), entries, |_| Ok(()))
+  }
+
+  fn names(history: &History) -> Vec<String> {
+    history.entries.iter().map(Entry::name).collect()
+  }
+
+  #[test]
+  fn the_filter_and_the_search_work_together_and_keep_the_selected_file() {
+    let mut history = history(vec![
+      entry("Shot Beach.png", Kind::Image),
+      entry("Clip Beach.mkv", Kind::Video),
+      entry("Shot City.png", Kind::Image),
+    ]);
+    history.select(2);
+    history.set_filter(Filter::Images);
+    assert_eq!(names(&history), ["Shot Beach.png", "Shot City.png"]);
+    assert_eq!(history.current().unwrap().name(), "Shot City.png");
+    history.set_query("beach SHOT");
+    assert_eq!(names(&history), ["Shot Beach.png"]);
+    assert_eq!(history.selected, 0);
+    history.set_filter(Filter::Videos);
+    assert!(history.current().is_none());
+    assert_eq!(history.empty_message(), tr("history.no_match"));
+    history.set_query("");
+    assert_eq!(names(&history), ["Clip Beach.mkv"]);
+    // The date is searched too.
+    let date = history.entries[0].date();
+    let (day, time) = date.split_once(' ').unwrap();
+    history.set_query(day);
+    assert_eq!(history.entries.len(), 1);
+    history.set_query(time);
+    assert!(history.entries.is_empty());
+  }
+
+  #[test]
+  fn opening_a_file_or_its_folder_uses_the_opener() {
+    let mut history = history(vec![entry("a.mkv", Kind::Video)]);
+    assert_eq!(history.run(Operation::Open), After::Opened);
+    history.opener = |path| Err(CaptureError::Invalid(path.display().to_string()));
+    assert_eq!(history.run(Operation::Folder), After::Stay);
+    assert_eq!(history.status, "/nonexistent");
+  }
+
+  #[test]
+  fn every_key_has_one_meaning() {
+    let mut keys: Vec<&str> = OPERATIONS.iter().map(|(key, ..)| *key).collect();
+    keys.extend(FILTERS.iter().map(|(key, ..)| *key));
+    keys.extend([SEARCH_KEY, NEW_KEY]);
+    let count = keys.len();
+    keys.sort_unstable();
+    keys.dedup();
+    assert_eq!(keys.len(), count);
+    assert_eq!(Filter::from_key('2'), Some(Filter::Images));
+    assert_eq!(Filter::from_key('4'), None);
   }
 
   #[test]
@@ -238,16 +428,19 @@ mod tests {
     assert_eq!(operation_for('F'), Some(Operation::Folder));
     assert_eq!(operation_for('x'), None);
     let keys = |kind| {
-      hints(Some(&entry("a", kind)))
+      hints(Some(kind))
         .iter()
         .map(|(key, _)| *key)
         .collect::<Vec<_>>()
     };
     assert_eq!(
       keys(Kind::Image),
-      ["↑ ↓", "Enter", "F", "C", "E", "P", "Del", "Esc"]
+      ["↑ ↓", "Enter", "F", "C", "E", "P", "Del", "/", "N", "Esc"]
     );
-    assert_eq!(keys(Kind::Video), ["↑ ↓", "Enter", "F", "Del", "Esc"]);
+    assert_eq!(
+      keys(Kind::Video),
+      ["↑ ↓", "Enter", "F", "Del", "/", "N", "Esc"]
+    );
   }
 
   #[test]
@@ -262,10 +455,10 @@ mod tests {
   #[test]
   fn image_operations_do_nothing_to_a_video_or_an_empty_list() {
     let mut videos = history(vec![entry("a", Kind::Video)]);
-    assert!(!videos.run(Operation::Annotate));
+    assert_eq!(videos.run(Operation::Annotate), After::Stay);
     assert_eq!(videos.status, tr("history.images_only"));
     let mut empty = history(vec![]);
-    assert!(!empty.run(Operation::Open));
+    assert_eq!(empty.run(Operation::Open), After::Stay);
     empty.trash();
     assert!(empty.status.is_empty());
   }
@@ -273,7 +466,7 @@ mod tests {
   #[test]
   fn a_failed_operation_is_reported_and_keeps_the_entry() {
     let mut history = history(vec![entry("missing.png", Kind::Image)]);
-    assert!(!history.run(Operation::Copy));
+    assert_eq!(history.run(Operation::Copy), After::Stay);
     assert!(!history.status.is_empty());
     history.trash();
     assert_eq!(history.entries.len(), 1);

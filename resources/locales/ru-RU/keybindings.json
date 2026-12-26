@@ -70,6 +70,7 @@
   "keybindings.action.lock": "Система блокировки",
   "keybindings.action.exit": "Система выхода",
   "keybindings.action.reload": "Перезагрузить Гипрландию",
+  "keybindings.action.screenshot_history": "Открыть историю снимков",
   "keybindings.action.screenshot_region": "Захватить выбранную область",
   "keybindings.action.ocr_region": "Извлечь текст из области",
   "keybindings.action.dictation_toggle": "Распознавание речи (Whisper)",
