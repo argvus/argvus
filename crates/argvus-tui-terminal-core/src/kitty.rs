@@ -41,10 +41,23 @@ pub fn control_center_policy(opacity: &str) -> String {
   )
 }
 
-/// Only the dedicated Control Center window bypasses Kitty's process-close
-/// confirmation. Other applications may reuse its font/opacity profile.
+/// ARGVUS applications whose windows close without Kitty's running-process
+/// confirmation, as closing them loses no work. The class decides, not the
+/// profile: a Git TUI shares the Control Center profile and must still ask.
+/// `tui-app` windows need no entry because their policy already disables it.
 pub fn close_override(class: &str) -> Option<&'static str> {
-  (class == "argvus-control-center").then_some("confirm_os_window_close=0")
+  matches!(
+    class,
+    "argvus-control-center"
+      | "argvus-password-generator"
+      | "argvus-system-monitor"
+      | "argvus-taskbar-mem"
+      | "argvus-taskbar-cpu"
+      | "cpu-temp-popup"
+      | "gpu-temp-popup"
+      | "argvus-game-snake"
+  )
+  .then_some("confirm_os_window_close=0")
 }
 
 /// Initial Kitty grid for app windows whose size is specified in cells.
@@ -220,17 +233,39 @@ mod tests {
   }
 
   #[test]
-  fn only_control_center_overrides_inherited_close_confirmation() {
-    assert_eq!(
-      close_override("argvus-control-center"),
-      Some("confirm_os_window_close=0")
-    );
+  fn argvus_applications_close_without_confirmation() {
+    for class in [
+      "argvus-control-center",
+      "argvus-password-generator",
+      "argvus-system-monitor",
+      "argvus-taskbar-mem",
+      "argvus-taskbar-cpu",
+      "cpu-temp-popup",
+      "gpu-temp-popup",
+      "argvus-game-snake",
+    ] {
+      assert_eq!(
+        close_override(class),
+        Some("confirm_os_window_close=0"),
+        "{class}"
+      );
+    }
+  }
+
+  #[test]
+  fn windows_that_may_hold_running_work_keep_the_close_confirmation() {
     for class in [
       "kitty",
-      "argvus-system-monitor",
+      "argvus-ai",
+      "argvus-git",
+      "argvus-ssh",
+      "argvus-keys",
+      "argvus-file-manager",
+      "argvus-du-picker",
+      "argvus-wallpaper-picker",
       "argvus-control-center-extra",
     ] {
-      assert_eq!(close_override(class), None);
+      assert_eq!(close_override(class), None, "{class}");
     }
   }
 
