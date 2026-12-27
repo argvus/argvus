@@ -344,6 +344,7 @@ pub const CATALOG: &[CategorySpec] = &[
     category: Category::FileManager,
     apps: &[
       tui("spf", "superfile"),
+      known("argvus-files", "ARGVUS Files", "org.argvus.Files.desktop"),
       tui("yazi", "Yazi"),
       tui("ranger", "Ranger"),
       tui("lf", "Lf"),

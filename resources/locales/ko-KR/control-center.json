@@ -1397,6 +1397,7 @@
   "control_center.about_app_weather": "현재 날씨와 예보.",
   "control_center.about_app_todo": "이 컴퓨터에 저장하는 프로젝트, 섹션, 작업.",
   "control_center.about_app_wellness": "눈 휴식, 물, 움직임을 위한 알림.",
+  "control_center.about_app_files": "폴더를 열고 파일을 관리합니다.",
   "control_center.about_app_viewer": "이미지와 PDF 문서를 봅니다.",
   "control_center.about_app_disk_usage": "대화형 디스크 사용량 분석.",
   "control_center.about_app_web_apps": "웹사이트를 데스크톱 앱으로 관리.",
