@@ -198,6 +198,7 @@ sudo pacman -S blueman starship kooha nwg-look
 | argvus-branding | [argvus/argvus-branding](https://github.com/argvus/argvus-branding) |
 | argvus-shell | [argvus/argvus-shell](https://github.com/argvus/argvus-shell) |
 | argvus-display | [argvus/argvus-display](https://github.com/argvus/argvus-display) |
+| argvus-files | [argvus/argvus-files](https://github.com/argvus/argvus-files) |
 | argvus-firewall | [argvus/argvus-firewall](https://github.com/argvus/argvus-firewall) |
 | argvus-fonts | [argvus/argvus-fonts](https://github.com/argvus/argvus-fonts) |
 | argvus-game-snake | [argvus/argvus-game-snake](https://github.com/argvus/argvus-game-snake) |

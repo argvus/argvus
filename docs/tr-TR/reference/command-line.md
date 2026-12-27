@@ -27,7 +27,7 @@ ARGVUS uygulamalarının çoğu tek pencere tutar. Yeniden başlatmak ikinci bir
 
 Hyprland dışında pencere bulunamaz; bu nedenle `$XDG_RUNTIME_DIR` içindeki `argvus-<name>.lock` kilit dosyası karar verir (ayarlı değilse `/tmp`).
 
-İstisnalar: `argvus ferret` birden fazla pencere açabilir. `argvus terminal`, `argvus spf` ve `argvus yazi` tek pencereyle sınırlı değildir. `argvus viewer` tek pencereyle sınırlı değildir; her başlatmada yeni bir pencere açılır.
+İstisnalar: `argvus ferret` birden fazla pencere açabilir. `argvus terminal`, `argvus spf` ve `argvus yazi` tek pencereyle sınırlı değildir. `argvus viewer` tek pencereyle sınırlı değildir; her başlatmada yeni bir pencere açılır. `argvus files` da her başlatmada yeni bir pencere açar.
 
 ## Alt komutlar
 
@@ -52,6 +52,7 @@ Hyprland dışında pencere bulunamaz; bu nedenle `$XDG_RUNTIME_DIR` içindeki `
 | `argvus backup` | Özel yürütülebilir dosya | ARGVUS Backup, restic tabanlı bir yedekleme aracı; GTK penceresi ve TUI ile, bağımsız `argvus-backup` paketinden, isteğe bağlı bir paket. Kurulu değilse komut durur ve nasıl kurulacağını gösterir (`sudo pacman -S argvus-backup`). Biçimler: `argvus backup [--gui\|--tui\|quick\|presets\|run\|snapshots\|restore\|status]`. Tüm bağımsız değişkenler değiştirilmeden iletilir. |
 | `argvus wellness` | Özel yürütülebilir dosya | ARGVUS Wellness, göz molaları, su içme ve hareket için hatırlatıcılar; GTK penceresi ve TUI ile, bağımsız `argvus-wellness` paketinden, isteğe bağlı bir paket. Kurulu değilse komut durur ve nasıl kurulacağını gösterir (`sudo pacman -S argvus-wellness`). Biçimler: `argvus wellness [--gui\|--tui\|status\|hydration\|break\|done\|snooze\|skip\|pause\|resume\|stats]`. Tüm bağımsız değişkenler değiştirilmeden iletilir. |
 | `argvus viewer` | Özel yürütülebilir dosya | ARGVUS Viewer, GTK penceresiyle resim ve PDF görüntüleyici; bağımsız `argvus-viewer` paketinden; bunu `argvus` bağımlılık olarak kurar. Kurulu değilse komut durur ve nasıl kurulacağını gösterir (`sudo pacman -S argvus-viewer`). Biçimler: `argvus viewer [--fullscreen] [--slideshow] [--page NUMBER] [PATH...]`. Tüm argümanlar değiştirilmeden iletilir. |
+| `argvus files` | Özel yürütülebilir dosya | ARGVUS Files, GTK 4 penceresiyle dosya yöneticisi; bağımsız `argvus-files` paketinden; bunu `argvus` bağımlılık olarak kurar. Kurulu değilse komut durur ve nasıl kurulacağını gösterir (`sudo pacman -S argvus-files`). Biçimler: `argvus files [--select] [--split] [PATH...]`. Tüm argümanlar değiştirilmeden iletilir. |
 | `argvus wallpapers [--gui\|--tui]` | Yönlendirici → GTK penceresi veya terminal galerisi | ARGVUS Wallpapers, duvar kağıdı galerisi. Bayrak olmadan Uygulama arayüzleri içinde ARGVUS Wallpapers için seçilen arayüzü açar (varsayılan olarak terminal galerisi); `--tui` terminal galerisini, `--gui` GTK penceresini yalnızca bu çalıştırma için açar. |
 | `argvus firewall` | Özel yürütülebilir dosya | ARGVUS Firewall, bu bilgisayarın güvenlik duvarı; GTK penceresi ve TUI ile `argvus-firewall` paketinden gelir. Komut verilmezse ARGVUS Firewall için seçilen arayüzü açar. Biçimler: `argvus firewall [--gui\|--tui]`, `on [--yes]`, `off`, `status [--json]`, `rules`, `apply FILE [--yes]`, `export`. |
 | `argvus control-center [page]` | Yardımcı (terminal uygulaması) | Kontrol Merkezini açar veya zaten açık olan pencereye odaklanır. |

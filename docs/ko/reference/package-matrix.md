@@ -27,6 +27,7 @@ description: ARGVUS 패키지 책임.
 | `argvus-backup` | 선택 사항입니다. ARGVUS Backup은 독립 프로젝트이며, `argvus backup`로 실행합니다. |
 | `argvus-wellness` | 선택 사항입니다. ARGVUS Wellness는 독립 프로젝트이며, `argvus wellness`로 실행합니다. |
 | `argvus-viewer` | `argvus`의 의존성입니다. ARGVUS Viewer는 독립 프로젝트이며, `argvus viewer`로 실행합니다. 이미지와 PDF 문서의 기본 뷰어입니다. |
+| `argvus-files` | `argvus`의 의존성입니다. ARGVUS Files는 독립 프로젝트이며, `argvus files`로 실행합니다. GTK 4 파일 관리자입니다. |
 
 ## 교체된 패키지
 

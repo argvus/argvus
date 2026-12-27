@@ -27,6 +27,7 @@ description: ARGVUS paketinin sorumlulukları.
 | `argvus-backup` | İsteğe bağlı. ARGVUS Backup bağımsız bir projedir; `argvus backup` onu başlatır. |
 | `argvus-wellness` | İsteğe bağlı. ARGVUS Wellness bağımsız bir projedir; `argvus wellness` onu başlatır. |
 | `argvus-viewer` | `argvus` bağımlılığı. ARGVUS Viewer bağımsız bir projedir; `argvus viewer` onu başlatır ve resim ile PDF belgeleri için varsayılan görüntüleyicidir. |
+| `argvus-files` | `argvus` bağımlılığı. ARGVUS Files bağımsız bir projedir; `argvus files` onu başlatır ve bir GTK 4 dosya yöneticisidir. |
 
 ## Değiştirilen paketler
 

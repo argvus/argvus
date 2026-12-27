@@ -24,7 +24,7 @@ description: argvusコマンド、そのサブコマンド、キー割り当て�
 - `argvus control-center` と `argvus game-snake`;
 - 独立パッケージ `argvus-connect`、`argvus-todo`、`argvus-backup`、`argvus-wellness`。それぞれのリポジトリで同じ規則を使います。
 
-`argvus viewer` はこの一覧に含まれません。呼び出すたびに新しいプロセスを起動し、新しいウィンドウを開きます。
+`argvus viewer` はこの一覧に含まれません。呼び出すたびに新しいプロセスを起動し、新しいウィンドウを開きます。`argvus files` も同様に、呼び出すたびに新しいウィンドウを開きます。
 
 Hyprland の外ではウィンドウを見つけられないため、`$XDG_RUNTIME_DIR` にあるロックファイル `argvus-<name>.lock`(未設定の場合は `/tmp`)が判断します。
 
@@ -54,6 +54,7 @@ Hyprland の外ではウィンドウを見つけられないため、`$XDG_RUNTI
 | `argvus backup` | プライベート実行可能ファイル | ARGVUS Backup（restic を利用したバックアップツール。GTK ウィンドウと TUI を備え、独立したオプションパッケージ`argvus-backup`に含まれます）。インストールされていない場合、コマンドは停止し、インストール方法を表示します（`sudo pacman -S argvus-backup`）。形式: `argvus backup [--gui\|--tui\|quick\|presets\|run\|snapshots\|restore\|status]`。すべての引数は変更されずに渡されます。 |
 | `argvus wellness` | プライベート実行可能ファイル | ARGVUS Wellness（目の休憩、水分補給、運動を知らせるリマインダー。GTK ウィンドウと TUI を備え、独立したオプションパッケージ`argvus-wellness`に含まれます）。インストールされていない場合、コマンドは停止し、インストール方法を表示します（`sudo pacman -S argvus-wellness`）。形式: `argvus wellness [--gui\|--tui\|status\|hydration\|break\|done\|snooze\|skip\|pause\|resume\|stats]`。すべての引数は変更されずに渡されます。 |
 | `argvus viewer` | プライベート実行可能ファイル | ARGVUS Viewer。GTK ウィンドウで画像と PDF を表示するビューアーで、独立したパッケージ `argvus-viewer` に含まれ、`argvus` が依存関係としてインストールします。インストールされていない場合、コマンドは停止し、インストール方法を表示します（`sudo pacman -S argvus-viewer`）。形式: `argvus viewer [--fullscreen] [--slideshow] [--page NUMBER] [PATH...]`。すべての引数はそのまま渡されます。 |
+| `argvus files` | プライベート実行可能ファイル | ARGVUS Files。GTK 4 ウィンドウを持つファイルマネージャーで、独立したパッケージ `argvus-files` に含まれ、`argvus` が依存関係としてインストールします。インストールされていない場合、コマンドは停止し、インストール方法を表示します（`sudo pacman -S argvus-files`）。形式：`argvus files [--select] [--split] [PATH...]`。すべての引数はそのまま渡されます。 |
 | `argvus wallpapers [--gui\|--tui]` | ディスパッチャー → GTK ウィンドウまたはターミナルギャラリー | ARGVUS Wallpapers、壁紙ギャラリー。フラグなしでは、アプリケーションのインターフェースで ARGVUS Wallpapers に選ばれたインターフェースを開きます（既定はターミナルギャラリー）。`--tui` はターミナルギャラリー、`--gui` は GTK ウィンドウを、その回のみ開きます。 |
 | `argvus firewall` | プライベート実行可能ファイル | ARGVUS Firewall。このコンピューターのファイアウォールで、GTK ウィンドウと TUI を備え、`argvus-firewall` パッケージから提供されます。コマンドを省略すると、ARGVUS Firewall に選択されたインターフェースを開きます。形式：`argvus firewall [--gui\|--tui]`、`on [--yes]`、`off`、`status [--json]`、`rules`、`apply FILE [--yes]`、`export`。 |
 | `argvus control-center [page]` | ヘルパー（ターミナルアプリケーション） | コントロールセンターを開くか、すでに開いているウィンドウにフォーカスします。 |

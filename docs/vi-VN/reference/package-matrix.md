@@ -27,6 +27,7 @@ description: Trách nhiệm của gói ARGVUS.
 | `argvus-backup` | Không bắt buộc. ARGVUS Backup là một dự án độc lập; `argvus backup` khởi chạy dự án này. |
 | `argvus-wellness` | Không bắt buộc. ARGVUS Wellness là một dự án độc lập; `argvus wellness` khởi chạy dự án này. |
 | `argvus-viewer` | Phụ thuộc của `argvus`. ARGVUS Viewer là một dự án độc lập; `argvus viewer` khởi chạy dự án này, và đây là trình xem mặc định cho hình ảnh và tài liệu PDF. |
+| `argvus-files` | Phụ thuộc của `argvus`. ARGVUS Files là một dự án độc lập; `argvus files` khởi chạy dự án này, và đây là trình quản lý tệp GTK 4. |
 
 ## Gói thay thế
 

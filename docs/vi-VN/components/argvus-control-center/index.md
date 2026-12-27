@@ -118,6 +118,8 @@ Cỡ chữ của thanh tác vụ được áp dụng ngay. Giá trị 13 giữ n
 
 Các ứng dụng mặc định chọn các chương trình đã cài đặt cho các vai trò như thiết bị đầu cuối, trình quản lý tệp, trình soạn thảo văn bản, trình chỉnh sửa thiết bị đầu cuối, trình duyệt, trình xem hình ảnh, trình xem PDF, trình phát video, trình phát âm thanh, công cụ lưu trữ và trình khởi chạy. Lựa chọn được ARGVUS lưu và có thể cập nhật các liên kết XDG tiêu chuẩn. Trình quản lý tệp TUI sử dụng trình chỉnh sửa thiết bị đầu cuối đã chọn khi mở tệp văn bản; trình soạn thảo văn bản đồ họa vẫn là mặc định cho các liên kết tệp trên máy tính để bàn. **ARGVUS Viewer** là trình xem hình ảnh và trình xem PDF mặc định. Ứng dụng được cài đặt cùng `argvus`. Các mặc định đã lưu trước đó được giữ nguyên; **Đặt lại mặc định** sẽ chọn ứng dụng này.
 
+**ARGVUS Files** là một lựa chọn trình quản lý tệp. Gói này được cài cùng `argvus`. Superfile (`spf`) vẫn là mặc định cho đến khi bạn chọn trình quản lý tệp khác; sau khi chọn ARGVUS Files, SUPER + Space sẽ mở ứng dụng này.
+
 ### Đoạn trích
 
 Đoạn mã là trang dành cho văn bản mà `argvus snippets` gõ bằng `SUPER + ALT + N`. Nó nằm trong **Công cụ & Chẩn đoán → Đoạn trích** (tìm kiếm `snippets` hoặc chạy `argvus control-center snippets`).

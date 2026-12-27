@@ -27,6 +27,7 @@ description: tanggung jawab paket ARGVUS.
 | `argvus-backup` | Opsional. ARGVUS Backup adalah proyek independen; `argvus backup` menjalankannya. |
 | `argvus-wellness` | Opsional. ARGVUS Wellness adalah proyek independen; `argvus wellness` menjalankannya. |
 | `argvus-viewer` | Dependensi dari `argvus`. ARGVUS Viewer adalah proyek independen; `argvus viewer` menjalankannya, dan aplikasi ini adalah penampil bawaan untuk gambar dan dokumen PDF. |
+| `argvus-files` | Dependensi dari `argvus`. ARGVUS Files adalah proyek independen; `argvus files` menjalankannya, dan ini adalah pengelola file GTK 4. |
 
 ## Paket yang diganti
 

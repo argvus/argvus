@@ -118,6 +118,8 @@ Ukuran font bilah tugas langsung diterapkan. Nilai 13 mempertahankan ukuran dasa
 
 Aplikasi default memilih program yang diinstal untuk peran seperti terminal, pengelola file, editor teks, editor terminal, browser, penampil gambar, penampil PDF, pemutar video, pemutar audio, alat arsip, dan peluncur. Pilihan disimpan oleh ARGVUS dan dapat memperbarui asosiasi XDG standar. Manajer file TUI menggunakan editor terminal yang dipilih saat membuka file teks; editor teks grafis tetap menjadi default untuk asosiasi file desktop. **ARGVUS Viewer** adalah penampil gambar dan penampil PDF bawaan. Aplikasi ini dipasang bersama `argvus`. Pilihan bawaan yang sudah disimpan sebelumnya tetap dipertahankan; **Kembalikan ke Bawaan** memilihnya.
 
+**ARGVUS Files** adalah pilihan pengelola file. Aplikasi ini dipasang bersama `argvus`. Superfile (`spf`) tetap menjadi default sampai Anda memilih pengelola file lain; setelah Anda memilih ARGVUS Files, SUPER + Space akan membukanya.
+
 ### Cuplikan
 
 Cuplikan adalah halaman untuk teks yang diketik `argvus snippets` dengan `SUPER + ALT + N`. Itu ada di **Alat & Diagnostik → Cuplikan** (cari `snippets` atau jalankan `argvus control-center snippets`).

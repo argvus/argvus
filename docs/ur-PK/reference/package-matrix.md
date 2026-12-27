@@ -27,6 +27,7 @@ description: ARGVUS پیکیج کی ذمہ داریاں۔
 | `argvus-backup` | اختیاری۔ ARGVUS Backup ایک آزاد منصوبہ ہے؛ `argvus backup` اسے شروع کرتا ہے۔ |
 | `argvus-wellness` | اختیاری۔ ARGVUS Wellness ایک آزاد منصوبہ ہے؛ `argvus wellness` اسے شروع کرتا ہے۔ |
 | `argvus-viewer` | `argvus` کا انحصار۔ ARGVUS Viewer ایک آزاد منصوبہ ہے؛ `argvus viewer` اسے شروع کرتا ہے، اور یہ امیجز اور PDF دستاویزات کا ڈیفالٹ ویور ہے۔ |
+| `argvus-files` | `argvus` کا انحصار۔ ARGVUS Files ایک آزاد منصوبہ ہے؛ `argvus files` اسے شروع کرتا ہے، اور یہ ایک GTK 4 فائل مینیجر ہے۔ |
 
 ## بدلے گئے پیکیجز
 

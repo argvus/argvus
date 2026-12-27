@@ -119,6 +119,8 @@ Taskbar font size applies immediately. Size 13 preserves the individual icon siz
 
 Default applications selects installed programs for roles such as terminal, file manager, text editor, terminal editor, browser, image viewer, PDF viewer, video player, audio player, archive tool and launcher. The selection is saved by ARGVUS and may update standard XDG associations. TUI file managers use the selected terminal editor when opening text files; graphical text editors remain the default for desktop file associations.
 
+**ARGVUS Files** is one of the file manager choices. It is installed with `argvus`. Superfile (`spf`) stays the default until you choose another file manager; after you choose ARGVUS Files, SUPER + Space opens it.
+
 **ARGVUS Viewer** is the default image viewer and PDF viewer. It is installed with `argvus`. Defaults you saved before are kept; **Reset Defaults** selects it.
 
 ### Snippets

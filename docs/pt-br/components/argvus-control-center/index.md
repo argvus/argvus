@@ -121,6 +121,8 @@ O tamanho da fonte da barra de tarefas é aplicado imediatamente. O valor 13 pre
 
 Aplicativos padrão seleciona programas instalados para funções como terminal, gerenciador de arquivos, editor de texto, editor do terminal, navegador, visualizador de imagens, visualizador de PDF, reprodutor de vídeo, reprodutor de áudio, ferramenta de arquivos compactados e launcher. A seleção é salva pelo ARGVUS e pode atualizar associações XDG padrão. Gerenciadores de arquivos TUI usam o editor do terminal selecionado ao abrir arquivos de texto; as associações de arquivos da área de trabalho continuam usando o editor gráfico.
 
+**ARGVUS Files** é uma opção de gerenciador de arquivos. Ele é instalado com o `argvus`. O Superfile (`spf`) continua como padrão até você escolher outro gerenciador de arquivos; depois de escolher o ARGVUS Files, SUPER + Space o abre.
+
 O **ARGVUS Viewer** é o visualizador de imagens e de PDF padrão. Ele é instalado com o `argvus`. Os padrões salvos antes são mantidos; **Restaurar padrões** o seleciona.
 
 ### Trechos

@@ -27,6 +27,7 @@ description: ARGVUS 包的职责。
 | `argvus-backup` | 可选的。ARGVUS Backup 是一个独立项目；`argvus backup` 用于启动它。 |
 | `argvus-wellness` | 可选的。ARGVUS Wellness 是一个独立项目；`argvus wellness` 用于启动它。 |
 | `argvus-viewer` | `argvus` 的依赖项。ARGVUS Viewer 是一个独立项目；`argvus viewer` 用于启动它，它是图像和 PDF 文档的默认查看器。 |
+| `argvus-files` | `argvus` 的依赖项。ARGVUS Files 是一个独立项目；`argvus files` 用于启动它，它是一个 GTK 4 文件管理器。 |
 
 ## 替换的软件包
 

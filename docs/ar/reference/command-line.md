@@ -25,7 +25,7 @@ description: أمر argvus وأوامره الفرعية والأعلام الم
 - `argvus control-center` و`argvus game-snake`؛
 - الحزم المستقلة `argvus-connect` و`argvus-todo` و`argvus-backup` و`argvus-wellness`، التي تطبق القاعدة نفسها في مستودعاتها.
 
-`argvus viewer` ليس في هذه القائمة: كل استدعاء يبدأ عملية جديدة ويفتح نافذة جديدة.
+`argvus viewer` ليس في هذه القائمة: كل استدعاء يبدأ عملية جديدة ويفتح نافذة جديدة. `argvus files` يفتح هو أيضاً نافذة جديدة في كل مرة يبدأ فيها.
 
 خارج Hyprland لا يمكن العثور على نافذة، لذلك يحسم ملف القفل `argvus-<name>.lock` في `$XDG_RUNTIME_DIR` (أو `/tmp` إذا لم يكن مضبوطاً) الأمر.
 
@@ -54,6 +54,7 @@ description: أمر argvus وأوامره الفرعية والأعلام الم
 | `argvus backup` | خاص قابل للتنفيذ | ARGVUS Backup، أداة نسخ احتياطي مبنية على restic مع نافذة GTK وواجهة TUI، من الحزمة المستقلة `argvus-backup`، وهي حزمة اختيارية. إذا لم تكن مثبتة، يتوقف الأمر ويعرض طريقة تثبيتها (`sudo pacman -S argvus-backup`). الصيغ: `argvus backup [--gui\|--tui\|quick\|presets\|run\|snapshots\|restore\|status]`. تُمرَّر جميع الوسائط دون تغيير. |
 | `argvus wellness` | خاص قابل للتنفيذ | ARGVUS Wellness، تذكيرات بأخذ استراحة للعين وشرب الماء والحركة، مع نافذة GTK وواجهة TUI، من الحزمة المستقلة `argvus-wellness`، وهي حزمة اختيارية. إذا لم تكن مثبتة، يتوقف الأمر ويعرض طريقة تثبيتها (`sudo pacman -S argvus-wellness`). الصيغ: `argvus wellness [--gui\|--tui\|status\|hydration\|break\|done\|snooze\|skip\|pause\|resume\|stats]`. تُمرَّر جميع الوسائط دون تغيير. |
 | `argvus viewer` | خاص قابل للتنفيذ | ARGVUS Viewer، عارض للصور وملفات PDF بنافذة GTK، من الحزمة المستقلة `argvus-viewer` التي يثبتها `argvus` بوصفها اعتمادية. عند عدم تثبيتها يتوقف الأمر ويعرض طريقة التثبيت (`sudo pacman -S argvus-viewer`). الصيغ: `argvus viewer [--fullscreen] [--slideshow] [--page NUMBER] [PATH...]`. تُمرَّر جميع الوسائط دون تغيير. |
+| `argvus files` | خاص قابل للتنفيذ | ARGVUS Files، مدير ملفات بنافذة GTK 4، من الحزمة المستقلة `argvus-files` التي يثبتها `argvus` بوصفها اعتمادية. عند عدم تثبيتها يتوقف الأمر ويعرض طريقة التثبيت (`sudo pacman -S argvus-files`). الصيغة: `argvus files [--select] [--split] [PATH...]`. تُمرَّر جميع الوسائط دون تغيير. |
 | `argvus wallpapers [--gui\|--tui]` | موزِّع → نافذة GTK أو معرض الطرفية | ARGVUS Wallpapers، معرض الخلفيات. بدون علامة يفتح الواجهة المختارة لـ ARGVUS Wallpapers في واجهات التطبيقات (معرض الطرفية افتراضيًا)؛ يفتح `--tui` معرض الطرفية و`--gui` نافذة GTK، لتشغيل واحد فقط. |
 | `argvus firewall` | خاص قابل للتنفيذ | ARGVUS Firewall، جدار الحماية لهذا الجهاز، بنافذة GTK وواجهة TUI، من حزمة `argvus-firewall`. بدون أمر يفتح الواجهة المختارة لـ ARGVUS Firewall. الصيغ: `argvus firewall [--gui\|--tui]`، و`on [--yes]`، و`off`، و`status [--json]`، و`rules`، و`apply FILE [--yes]`، و`export`. |
 | `argvus control-center [page]` | مساعد (تطبيق المحطة) | يفتح مركز التحكم، أو يركز على النافذة المفتوحة بالفعل. |

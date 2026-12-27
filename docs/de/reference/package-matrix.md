@@ -27,6 +27,7 @@ description: Verantwortlichkeiten des ARGVUS-Pakets.
 | `argvus-backup` | Optional. ARGVUS Backup ist ein unabhängiges Projekt; `argvus backup` startet es. |
 | `argvus-wellness` | Optional. ARGVUS Wellness ist ein unabhängiges Projekt; `argvus wellness` startet es. |
 | `argvus-viewer` | Abhängigkeit von `argvus`. ARGVUS Viewer ist ein unabhängiges Projekt; `argvus viewer` startet es, und es ist der Standardbetrachter für Bilder und PDF-Dokumente. |
+| `argvus-files` | Abhängigkeit von `argvus`. ARGVUS Files ist ein unabhängiges Projekt; `argvus files` startet es, und es ist ein GTK-4-Dateimanager. |
 
 ## Ersetzte Pakete
 

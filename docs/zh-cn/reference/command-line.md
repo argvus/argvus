@@ -24,7 +24,7 @@ description: argvus 命令、它的子命令、为键绑定保留的标志，以
 - `argvus control-center` 和 `argvus game-snake`；
 - 独立软件包 `argvus-connect`、`argvus-todo`、`argvus-backup` 和 `argvus-wellness`，它们在各自的仓库中采用相同规则。
 
-`argvus viewer` 不在此列表中：每次调用都会启动新进程并打开新窗口。
+`argvus viewer` 不在此列表中：每次调用都会启动新进程并打开新窗口。 `argvus files` 同样每次调用都会打开新窗口。
 
 在 Hyprland 之外无法找到窗口，因此由 `$XDG_RUNTIME_DIR` 中的锁文件 `argvus-<name>.lock`（未设置时为 `/tmp`）决定。
 
@@ -54,6 +54,7 @@ description: argvus 命令、它的子命令、为键绑定保留的标志，以
 | `argvus backup` | 私有可执行文件 | ARGVUS Backup，基于 restic 的备份工具，提供 GTK 窗口和 TUI，来自独立的 `argvus-backup` 软件包，可选安装。未安装时，命令会停止并显示安装方法（`sudo pacman -S argvus-backup`）。形式：`argvus backup [--gui\|--tui\|quick\|presets\|run\|snapshots\|restore\|status]`。所有参数都会原样转发。 |
 | `argvus wellness` | 私有可执行文件 | ARGVUS Wellness，提供用眼休息、饮水和活动提醒，提供 GTK 窗口和 TUI，来自独立的 `argvus-wellness` 软件包，可选安装。未安装时，命令会停止并显示安装方法（`sudo pacman -S argvus-wellness`）。形式：`argvus wellness [--gui\|--tui\|status\|hydration\|break\|done\|snooze\|skip\|pause\|resume\|stats]`。所有参数都会原样转发。 |
 | `argvus viewer` | 私有可执行文件 | ARGVUS Viewer，带 GTK 窗口的图像和 PDF 查看器，来自独立软件包 `argvus-viewer`，由 `argvus` 作为依赖一并安装。未安装时，命令会停止并显示安装方法（`sudo pacman -S argvus-viewer`）。形式：`argvus viewer [--fullscreen] [--slideshow] [--page NUMBER] [PATH...]`。所有参数原样转发。 |
+| `argvus files` | 私有可执行文件 | ARGVUS Files，带 GTK 4 窗口的文件管理器，来自独立软件包 `argvus-files`，由 `argvus` 作为依赖一并安装。未安装时，命令会停止并显示安装方法（`sudo pacman -S argvus-files`）。形式：`argvus files [--select] [--split] [PATH...]`。所有参数原样传递。 |
 | `argvus wallpapers [--gui\|--tui]` | 调度器 → GTK 窗口或终端图库 | ARGVUS Wallpapers，壁纸图库。不带参数时打开在应用程序界面中为 ARGVUS Wallpapers 选择的界面（默认为终端图库）；`--tui` 打开终端图库，`--gui` 打开 GTK 窗口，仅本次运行生效。 |
 | `argvus firewall` | 私有可执行文件 | ARGVUS Firewall，本机的防火墙，提供 GTK 窗口和 TUI，来自 `argvus-firewall` 软件包。不带命令时，会打开为 ARGVUS Firewall 选定的界面。形式：`argvus firewall [--gui\|--tui]`、`on [--yes]`、`off`、`status [--json]`、`rules`、`apply FILE [--yes]`、`export`。 |
 | `argvus control-center [page]` | 辅助程序（终端应用） | 打开控制中心，或聚焦已打开的窗口。 |

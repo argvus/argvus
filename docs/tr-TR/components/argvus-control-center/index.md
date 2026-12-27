@@ -118,6 +118,8 @@ Görev çubuğu yazı tipi boyutu hemen uygulanır. 13 değeri her simgenin teme
 
 Varsayılan uygulamalar, terminal, dosya yöneticisi, metin düzenleyici, terminal düzenleyici, tarayıcı, resim görüntüleyici, PDF görüntüleyici, video oynatıcı, ses oynatıcı, arşiv aracı ve başlatıcı gibi roller için yüklü programları seçer. Seçim ARGVUS tarafından kaydedilir ve standart XDG ilişkilendirmelerini güncelleyebilir. TUI dosya yöneticileri, metin dosyalarını açarken seçilen terminal düzenleyiciyi kullanır; grafiksel metin düzenleyicileri masaüstü dosya ilişkilendirmeleri için varsayılan olarak kalır. **ARGVUS Viewer**, varsayılan resim görüntüleyici ve PDF görüntüleyicidir. `argvus` ile birlikte kurulur. Daha önce kaydettiğiniz varsayılanlar korunur; **Varsayılanlara Sıfırla** onu seçer.
 
+**ARGVUS Files**, dosya yöneticisi seçeneklerinden biridir. `argvus` ile birlikte kurulur. Başka bir dosya yöneticisi seçene kadar varsayılan Superfile (`spf`) kalır; ARGVUS Files seçildikten sonra SUPER + Space onu açar.
+
 ### Parçacıklar
 
 Parçacıklar, `argvus snippets`'nun `SUPER + ALT + N` ile yazdığı metnin sayfasıdır. **Araçlar ve Teşhis → Parçacıklar**'dadır (`snippets`'yu arayın veya `argvus control-center snippets`'yu çalıştırın).

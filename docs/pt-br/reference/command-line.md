@@ -27,7 +27,7 @@ A maioria dos aplicativos do ARGVUS mantém uma única janela. Iniciar de novo n
 
 Fora do Hyprland nenhuma janela pode ser encontrada, então decide o arquivo de trava `argvus-<name>.lock` em `$XDG_RUNTIME_DIR` (ou `/tmp` quando a variável não estiver definida).
 
-Exceções: `argvus ferret` pode abrir várias janelas. `argvus viewer` abre uma nova janela a cada início. `argvus terminal`, `argvus spf` e `argvus yazi` não são limitados a uma janela.
+Exceções: `argvus ferret` pode abrir várias janelas. `argvus viewer` abre uma nova janela a cada início. `argvus files` também abre uma nova janela a cada início. `argvus terminal`, `argvus spf` e `argvus yazi` não são limitados a uma janela.
 
 ## Subcomandos
 
@@ -53,6 +53,7 @@ Exceções: `argvus ferret` pode abrir várias janelas. `argvus viewer` abre uma
 | `argvus backup` | Executável privado | O ARGVUS Backup, ferramenta de cópias de segurança baseada em restic com janela GTK e TUI, do pacote independente `argvus-backup`, um pacote opcional. Quando não está instalado, o comando para e mostra como instalá-lo (`sudo pacman -S argvus-backup`). Formas: `argvus backup [--gui\|--tui\|quick\|presets\|run\|snapshots\|restore\|status]`. Todos os argumentos são repassados sem alteração. |
 | `argvus wellness` | Executável privado | O ARGVUS Wellness, lembretes de pausas para os olhos, de água e de movimento, com janela GTK e TUI, do pacote independente `argvus-wellness`, um pacote opcional. Quando não está instalado, o comando para e mostra como instalá-lo (`sudo pacman -S argvus-wellness`). Formas: `argvus wellness [--gui\|--tui\|status\|hydration\|break\|done\|snooze\|skip\|pause\|resume\|stats]`. Todos os argumentos são repassados sem alteração. |
 | `argvus viewer` | Executável privado | ARGVUS Viewer, visualizador de imagens e PDF com janela GTK, do pacote independente `argvus-viewer`, que o `argvus` instala como dependência. Quando não está instalado, o comando para e mostra como instalá-lo (`sudo pacman -S argvus-viewer`). Formas: `argvus viewer [--fullscreen] [--slideshow] [--page NUMBER] [PATH...]`. Todos os argumentos são repassados sem alteração. |
+| `argvus files` | Executável privado | ARGVUS Files, gerenciador de arquivos com janela GTK 4, do pacote independente `argvus-files`, que o `argvus` instala como dependência. Quando não está instalado, o comando para e mostra como instalá-lo (`sudo pacman -S argvus-files`). Formas: `argvus files [--select] [--split] [PATH...]`. Todos os argumentos são repassados sem alteração. |
 | `argvus wallpapers [--gui\|--tui]` | Despachante → janela GTK ou galeria do terminal | ARGVUS Wallpapers, a galeria de papéis de parede. Sem opção, abre a interface escolhida para o ARGVUS Wallpapers em Interfaces dos aplicativos (por padrão, a galeria do terminal); `--tui` abre a galeria do terminal e `--gui` a janela GTK, apenas nesta execução. |
 | `argvus firewall` | Executável privado | ARGVUS Firewall, o firewall deste computador, com janela GTK e TUI, do pacote `argvus-firewall`. Sem comando, abre a interface escolhida para o ARGVUS Firewall. Formas: `argvus firewall [--gui\|--tui]`, `on [--yes]`, `off`, `status [--json]`, `rules`, `apply FILE [--yes]`, `export`. |
 | `argvus control-center [página]` | Auxiliar (aplicativo de terminal) | Abre o Centro de Controle, ou foca a janela que já está aberta. |

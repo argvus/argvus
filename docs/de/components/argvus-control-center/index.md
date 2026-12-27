@@ -119,6 +119,8 @@ Die Schriftgröße der Taskleiste wird sofort übernommen. Der Wert 13 erhält d
 
 Standardanwendungen wählen installierte Programme für Rollen wie Terminal, Dateimanager, Texteditor, Terminaleditor, Browser, Bildbetrachter, PDF-Betrachter, Videoplayer, Audioplayer, Archivwerkzeug und Launcher aus. Die Auswahl wird von ARGVUS gespeichert und kann die standardmäßigen XDG-Zuordnungen aktualisieren. TUI-Dateimanager verwenden den ausgewählten Terminaleditor beim Öffnen von Textdateien; grafische Texteditoren bleiben die Standardanwendung für Desktop-Dateizuordnungen. **ARGVUS Viewer** ist der Standard-Bildbetrachter und PDF-Betrachter. Er wird mit `argvus` installiert. Zuvor gespeicherte Standardanwendungen bleiben erhalten; **Standardeinstellungen zurücksetzen** wählt ihn aus.
 
+**ARGVUS Files** ist eine Auswahl für den Dateimanager. Es wird mit `argvus` installiert. Superfile (`spf`) bleibt der Standard, bis Sie einen anderen Dateimanager wählen; nachdem Sie ARGVUS Files gewählt haben, öffnet SUPER + Space es.
+
 ### Ausschnitte
 
 Snippets ist die Seite für den Text, den `argvus snippets` mit `SUPER + ALT + N` eingibt. Sie befindet sich unter **Tools & Diagnostics → Snippets** (suche `snippets` oder führe `argvus control-center snippets` aus).

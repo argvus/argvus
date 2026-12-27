@@ -26,7 +26,7 @@ description: Команда argvus, её подкоманды, флаги, ис�
 
 Вне Hyprland окно найти нельзя, поэтому решает файл блокировки `argvus-<name>.lock` в `$XDG_RUNTIME_DIR` (или `/tmp`, если переменная не задана).
 
-Исключения: `argvus ferret` может открывать несколько окон. `argvus terminal`, `argvus spf` и `argvus yazi` не ограничены одним окном. `argvus viewer` не ограничен одним окном: каждый запуск открывает новое окно.
+Исключения: `argvus ferret` может открывать несколько окон. `argvus terminal`, `argvus spf` и `argvus yazi` не ограничены одним окном. `argvus viewer` не ограничен одним окном: каждый запуск открывает новое окно. `argvus files` также открывает новое окно при каждом запуске.
 
 ## Подкоманды
 
@@ -52,6 +52,7 @@ description: Команда argvus, её подкоманды, флаги, ис�
 | `argvus backup` | Частное исполняемое | ARGVUS Backup, инструмент резервного копирования на основе restic с окном GTK и TUI, из независимого пакета `argvus-backup`, опциональный пакет. Если он не установлен, команда останавливается и показывает, как его установить (`sudo pacman -S argvus-backup`). Формы: `argvus backup [--gui\|--tui\|quick\|presets\|run\|snapshots\|restore\|status]`. Все аргументы передаются без изменений. |
 | `argvus wellness` | Частное исполняемое | ARGVUS Wellness, напоминания о перерывах для глаз, питье воды и движении, с окном GTK и TUI, из независимого пакета `argvus-wellness`, опциональный пакет. Если он не установлен, команда останавливается и показывает, как его установить (`sudo pacman -S argvus-wellness`). Формы: `argvus wellness [--gui\|--tui\|status\|hydration\|break\|done\|snooze\|skip\|pause\|resume\|stats]`. Все аргументы передаются без изменений. |
 | `argvus viewer` | Частное исполняемое | ARGVUS Viewer, просмотрщик изображений и PDF с окном GTK, из независимого пакета `argvus-viewer`, который `argvus` устанавливает как зависимость. Если он не установлен, команда останавливается и показывает, как его установить (`sudo pacman -S argvus-viewer`). Формы: `argvus viewer [--fullscreen] [--slideshow] [--page NUMBER] [PATH...]`. Все аргументы передаются без изменений. |
+| `argvus files` | Частное исполняемое | ARGVUS Files, файловый менеджер с окном GTK 4, из независимого пакета `argvus-files`, который `argvus` устанавливает как зависимость. Если пакет не установлен, команда останавливается и показывает, как его установить (`sudo pacman -S argvus-files`). Формы: `argvus files [--select] [--split] [PATH...]`. Все аргументы передаются без изменений. |
 | `argvus wallpapers [--gui\|--tui]` | Диспетчер → окно GTK или галерея терминала | ARGVUS Wallpapers, галерея обоев. Без флага открывает интерфейс, выбранный для ARGVUS Wallpapers в интерфейсах приложений (по умолчанию галерея терминала); `--tui` открывает галерею терминала, а `--gui` — окно GTK, только для одного запуска. |
 | `argvus firewall` | Частное исполняемое | ARGVUS Firewall, брандмауэр этого компьютера, с окном GTK и TUI, из пакета `argvus-firewall`. Без команды открывает интерфейс, выбранный для ARGVUS Firewall. Формы: `argvus firewall [--gui\|--tui]`, `on [--yes]`, `off`, `status [--json]`, `rules`, `apply FILE [--yes]`, `export`. |
 | `argvus control-center [page]` | Помощник (терминальное приложение) | Открывает Центр управления или фокусирует окно, которое уже открыто. |

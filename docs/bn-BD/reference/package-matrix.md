@@ -27,6 +27,7 @@ description: ARGVUS প্যাকেজ দায়িত্ব।
 | `argvus-backup` | ঐচ্ছিক। ARGVUS Backup একটি স্বাধীন প্রকল্প; `argvus backup` এটি চালু করে। |
 | `argvus-wellness` | ঐচ্ছিক। ARGVUS Wellness একটি স্বাধীন প্রকল্প; `argvus wellness` এটি চালু করে। |
 | `argvus-viewer` | `argvus`-এর নির্ভরতা। ARGVUS Viewer একটি স্বাধীন প্রকল্প; `argvus viewer` এটি চালু করে, এবং এটি ছবি ও PDF নথির ডিফল্ট ভিউয়ার। |
+| `argvus-files` | `argvus`-এর নির্ভরতা। ARGVUS Files একটি স্বাধীন প্রকল্প; `argvus files` এটি চালু করে, এবং এটি একটি GTK 4 ফাইল ম্যানেজার। |
 
 ## প্রতিস্থাপিত প্যাকেজ
 

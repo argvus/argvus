@@ -22,7 +22,7 @@ description: আরগভাস কমান্ড, এর সাবকমান
 - `argvus control-center` ও `argvus game-snake`;
 - স্বতন্ত্র `argvus-connect`, `argvus-todo`, `argvus-backup` ও `argvus-wellness` প্যাকেজ, যারা নিজ নিজ রেপোজিটরিতে একই নিয়ম ব্যবহার করে।
 
-`argvus viewer` এই তালিকায় নেই: প্রতিবার ডাকলে একটি নতুন প্রক্রিয়া শুরু হয় এবং একটি নতুন উইন্ডো খোলে।
+`argvus viewer` এই তালিকায় নেই: প্রতিবার ডাকলে একটি নতুন প্রক্রিয়া শুরু হয় এবং একটি নতুন উইন্ডো খোলে। `argvus files`-ও প্রতিবার শুরুর সময় একটি নতুন উইন্ডো খোলে।
 
 Hyprland-এর বাইরে কোনো উইন্ডো খুঁজে পাওয়া যায় না, তাই `$XDG_RUNTIME_DIR`-এর লক ফাইল `argvus-<name>.lock` (সেট না থাকলে `/tmp`) সিদ্ধান্ত নেয়।
 
@@ -47,6 +47,7 @@ Hyprland-এর বাইরে কোনো উইন্ডো খুঁজে 
 | `argvus backup` | প্রাইভেট এক্সিকিউটেবল | ARGVUS Backup, restic-ভিত্তিক একটি ব্যাকআপ টুল যার GTK উইন্ডো ও TUI রয়েছে, স্বাধীন `argvus-backup` প্যাকেজ থেকে, একটি ঐচ্ছিক প্যাকেজ। এটি ইনস্টল না থাকলে কমান্ডটি থেমে যায় এবং কীভাবে ইনস্টল করতে হয় তা দেখায় (`sudo pacman -S argvus-backup`)। রূপ: `argvus backup [--gui\|--tui\|quick\|presets\|run\|snapshots\|restore\|status]`। সব আর্গুমেন্ট অপরিবর্তিতভাবে পাঠানো হয়। |
 | `argvus wellness` | প্রাইভেট এক্সিকিউটেবল | ARGVUS Wellness, চোখের বিশ্রাম, পানি পান ও নড়াচড়ার জন্য অনুস্মারক, GTK উইন্ডো ও TUI সহ, স্বাধীন `argvus-wellness` প্যাকেজ থেকে, একটি ঐচ্ছিক প্যাকেজ। এটি ইনস্টল না থাকলে কমান্ডটি থেমে যায় এবং কীভাবে ইনস্টল করতে হয় তা দেখায় (`sudo pacman -S argvus-wellness`)। রূপ: `argvus wellness [--gui\|--tui\|status\|hydration\|break\|done\|snooze\|skip\|pause\|resume\|stats]`। সব আর্গুমেন্ট অপরিবর্তিতভাবে পাঠানো হয়। |
 | `argvus viewer` | প্রাইভেট এক্সিকিউটেবল | ARGVUS Viewer, GTK উইন্ডোসহ ছবি ও PDF ভিউয়ার, স্বাধীন `argvus-viewer` প্যাকেজ থেকে, যা `argvus` নির্ভরতা হিসেবে ইনস্টল করে। ইনস্টল না থাকলে কমান্ডটি থেমে যায় এবং কীভাবে ইনস্টল করতে হবে তা দেখায় (`sudo pacman -S argvus-viewer`)। রূপ: `argvus viewer [--fullscreen] [--slideshow] [--page NUMBER] [PATH...]`। সব আর্গুমেন্ট অপরিবর্তিতভাবে পাঠানো হয়। |
+| `argvus files` | প্রাইভেট এক্সিকিউটেবল | ARGVUS Files, GTK 4 উইন্ডোসহ একটি ফাইল ম্যানেজার, স্বাধীন `argvus-files` প্যাকেজ থেকে, যা `argvus` নির্ভরতা হিসেবে ইনস্টল করে। ইনস্টল না থাকলে কমান্ডটি থামে এবং ইনস্টলের উপায় দেখায় (`sudo pacman -S argvus-files`)। রূপ: `argvus files [--select] [--split] [PATH...]`। সব আর্গুমেন্ট অপরিবর্তিতভাবে পাঠানো হয়। |
 | `argvus wallpapers [--gui\|--tui]` | ডিসপ্যাচার → GTK উইন্ডো বা টার্মিনাল গ্যালারি | ARGVUS Wallpapers, ওয়ালপেপার গ্যালারি। ফ্ল্যাগ ছাড়া এটি ইন্টারফেস সেটিংসে ARGVUS Wallpapers-এর জন্য নির্বাচিত ইন্টারফেস খোলে (ডিফল্ট টার্মিনাল গ্যালারি); `--tui` টার্মিনাল গ্যালারি এবং `--gui` GTK উইন্ডো খোলে, শুধু একবারের জন্য। |
 | `argvus firewall` | প্রাইভেট এক্সিকিউটেবল | ARGVUS Firewall, এই কম্পিউটারের ফায়ারওয়াল; GTK উইন্ডো ও TUI রয়েছে, `argvus-firewall` প্যাকেজ থেকে। কোনো কমান্ড ছাড়া এটি Application Interfaces-এ নির্বাচিত ইন্টারফেস খোলে। ফর্ম: `argvus firewall [--gui\|--tui]`, `on [--yes]`, `off`, `status [--json]`, `rules`, `apply FILE [--yes]`, `export`। |
 | `argvus control-center [page]` | হেল্পার (টার্মিনাল অ্যাপ্লিকেশন) | কন্ট্রোল সেন্টার খোলে বা ইতিমধ্যে খোলা উইন্ডোটিকে ফোকাস করে। |

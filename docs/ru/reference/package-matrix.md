@@ -27,6 +27,7 @@ description: Обязанности пакета ARGVUS.
 | `argvus-backup` | Дополнительно. ARGVUS Backup — независимый проект; `argvus backup` его запускает. |
 | `argvus-wellness` | Дополнительно. ARGVUS Wellness — независимый проект; `argvus wellness` его запускает. |
 | `argvus-viewer` | Зависимость `argvus`. ARGVUS Viewer — независимый проект; `argvus viewer` его запускает, и он является просмотрщиком изображений и PDF-документов по умолчанию. |
+| `argvus-files` | Зависимость `argvus`. ARGVUS Files — независимый проект; `argvus files` его запускает, и это файловый менеджер на GTK 4. |
 
 ## Заменённые пакеты
 
