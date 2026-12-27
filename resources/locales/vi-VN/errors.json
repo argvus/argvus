@@ -6,5 +6,6 @@
   "todo_not_installed": "ARGVUS TODO chưa được cài. Hãy cài bằng: sudo pacman -S argvus-todo",
   "wellness_not_installed": "ARGVUS Wellness chưa được cài. Hãy cài bằng: sudo pacman -S argvus-wellness",
   "viewer_not_installed": "ARGVUS Viewer chưa được cài. Hãy cài bằng: sudo pacman -S argvus-viewer",
+  "files_not_installed": "ARGVUS Files chưa được cài. Hãy cài bằng: sudo pacman -S argvus-files",
   "backup_not_installed": "ARGVUS Backup chưa được cài. Hãy cài bằng: sudo pacman -S argvus-backup"
 }

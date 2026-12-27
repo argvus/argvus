@@ -6,5 +6,6 @@
   "todo_not_installed": "未安装 ARGVUS TODO。请使用以下命令安装：sudo pacman -S argvus-todo",
   "wellness_not_installed": "未安装 ARGVUS Wellness。请使用以下命令安装：sudo pacman -S argvus-wellness",
   "viewer_not_installed": "未安装 ARGVUS Viewer。请使用以下命令安装：sudo pacman -S argvus-viewer",
+  "files_not_installed": "未安装 ARGVUS Files。请使用以下命令安装：sudo pacman -S argvus-files",
   "backup_not_installed": "未安装 ARGVUS Backup。请使用以下命令安装：sudo pacman -S argvus-backup"
 }

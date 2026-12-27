@@ -6,5 +6,6 @@
   "todo_not_installed": "O ARGVUS TODO não está instalado. Instale-o com: sudo pacman -S argvus-todo",
   "wellness_not_installed": "O ARGVUS Wellness não está instalado. Instale-o com: sudo pacman -S argvus-wellness",
   "viewer_not_installed": "O ARGVUS Viewer não está instalado. Instale-o com: sudo pacman -S argvus-viewer",
+  "files_not_installed": "O ARGVUS Files não está instalado. Instale-o com: sudo pacman -S argvus-files",
   "backup_not_installed": "O ARGVUS Backup não está instalado. Instale-o com: sudo pacman -S argvus-backup"
 }

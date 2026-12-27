@@ -6,5 +6,6 @@
   "todo_not_installed": "ARGVUS TODO kurulu değil. Şu komutla kurun: sudo pacman -S argvus-todo",
   "wellness_not_installed": "ARGVUS Wellness kurulu değil. Şu komutla kurun: sudo pacman -S argvus-wellness",
   "viewer_not_installed": "ARGVUS Viewer kurulu değil. Şu komutla kurun: sudo pacman -S argvus-viewer",
+  "files_not_installed": "ARGVUS Files kurulu değil. Şu komutla kurun: sudo pacman -S argvus-files",
   "backup_not_installed": "ARGVUS Backup kurulu değil. Şu komutla kurun: sudo pacman -S argvus-backup"
 }

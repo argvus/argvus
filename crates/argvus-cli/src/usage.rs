@@ -45,6 +45,7 @@ Commands:
   argvus todo [--gui|--tui|quick-add|backup|backups|verify|restore|export-json|import-json]
   argvus backup [--gui|--tui|quick|presets|run|snapshots|restore|status]
   argvus wellness [--gui|--tui|status|hydration|break|done|snooze|skip|pause|resume|stats]
+  argvus files [--select] [--split] [PATH...]
   argvus viewer [--fullscreen] [--slideshow] [--page NUMBER] [PATH...]
   argvus taskbar-calendar | removable-devices | notifications | focus | clock | calculator | du | window-mode-menu
   argvus networkctl | bluetoothctl | displayctl | widget-telemetry-toggle

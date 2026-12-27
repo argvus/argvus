@@ -6,5 +6,6 @@
   "todo_not_installed": "ARGVUS TODO انسٹال نہیں ہے۔ اسے اس طرح انسٹال کریں: sudo pacman -S argvus-todo",
   "wellness_not_installed": "ARGVUS Wellness انسٹال نہیں ہے۔ اسے اس طرح انسٹال کریں: sudo pacman -S argvus-wellness",
   "viewer_not_installed": "ARGVUS Viewer انسٹال نہیں ہے۔ اسے اس طرح انسٹال کریں: sudo pacman -S argvus-viewer",
+  "files_not_installed": "ARGVUS Files انسٹال نہیں ہے۔ اسے اس طرح انسٹال کریں: sudo pacman -S argvus-files",
   "backup_not_installed": "ARGVUS Backup انسٹال نہیں ہے۔ اسے اس طرح انسٹال کریں: sudo pacman -S argvus-backup"
 }

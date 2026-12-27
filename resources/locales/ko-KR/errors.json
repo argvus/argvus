@@ -6,5 +6,6 @@
   "todo_not_installed": "ARGVUS TODO가 설치되어 있지 않습니다. 다음 명령으로 설치하세요: sudo pacman -S argvus-todo",
   "wellness_not_installed": "ARGVUS Wellness가 설치되어 있지 않습니다. 다음 명령으로 설치하세요: sudo pacman -S argvus-wellness",
   "viewer_not_installed": "ARGVUS Viewer가 설치되어 있지 않습니다. 다음 명령으로 설치하세요: sudo pacman -S argvus-viewer",
+  "files_not_installed": "ARGVUS Files가 설치되어 있지 않습니다. 다음 명령으로 설치하세요: sudo pacman -S argvus-files",
   "backup_not_installed": "ARGVUS Backup이 설치되어 있지 않습니다. 다음 명령으로 설치하세요: sudo pacman -S argvus-backup"
 }

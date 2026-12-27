@@ -141,6 +141,7 @@ pub fn run(arguments: &[OsString]) -> Outcome {
     "todo" => optional_command(PrivateCommand::Todo, "todo_not_installed", rest),
     "backup" => optional_command(PrivateCommand::Backup, "backup_not_installed", rest),
     "wellness" => optional_command(PrivateCommand::Wellness, "wellness_not_installed", rest),
+    "files" => optional_command(PrivateCommand::Files, "files_not_installed", rest),
     "viewer" => optional_command(PrivateCommand::Viewer, "viewer_not_installed", rest),
     "launcher" => match rest {
       [arg] if arg == "--help" || arg == "-h" => {
@@ -288,6 +289,8 @@ fn run_config(arguments: &[OsString]) -> Outcome {
 ///   installs `/usr/bin/argvus-wellness`.
 /// - ARGVUS Viewer comes with the independent `argvus-viewer` package, which
 ///   installs `/usr/bin/argvus-viewer`.
+/// - ARGVUS Files comes with the independent `argvus-files` package, which
+///   installs `/usr/bin/argvus-files`.
 /// - ARGVUS Backup comes with the independent `argvus-backup` package, which
 ///   installs `/usr/lib/argvus/commands/backup` and the `/usr/bin/argvus-backup`
 ///   link.
