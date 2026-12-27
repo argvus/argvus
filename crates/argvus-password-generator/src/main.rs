@@ -260,6 +260,27 @@ mod tests {
   }
 
   #[test]
+  fn background_is_painted_only_in_high_contrast() {
+    let state = Generator::new();
+    let lang = Lang::for_domain("en-US", "password-generator");
+    let hints = Lang::for_domain("en-US", "clipboard");
+    let settings = Lang::for_domain("en-US", "control-center");
+    let mut theme = Theme::load_for_theme_name_and_accent("argvus-dark", None);
+    let mut terminal = ratatui::Terminal::new(ratatui::backend::TestBackend::new(80, 24)).unwrap();
+
+    for (high_contrast, expected) in [
+      (false, ratatui::style::Color::Reset),
+      (true, theme.background),
+    ] {
+      theme.high_contrast = high_contrast;
+      terminal
+        .draw(|frame| state.render(frame, &theme, lang, hints, settings))
+        .unwrap();
+      assert_eq!(terminal.backend().buffer()[(1, 1)].bg, expected);
+    }
+  }
+
+  #[test]
   fn draws_at_compact_sizes() {
     let state = Generator::new();
     let lang = Lang::for_domain("en-US", "password-generator");

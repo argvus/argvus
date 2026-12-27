@@ -38,7 +38,13 @@ impl Generator {
       return;
     }
 
-    let outer = Block::bordered().style(content_style).border_style(border);
+    // Kitty supplies the themed default background; keep it translucent.
+    let background = if theme.high_contrast {
+      content_style
+    } else {
+      Style::new().fg(theme.foreground)
+    };
+    let outer = Block::bordered().style(background).border_style(border);
     let inner = outer.inner(area).inner(Margin::new(1, 0));
     frame.render_widget(outer, area);
     let [header, tabs, options, result, status, footer] = Layout::vertical([

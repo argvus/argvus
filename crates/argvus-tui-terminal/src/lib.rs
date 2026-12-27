@@ -462,7 +462,7 @@ fn runtime_kitty_config(options: &Options, selection: Selection) -> Result<PathB
     )),
     _ => {}
   }
-  if matches!(options.profile.as_str(), "default" | "taskbar-monitor") {
+  if limits_inherited_transparency(&options.profile) {
     let opacity = managed_app_background_opacity(
       &config_value("/effects/transparency_terminal_enabled"),
       &config_value("/effects/transparency_terminal_value"),
@@ -471,6 +471,15 @@ fn runtime_kitty_config(options: &Options, selection: Selection) -> Result<PathB
   }
   write_file(&destination, &output)?;
   Ok(destination)
+}
+
+/// Whether the managed app opacity replaces the one inherited from the regular
+/// terminal. `tui-app` and `control-center` set their own opacity in their policy.
+fn limits_inherited_transparency(profile: &str) -> bool {
+  matches!(
+    profile,
+    "default" | "taskbar-monitor" | "password-generator"
+  )
 }
 
 /// Writes a file, creating its directory first. A file that already holds
@@ -493,7 +502,17 @@ fn write_file(path: &Path, content: &str) -> Result<(), ExitCode> {
 
 #[cfg(test)]
 mod tests {
-  use super::{parse, raw_value};
+  use super::{limits_inherited_transparency, parse, raw_value};
+
+  #[test]
+  fn password_generator_shares_the_managed_app_transparency() {
+    for profile in ["default", "taskbar-monitor", "password-generator"] {
+      assert!(limits_inherited_transparency(profile), "{profile}");
+    }
+    for profile in ["greeter", "control-center", "ai-agents", "tui-launcher"] {
+      assert!(!limits_inherited_transparency(profile), "{profile}");
+    }
+  }
 
   #[test]
   fn raw_values_match_the_config_command_output() {
