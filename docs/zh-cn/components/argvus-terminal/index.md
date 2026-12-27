@@ -40,6 +40,6 @@ ARGVUS 控制中心和任务栏 TUI 弹出窗口使用 `argvus tui-terminal`，�
 
 `SUPER + Q` 和标题栏的 × 遵循同一规则。ARGVUS 的 TUI 应用，例如 Control Center、Password Generator、System Monitor、任务栏监视器弹窗、Snake、Disk Usage Analyzer，以及使用 `tui-app` 配置文件打开的所有窗口，会立即关闭，不显示 Kitty 确认。普通终端、SSH、`argvus keys`、Git TUI、AI 代理和终端文件管理器（Yazi 与 Superfile）在有任务运行时仍会要求确认，以免中断正在进行的复制。启动器只会为这些专用窗口逐次传递 Kitty 覆盖项 `confirm_os_window_close=0`，不会写入共享的终端配置文件。`Esc` 保持不变：返回或取消一级，并在第一屏时关闭窗口。
 
-ARGVUS 使用默认配置或任务栏监视器配置在 Kitty 中打开窗口时，背景透明度最高为 10%，以确保文字在明暗内容上都清晰可读。这适用于 System Monitor 及 Superfile 和 Yazi 的独立窗口。模糊效果沿用现有设置。重新打开窗口即可应用此限制。
+ARGVUS 使用默认配置、任务栏监视器配置或 Password Generator 配置在 Kitty 中打开窗口时，背景透明度最高为 10%，以确保文字在明暗内容上都清晰可读。这适用于 System Monitor、Password Generator 及 Superfile 和 Yazi 的独立窗口。模糊效果沿用现有设置。重新打开窗口即可应用此限制。
 
 在 Floating Windows 模式下，点击 ARGVUS 标题栏的 × 会立即关闭仅包含空闲 shell 或已识别 ARGVUS 应用的受管 Kitty 窗口。如果 AI 代理、软件包管理器或其他未知命令仍在运行，包括在其他标签页、分屏或后台运行，Kitty 会要求确认。更新后请重新打开 Kitty。如果无法识别窗口，Kitty 会采用常规关闭策略。

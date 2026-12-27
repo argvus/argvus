@@ -40,6 +40,6 @@ ARGVUS 컨트롤 센터와 작업 표시줄 TUI 팝업은 전용 Kitty 앱 프�
 
 `SUPER + Q` 와 제목 표시줄의 × 는 같은 규칙을 따릅니다. Control Center, Password Generator, System Monitor, 작업 표시줄 모니터 팝업, Snake, Disk Usage Analyzer, 그리고 `tui-app` 프로필로 연 모든 창 같은 ARGVUS TUI 애플리케이션은 Kitty 확인 없이 즉시 닫힙니다. 일반 터미널, SSH, `argvus keys`, Git TUI, AI 에이전트, 터미널 파일 관리자(Yazi 및 Superfile)는 작업이 실행 중이면 확인을 요청하여 진행 중인 복사가 중단되지 않도록 합니다. 런처는 실행별 Kitty 오버라이드 `confirm_os_window_close=0` 를 이 전용 창에만 전달하며, 공유 터미널 프로필에는 기록하지 않습니다. `Esc` 는 변경되지 않았습니다. 한 단계 뒤로 가거나 취소하며, 첫 화면에서는 창을 닫습니다.
 
-ARGVUS가 기본 프로필 또는 작업 표시줄 모니터 프로필로 여는 Kitty 창은 밝거나 어두운 콘텐츠 위에서 텍스트를 읽기 쉽도록 배경 투명도를 최대 10%로 제한합니다. System Monitor와 Superfile 및 Yazi의 독립 창에 적용됩니다. 흐림 효과는 기존 설정을 따릅니다. 제한을 적용하려면 창을 다시 여세요.
+ARGVUS가 기본 프로필, 작업 표시줄 모니터 프로필 또는 Password Generator 프로필로 여는 Kitty 창은 밝거나 어두운 콘텐츠 위에서 텍스트를 읽기 쉽도록 배경 투명도를 최대 10%로 제한합니다. System Monitor, Password Generator와 Superfile 및 Yazi의 독립 창에 적용됩니다. 흐림 효과는 기존 설정을 따릅니다. 제한을 적용하려면 창을 다시 여세요.
 
 Floating Windows 모드에서는 ARGVUS 제목 표시줄의 ×가 유휴 셸 또는 인식된 ARGVUS 앱만 있는 관리 대상 Kitty 창을 즉시 닫습니다. 다른 탭, 분할 창 또는 백그라운드를 포함해 AI 에이전트, 패키지 관리자 또는 알 수 없는 명령이 실행 중이면 Kitty가 확인을 요청합니다. 업데이트 후 Kitty를 다시 여세요. 창을 식별할 수 없으면 Kitty의 기본 닫기 정책이 적용됩니다.
