@@ -1,7 +1,26 @@
 [Desktop Entry]
 Type=Application
 Name=ARGVUS Clipboard
+Comment=Search and reuse your clipboard history
 Exec=argvus clipboard
 Icon=argvus-clipboard
 Terminal=false
 Categories=Utility;
+Comment[ar]=ابحث في سجل الحافظة وأعد استخدامه
+Comment[bn_BD]=ক্লিপবোর্ডের ইতিহাস খুঁজুন ও আবার ব্যবহার করুন
+Comment[de_DE]=Zwischenablageverlauf durchsuchen und wiederverwenden
+Comment[en_US]=Search and reuse your clipboard history
+Comment[es_ES]=Busca y reutiliza el historial del portapapeles
+Comment[fr_FR]=Rechercher et réutiliser l’historique du presse-papiers
+Comment[hi_IN]=क्लिपबोर्ड इतिहास खोजें और फिर से उपयोग करें
+Comment[id_ID]=Cari dan gunakan kembali riwayat papan klip
+Comment[it_IT]=Cerca e riutilizza la cronologia degli appunti
+Comment[ja_JP]=クリップボードの履歴を検索して再利用
+Comment[ko_KR]=클립보드 기록 검색 및 재사용
+Comment[pt_BR]=Pesquise e reutilize o histórico da área de transferência
+Comment[pt_PT]=Pesquise e reutilize o histórico da área de transferência
+Comment[ru_RU]=Поиск и повторное использование истории буфера обмена
+Comment[tr_TR]=Pano geçmişinde arama yapın ve yeniden kullanın
+Comment[ur_PK]=کلپ بورڈ کی سرگزشت تلاش کریں اور دوبارہ استعمال کریں
+Comment[vi_VN]=Tìm và dùng lại lịch sử bảng nhớ tạm
+Comment[zh_CN]=搜索并重复使用剪贴板历史记录

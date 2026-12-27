@@ -1,8 +1,27 @@
 [Desktop Entry]
 Type=Application
 Name=ARGVUS Weather
+Comment=See current weather and the forecast
 Exec=argvus weather
 Icon=argvus-weather
 Terminal=false
 Categories=Utility;
 Keywords=weather;forecast;temperature;
+Comment[ar]=اعرض الطقس الحالي والتوقعات
+Comment[bn_BD]=বর্তমান আবহাওয়া ও পূর্বাভাস দেখুন
+Comment[de_DE]=Aktuelles Wetter und Vorhersage anzeigen
+Comment[en_US]=See current weather and the forecast
+Comment[es_ES]=Consulta el tiempo actual y el pronóstico
+Comment[fr_FR]=Consulter la météo actuelle et les prévisions
+Comment[hi_IN]=मौजूदा मौसम और पूर्वानुमान देखें
+Comment[id_ID]=Lihat cuaca saat ini dan prakiraannya
+Comment[it_IT]=Consulta il meteo attuale e le previsioni
+Comment[ja_JP]=現在の天気と予報を表示
+Comment[ko_KR]=현재 날씨와 예보 보기
+Comment[pt_BR]=Veja o clima atual e a previsão do tempo
+Comment[pt_PT]=Veja o estado do tempo atual e a previsão
+Comment[ru_RU]=Текущая погода и прогноз
+Comment[tr_TR]=Güncel hava durumunu ve tahminleri görün
+Comment[ur_PK]=موجودہ موسم اور پیش گوئی دیکھیں
+Comment[vi_VN]=Xem thời tiết hiện tại và dự báo
+Comment[zh_CN]=查看当前天气和预报

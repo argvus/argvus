@@ -1,7 +1,26 @@
 [Desktop Entry]
 Type=Application
 Name=ARGVUS Wallpapers
+Comment=Browse wallpapers and set one on your desktop
 Exec=argvus wallpapers
 Icon=argvus-wallpapers
 Categories=Settings;DesktopSettings;
 Terminal=false
+Comment[ar]=تصفّح خلفيات الشاشة واختر واحدة لسطح المكتب
+Comment[bn_BD]=ওয়ালপেপার দেখুন ও ডেস্কটপের জন্য বেছে নিন
+Comment[de_DE]=Hintergrundbilder durchsuchen und für den Desktop festlegen
+Comment[en_US]=Browse wallpapers and set one on your desktop
+Comment[es_ES]=Explora fondos de pantalla y elige uno para tu escritorio
+Comment[fr_FR]=Parcourir les fonds d’écran et en choisir un pour le bureau
+Comment[hi_IN]=वॉलपेपर देखें और डेस्कटॉप के लिए चुनें
+Comment[id_ID]=Jelajahi wallpaper dan pasang di desktop Anda
+Comment[it_IT]=Sfoglia gli sfondi e impostane uno sul desktop
+Comment[ja_JP]=壁紙を閲覧してデスクトップに設定
+Comment[ko_KR]=배경화면을 둘러보고 데스크톱에 설정
+Comment[pt_BR]=Explore papéis de parede e defina um na área de trabalho
+Comment[pt_PT]=Explore fundos e defina um no ambiente de trabalho
+Comment[ru_RU]=Просмотр обоев и установка на рабочий стол
+Comment[tr_TR]=Duvar kâğıtlarına göz atın ve masaüstünüze ayarlayın
+Comment[ur_PK]=وال پیپرز دیکھیں اور ڈیسک ٹاپ پر لگائیں
+Comment[vi_VN]=Duyệt hình nền và đặt cho màn hình của bạn
+Comment[zh_CN]=浏览壁纸并设为桌面背景

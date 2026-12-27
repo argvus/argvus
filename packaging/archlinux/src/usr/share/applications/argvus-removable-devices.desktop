@@ -1,7 +1,26 @@
 [Desktop Entry]
 Type=Application
 Name=ARGVUS Removable Devices
+Comment=Mount, open and eject USB drives and other removable devices
 Exec=argvus removable-devices
 Icon=argvus-removable-devices
 Terminal=false
 Categories=Utility;
+Comment[ar]=وصّل محركات USB والأجهزة القابلة للإزالة وافتحها وأخرجها
+Comment[bn_BD]=USB ড্রাইভ ও অপসারণযোগ্য ডিভাইস মাউন্ট করুন, খুলুন ও বের করুন
+Comment[de_DE]=USB-Laufwerke und Wechseldatenträger einhängen, öffnen und auswerfen
+Comment[en_US]=Mount, open and eject USB drives and other removable devices
+Comment[es_ES]=Monta, abre y expulsa unidades USB y otros dispositivos extraíbles
+Comment[fr_FR]=Monter, ouvrir et éjecter les clés USB et autres périphériques amovibles
+Comment[hi_IN]=USB ड्राइव और हटाने योग्य डिवाइस माउंट करें, खोलें और निकालें
+Comment[id_ID]=Kaitkan, buka, dan keluarkan drive USB serta perangkat lepasan lainnya
+Comment[it_IT]=Monta, apri ed espelli unità USB e altri dispositivi rimovibili
+Comment[ja_JP]=USBドライブなどのリムーバブルデバイスをマウント、開く、取り出す
+Comment[ko_KR]=USB 드라이브 및 기타 이동식 장치 마운트, 열기, 꺼내기
+Comment[pt_BR]=Monte, abra e ejete pendrives e outros dispositivos removíveis
+Comment[pt_PT]=Monte, abra e ejete unidades USB e outros dispositivos amovíveis
+Comment[ru_RU]=Подключение, открытие и извлечение USB-накопителей и других съёмных устройств
+Comment[tr_TR]=USB sürücüleri ve diğer çıkarılabilir aygıtları bağlayın, açın ve çıkarın
+Comment[ur_PK]=USB ڈرائیوز اور دیگر ہٹائے جانے والے آلات ماؤنٹ کریں، کھولیں اور نکالیں
+Comment[vi_VN]=Gắn, mở và tháo ổ USB cùng các thiết bị di động khác
+Comment[zh_CN]=挂载、打开和弹出 U 盘及其他可移动设备
