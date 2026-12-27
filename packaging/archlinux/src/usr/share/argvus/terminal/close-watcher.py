@@ -14,14 +14,15 @@ from kitty.fast_data_types import add_timer
 
 # Read the executable and actual argument vector, never the pane's title.
 ARGVUS_COMMANDS = {
-    "system-monitor", "--system-monitor", "game-snake", "--game-snake",
+    "system-monitor", "--system-monitor", "game-snake", "--game-snake", "sensors",
 }
+# File managers are left out on purpose: closing one may interrupt a copy.
 PACKAGED_APPS = {
     "/usr/lib/argvus/commands/control-center",
     "/usr/lib/argvus/commands/game-snake",
     "/usr/lib/argvus/commands/password-generator",
     "/usr/lib/argvus/commands/argvus-du",
-    "/usr/bin/btop", "/usr/bin/yazi", "/usr/bin/spf", "/usr/bin/superfile",
+    "/usr/bin/btop",
 }
 SHELLS = {"/usr/bin/bash", "/usr/bin/zsh", "/usr/bin/fish", "/usr/bin/dash"}
 listener = None
@@ -59,7 +60,9 @@ def pane_can_close(window, processes):
     for other, (parent, _, other_session, other_tty) in processes.items():
         if other == pid:
             continue
-        if framed_monitor and parent == pid and os.readlink(f"/proc/{other}/exe") == "/usr/bin/btop":
+        # The panel starts only btop. Its file capabilities make /proc/<pid>/exe
+        # unreadable, so the parent identifies it instead of the executable.
+        if framed_monitor and parent == pid:
             continue
         if other_session == session or other_tty == tty:
             return False
@@ -72,6 +75,14 @@ def pane_can_close(window, processes):
         return window.at_prompt
     return executable in PACKAGED_APPS or argvus_command in ARGVUS_COMMANDS
 
+
+def is_application_window(window_class):
+    """Whether `argvus tui-terminal` opened this window for a single application.
+
+    The launcher exports the class of the window. A Kitty started from inside
+    that application inherits the variable but has another class.
+    """
+    return os.environ.get("ARGVUS_APP_WINDOW") == window_class
 
 
 def expired(request):
@@ -122,10 +133,10 @@ def handle(boss, connection, runtime):
 
     windows = [window for tab in manager for window in tab]
     try:
-        processes = process_table()
-        safe = bool(windows) and not manager.confirm_close_window_id and all(
-            pane_can_close(window, processes) for window in windows
-        )
+        safe = bool(windows) and not manager.confirm_close_window_id
+        if safe and not is_application_window(request["class"]):
+            processes = process_table()
+            safe = all(pane_can_close(window, processes) for window in windows)
     except (OSError, ValueError, IndexError):
         safe = False
     if expired(request):
