@@ -685,8 +685,7 @@ Doğrudan rotalar `argvus control-center hyprland windows`'dur ve isteğe bağl�
 
 `SUPER + Q`, özel Kontrol Merkezi penceresini hemen kapatır.
 Kitty'nin işletim sistemi penceresi onayı. Uygulanmayan taslaklar pencere açıldığında atılır.
-bu şekilde kapalı. Geçersiz kılmanın kapsamı `argvus-control-center` penceresine ayarlanmıştır
-sınıf; normal terminaller ve diğer TUI'ler yakın teyit politikalarını korurlar.
+bu şekilde kapalı. Geçersiz kılma yalnızca ARGVUS uygulama pencerelerine uygulanır (Control Center, Password Generator, System Monitor ve benzerleri); normal terminaller, SSH, yapay zekâ ajanları ve terminal dosya yöneticileri kapatma onay politikasını korur.
 
 `SUPER + Alt + Space`, görev çubuğu ve Kontrol Merkezi ile aynı tercihi kullanarak genel Döşeme/Kayan mod arasında geçiş yapar. Eşdeğer komut `argvus config window-mode toggle`'dur. Eşzamanlı çağrılar serileştirilir; Geçiş, uygulama beklemedeyken bile kaydedilen tercihi kullanır. Kısayol, Klavye Kısayolları'nda değiştirilebilir veya devre dışı bırakılabilir; `SUPER + Shift + Space` bireysel pencere eylemini koruyor.
 

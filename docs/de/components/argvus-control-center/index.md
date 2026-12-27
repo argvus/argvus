@@ -628,7 +628,7 @@ Suche öffnet die gleichen Seiten, und Zurück kehrt zu Windows vor Hyprland zur
 
 Direkte Routen sind `argvus control-center hyprland windows`, optional gefolgt von `rules`, `spaces` oder `mode`. Die vorhandenen Routen `window-rules` und `appearance window-spaces` bleiben Aliase und zeigen die neuen Breadcrumbs an.
 
-`SUPER + Q` schließt das dedizierte Control-Center-Fenster sofort, ohne die Bestätigung des OS-Fensters von Kitty. Nicht angewendete Entwürfe werden verworfen, wenn das Fenster auf diese Weise geschlossen wird. Die Überschreibung gilt nur für die Fensterklasse `argvus-control-center`; reguläre Terminals und andere TUIs behalten ihre Richtlinie zur Schließen-Bestätigung bei.
+`SUPER + Q` schließt das dedizierte Control-Center-Fenster sofort, ohne die Bestätigung des OS-Fensters von Kitty. Nicht angewendete Entwürfe werden verworfen, wenn das Fenster auf diese Weise geschlossen wird. Die Überschreibung gilt nur für ARGVUS-Anwendungsfenster (Control Center, Password Generator, System Monitor und ähnliche); reguläre Terminals, SSH, KI-Agenten und Terminal-Dateimanager behalten ihre Richtlinie zur Schließen-Bestätigung bei.
 
 `SUPER + Alt + Space` schaltet den globalen Kachel-/Schwebemodus um und verwendet dieselbe Einstellung wie die Taskleiste und das Kontrollzentrum. Der entsprechende Befehl ist `argvus config window-mode toggle`. Gleichzeitige Aufrufe werden serialisiert; das Umschalten verwendet die gespeicherte Einstellung, auch wenn die Anwendung aussteht. Die Verknüpfung kann in den Tastaturkürzeln geändert oder deaktiviert werden; `SUPER + Shift + Space` behält seine Aktion für einzelne Fenster bei.
 

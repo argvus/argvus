@@ -620,7 +620,7 @@ La barra delle applicazioni e la telemetria sono superfici indipendenti del proc
 
 Le rotte dirette sono `argvus control-center hyprland windows`, seguite facoltativamente da `rules`, `spaces` o `mode`. Le rotte esistenti `window-rules` e `appearance window-spaces` rimangono alias e mostrano le nuove briciole di pane.
 
-`SUPER + Q` chiude immediatamente la finestra dedicata del Centro di Controllo, senza la conferma della finestra OS di Kitty. Le bozze non applicate vengono eliminate quando la finestra viene chiusa in questo modo. La sovrascrittura è limitata alla classe di finestre `argvus-control-center`; i terminali normali e altre interfacce TUI mantengono la loro policy di conferma alla chiusura.
+`SUPER + Q` chiude immediatamente la finestra dedicata del Centro di Controllo, senza la conferma della finestra OS di Kitty. Le bozze non applicate vengono eliminate quando la finestra viene chiusa in questo modo. La sovrascrittura si applica solo alle finestre delle applicazioni ARGVUS (Control Center, Password Generator, System Monitor e simili); i terminali normali, SSH, gli agenti IA e i gestori di file da terminale mantengono la loro policy di conferma alla chiusura.
 
 `SUPER + Alt + Space` attiva o disattiva la modalità Tile/Fluttuante globale, utilizzando la stessa preferenza della barra delle applicazioni e del Centro di Controllo. Il comando equivalente è `argvus config window-mode toggle`. Le invocazioni concorrenti vengono serializzate; l'attivazione utilizza la preferenza salvata anche quando l'applicazione è in attesa. La scorciatoia può essere cambiata o disabilitata nelle Scorciatoie da tastiera; `SUPER + Shift + Space` mantiene la sua azione a finestra singola.
 

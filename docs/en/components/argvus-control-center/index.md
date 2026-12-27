@@ -717,8 +717,7 @@ by `rules`, `spaces` or `mode`. The existing `window-rules` and
 
 `SUPER + Q` closes the dedicated Control Center window immediately, without
 Kitty's OS-window confirmation. Unapplied drafts are discarded when the window
-is closed this way. The override is scoped to the `argvus-control-center` window
-class; regular terminals and other TUIs retain their close-confirmation policy.
+is closed this way. The override applies only to ARGVUS application windows, such as Control Center, Password Generator and System Monitor; regular terminals, SSH, AI agents and terminal file managers keep their close-confirmation policy.
 
 `SUPER + Alt + Space` toggles the global Tile/Floating mode, using the same preference as the taskbar and Control Center. The equivalent command is `argvus config window-mode toggle`. Concurrent invocations are serialized; toggling uses the saved preference even when application is pending. The shortcut can be changed or disabled in Keyboard Shortcuts; `SUPER + Shift + Space` keeps its individual-window action.
 

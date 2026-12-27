@@ -610,7 +610,7 @@ Wi-Fi 비밀번호, 수동 DNS 및 네트워크 검색 필드에서는 대괄호
 
 직접 경로는 `argvus control-center hyprland windows`이며, 선택적으로 `rules`, `spaces` 또는 `mode`을 따를 수 있습니다. 기존의 `window-rules` 및 `appearance window-spaces` 경로는 별칭으로 남아 있으며 새로운 브레드크럼을 표시합니다.
 
-`SUPER + Q`는 Kitty의 OS-창 확인 없이 전용 제어 센터 창을 즉시 닫습니다. 창이 이 방식으로 닫힐 경우 적용되지 않은 초안은 폐기됩니다. 이 무시는 `argvus-control-center` 창 클래스에만 적용되며, 일반 터미널과 다른 TUI는 닫기 확인 정책을 유지합니다.
+`SUPER + Q`는 Kitty의 OS-창 확인 없이 전용 제어 센터 창을 즉시 닫습니다. 창이 이 방식으로 닫힐 경우 적용되지 않은 초안은 폐기됩니다. 이 무시는 ARGVUS 애플리케이션 창(Control Center, Password Generator, System Monitor 등)에만 적용되며, 일반 터미널, SSH, AI 에이전트, 터미널 파일 관리자는 닫기 확인 정책을 유지합니다.
 
 `SUPER + Alt + Space`는 작업 표시줄과 제어 센터에서 사용하는 것과 동일한 설정을 사용하여 전역 타일/플로팅 모드를 전환합니다. 동등한 명령은 `argvus config window-mode toggle`입니다. 동시 호출은 직렬화되며, 애플리케이션이 대기 중일 때도 토글은 저장된 설정을 사용합니다. 바로 가기는 키보드 단축키에서 변경하거나 비활성화할 수 있으며, `SUPER + Shift + Space`는 개별 창 동작을 유지합니다.
 

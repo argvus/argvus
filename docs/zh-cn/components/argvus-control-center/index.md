@@ -611,7 +611,7 @@ Wi-Fi 密码、手动 DNS 和网络搜索字段支持带括号的粘贴。粘贴
 
 直接路线是 `argvus control-center hyprland windows`，可选择随后使用 `rules`、`spaces` 或 `mode`。现有的 `window-rules` 和 `appearance window-spaces` 路线仍然是别名，并显示新的面包屑。
 
-`SUPER + Q` 会立即关闭专用控制中心窗口，而无需 Kitty 的操作系统窗口确认。以这种方式关闭窗口时，未应用的草稿将被丢弃。该覆盖仅适用于 `argvus-control-center` 窗口类；常规终端和其他 TUI 保持其关闭确认策略。
+`SUPER + Q` 会立即关闭专用控制中心窗口，而无需 Kitty 的操作系统窗口确认。以这种方式关闭窗口时，未应用的草稿将被丢弃。该覆盖仅适用于 ARGVUS 应用窗口（Control Center、Password Generator、System Monitor 等）；常规终端、SSH、AI 代理和终端文件管理器保持其关闭确认策略。
 
 `SUPER + Alt + Space` 切换全局平铺/浮动模式，使用与任务栏和控制中心相同的偏好设置。等效命令是 `argvus config window-mode toggle`。并发调用会序列化；即使应用程序待处理，切换也会使用已保存的偏好设置。快捷键可以在键盘快捷方式中更改或禁用；`SUPER + Shift + Space` 保持其单窗口操作。
 

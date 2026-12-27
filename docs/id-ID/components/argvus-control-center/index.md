@@ -689,8 +689,7 @@ Rute `appearance window-spaces` tetap alias dan menampilkan remah roti baru.
 
 `SUPER + Q` segera menutup jendela Pusat Kontrol khusus, tanpa
 Konfirmasi jendela OS Kitty. Draf yang belum diterapkan akan dibuang saat jendela dibuka
-ditutup dengan cara ini. Penggantian ini mencakup jendela `argvus-control-center`
-kelas; terminal reguler dan TUI lainnya mempertahankan kebijakan konfirmasi tertutupnya.
+ditutup dengan cara ini. Penggantian ini hanya berlaku untuk jendela aplikasi ARGVUS (Control Center, Password Generator, System Monitor dan sejenisnya); terminal reguler, SSH, agen AI, dan pengelola berkas terminal tetap mempertahankan kebijakan konfirmasi saat ditutup.
 
 `SUPER + Alt + Space` mengaktifkan mode Ubin/Mengambang global, menggunakan preferensi yang sama seperti bilah tugas dan Pusat Kontrol. Perintah yang setara adalah `argvus config window-mode toggle`. Pemanggilan serentak dibuat berseri; beralih menggunakan preferensi yang disimpan bahkan ketika aplikasi tertunda. Pintasan dapat diubah atau dinonaktifkan di Pintasan Keyboard; `SUPER + Shift + Space` mempertahankan tindakan jendela individualnya.
 

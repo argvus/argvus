@@ -724,8 +724,8 @@ seguidas de `rules`, `spaces` ou `mode`. As rotas existentes `window-rules` e
 
 `SUPER + Q` fecha a janela dedicada do Control Center imediatamente, sem a
 confirmação de janela do Kitty. Rascunhos não aplicados são descartados ao fechar
-dessa forma. A opção vale apenas para a classe `argvus-control-center`;
-terminais comuns e outros TUIs mantêm sua política de confirmação.
+dessa forma. A opção vale apenas para as janelas dos aplicativos do ARGVUS (Control Center, Password Generator, System Monitor e semelhantes);
+terminais comuns, SSH, agentes de IA e gerenciadores de arquivos de terminal mantêm sua política de confirmação.
 
 `SUPER + Alt + Espaço` alterna o modo global entre mosaico e flutuante, usando a mesma preferência da taskbar e do Control Center. O comando equivalente é `argvus config window-mode toggle`. Acionamentos simultâneos são serializados; a alternância considera a preferência salva, mesmo quando sua aplicação está pendente. O atalho pode ser alterado ou desabilitado em Atalhos de teclado; `SUPER + Shift + Espaço` mantém a ação individual.
 

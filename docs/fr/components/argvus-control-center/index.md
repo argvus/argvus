@@ -622,7 +622,7 @@ Recherche ouvre les mêmes pages, et Retour revient à Fenêtres avant Hyprland.
 
 Les itinéraires directs sont `argvus control-center hyprland windows`, suivis éventuellement de `rules`, `spaces` ou `mode`. Les itinéraires existants `window-rules` et `appearance window-spaces` restent des alias et affichent les nouvelles fil d'Ariane.
 
-`SUPER + Q` ferme immédiatement la fenêtre dédiée du Centre de Contrôle, sans confirmation de la fenêtre de l'OS de Kitty. Les brouillons non appliqués sont supprimés lorsque la fenêtre est fermée de cette manière. L'override est limité à la classe de fenêtre `argvus-control-center` ; les terminaux réguliers et autres TUI conservent leur politique de confirmation de fermeture.
+`SUPER + Q` ferme immédiatement la fenêtre dédiée du Centre de Contrôle, sans confirmation de la fenêtre de l'OS de Kitty. Les brouillons non appliqués sont supprimés lorsque la fenêtre est fermée de cette manière. Le remplacement ne s'applique qu'aux fenêtres des applications ARGVUS (Control Center, Password Generator, System Monitor et similaires) ; les terminaux réguliers, SSH, les agents d'IA et les gestionnaires de fichiers de terminal conservent leur politique de confirmation de fermeture.
 
 `SUPER + Alt + Space` bascule le mode tuile/flottant global, en utilisant la même préférence que la barre des tâches et le Centre de contrôle. La commande équivalente est `argvus config window-mode toggle`. Les invocations concurrentes sont sérialisées ; le basculement utilise la préférence enregistrée même lorsque l'application est en attente. Le raccourci peut être modifié ou désactivé dans les Raccourcis clavier ; `SUPER + Shift + Space` conserve son action pour une fenêtre individuelle.
 

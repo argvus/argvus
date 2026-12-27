@@ -1987,8 +1987,9 @@ share the same parents; legacy window-rules and appearance window-spaces routes
 remain compatible. English and Portuguese labels/breadcrumbs are synchronized.
 
 The terminal launcher passes `--override confirm_os_window_close=0` only for the
-`argvus-control-center` class. This is a per-launch option instead of a shared
-profile-file change, since System Monitor also uses the control-center profile.
+ARGVUS application classes listed in `close_override`
+(`crates/argvus-tui-terminal-core/src/kitty.rs`). This is a per-launch option
+instead of a shared profile-file change.
 
 Validation: 551 scoped Rust tests passed across Control Center, Settings,
 Appearance and the terminal launcher/core. Strict scoped Clippy, formatting,

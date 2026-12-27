@@ -38,7 +38,7 @@ ARGVUS 컨트롤 센터와 작업 표시줄 TUI 팝업은 전용 Kitty 앱 프�
 
 세션 초기화에서 상속된 비어 있는 LC_ALL 및 LC_CTYPE는 Kitty 자식 환경에서 제거됩니다. 그렇지 않으면 Kitty는 비어 있는 로케일을 명시적인 것으로 간주하여 유효한 LANG이 있어도 조합 테이블을 로드할 수 없습니다. 비어 있지 않은 오버라이드는 유지됩니다. 이는 새 프로파일에도 적용되며, 런처 업데이트 후 Kitty를 다시 열어야 합니다. 같은 규칙이 `argvus tui-terminal`로 여는 창(TUI 애플리케이션과 AI 에이전트 프레임)과 디스크 사용량 분석기에도 적용됩니다.
 
-전용 제어 센터 창(`argvus-control-center`)은 실행별 Kitty 오버라이드 `confirm_os_window_close=0`를 수신하므로, 합성기 종료 작업은 확인을 요청하지 않습니다. 이 오버라이드는 공유 터미널 프로필에 기록되지 않으며, 다른 TUI와 일반 터미널은 기존 정책을 유지합니다.
+`SUPER + Q` 와 제목 표시줄의 × 는 같은 규칙을 따릅니다. Control Center, Password Generator, System Monitor, 작업 표시줄 모니터 팝업, Snake, Disk Usage Analyzer, 그리고 `tui-app` 프로필로 연 모든 창 같은 ARGVUS TUI 애플리케이션은 Kitty 확인 없이 즉시 닫힙니다. 일반 터미널, SSH, `argvus keys`, Git TUI, AI 에이전트, 터미널 파일 관리자(Yazi 및 Superfile)는 작업이 실행 중이면 확인을 요청하여 진행 중인 복사가 중단되지 않도록 합니다. 런처는 실행별 Kitty 오버라이드 `confirm_os_window_close=0` 를 이 전용 창에만 전달하며, 공유 터미널 프로필에는 기록하지 않습니다. `Esc` 는 변경되지 않았습니다. 한 단계 뒤로 가거나 취소하며, 첫 화면에서는 창을 닫습니다.
 
 ARGVUS가 기본 프로필 또는 작업 표시줄 모니터 프로필로 여는 Kitty 창은 밝거나 어두운 콘텐츠 위에서 텍스트를 읽기 쉽도록 배경 투명도를 최대 10%로 제한합니다. System Monitor와 Superfile 및 Yazi의 독립 창에 적용됩니다. 흐림 효과는 기존 설정을 따릅니다. 제한을 적용하려면 창을 다시 여세요.
 

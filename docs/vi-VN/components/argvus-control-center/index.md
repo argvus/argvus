@@ -689,8 +689,7 @@ Các tuyến đường `appearance window-spaces` vẫn là bí danh và hiển 
 
 `SUPER + Q` đóng cửa sổ Trung tâm điều khiển chuyên dụng ngay lập tức mà không cần
 Xác nhận cửa sổ hệ điều hành của Kitty. Các bản nháp không được áp dụng sẽ bị loại bỏ khi cửa sổ
-được đóng lại theo cách này. Phần ghi đè nằm trong phạm vi cửa sổ `argvus-control-center`
-lớp; thiết bị đầu cuối thông thường và các TUI khác vẫn duy trì chính sách xác nhận chặt chẽ của họ.
+được đóng lại theo cách này. Phần ghi đè chỉ áp dụng cho cửa sổ ứng dụng ARGVUS (Control Center, Password Generator, System Monitor và tương tự); thiết bị đầu cuối thông thường, SSH, tác nhân AI và trình quản lý tệp trong thiết bị đầu cuối vẫn giữ chính sách xác nhận khi đóng.
 
 `SUPER + Alt + Space` chuyển đổi chế độ Xếp chồng/Nổi toàn cục, sử dụng cùng tùy chọn với thanh tác vụ và Trung tâm điều khiển. Lệnh tương đương là `argvus config window-mode toggle`. Các lời gọi đồng thời được tuần tự hóa; chuyển đổi sử dụng tùy chọn đã lưu ngay cả khi ứng dụng đang chờ xử lý. Phím tắt có thể được thay đổi hoặc vô hiệu hóa trong Phím tắt; `SUPER + Shift + Space` giữ hành động trên từng cửa sổ.
 

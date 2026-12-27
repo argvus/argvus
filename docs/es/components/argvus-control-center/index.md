@@ -620,7 +620,7 @@ Buscar abre las mismas páginas, y Atrás devuelve a Ventanas antes de Hyprland.
 
 Las rutas directas son `argvus control-center hyprland windows`, seguidas opcionalmente por `rules`, `spaces` o `mode`. Las rutas existentes `window-rules` y `appearance window-spaces` permanecen como alias y muestran las nuevas migas de pan.
 
-`SUPER + Q` cierra la ventana dedicada del Centro de Control inmediatamente, sin la confirmación de la ventana del sistema de Kitty. Los borradores no aplicados se descartan cuando la ventana se cierra de esta manera. La anulación está limitada a la clase de ventana `argvus-control-center`; los terminales regulares y otras TUI mantienen su política de confirmación al cerrar.
+`SUPER + Q` cierra la ventana dedicada del Centro de Control inmediatamente, sin la confirmación de la ventana del sistema de Kitty. Los borradores no aplicados se descartan cuando la ventana se cierra de esta manera. La anulación se aplica solo a las ventanas de las aplicaciones de ARGVUS (Control Center, Password Generator, System Monitor y similares); los terminales normales, SSH, los agentes de IA y los gestores de archivos de terminal mantienen su política de confirmación al cerrar.
 
 `SUPER + Alt + Space` alterna el modo global de Azulejo/Flotante, utilizando la misma preferencia que la barra de tareas y el Centro de Control. El comando equivalente es `argvus config window-mode toggle`. Las invocaciones concurrentes se serializan; alternar utiliza la preferencia guardada incluso cuando la aplicación está pendiente. El atajo se puede cambiar o desactivar en Atajos de Teclado; `SUPER + Shift + Space` mantiene su acción de ventana individual.
 
