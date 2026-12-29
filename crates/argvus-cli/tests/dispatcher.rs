@@ -351,6 +351,58 @@ fn desktop_tools_run_their_private_executables() {
   }
 }
 
+/// A flag in the entry would override the interface chosen in the Control Center.
+#[test]
+fn desktop_entries_leave_the_interface_to_the_preference() {
+  let applications = Path::new(env!("CARGO_MANIFEST_DIR"))
+    .join("../../packaging/archlinux/src/usr/share/applications");
+  for name in ["calculator", "clipboard", "emoji", "web-apps"] {
+    let path = applications.join(format!("argvus-{name}.desktop"));
+    let entry = fs::read_to_string(&path).expect("read the desktop entry");
+    let commands: Vec<_> = entry
+      .lines()
+      .filter(|line| line.starts_with("Exec="))
+      .collect();
+    assert!(!commands.is_empty(), "{name} has no command");
+    for command in commands {
+      assert!(
+        !command.contains("--gui") && !command.contains("--tui"),
+        "{name}: {command}"
+      );
+    }
+  }
+}
+
+#[test]
+fn emoji_picker_follows_the_interface_preference() {
+  let sandbox = Sandbox::new("emoji-interface");
+  sandbox.fake(&sandbox.commands(), "emoji-picker");
+  let config_home = sandbox.root.join("config");
+  let config = config_home.join("argvus/config");
+  fs::create_dir_all(&config).expect("create the user configuration");
+  let system = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../packaging/archlinux/src/usr/share/argvus"
+  );
+  for (preference, arguments) in [
+    (None, &["[--tui]", "stdin="][..]),
+    (Some("tui"), &["[--tui]", "stdin="]),
+    (Some("gui"), &["stdin="]),
+  ] {
+    if let Some(preference) = preference {
+      let content = format!(r#"{{"application_interfaces":{{"emoji_picker":"{preference}"}}}}"#);
+      fs::write(config.join("appearance.json"), content).expect("write the preference");
+    }
+    let mut command = sandbox.command(&sandbox.tools_path(), &["emoji-picker"]);
+    command
+      .env("ARGVUS_CONFIG_HOME", &config_home)
+      .env("ARGVUS_SYSTEM_CONFIG", system);
+    let output = finish(command, "");
+    assert!(output.status.success(), "{}", text(&output.stderr));
+    assert_eq!(text(&output.stdout), expected(arguments), "{preference:?}");
+  }
+}
+
 #[test]
 fn script_route_forwards_arguments_to_the_packaged_script() {
   let sandbox = Sandbox::new("script");

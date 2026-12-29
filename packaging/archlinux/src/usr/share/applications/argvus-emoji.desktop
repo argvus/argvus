@@ -2,7 +2,7 @@
 Type=Application
 Name=ARGVUS Emoji
 Comment=Search and insert emoji
-Exec=argvus emoji-picker --gui
+Exec=argvus emoji-picker
 Icon=argvus-emoji
 Terminal=false
 Categories=Utility;
