@@ -118,7 +118,7 @@ Uno script nella configurazione dell'utente sostituisce quello pacchettizzato. O
 
 ## ARGVUS Emoji
 
-`.desktop`: `/usr/share/applications/argvus-emoji.desktop` · `Exec=argvus emoji-picker --gui` · `Icon=argvus-emoji`.
+`.desktop`: `/usr/share/applications/argvus-emoji.desktop` · `Exec=argvus emoji-picker` · `Icon=argvus-emoji`.
 
 `argvus emoji-picker` (`Super + .`). ←↑↓→  Tab   / Cerca per nome o parola chiave   Enter Inserisci   Ctrl+C Copia   Ctrl+D Preferiti   Esc.
 

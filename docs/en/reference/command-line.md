@@ -119,7 +119,7 @@ A script in the user's configuration overrides the packaged one. Lookup order: t
 
 ## ARGVUS Emoji
 
-`.desktop`: `/usr/share/applications/argvus-emoji.desktop` · `Exec=argvus emoji-picker --gui` · `Icon=argvus-emoji`.
+`.desktop`: `/usr/share/applications/argvus-emoji.desktop` · `Exec=argvus emoji-picker` · `Icon=argvus-emoji`.
 
 `argvus emoji-picker` (`Super + .`). ←↑↓→  Tab   / Search by name or keyword   Enter Insert   Ctrl+C Copy   Ctrl+D Favorites   Esc.
 

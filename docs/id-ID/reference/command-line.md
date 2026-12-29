@@ -117,7 +117,7 @@ Skrip dalam konfigurasi pengguna akan menggantikan skrip yang dipaketkan. Urutan
 
 ## ARGVUS Emoji
 
-`.desktop`: `/usr/share/applications/argvus-emoji.desktop` · `Exec=argvus emoji-picker --gui` · `Icon=argvus-emoji`.
+`.desktop`: `/usr/share/applications/argvus-emoji.desktop` · `Exec=argvus emoji-picker` · `Icon=argvus-emoji`.
 
 `argvus emoji-picker` (`Super + .`). ←↑↓→  Tab   / Cari berdasarkan nama atau kata kunci   Enter Sisipkan   Ctrl+C Salin   Ctrl+D Favorit   Esc.
 

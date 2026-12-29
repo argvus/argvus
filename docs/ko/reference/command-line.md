@@ -120,7 +120,7 @@ Hyprland 밖에서는 창을 찾을 수 없으므로 `$XDG_RUNTIME_DIR`의 잠�
 
 ## ARGVUS Emoji
 
-`.desktop`: `/usr/share/applications/argvus-emoji.desktop` · `Exec=argvus emoji-picker --gui` · `Icon=argvus-emoji`.
+`.desktop`: `/usr/share/applications/argvus-emoji.desktop` · `Exec=argvus emoji-picker` · `Icon=argvus-emoji`.
 
 `argvus emoji-picker` (`Super + .`). ←↑↓→  Tab   / 이름 또는 키워드로 검색   Enter 삽입   Ctrl+C 복사   Ctrl+D 즐겨찾기   Esc.
 

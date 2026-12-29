@@ -120,7 +120,7 @@ argvus gpg list
 
 ## ARGVUS Emoji
 
-`.desktop`: `/usr/share/applications/argvus-emoji.desktop` · `Exec=argvus emoji-picker --gui` · `Icon=argvus-emoji`.
+`.desktop`: `/usr/share/applications/argvus-emoji.desktop` · `Exec=argvus emoji-picker` · `Icon=argvus-emoji`.
 
 `argvus emoji-picker` (`Super + .`). ←↑↓→  Tab   / নাম বা কীওয়ার্ড দিয়ে খুঁজুন   Enter সন্নিবেশ   Ctrl+C কপি   Ctrl+D প্রিয়   Esc.
 

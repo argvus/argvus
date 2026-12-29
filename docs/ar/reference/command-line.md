@@ -119,7 +119,7 @@ description: أمر argvus وأوامره الفرعية والأعلام الم
 
 ## ARGVUS Emoji
 
-`.desktop`: `/usr/share/applications/argvus-emoji.desktop` · `Exec=argvus emoji-picker --gui` · `Icon=argvus-emoji`.
+`.desktop`: `/usr/share/applications/argvus-emoji.desktop` · `Exec=argvus emoji-picker` · `Icon=argvus-emoji`.
 
 `argvus emoji-picker` (`Super + .`). ←↑↓→  Tab   / ابحث بالاسم أو بالكلمة المفتاحية   Enter إدراج   Ctrl+C نسخ   Ctrl+D المفضلة   Esc.
 

@@ -120,7 +120,7 @@ description: argvus 命令、它的子命令、为键绑定保留的标志，以
 
 ## ARGVUS Emoji
 
-`.desktop`: `/usr/share/applications/argvus-emoji.desktop` · `Exec=argvus emoji-picker --gui` · `Icon=argvus-emoji`.
+`.desktop`: `/usr/share/applications/argvus-emoji.desktop` · `Exec=argvus emoji-picker` · `Icon=argvus-emoji`.
 
 `argvus emoji-picker` (`Super + .`). ←↑↓→  Tab   / 按名称或关键词搜索   Enter 插入   Ctrl+C 复制   Ctrl+D 收藏   Esc.
 

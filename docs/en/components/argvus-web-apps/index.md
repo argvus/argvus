@@ -10,11 +10,21 @@ use this setting in tiling mode. The GTK interface opens as a centered Wayland
 overlay when the compositor supports layer shell.
 
 Choose **New**, enter a name and HTTP or HTTPS URL, then save. Search by name or
-URL. Select an entry to launch, edit or remove it. In the TUI, use Enter to launch
-or change a form field, Ctrl+N to create, Ctrl+E to edit, Ctrl+S to save and
-Ctrl+Delete to remove. Both interfaces ask before removing a registration.
-Profile data is retained by default. Dedicated browser data can be deleted as
-part of removal after a separate confirmation, with the browser closed.
+URL. Select an entry to launch, edit or remove it. In the TUI, the window has a
+search field, a list of web apps and a details panel. The details panel shows
+the name, URL, browser, profile and icon source. Its buttons are Launch, New,
+Edit and Remove. Tab and Shift+Tab move the focus between the list and the
+buttons. Enter runs the focused button. From the list, Enter launches the
+selected web app, or creates one when no web apps are saved. Up and Down select
+a web app, and the mouse wheel scrolls the list. In a form, Tab, Up and Down
+move between the fields and the Save and Cancel buttons. Enter edits a text
+field or takes the next option of a field with choices. Left and Right change a
+field that has options. In the list, Ctrl+N creates, Ctrl+E edits and
+Ctrl+Delete removes. In a form, Ctrl+S saves. Esc closes the application or
+leaves the form. The mouse can click rows, fields and buttons. Both interfaces
+ask before removing a registration. Profile data is retained by default.
+Dedicated browser data can be deleted as part of removal after a separate
+confirmation, with the browser closed.
 
 ```sh
 argvus control-center appearance web-apps

@@ -118,7 +118,7 @@ description: Команда argvus, её подкоманды, флаги, ис�
 
 ## ARGVUS Emoji
 
-`.desktop`: `/usr/share/applications/argvus-emoji.desktop` · `Exec=argvus emoji-picker --gui` · `Icon=argvus-emoji`.
+`.desktop`: `/usr/share/applications/argvus-emoji.desktop` · `Exec=argvus emoji-picker` · `Icon=argvus-emoji`.
 
 `argvus emoji-picker` (`Super + .`). ←↑↓→  Tab   / Поиск по названию или ключевому слову   Enter Вставить   Ctrl+C Копировать   Ctrl+D Избранное   Esc.
 

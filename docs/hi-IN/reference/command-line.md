@@ -112,7 +112,7 @@ Hyprland के बाहर कोई विंडो नहीं मिल �
 
 ## ARGVUS Emoji
 
-`.desktop`: `/usr/share/applications/argvus-emoji.desktop` · `Exec=argvus emoji-picker --gui` · `Icon=argvus-emoji`.
+`.desktop`: `/usr/share/applications/argvus-emoji.desktop` · `Exec=argvus emoji-picker` · `Icon=argvus-emoji`.
 
 `argvus emoji-picker` (`Super + .`). ←↑↓→  Tab   / नाम या खोजशब्द से खोजें   Enter सम्मिलित करें   Ctrl+C कॉपी करें   Ctrl+D पसंदीदा   Esc.
 

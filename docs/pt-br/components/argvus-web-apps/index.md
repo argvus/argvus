@@ -4,12 +4,22 @@ Abra sites em janelas de aplicativo usando um navegador instalado. Abra
 **ARGVUS Web Apps** pelo Launcher ou execute `argvus web-apps --gui`. Para a
 interface de terminal, execute `argvus web-apps --tui`.
 
-Selecione **Novo**, informe um nome e uma URL HTTP ou HTTPS e salve. Pesquise por
-nome ou URL e selecione um item para abrir, editar ou remover. Na TUI, use Enter
-para abrir ou alterar um campo, Ctrl+N para criar, Ctrl+E para editar, Ctrl+S
-para salvar e Ctrl+Delete para remover. A remoção exige confirmação e mantém os
-dados do navegador por padrão. Com o navegador fechado, uma segunda confirmação
-permite excluir os dados do perfil dedicado junto com o cadastro.
+Selecione **Novo**, informe um nome e uma URL HTTP ou HTTPS e salve. Pesquise
+por nome ou URL e selecione um item para abrir, editar ou remover. Na TUI, a
+janela tem um campo de pesquisa, uma lista de aplicativos e um painel de
+detalhes. O painel mostra nome, URL, navegador, perfil e origem do ícone, e os
+botões Abrir, Novo, Editar e Remover. Tab e Shift+Tab movem o foco entre a lista
+e os botões. Enter executa o botão focado; na lista, abre o aplicativo
+selecionado ou cria um quando não há nenhum. Cima e Baixo selecionam um
+aplicativo, e a roda do mouse rola a lista. Em um formulário, Tab, Cima e Baixo
+passam pelos campos e pelos botões Salvar e Cancelar. Enter edita um campo de
+texto ou passa para a próxima opção de um campo com opções. Esquerda e Direita
+alteram um campo com opções. Na lista, Ctrl+N cria, Ctrl+E edita e Ctrl+Delete
+remove. Em um formulário, Ctrl+S salva. Esc fecha o aplicativo ou sai do
+formulário. O mouse pode clicar em linhas, campos e botões. A remoção exige
+confirmação e mantém os dados do navegador por padrão. Com o navegador fechado,
+uma segunda confirmação permite excluir os dados do perfil dedicado junto com o
+cadastro.
 
 Escolha GTK ou TUI em **Control Center → Aparência → Estilo dos aplicativos →
 Interfaces dos aplicativos → ARGVUS Web Apps**. O Launcher e `argvus web-apps`

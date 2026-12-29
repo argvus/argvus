@@ -122,7 +122,7 @@ argvus gpg list
 
 ## ARGVUS Emoji
 
-`.desktop`: `/usr/share/applications/argvus-emoji.desktop` · `Exec=argvus emoji-picker --gui` · `Icon=argvus-emoji`.
+`.desktop`: `/usr/share/applications/argvus-emoji.desktop` · `Exec=argvus emoji-picker` · `Icon=argvus-emoji`.
 
 `argvus emoji-picker` (`Super + .`). ←↑↓→  Tab   / نام یا کلیدی لفظ سے تلاش کریں   Enter داخل کریں   Ctrl+C نقل کریں   Ctrl+D پسندیدہ   Esc.
 
