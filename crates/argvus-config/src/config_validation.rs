@@ -921,22 +921,29 @@ mod tests {
     assert_eq!(
       settings["pins"],
       serde_json::json!([
-        "argvus-system-monitor",
         "argvus-launcher",
-        "argvus-control-center",
+        "org.argvus.Files",
+        "kitty",
+        "firefox",
         "argvus-calculator",
         "sh.argvus.Wallpapers",
-        "sh.argvus.Clock",
         "sh.argvus.Focus",
-        "argvus-du",
+        "argvus-weather",
         "argvus-theme-selector",
-        "argvus-layout-mode"
+        "argvus-layout-mode",
+        "argvus-du",
+        "argvus-system-monitor",
+        "argvus-control-center",
+        "org.argvus.Backup"
       ])
     );
     assert_eq!(
       settings["docklets"],
-      serde_json::json!(["devices", "clipboard"])
+      serde_json::json!(["devices", "clipboard", "trash"])
     );
+    assert_eq!(settings["theme"], serde_json::json!("argvus-dark"));
+    assert_eq!(settings["magnification"], serde_json::json!(true));
+    assert_eq!(settings["bounce_animation"], serde_json::json!(true));
     assert_eq!(settings["tile_mode"], serde_json::json!(false));
   }
 
