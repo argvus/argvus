@@ -39,6 +39,8 @@
   "control_center.dock_specific": "지정 모니터",
   "control_center.dock_desktop": "바탕 화면 표시",
   "control_center.dock_trash": "휴지통",
+  "control_center.dock_empty_trash": "휴지통 비우기",
+  "control_center.dock_empty_trash_question": "휴지통의 항목({count})을 영구 삭제할까요? 되돌릴 수 없습니다.",
   "control_center.dock_separator": "구분선",
   "control_center.dock_clipboard": "클립보드",
   "control_center.dock_devices": "이동식 장치",

@@ -39,6 +39,8 @@
   "control_center.dock_specific": "Monitor específico",
   "control_center.dock_desktop": "Mostrar escritorio",
   "control_center.dock_trash": "Papelera",
+  "control_center.dock_empty_trash": "Vaciar la papelera",
+  "control_center.dock_empty_trash_question": "¿Eliminar permanentemente los elementos de la papelera ({count})? No se puede deshacer.",
   "control_center.dock_separator": "Separador",
   "control_center.dock_clipboard": "Portapapeles",
   "control_center.dock_devices": "Dispositivos extraíbles",

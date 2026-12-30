@@ -39,6 +39,8 @@
   "control_center.dock_specific": "Bestimmter Monitor",
   "control_center.dock_desktop": "Arbeitsfläche anzeigen",
   "control_center.dock_trash": "Papierkorb",
+  "control_center.dock_empty_trash": "Papierkorb leeren",
+  "control_center.dock_empty_trash_question": "Objekte im Papierkorb endgültig löschen ({count})? Das kann nicht rückgängig gemacht werden.",
   "control_center.dock_separator": "Trennlinie",
   "control_center.dock_clipboard": "Zwischenablage",
   "control_center.dock_devices": "Wechseldatenträger",

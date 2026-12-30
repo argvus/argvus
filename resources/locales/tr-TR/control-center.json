@@ -39,6 +39,8 @@
   "control_center.dock_specific": "Belirli monitör",
   "control_center.dock_desktop": "Masaüstünü göster",
   "control_center.dock_trash": "Çöp kutusu",
+  "control_center.dock_empty_trash": "Çöp kutusunu boşalt",
+  "control_center.dock_empty_trash_question": "Çöp kutusundaki öğeler ({count}) kalıcı olarak silinsin mi? Bu geri alınamaz.",
   "control_center.dock_separator": "Ayırıcı",
   "control_center.dock_clipboard": "Pano",
   "control_center.dock_devices": "Çıkarılabilir aygıtlar",

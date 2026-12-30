@@ -39,6 +39,8 @@
   "control_center.dock_specific": "指定显示器",
   "control_center.dock_desktop": "显示桌面",
   "control_center.dock_trash": "回收站",
+  "control_center.dock_empty_trash": "清空回收站",
+  "control_center.dock_empty_trash_question": "要永久删除回收站中的项目（{count}）吗？此操作无法撤销。",
   "control_center.dock_separator": "分隔符",
   "control_center.dock_clipboard": "剪贴板",
   "control_center.dock_devices": "可移动设备",

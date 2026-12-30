@@ -39,6 +39,8 @@
   "control_center.dock_specific": "Monitor específico",
   "control_center.dock_desktop": "Mostrar ambiente de trabalho",
   "control_center.dock_trash": "Lixo",
+  "control_center.dock_empty_trash": "Esvaziar o lixo",
+  "control_center.dock_empty_trash_question": "Eliminar permanentemente os itens do lixo ({count})? Não é possível anular.",
   "control_center.dock_separator": "Separador",
   "control_center.dock_clipboard": "Área de transferência",
   "control_center.dock_devices": "Dispositivos amovíveis",

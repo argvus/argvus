@@ -39,6 +39,8 @@
   "control_center.dock_specific": "নির্দিষ্ট মনিটর",
   "control_center.dock_desktop": "ডেস্কটপ দেখান",
   "control_center.dock_trash": "আবর্জনা",
+  "control_center.dock_empty_trash": "ট্র্যাশ খালি করুন",
+  "control_center.dock_empty_trash_question": "ট্র্যাশের আইটেম ({count}) স্থায়ীভাবে মুছবেন? এটি ফেরানো যাবে না।",
   "control_center.dock_separator": "বিভাজক",
   "control_center.dock_clipboard": "ক্লিপবোর্ড",
   "control_center.dock_devices": "অপসারণযোগ্য যন্ত্র",

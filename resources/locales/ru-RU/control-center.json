@@ -39,6 +39,8 @@
   "control_center.dock_specific": "Выбранный монитор",
   "control_center.dock_desktop": "Показать рабочий стол",
   "control_center.dock_trash": "Корзина",
+  "control_center.dock_empty_trash": "Очистить корзину",
+  "control_center.dock_empty_trash_question": "Удалить навсегда объекты в корзине ({count})? Это нельзя отменить.",
   "control_center.dock_separator": "Разделитель",
   "control_center.dock_clipboard": "Буфер обмена",
   "control_center.dock_devices": "Съёмные устройства",

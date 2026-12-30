@@ -39,6 +39,8 @@
   "control_center.dock_specific": "Monitor specifico",
   "control_center.dock_desktop": "Mostra scrivania",
   "control_center.dock_trash": "Cestino",
+  "control_center.dock_empty_trash": "Svuota il cestino",
+  "control_center.dock_empty_trash_question": "Eliminare definitivamente gli elementi del cestino ({count})? Non si può annullare.",
   "control_center.dock_separator": "Separatore",
   "control_center.dock_clipboard": "Appunti",
   "control_center.dock_devices": "Dispositivi rimovibili",

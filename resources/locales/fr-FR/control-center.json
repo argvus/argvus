@@ -39,6 +39,8 @@
   "control_center.dock_specific": "Écran spécifique",
   "control_center.dock_desktop": "Afficher le bureau",
   "control_center.dock_trash": "Corbeille",
+  "control_center.dock_empty_trash": "Vider la corbeille",
+  "control_center.dock_empty_trash_question": "Supprimer définitivement les éléments de la corbeille ({count}) ? Cette action est irréversible.",
   "control_center.dock_separator": "Séparateur",
   "control_center.dock_clipboard": "Presse-papiers",
   "control_center.dock_devices": "Périphériques amovibles",

@@ -39,6 +39,8 @@
   "control_center.dock_specific": "Màn hình chỉ định",
   "control_center.dock_desktop": "Hiện màn hình nền",
   "control_center.dock_trash": "Thùng rác",
+  "control_center.dock_empty_trash": "Dọn sạch thùng rác",
+  "control_center.dock_empty_trash_question": "Xóa vĩnh viễn các mục trong thùng rác ({count})? Không thể hoàn tác.",
   "control_center.dock_separator": "Dấu phân cách",
   "control_center.dock_clipboard": "Bảng nhớ tạm",
   "control_center.dock_devices": "Thiết bị tháo rời",
