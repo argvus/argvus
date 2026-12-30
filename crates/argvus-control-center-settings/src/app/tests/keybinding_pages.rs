@@ -88,7 +88,20 @@ fn keybinding_edit_footer_has_no_change_or_restore_hints() {
 
 #[test]
 fn keybindings_footer_keeps_restore_default() {
-  let app = app(Page::AllShortcuts);
+  let mut app = app(Page::AllShortcuts);
+  // An official shortcut of its own: the installed catalog may be absent.
+  let mut official = custom_binding();
+  official.id = "window.close".into();
+  official.custom = None;
+  app.keybindings = vec![official];
+  let rows = app.rows();
+  assert!(
+    app
+      .navigation
+      .current_mut()
+      .menu
+      .select(&rows, &Item::Keybinding(0))
+  );
   assert!(
     app
       .footer()
