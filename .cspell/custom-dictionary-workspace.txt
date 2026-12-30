@@ -156,3 +156,16 @@ pentest
 lsign
 blueman
 kooha
+fdeflate
+flate
+getrandom
+icalendar
+miniz
+networkctl
+reqwest
+rqrr
+rusqlite
+rustls
+shlex
+zune
+zvariant
