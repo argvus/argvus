@@ -430,6 +430,31 @@ impl DisplayState {
   }
 }
 
+/// Read-only projection of the public night-light JSON contract.
+#[derive(Debug, Clone, Default, serde::Deserialize)]
+#[serde(default)]
+pub(crate) struct NightLightStatus {
+  #[serde(skip)]
+  pub loaded: bool,
+  pub available: bool,
+  pub unavailable_reason: Option<String>,
+  pub settings: NightLightSettings,
+  pub active: Option<bool>,
+  pub effective_temperature: Option<u32>,
+  pub next_transition: Option<String>,
+  pub manual_override: bool,
+}
+
+#[derive(Debug, Clone, Default, serde::Deserialize)]
+#[serde(default)]
+pub(crate) struct NightLightSettings {
+  pub enabled: bool,
+  pub temperature: u32,
+  pub schedule_enabled: bool,
+  pub start: String,
+  pub end: String,
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -608,29 +633,4 @@ mod tests {
     assert!(rows.contains(&MonitorSetting::SdrBrightness));
     assert!(rows.len() >= 14);
   }
-}
-
-/// Read-only projection of the public night-light JSON contract.
-#[derive(Debug, Clone, Default, serde::Deserialize)]
-#[serde(default)]
-pub(crate) struct NightLightStatus {
-  #[serde(skip)]
-  pub loaded: bool,
-  pub available: bool,
-  pub unavailable_reason: Option<String>,
-  pub settings: NightLightSettings,
-  pub active: Option<bool>,
-  pub effective_temperature: Option<u32>,
-  pub next_transition: Option<String>,
-  pub manual_override: bool,
-}
-
-#[derive(Debug, Clone, Default, serde::Deserialize)]
-#[serde(default)]
-pub(crate) struct NightLightSettings {
-  pub enabled: bool,
-  pub temperature: u32,
-  pub schedule_enabled: bool,
-  pub start: String,
-  pub end: String,
 }
