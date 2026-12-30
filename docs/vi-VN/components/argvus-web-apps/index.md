@@ -19,4 +19,4 @@ Trong TUI, cửa sổ có ô tìm kiếm, danh sách Web Apps và bảng chi ti�
 
 Chế độ tự động ưu tiên trình duyệt mặc định tương thích, sau đó dùng trình duyệt đã cài khác nếu cần. Biểu tượng có thể lấy từ trang web, tệp, URL hình ảnh hoặc chủ đề. Hồ sơ dùng chung dùng phiên hiện tại, còn hồ sơ riêng tách cookie và cài đặt. Xóa dữ liệu hồ sơ cần xác nhận riêng.
 
-[English reference](../../../en/components/argvus-web-apps/index.md)
+[English reference](/docs/components/argvus-web-apps/)

@@ -19,4 +19,4 @@ Im TUI besteht das Fenster aus einem Suchfeld, einer Liste der Web Apps und eine
 
 Die automatische Auswahl bevorzugt den kompatiblen Standardbrowser und greift bei Bedarf auf einen verfügbaren Browser zurück. Das Symbol kann von der Website, aus einer Datei, von einer Bild-URL oder aus dem Thema stammen. Gemeinsame Profile verwenden die bestehende Sitzung. Isolierte Profile trennen Cookies und Einstellungen. Das Löschen der Profildaten erfordert eine separate Bestätigung.
 
-[English reference](../../../en/components/argvus-web-apps/index.md)
+[English reference](/docs/components/argvus-web-apps/)

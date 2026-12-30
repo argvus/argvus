@@ -19,4 +19,4 @@ Na TUI, a janela tem um campo de pesquisa, uma lista de aplicações e um painel
 
 A escolha automática usa primeiro o navegador predefinido compatível e procura outro instalado se necessário. O ícone pode vir do site, de um ficheiro, de um URL de imagem ou do tema. O perfil partilhado reutiliza a sessão existente. O perfil isolado separa cookies e definições. A eliminação dos seus dados requer uma confirmação adicional.
 
-[English reference](../../../en/components/argvus-web-apps/index.md)
+[English reference](/docs/components/argvus-web-apps/)

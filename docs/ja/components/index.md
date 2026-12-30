@@ -34,4 +34,4 @@ description: このサイトに記載されているARGVUSのコンポーネン�
 
 - [ARGVUS 電卓](/docs/components/argvus-calculator/) — `argvus calculator`
 
-- [ARGVUS Web Apps](argvus-web-apps/index.md)
+- [ARGVUS Web Apps](./argvus-web-apps/)

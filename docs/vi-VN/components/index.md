@@ -35,4 +35,4 @@ Xem [Ảnh chụp nhanh](/docs/components/argvus-control-center/#snapshot) để
 
 - [Máy tính ARGVUS](/docs/components/argvus-calculator/) — `argvus calculator`
 
-- [ARGVUS Web Apps](argvus-web-apps/index.md)
+- [ARGVUS Web Apps](./argvus-web-apps/)

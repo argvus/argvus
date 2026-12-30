@@ -19,4 +19,4 @@ Di TUI, jendela berisi kolom pencarian, daftar Web Apps, dan panel detail. Panel
 
 Pilihan otomatis mengutamakan peramban bawaan yang kompatibel, lalu mencari peramban terpasang lain. Ikon bisa berasal dari situs, berkas, URL gambar, atau tema. Profil bersama memakai sesi yang ada. Profil terisolasi memisahkan kuki dan pengaturan. Penghapusan datanya memerlukan konfirmasi tersendiri.
 
-[English reference](../../../en/components/argvus-web-apps/index.md)
+[English reference](/docs/components/argvus-web-apps/)

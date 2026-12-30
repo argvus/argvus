@@ -24,4 +24,4 @@ printf '%s\n' "$LANG"
 localectl status
 ```
 
-تصدیق کریں کہ `~/.config/locale.conf` میں درست `ARGVUS_LANGUAGE=<catalog>` قدر موجود ہے۔ علاقائی فارمیٹنگ بدلنے کے لیے **Regional Locale** سے پہلے سے تیار شدہ لوکیل منتخب کریں۔ کسی بھی انتخاب کے بعد Control Panel، Taskbar، Widget Telemetry اور Dock زبان اپنی جگہ پر فوراً دوبارہ لوڈ کرتے ہیں؛ اگر سیشن کے دوسرے اجزا میں پرانی انٹرفیس زبان نظر آئے تو لاگ آؤٹ کر کے دوبارہ لاگ اِن کریں۔ تکنیکی قواعد اور ترجیح کی ترتیب کے لیے [ماحولیاتی متغیرات](</docs/reference/environment-variables/>) دیکھیں۔
+تصدیق کریں کہ `~/.config/locale.conf` میں درست `ARGVUS_LANGUAGE=<catalog>` قدر موجود ہے۔ علاقائی فارمیٹنگ بدلنے کے لیے **Regional Locale** سے پہلے سے تیار شدہ لوکیل منتخب کریں۔ کسی بھی انتخاب کے بعد Control Panel، Taskbar، Widget Telemetry اور Dock زبان اپنی جگہ پر فوراً دوبارہ لوڈ کرتے ہیں؛ اگر سیشن کے دوسرے اجزا میں پرانی انٹرفیس زبان نظر آئے تو لاگ آؤٹ کر کے دوبارہ لاگ اِن کریں۔ تکنیکی قواعد اور ترجیح کی ترتیب کے لیے [ماحولیاتی متغیرات](/docs/reference/environment-variables/) دیکھیں۔

@@ -19,4 +19,4 @@ TUI’de pencerede bir arama alanı, Web App listesi ve ayrıntı paneli bulunur
 
 Otomatik seçim uyumlu varsayılan tarayıcıyı tercih eder, gerekirse kurulu başka bir tarayıcı kullanır. Simge siteden, dosyadan, görsel URL’sinden veya temadan alınabilir. Paylaşılan profil mevcut oturumu kullanır. Yalıtılmış profil çerezleri ve ayarları ayırır. Profil verilerini silmek için ayrıca onay gerekir.
 
-[English reference](../../../en/components/argvus-web-apps/index.md)
+[English reference](/docs/components/argvus-web-apps/)

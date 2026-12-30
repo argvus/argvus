@@ -35,4 +35,4 @@ See [Snapshot](/docs/components/argvus-control-center/#snapshot) for root Btrfs 
 
 - [ARGVUS Calculator](/docs/components/argvus-calculator/) — `argvus calculator`
 
-- [ARGVUS Web Apps](argvus-web-apps/index.md)
+- [ARGVUS Web Apps](./argvus-web-apps/)

@@ -19,4 +19,4 @@ TUI では、ウィンドウに検索欄、Web Apps の一覧、詳細パネル�
 
 自動選択では、対応する既定のブラウザーを優先し、必要に応じて別のインストール済みブラウザーを使います。アイコンはサイト、ファイル、画像 URL、テーマから選べます。共有プロファイルは既存のセッションを使い、分離プロファイルは Cookie と設定を分けます。プロファイルのデータ削除には別の確認が必要です。
 
-[English reference](../../../en/components/argvus-web-apps/index.md)
+[English reference](/docs/components/argvus-web-apps/)

@@ -19,4 +19,4 @@ argvus web-apps remove <id> --yes
 
 自动模式优先使用兼容的默认浏览器，有需要时使用其他已安装浏览器。图标可来自网站、本地文件、图片 URL 或系统主题。共享配置文件沿用现有会话，独立配置文件分开保存 Cookie 和设置。删除独立配置文件的数据需要单独确认。
 
-[English reference](../../../en/components/argvus-web-apps/index.md)
+[English reference](/docs/components/argvus-web-apps/)

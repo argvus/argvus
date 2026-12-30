@@ -19,4 +19,4 @@ TUI에서는 창에 검색창, 웹 앱 목록, 세부 정보 패널이 있습니
 
 자동 선택은 호환되는 기본 브라우저를 우선 사용하고, 필요하면 설치된 다른 브라우저를 찾습니다. 사이트, 파일, 이미지 URL 또는 테마에서 아이콘을 선택할 수 있습니다. 공유 프로필은 기존 세션을 사용하며 분리 프로필은 쿠키와 설정을 구분합니다. 프로필 데이터를 삭제하려면 별도 확인이 필요합니다.
 
-[English reference](../../../en/components/argvus-web-apps/index.md)
+[English reference](/docs/components/argvus-web-apps/)

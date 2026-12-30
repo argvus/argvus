@@ -34,4 +34,4 @@ Voir [Instantané](/docs/components/argvus-control-center/#snapshot) pour les in
 
 - [Calculatrice ARGVUS](/docs/components/argvus-calculator/) — `argvus calculator`
 
-- [ARGVUS Web Apps](argvus-web-apps/index.md)
+- [ARGVUS Web Apps](./argvus-web-apps/)

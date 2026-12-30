@@ -19,4 +19,4 @@ Dans l’interface TUI, la fenêtre comprend un champ de recherche, une liste d�
 
 La sélection automatique utilise en priorité le navigateur par défaut compatible ou, à défaut, un navigateur installé. L’icône peut venir du site, d’un fichier, d’une URL d’image ou du thème. Le profil partagé réutilise la session existante. Un profil isolé sépare les cookies et réglages. La suppression de ses données demande une confirmation distincte.
 
-[English reference](../../../en/components/argvus-web-apps/index.md)
+[English reference](/docs/components/argvus-web-apps/)

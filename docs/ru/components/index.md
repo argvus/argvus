@@ -34,4 +34,4 @@ description: Компоненты ARGVUS, которые задокументи�
 
 - [Калькулятор ARGVUS](/docs/components/argvus-calculator/) — `argvus calculator`
 
-- [ARGVUS Web Apps](argvus-web-apps/index.md)
+- [ARGVUS Web Apps](./argvus-web-apps/)

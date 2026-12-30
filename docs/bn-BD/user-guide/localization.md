@@ -24,4 +24,4 @@ printf '%s\n' "$LANG"
 localectl status
 ```
 
-`~/.config/locale.conf`-এ বৈধ `ARGVUS_LANGUAGE=<catalog>` মান আছে কি না দেখুন। আঞ্চলিক বিন্যাস বদলাতে **Regional Locale** থেকে তৈরি করা কোনো লোকেল বেছে নিন। যেকোনো একটি পছন্দ বদলালে Control Panel, Taskbar, Widget Telemetry ও Dock নিজের জায়গায় সঙ্গে সঙ্গে ভাষা পুনরায় লোড করে; সেশনের অন্য উপাদানে পুরোনো ভাষা থাকলে লগ আউট করে আবার লগ ইন করুন। কারিগরি নিয়ম ও অগ্রাধিকার জানতে [পরিবেশের ভেরিয়েবল](</docs/reference/environment-variables/>) দেখুন।
+`~/.config/locale.conf`-এ বৈধ `ARGVUS_LANGUAGE=<catalog>` মান আছে কি না দেখুন। আঞ্চলিক বিন্যাস বদলাতে **Regional Locale** থেকে তৈরি করা কোনো লোকেল বেছে নিন। যেকোনো একটি পছন্দ বদলালে Control Panel, Taskbar, Widget Telemetry ও Dock নিজের জায়গায় সঙ্গে সঙ্গে ভাষা পুনরায় লোড করে; সেশনের অন্য উপাদানে পুরোনো ভাষা থাকলে লগ আউট করে আবার লগ ইন করুন। কারিগরি নিয়ম ও অগ্রাধিকার জানতে [পরিবেশের ভেরিয়েবল](/docs/reference/environment-variables/) দেখুন।

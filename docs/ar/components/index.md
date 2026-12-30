@@ -35,4 +35,4 @@ description: مكونات ARGVUS الموثقة في هذا الموقع، وح�
 
 - [حاسبة ARGVUS](/docs/components/argvus-calculator/) — `argvus calculator`
 
-- [ARGVUS Web Apps](argvus-web-apps/index.md)
+- [ARGVUS Web Apps](./argvus-web-apps/)

@@ -34,4 +34,4 @@ description: 이 사이트에 문서화된 ARGVUS 구성 요소와 해당 개발
 
 - [ARGVUS 계산기](/docs/components/argvus-calculator/) — `argvus calculator`
 
-- [ARGVUS Web Apps](argvus-web-apps/index.md)
+- [ARGVUS Web Apps](./argvus-web-apps/)

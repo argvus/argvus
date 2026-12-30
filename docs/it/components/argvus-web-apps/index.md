@@ -19,4 +19,4 @@ Nella TUI, la finestra contiene un campo di ricerca, un elenco di app web e un p
 
 La selezione automatica preferisce il browser predefinito compatibile e passa a un altro browser installato se necessario. L’icona può provenire dal sito, da un file, da un URL o dal tema. Il profilo condiviso usa la sessione esistente. Quello isolato separa cookie e impostazioni. L’eliminazione dei dati richiede una conferma a parte.
 
-[English reference](../../../en/components/argvus-web-apps/index.md)
+[English reference](/docs/components/argvus-web-apps/)

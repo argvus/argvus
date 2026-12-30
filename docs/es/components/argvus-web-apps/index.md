@@ -19,4 +19,4 @@ En la TUI, la ventana tiene un campo de búsqueda, una lista de aplicaciones y u
 
 La selección automática prefiere el navegador predeterminado compatible y recurre a otro instalado si hace falta. El icono puede venir del sitio, de un archivo, de una URL de imagen o del tema. El perfil compartido conserva la sesión del navegador. El aislado separa cookies y ajustes. El borrado de sus datos requiere confirmación independiente.
 
-[English reference](../../../en/components/argvus-web-apps/index.md)
+[English reference](/docs/components/argvus-web-apps/)

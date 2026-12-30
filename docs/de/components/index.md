@@ -34,4 +34,4 @@ Siehe [Snapshot](/docs/components/argvus-control-center/#snapshot) für Root-Btr
 
 - [ARGVUS Rechner](/docs/components/argvus-calculator/) — `argvus calculator`
 
-- [ARGVUS Web Apps](argvus-web-apps/index.md)
+- [ARGVUS Web Apps](./argvus-web-apps/)
