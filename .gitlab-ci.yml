@@ -1,0 +1,13 @@
+# The jobs are described in the included file. The GitHub counterparts are in
+# .github/workflows/.
+include:
+  - project: orbitbits/packaging
+    ref: main
+    file: /ci/gitlab/arch-package.yml
+    inputs:
+      pkgbuild_dir: packaging/archlinux/pkgbuilds/remote
+      packages: gtk4 gtk4-layer-shell libdrm pkgconf rust
+      validate_command: 'make validate && MAKEPKG_FLAGS="--nodeps --noconfirm --cleanbuild --clean --force --nocheck" make build'
+      lint_with_namcap: true
+      makepkg_check: false
+      cargo_version_check: true
