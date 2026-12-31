@@ -26,6 +26,7 @@ tools/sh/                pkgbuild_local.sh, validate.sh, install helpers
 docs/                    documentation in en and pt-br; contributor files (AUTHORS, FLOWCHART); community policies (CONTRIBUTING, SECURITY, CODE_OF_CONDUCT) live in the .github repository
 .github/workflows/       ci.yml (validation on push and pull request to main)
                          release.yml (Arch packages for tags v*)
+.gitlab-ci.yml  GitLab pipeline, includes orbitbits/packaging
 ```
 
 ## Local setup
@@ -223,3 +224,15 @@ Create an annotated git tag and push it to the remote:
 git tag -a v1.2.3 -m "Release v1.2.3"
 git push origin v1.2.3
 ```
+
+## GitLab CI
+
+`.gitlab-ci.yml` includes `ci/gitlab/arch-package.yml` from the GitLab project `orbitbits/packaging` (branch `main`). It sets only the inputs that differ from the defaults, such as `pkgbuild_dir` and `validate_command`.
+
+- Merge request: `validate` runs `validate_command` as an unprivileged user, and `spellcheck` runs cspell on the changed files.
+- Push to the default branch: the same two jobs are manual, to save GitLab compute minutes.
+- Tag `v*`: `package` runs `make validate`, builds the Arch package, writes `SHA256SUMS` and keeps the artifact for one day. `release` creates the GitLab release. `publish` asks `orbitbits/packaging` to publish the package.
+
+If the PKGBUILD names ARGVUS sources as GitHub archives, `package` creates them from the GitLab clones with `git archive`, so the PKGBUILD does not change. No secret is needed: `publish` uses `CI_JOB_TOKEN`.
+
+GitLab and GitHub are independent. Push a tag to each platform to release there. Each platform builds its own copy, so the files of one version can differ. Configure only one of the two repositories as a package source.
