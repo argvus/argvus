@@ -145,7 +145,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-accounts"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-accounts-core",
  "assert_cmd",
@@ -155,7 +155,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-accounts-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "image",
  "libc",
@@ -169,7 +169,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-ai-agents"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-config",
  "argvus-i18n-core",
@@ -191,7 +191,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-calculator"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-i18n-core",
  "argvus-theme",
@@ -209,7 +209,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-capture"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-capture-core",
  "argvus-config",
@@ -229,7 +229,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-capture-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-config",
  "argvus-i18n-core",
@@ -245,7 +245,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-cli"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-capture-core",
  "argvus-config",
@@ -258,6 +258,7 @@ dependencies = [
  "argvus-sensors",
  "argvus-session-actions",
  "argvus-single-instance",
+ "argvus-system",
  "argvus-system-monitor",
  "argvus-terminal",
  "argvus-theme",
@@ -283,7 +284,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-clock"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-taskbar-popup",
  "argvus-time-core",
@@ -302,7 +303,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-config"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-i18n-core",
  "argvus-loading-theme-core",
@@ -318,7 +319,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-control-center"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "argvus-capture-core",
@@ -355,7 +356,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-control-center-about"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-control-center-core",
  "argvus-i18n-core",
@@ -372,7 +373,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-control-center-appearance"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-config",
  "argvus-control-center-core",
@@ -393,7 +394,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-control-center-apps"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-control-center-core",
  "serde",
@@ -403,7 +404,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-control-center-audio"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-control-center-core",
  "argvus-i18n-core",
@@ -417,7 +418,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-control-center-bluetooth"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-control-center-core",
  "argvus-i18n-core",
@@ -431,7 +432,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-control-center-boot"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-control-center-core",
  "argvus-i18n-core",
@@ -444,10 +445,11 @@ dependencies = [
 
 [[package]]
 name = "argvus-control-center-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-control-center-core",
  "argvus-i18n-core",
+ "argvus-system",
  "libc",
  "serde",
  "serde_json",
@@ -456,7 +458,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-control-center-dev-services"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-control-center-core",
  "argvus-control-center-services",
@@ -471,12 +473,13 @@ dependencies = [
 
 [[package]]
 name = "argvus-control-center-diagnostics"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-control-center-core",
  "argvus-control-center-packages",
  "argvus-control-center-storage",
  "argvus-i18n-core",
+ "argvus-system",
  "argvus-theme",
  "argvus-tui",
  "crossterm",
@@ -485,7 +488,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-control-center-displays"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-control-center-core",
  "argvus-i18n-core",
@@ -500,10 +503,11 @@ dependencies = [
 
 [[package]]
 name = "argvus-control-center-hardware"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-control-center-core",
  "argvus-i18n-core",
+ "argvus-system",
  "argvus-theme",
  "argvus-tui",
  "crossterm",
@@ -512,7 +516,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-control-center-network"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-control-center-core",
  "argvus-i18n-core",
@@ -525,7 +529,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-control-center-packages"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-control-center-core",
  "argvus-i18n-core",
@@ -540,7 +544,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-control-center-power"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-control-center-core",
  "argvus-i18n-core",
@@ -553,7 +557,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-control-center-printers"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-control-center-core",
  "argvus-i18n-core",
@@ -566,7 +570,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-control-center-services"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-control-center-core",
  "argvus-i18n-core",
@@ -581,7 +585,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-control-center-session"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-config",
  "argvus-control-center-core",
@@ -597,7 +601,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-control-center-settings"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-config",
  "argvus-control-center-apps",
@@ -621,7 +625,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-control-center-snapshot"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-control-center-core",
  "argvus-i18n-core",
@@ -637,7 +641,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-control-center-storage"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-control-center-core",
  "argvus-i18n-core",
@@ -652,7 +656,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-du"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-i18n-core",
  "argvus-theme",
@@ -671,7 +675,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-emoji"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-config",
  "argvus-i18n-core",
@@ -692,7 +696,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-focus"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-taskbar-popup",
  "argvus-time-core",
@@ -709,7 +713,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-greeter"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "argvus-i18n-core",
@@ -733,7 +737,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-greeter-handoff"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-loading-theme-core",
  "clap",
@@ -744,7 +748,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-i18n"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-i18n-core",
  "serde_json",
@@ -753,14 +757,14 @@ dependencies = [
 
 [[package]]
 name = "argvus-i18n-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
 name = "argvus-keybindings"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-config",
  "argvus-i18n-core",
@@ -774,7 +778,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-keys"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-keys-core",
  "libc",
@@ -782,7 +786,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-keys-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "libc",
  "thiserror 2.0.21",
@@ -790,7 +794,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-launcher-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-config",
  "argvus-control-center-audio",
@@ -807,7 +811,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-lifecycle"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-i18n-core",
  "argvus-session-actions",
@@ -820,7 +824,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-loading-theme"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-i18n-core",
  "argvus-loading-theme-core",
@@ -834,7 +838,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-loading-theme-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-theme-core",
  "tempfile",
@@ -842,7 +846,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-network-commands"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-network-core",
  "argvus-runtime",
@@ -851,11 +855,11 @@ dependencies = [
 
 [[package]]
 name = "argvus-network-core"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "argvus-password-generator"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-i18n-core",
  "argvus-theme",
@@ -869,7 +873,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-projects"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-i18n-core",
  "argvus-projects-core",
@@ -881,14 +885,14 @@ dependencies = [
 
 [[package]]
 name = "argvus-projects-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "tempfile",
 ]
 
 [[package]]
 name = "argvus-removable-devices"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-config",
  "argvus-i18n-core",
@@ -910,11 +914,11 @@ dependencies = [
 
 [[package]]
 name = "argvus-runtime"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "argvus-sensors"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-i18n-core",
  "argvus-theme",
@@ -928,14 +932,14 @@ dependencies = [
 
 [[package]]
 name = "argvus-session-actions"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
 name = "argvus-single-instance"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "libc",
  "serde_json",
@@ -944,14 +948,15 @@ dependencies = [
 
 [[package]]
 name = "argvus-system"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "libc",
+ "tempfile",
 ]
 
 [[package]]
 name = "argvus-system-monitor"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-i18n-core",
  "argvus-system-monitor-core",
@@ -968,11 +973,11 @@ dependencies = [
 
 [[package]]
 name = "argvus-system-monitor-core"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "argvus-taskbar-calendar"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-i18n-core",
  "argvus-taskbar-popup",
@@ -1002,7 +1007,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-taskbar-popup"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "gtk4",
  "gtk4-layer-shell",
@@ -1012,7 +1017,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-terminal"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-i18n-core",
  "argvus-terminal-core",
@@ -1023,14 +1028,14 @@ dependencies = [
 
 [[package]]
 name = "argvus-terminal-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-theme-core",
 ]
 
 [[package]]
 name = "argvus-theme"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-theme-core",
  "ratatui",
@@ -1041,7 +1046,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-theme-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -1053,7 +1058,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-theme-selector"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-config",
  "argvus-i18n-core",
@@ -1067,7 +1072,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-time-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "chrono",
  "chrono-tz",
@@ -1082,7 +1087,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-time-ui"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-i18n-core",
  "argvus-theme-core",
@@ -1096,7 +1101,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-tui"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-i18n-core",
  "argvus-theme",
@@ -1114,7 +1119,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-tui-terminal"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-config",
  "argvus-i18n-core",
@@ -1131,11 +1136,11 @@ dependencies = [
 
 [[package]]
 name = "argvus-tui-terminal-core"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "argvus-wallpapers"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-config",
  "argvus-control-center-appearance",
@@ -1155,7 +1160,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-web-apps"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-config",
  "argvus-i18n-core",
@@ -1176,7 +1181,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-web-apps-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "gio",
  "image",
@@ -1194,7 +1199,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-welcome"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -1203,7 +1208,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-widget-telemetry-blocks"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-runtime",
  "argvus-widget-telemetry-core",
@@ -1211,14 +1216,14 @@ dependencies = [
 
 [[package]]
 name = "argvus-widget-telemetry-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
 name = "argvus-widget-telemetry-toggle"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-runtime",
  "argvus-widget-telemetry-core",
@@ -1227,7 +1232,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-window-mode-menu"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-config",
  "argvus-i18n-core",
