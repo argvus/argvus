@@ -70,6 +70,7 @@
   "history.too_small": "Le terminal est trop petit",
   "error.title": "La capture a échoué",
   "error.only_copied": "L’image a seulement été copiée dans le presse-papiers.",
+  "error.software_rendering": "L’enregistrement a besoin d’un GPU, et cette session dessine avec le processeur. Dans une machine virtuelle, activez l’accélération 3D.",
   "error.already_recording": "Un enregistrement est déjà en cours",
   "error.window_closed": "La fenêtre a été fermée",
   "error.terminal": "Le terminal n’a pas pu être ouvert"

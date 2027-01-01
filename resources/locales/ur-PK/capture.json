@@ -70,6 +70,7 @@
   "history.too_small": "ٹرمینل بہت چھوٹا ہے",
   "error.title": "کیپچر ناکام ہو گیا",
   "error.only_copied": "تصویر صرف کلپ بورڈ پر کاپی ہوئی۔",
+  "error.software_rendering": "ریکارڈنگ کے لیے GPU درکار ہے، اور یہ سیشن CPU سے تصویر بنا رہا ہے۔ ورچوئل مشین میں 3D ایکسلریشن آن کریں۔",
   "error.already_recording": "ایک ریکارڈنگ پہلے سے جاری ہے",
   "error.window_closed": "ونڈو بند ہو گئی",
   "error.terminal": "ٹرمینل نہیں کھل سکا"

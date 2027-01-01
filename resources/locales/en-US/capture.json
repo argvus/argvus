@@ -70,6 +70,7 @@
   "history.too_small": "The terminal is too small",
   "error.title": "The capture failed",
   "error.only_copied": "The image was only copied to the clipboard.",
+  "error.software_rendering": "Recording needs a GPU, and this session draws with the CPU. In a virtual machine, turn on 3D acceleration.",
   "error.already_recording": "A recording is already running",
   "error.window_closed": "The window was closed",
   "error.terminal": "The terminal could not be opened"

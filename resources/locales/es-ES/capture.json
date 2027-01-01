@@ -70,6 +70,7 @@
   "history.too_small": "El terminal es demasiado pequeño",
   "error.title": "La captura ha fallado",
   "error.only_copied": "La imagen solo se copió en el portapapeles.",
+  "error.software_rendering": "La grabación necesita una GPU y esta sesión dibuja con la CPU. En una máquina virtual, activa la aceleración 3D.",
   "error.already_recording": "Ya hay una grabación en curso",
   "error.window_closed": "La ventana se cerró",
   "error.terminal": "No se pudo abrir el terminal"

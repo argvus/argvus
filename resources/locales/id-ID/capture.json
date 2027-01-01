@@ -70,6 +70,7 @@
   "history.too_small": "Terminal terlalu kecil",
   "error.title": "Tangkapan gagal",
   "error.only_copied": "Gambar hanya disalin ke papan klip.",
+  "error.software_rendering": "Perekaman memerlukan GPU, sedangkan sesi ini menggambar dengan CPU. Di mesin virtual, aktifkan akselerasi 3D.",
   "error.already_recording": "Perekaman sudah berjalan",
   "error.window_closed": "Jendela telah ditutup",
   "error.terminal": "Terminal tidak dapat dibuka"

@@ -70,6 +70,7 @@
   "history.too_small": "端末が小さすぎます",
   "error.title": "キャプチャに失敗しました",
   "error.only_copied": "画像はクリップボードにコピーされただけです。",
+  "error.software_rendering": "録画には GPU が必要ですが、このセッションは CPU で描画しています。仮想マシンでは 3D アクセラレーションを有効にしてください。",
   "error.already_recording": "すでに録画中です",
   "error.window_closed": "ウィンドウが閉じられました",
   "error.terminal": "端末を開けませんでした"

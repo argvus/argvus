@@ -70,6 +70,7 @@
   "history.too_small": "টার্মিনাল খুব ছোট",
   "error.title": "ক্যাপচার ব্যর্থ হয়েছে",
   "error.only_copied": "ছবিটি শুধু ক্লিপবোর্ডে কপি হয়েছে।",
+  "error.software_rendering": "রেকর্ড করতে একটি GPU দরকার, কিন্তু এই সেশন CPU দিয়ে আঁকছে। ভার্চুয়াল মেশিনে 3D ত্বরণ চালু করুন।",
   "error.already_recording": "একটি রেকর্ডিং আগে থেকেই চলছে",
   "error.window_closed": "উইন্ডোটি বন্ধ হয়ে গেছে",
   "error.terminal": "টার্মিনাল খোলা যায়নি"

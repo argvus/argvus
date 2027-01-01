@@ -70,6 +70,7 @@
   "history.too_small": "Terminal çok küçük",
   "error.title": "Yakalama başarısız oldu",
   "error.only_copied": "Görüntü yalnızca panoya kopyalandı.",
+  "error.software_rendering": "Kayıt için GPU gerekir, ancak bu oturum CPU ile çizim yapıyor. Sanal makinede 3D hızlandırmayı açın.",
   "error.already_recording": "Zaten bir kayıt sürüyor",
   "error.window_closed": "Pencere kapatıldı",
   "error.terminal": "Terminal açılamadı"

@@ -70,6 +70,7 @@
   "history.too_small": "터미널이 너무 작습니다",
   "error.title": "캡처하지 못했습니다",
   "error.only_copied": "이미지는 클립보드에만 복사되었습니다.",
+  "error.software_rendering": "녹화에는 GPU가 필요하지만 이 세션은 CPU로 화면을 그립니다. 가상 머신에서는 3D 가속을 켜세요.",
   "error.already_recording": "이미 녹화 중입니다",
   "error.window_closed": "창이 닫혔습니다",
   "error.terminal": "터미널을 열 수 없습니다"

@@ -70,6 +70,7 @@
   "history.too_small": "终端太小",
   "error.title": "捕获失败",
   "error.only_copied": "图像仅复制到了剪贴板。",
+  "error.software_rendering": "录制需要 GPU，而此会话使用 CPU 绘制。在虚拟机中，请启用 3D 加速。",
   "error.already_recording": "已有录制正在进行",
   "error.window_closed": "窗口已关闭",
   "error.terminal": "无法打开终端"

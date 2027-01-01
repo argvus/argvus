@@ -264,7 +264,7 @@ impl Recorder {
         return Ok(());
       }
       if !unit_is_active() {
-        return Err(CaptureError::tool(PROGRAM, "stopped while starting"));
+        return Err(start_failure(&recorder_messages()));
       }
       thread::sleep(POLL);
     }
@@ -406,6 +406,31 @@ fn systemctl(arguments: &[&str]) -> bool {
     .is_ok_and(|status| status.success())
 }
 
+/// What the recorder printed in the last attempt. Its unit is gone by now, but
+/// the journal keeps the messages.
+fn recorder_messages() -> String {
+  Command::new("journalctl")
+    .args(["--user", "--quiet", "--output=cat", "--lines=40"])
+    .arg(format!("--since=-{}s", START_LIMIT.as_secs() + 5))
+    .arg(format!("--unit={UNIT}"))
+    .stdin(Stdio::null())
+    .output()
+    .map(|output| String::from_utf8_lossy(&output.stdout).into_owned())
+    .unwrap_or_default()
+}
+
+/// Explains why the recorder ended before it opened its file.
+fn start_failure(messages: &str) -> CaptureError {
+  if messages.contains("(software rendering)") {
+    return CaptureError::SoftwareRendering;
+  }
+  let reason = messages
+    .lines()
+    .rev()
+    .find_map(|line| line.trim().strip_prefix("gsr error: "));
+  CaptureError::tool(PROGRAM, reason.unwrap_or("stopped while starting"))
+}
+
 fn unit_is_active() -> bool {
   systemctl(&["is-active", "--quiet", UNIT])
 }
@@ -484,6 +509,24 @@ mod tests {
       .filter(|pair| pair[0] == name)
       .map(|pair| pair[1].as_str())
       .collect()
+  }
+
+  #[test]
+  fn a_failed_start_explains_its_cause() {
+    let software = "gsr error: your opengl environment is not properly setup. It's using \
+      llvmpipe (software rendering) for opengl\ngsr error: failed to load opengl\n";
+    assert!(matches!(
+      start_failure(software),
+      CaptureError::SoftwareRendering
+    ));
+    assert_eq!(
+      start_failure("gsr info: starting\ngsr error: no such monitor\n").to_string(),
+      "gpu-screen-recorder: no such monitor"
+    );
+    assert_eq!(
+      start_failure("").to_string(),
+      "gpu-screen-recorder: stopped while starting"
+    );
   }
 
   #[test]

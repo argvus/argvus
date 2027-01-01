@@ -25,6 +25,10 @@ pub enum CaptureError {
   /// An external program is missing or failed. The message is its own output.
   #[error("{program}: {message}")]
   Tool { program: String, message: String },
+  /// The recorder needs a GPU and this session draws with the CPU, as in a
+  /// virtual machine without 3D acceleration.
+  #[error("gpu-screen-recorder needs a GPU, and this session draws with the CPU")]
+  SoftwareRendering,
   #[error("{0}")]
   Io(#[from] io::Error),
   #[error("{0}")]

@@ -70,6 +70,7 @@
   "history.too_small": "Il terminale è troppo piccolo",
   "error.title": "La cattura non è riuscita",
   "error.only_copied": "L’immagine è stata solo copiata negli appunti.",
+  "error.software_rendering": "La registrazione richiede una GPU e questa sessione disegna con la CPU. In una macchina virtuale, attiva l’accelerazione 3D.",
   "error.already_recording": "Una registrazione è già in corso",
   "error.window_closed": "La finestra è stata chiusa",
   "error.terminal": "Impossibile aprire il terminale"

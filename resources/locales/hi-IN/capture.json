@@ -70,6 +70,7 @@
   "history.too_small": "टर्मिनल बहुत छोटा है",
   "error.title": "कैप्चर विफल रहा",
   "error.only_copied": "चित्र केवल क्लिपबोर्ड पर कॉपी हुआ।",
+  "error.software_rendering": "रिकॉर्डिंग के लिए GPU चाहिए, और यह सत्र CPU से चित्र बना रहा है। वर्चुअल मशीन में 3D त्वरण चालू करें।",
   "error.already_recording": "एक रिकॉर्डिंग पहले से चल रही है",
   "error.window_closed": "विंडो बंद हो गई",
   "error.terminal": "टर्मिनल नहीं खुल सका"

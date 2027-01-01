@@ -70,6 +70,7 @@
   "history.too_small": "Cửa sổ dòng lệnh quá nhỏ",
   "error.title": "Chụp không thành công",
   "error.only_copied": "Hình ảnh chỉ được sao chép vào bộ nhớ tạm.",
+  "error.software_rendering": "Quay màn hình cần GPU, còn phiên này đang vẽ bằng CPU. Trong máy ảo, hãy bật tăng tốc 3D.",
   "error.already_recording": "Đang có một bản quay khác",
   "error.window_closed": "Cửa sổ đã bị đóng",
   "error.terminal": "Không thể mở cửa sổ dòng lệnh"

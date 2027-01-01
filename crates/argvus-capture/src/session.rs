@@ -247,9 +247,13 @@ fn start_recording(recorder: &Recorder, area: Area, settings: &Settings) -> Resu
   let stem = output::stem(Kind::Video, chrono::Local::now());
   let path = output::free_path(&directory, &stem, settings.video_format.as_str())?;
   let request = Request::new(area, path, settings);
-  recorder
-    .start(&request)
-    .map_err(|error| CaptureError::Invalid(format!("{}\n{error}", recording("failed"))))?;
+  recorder.start(&request).map_err(|error| {
+    let reason = match error {
+      CaptureError::SoftwareRendering => tr("error.software_rendering").to_owned(),
+      error => error.to_string(),
+    };
+    CaptureError::Invalid(format!("{}\n{reason}", recording("failed")))
+  })?;
   if let Area::Region(region) = &request.area {
     let framed = actions::own_command().and_then(|mut command| {
       recorder.show_frame(command.arg("--recording-frame").arg(region.to_string()))

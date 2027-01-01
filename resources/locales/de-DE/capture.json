@@ -70,6 +70,7 @@
   "history.too_small": "Das Terminal ist zu klein",
   "error.title": "Die Aufnahme ist fehlgeschlagen",
   "error.only_copied": "Das Bild wurde nur in die Zwischenablage kopiert.",
+  "error.software_rendering": "Die Aufzeichnung braucht eine GPU, aber diese Sitzung zeichnet mit der CPU. Aktivieren Sie in einer virtuellen Maschine die 3D-Beschleunigung.",
   "error.already_recording": "Es läuft bereits eine Aufzeichnung",
   "error.window_closed": "Das Fenster wurde geschlossen",
   "error.terminal": "Das Terminal konnte nicht geöffnet werden"
