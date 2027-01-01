@@ -3,8 +3,8 @@
 
 use crate::json_pointers;
 use crate::{
-  ConfigDocument, ConfigScope, ConfigStore, appearance_runtime, css_edit, session_loading,
-  session_paths, session_prepare, session_reload, session_splash, session_units,
+  ConfigDocument, ConfigScope, ConfigStore, appearance_runtime, css_edit, session_autostart,
+  session_loading, session_paths, session_prepare, session_reload, session_splash, session_units,
   text_edit::{self, replace_file},
   theme_apply, theme_resolve, theme_transition, user_copy,
 };
@@ -29,7 +29,8 @@ use monitor_commands::{
 };
 use path_commands::{mutable_path, read_path};
 use session_commands::{
-  session_loading, session_prepare, session_reload_config, session_restart, session_sync_config,
+  session_autostart, session_loading, session_prepare, session_reload_config, session_restart,
+  session_sync_config,
 };
 use store_commands::run;
 use taskbar_commands::{
@@ -85,6 +86,7 @@ pub fn run_command(arguments: Vec<String>) -> ExitCode {
     "css-block" => css_block(args),
     "session-prepare" => session_prepare(),
     "session-loading" => session_loading(),
+    "session-autostart" => session_autostart(),
     _ => run_and_report(arguments),
   }
 }

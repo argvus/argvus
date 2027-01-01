@@ -34,6 +34,7 @@ pub mod night_light;
 mod notification_card;
 pub mod password_generator;
 pub mod project;
+pub mod session_autostart;
 pub mod session_loading;
 pub mod session_paths;
 pub mod session_plan;

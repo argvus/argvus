@@ -214,11 +214,13 @@ fn parse_desktop(id: &str, path: &Path, from_system: bool) -> Option<AutostartEn
       "Name" => name = value.to_string(),
       "Exec" => command = value.to_string(),
       "Hidden" => hidden = value.eq_ignore_ascii_case("true"),
-      "X-GNOME-Autostart-Enabled" => gtk_enabled = Some(value.eq_ignore_ascii_case("true")),
+      key if is_gnome_enabled_key(key) => gtk_enabled = Some(value.eq_ignore_ascii_case("true")),
       _ => {}
     }
   }
-  let enabled = !hidden && gtk_enabled.unwrap_or(true);
+  // The session starts only the entries of the user's own directory, so a
+  // system entry is off until the user turns it on, which copies it there.
+  let enabled = !from_system && !hidden && gtk_enabled.unwrap_or(true);
   Some(AutostartEntry {
     id: id.into(),
     name,
@@ -227,6 +229,12 @@ fn parse_desktop(id: &str, path: &Path, from_system: bool) -> Option<AutostartEn
     enabled,
     path: path.to_string_lossy().into_owned(),
   })
+}
+
+/// The key is `X-GNOME-Autostart-enabled`. Older ARGVUS versions wrote it with
+/// a capital `E`, so both spellings are read.
+fn is_gnome_enabled_key(key: &str) -> bool {
+  key.eq_ignore_ascii_case("X-GNOME-Autostart-enabled")
 }
 
 /// Toggles an autostart entry. User entries are edited in place; system
@@ -309,12 +317,12 @@ fn rewrite_desktop_flags(content: &str, enabled: bool) -> String {
     if in_entry && trimmed.starts_with("Hidden=") {
       rewritten.push_str(&format!("Hidden={hidden}\n"));
       has_hidden = true;
-    } else if in_entry && trimmed.starts_with("X-GNOME-Autostart-Enabled=") {
-      rewritten.push_str(if enabled {
-        "X-GNOME-Autostart-Enabled=true\n"
-      } else {
-        "X-GNOME-Autostart-Enabled=false\n"
-      });
+    } else if in_entry
+      && trimmed
+        .split_once('=')
+        .is_some_and(|(key, _)| is_gnome_enabled_key(key))
+    {
+      rewritten.push_str(&format!("X-GNOME-Autostart-enabled={enabled}\n"));
     } else {
       rewritten.push_str(line);
       rewritten.push('\n');
@@ -631,9 +639,11 @@ mod tests {
       "[Desktop Entry]\nName=Demo\nExec=demo --hidden\nHidden=false\n",
     )
     .unwrap();
-    let entry = parse_desktop("demo", &path, true).unwrap();
+    let entry = parse_desktop("demo", &path, false).unwrap();
     assert_eq!(entry.name, "Demo");
     assert!(entry.enabled);
+    // The session never starts an entry straight from the system directory.
+    assert!(!parse_desktop("demo", &path, true).unwrap().enabled);
     let _ = fs::remove_dir_all(&dir);
   }
 
@@ -646,6 +656,23 @@ mod tests {
     let entry = parse_desktop("demo", &path, true).unwrap();
     assert!(!entry.enabled);
     let _ = fs::remove_dir_all(&dir);
+  }
+
+  #[test]
+  fn the_gnome_key_is_read_in_both_spellings_and_written_in_the_right_one() {
+    let dir = std::env::temp_dir().join(format!("argvus-autostart-4-{}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("demo.desktop");
+    for key in ["X-GNOME-Autostart-enabled", "X-GNOME-Autostart-Enabled"] {
+      let content = format!("[Desktop Entry]\nExec=demo\n{key}=false\n");
+      fs::write(&path, &content).unwrap();
+      assert!(!parse_desktop("demo", &path, false).unwrap().enabled);
+      assert_eq!(
+        rewrite_desktop_flags(&content, true),
+        "[Desktop Entry]\nExec=demo\nX-GNOME-Autostart-enabled=true\nHidden=false\n"
+      );
+    }
+    fs::remove_dir_all(&dir).unwrap();
   }
 
   #[test]

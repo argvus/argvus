@@ -28,6 +28,16 @@ pub(super) fn session_loading() -> ExitCode {
   ExitCode::from(status.clamp(0, 255) as u8)
 }
 
+/// Starts the applications the user enabled in the Autostart page.
+pub(super) fn session_autostart() -> ExitCode {
+  let Some(paths) = session_paths::SessionPaths::from_environment() else {
+    eprintln!("argvus-config: configuration directory is unavailable");
+    return ExitCode::from(1);
+  };
+  let status = session_autostart::run(&paths.config_home);
+  ExitCode::from(status.clamp(0, 255) as u8)
+}
+
 /// Runs the session preparation (the startup step that used to live in hypr-init.sh).
 pub(super) fn session_prepare() -> ExitCode {
   let Some(paths) = session_paths::SessionPaths::from_environment() else {
