@@ -8,6 +8,12 @@
 
 set -eu
 
+# Kitty asks the desktop portal for its settings. On the session bus that
+# question starts every portal, PipeWire and the notification daemon, which the
+# login screen never uses and which fail when its compositor ends. The power
+# buttons and the seat use the system bus.
+export DBUS_SESSION_BUS_ADDRESS=disabled:
+
 # The terminal wrapper owns emulator policy (including the Greeter-only Kitty
 # profile); the Rust binary remains responsible only for TUI behavior.
 # Disable Kitty tabs only for this login surface while preserving the user's
