@@ -113,18 +113,12 @@ impl Capabilities {
 }
 
 fn virtual_machine() -> bool {
-  [
-    "/sys/class/dmi/id/product_name",
-    "/sys/class/dmi/id/sys_vendor",
-  ]
-  .into_iter()
-  .filter_map(|path| std::fs::read_to_string(path).ok())
-  .map(|value| value.to_ascii_lowercase())
-  .any(|value| {
-    ["virtualbox", "vmware", "qemu", "kvm", "microsoft", "xen"]
-      .iter()
-      .any(|name| value.contains(name))
-  })
+  let detected = crate::process::command("systemd-detect-virt")
+    .arg("--vm")
+    .output()
+    .ok()
+    .map(|output| String::from_utf8_lossy(&output.stdout).into_owned());
+  argvus_system::virtualization::hypervisor_from(detected.as_deref()).is_some()
 }
 
 fn executable(name: &str) -> bool {

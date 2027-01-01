@@ -1519,6 +1519,7 @@
   "control_center.nvidia_module_missing": "NVIDIA 硬件已找到，但内核模块未加载",
   "control_center.nvidia_module_unavailable": "找到 NVIDIA 硬件；模块状态不可用",
   "control_center.opengl_renderer": "OpenGL渲染器",
+  "control_center.opengl_software_in_virtual_machine": "此虚拟机使用 CPU 绘制。要使用 GPU，请在虚拟机设置中启用 3D 加速。",
   "control_center.opengl_software_rendering": "OpenGL 使用软件渲染而不是硬件 GPU。",
   "control_center.opengl_hardware_rendering": "OpenGL 报告硬件渲染器。",
   "control_center.vulkan": "伏尔甘",

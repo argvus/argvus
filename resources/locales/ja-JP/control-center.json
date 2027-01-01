@@ -1519,6 +1519,7 @@
   "control_center.nvidia_module_missing": "NVIDIA ハードウェアは見つかりましたが、カーネル モジュールがロードされていません",
   "control_center.nvidia_module_unavailable": "NVIDIA ハードウェアが見つかりました。モジュール状態が利用不可",
   "control_center.opengl_renderer": "OpenGLレンダラー",
+  "control_center.opengl_software_in_virtual_machine": "この仮想マシンは CPU で描画しています。GPU を使うには、仮想マシンの設定で 3D アクセラレーションを有効にしてください。",
   "control_center.opengl_software_rendering": "OpenGL は、ハードウェア GPU の代わりにソフトウェア レンダリングを使用しています。",
   "control_center.opengl_hardware_rendering": "OpenGL はハードウェア レンダラーを報告します。",
   "control_center.vulkan": "バルカン",

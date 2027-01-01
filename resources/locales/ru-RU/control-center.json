@@ -1519,6 +1519,7 @@
   "control_center.nvidia_module_missing": "Оборудование NVIDIA найдено, но модуль ядра не загружен",
   "control_center.nvidia_module_unavailable": "Обнаружено оборудование NVIDIA; состояние модуля недоступно",
   "control_center.opengl_renderer": "OpenGL-рендерер",
+  "control_center.opengl_software_in_virtual_machine": "Эта виртуальная машина рисует силами ЦП. Чтобы использовать графический процессор, включите 3D-ускорение в её настройках.",
   "control_center.opengl_software_rendering": "OpenGL использует программный рендеринг вместо аппаратного GPU.",
   "control_center.opengl_hardware_rendering": "OpenGL сообщает об аппаратном рендеринге.",
   "control_center.vulkan": "Вулкан",

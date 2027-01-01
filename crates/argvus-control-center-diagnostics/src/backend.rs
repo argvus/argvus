@@ -7,6 +7,7 @@ use argvus_control_center_core::{
 };
 use argvus_control_center_storage::model::{SmartHealth, UsageLevel, usage_level};
 use argvus_i18n::{Lang, tr};
+use argvus_system::virtualization::is_software_renderer;
 use std::{fs, time::Duration};
 
 pub fn collect(
@@ -194,21 +195,22 @@ pub fn evaluate(lang: Lang, facts: &DiagnosticFacts, cap: &Capabilities) -> Vec<
     }
   }
   if let Some(renderer) = facts.opengl_renderer.as_deref() {
-    let renderer_lower = renderer.to_ascii_lowercase();
-    let software = renderer_lower.contains("llvmpipe")
-      || renderer_lower.contains("softpipe")
-      || renderer_lower.contains("software rasterizer");
+    let software = is_software_renderer(renderer);
+    // A virtual machine without 3D has no other renderer, so it is not a fault.
+    let is_expected = software && cap.is_virtual_machine;
     checks.push(DiagnosticCheck {
       id: "graphics.opengl".into(),
       category: "graphics".into(),
-      severity: if software {
+      severity: if software && !is_expected {
         Severity::Warning
       } else {
         Severity::Info
       },
       title: tr(lang, "control_center.opengl_renderer").into(),
       summary: renderer.into(),
-      details: if software {
+      details: if is_expected {
+        tr(lang, "control_center.opengl_software_in_virtual_machine").into()
+      } else if software {
         tr(lang, "control_center.opengl_software_rendering").into()
       } else {
         tr(lang, "control_center.doctor_renderer_reported").into()
@@ -652,6 +654,25 @@ mod tests {
         .iter()
         .any(|check| { check.id == "graphics.opengl" && check.severity == Severity::Warning })
     );
+  }
+
+  #[test]
+  fn software_rendering_is_not_a_fault_in_a_virtual_machine() {
+    let facts = DiagnosticFacts {
+      opengl_renderer: Some("llvmpipe (LLVM 23.1.7, 256 bits)".into()),
+      ..Default::default()
+    };
+    let machine = Capabilities {
+      is_virtual_machine: true,
+      ..Default::default()
+    };
+    let checks = evaluate(Lang::for_locale("en-US"), &facts, &machine);
+    let check = checks
+      .iter()
+      .find(|check| check.id == "graphics.opengl" && check.summary.contains("llvmpipe"))
+      .unwrap();
+    assert_eq!(check.severity, Severity::Info);
+    assert!(check.details.contains("3D acceleration"));
   }
 
   #[test]

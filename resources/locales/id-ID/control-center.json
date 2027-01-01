@@ -1519,6 +1519,7 @@
   "control_center.nvidia_module_missing": "Perangkat keras NVIDIA ditemukan, tetapi modul kernel tidak dimuat",
   "control_center.nvidia_module_unavailable": "Perangkat keras NVIDIA ditemukan; status modul tidak tersedia",
   "control_center.opengl_renderer": "Perender OpenGL",
+  "control_center.opengl_software_in_virtual_machine": "Mesin virtual ini menggambar dengan CPU. Aktifkan akselerasi 3D di pengaturannya untuk memakai GPU.",
   "control_center.opengl_software_rendering": "OpenGL memakai rendering perangkat lunak, bukan GPU perangkat keras.",
   "control_center.opengl_hardware_rendering": "OpenGL melaporkan perender perangkat keras.",
   "control_center.vulkan": "Vulkan",

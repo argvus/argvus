@@ -1519,6 +1519,7 @@
   "control_center.nvidia_module_missing": "Tìm thấy phần cứng NVIDIA, nhưng mô-đun nhân chưa được nạp",
   "control_center.nvidia_module_unavailable": "Tìm thấy phần cứng NVIDIA; không có trạng thái mô-đun",
   "control_center.opengl_renderer": "Trình kết xuất OpenGL",
+  "control_center.opengl_software_in_virtual_machine": "Máy ảo này đang vẽ bằng CPU. Hãy bật tăng tốc 3D trong phần cài đặt của máy ảo để dùng GPU.",
   "control_center.opengl_software_rendering": "OpenGL đang kết xuất bằng phần mềm thay vì GPU phần cứng.",
   "control_center.opengl_hardware_rendering": "OpenGL báo cáo trình kết xuất phần cứng.",
   "control_center.vulkan": "Vulkan",

@@ -7,12 +7,31 @@ use crate::commands::{
 };
 use crate::exec::{Failure, Outcome, is_executable, replace_process};
 use crate::{apps, control_center, focus_status, script, setup, usage, welcome};
+use argvus_system::virtualization;
 use std::ffi::OsString;
 use std::io::{self, IsTerminal};
 use std::path::Path;
 use std::process::{Command, ExitCode};
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+/// Prints the hypervisor of this machine, or the variables its session needs.
+fn virtualization(arguments: &[OsString]) -> Outcome {
+  match arguments {
+    [] => println!(
+      "{}",
+      virtualization::hypervisor().unwrap_or_else(|| "none".to_owned())
+    ),
+    [action] if action == "environment" => print!("{}", virtualization::session_environment()),
+    _ => {
+      return Err(Failure::with_code(
+        "usage: argvus virtualization [environment]",
+        2,
+      ));
+    }
+  }
+  Ok(ExitCode::SUCCESS)
+}
 
 /// Routes the command line. Routes that replace the process only return on
 /// failure, so their result is always an error.
@@ -215,6 +234,7 @@ pub fn run(arguments: &[OsString]) -> Outcome {
     "--network-interfaces" => control_center::run(with_leading_pair("network", "interfaces", rest)),
     // Theme and effect transactions belong to argvus-config; these routes keep
     // the names the keybindings and the callers already use.
+    "virtualization" => virtualization(rest),
     "theme-switch" => run_config(&with_leading("theme-apply", rest)),
     "effects-toggle" => run_config(&with_leading("effects", rest)),
     "config" => run_config(rest),

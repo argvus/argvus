@@ -1,8 +1,6 @@
 use super::component_adapters::{AdapterInputs, AdapterPlan, plan_adapters};
 use super::file_writes::atomic_write_lua;
-use super::hyprland_projection::{
-  lua_table, render_window_rules, splash_background_color, virtual_machine_state,
-};
+use super::hyprland_projection::{lua_table, render_window_rules, splash_background_color};
 use super::manifest::manifest_affects_compositor;
 use super::*;
 use crate::effective_rounding;
@@ -315,17 +313,6 @@ fn renders_window_rules_and_rejects_unsafe_patterns() {
   ] {
     assert!(render_window_rules(invalid.as_object().unwrap()).is_err());
   }
-}
-
-#[test]
-fn virtual_machine_state_treats_none_as_physical_hardware() {
-  assert!(!virtual_machine_state(Some("none"), Some("kvm")));
-  assert!(virtual_machine_state(Some("kvm"), None));
-  assert!(!virtual_machine_state(None, Some("none")));
-  assert!(!virtual_machine_state(None, Some("")));
-  assert!(!virtual_machine_state(None, None));
-  // An empty published value is not an answer, so detection decides.
-  assert!(virtual_machine_state(Some(""), Some("kvm")));
 }
 
 #[test]

@@ -1519,6 +1519,7 @@
   "control_center.nvidia_module_missing": "NVIDIA-Hardware gefunden, aber das Kernelmodul ist nicht geladen",
   "control_center.nvidia_module_unavailable": "NVIDIA-Hardware gefunden; Modulstatus nicht verfügbar",
   "control_center.opengl_renderer": "OpenGL-Renderer",
+  "control_center.opengl_software_in_virtual_machine": "Diese virtuelle Maschine zeichnet mit der CPU. Aktivieren Sie in ihren Einstellungen die 3D-Beschleunigung, um die GPU zu nutzen.",
   "control_center.opengl_software_rendering": "OpenGL verwendet Software-Rendering anstelle einer Hardware-GPU.",
   "control_center.opengl_hardware_rendering": "OpenGL meldet einen Hardware-Renderer.",
   "control_center.vulkan": "Vulkan",

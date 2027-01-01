@@ -100,37 +100,22 @@ if [ -w /dev/tty1 ]; then
   printf '\033c' >/dev/tty1 2>/dev/null || true
 fi
 
-# Detect virtual machines.
-#
-# The greeter uses software OpenGL in virtual machines because accelerated
-# OpenGL may be unreliable for GTK4/GSK rendering in the guest environment.
-#
-# Containers are intentionally excluded: systemd-detect-virt also detects
-# containers, but they are not the target of this workaround.
-is_virtual_machine() {
-  # Restrict the workaround to actual VMs; container detection is intentionally
-  # excluded because it does not imply unreliable accelerated rendering.
-  command -v systemd-detect-virt >/dev/null 2>&1 || return 1
-
-  case "$(systemd-detect-virt 2>/dev/null || true)" in
-    oracle|kvm|qemu|vmware|microsoft|xen|parallels|bhyve)
-      return 0
-      ;;
-    *)
-      return 1
+# A virtual machine may need other graphics settings. The user session asks the
+# same command, so the login screen and the desktop draw in the same way.
+GRAPHICS_ENVIRONMENT="$(argvus virtualization environment 2>> "$LOG")" \
+  || printf '%s\n' "argvus-greeter-session: could not detect virtualization." >> "$LOG"
+while IFS='=' read -r name value; do
+  case "$name" in
+    ARGVUS_VIRTUALIZATION|ARGVUS_VM_RENDERER|AQ_NO_MODIFIERS|LIBGL_ALWAYS_SOFTWARE)
+      export "$name=$value"
       ;;
   esac
-}
-
-if is_virtual_machine; then
-  VIRT="$(systemd-detect-virt 2>/dev/null || true)"
-
-  export LIBGL_ALWAYS_SOFTWARE=1
-
-  printf '%s\n' \
-    "argvus-greeter-session: virtual machine detected (${VIRT}); using software OpenGL." \
-    >> "$LOG"
-fi
+done <<EOF
+$GRAPHICS_ENVIRONMENT
+EOF
+printf '%s\n' \
+  "argvus-greeter-session: virtualization=${ARGVUS_VIRTUALIZATION:-unknown} renderer=${ARGVUS_VM_RENDERER:-native}" \
+  >> "$LOG"
 
 # The greeter compositor can crash while it tears down its DRM outputs. The
 # DRM handoff surface cannot take the display until the process is gone, and a

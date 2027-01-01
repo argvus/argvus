@@ -1519,6 +1519,7 @@
   "control_center.nvidia_module_missing": "NVIDIA 하드웨어가 발견되었지만 커널 모듈이 로드되지 않았습니다.",
   "control_center.nvidia_module_unavailable": "NVIDIA 하드웨어가 발견되었습니다. 모듈 상태를 사용할 수 없음",
   "control_center.opengl_renderer": "OpenGL 렌더러",
+  "control_center.opengl_software_in_virtual_machine": "이 가상 머신은 CPU로 화면을 그립니다. GPU를 사용하려면 가상 머신 설정에서 3D 가속을 켜세요.",
   "control_center.opengl_software_rendering": "OpenGL은 하드웨어 GPU 대신 소프트웨어 렌더링을 사용하고 있습니다.",
   "control_center.opengl_hardware_rendering": "OpenGL은 하드웨어 렌더러를 보고합니다.",
   "control_center.vulkan": "불칸",

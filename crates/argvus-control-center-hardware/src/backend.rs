@@ -5,6 +5,7 @@ use argvus_control_center_core::{
   process::{ProcessRequest, ProcessRunner, SystemProcessRunner},
   sanitize::terminal_text,
 };
+use argvus_system::virtualization::is_software_renderer;
 use std::{collections::HashSet, fs, path::Path};
 
 pub fn collect(cap: &Capabilities) -> HardwareSnapshot {
@@ -20,6 +21,7 @@ pub fn collect(cap: &Capabilities) -> HardwareSnapshot {
   } else {
     Some("sysfs cpufreq".into())
   };
+  let graphics = graphics(cap, &SystemProcessRunner);
   HardwareSnapshot {
     manufacturer: read_dmi("sys_vendor"),
     model: read_dmi("product_name"),
@@ -29,7 +31,6 @@ pub fn collect(cap: &Capabilities) -> HardwareSnapshot {
     cpu,
     memory: memory(&meminfo),
     gpus: gpus(cap),
-    graphics: graphics(cap, &SystemProcessRunner),
     battery: battery(),
     energy: energy(cap),
     devices: devices(),
@@ -40,8 +41,17 @@ pub fn collect(cap: &Capabilities) -> HardwareSnapshot {
     },
     firmware: read_dmi("bios_version"),
     virtualization: virtualization(cap),
-    software_rendering: std::env::var_os("LIBGL_ALWAYS_SOFTWARE").is_some_and(|v| v == "1"),
+    software_rendering: software_rendering(graphics.opengl_renderer.as_deref()),
+    graphics,
     is_laptop: detect_is_laptop(),
+  }
+}
+
+/// The renderer in use answers; the variable only does when it is unknown.
+fn software_rendering(opengl_renderer: Option<&str>) -> bool {
+  match opengl_renderer {
+    Some(renderer) => is_software_renderer(renderer),
+    None => std::env::var_os("LIBGL_ALWAYS_SOFTWARE").is_some_and(|value| value == "1"),
   }
 }
 
@@ -505,6 +515,11 @@ fn virtualization(cap: &Capabilities) -> Option<String> {
 #[cfg(test)]
 mod tests {
   use super::*;
+  #[test]
+  fn software_rendering_follows_the_renderer_in_use() {
+    assert!(software_rendering(Some("llvmpipe (LLVM 23.1.7, 256 bits)")));
+    assert!(!software_rendering(Some("virgl (Mesa Intel)")));
+  }
   #[test]
   fn parses_meminfo() {
     let m = memory("MemTotal: 100 kB\nMemAvailable: 40 kB\nSwapTotal: 20 kB\nSwapFree: 5 kB");

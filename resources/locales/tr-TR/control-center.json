@@ -1519,6 +1519,7 @@
   "control_center.nvidia_module_missing": "NVIDIA donanımı bulundu, ancak çekirdek modülü yüklü değil",
   "control_center.nvidia_module_unavailable": "NVIDIA donanımı bulundu; modül durumu alınamıyor",
   "control_center.opengl_renderer": "OpenGL işleyicisi",
+  "control_center.opengl_software_in_virtual_machine": "Bu sanal makine CPU ile çizim yapıyor. GPU'yu kullanmak için ayarlarından 3D hızlandırmayı açın.",
   "control_center.opengl_software_rendering": "OpenGL, donanımsal GPU yerine yazılımsal işleme kullanıyor.",
   "control_center.opengl_hardware_rendering": "OpenGL donanımsal bir işleyici bildiriyor.",
   "control_center.vulkan": "Vulkan",

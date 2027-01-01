@@ -1519,6 +1519,7 @@
   "control_center.nvidia_module_missing": "NVIDIA हार्डवेयर मिला, लेकिन कर्नेल मॉड्यूल लोड नहीं है",
   "control_center.nvidia_module_unavailable": "NVIDIA हार्डवेयर मिला; मॉड्यूल की स्थिति उपलब्ध नहीं है",
   "control_center.opengl_renderer": "OpenGL रेंडरर",
+  "control_center.opengl_software_in_virtual_machine": "यह वर्चुअल मशीन CPU से चित्र बना रही है। GPU का उपयोग करने के लिए इसकी सेटिंग में 3D त्वरण चालू करें।",
   "control_center.opengl_software_rendering": "OpenGL हार्डवेयर GPU के बजाय सॉफ़्टवेयर रेंडरिंग का उपयोग कर रहा है।",
   "control_center.opengl_hardware_rendering": "OpenGL हार्डवेयर रेंडरर की सूचना देता है।",
   "control_center.vulkan": "Vulkan",

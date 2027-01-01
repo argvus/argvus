@@ -1519,6 +1519,7 @@
   "control_center.nvidia_module_missing": "Matériel NVIDIA trouvé, mais le module du noyau n'est pas chargé",
   "control_center.nvidia_module_unavailable": "Matériel NVIDIA trouvé ; état du module indisponible",
   "control_center.opengl_renderer": "Moteur de rendu OpenGL",
+  "control_center.opengl_software_in_virtual_machine": "Cette machine virtuelle dessine avec le processeur. Activez l’accélération 3D dans ses paramètres pour utiliser le GPU.",
   "control_center.opengl_software_rendering": "OpenGL utilise le rendu logiciel au lieu d'un GPU matériel.",
   "control_center.opengl_hardware_rendering": "OpenGL signale un moteur de rendu matériel.",
   "control_center.vulkan": "Vulcan",

@@ -1519,6 +1519,7 @@
   "control_center.nvidia_module_missing": "Se encontró hardware NVIDIA, pero el módulo del kernel no está cargado",
   "control_center.nvidia_module_unavailable": "Hardware NVIDIA encontrado; estado del módulo no disponible",
   "control_center.opengl_renderer": "Representador OpenGL",
+  "control_center.opengl_software_in_virtual_machine": "Esta máquina virtual dibuja con la CPU. Activa la aceleración 3D en su configuración para usar la GPU.",
   "control_center.opengl_software_rendering": "OpenGL utiliza renderizado por software en lugar de un hardware GPU.",
   "control_center.opengl_hardware_rendering": "OpenGL informa sobre un renderizador de hardware.",
   "control_center.vulkan": "vulcano",

@@ -1,6 +1,8 @@
 //! System primitives shared by the ARGVUS binaries that run during the session
 //! start: the loading splash and the login greeter.
 
+pub mod virtualization;
+
 /// Returns a monotonic timestamp in nanoseconds, or `0` when the clock cannot be read.
 ///
 /// `CLOCK_MONOTONIC` has no relation to wall-clock time and is therefore safe for

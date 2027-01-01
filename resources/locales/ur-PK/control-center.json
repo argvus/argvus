@@ -1519,6 +1519,7 @@
   "control_center.nvidia_module_missing": "NVIDIA ہارڈویئر ملا، لیکن کرنل ماڈیول لوڈ نہیں ہے",
   "control_center.nvidia_module_unavailable": "NVIDIA ہارڈویئر ملا؛ ماڈیول کی حالت دستیاب نہیں",
   "control_center.opengl_renderer": "OpenGL رینڈرر",
+  "control_center.opengl_software_in_virtual_machine": "یہ ورچوئل مشین CPU سے تصویر بنا رہی ہے۔ GPU استعمال کرنے کے لیے اس کی ترتیبات میں 3D ایکسلریشن آن کریں۔",
   "control_center.opengl_software_rendering": "OpenGL ہارڈویئر GPU کے بجائے سافٹ ویئر رینڈرنگ استعمال کر رہا ہے۔",
   "control_center.opengl_hardware_rendering": "OpenGL ہارڈویئر رینڈرر کی اطلاع دیتا ہے۔",
   "control_center.vulkan": "Vulkan",

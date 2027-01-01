@@ -29,6 +29,7 @@ argvus-config.workspace = true
 argvus-keys.workspace = true
 argvus-network-commands.workspace = true
 argvus-projects.workspace = true
+argvus-system.workspace = true
 argvus-system-monitor.workspace = true
 argvus-terminal.workspace = true
 argvus-theme-core.workspace = true

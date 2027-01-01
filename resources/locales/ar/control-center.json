@@ -1519,6 +1519,7 @@
   "control_center.nvidia_module_missing": "عُثر على عتاد NVIDIA، لكن وحدة النواة غير محمّلة",
   "control_center.nvidia_module_unavailable": "عُثر على عتاد NVIDIA؛ حالة الوحدة غير متاحة",
   "control_center.opengl_renderer": "عارض OpenGL",
+  "control_center.opengl_software_in_virtual_machine": "هذا الجهاز الافتراضي يرسم بالمعالج. فعّل التسريع ثلاثي الأبعاد في إعداداته لاستخدام بطاقة الرسوميات.",
   "control_center.opengl_software_rendering": "يستخدم OpenGL العرض البرمجي بدلًا من GPU عتادي.",
   "control_center.opengl_hardware_rendering": "يبلّغ OpenGL عن عارض عتادي.",
   "control_center.vulkan": "Vulkan",

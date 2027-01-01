@@ -1519,6 +1519,7 @@
   "control_center.nvidia_module_missing": "NVIDIA হার্ডওয়্যার পাওয়া গেছে, কিন্তু কার্নেল মডিউল লোড করা নেই",
   "control_center.nvidia_module_unavailable": "NVIDIA হার্ডওয়্যার পাওয়া গেছে; মডিউলের অবস্থা উপলব্ধ নয়",
   "control_center.opengl_renderer": "OpenGL রেন্ডারার",
+  "control_center.opengl_software_in_virtual_machine": "এই ভার্চুয়াল মেশিন CPU দিয়ে আঁকছে। GPU ব্যবহার করতে এর সেটিংসে 3D ত্বরণ চালু করুন।",
   "control_center.opengl_software_rendering": "OpenGL হার্ডওয়্যার GPU-র বদলে সফটওয়্যার রেন্ডারিং ব্যবহার করছে।",
   "control_center.opengl_hardware_rendering": "OpenGL একটি হার্ডওয়্যার রেন্ডারার জানাচ্ছে।",
   "control_center.vulkan": "Vulkan",

@@ -52,6 +52,7 @@ Commands:
   argvus launcher | snippets | clipboard | keys | gpg | git
   argvus projects [--gui|--tui|open|add|remove|list|pick]
   argvus ssh [--gui|--tui|open HOST|list]
+  argvus virtualization [environment]
   argvus tui-terminal | sensors | app-profiles-yazi-keymap | game-snake | terminal
 
   argvus idle-timeout [status|60|300|600|900|1800|0|--apply-static]

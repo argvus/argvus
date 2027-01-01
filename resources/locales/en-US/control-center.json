@@ -1519,6 +1519,7 @@
   "control_center.nvidia_module_missing": "NVIDIA hardware found, but the kernel module is not loaded",
   "control_center.nvidia_module_unavailable": "NVIDIA hardware found; module state unavailable",
   "control_center.opengl_renderer": "OpenGL renderer",
+  "control_center.opengl_software_in_virtual_machine": "This virtual machine draws with the CPU. Turn on 3D acceleration in its settings to use the GPU.",
   "control_center.opengl_software_rendering": "OpenGL is using software rendering instead of a hardware GPU.",
   "control_center.opengl_hardware_rendering": "OpenGL reports a hardware renderer.",
   "control_center.vulkan": "Vulkan",
