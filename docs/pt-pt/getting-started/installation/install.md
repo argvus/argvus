@@ -214,27 +214,20 @@ nano ~/.config/argvus/data/hypr/user.lua
 
 ### Fallback para máquinas virtuais
 
-Algumas máquinas virtuais podem apresentar problemas de renderização com Hyprland, Kitty ou Quickshell. O ARGVUS detecta máquinas virtuais que usam o driver gráfico `vmwgfx` e habilita renderização por software quando necessário.
+O ARGVUS deteta máquinas virtuais com `systemd-detect-virt --vm` e escolhe o renderizador a partir da GPU exposta pela máquina virtual. A renderização por software só é usada quando a máquina virtual não tem aceleração 3D. Veja [Máquinas virtuais](/pt/docs/user-guide/virtual-machines/).
 
-Se a detecção não funcionar na sua máquina virtual, habilite o fallback manualmente em `user.lua`:
-
-```lua
--- Compatibilidade com máquina virtual
-hl.env("LIBGL_ALWAYS_SOFTWARE", "1")
-```
-
-Depois de criar ou modificar `user.lua`, saia do Hyprland e entre novamente para que a variável seja aplicada às aplicações iniciadas pela sessão.
-
-Verifique com:
+Se a escolha automática não funcionar na sua máquina virtual, defina `ARGVUS_VM_RENDERING` em `/etc/environment`:
 
 ```sh
-echo $LIBGL_ALWAYS_SOFTWARE
+ARGVUS_VM_RENDERING=software
 ```
 
-A saída esperada é:
+Os valores são `auto` (predefinido), `software` e `hardware`. Reinicie a máquina para que o ecrã de início de sessão e a sessão leiam o valor.
 
-```text
-1
+Verifique o resultado com:
+
+```sh
+argvus virtualization environment
 ```
 
-> **Nota:** `LIBGL_ALWAYS_SOFTWARE=1` força aplicações Mesa/OpenGL a usar renderização por software, normalmente através do `llvmpipe`. Isso pode reduzir o desempenho gráfico e deve ser usado como fallback para máquinas virtuais afetadas.
+Numa máquina virtual, a saída inclui `ARGVUS_VM_RENDERER=software` ou `ARGVUS_VM_RENDERER=hardware`.

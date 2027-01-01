@@ -185,24 +185,20 @@ nano ~/.config/argvus/data/hypr/user.lua
 ```
 ### Solution de repli pour machine virtuelle
 
-Certaines machines virtuelles peuvent rencontrer des problèmes de rendu avec Hyprland, Kitty ou Quickshell. ARGVUS détecte les machines virtuelles utilisant le pilote graphique `vmwgfx` et active le rendu logiciel si nécessaire.
+ARGVUS détecte une machine virtuelle avec `systemd-detect-virt --vm` et choisit le moteur de rendu d'après le GPU exposé par la machine virtuelle. Le rendu logiciel n'est utilisé que si la machine virtuelle n'a pas d'accélération 3D. Voir [Machines virtuelles](/docs/user-guide/virtual-machines/).
 
-Si la détection ne fonctionne pas sur votre machine virtuelle, activez le repli manuellement dans `user.lua` :
-
-```lua
--- Virtual machine compatibility
-hl.env("LIBGL_ALWAYS_SOFTWARE", "1")
-```
-Après avoir créé ou modifié `user.lua`, déconnectez-vous de Hyprland et reconnectez-vous afin que la variable soit appliquée aux applications lancées par la session.
-
-Vérifiez-le avec :
+Si le choix automatique ne fonctionne pas sur votre machine virtuelle, définissez `ARGVUS_VM_RENDERING` dans `/etc/environment` :
 
 ```sh
-echo $LIBGL_ALWAYS_SOFTWARE
+ARGVUS_VM_RENDERING=software
 ```
-La sortie attendue est :
 
-```text
-1
+Les valeurs sont `auto` (par défaut), `software` et `hardware`. Redémarrez la machine pour que l'écran de connexion et la session lisent la valeur.
+
+Vérifiez le résultat avec :
+
+```sh
+argvus virtualization environment
 ```
-> **Remarque :** `LIBGL_ALWAYS_SOFTWARE=1` oblige les applications Mesa/OpenGL à utiliser le rendu logiciel, généralement via `llvmpipe`. Cela peut réduire les performances graphiques et doit être utilisé comme solution de secours pour les machines virtuelles concernées.
+
+Dans une machine virtuelle, la sortie inclut `ARGVUS_VM_RENDERER=software` ou `ARGVUS_VM_RENDERER=hardware`.

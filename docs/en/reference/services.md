@@ -37,6 +37,8 @@ The session package installs these user units under `/usr/lib/systemd/user` (the
 | `argvus-keyboard-layout.service` | Keyboard-layout notifications. |
 | `argvus-polkit.service` | PolicyKit agent integration. |
 | `argvus-session-loading.service` | Session-loading overlay from the compositor handoff until the desktop components start. |
+| `argvus-autostart.service` | Starts the applications enabled in the Autostart page through `argvus config session-autostart`. Wanted by `argvus-session.target`. |
+| `argvus-virtualbox-guest.service` | Clipboard and screen integration with the VirtualBox host. Starts only in a VirtualBox guest with `virtualbox-guest-utils` installed. Wanted by `argvus-session.target`. |
 
 `argvus-blueman-applet.service` is also shipped by the session package. Some units are optional or started conditionally; they are not all active in every session.
 

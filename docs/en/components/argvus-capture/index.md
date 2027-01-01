@@ -249,7 +249,7 @@ The `argvus` package depends on `grim`, `satty`, `gpu-screen-recorder`, `xdg-use
 - **A picture is not taken.** Check that `grim` is installed and that Hyprland is running.
 - **Annotate does nothing.** Check that `satty` is installed.
 - **Text reading says to install argvus-assistive-tools.** Install the optional package and a Tesseract language. Then run `argvus ocr languages` to list the installed languages.
-- **A recording does not start.** The recorder must open its file within 10 seconds. Check that `gpu-screen-recorder` is installed and run `argvus capture video status` to see the state.
+- **A recording does not start.** The recorder must open its file within 10 seconds. If the screen is drawn by the processor (software rendering, such as `llvmpipe`), ARGVUS shows that recording needs a GPU. This is typical of a virtual machine without 3D acceleration: turn on 3D acceleration in the virtual machine's settings. Otherwise, check that `gpu-screen-recorder` is installed and run `argvus capture video status` to see the state.
 - **A recording says that it was not saved.** Check the free space of the folder. Stopping a long recording can take up to two minutes.
 - **The microphone is not recorded.** Check **Record the microphone** in Preferences. With **When it is not muted**, the default input must exist and not be muted. Check the taskbar tooltip.
 - **A pinned picture does not close.** Click the pinned window and press **Esc** or **Q**.

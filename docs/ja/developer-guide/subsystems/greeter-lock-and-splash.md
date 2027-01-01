@@ -4,7 +4,7 @@ description: 起動画面と認証画面を分ける。
 ---
 `argvus-greeter`はgreetdインターフェースを提供します。セッション読み込みスピナーは、`/usr/lib/argvus/greeter/handoff --wayland`というハンドオフヘルパーのWaylandモードであり、`argvus-session-loading.service`によって起動されます。GTKオーバーレイ`argvus loading-theme`は、テーマの切り替えや直接リロードをカバーします。`argvus-boot-splash`は、個別のブートスプラッシュを提供します。`argvus-lock`はHyprlockの設定を提供します。
 
-greeter コンポジターは `greeter-session` により `HYPRLAND_NO_SD_VARS=1` と `HYPRLAND_NO_SD_TARGET=1` を指定して起動されるため、greeter ユーザーの systemd マネージャーは greeter で `hyprland-session.target`（ポータル、PipeWire）を起動しません。greeter ワーカーは、greetd の最初の秘密情報の要求にフォームに入力されたパスワードで自ら応答します（`crates/argvus-greeter/src/greetd.rs` の `Command::Begin` の `initial_secret`）。UI ループを経由せず、以降の要求は引き続き UI に送られます。
+greeter コンポジターは `greeter-session` により `HYPRLAND_NO_SD_VARS=1` と `HYPRLAND_NO_SD_TARGET=1` を指定して起動されるため、greeter ユーザーの systemd マネージャーは greeter で `hyprland-session.target`（ポータル、PipeWire）を起動しません。また `greeter-tui` は Kitty のために `DBUS_SESSION_BUS_ADDRESS=disabled:` を設定します。Kitty はデスクトップポータルに設定を問い合わせますが、その D-Bus 要求によりポータル、PipeWire、通知デーモンが起動し、greeter コンポジターの終了時に失敗するためです。電源ボタンとシートはシステムバスを使うため影響を受けません。ユーザーセッションは独自のセッションバスを維持します。greeter ワーカーは、greetd の最初の秘密情報の要求にフォームに入力されたパスワードで自ら応答します（`crates/argvus-greeter/src/greetd.rs` の `Command::Begin` の `initial_secret`）。UI ループを経由せず、以降の要求は引き続き UI に送られます。
 
 各ログイン試行には `AttemptId` があり、コマンドとイベントがそれを持ち運びます。古いものは破棄されます。`AttemptControl`（`crates/argvus-greeter/src/greetd/control.rs`）は、試行の greetd ソケットを閉じることで試行を取り消し、待機中のワーカーを起こします。その後ワーカーは新しい接続で `CancelSession` を送信します。greetd はクライアントが切断した後もセッションを設定済みのまま保持するためです。テストでは `crates/argvus-greeter/src/greetd/fake.rs` のスクリプト化された greetd を使用します。
 

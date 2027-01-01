@@ -2,7 +2,7 @@
 title: 環境変数
 description: ARGVUSセッションコンポーネントで使用される環境契約。
 ---
-セッションは XDG および Wayland の環境統合を確立し、検出された場合は仮想化互換性の変数をエクスポートすることがあります。`ARGVUS_CONFIG_HOME`、`ARGVUS_SYSTEM_CONFIG`、および `ARGVUS_BOOTSTRAP` は、セッションおよびディスパッチャーヘルパーによって構成ルートを解決するために使用されます。
+セッションは XDG および Wayland の環境統合を確立し、仮想マシン内で実行されている場合は仮想マシン用の変数をエクスポートします。`ARGVUS_CONFIG_HOME`、`ARGVUS_SYSTEM_CONFIG`、および `ARGVUS_BOOTSTRAP` は、セッションおよびディスパッチャーヘルパーによって構成ルートを解決するために使用されます。
 
 環境変数はランタイム契約として扱います: 永続的なオーバーライドを追加する前に、インストールされているヘルパーの `--help` またはソースを確認してください。
 
@@ -17,3 +17,9 @@ description: ARGVUSセッションコンポーネントで使用される環境�
 `session.language`、`argvus/data/language`、および`argvus/data/internal/language`は無視されるレガシーデータです。これらはインポートも再生成もされず、既存のファイルは保持されます。`argvus config set`および`patch`は`session.language`への新しい書き込みを拒否し、呼び出し元を`locale.conf`に誘導します。
 
 診断のために、`argvus i18n locale`、`cat "${XDG_CONFIG_HOME:-$HOME/.config}/locale.conf"`、および`systemctl --user show-environment`を比較してください。`localectl status`はシステムを説明しており、ユーザーのARGVUS言語ではありません。`ARGVUS_I18N_DIR`は言語ではなく、開発用のカタログディレクトリを選択します。
+
+## 仮想マシン
+
+`ARGVUS_VM_RENDERING` は、仮想マシンで選ばれるレンダラーを上書きします: `auto` (既定値)、`software`、`hardware`。ログイン画面とセッションの両方が読み取れるように、`/etc/environment` などのシステム環境に設定してください。
+
+セッションは、仮想マシンのたびに `ARGVUS_VIRTUALIZATION`、`ARGVUS_VM_RENDERER`、`AQ_NO_MODIFIERS=1` をエクスポートします。ソフトウェアレンダリングの場合は、さらに `LIBGL_ALWAYS_SOFTWARE=1` と `ARGVUS_LOW_POWER=1` をエクスポートします。これらの値はセッションの開始ごとに再計算されます。`argvus virtualization environment` で表示できます。詳しくは [仮想マシン](/docs/user-guide/virtual-machines/) を参照してください。

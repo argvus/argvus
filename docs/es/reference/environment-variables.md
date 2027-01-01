@@ -2,7 +2,7 @@
 title: Variables de entorno
 description: Contratos de entorno usados por los componentes de la sesión de ARGVUS.
 ---
-La sesión establece la integración del entorno XDG y Wayland y puede exportar variables de compatibilidad con la virtualización cuando se detecten. `ARGVUS_CONFIG_HOME`, `ARGVUS_SYSTEM_CONFIG` y `ARGVUS_BOOTSTRAP` son utilizados por los asistentes de sesión y despachadores para resolver raíces de configuración.
+La sesión establece la integración del entorno XDG y Wayland y exporta las variables de máquina virtual cuando se ejecuta en una. `ARGVUS_CONFIG_HOME`, `ARGVUS_SYSTEM_CONFIG` y `ARGVUS_BOOTSTRAP` son utilizados por los asistentes de sesión y despachadores para resolver raíces de configuración.
 
 Trate las variables de entorno como contratos de ejecución: verifique el `--help` del asistente instalado o la fuente antes de agregar una anulación persistente.
 
@@ -17,3 +17,9 @@ La sesión aplica esta preferencia antes de iniciar los componentes del escritor
 `session.language`, `argvus/data/language` y `argvus/data/internal/language` son datos heredados ignorados. Ni se importan ni se regeneran; los archivos existentes se preservan. `argvus config set` y `patch` rechazan nuevas escrituras en `session.language` y dirigen a los que llaman directamente a `locale.conf`.
 
 Para el diagnóstico, compare `argvus i18n locale`, `cat "${XDG_CONFIG_HOME:-$HOME/.config}/locale.conf"` y `systemctl --user show-environment`. `localectl status` describe el sistema, no el idioma ARGVUS del usuario. `ARGVUS_I18N_DIR` selecciona un directorio de catálogo para desarrollo, no el idioma.
+
+## Máquinas virtuales
+
+`ARGVUS_VM_RENDERING` anula el renderizador elegido para una máquina virtual: `auto` (predeterminado), `software` o `hardware`. Defínala en el entorno del sistema, por ejemplo en `/etc/environment`, para que la pantalla de inicio de sesión y la sesión la lean.
+
+La sesión exporta `ARGVUS_VIRTUALIZATION`, `ARGVUS_VM_RENDERER` y `AQ_NO_MODIFIERS=1` en cada máquina virtual. Con renderizado por software, exporta también `LIBGL_ALWAYS_SOFTWARE=1` y `ARGVUS_LOW_POWER=1`. Estos valores se recalculan en cada inicio de sesión. `argvus virtualization environment` los muestra; consulte [Máquinas virtuales](/docs/user-guide/virtual-machines/).

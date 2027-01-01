@@ -36,6 +36,8 @@ Paket sesi menginstal unit pengguna ini di bawah `/usr/lib/systemd/user` (payloa
 | `argvus-clipboard-text.service` / `argvus-clipboard-image.service` | Pengamat sejarah papan klip. |
 | `argvus-keyboard-layout.service` | Notifikasi tata letak keyboard. |
 | `argvus-polkit.service` | Integrasi agen PolicyKit. |
+| `argvus-autostart.service` | Memulai aplikasi yang diaktifkan di halaman Autostart melalui `argvus config session-autostart`. Diminta oleh `argvus-session.target`. |
+| `argvus-virtualbox-guest.service` | Integrasi clipboard dan layar dengan host VirtualBox. Hanya dimulai di tamu VirtualBox yang memasang `virtualbox-guest-utils`. Diminta oleh `argvus-session.target`. |
 | `argvus-session-loading.service` | Hamparan pemuatan sesi dari handoff kompositor hingga komponen desktop dimulai. |
 
 `argvus-blueman-applet.service` juga dikirimkan dengan paket sesi. Beberapa unit bersifat opsional atau dimulai secara kondisional; mereka tidak semuanya aktif di setiap sesi.

@@ -186,24 +186,20 @@ nano ~/.config/argvus/data/hypr/user.lua
 ```
 ### 가상 머신 실패 대체
 
-일부 가상 머신은 Hyprland, Kitty 또는 Quickshell과 함께 렌더링 문제를 경험할 수 있습니다. ARGVUS는 `vmwgfx` 그래픽 드라이버를 사용하는 가상 머신을 감지하고 필요할 경우 소프트웨어 렌더링을 활성화합니다.
+ARGVUS는 `systemd-detect-virt --vm`으로 가상 머신을 감지하고, 가상 머신이 노출하는 GPU를 기준으로 렌더러를 선택합니다. 소프트웨어 렌더링은 가상 머신에 3D 가속이 없을 때만 사용됩니다. [가상 머신](/docs/user-guide/virtual-machines/)을 참조하십시오.
 
-가상 머신에서 감지가 작동하지 않는 경우 `user.lua`에서 수동으로 실패 대체를 활성화하세요:
-
-```lua
--- Virtual machine compatibility
-hl.env("LIBGL_ALWAYS_SOFTWARE", "1")
-```
-`user.lua`를 생성하거나 수정한 후, Hyprland에서 로그아웃하고 다시 로그인하여 세션에서 실행되는 애플리케이션에 변수가 적용되도록 합니다.
-
-다음으로 확인합니다:
+자동 선택이 가상 머신에서 작동하지 않으면 `/etc/environment`에 `ARGVUS_VM_RENDERING`을 설정하십시오:
 
 ```sh
-echo $LIBGL_ALWAYS_SOFTWARE
+ARGVUS_VM_RENDERING=software
 ```
-예상 출력은:
 
-```text
-1
+값은 `auto`(기본값), `software`, `hardware`입니다. 로그인 화면과 세션이 값을 읽을 수 있도록 머신을 재부팅하십시오.
+
+결과는 다음 명령으로 확인합니다:
+
+```sh
+argvus virtualization environment
 ```
-> **참고:** `LIBGL_ALWAYS_SOFTWARE=1`은 Mesa/OpenGL 애플리케이션이 보통 `llvmpipe`를 통해 소프트웨어 렌더링을 사용하도록 강제합니다. 이는 그래픽 성능을 저하시킬 수 있으며, 영향을 받는 가상 머신에서만 대체 방법으로 사용해야 합니다.
+
+가상 머신에서는 출력에 `ARGVUS_VM_RENDERER=software` 또는 `ARGVUS_VM_RENDERER=hardware`가 포함됩니다.

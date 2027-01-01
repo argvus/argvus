@@ -592,7 +592,7 @@ Laman pintasan keyboard menyertakan **pemilih agen AI (paket argvus-ai opsional)
 
 Pusat Kontrol > Tampilan > Bilah Tugas > Ikon > Modul opsional kini mencakup **Agen AI**. Secara default diaktifkan dan disimpan di /taskbar/icons/ai_agents_enabled. Alihkan di draf bilah tugas dan Terapkan untuk mempertahankan dan membuat ulang grup utilitas; menonaktifkannya tidak mengubah pintasan SUPER + A atau entri peluncur aplikasi.
 
-Sakelar mulai otomatis mengedit entri `.desktop` pengguna atau membuat salinan pengguna dari entri sistem. Nama, perintah, dan tanda pengaktifan berasal dari `[Desktop Entry]`; grup tindakan desktop tambahan tetap tidak berubah.
+Sakelar mulai otomatis mengedit entri `.desktop` pengguna atau membuat salinan pengguna dari entri sistem. Saat login, hanya entri yang diaktifkan di `~/.config/autostart` yang berjalan: `argvus-autostart.service` memulainya melalui `argvus config session-autostart`. Entri sistem dari `/etc/xdg/autostart` dan `/usr/share/autostart` tampil nonaktif sampai Anda mengaktifkannya, dan mengaktifkannya membuat salinan pengguna. Entri nonaktif jika kunci `Hidden` bernilai `true` atau kunci `X-GNOME-Autostart-enabled` bernilai `false`. Kunci itu dibaca tanpa membedakan huruf besar-kecil, sehingga penulisan yang benar dan penulisan lama ARGVUS sama-sama berfungsi. Nama, perintah, dan tanda pengaktifan berasal dari `[Desktop Entry]`; grup tindakan desktop tambahan tetap tidak berubah.
 
 Konfirmasi layanan mempertahankan cakupan pengguna/sistem yang dipilih bersama dengan unit dan tindakan. Unit dengan nama yang sama di cakupan lain tidak dapat mengalihkan tindakan yang dikonfirmasi; halaman detail juga mempertahankan cakupan aslinya.
 

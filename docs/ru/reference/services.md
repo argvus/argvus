@@ -34,6 +34,8 @@ systemctl --user list-units 'argvus-*.service'
 | `argvus-clipboard-text.service` / `argvus-clipboard-image.service` | Наблюдатели истории буфера обмена. |
 | `argvus-keyboard-layout.service` | Уведомления раскладки клавиатуры. |
 | `argvus-polkit.service` | Интеграция агента PolicyKit. |
+| `argvus-autostart.service` | Запускает приложения, включённые на странице автозапуска, командой `argvus config session-autostart`. Требуется `argvus-session.target`. |
+| `argvus-virtualbox-guest.service` | Интеграция буфера обмена и экрана с узлом VirtualBox. Запускается только в гостевой системе VirtualBox, где установлен `virtualbox-guest-utils`. Требуется `argvus-session.target`. |
 | `argvus-session-loading.service` | Наслаивание загрузки сессии от передачи композитору до запуска компонентов рабочего стола. |
 
 `argvus-blueman-applet.service` также отправляется с пакетной сессией. Некоторые элементы являются необязательными или активируются условно; они не все активны в каждой сессии.

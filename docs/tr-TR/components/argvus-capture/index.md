@@ -248,7 +248,7 @@ ARGVUS Capture şu programları kullanır:
 - **Görüntü alınmıyor.** `grim` kurulu mu ve Hyprland çalışıyor mu kontrol edin.
 - **Not ekle hiçbir şey yapmıyor.** `satty` kurulu mu kontrol edin.
 - **Metin okuma argvus-assistive-tools kurmanızı söylüyor.** İsteğe bağlı paketi ve bir Tesseract dilini kurun. Sonra kurulu dilleri listelemek için `argvus ocr languages` çalıştırın.
-- **Kayıt başlamıyor.** Kaydedici dosyasını 10 saniye içinde açmalıdır. `gpu-screen-recorder` kurulu mu kontrol edin ve durumu görmek için `argvus capture video status` çalıştırın.
+- **Kayıt başlamıyor.** Kaydedici dosyasını 10 saniye içinde açmalıdır. Ekran işlemci tarafından çiziliyorsa (yazılım işleme, ör. `llvmpipe`), ARGVUS kaydın bir GPU gerektirdiğini gösterir. Bu, 3D hızlandırması olmayan bir sanal makinede yaygındır: sanal makinenin ayarlarında 3D hızlandırmayı açın. `gpu-screen-recorder` kurulu mu kontrol edin ve durumu görmek için `argvus capture video status` çalıştırın.
 - **Kayıt kaydedilmediğini söylüyor.** Klasörün boş alanını kontrol edin. Uzun bir kaydı durdurmak iki dakikaya kadar sürebilir.
 - **Mikrofon kaydedilmiyor.** Tercihler'de **Mikrofonu kaydet** ayarını kontrol edin. **Sesi kapalı değilken** seçiliyse varsayılan giriş aygıtı var olmalı ve sesi kapalı olmamalıdır. Görev çubuğu ipucunu kontrol edin.
 - **Sabitlenmiş görüntü kapanmıyor.** Sabitlenmiş pencereye tıklayın ve **Esc** veya **Q** tuşuna basın.

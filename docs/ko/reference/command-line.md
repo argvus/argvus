@@ -72,6 +72,7 @@ Hyprland 밖에서는 창을 찾을 수 없으므로 `$XDG_RUNTIME_DIR`의 잠�
 | `argvus launcher`, `snippets`, `git` | 비공개 실행 파일 | 실행기 및 선택 도구. |
 | `argvus tui-terminal` | 프로세스 내 | TUI 애플리케이션용 터미널 래퍼. |
 | `argvus sensors` | 프로세스 내 | `sensors -j`에서 실시간 온도 개요. |
+| `argvus virtualization [environment]` | 프로세스 내 | 이 머신의 하이퍼바이저를 표시합니다. 물리 하드웨어에서는 `none`입니다. `environment`는 가상 머신용 세션 변수를 표시합니다(`ARGVUS_VIRTUALIZATION`, `ARGVUS_VM_RENDERER`, `AQ_NO_MODIFIERS` 및 소프트웨어 렌더링 시 `LIBGL_ALWAYS_SOFTWARE`, `ARGVUS_LOW_POWER`). [가상 머신](/docs/user-guide/virtual-machines/)을 참조하십시오. |
 | `app-profiles-yazi-keymap` | 비공개 실행 파일 | 키맵 도우미. |
 | `argvus notifications`, `displayctl`, `taskbar-actions` | 비공개 실행 파일 | 알림, 디스플레이 및 작업 표시줄 동작. |
 | `argvus setup [options]` | 프로세스 내 | 패키지된 기본값을 사용자 구성에 복사합니다. 아래 참조. |

@@ -248,7 +248,7 @@ Paket `argvus` bergantung pada `grim`, `satty`, `gpu-screen-recorder`, `xdg-user
 - **Gambar tidak diambil.** Periksa bahwa `grim` terpasang dan Hyprland berjalan.
 - **Beri anotasi tidak melakukan apa pun.** Periksa bahwa `satty` terpasang.
 - **Pembacaan teks meminta untuk memasang argvus-assistive-tools.** Pasang paket opsional dan satu bahasa Tesseract. Lalu jalankan `argvus ocr languages` untuk menampilkan bahasa yang terpasang.
-- **Rekaman tidak dimulai.** Perekam harus membuka berkasnya dalam 10 detik. Periksa bahwa `gpu-screen-recorder` terpasang dan jalankan `argvus capture video status` untuk melihat statusnya.
+- **Rekaman tidak dimulai.** Perekam harus membuka berkasnya dalam 10 detik. Jika layar digambar oleh prosesor (rendering perangkat lunak, seperti `llvmpipe`), ARGVUS menampilkan bahwa rekaman memerlukan GPU. Ini umum terjadi pada mesin virtual tanpa akselerasi 3D: aktifkan akselerasi 3D di pengaturan mesin virtual tersebut. Periksa bahwa `gpu-screen-recorder` terpasang dan jalankan `argvus capture video status` untuk melihat statusnya.
 - **Rekaman menyatakan bahwa rekaman tidak tersimpan.** Periksa ruang kosong folder. Menghentikan rekaman yang panjang dapat memakan waktu hingga dua menit.
 - **Mikrofon tidak direkam.** Periksa **Rekam mikrofon** di Preferensi. Dengan **Saat tidak dibisukan**, input bawaan harus ada dan tidak dibisukan. Periksa tooltip bilah tugas.
 - **Gambar tersemat tidak tertutup.** Klik jendela tersemat lalu tekan **Esc** atau **Q**.

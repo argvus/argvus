@@ -58,7 +58,10 @@ argvus config apply
 argvus config rebuild
 argvus config project
 argvus config project --force
+argvus config session-autostart
 ```
+
+`session-autostart`는 `~/.config/autostart`에서 활성화된 항목의 사용자 유닛을 시작합니다. 로그인할 때 `argvus-autostart.service`가 이 명령을 실행하며, 설정은 변경하지 않습니다.
 `ensure`는 스키마 기본값으로 새 `config.json`를 생성하거나, 명시적 값을 대체하지 않고 누락된 필드를 채웁니다. 잘못된 JSON에서는 실패합니다.
 `migrate`는 기존 레거시 외형 상태를 가져오되 이미 `config.json`에 있는 값을 대체하지 않습니다. `argvus sessionctl`는 구성 변경 후 재로드를 적용하기 전에 `recover`, `ensure`, `migrate` 및 `project`를 실행합니다:
 

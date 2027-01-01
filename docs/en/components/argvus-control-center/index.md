@@ -616,7 +616,7 @@ The keyboard shortcuts page includes **AI agent selector (optional argvus-ai pac
 
 Control Center > Appearance > Taskbar > Icons > Optional modules now includes **AI Agents**. It defaults to enabled and is stored in /taskbar/icons/ai_agents_enabled. Toggle it in the taskbar draft and Apply to persist and regenerate the utility group; disabling it does not change the SUPER + A shortcut or application launcher entries.
 
-Autostart switches edit the user’s `.desktop` entry or create a user copy of a system entry. Names, commands and enable flags come from `[Desktop Entry]`; additional desktop action groups remain unchanged.
+Autostart switches edit the user’s `.desktop` entry or create a user copy of a system entry. Only the enabled entries in the user’s `~/.config/autostart` run at login: `argvus-autostart.service` starts them through `argvus config session-autostart`. System entries from `/etc/xdg/autostart` and `/usr/share/autostart` are shown off until you enable them, and enabling one creates the user copy. An entry is off when its `Hidden` key is `true` or its `X-GNOME-Autostart-enabled` key is `false`; that key is read case-insensitively, so the correct spelling and the older ARGVUS spelling both work. Names, commands and enable flags come from `[Desktop Entry]`; additional desktop action groups remain unchanged.
 
 Service confirmations retain the selected user/system scope together with the unit and action. A unit with the same name in another scope cannot redirect a confirmed action; detail pages also retain the original scope.
 

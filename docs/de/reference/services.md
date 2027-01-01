@@ -34,6 +34,8 @@ Das Sitzungs-Paket installiert diese Benutzereinheiten unter `/usr/lib/systemd/u
 | `argvus-clipboard-text.service` / `argvus-clipboard-image.service` | Zwischenablage-Verlaufsüberwacher. |
 | `argvus-keyboard-layout.service` | Tastaturlayout-Benachrichtigungen. |
 | `argvus-polkit.service` | PolicyKit-Agent-Integration. |
+| `argvus-autostart.service` | Startet die in der Autostart-Seite aktivierten Anwendungen über `argvus config session-autostart`. Wird von `argvus-session.target` angefordert. |
+| `argvus-virtualbox-guest.service` | Zwischenablage- und Bildschirmintegration mit dem VirtualBox-Host. Startet nur in einem VirtualBox-Gast, auf dem `virtualbox-guest-utils` installiert ist. Wird von `argvus-session.target` angefordert. |
 | `argvus-session-loading.service` | Session-Ladeoverlay vom Compositor-Handoff bis zum Start der Desktop-Komponenten. |
 
 `argvus-blueman-applet.service` wird ebenfalls durch das Sitzungspaket verschickt. Einige Einheiten sind optional oder werden bedingt gestartet; sie sind nicht in jeder Sitzung aktiv.

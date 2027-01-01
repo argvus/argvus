@@ -522,7 +522,7 @@ Wobble 默认情况下是禁用的。其 ARGVUS 默认值为：刚度 `100`、�
 
 控制中心 > 外观 > 任务栏 > 图标 > 可选模块现在包括 **AI 代理**。默认启用，并存储在 /taskbar/icons/ai_agents_enabled。可在任务栏草稿中切换并点击应用以保持设置并重新生成实用程序组；禁用不会更改 SUPER + A 快捷键或应用启动器条目。
 
-自动启动开关编辑用户的 `.desktop` 条目或创建系统条目的用户副本。名称、命令和启用标志来自 `[Desktop Entry]`；其他桌面操作组保持不变。
+自动启动开关编辑用户的 `.desktop` 条目或创建系统条目的用户副本。登录时只运行 `~/.config/autostart` 中已启用的条目：`argvus-autostart.service` 通过 `argvus config session-autostart` 启动它们。来自 `/etc/xdg/autostart` 和 `/usr/share/autostart` 的系统条目在您启用之前显示为关闭，启用时会创建用户副本。当 `Hidden` 键为 `true` 或 `X-GNOME-Autostart-enabled` 键为 `false` 时，条目即为关闭状态；该键不区分大小写读取，因此正确拼写和 ARGVUS 早期的拼写都有效。名称、命令和启用标志来自 `[Desktop Entry]`；其他桌面操作组保持不变。
 
 服务确认保留所选的用户/系统范围以及单元和操作。其他范围中同名的单元不能重定向已确认的操作；详细信息页面也保留原始范围。
 

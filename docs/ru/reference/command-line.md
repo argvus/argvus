@@ -70,6 +70,7 @@ description: Команда argvus, её подкоманды, флаги, ис�
 | `argvus launcher`, `snippets`, `git` | Приватные исполняемые файлы | Инструменты запуска и выбора. |
 | `argvus tui-terminal` | В процессе | Терминальная оболочка для TUI-приложений. |
 | `argvus sensors` | В процессе | Обзор текущей температуры из `sensors -j`. |
+| `argvus virtualization [environment]` | В процессе | Выводит гипервизор этой машины или `none` на физическом оборудовании. `environment` выводит переменные сессии для виртуальных машин (`ARGVUS_VIRTUALIZATION`, `ARGVUS_VM_RENDERER`, `AQ_NO_MODIFIERS`, а при программном рендеринге `LIBGL_ALWAYS_SOFTWARE` и `ARGVUS_LOW_POWER`). См. [Виртуальные машины](/docs/user-guide/virtual-machines/). |
 | `app-profiles-yazi-keymap` | Приватный исполняемый файл | Помощник по раскладке клавиш. |
 | `argvus notifications`, `displayctl`, `taskbar-actions` | Приватные исполняемые файлы | Уведомления, действия с дисплеем и панелью задач. |
 | `argvus setup [options]` | В процессе | Копирует упакованные настройки по умолчанию в конфигурацию пользователя. См. ниже. |

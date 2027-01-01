@@ -212,27 +212,20 @@ nano ~/.config/argvus/data/hypr/user.lua
 
 ### Penggantian mesin virtual
 
-Beberapa mesin virtual mungkin mengalami masalah rendering dengan Hyprland, Kitty, atau Quickshell. ARGVUS mendeteksi mesin virtual menggunakan driver grafis `vmwgfx` dan mengaktifkan rendering perangkat lunak bila diperlukan.
+ARGVUS mendeteksi mesin virtual dengan `systemd-detect-virt --vm` dan memilih renderer berdasarkan GPU yang disediakan mesin virtual. Rendering perangkat lunak hanya digunakan jika mesin virtual tidak memiliki akselerasi 3D. Lihat [Mesin virtual](/docs/user-guide/virtual-machines/).
 
-Jika deteksi tidak berfungsi pada mesin virtual Anda, aktifkan fallback secara manual di `user.lua`:
-
-```lua
--- Virtual machine compatibility
-hl.env("LIBGL_ALWAYS_SOFTWARE", "1")
-```
-
-Setelah membuat atau memodifikasi `user.lua`, keluar dari Hyprland dan masuk lagi sehingga variabel diterapkan ke aplikasi yang diluncurkan oleh sesi tersebut.
-
-Verifikasi dengan:
+Jika pilihan otomatis tidak berfungsi pada mesin virtual Anda, atur `ARGVUS_VM_RENDERING` di `/etc/environment`:
 
 ```sh
-echo $LIBGL_ALWAYS_SOFTWARE
+ARGVUS_VM_RENDERING=software
 ```
 
-Keluaran yang diharapkan adalah:
+Nilainya adalah `auto` (default), `software`, dan `hardware`. Restart mesin agar layar login dan sesi sama-sama membaca nilai tersebut.
 
-```text
-1
+Verifikasi hasilnya dengan:
+
+```sh
+argvus virtualization environment
 ```
 
-> **Catatan:** `LIBGL_ALWAYS_SOFTWARE=1` memaksa aplikasi Mesa/OpenGL menggunakan rendering perangkat lunak, biasanya melalui `llvmpipe`. Hal ini dapat mengurangi kinerja grafis dan harus digunakan sebagai pengganti untuk mesin virtual yang terpengaruh.
+Di mesin virtual, keluarannya mencakup `ARGVUS_VM_RENDERER=software` atau `ARGVUS_VM_RENDERER=hardware`.

@@ -248,7 +248,7 @@ Gói `argvus` phụ thuộc vào `grim`, `satty`, `gpu-screen-recorder`, `xdg-us
 - **Không chụp được hình ảnh.** Kiểm tra xem `grim` đã được cài đặt và Hyprland đang chạy.
 - **Chú thích không làm gì cả.** Kiểm tra xem `satty` đã được cài đặt.
 - **Đọc văn bản yêu cầu cài argvus-assistive-tools.** Cài gói tùy chọn và một ngôn ngữ Tesseract. Sau đó chạy `argvus ocr languages` để liệt kê các ngôn ngữ đã cài.
-- **Bản ghi không bắt đầu.** Bộ ghi phải mở tệp của nó trong vòng 10 giây. Kiểm tra xem `gpu-screen-recorder` đã được cài đặt và chạy `argvus capture video status` để xem trạng thái.
+- **Bản ghi không bắt đầu.** Bộ ghi phải mở tệp của nó trong vòng 10 giây. Nếu màn hình do bộ xử lý vẽ (kết xuất bằng phần mềm, ví dụ `llvmpipe`), ARGVUS sẽ báo rằng bản ghi cần GPU. Điều này thường gặp ở máy ảo không có tăng tốc 3D: hãy bật tăng tốc 3D trong cài đặt của máy ảo. Kiểm tra xem `gpu-screen-recorder` đã được cài đặt và chạy `argvus capture video status` để xem trạng thái.
 - **Bản ghi báo rằng nó chưa được lưu.** Kiểm tra dung lượng trống của thư mục. Dừng một bản ghi dài có thể mất tới hai phút.
 - **Micrô không được ghi.** Kiểm tra **Ghi micrô** trong Tùy chọn. Với **Khi micrô không bị tắt tiếng**, thiết bị nhập mặc định phải tồn tại và không bị tắt tiếng. Kiểm tra chú thích trên thanh tác vụ.
 - **Hình ảnh đã ghim không đóng.** Nhấp vào cửa sổ đã ghim và nhấn **Esc** hoặc **Q**.

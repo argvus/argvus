@@ -70,6 +70,7 @@ Exceptions : `argvus ferret` peut ouvrir plusieurs fenêtres. `argvus viewer` ou
 | `argvus launcher`, `snippets`, `git` | Exécutables privés | Outils de lancement et de sélection. |
 | `argvus tui-terminal` | En processus | Enveloppe de terminal pour applications TUI. |
 | `argvus sensors` | En processus | Aperçu en direct de la température depuis `sensors -j`. |
+| `argvus virtualization [environment]` | En processus | Affiche l'hyperviseur de cette machine, ou `none` sur du matériel physique. `environment` affiche les variables de session pour les machines virtuelles (`ARGVUS_VIRTUALIZATION`, `ARGVUS_VM_RENDERER`, `AQ_NO_MODIFIERS` et, avec le rendu logiciel, `LIBGL_ALWAYS_SOFTWARE` et `ARGVUS_LOW_POWER`). Voir [Machines virtuelles](/docs/user-guide/virtual-machines/). |
 | `app-profiles-yazi-keymap` | Exécutable privé | Assistant de mappage des touches. |
 | `argvus notifications`, `displayctl`, `taskbar-actions` | Exécutables privés | Notifications, affichage et actions sur la barre des tâches. |
 | `argvus setup [options]` | En processus | Copie les valeurs par défaut packagées dans la configuration utilisateur. Voir ci-dessous. |

@@ -61,7 +61,10 @@ argvus config apply
 argvus config rebuild
 argvus config project
 argvus config project --force
+argvus config session-autostart
 ```
+
+`session-autostart` `~/.config/autostart` میں فعال اندراجات کے صارف یونٹس شروع کرتی ہے۔ `argvus-autostart.service` لاگ اِن پر اسے چلاتی ہے؛ یہ کوئی ترتیب تبدیل نہیں کرتی۔
 
 `ensure ` اسکیما ڈیفالٹس کے ساتھ ایک نئے ` config.json` کو تیار کرتا ہے، یا بھرتا ہے
 واضح اقدار کو تبدیل کیے بغیر فیلڈز غائب ہیں۔ یہ خراب JSON پر ناکام ہوجاتا ہے۔

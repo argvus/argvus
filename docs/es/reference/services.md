@@ -34,6 +34,8 @@ El paquete de sesión instala estas unidades de usuario bajo `/usr/lib/systemd/u
 | `argvus-clipboard-text.service` / `argvus-clipboard-image.service` | Observadores del historial del portapapeles. |
 | `argvus-keyboard-layout.service` | Notificaciones de distribución del teclado. |
 | `argvus-polkit.service` | Integración con el agente PolicyKit. |
+| `argvus-autostart.service` | Inicia las aplicaciones activadas en la página de inicio automático mediante `argvus config session-autostart`. Lo requiere `argvus-session.target`. |
+| `argvus-virtualbox-guest.service` | Integración del portapapeles y la pantalla con el host de VirtualBox. Solo se inicia en un invitado de VirtualBox con `virtualbox-guest-utils` instalado. Lo requiere `argvus-session.target`. |
 | `argvus-session-loading.service` | Superposición de carga de la sesión desde la entrega del compositor hasta que inician los componentes del escritorio. |
 
 `argvus-blueman-applet.service` también se envía mediante el paquete de sesión. Algunas unidades son opcionales o se inician de manera condicional; no todas están activas en cada sesión.

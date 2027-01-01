@@ -185,25 +185,20 @@ nano ~/.config/argvus/data/hypr/user.lua
 ```
 ### Virtuelle Maschinen-Ausweichlösung
 
-Einige virtuelle Maschinen können Darstellungsprobleme mit Hyprland, Kitty oder Quickshell haben. ARGVUS erkennt virtuelle Maschinen, die den Grafiktreiber `vmwgfx` verwenden, und aktiviert bei Bedarf das Software-Rendering.
+ARGVUS erkennt eine virtuelle Maschine mit `systemd-detect-virt --vm` und wählt den Renderer anhand der GPU, die die virtuelle Maschine bereitstellt. Software-Rendering wird nur verwendet, wenn die virtuelle Maschine keine 3D-Beschleunigung hat. Siehe [Virtuelle Maschinen](/docs/user-guide/virtual-machines/).
 
-Wenn die Erkennung auf Ihrer virtuellen Maschine nicht funktioniert, aktivieren Sie die Ausweichlösung manuell in `user.lua`:
-
-```lua
--- Virtual machine compatibility
-hl.env("LIBGL_ALWAYS_SOFTWARE", "1")
-```
-Nachdem Sie `user.lua` erstellt oder geändert haben, melden Sie sich von Hyprland ab und wieder an, damit die Variable auf Anwendungen angewendet wird, die von der Sitzung gestartet werden.
-
-Überprüfen Sie es mit:
+Wenn die automatische Wahl auf Ihrer virtuellen Maschine nicht funktioniert, setzen Sie `ARGVUS_VM_RENDERING` in `/etc/environment`:
 
 ```sh
-echo $LIBGL_ALWAYS_SOFTWARE
-```
-Die erwartete Ausgabe ist:
-
-```text
-1
+ARGVUS_VM_RENDERING=software
 ```
 
-> **Hinweis:** `LIBGL_ALWAYS_SOFTWARE=1` zwingt Mesa/OpenGL-Anwendungen dazu, die Softwaredarstellung zu verwenden, normalerweise über `llvmpipe`. Dies kann die grafische Leistung verringern und sollte als Notlösung für betroffene virtuelle Maschinen verwendet werden.
+Die Werte sind `auto` (Standard), `software` und `hardware`. Starten Sie den Rechner neu, damit der Anmeldebildschirm und die Sitzung den Wert lesen.
+
+Überprüfen Sie das Ergebnis mit:
+
+```sh
+argvus virtualization environment
+```
+
+In einer virtuellen Maschine enthält die Ausgabe `ARGVUS_VM_RENDERER=software` oder `ARGVUS_VM_RENDERER=hardware`.

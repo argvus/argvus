@@ -34,6 +34,8 @@ systemctl --user list-units 'argvus-*.service'
 | `argvus-clipboard-text.service` / `argvus-clipboard-image.service` | 剪贴板历史监视器。 |
 | `argvus-keyboard-layout.service` | 键盘布局通知。 |
 | `argvus-polkit.service` | PolicyKit 代理集成。 |
+| `argvus-autostart.service` | 通过 `argvus config session-autostart` 启动“自动启动”页面中已启用的应用。由 `argvus-session.target` 引用。 |
+| `argvus-virtualbox-guest.service` | 与 VirtualBox 主机的剪贴板和屏幕集成。仅在安装了 `virtualbox-guest-utils` 的 VirtualBox 客户机中启动。由 `argvus-session.target` 引用。 |
 | `argvus-session-loading.service` | 从合成器交接到桌面组件启动期间的会话加载覆盖层。 |
 
 `argvus-blueman-applet.service` 也通过会话包发送。一些单元是可选的或有条件启动的；它们并非在每个会话中都激活。

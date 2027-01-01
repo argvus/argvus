@@ -34,6 +34,8 @@ systemctl --user list-units 'argvus-*.service'
 | `argvus-clipboard-text.service` / `argvus-clipboard-image.service` | 클립보드 히스토리 감시기. |
 | `argvus-keyboard-layout.service` | 키보드 레이아웃 알림. |
 | `argvus-polkit.service` | PolicyKit 에이전트 통합. |
+| `argvus-autostart.service` | 자동 시작 페이지에서 활성화한 애플리케이션을 `argvus config session-autostart`로 시작합니다. `argvus-session.target`이 요구합니다. |
+| `argvus-virtualbox-guest.service` | VirtualBox 호스트와의 클립보드 및 화면 연동입니다. `virtualbox-guest-utils`가 설치된 VirtualBox 게스트에서만 시작합니다. `argvus-session.target`이 요구합니다. |
 | `argvus-session-loading.service` | 컴포지터 전달에서 데스크탑 구성요소가 시작될 때까지의 세션 로딩 오버레이. |
 
 `argvus-blueman-applet.service`도 세션 패키지에 의해 배송됩니다. 일부 유닛은 선택적이거나 조건부로 시작되며, 모든 세션에서 활성화되는 것은 아닙니다.

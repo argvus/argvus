@@ -3,7 +3,7 @@ title: متغيرات البيئة
 description: عقود البيئة المستخدمة بواسطة مكونات جلسة ARGVUS.
 ---
 
-تنشئ الجلسة تكامل بيئة XDG وWayland وقد تقوم بتصدير متغيرات توافق المحاكاة الافتراضية عند اكتشافها. يتم استخدام `ARGVUS_CONFIG_HOME` و`ARGVUS_SYSTEM_CONFIG` و`ARGVUS_BOOTSTRAP` بواسطة مساعدي الجلسة والمرسل لحل جذور التكوين.
+تنشئ الجلسة تكامل بيئة XDG وWayland وتصدّر متغيرات الآلة الافتراضية عندما تعمل داخل آلة افتراضية. يتم استخدام `ARGVUS_CONFIG_HOME` و`ARGVUS_SYSTEM_CONFIG` و`ARGVUS_BOOTSTRAP` بواسطة مساعدي الجلسة والمرسل لحل جذور التكوين.
 
 تعامل مع متغيرات البيئة كعقود وقت تشغيل: تحقق من `--help` أو مصدر المساعد المثبت قبل إضافة تجاوز مستمر.
 
@@ -21,3 +21,9 @@ description: عقود البيئة المستخدمة بواسطة مكونات 
 يتم تجاهل البيانات القديمة `session.language` و`argvus/data/language` و`argvus/data/internal/language`. لم يتم استيرادهم أو تجديدهم؛ يتم الاحتفاظ بالملفات الموجودة. يرفض `argvus config set` و`patch` عمليات الكتابة الجديدة إلى `session.language` ويوجهان المتصلين إلى `locale.conf`.
 
 للتشخيص، قارن `argvus i18n locale` و`cat "${XDG_CONFIG_HOME:-$HOME/.config}/locale.conf"` و`systemctl --user show-environment`. يصف `localectl status` النظام، وليس لغة ARGVUS الخاصة بالمستخدم. `ARGVUS_I18N_DIR` يقوم بتحديد دليل الكتالوج للتطوير، وليس اللغة.
+
+## الأجهزة الافتراضية
+
+`ARGVUS_VM_RENDERING` يتجاوز المُصيِّر المختار للآلة الافتراضية: `auto` (الافتراضي)، أو `software`، أو `hardware`. اضبطه في بيئة النظام، مثل `/etc/environment`، حتى تقرأه شاشة تسجيل الدخول والجلسة معًا.
+
+تصدّر الجلسة `ARGVUS_VIRTUALIZATION` و`ARGVUS_VM_RENDERER` و`AQ_NO_MODIFIERS=1` في كل آلة افتراضية. ومع عرض البرامج تصدّر أيضًا `LIBGL_ALWAYS_SOFTWARE=1` و`ARGVUS_LOW_POWER=1`. وتُعاد حساب هذه القيم عند كل بدء للجلسة. ويعرضها `argvus virtualization environment`؛ راجع [الأجهزة الافتراضية](/docs/user-guide/virtual-machines/).

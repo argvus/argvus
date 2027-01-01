@@ -36,6 +36,8 @@ systemctl --user list-units 'argvus-*.service'
 | `argvus-clipboard-text.service` / `argvus-clipboard-image.service` | مراقبو التاريخ الحافظة. |
 | `argvus-keyboard-layout.service` | إشعارات تخطيط لوحة المفاتيح. |
 | `argvus-polkit.service` | تكامل وكيل PolicyKit. |
+| `argvus-autostart.service` | يشغّل التطبيقات المفعّلة في صفحة التشغيل التلقائي عبر `argvus config session-autostart`. مطلوب بواسطة `argvus-session.target`. |
+| `argvus-virtualbox-guest.service` | تكامل الحافظة والشاشة مع مضيف VirtualBox. يبدأ فقط داخل ضيف VirtualBox الذي تم تثبيت `virtualbox-guest-utils` فيه. مطلوب بواسطة `argvus-session.target`. |
 | `argvus-session-loading.service` | تراكب تحميل الجلسة من عملية تسليم المُركب حتى بدء مكونات سطح المكتب. |
 
 يتم أيضًا شحن `argvus-blueman-applet.service` بواسطة حزمة الجلسة. بعض الوحدات اختيارية أو بدأت بشكل مشروط؛ فهم ليسوا جميعًا نشطين في كل جلسة.

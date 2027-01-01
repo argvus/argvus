@@ -70,6 +70,7 @@ Ngoại lệ: `argvus ferret` có thể mở nhiều cửa sổ. `argvus termina
 | `argvus launcher`, `snippets`, `git` | Tệp thực thi riêng tư | Công cụ khởi chạy và chọn. |
 | `argvus tui-terminal` | Đang xử lý | Trình bao bọc thiết bị đầu cuối cho các ứng dụng TUI. |
 | `argvus sensors` | Đang xử lý | Tổng quan về nhiệt độ trực tiếp từ `sensors -j`. |
+| `argvus virtualization [environment]` | Đang xử lý | Hiển thị hypervisor của máy này, hoặc `none` trên phần cứng vật lý. `environment` hiển thị các biến phiên cho máy ảo (`ARGVUS_VIRTUALIZATION`, `ARGVUS_VM_RENDERER`, `AQ_NO_MODIFIERS` và khi dùng kết xuất phần mềm, `LIBGL_ALWAYS_SOFTWARE`, `ARGVUS_LOW_POWER`). Xem [Máy ảo](/docs/user-guide/virtual-machines/). |
 | `app-profiles-yazi-keymap` | Thực thi riêng tư | Người trợ giúp sơ đồ bàn phím. |
 | `argvus notifications`, `displayctl`, `taskbar-actions` | Tệp thực thi riêng tư | Thông báo, hiển thị và hành động trên thanh tác vụ. |
 | `argvus setup [options]` | Đang xử lý | Sao chép các giá trị mặc định được đóng gói vào cấu hình người dùng. Xem bên dưới. |

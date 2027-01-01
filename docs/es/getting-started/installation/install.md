@@ -185,24 +185,20 @@ nano ~/.config/argvus/data/hypr/user.lua
 ```
 ### Respaldo para máquina virtual
 
-Algunas máquinas virtuales pueden experimentar problemas de renderizado con Hyprland, Kitty o Quickshell. ARGVUS detecta máquinas virtuales usando el controlador gráfico `vmwgfx` y habilita el renderizado por software cuando es necesario.
+ARGVUS detecta una máquina virtual con `systemd-detect-virt --vm` y elige el renderizador según la GPU que expone la máquina virtual. El renderizado por software solo se usa cuando la máquina virtual no tiene aceleración 3D. Consulte [Máquinas virtuales](/docs/user-guide/virtual-machines/).
 
-Si la detección no funciona en tu máquina virtual, habilita el respaldo manualmente en `user.lua`:
-
-```lua
--- Virtual machine compatibility
-hl.env("LIBGL_ALWAYS_SOFTWARE", "1")
-```
-Después de crear o modificar `user.lua`, cierra sesión en Hyprland y vuelve a iniciarla para que la variable se aplique a las aplicaciones lanzadas por la sesión.
-
-Verifícalo con:
+Si la elección automática no funciona en su máquina virtual, defina `ARGVUS_VM_RENDERING` en `/etc/environment`:
 
 ```sh
-echo $LIBGL_ALWAYS_SOFTWARE
+ARGVUS_VM_RENDERING=software
 ```
-La salida esperada es:
 
-```text
-1
+Los valores son `auto` (predeterminado), `software` y `hardware`. Reinicie la máquina para que la pantalla de inicio de sesión y la sesión lean el valor.
+
+Verifique el resultado con:
+
+```sh
+argvus virtualization environment
 ```
-> **Nota:** `LIBGL_ALWAYS_SOFTWARE=1` obliga a las aplicaciones Mesa/OpenGL a usar renderizado por software, usualmente a través de `llvmpipe`. Puede reducir el rendimiento gráfico y debería usarse como una solución alternativa para las máquinas virtuales afectadas.
+
+En una máquina virtual, la salida incluye `ARGVUS_VM_RENDERER=software` o `ARGVUS_VM_RENDERER=hardware`.

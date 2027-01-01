@@ -36,6 +36,8 @@ Oturum paketi, bu kullanıcı birimlerini `/usr/lib/systemd/user` altına yükle
 | `argvus-clipboard-text.service` / `argvus-clipboard-image.service` | Pano geçmişi gözlemcileri. |
 | `argvus-keyboard-layout.service` | Klavye düzeni bildirimleri. |
 | `argvus-polkit.service` | PolicyKit aracı entegrasyonu. |
+| `argvus-autostart.service` | Otomatik başlatma sayfasında etkinleştirilen uygulamaları `argvus config session-autostart` ile başlatır. `argvus-session.target` tarafından istenir. |
+| `argvus-virtualbox-guest.service` | VirtualBox ana makinesiyle pano ve ekran entegrasyonu. Yalnızca `virtualbox-guest-utils` kurulu bir VirtualBox konuk sisteminde başlar. `argvus-session.target` tarafından istenir. |
 | `argvus-session-loading.service` | Birleştirici aktarımından masaüstü bileşenleri başlayana kadar oturum yükleme katmanı. |
 
 `argvus-blueman-applet.service` ayrıca oturum paketiyle de gönderilir. Bazı birimler isteğe bağlıdır veya koşullu olarak başlatılır; hepsi her oturumda aktif değildir.

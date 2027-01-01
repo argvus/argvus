@@ -57,7 +57,10 @@ argvus config apply
 argvus config rebuild
 argvus config project
 argvus config project --force
+argvus config session-autostart
 ```
+
+`session-autostart` `~/.config/autostart` में सक्षम प्रविष्टियों की उपयोगकर्ता इकाइयाँ शुरू करता है। `argvus-autostart.service` इसे लॉगिन पर चलाती है; यह कोई कॉन्फ़िगरेशन नहीं बदलता।
 
 , outside the
 

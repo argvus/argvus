@@ -214,27 +214,20 @@ nano ~/.config/argvus/data/hypr/user.lua
 
 ### Virtual-machine fallback
 
-Some virtual machines can experience rendering problems with Hyprland, Kitty, or Quickshell. ARGVUS detects virtual machines using the `vmwgfx` graphics driver and enables software rendering when necessary.
+ARGVUS detects a virtual machine with `systemd-detect-virt --vm`, and it chooses the renderer from the GPU that the virtual machine exposes. Software rendering is used only when the virtual machine has no 3D acceleration. See [Virtual machines](/docs/user-guide/virtual-machines/).
 
-If detection does not work on your virtual machine, enable the fallback manually in `user.lua`:
-
-```lua
--- Virtual machine compatibility
-hl.env("LIBGL_ALWAYS_SOFTWARE", "1")
-```
-
-After creating or modifying `user.lua`, log out of Hyprland and log in again so the variable is applied to applications launched by the session.
-
-Verify it with:
+If the automatic choice does not work on your virtual machine, set `ARGVUS_VM_RENDERING` in `/etc/environment`:
 
 ```sh
-echo $LIBGL_ALWAYS_SOFTWARE
+ARGVUS_VM_RENDERING=software
 ```
 
-The expected output is:
+The values are `auto` (the default), `software` and `hardware`. Reboot the machine so that the login screen and the session both read the value.
 
-```text
-1
+Verify the result with:
+
+```sh
+argvus virtualization environment
 ```
 
-> **Note:** `LIBGL_ALWAYS_SOFTWARE=1` forces Mesa/OpenGL applications to use software rendering, usually through `llvmpipe`. It can reduce graphical performance and should be used as a fallback for affected virtual machines.
+On a virtual machine the output includes `ARGVUS_VM_RENDERER=software` or `ARGVUS_VM_RENDERER=hardware`.

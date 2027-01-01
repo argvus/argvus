@@ -588,7 +588,7 @@ Klavye kısayolları sayfası, varsayılan SUPER + A ile **AI aracı seçiciyi (
 
 Kontrol Merkezi > Görünüm > Görev Çubuğu > Simgeler > İsteğe bağlı modüller artık **AI Aracılarını** içeriyor. Varsayılan olarak etkindir ve /taskbar/icons/ai_agents_enabled konumunda saklanır. Yardımcı program grubunu sürdürmek ve yeniden oluşturmak için bunu görev çubuğu taslağında değiştirin ve Uygula; devre dışı bırakılması SUPER + A kısayolunu veya uygulama başlatıcı girişlerini değiştirmez.
 
-Otomatik başlatma anahtarları kullanıcının `.desktop` girişini düzenler veya bir sistem girişinin kullanıcı kopyasını oluşturur. Adlar, komutlar ve etkinleştirme işaretleri `[Desktop Entry]`'dan gelir; ek masaüstü eylem grupları değişmeden kalır.
+Otomatik başlatma anahtarları kullanıcının `.desktop` girişini düzenler veya bir sistem girişinin kullanıcı kopyasını oluşturur. Oturum açıldığında yalnızca `~/.config/autostart` içindeki etkin girişler çalışır: `argvus-autostart.service` bunları `argvus config session-autostart` ile başlatır. `/etc/xdg/autostart` ve `/usr/share/autostart` içindeki sistem girişleri siz etkinleştirene kadar kapalı görünür; etkinleştirmek kullanıcı kopyasını oluşturur. Bir giriş, `Hidden` anahtarı `true` ya da `X-GNOME-Autostart-enabled` anahtarı `false` olduğunda kapalıdır. Bu anahtar büyük-küçük harf duyarsız okunur, bu nedenle doğru yazım da ARGVUS'un eski yazımı da çalışır. Adlar, komutlar ve etkinleştirme işaretleri `[Desktop Entry]`'dan gelir; ek masaüstü eylem grupları değişmeden kalır.
 
 Hizmet onayları, seçilen kullanıcı/sistem kapsamını ünite ve eylemle birlikte korur. Başka bir kapsamdaki aynı ada sahip bir birim, onaylanmış bir eylemi yeniden yönlendiremez; ayrıntı sayfaları da orijinal kapsamı korur.
 

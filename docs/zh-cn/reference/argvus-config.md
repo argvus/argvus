@@ -58,7 +58,10 @@ argvus config apply
 argvus config rebuild
 argvus config project
 argvus config project --force
+argvus config session-autostart
 ```
+
+`session-autostart` 会启动 `~/.config/autostart` 中已启用条目的用户单元。`argvus-autostart.service` 在登录时运行它，它不会修改任何配置。
 `ensure` 根据模式默认值生成新的 `config.json`，或在不替换显式值的情况下填充缺失的字段。在 JSON 格式错误时会失败。
 `migrate` 导入现有的旧外观状态，但不会替换 `config.json` 中已存在的值。`argvus sessionctl` 在应用配置更改后的重新加载之前运行 `recover`、`ensure`、`migrate` 和 `project`：
 

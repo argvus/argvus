@@ -592,7 +592,7 @@ Trang phím tắt bao gồm **bộ chọn tác nhân AI (gói argvus-ai tùy ch�
 
 Trung tâm điều khiển > Giao diện > Thanh tác vụ > Biểu tượng > Các mô-đun tùy chọn hiện bao gồm **Đại lý AI**. Nó mặc định được bật và được lưu trữ trong /taskbar/icons/ai_agents_enabled. Chuyển đổi nó trong bản nháp trên thanh tác vụ và Áp dụng để duy trì và tạo lại nhóm tiện ích; việc vô hiệu hóa nó không thay đổi các mục nhập phím tắt SUPER + A hoặc trình khởi chạy ứng dụng.
 
-Công tắc tự khởi động chỉnh sửa mục nhập `.desktop` của người dùng hoặc tạo bản sao người dùng của mục nhập hệ thống. Tên, lệnh và cờ kích hoạt đến từ `[Desktop Entry]`; các nhóm hành động bổ sung trên máy tính để bàn không thay đổi.
+Công tắc tự khởi động chỉnh sửa mục nhập `.desktop` của người dùng hoặc tạo bản sao người dùng của mục nhập hệ thống. Khi đăng nhập, chỉ các mục được bật trong `~/.config/autostart` mới chạy: `argvus-autostart.service` khởi động chúng bằng `argvus config session-autostart`. Các mục hệ thống trong `/etc/xdg/autostart` và `/usr/share/autostart` hiển thị ở trạng thái tắt cho đến khi bạn bật chúng; bật một mục sẽ tạo bản sao người dùng. Một mục bị tắt khi khóa `Hidden` có giá trị `true` hoặc khóa `X-GNOME-Autostart-enabled` có giá trị `false`. Khóa này được đọc không phân biệt chữ hoa chữ thường, nên cả cách viết đúng lẫn cách viết cũ của ARGVUS đều hoạt động. Tên, lệnh và cờ kích hoạt đến từ `[Desktop Entry]`; các nhóm hành động bổ sung trên máy tính để bàn không thay đổi.
 
 Xác nhận dịch vụ giữ lại phạm vi hệ thống/người dùng đã chọn cùng với đơn vị và hành động. Một đơn vị có cùng tên trong phạm vi khác không thể chuyển hướng một hành động đã được xác nhận; các trang chi tiết cũng giữ nguyên phạm vi ban đầu.
 

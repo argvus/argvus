@@ -185,24 +185,20 @@ nano ~/.config/argvus/data/hypr/user.lua
 ```
 ### 仮想マシンのフォールバック
 
-一部の仮想マシンでは、Hyprland、Kitty、または Quickshell でレンダリングの問題が発生することがあります。ARGVUS は `vmwgfx` グラフィックスドライバーを使用して仮想マシンを検出し、必要に応じてソフトウェアレンダリングを有効にします。
+ARGVUS は `systemd-detect-virt --vm` で仮想マシンを検出し、仮想マシンが公開する GPU からレンダラーを選びます。ソフトウェアレンダリングは、仮想マシンに 3D アクセラレーションがない場合にのみ使用されます。[仮想マシン](/docs/user-guide/virtual-machines/) を参照してください。
 
-仮想マシンで検出が機能しない場合は、`user.lua` でフォールバックを手動で有効にしてください:
-
-```lua
--- Virtual machine compatibility
-hl.env("LIBGL_ALWAYS_SOFTWARE", "1")
-```
-`user.lua` を作成または変更した後、Hyprland からログアウトし、再度ログインして、セッションで起動されるアプリケーションに変数が適用されるようにしてください。
-
-次の方法で確認します:
+自動選択が仮想マシンで機能しない場合は、`/etc/environment` に `ARGVUS_VM_RENDERING` を設定してください:
 
 ```sh
-echo $LIBGL_ALWAYS_SOFTWARE
+ARGVUS_VM_RENDERING=software
 ```
-期待される出力は次のとおりです：
 
-```text
-1
+値は `auto` (既定値)、`software`、`hardware` です。ログイン画面とセッションが値を読み取るように、マシンを再起動してください。
+
+結果を次のコマンドで確認します:
+
+```sh
+argvus virtualization environment
 ```
-> **注意:** `LIBGL_ALWAYS_SOFTWARE=1` は Mesa/OpenGL アプリケーションにソフトウェアレンダリングを強制的に使用させます。通常、`llvmpipe` を通じて行われます。これはグラフィック性能を低下させる可能性があるため、影響を受ける仮想マシンのフォールバックとして使用するべきです。
+
+仮想マシンでは、出力に `ARGVUS_VM_RENDERER=software` または `ARGVUS_VM_RENDERER=hardware` が含まれます。

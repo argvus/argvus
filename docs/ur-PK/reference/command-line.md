@@ -65,6 +65,7 @@ Hyprland کے باہر کوئی ونڈو نہیں ملتی، اس لیے `$XDG_R
 | `argvus launcher `, ` snippets `, ` git` | پرائیویٹ ایگزیکیوٹیبلز | لانچر اور چننے والے ٹولز۔ |
 | `argvus tui-terminal` | عمل میں | TUI ایپلی کیشنز کے لیے ٹرمینل ریپر۔ |
 | `argvus sensors ` | عمل میں | ` sensors -j` سے براہ راست درجہ حرارت کا جائزہ۔ |
+| `argvus virtualization [environment]` | عمل میں | اس مشین کا ہائپروائزر دکھاتا ہے، فزیکل ہارڈویئر پر `none`۔ `environment` ورچوئل مشینوں کے سیشن متغیرات دکھاتا ہے (`ARGVUS_VIRTUALIZATION`، `ARGVUS_VM_RENDERER`، `AQ_NO_MODIFIERS`، اور سافٹ ویئر رینڈرنگ کے ساتھ `LIBGL_ALWAYS_SOFTWARE` اور `ARGVUS_LOW_POWER`)۔ دیکھیں [ورچوئل مشینیں](/docs/user-guide/virtual-machines/)۔ |
 | `app-profiles-yazi-keymap` | پرائیویٹ ایگزیکیوٹیبل | کلیدی نقشہ مددگار۔ |
 | `argvus notifications `, ` displayctl `, ` taskbar-actions` | پرائیویٹ ایگزیکیوٹیبلز | اطلاعات، ڈسپلے اور ٹاسک بار کے اعمال۔ |
 | `argvus setup [options]` | عمل میں | پیکیج شدہ ڈیفالٹس کو صارف کی ترتیب میں کاپی کرتا ہے۔ نیچے دیکھیں۔ |

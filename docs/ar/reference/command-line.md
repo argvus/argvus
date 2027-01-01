@@ -72,6 +72,7 @@ description: أمر argvus وأوامره الفرعية والأعلام الم
 | `argvus launcher`، `snippets`، `git` | الملفات التنفيذية الخاصة | أدوات الإطلاق والمنتقي. |
 | `argvus tui-terminal` | قيد المعالجة | المجمع الطرفي لتطبيقات TUI. |
 | `argvus sensors` | قيد المعالجة | نظرة عامة على درجة الحرارة الحية من `sensors -j`. |
+| `argvus virtualization [environment]` | قيد المعالجة | يعرض المشرف (hypervisor) لهذا الجهاز، أو `none` على العتاد الفعلي. يعرض `environment` متغيرات الجلسة للأجهزة الافتراضية (`ARGVUS_VIRTUALIZATION` و`ARGVUS_VM_RENDERER` و`AQ_NO_MODIFIERS`، ومع عرض البرامج `LIBGL_ALWAYS_SOFTWARE` و`ARGVUS_LOW_POWER`). راجع [الأجهزة الافتراضية](/docs/user-guide/virtual-machines/). |
 | `app-profiles-yazi-keymap` | خاص قابل للتنفيذ | مساعد خريطة المفاتيح. |
 | `argvus notifications`، `displayctl`، `taskbar-actions` | الملفات التنفيذية الخاصة | الإخطارات والعرض وإجراءات شريط المهام. |
 | `argvus setup [options]` | قيد المعالجة | نسخ الإعدادات الافتراضية المعبأة في تكوين المستخدم. انظر أدناه. |

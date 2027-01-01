@@ -34,6 +34,8 @@ Le package de session installe ces unités utilisateur sous `/usr/lib/systemd/us
 | `argvus-clipboard-text.service` / `argvus-clipboard-image.service` | Observateurs de l'historique du presse-papiers. |
 | `argvus-keyboard-layout.service` | Notifications de disposition du clavier. |
 | `argvus-polkit.service` | Intégration de l'agent PolicyKit. |
+| `argvus-autostart.service` | Démarre les applications activées dans la page Démarrage automatique avec `argvus config session-autostart`. Requis par `argvus-session.target`. |
+| `argvus-virtualbox-guest.service` | Intégration du presse-papiers et de l’écran avec l’hôte VirtualBox. Ne démarre que dans un invité VirtualBox où `virtualbox-guest-utils` est installé. Requis par `argvus-session.target`. |
 | `argvus-session-loading.service` | Superposition de chargement de session depuis le transfert du compositeur jusqu'au démarrage des composants du bureau. |
 
 `argvus-blueman-applet.service` est également expédié par le package de session. Certaines unités sont optionnelles ou démarrées de manière conditionnelle ; elles ne sont pas toutes actives à chaque session.

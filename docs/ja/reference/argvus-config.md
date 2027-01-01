@@ -58,7 +58,10 @@ argvus config apply
 argvus config rebuild
 argvus config project
 argvus config project --force
+argvus config session-autostart
 ```
+
+`session-autostart` は `~/.config/autostart` で有効にされたエントリのユーザーユニットを起動します。ログイン時に `argvus-autostart.service` がこれを実行します。設定は変更しません。
 `ensure` はスキーマのデフォルトで新しい `config.json` を生成するか、明示的な値を置き換えずに不足しているフィールドを埋めます。JSON が不正な場合は失敗します。`migrate` は既存のレガシー外観状態をインポートしますが、`config.json` に既に存在する値は置き換えません。`argvus sessionctl` は、設定変更後のリロードを適用する前に `recover`、`ensure`、`migrate` および `project` を実行します:
 
 ```sh

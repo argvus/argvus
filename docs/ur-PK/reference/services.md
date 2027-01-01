@@ -30,6 +30,8 @@ systemctl --user list-units 'argvus-*.service'
 | `argvus-clipboard-text.service` / `argvus-clipboard-image.service` | کلپ بورڈ ہسٹری دیکھنے والے۔ |
 | `argvus-keyboard-layout.service` | کی بورڈ لے آؤٹ کی اطلاعات۔ |
 | `argvus-polkit.service` | پالیسی کٹ ایجنٹ کا انضمام۔ |
+| `argvus-autostart.service` | آٹو اسٹارٹ صفحے میں فعال ایپلیکیشنز `argvus config session-autostart` کے ذریعے شروع کرتی ہے۔ `argvus-session.target` اسے درکار ہے۔ |
+| `argvus-virtualbox-guest.service` | VirtualBox ہوسٹ کے ساتھ کلپ بورڈ اور اسکرین کا انضمام۔ صرف ایسے VirtualBox گیسٹ میں شروع ہوتی ہے جہاں `virtualbox-guest-utils` انسٹال ہو۔ `argvus-session.target` اسے درکار ہے۔ |
 | `argvus-session-loading.service` | ڈیسک ٹاپ کے اجزاء شروع ہونے تک کمپوزیٹر ہینڈ آف سے سیشن لوڈنگ اوورلے۔ |
 
 `argvus-blueman-applet.service` سیشن پیکج کے ذریعے بھیجا جاتا ہے۔ کچھ یونٹ اختیاری ہیں یا مشروط طور پر شروع کیے گئے ہیں۔ وہ ہر سیشن میں فعال نہیں ہوتے ہیں۔

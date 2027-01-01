@@ -58,7 +58,10 @@ argvus config apply
 argvus config rebuild
 argvus config project
 argvus config project --force
+argvus config session-autostart
 ```
+
+`session-autostart` запускает пользовательские юниты включённых записей из `~/.config/autostart`. `argvus-autostart.service` выполняет эту команду при входе в систему; конфигурацию она не меняет.
 `ensure` создает новый `config.json` с настройками схемы по умолчанию или заполняет отсутствующие поля, не заменяя явные значения. Ошибка возникает при некорректном JSON. `migrate` импортирует существующее наследованное состояние внешнего вида, не заменяя уже присутствующие значения в `config.json`. `argvus sessionctl` запускает `recover`, `ensure`, `migrate` и `project` перед применением перезагрузки после изменения конфигурации:
 
 ```sh

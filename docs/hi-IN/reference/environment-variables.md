@@ -3,7 +3,7 @@ title: पर्यावरण चर
 description: पर्यावरण अनुबंध ARGVUS सत्र घटकों द्वारा उपयोग किए जाते हैं।
 ---
 
-सत्र XDG और वेलैंड पर्यावरण एकीकरण स्थापित करता है और पता चलने पर वर्चुअलाइजेशन संगतता चर निर्यात कर सकता है। `ARGVUS_CONFIG_HOME`, `ARGVUS_SYSTEM_CONFIG` और `ARGVUS_BOOTSTRAP` का उपयोग कॉन्फ़िगरेशन रूट्स को हल करने के लिए सत्र और डिस्पैचर सहायकों द्वारा किया जाता है।
+सत्र XDG और वेलैंड पर्यावरण एकीकरण स्थापित करता है और वर्चुअल मशीन में चलने पर वर्चुअल मशीन के चर निर्यात करता है। `ARGVUS_CONFIG_HOME`, `ARGVUS_SYSTEM_CONFIG` और `ARGVUS_BOOTSTRAP` का उपयोग कॉन्फ़िगरेशन रूट्स को हल करने के लिए सत्र और डिस्पैचर सहायकों द्वारा किया जाता है।
 
 पर्यावरण चर को रनटाइम अनुबंध के रूप में मानें: लगातार ओवरराइड जोड़ने से पहले स्थापित हेल्पर के `--help` या स्रोत को सत्यापित करें।
 
@@ -21,3 +21,9 @@ description: पर्यावरण अनुबंध ARGVUS सत्र घ
 `session.language`, `argvus/data/language` और `argvus/data/internal/language` को नजरअंदाज किया गया विरासती डेटा है। उन्हें न तो आयात किया जाता है और न ही पुनर्जीवित किया जाता है; मौजूदा फ़ाइलें संरक्षित हैं. `argvus config set` और `patch` `session.language` पर नई प्रविष्टियों को अस्वीकार करते हैं और कॉल करने वालों को `locale.conf` पर निर्देशित करते हैं।
 
 निदान के लिए, `argvus i18n locale`, `cat "${XDG_CONFIG_HOME:-$HOME/.config}/locale.conf"` और `systemctl --user show-environment` की तुलना करें। `localectl status` सिस्टम का वर्णन करता है, उपयोगकर्ता की ARGVUS भाषा का नहीं। `ARGVUS_I18N_DIR` विकास के लिए कैटलॉग निर्देशिका का चयन करता है, भाषा का नहीं।
+
+## वर्चुअल मशीनें
+
+`ARGVUS_VM_RENDERING` वर्चुअल मशीन के लिए चुने गए रेंडरर को बदल देता है: `auto` (डिफ़ॉल्ट), `software` या `hardware`। इसे सिस्टम वातावरण में सेट करें, जैसे `/etc/environment` में, ताकि लॉगिन स्क्रीन और सत्र दोनों इसे पढ़ सकें।
+
+सत्र हर वर्चुअल मशीन में `ARGVUS_VIRTUALIZATION`, `ARGVUS_VM_RENDERER` और `AQ_NO_MODIFIERS=1` निर्यात करता है। सॉफ़्टवेयर रेंडरिंग के साथ यह `LIBGL_ALWAYS_SOFTWARE=1` और `ARGVUS_LOW_POWER=1` भी निर्यात करता है। ये मान हर सत्र शुरू होने पर फिर से गणना किए जाते हैं। `argvus virtualization environment` इन्हें दिखाता है; देखें [वर्चुअल मशीनें](/docs/user-guide/virtual-machines/)।

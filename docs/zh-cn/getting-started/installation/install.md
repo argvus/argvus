@@ -185,25 +185,20 @@ nano ~/.config/argvus/data/hypr/user.lua
 ```
 ### 虚拟机回退
 
-一些虚拟机在使用 Hyprland、Kitty 或 Quickshell 时可能会遇到渲染问题。ARGVUS 使用 `vmwgfx` 图形驱动检测虚拟机，并在必要时启用软件渲染。
+ARGVUS 使用 `systemd-detect-virt --vm` 检测虚拟机，并根据虚拟机提供的 GPU 选择渲染器。只有虚拟机没有 3D 加速时才使用软件渲染。请参阅[虚拟机](/docs/user-guide/virtual-machines/)。
 
-如果在你的虚拟机上检测无法正常工作，请在 `user.lua` 中手动启用回退：
-
-```lua
--- Virtual machine compatibility
-hl.env("LIBGL_ALWAYS_SOFTWARE", "1")
-```
-在创建或修改 `user.lua` 后，请注销 Hyprland 然后重新登录，以便会话启动的应用程序可以应用该变量。
-
-使用以下方法验证：
+如果自动选择在你的虚拟机上不起作用，请在 `/etc/environment` 中设置 `ARGVUS_VM_RENDERING`：
 
 ```sh
-echo $LIBGL_ALWAYS_SOFTWARE
-```
-预期输出是：
-
-```text
-1
+ARGVUS_VM_RENDERING=software
 ```
 
-> **注意：** `LIBGL_ALWAYS_SOFTWARE=1` 强制 Mesa/OpenGL 应用程序使用软件渲染，通常通过 `llvmpipe` 实现。这可能会降低图形性能，应作为受影响虚拟机的备用方案使用。
+可选值为 `auto`（默认）、`software` 和 `hardware`。重新启动机器，使登录界面和会话都能读取该值。
+
+使用以下命令检查结果：
+
+```sh
+argvus virtualization environment
+```
+
+在虚拟机中，输出会包含 `ARGVUS_VM_RENDERER=software` 或 `ARGVUS_VM_RENDERER=hardware`。

@@ -3,7 +3,7 @@ title: এনভায়রনমেন্ট ভেরিয়েবল
 description: ARGVUS সেশন উপাদান দ্বারা ব্যবহৃত পরিবেশ চুক্তি।
 ---
 
-সেশনটি XDG এবং Wayland এনভায়রনমেন্ট ইন্টিগ্রেশন স্থাপন করে এবং সনাক্ত করা হলে ভার্চুয়ালাইজেশন সামঞ্জস্য ভেরিয়েবল রপ্তানি করতে পারে। `ARGVUS_CONFIG_HOME`, `ARGVUS_SYSTEM_CONFIG` এবং `ARGVUS_BOOTSTRAP` কনফিগারেশন রুটগুলি সমাধান করতে সেশন এবং প্রেরণকারী সাহায্যকারীরা ব্যবহার করে।
+সেশনটি XDG এবং Wayland এনভায়রনমেন্ট ইন্টিগ্রেশন স্থাপন করে এবং ভার্চুয়াল মেশিনে চললে ভার্চুয়াল মেশিনের ভেরিয়েবল রপ্তানি করে। `ARGVUS_CONFIG_HOME`, `ARGVUS_SYSTEM_CONFIG` এবং `ARGVUS_BOOTSTRAP` কনফিগারেশন রুটগুলি সমাধান করতে সেশন এবং প্রেরণকারী সাহায্যকারীরা ব্যবহার করে।
 
 এনভায়রনমেন্ট ভেরিয়েবলগুলিকে রানটাইম চুক্তি হিসাবে বিবেচনা করুন: একটি অবিরাম ওভাররাইড যুক্ত করার আগে ইনস্টল করা হেল্পারের `--help` বা উত্স যাচাই করুন৷
 
@@ -21,3 +21,9 @@ description: ARGVUS সেশন উপাদান দ্বারা ব্য
 `session.language`, `argvus/data/language` এবং `argvus/data/internal/language` লিগ্যাসি ডেটা উপেক্ষা করা হয়৷ এগুলি আমদানি বা পুনর্জন্ম হয় না; বিদ্যমান ফাইল সংরক্ষণ করা হয়। `argvus config set` এবং `patch` `session.language` কে নতুন লেখা প্রত্যাখ্যান করে এবং সরাসরি কলকারীদের `locale.conf`-এ
 
 নির্ণয়ের জন্য, `argvus i18n locale`, `cat "${XDG_CONFIG_HOME:-$HOME/.config}/locale.conf"` এবং `systemctl --user show-environment` তুলনা করুন। `localectl status` সিস্টেমটি বর্ণনা করে, ব্যবহারকারীর ARGVUS ভাষা নয়। `ARGVUS_I18N_DIR` বিকাশের জন্য একটি ক্যাটালগ ডিরেক্টরি নির্বাচন করে, ভাষা নয়।
+
+## ভার্চুয়াল মেশিন
+
+`ARGVUS_VM_RENDERING` ভার্চুয়াল মেশিনের জন্য নির্বাচিত রেন্ডারারকে ওভাররাইড করে: `auto` (ডিফল্ট), `software` বা `hardware`। এটি সিস্টেম পরিবেশে, যেমন `/etc/environment`-এ সেট করুন, যাতে লগইন স্ক্রিন এবং সেশন দুটোই এটি পড়তে পারে।
+
+সেশন প্রতিটি ভার্চুয়াল মেশিনে `ARGVUS_VIRTUALIZATION`, `ARGVUS_VM_RENDERER` এবং `AQ_NO_MODIFIERS=1` রপ্তানি করে। সফ্টওয়্যার রেন্ডারিংয়ে এটি `LIBGL_ALWAYS_SOFTWARE=1` এবং `ARGVUS_LOW_POWER=1`ও রপ্তানি করে। প্রতিটি সেশন শুরুতে এই মানগুলো আবার হিসাব করা হয়। `argvus virtualization environment` এগুলো দেখায়; দেখুন [ভার্চুয়াল মেশিন](/docs/user-guide/virtual-machines/)।

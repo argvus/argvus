@@ -36,6 +36,8 @@ Gói phiên cài đặt các đơn vị người dùng này trong `/usr/lib/syst
 | `argvus-clipboard-text.service` / `argvus-clipboard-image.service` | Người theo dõi lịch sử clipboard. |
 | `argvus-keyboard-layout.service` | Thông báo bố trí bàn phím. |
 | `argvus-polkit.service` | Tích hợp đại lý PolicyKit. |
+| `argvus-autostart.service` | Khởi động các ứng dụng được bật trong trang Tự khởi động bằng `argvus config session-autostart`. Được `argvus-session.target` yêu cầu. |
+| `argvus-virtualbox-guest.service` | Tích hợp bảng nhớ tạm và màn hình với máy chủ VirtualBox. Chỉ khởi động trong khách VirtualBox đã cài `virtualbox-guest-utils`. Được `argvus-session.target` yêu cầu. |
 | `argvus-session-loading.service` | Lớp phủ tải phiên từ quá trình chuyển giao bộ tổng hợp cho đến khi các thành phần máy tính để bàn khởi động. |
 
 `argvus-blueman-applet.service` cũng được vận chuyển theo gói phiên. Một số đơn vị là tùy chọn hoặc bắt đầu có điều kiện; không phải tất cả chúng đều hoạt động trong mỗi phiên.

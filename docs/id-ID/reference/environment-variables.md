@@ -3,7 +3,7 @@ title: Variabel lingkungan
 description: Kontrak lingkungan yang digunakan oleh komponen sesi ARGVUS.
 ---
 
-Sesi ini menetapkan integrasi lingkungan XDG dan Wayland dan dapat mengekspor variabel kompatibilitas virtualisasi ketika terdeteksi. `ARGVUS_CONFIG_HOME`, `ARGVUS_SYSTEM_CONFIG` dan `ARGVUS_BOOTSTRAP` digunakan oleh pembantu sesi dan operator untuk menyelesaikan akar konfigurasi.
+Sesi ini menetapkan integrasi lingkungan XDG dan Wayland dan mengekspor variabel mesin virtual saat berjalan di dalam mesin virtual. `ARGVUS_CONFIG_HOME`, `ARGVUS_SYSTEM_CONFIG` dan `ARGVUS_BOOTSTRAP` digunakan oleh pembantu sesi dan operator untuk menyelesaikan akar konfigurasi.
 
 Perlakukan variabel lingkungan sebagai kontrak waktu proses: verifikasi `--help` atau sumber helper yang diinstal sebelum menambahkan penggantian persisten.
 
@@ -21,3 +21,9 @@ Sesi ini menerapkan preferensi ini sebelum memulai komponen desktop dan mengimpo
 `session.language`, `argvus/data/language` dan `argvus/data/internal/language` diabaikan data lama. Mereka tidak diimpor atau diregenerasi; file yang ada dipertahankan. `argvus config set` dan `patch` menolak penulisan baru ke `session.language` dan mengarahkan penelepon ke `locale.conf`.
 
 Untuk diagnosis, bandingkan `argvus i18n locale`, `cat "${XDG_CONFIG_HOME:-$HOME/.config}/locale.conf"` dan `systemctl --user show-environment`. `localectl status` menjelaskan sistem, bukan bahasa ARGVUS pengguna. `ARGVUS_I18N_DIR` memilih direktori katalog untuk pengembangan, bukan bahasanya.
+
+## Mesin virtual
+
+`ARGVUS_VM_RENDERING` menimpa renderer yang dipilih untuk mesin virtual: `auto` (default), `software`, atau `hardware`. Atur variabel ini di lingkungan sistem, misalnya `/etc/environment`, agar layar login dan sesi sama-sama membacanya.
+
+Sesi mengekspor `ARGVUS_VIRTUALIZATION`, `ARGVUS_VM_RENDERER`, dan `AQ_NO_MODIFIERS=1` di setiap mesin virtual. Dengan rendering perangkat lunak, sesi juga mengekspor `LIBGL_ALWAYS_SOFTWARE=1` dan `ARGVUS_LOW_POWER=1`. Nilai-nilai ini dihitung ulang setiap kali sesi dimulai. `argvus virtualization environment` menampilkannya; lihat [Mesin virtual](/docs/user-guide/virtual-machines/).

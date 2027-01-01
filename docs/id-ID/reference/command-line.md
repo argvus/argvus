@@ -70,6 +70,7 @@ Pengecualian: `argvus ferret` boleh membuka beberapa jendela. `argvus terminal`,
 | `argvus launcher`, `snippets`, `git` | Eksekusi pribadi | Alat peluncur dan pemetik. |
 | `argvus tui-terminal` | Dalam proses | Pembungkus terminal untuk aplikasi TUI. |
 | `argvus sensors` | Dalam proses | Ikhtisar suhu langsung dari `sensors -j`. |
+| `argvus virtualization [environment]` | Dalam proses | Menampilkan hypervisor mesin ini, atau `none` pada perangkat keras fisik. `environment` menampilkan variabel sesi untuk mesin virtual (`ARGVUS_VIRTUALIZATION`, `ARGVUS_VM_RENDERER`, `AQ_NO_MODIFIERS`, dan dengan rendering perangkat lunak, `LIBGL_ALWAYS_SOFTWARE` dan `ARGVUS_LOW_POWER`). Lihat [Mesin virtual](/docs/user-guide/virtual-machines/). |
 | `app-profiles-yazi-keymap` | Eksekusi pribadi | Pembantu peta kunci. |
 | `argvus notifications`, `displayctl`, `taskbar-actions` | Eksekusi pribadi | Pemberitahuan, tampilan, dan tindakan bilah tugas. |
 | `argvus setup [options]` | Dalam proses | Menyalin paket default ke dalam konfigurasi pengguna. Lihat di bawah. |

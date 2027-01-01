@@ -61,7 +61,10 @@ argvus config apply
 argvus config rebuild
 argvus config project
 argvus config project --force
+argvus config session-autostart
 ```
+
+`session-autostart` يشغّل وحدات المستخدم للإدخالات المفعّلة في `~/.config/autostart`. يشغّله `argvus-autostart.service` عند تسجيل الدخول، ولا يغيّر أي إعدادات.
 
 `ensure` يجسد `config.json` جديد باستخدام الإعدادات الافتراضية للمخطط، أو عمليات التعبئة
 الحقول المفقودة دون استبدال القيم الصريحة. فشل في JSON المشوه.

@@ -72,6 +72,7 @@ Hyprland の外ではウィンドウを見つけられないため、`$XDG_RUNTI
 | `argvus launcher`、`snippets`、`git` | プライベート実行ファイル | ランチャーおよびピッカーツール。 |
 | `argvus tui-terminal` | プロセス内 | TUIアプリケーション用ターミナルラッパー。 |
 | `argvus sensors` | プロセス内 | `sensors -j`からのライブ温度概要。 |
+| `argvus virtualization [environment]` | プロセス内 | このマシンのハイパーバイザーを表示します。物理ハードウェアでは `none` です。`environment` は仮想マシン用のセッション変数を表示します (`ARGVUS_VIRTUALIZATION`、`ARGVUS_VM_RENDERER`、`AQ_NO_MODIFIERS`、ソフトウェアレンダリングの場合は `LIBGL_ALWAYS_SOFTWARE` と `ARGVUS_LOW_POWER`)。[仮想マシン](/docs/user-guide/virtual-machines/) を参照してください。 |
 | `app-profiles-yazi-keymap` | プライベート実行ファイル | キーマップヘルパー。 |
 | `argvus notifications`、`displayctl`、`taskbar-actions` | プライベート実行ファイル | 通知、ディスプレイおよびタスクバーの操作。 |
 | `argvus setup [options]` | プロセス内 | パッケージされたデフォルトをユーザー設定にコピーします。詳細は下記参照。 |

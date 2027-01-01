@@ -212,27 +212,20 @@ nano ~/.config/argvus/data/hypr/user.lua
 
 ### Sanal makine geri dönüşü
 
-Bazı sanal makineler Hyprland, Kitty veya Quickshell ile oluşturma sorunları yaşayabilir. ARGVUS, `vmwgfx` grafik sürücüsünü kullanarak sanal makineleri algılar ve gerektiğinde yazılım oluşturmaya olanak tanır.
+ARGVUS, sanal makineyi `systemd-detect-virt --vm` ile algılar ve oluşturucuyu sanal makinenin sunduğu GPU'ya göre seçer. Yazılım oluşturma yalnızca sanal makinede 3D hızlandırma yoksa kullanılır. Bkz. [Sanal makineler](/docs/user-guide/virtual-machines/).
 
-Algılama sanal makinenizde çalışmıyorsa `user.lua`'da geri dönüşü manuel olarak etkinleştirin:
-
-```lua
--- Virtual machine compatibility
-hl.env("LIBGL_ALWAYS_SOFTWARE", "1")
-```
-
-`user.lua`'yu oluşturduktan veya değiştirdikten sonra, Hyprland oturumunu kapatın ve tekrar oturum açarak değişkenin oturum tarafından başlatılan uygulamalara uygulanmasını sağlayın.
-
-Şununla doğrulayın:
+Otomatik seçim sanal makinenizde çalışmazsa `/etc/environment` içinde `ARGVUS_VM_RENDERING` değişkenini ayarlayın:
 
 ```sh
-echo $LIBGL_ALWAYS_SOFTWARE
+ARGVUS_VM_RENDERING=software
 ```
 
-Beklenen çıktı:
+Değerler `auto` (varsayılan), `software` ve `hardware` şeklindedir. Oturum açma ekranı ve oturumun değeri okuyabilmesi için makineyi yeniden başlatın.
 
-```text
-1
+Sonucu şununla doğrulayın:
+
+```sh
+argvus virtualization environment
 ```
 
-> **Not:** `LIBGL_ALWAYS_SOFTWARE=1`, Mesa/OpenGL uygulamalarını genellikle `llvmpipe` aracılığıyla yazılım oluşturmayı kullanmaya zorlar. Grafik performansını düşürebilir ve etkilenen sanal makineler için bir yedek olarak kullanılmalıdır.
+Sanal makinede çıktı `ARGVUS_VM_RENDERER=software` veya `ARGVUS_VM_RENDERER=hardware` içerir.

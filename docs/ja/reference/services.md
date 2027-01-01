@@ -34,6 +34,8 @@ systemctl --user list-units 'argvus-*.service'
 | `argvus-clipboard-text.service` / `argvus-clipboard-image.service` | クリップボード履歴ウォッチャー。 |
 | `argvus-keyboard-layout.service` | キーボードレイアウト通知。 |
 | `argvus-polkit.service` | PolicyKit エージェント統合。 |
+| `argvus-autostart.service` | 自動起動ページで有効にしたアプリケーションを `argvus config session-autostart` で起動します。`argvus-session.target` から要求されます。 |
+| `argvus-virtualbox-guest.service` | VirtualBox ホストとのクリップボードと画面の連携です。`virtualbox-guest-utils` がインストールされた VirtualBox ゲストでのみ起動します。`argvus-session.target` から要求されます。 |
 | `argvus-session-loading.service` | コンポジタのハンドオフからデスクトップコンポーネントの起動までのセッション読み込みオーバーレイ。 |
 
 `argvus-blueman-applet.service` はセッションパッケージでも出荷されます。一部のユニットはオプションであったり、条件付きで開始されることがあり、すべてのセッションでアクティブになるわけではありません。

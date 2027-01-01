@@ -3,23 +3,64 @@ title: Virtual machines
 description: Run ARGVUS with virtual graphics hardware.
 ---
 
-`argvus start` detects virtualization and exports compatibility settings for affected sessions, including software-rendering and cursor/modifier fallbacks when required by the detected environment.
+ARGVUS detects a virtual machine with `systemd-detect-virt --vm`. When that tool cannot answer, it reads the firmware names (DMI data) instead. The detection does not depend on the graphics driver.
 
-If a virtual machine still fails to render, inspect the session environment and logs before adding an override. See [graphics troubleshooting](/docs/user-guide/troubleshooting/graphics-and-virtual-machines/).
+The login greeter and the session both ask `argvus virtualization environment`, so the login screen and the desktop draw in the same way.
 
-When virtualization is detected, `argvus start` exports compatibility variables for the session, including software-rendering, software-cursor and modifier fallbacks. This makes the normal login path the first thing to try; do not add a permanent override just because the desktop is running in a VM.
+## Renderer
 
-If detection is not sufficient, use a user Hyprland override as a diagnostic fallback:
+ARGVUS does not force software rendering in every virtual machine. It asks Mesa for the real renderer with `eglinfo`:
+
+- With 3D acceleration enabled in the virtual machine, for example `virtio-vga-gl` in QEMU/KVM or 3D acceleration in VMware or VirtualBox, the session uses the hardware renderer.
+- Without 3D acceleration, the session uses software rendering. It exports `LIBGL_ALWAYS_SOFTWARE=1` and `ARGVUS_LOW_POWER=1`, which reduce the work done by the desktop.
+
+Every virtual machine session also exports these variables:
+
+| Variable | Value |
+| --- | --- |
+| `ARGVUS_VIRTUALIZATION` | The hypervisor, such as `kvm` or `oracle`. `none` on physical hardware. |
+| `ARGVUS_VM_RENDERER` | `hardware` or `software`. |
+| `AQ_NO_MODIFIERS` | `1`. Virtual GPUs advertise buffer modifiers that their scanout then refuses. |
+
+Visual effects stay enabled in virtual machines.
+
+Screen recording with `gpu-screen-recorder` does not work with software rendering (llvmpipe). ARGVUS shows a clear message in that case. Recording works when the virtual machine has 3D acceleration enabled.
+
+## Override
+
+Set `ARGVUS_VM_RENDERING` in the system environment, for example in `/etc/environment`:
 
 ```sh
-mkdir -p ~/.config/argvus/data/hypr
-nano ~/.config/argvus/data/hypr/user.lua
+ARGVUS_VM_RENDERING=software
 ```
 
-Add this only when the VM graphics stack requires it:
+The values are `auto` (the default), `software` and `hardware`. Because the login screen reads the system environment too, reboot the machine after the change.
 
-```lua
-hl.env("LIBGL_ALWAYS_SOFTWARE", "1")
+Setting `LIBGL_ALWAYS_SOFTWARE` in `user.lua` is no longer the recommended fallback. It only affects the programs opened later, not the compositor. Use `ARGVUS_VM_RENDERING` instead.
+
+## Tested configurations
+
+QEMU/KVM was tested with and without 3D acceleration. VirtualBox, VMware and Hyper-V were not tested with this version, so their behavior is not verified.
+
+## Guest integration
+
+These guest packages are optional:
+
+- `virtualbox-guest-utils` for VirtualBox. When it is installed, the session starts the VirtualBox guest client automatically.
+- `qemu-guest-agent` for QEMU/KVM.
+- `open-vm-tools` for VMware.
+- `hyperv` for Hyper-V.
+
+ARGVUS does not promise clipboard sharing in any virtual machine.
+
+## Diagnosis
+
+```sh
+systemd-detect-virt --vm
+argvus virtualization environment
+eglinfo -B
 ```
 
-Log out and back in after changing the session environment. Confirm the active value with `echo $LIBGL_ALWAYS_SOFTWARE`; software rendering can make the desktop usable but may reduce performance.
+`systemd-detect-virt --vm` prints the hypervisor, or `none`. `argvus virtualization environment` prints the variables of the session. `eglinfo -B` shows the renderer in use: a GPU name means hardware rendering, while `llvmpipe` means software rendering.
+
+If a virtual machine still fails to render, see [graphics troubleshooting](/docs/user-guide/troubleshooting/graphics-and-virtual-machines/).

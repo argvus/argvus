@@ -61,7 +61,10 @@ argvus config apply
 argvus config rebuild
 argvus config project
 argvus config project --force
+argvus config session-autostart
 ```
+
+`session-autostart`, `~/.config/autostart` içindeki etkin girişlerin kullanıcı birimlerini başlatır. `argvus-autostart.service` bunu oturum açılışında çalıştırır; hiçbir yapılandırmayı değiştirmez.
 
 `ensure`, şema varsayılanlarıyla veya dolgularla yeni bir `config.json` gerçekleştirir
 açık değerleri değiştirmeden eksik alanlar. Hatalı biçimlendirilmiş JSON'da başarısız olur.

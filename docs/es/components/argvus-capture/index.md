@@ -249,7 +249,7 @@ El paquete `argvus` depende de `grim`, `satty`, `gpu-screen-recorder`, `xdg-user
 - **No se toma ninguna imagen.** Comprueba que `grim` esté instalado y que Hyprland esté en ejecución.
 - **Anotar no hace nada.** Comprueba que `satty` esté instalado.
 - **La lectura de texto indica que instales argvus-assistive-tools.** Instala el paquete opcional y un idioma de Tesseract. Luego ejecuta `argvus ocr languages` para listar los idiomas instalados.
-- **Una grabación no se inicia.** El grabador debe abrir su archivo en un plazo de 10 segundos. Comprueba que `gpu-screen-recorder` esté instalado y ejecuta `argvus capture video status` para ver el estado.
+- **Una grabación no se inicia.** El grabador debe abrir su archivo en un plazo de 10 segundos. Si la pantalla la dibuja el procesador (renderizado por software, como `llvmpipe`), ARGVUS indica que la grabación necesita una GPU. Es lo habitual en una máquina virtual sin aceleración 3D: activa la aceleración 3D en la configuración de la máquina virtual. Comprueba que `gpu-screen-recorder` esté instalado y ejecuta `argvus capture video status` para ver el estado.
 - **Una grabación indica que no se guardó.** Comprueba el espacio libre de la carpeta. Detener una grabación larga puede tardar hasta dos minutos.
 - **El micrófono no se graba.** Revisa **Grabar el micrófono** en Preferencias. Con **Cuando no esté silenciado**, la entrada predeterminada debe existir y no estar silenciada. Revisa la información emergente de la barra de tareas.
 - **Una imagen fijada no se cierra.** Haz clic en la ventana fijada y pulsa **Esc** o **Q**.

@@ -61,7 +61,10 @@ argvus config apply
 argvus config rebuild
 argvus config project
 argvus config project --force
+argvus config session-autostart
 ```
+
+`session-autostart` khởi động các đơn vị người dùng của các mục được bật trong `~/.config/autostart`. `argvus-autostart.service` chạy lệnh này khi đăng nhập; lệnh không thay đổi cấu hình nào.
 
 `ensure` hiện thực hóa `config.json` mới với các giá trị mặc định của lược đồ hoặc điền vào
 các trường bị thiếu mà không thay thế các giá trị rõ ràng. Nó không thành công trên JSON không đúng định dạng.

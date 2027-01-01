@@ -65,6 +65,7 @@ Hyprland के बाहर कोई विंडो नहीं मिल �
 | `argvus launcher`, `snippets`, `git` | निजी निष्पादनयोग्य | लांचर और पिकर उपकरण. |
 | `argvus tui-terminal` | प्रक्रिया में | टीयूआई अनुप्रयोगों के लिए टर्मिनल रैपर। |
 | `argvus sensors` | प्रक्रिया में | `sensors -j` से लाइव तापमान अवलोकन। |
+| `argvus virtualization [environment]` | प्रक्रिया में | इस मशीन का हाइपरवाइज़र दिखाता है, या भौतिक हार्डवेयर पर `none`। `environment` वर्चुअल मशीनों के लिए सत्र चर दिखाता है (`ARGVUS_VIRTUALIZATION`, `ARGVUS_VM_RENDERER`, `AQ_NO_MODIFIERS`, और सॉफ़्टवेयर रेंडरिंग के साथ `LIBGL_ALWAYS_SOFTWARE` और `ARGVUS_LOW_POWER`)। देखें [वर्चुअल मशीनें](/docs/user-guide/virtual-machines/)। |
 | `app-profiles-yazi-keymap` | निजी निष्पादन योग्य | कीमैप सहायक. |
 | `argvus notifications`, `displayctl`, `taskbar-actions` | निजी निष्पादनयोग्य | सूचनाएं, प्रदर्शन और टास्कबार क्रियाएँ। |
 | `argvus setup [options]` | प्रक्रिया में | पैकेज्ड डिफॉल्ट्स को उपयोगकर्ता कॉन्फ़िगरेशन में कॉपी करता है। नीचे देखें। |

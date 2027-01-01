@@ -72,6 +72,7 @@ description: argvus 命令、它的子命令、为键绑定保留的标志，以
 | `argvus launcher`, `snippets`, `git` | 私有可执行文件 | 启动器和选择器工具。|
 | `argvus tui-terminal` | 进程内 | TUI 应用程序的终端包装器。|
 | `argvus sensors` | 进程内 | 来自 `sensors -j` 的实时温度概览。|
+| `argvus virtualization [environment]` | 进程内 | 显示本机的虚拟化平台，物理硬件上显示 `none`。`environment` 显示虚拟机的会话变量（`ARGVUS_VIRTUALIZATION`、`ARGVUS_VM_RENDERER`、`AQ_NO_MODIFIERS`，以及软件渲染时的 `LIBGL_ALWAYS_SOFTWARE` 和 `ARGVUS_LOW_POWER`）。请参阅[虚拟机](/docs/user-guide/virtual-machines/)。|
 | `app-profiles-yazi-keymap` | 私有可执行文件 | 键位映射助手。|
 | `argvus notifications`, `displayctl`, `taskbar-actions` | 私有可执行文件 | 通知、显示和任务栏操作。|
 | `argvus setup [options]` | 进程内 | 将打包的默认值复制到用户配置中。见下文。|

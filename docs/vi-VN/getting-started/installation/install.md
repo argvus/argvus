@@ -212,27 +212,20 @@ nano ~/.config/argvus/data/hypr/user.lua
 
 ### Dự phòng máy ảo
 
-Một số máy ảo có thể gặp sự cố kết xuất với Hyprland, Kitty hoặc Quickshell. ARGVUS phát hiện các máy ảo sử dụng trình điều khiển đồ họa `vmwgfx` và cho phép kết xuất phần mềm khi cần thiết.
+ARGVUS phát hiện máy ảo bằng `systemd-detect-virt --vm` và chọn bộ kết xuất theo GPU mà máy ảo cung cấp. Kết xuất phần mềm chỉ được dùng khi máy ảo không có tăng tốc 3D. Xem [Máy ảo](/docs/user-guide/virtual-machines/).
 
-Nếu tính năng phát hiện không hoạt động trên máy ảo của bạn, hãy bật tính năng dự phòng theo cách thủ công trong `user.lua`:
-
-```lua
--- Virtual machine compatibility
-hl.env("LIBGL_ALWAYS_SOFTWARE", "1")
-```
-
-Sau khi tạo hoặc sửa đổi `user.lua`, hãy đăng xuất khỏi Hyprland và đăng nhập lại để biến được áp dụng cho các ứng dụng do phiên khởi chạy.
-
-Xác minh nó với:
+Nếu lựa chọn tự động không hoạt động trên máy ảo của bạn, hãy đặt `ARGVUS_VM_RENDERING` trong `/etc/environment`:
 
 ```sh
-echo $LIBGL_ALWAYS_SOFTWARE
+ARGVUS_VM_RENDERING=software
 ```
 
-Sản lượng dự kiến ​​là:
+Các giá trị là `auto` (mặc định), `software` và `hardware`. Khởi động lại máy để màn hình đăng nhập và phiên làm việc đều đọc được giá trị này.
 
-```text
-1
+Xác minh kết quả bằng lệnh:
+
+```sh
+argvus virtualization environment
 ```
 
-> **Lưu ý:** `LIBGL_ALWAYS_SOFTWARE=1` buộc các ứng dụng Mesa/OpenGL sử dụng kết xuất phần mềm, thường thông qua `llvmpipe`. Nó có thể làm giảm hiệu suất đồ họa và nên được sử dụng làm phương án dự phòng cho các máy ảo bị ảnh hưởng.
+Trong máy ảo, kết quả hiển thị `ARGVUS_VM_RENDERER=software` hoặc `ARGVUS_VM_RENDERER=hardware`.

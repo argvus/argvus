@@ -627,7 +627,7 @@ A página de atalhos inclui **Seletor de agentes de IA (pacote opcional argvus-a
 
 Control Center > Appearance > Taskbar > Icons > Optional modules inclui **Agentes de IA**. A opção vem ativada e é persistida em /taskbar/icons/ai_agents_enabled. Altere o rascunho da taskbar e aplique para guardar e regenerar o grupo de utilitários; desabilitá-la não altera SUPER + A nem as entradas do lançador de aplicações.
 
-Os controles de arranque automática editam o ficheiro `.desktop` do utilizador ou criam uma cópia de uma entrada do sistema. Nomes, comandos e opções de ativação vêm de `[Desktop Entry]`; os grupos de ações adicionais permanecem inalterados.
+Os controlos de arranque automático editam o ficheiro `.desktop` do utilizador ou criam uma cópia de uma entrada do sistema. Ao iniciar a sessão, só são executadas as entradas ativadas em `~/.config/autostart`: o `argvus-autostart.service` as inicia com `argvus config session-autostart`. As entradas do sistema em `/etc/xdg/autostart` e `/usr/share/autostart` ficam desativadas até serem ativadas, e ativar uma delas cria a cópia do utilizador. Uma entrada fica desativada quando a chave `Hidden` vale `true` ou a chave `X-GNOME-Autostart-enabled` vale `false`. Essa chave é lida sem distinguir maiúsculas de minúsculas, pelo que funcionam tanto a grafia correta como a antiga do ARGVUS. Nomes, comandos e opções de ativação vêm de `[Desktop Entry]`; os grupos de ações adicionais permanecem inalterados.
 
 As confirmações de serviços preservam o escopo de utilizador/sistema junto da unidade e da ação. Uma unidade com o mesmo nome em outro escopo não pode redirecionar a ação confirmada; as páginas de detalhes também preservam o escopo original.
 

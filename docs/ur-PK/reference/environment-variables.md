@@ -3,7 +3,7 @@ title: ماحولیاتی متغیرات
 description: ماحولیاتی معاہدے جو ARGVUS سیشن کے اجزاء کے ذریعے استعمال ہوتے ہیں۔
 ---
 
-سیشن XDG اور Wayland ماحول کے انضمام کو قائم کرتا ہے اور پتہ لگانے پر ورچوئلائزیشن مطابقت کے متغیرات کو برآمد کر سکتا ہے۔ `ARGVUS_CONFIG_HOME`، `ARGVUS_SYSTEM_CONFIG` اور `ARGVUS_BOOTSTRAP` کو سیشن اور ڈسپیچر مددگار کنفیگریشن روٹس کو حل کرنے کے لیے استعمال کرتے ہیں۔
+سیشن XDG اور Wayland ماحول کے انضمام کو قائم کرتا ہے اور ورچوئل مشین میں چلنے پر ورچوئل مشین کے متغیرات برآمد کرتا ہے۔ `ARGVUS_CONFIG_HOME`، `ARGVUS_SYSTEM_CONFIG` اور `ARGVUS_BOOTSTRAP` کو سیشن اور ڈسپیچر مددگار کنفیگریشن روٹس کو حل کرنے کے لیے استعمال کرتے ہیں۔
 
 رن ٹائم کنٹریکٹس کے طور پر ماحولیاتی متغیرات کا علاج کریں: ایک مستقل اوور رائڈ شامل کرنے سے پہلے انسٹال شدہ مددگار کے `--help` یا سورس کی تصدیق کریں۔
 
@@ -21,3 +21,9 @@ description: ماحولیاتی معاہدے جو ARGVUS سیشن کے اجزا�
 `session.language`، `argvus/data/language` اور `argvus/data/internal/language` میراثی ڈیٹا کو نظر انداز کر دیا گیا ہے۔ وہ نہ تو درآمد کیے جاتے ہیں اور نہ ہی دوبارہ تخلیق کیے جاتے ہیں۔ موجودہ فائلیں محفوظ ہیں۔ `argvus config set` اور `patch` `session.language` کو نئی تحریروں کو مسترد کرتے ہیں اور کال کرنے والوں کو `locale.conf` پر بھیجتے ہیں۔
 
 تشخیص کے لیے، `argvus i18n locale`، `cat "${XDG_CONFIG_HOME:-$HOME/.config}/locale.conf"` اور `systemctl --user show-environment` کا موازنہ کریں۔ `localectl status` سسٹم کی وضاحت کرتا ہے، صارف کی ARGVUS زبان کی نہیں۔ `ARGVUS_I18N_DIR` ترقی کے لیے کیٹلاگ ڈائرکٹری کا انتخاب کرتا ہے، زبان کا نہیں۔
+
+## ورچوئل مشینیں
+
+`ARGVUS_VM_RENDERING` ورچوئل مشین کے لیے منتخب رینڈرر کو اوور رائڈ کرتا ہے: `auto` (پہلے سے طے شدہ)، `software` یا `hardware`۔ اسے سسٹم ماحول میں سیٹ کریں، جیسے `/etc/environment` میں، تاکہ لاگ ان اسکرین اور سیشن دونوں اسے پڑھ سکیں۔
+
+سیشن ہر ورچوئل مشین میں `ARGVUS_VIRTUALIZATION`، `ARGVUS_VM_RENDERER` اور `AQ_NO_MODIFIERS=1` برآمد کرتا ہے۔ سافٹ ویئر رینڈرنگ کے ساتھ یہ `LIBGL_ALWAYS_SOFTWARE=1` اور `ARGVUS_LOW_POWER=1` بھی برآمد کرتا ہے۔ یہ قدریں ہر سیشن کے آغاز پر دوبارہ حساب کی جاتی ہیں۔ `argvus virtualization environment` انہیں دکھاتا ہے؛ دیکھیں [ورچوئل مشینیں](/docs/user-guide/virtual-machines/)۔

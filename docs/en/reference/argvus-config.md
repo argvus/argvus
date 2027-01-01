@@ -61,7 +61,10 @@ argvus config apply
 argvus config rebuild
 argvus config project
 argvus config project --force
+argvus config session-autostart
 ```
+
+`session-autostart` starts the user units of the enabled entries in `~/.config/autostart`. `argvus-autostart.service` runs it at login; it does not change any configuration.
 
 `ensure` materializes a new `config.json` with the schema defaults, or fills
 missing fields without replacing explicit values. It fails on malformed JSON.

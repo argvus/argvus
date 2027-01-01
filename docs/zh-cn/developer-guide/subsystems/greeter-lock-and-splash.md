@@ -4,7 +4,7 @@ description: 将启动和身份验证的视觉效果分开。
 ---
 `argvus-greeter` 提供 greetd 接口。会话加载旋转器是交接助手（`/usr/lib/argvus/greeter/handoff --wayland`）的 Wayland 模式，由 `argvus-session-loading.service` 启动；GTK 覆盖 `argvus loading-theme` 处理主题过渡和直接重新加载。`argvus-boot-splash` 提供单独的启动画面。`argvus-lock` 提供 Hyprlock 配置。
 
-greeter 合成器由 `greeter-session` 以 `HYPRLAND_NO_SD_VARS=1` 和 `HYPRLAND_NO_SD_TARGET=1` 启动，因此 greeter 用户的 systemd 管理器不会在 greeter 中启动 `hyprland-session.target`（门户、PipeWire）。greeter 工作进程会自行用表单中输入的密码回应 greetd 的第一个密码提示（`crates/argvus-greeter/src/greetd.rs` 中 `Command::Begin` 的 `initial_secret`），无需经过 UI 循环；后续提示仍发送给 UI。
+greeter 合成器由 `greeter-session` 以 `HYPRLAND_NO_SD_VARS=1` 和 `HYPRLAND_NO_SD_TARGET=1` 启动，因此 greeter 用户的 systemd 管理器不会在 greeter 中启动 `hyprland-session.target`（门户、PipeWire）。`greeter-tui` 还为 Kitty 设置了 `DBUS_SESSION_BUS_ADDRESS=disabled:`，因为 Kitty 会向桌面门户请求其设置，而这一 D-Bus 请求会启动门户、PipeWire 和通知守护进程，这些进程会在 greeter 合成器结束时失败。电源按钮和 seat 使用系统总线，不受影响；用户会话保留其自己的会话总线。greeter 工作进程会自行用表单中输入的密码回应 greetd 的第一个密码提示（`crates/argvus-greeter/src/greetd.rs` 中 `Command::Begin` 的 `initial_secret`），无需经过 UI 循环；后续提示仍发送给 UI。
 
 每次登录尝试都有一个 `AttemptId`，命令和事件都携带它，过期的会被丢弃。`AttemptControl`（`crates/argvus-greeter/src/greetd/control.rs`）通过关闭某次尝试的 greetd 套接字来取消该尝试，从而唤醒被阻塞的工作线程。随后工作线程通过新连接发送 `CancelSession`，因为即使客户端断开，greetd 也会保留已配置的会话。测试使用 `crates/argvus-greeter/src/greetd/fake.rs` 中的脚本化 greetd。
 

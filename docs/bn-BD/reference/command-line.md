@@ -65,6 +65,7 @@ Hyprland-এর বাইরে কোনো উইন্ডো খুঁজে 
 | `argvus launcher `, ` snippets `, ` git` | প্রাইভেট এক্সিকিউটেবল | লঞ্চার এবং পিকার টুল। |
 | `argvus tui-terminal` | প্রক্রিয়াধীন | TUI অ্যাপ্লিকেশনের জন্য টার্মিনাল মোড়ক। |
 | `argvus sensors ` | প্রক্রিয়াধীন | ` sensors -j` থেকে লাইভ তাপমাত্রা ওভারভিউ। |
+| `argvus virtualization [environment]` | প্রক্রিয়াধীন | এই মেশিনের হাইপারভাইজার দেখায়, ভৌত হার্ডওয়্যারে `none`। `environment` ভার্চুয়াল মেশিনের সেশন ভেরিয়েবল দেখায় (`ARGVUS_VIRTUALIZATION`, `ARGVUS_VM_RENDERER`, `AQ_NO_MODIFIERS`, এবং সফ্টওয়্যার রেন্ডারিংয়ে `LIBGL_ALWAYS_SOFTWARE`, `ARGVUS_LOW_POWER`)। দেখুন [ভার্চুয়াল মেশিন](/docs/user-guide/virtual-machines/)। |
 | `app-profiles-yazi-keymap` | প্রাইভেট এক্সিকিউটেবল | কীম্যাপ সাহায্যকারী। |
 | `argvus notifications `, ` displayctl `, ` taskbar-actions` | প্রাইভেট এক্সিকিউটেবল | বিজ্ঞপ্তি, প্রদর্শন এবং টাস্কবার অ্যাকশন। |
 | `argvus setup [options]` | প্রক্রিয়াধীন | ব্যবহারকারী কনফিগারেশনে প্যাকেজ করা ডিফল্ট কপি করে। নিচে দেখুন. |

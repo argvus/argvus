@@ -61,7 +61,10 @@ argvus config apply
 argvus config rebuild
 argvus config project
 argvus config project --force
+argvus config session-autostart
 ```
+
+`session-autostart` `~/.config/autostart`-এ সক্রিয় এন্ট্রিগুলোর ব্যবহারকারী ইউনিট শুরু করে। লগইনের সময় `argvus-autostart.service` এটি চালায়; এটি কোনো কনফিগারেশন পরিবর্তন করে না।
 
 `ensure ` স্কিমা ডিফল্ট সহ একটি নতুন ` config.json` বাস্তবায়িত করে, বা পূরণ করে
 সুস্পষ্ট মান প্রতিস্থাপন ছাড়া ক্ষেত্র অনুপস্থিত. এটি বিকৃত JSON-এ ব্যর্থ হয়।

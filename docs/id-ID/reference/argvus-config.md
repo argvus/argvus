@@ -61,7 +61,10 @@ argvus config apply
 argvus config rebuild
 argvus config project
 argvus config project --force
+argvus config session-autostart
 ```
+
+`session-autostart` memulai unit pengguna dari entri yang diaktifkan di `~/.config/autostart`. `argvus-autostart.service` menjalankannya saat login; perintah ini tidak mengubah konfigurasi apa pun.
 
 `ensure` mewujudkan `config.json` baru dengan skema default, atau terisi
 bidang yang hilang tanpa mengganti nilai eksplisit. Gagal pada JSON yang salah format.

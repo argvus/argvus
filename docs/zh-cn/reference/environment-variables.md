@@ -2,7 +2,7 @@
 title: 环境变量
 description: ARGVUS 会话组件使用的环境契约。
 ---
-会话建立了 XDG 和 Wayland 环境的集成，并且在检测到时可能导出虚拟化兼容性变量。`ARGVUS_CONFIG_HOME`、`ARGVUS_SYSTEM_CONFIG` 和 `ARGVUS_BOOTSTRAP` 被会话和调度程序助手用于解析配置根。
+会话建立了 XDG 和 Wayland 环境的集成，并在虚拟机中运行时导出虚拟机变量。`ARGVUS_CONFIG_HOME`、`ARGVUS_SYSTEM_CONFIG` 和 `ARGVUS_BOOTSTRAP` 被会话和调度程序助手用于解析配置根。
 
 将环境变量视为运行时约定：在添加持久覆盖之前，请验证已安装助手的 `--help` 或源。
 
@@ -17,3 +17,9 @@ description: ARGVUS 会话组件使用的环境契约。
 `session.language`、`argvus/data/language` 和 `argvus/data/internal/language` 是被忽略的遗留数据。它们既不会被导入，也不会被重新生成；现有文件将被保留。`argvus config set` 和 `patch` 拒绝向 `session.language` 写入新数据，并将调用者引导至 `locale.conf`。
 
 用于诊断时，可比较 `argvus i18n locale`、`cat "${XDG_CONFIG_HOME:-$HOME/.config}/locale.conf"` 和 `systemctl --user show-environment`。`localectl status` 描述系统，而非用户的 ARGVUS 语言。`ARGVUS_I18N_DIR` 为开发选择目录，而非语言。
+
+## 虚拟机
+
+`ARGVUS_VM_RENDERING` 会覆盖为虚拟机选择的渲染器：`auto`（默认）、`software` 或 `hardware`。请在系统环境（例如 `/etc/environment`）中设置它，使登录界面和会话都能读取。
+
+会话在每个虚拟机中都会导出 `ARGVUS_VIRTUALIZATION`、`ARGVUS_VM_RENDERER` 和 `AQ_NO_MODIFIERS=1`。使用软件渲染时，还会导出 `LIBGL_ALWAYS_SOFTWARE=1` 和 `ARGVUS_LOW_POWER=1`。这些值在每次会话启动时重新计算。`argvus virtualization environment` 会输出它们；请参阅[虚拟机](/docs/user-guide/virtual-machines/)。

@@ -70,6 +70,7 @@ Hyprland dışında pencere bulunamaz; bu nedenle `$XDG_RUNTIME_DIR` içindeki `
 | `argvus launcher`, `snippets`, `git` | Özel yürütülebilir dosyalar | Başlatıcı ve seçici araçlar. |
 | `argvus tui-terminal` | Süreçte | TUI uygulamaları için terminal sarıcı. |
 | `argvus sensors` | Süreçte | `sensors -j`'dan canlı sıcaklığa genel bakış. |
+| `argvus virtualization [environment]` | Süreçte | Bu makinenin sanallaştırma platformunu gösterir; fiziksel donanımda `none`. `environment`, sanal makineler için oturum değişkenlerini gösterir (`ARGVUS_VIRTUALIZATION`, `ARGVUS_VM_RENDERER`, `AQ_NO_MODIFIERS` ve yazılım oluşturma kullanılırken `LIBGL_ALWAYS_SOFTWARE`, `ARGVUS_LOW_POWER`). Bkz. [Sanal makineler](/docs/user-guide/virtual-machines/). |
 | `app-profiles-yazi-keymap` | Özel yürütülebilir dosya | Tuş haritası yardımcısı. |
 | `argvus notifications`, `displayctl`, `taskbar-actions` | Özel yürütülebilir dosyalar | Bildirimler, görüntüleme ve görev çubuğu eylemleri. |
 | `argvus setup [options]` | Süreçte | Paketlenmiş varsayılanları kullanıcı yapılandırmasına kopyalar. Aşağıya bakın. |

@@ -212,27 +212,20 @@ nano ~/.config/argvus/data/hypr/user.lua
 
 ### احتياطي الآلة الافتراضية
 
-قد تواجه بعض الأجهزة الافتراضية مشكلات في العرض مع Hyprland، أو Kitty، أو Quickshell. يكتشف ARGVUS الأجهزة الافتراضية التي تستخدم برنامج تشغيل الرسومات `vmwgfx` ويتيح عرض البرامج عند الضرورة.
+يكتشف ARGVUS الآلة الافتراضية باستخدام `systemd-detect-virt --vm` ويختار المُصيِّر حسب وحدة GPU التي تعرضها الآلة الافتراضية. ولا يُستخدم عرض البرامج إلا عندما لا يكون لدى الآلة الافتراضية تسريع 3D. راجع [الأجهزة الافتراضية](/docs/user-guide/virtual-machines/).
 
-إذا لم يعمل الكشف على جهازك الظاهري، فقم بتمكين الإجراء الاحتياطي يدويًا في `user.lua`:
-
-```lua
--- Virtual machine compatibility
-hl.env("LIBGL_ALWAYS_SOFTWARE", "1")
-```
-
-بعد إنشاء أو تعديل `user.lua`، قم بتسجيل الخروج من Hyprland وقم بتسجيل الدخول مرة أخرى بحيث يتم تطبيق المتغير على التطبيقات التي يتم تشغيلها بواسطة الجلسة.
-
-التحقق من ذلك مع:
+إذا لم يعمل الاختيار التلقائي على جهازك الافتراضي، فاضبط `ARGVUS_VM_RENDERING` في `/etc/environment`:
 
 ```sh
-echo $LIBGL_ALWAYS_SOFTWARE
+ARGVUS_VM_RENDERING=software
 ```
 
-الناتج المتوقع هو :
+القيم هي `auto` (الافتراضي)، و`software`، و`hardware`. أعد تشغيل الجهاز حتى تقرأ شاشة تسجيل الدخول والجلسة القيمة.
 
-```text
-1
+تحقق من النتيجة باستخدام:
+
+```sh
+argvus virtualization environment
 ```
 
-> **ملاحظة:** `LIBGL_ALWAYS_SOFTWARE=1` يفرض على تطبيقات Mesa/OpenGL استخدام عرض البرامج، عادةً من خلال `llvmpipe`. يمكن أن يقلل من الأداء الرسومي ويجب استخدامه كبديل للأجهزة الافتراضية المتأثرة.
+في الآلة الافتراضية، يتضمن الناتج `ARGVUS_VM_RENDERER=software` أو `ARGVUS_VM_RENDERER=hardware`.

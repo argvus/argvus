@@ -3,15 +3,28 @@ title: Gráficos e máquinas virtuais
 description: Diagnostique falhas de renderização.
 ---
 
-Inspecione o ambiente da sessão e os logs do compositor. Em máquinas virtuais, verifique as variáveis exportadas por `argvus start`. Não force renderização por software sem confirmar a necessidade.
-
-Verificações úteis:
+Comece pelos comandos de diagnóstico, num terminal da sessão que falha:
 
 ```sh
-echo "$ARGVUS_VIRTUALIZATION"
-echo "$LIBGL_ALWAYS_SOFTWARE"
-echo "$WLR_RENDERER_ALLOW_SOFTWARE"
-argvus sessionctl logs
+systemd-detect-virt --vm
+argvus virtualization environment
+eglinfo -B
 ```
 
-Para uma VM que exige um fallback manual, adicione `hl.env("LIBGL_ALWAYS_SOFTWARE", "1")` a `~/.config/argvus/data/hypr/user.lua` e faça logout/login novamente. Isso altera o ambiente da sessão e pode reduzir o desempenho; remova o override quando o driver gráfico virtual não precisar mais dele.
+- `systemd-detect-virt --vm` mostra o hipervisor, ou `none` em hardware físico.
+- `argvus virtualization environment` mostra as variáveis exportadas pela sessão: `ARGVUS_VIRTUALIZATION`, `ARGVUS_VM_RENDERER` e `AQ_NO_MODIFIERS`. Com renderização por software, mostra também `LIBGL_ALWAYS_SOFTWARE` e `ARGVUS_LOW_POWER`.
+- `eglinfo -B` mostra o renderizador. Um nome de GPU indica renderização por hardware. `llvmpipe` indica renderização por software.
+
+## Renderização por software numa máquina virtual
+
+`ARGVUS_VM_RENDERER=software` significa que a máquina virtual não tem aceleração 3D utilizável. Ative a aceleração 3D nas definições do hipervisor e reinicie a máquina virtual. Depois, execute `eglinfo -B` novamente.
+
+## Gravação de ecrã
+
+`gpu-screen-recorder` não funciona com renderização por software (llvmpipe). Nesse caso, o ARGVUS mostra uma mensagem. Ative a aceleração 3D na máquina virtual para gravar o ecrã.
+
+## Forçar um renderizador
+
+Para escolher o renderizador, defina `ARGVUS_VM_RENDERING` em `/etc/environment` como `software` ou `hardware` e reinicie. Use `auto`, o predefinido, para voltar à deteção. Não defina `LIBGL_ALWAYS_SOFTWARE` em `user.lua` como correção: isso afeta apenas os programas abertos depois, não o compositor. Veja [Máquinas virtuais](/pt/docs/user-guide/virtual-machines/).
+
+Não force renderização por software em hardware físico sem confirmar que a pilha gráfica o exige.

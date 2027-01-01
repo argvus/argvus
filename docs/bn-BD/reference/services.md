@@ -30,6 +30,8 @@ systemctl --user list-units 'argvus-*.service'
 | `argvus-clipboard-text.service` / `argvus-clipboard-image.service` | ক্লিপবোর্ড ইতিহাস পর্যবেক্ষক. |
 | `argvus-keyboard-layout.service` | কীবোর্ড-লেআউট বিজ্ঞপ্তি। |
 | `argvus-polkit.service` | পলিসিকিট এজেন্ট ইন্টিগ্রেশন। |
+| `argvus-autostart.service` | অটোস্টার্ট পাতায় সক্রিয় অ্যাপ্লিকেশনগুলো `argvus config session-autostart` দিয়ে শুরু করে। `argvus-session.target` এটি চায়। |
+| `argvus-virtualbox-guest.service` | VirtualBox হোস্টের সাথে ক্লিপবোর্ড ও স্ক্রিন একীকরণ। শুধু সেই VirtualBox গেস্টে শুরু হয় যেখানে `virtualbox-guest-utils` ইনস্টল আছে। `argvus-session.target` এটি চায়। |
 | `argvus-session-loading.service` | কম্পোজিটর হ্যান্ডঅফ থেকে ডেস্কটপ উপাদানগুলি শুরু না হওয়া পর্যন্ত সেশন-লোডিং ওভারলে। |
 
 `argvus-blueman-applet.service` সেশন প্যাকেজ দ্বারা পাঠানো হয়। কিছু ইউনিট ঐচ্ছিক বা শর্তসাপেক্ষে শুরু হয়; তারা প্রতিটি সেশনে সক্রিয় নয়।

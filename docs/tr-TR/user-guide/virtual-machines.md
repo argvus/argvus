@@ -3,21 +3,64 @@ title: Sanal makineler
 description: ARGVUS'u sanal grafik donanımıyla çalıştırın.
 ---
 
-`argvus start` sanallaştırmayı algılar ve algılanan ortam gerektirdiğinde yazılım oluşturma ve imleç/değiştirici geri dönüşleri de dahil olmak üzere etkilenen oturumlar için uyumluluk ayarlarını dışa aktarır.
+ARGVUS, sanal makineyi `systemd-detect-virt --vm` ile algılar. Bu araç yanıt veremediğinde, donanım yazılımının adlarını (DMI verileri) okur. Algılama grafik sürücüsüne bağlı değildir.
 
-Bir sanal makine hâlâ oluşturulamıyorsa geçersiz kılma eklemeden önce oturum ortamını ve günlükleri inceleyin. Bkz. [grafik sorunlarını giderme](/docs/user-guide/troubleshooting/graphics-and-virtual-machines/).Sanallaştırma algılandığında `argvus start`, yazılım oluşturma, yazılım imleci ve değiştirici geri dönüşleri dahil olmak üzere oturuma yönelik uyumluluk değişkenlerini dışa aktarır. Bu, normal oturum açma yolunu denenecek ilk şey haline getirir; Masaüstü bir VM'de çalışıyor diye kalıcı bir geçersiz kılma eklemeyin.
+Oturum açma ekranı ve oturum ikisi de `argvus virtualization environment` komutunu sorgular; bu yüzden ikisi de aynı şekilde çizim yapar.
 
-Algılama yeterli değilse tanılama geri dönüşü olarak kullanıcı Hyprland geçersiz kılma özelliğini kullanın:
+## Oluşturucu
+
+ARGVUS her sanal makinede yazılım oluşturmayı zorlamaz. Gerçek oluşturucuyu `eglinfo` ile Mesa'dan sorar:
+
+- Sanal makinede 3D hızlandırma etkinse (örneğin QEMU/KVM'de `virtio-vga-gl` veya VMware ya da VirtualBox'ta 3D hızlandırma), oturum donanım oluşturucuyu kullanır.
+- 3D hızlandırma yoksa oturum yazılım oluşturmayı kullanır. `LIBGL_ALWAYS_SOFTWARE=1` ve `ARGVUS_LOW_POWER=1` değişkenlerini dışa aktarır; bunlar masaüstünün yaptığı işi azaltır.
+
+Sanal makinedeki her oturum ayrıca şu değişkenleri dışa aktarır:
+
+| Değişken | Değer |
+| --- | --- |
+| `ARGVUS_VIRTUALIZATION` | Sanallaştırma platformu, örneğin `kvm` veya `oracle`. Fiziksel donanımda `none`. |
+| `ARGVUS_VM_RENDERER` | `hardware` veya `software`. |
+| `AQ_NO_MODIFIERS` | `1`. Sanal GPU'lar arabellek değiştiricileri bildirir, ancak çıkış bunları sonradan reddeder. |
+
+Sanal makinelerde görsel efektler etkin kalır.
+
+`gpu-screen-recorder` ile ekran kaydı, yazılım oluşturma (llvmpipe) ile çalışmaz. Bu durumda ARGVUS açık bir ileti gösterir. Sanal makinede 3D hızlandırma etkinse kayıt çalışır.
+
+## Geçersiz kılma
+
+Sistem ortamında, örneğin `/etc/environment` içinde `ARGVUS_VM_RENDERING` değişkenini ayarlayın:
 
 ```sh
-mkdir -p ~/.config/argvus/data/hypr
-nano ~/.config/argvus/data/hypr/user.lua
+ARGVUS_VM_RENDERING=software
 ```
 
-Bunu yalnızca VM grafik yığını gerektirdiğinde ekleyin:
+Değerler `auto` (varsayılan), `software` ve `hardware` şeklindedir. Oturum açma ekranı da sistem ortamını okuduğu için değişiklikten sonra makineyi yeniden başlatın.
 
-```lua
-hl.env("LIBGL_ALWAYS_SOFTWARE", "1")
+`user.lua` içinde `LIBGL_ALWAYS_SOFTWARE` ayarlamak artık önerilen geri dönüş yöntemi değildir. Yalnızca daha sonra açılan programları etkiler, derleyiciyi etkilemez. Bunun yerine `ARGVUS_VM_RENDERING` kullanın.
+
+## Test edilen yapılandırmalar
+
+QEMU/KVM, 3D hızlandırmalı ve 3D hızlandırmasız olarak test edildi. VirtualBox, VMware ve Hyper-V bu sürümle test edilmedi; bu nedenle davranışları doğrulanmış değildir.
+
+## Konuk tümleştirmesi
+
+Bu konuk paketleri isteğe bağlıdır:
+
+- VirtualBox için `virtualbox-guest-utils`. Yüklüyse oturum VirtualBox konuk istemcisini otomatik olarak başlatır.
+- QEMU/KVM için `qemu-guest-agent`.
+- VMware için `open-vm-tools`.
+- Hyper-V için `hyperv`.
+
+ARGVUS hiçbir sanal makinede pano paylaşımını garanti etmez.
+
+## Tanılama
+
+```sh
+systemd-detect-virt --vm
+argvus virtualization environment
+eglinfo -B
 ```
 
-Oturumu değiştirdikten sonra çıkış yapın ve tekrar giriş yapın. Aktif değeri `echo $LIBGL_ALWAYS_SOFTWARE` ile doğrulayın; yazılım ile rendering masaüstünü kullanılabilir hale getirebilir ancak performansı düşürebilir.
+`systemd-detect-virt --vm` sanallaştırma platformunu veya `none` değerini gösterir. `argvus virtualization environment` oturum değişkenlerini gösterir. `eglinfo -B` kullanılan oluşturucuyu gösterir: bir GPU adı donanım oluşturmayı, `llvmpipe` ise yazılım oluşturmayı belirtir.
+
+Sanal makine hâlâ oluşturamıyorsa [grafik sorunlarını giderme](/docs/user-guide/troubleshooting/graphics-and-virtual-machines/) bölümüne bakın.

@@ -58,7 +58,10 @@ argvus config apply
 argvus config rebuild
 argvus config project
 argvus config project --force
+argvus config session-autostart
 ```
+
+`session-autostart` startet die Benutzereinheiten der aktivierten Einträge in `~/.config/autostart`. `argvus-autostart.service` führt den Befehl beim Anmelden aus; er ändert keine Konfiguration.
 `ensure` erzeugt ein neues `config.json` mit den Standardwerten des Schemas oder füllt fehlende Felder, ohne explizite Werte zu ersetzen. Es schlägt bei fehlerhaftem JSON fehl.
 `migrate` importiert den bestehenden alten Erscheinungszustand, ohne bereits vorhandene Werte in `config.json` zu ersetzen. `argvus sessionctl` führt `recover`, `ensure`, `migrate` und `project` aus, bevor es nach Konfigurationsänderungen einen Reload anwendet:
 
